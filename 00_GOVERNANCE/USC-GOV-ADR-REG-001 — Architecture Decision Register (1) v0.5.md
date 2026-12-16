@@ -2,7 +2,7 @@
 
 Dec 15, 2026 @Muhammet
 
-The register holds 213 decision records: rows with their own IDs, not 213 independent decisions. They come from the 13 registered Project documents and the Project Instructions, plus 9 governance records raised while building the two registers. By status: 26 approved, 19 proposed, 160 open, 7 deferred and 1 requiring verification. The 130 original source DEC records reduce to 34 decision topics. All 15 Stage 71 ADRs are recorded as proposals pending Project Owner approval; none is approved here.
+The register holds 215 decision records: rows with their own IDs, not 215 independent decisions. They come from the 13 registered Project documents and the Project Instructions, plus 11 governance records raised while building the two registers. By status: 28 approved, 19 proposed, 160 open, 7 deferred and 1 requiring verification. The original 213 records are retained; two additional governance records, DEC-GOV-010 and DEC-GOV-011, record the separate Project Owner acceptances of the two v0.5 registers on 16 Dec 2026. The 130 original source DEC records reduce to 34 decision topics. All 15 Stage 71 ADRs are recorded as proposals pending Project Owner approval; none is approved here.
 
 ## 1. Document control
 
@@ -11,8 +11,8 @@ The register holds 213 decision records: rows with their own IDs, not 213 indepe
 | Document ID | USC-GOV-ADR-REG-001, as specified in task USC-GOV-REG-001 |
 | Title | Architecture Decision Register |
 | Version | 0.5 |
-| Status | Draft — For Project Owner Review |
-| Approval record | Version 0.2 was accepted by the Project Owner on 15 Dec 2026 without substantive amendments (DEC-GOV-009, Approved; task USC-GOV-REG-003) and is preserved in artifact revision 77. Version 0.3 (task USC-GOV-REG-004, artifact revision 128) and version 0.4 (task USC-GOV-REG-005, artifact revision 142) are previous Draft revisions. Version 0.5 is Draft — For Project Owner Review and has not been accepted. At the date of this revision (16 Dec 2026), the copy in the Claude Project Context held v0.3. See §9.3 and §9.4 |
+| Status | Approved — Project Owner Accepted |
+| Approval record | Version 0.2 was accepted by the Project Owner on 15 Dec 2026 without substantive amendments (DEC-GOV-009, Approved; task USC-GOV-REG-003) and is preserved in artifact revision 77. Version 0.3 (task USC-GOV-REG-004, artifact revision 128) and version 0.4 (task USC-GOV-REG-005, artifact revision 142) are previous Draft revisions. Version 0.5 was accepted by the Project Owner on 16 Dec 2026 as the current controlled document (DEC-GOV-011, Approved; task USC-GOV-REG-006). At the date of this revision (16 Dec 2026), the copy in the Claude Project Context held v0.3. See §9.3 and §9.4 |
 | Category | Governance register |
 | Decision authority | Project Owner, for every status change to Approved, Rejected, Deferred or Superseded |
 | Prepared by | Claude, under task USC-GOV-REG-001; revised under tasks USC-GOV-REG-002 (v0.2), USC-GOV-REG-003 (v0.2 status transition), USC-GOV-REG-004 (v0.3), USC-GOV-REG-005 (v0.4), and the Project Owner-approved v0.5 correction package |
@@ -30,7 +30,8 @@ The register holds 213 decision records: rows with their own IDs, not 213 indepe
 | 0.2 (status transition) | 15 Dec 2026 | Administrative approval record under task USC-GOV-REG-003. The Project Owner accepted this register, v0.2, without substantive amendments (DEC-GOV-009, Approved), and the Master Document Register v0.2 (DEC-GOV-008, Approved). Only the following were changed: the document status; the approval record (document control and §9.3); the status, evidence and related fields of DEC-GOV-008 and DEC-GOV-009; the closure of RA-09 and RA-10 in §9; the status counts in the lead paragraph and §3; the Approved definition in §2; the wording of §8 that made the rules non-binding until acceptance; the introductory sentence of §9; the consequences note of ADR-15 (§5), which described both registers as drafts; the “Not covered” note; the end-of-document line; and this row. All other statuses are unchanged: ADR-01 to ADR-15 remain Proposed — Pending Project Owner Approval. The version number was not changed. | Approved — Project Owner Accepted |
 | 0.3 | 15 Dec 2026 | Revised under task USC-GOV-REG-004, after the Project Owner confirmed ARC-REV-001 v0.2 and PRD-001 v0.2 as working replacement baselines on 15 Dec 2026. DEC-GOV-003 and DEC-GOV-007 set to Approved, with the selected decision recorded in §6 and §9.4; RA-11 and RA-12 closed, with Document Register DA-01 and DA-02. Counts: Approved 24 to 26 and Open 162 to 160; Proposed 19, Deferred 7, Requires Verification 1 and the total of 213 are unchanged. Also updated to match: the lead paragraph; the Approved, Rejected and Superseded rows of §2; the §3 count tables and check line; the ADR-detail and lost-history limitations; the §7.2 conflict rows; the §8 introduction and the wording of rules 3 and 11 (no rule added or removed); the §9 introduction, §9.1 to §9.3 and the “Not covered” note; new §9.4; version, status, approval record, companion-register version and end line. No other status changed: ADR-01 to ADR-15 remain Proposed — Pending Project Owner Approval, and BL-09, BL-25, BL-26 and BL-27 are unchanged. The accepted v0.2 text is preserved in the artifact revision history (revision 77). | Draft — For Project Owner Review |
 | 0.4 | 16 Dec 2026 | Revised under task USC-GOV-REG-005, a final factual consistency correction coordinated with USC-GOV-DOC-REG-001 v0.4. Three wording corrections. (A) §3: the statement that no decision carried a dated owner approval is limited to the 130 original source DEC records, and the four separately approved governance records DEC-GOV-003, DEC-GOV-007, DEC-GOV-008 and DEC-GOV-009 are distinguished from them. (B) §4 introduction, with the matching sentence under §4.1: none of the 13 source Project documents in the 15 Dec 2026 inventory snapshot was approved as a document at that review date; no separate dated approval record was found for the 22 BL baseline decisions themselves; the four governance records have their own dated approval records. No BL status or evidence basis was changed. (C) §9.4, “Not covered by this register”: the statement that the register does not approve any decision is replaced by wording that records DEC-GOV-003 and DEC-GOV-007 and states what the confirmation does not approve. Also updated: version, status, approval record, prepared-by, companion-register version, the version labels in the Rejected and Superseded rows of §2 and under the §3 count table, the §9.3 document-status and versioning notes, and the end line. No decision status or count changed (Approved 26, Proposed 19, Open 160, Deferred 7, Requires Verification 1, total 213). No ADR was approved and no governance rule was changed. Version 0.3 remains the previous draft revision (artifact revision 128), and the accepted v0.2 text remains in revision 77. At the date of the v0.4 revision (16 Dec 2026), the copy in the Claude Project Context held v0.3. | Draft — For Project Owner Review |
-| 0.5 | 16 Dec 2026 | Revised under the Project Owner-approved v0.5 correction package following USC-GOV-AUDIT-VER-001. Replaced the fixed-version wording in governance rule 11 with the approved generic register-status rule; clarified the historical version under decision in DEC-GOV-008 and DEC-GOV-009; synchronized the approval and versioning history; timestamped the Claude Project Context copy statement. No approval or status change was made to ADR-01 to ADR-15 or to any of the 213 decision records. The accepted v0.2 baseline remains in artifact revision 77; v0.3 and v0.4 remain in revisions 128 and 142. The v0.5 artifact revision will be assigned upon publication. | Draft — For Project Owner Review |
+| 0.5 | 16 Dec 2026 | Revised under the Project Owner-approved v0.5 correction package following USC-GOV-AUDIT-VER-001. Replaced the fixed-version wording in governance rule 11 with the approved generic register-status rule; clarified the historical version under decision in DEC-GOV-008 and DEC-GOV-009; synchronized the approval and versioning history; timestamped the Claude Project Context copy statement. At initial v0.5 issue, no approval or status change was made to ADR-01 to ADR-15 or to any of the original 213 decision records; the two later administrative approval records are documented in the separate status-transition entry. The accepted v0.2 baseline remains in artifact revision 77; v0.3 and v0.4 remain in revisions 128 and 142. The v0.5 artifact revision will be assigned upon publication. | Draft — For Project Owner Review |
+| 0.5 (status transition) | 16 Dec 2026 | Administrative approval record under task USC-GOV-REG-006. The Project Owner separately accepted this register, v0.5 (DEC-GOV-011, Approved), and the companion Master Document Register v0.5 (DEC-GOV-010, Approved). Two additional governance approval records were added; the original 213 records and their statuses remain unchanged, so the current register contains 215 records. No ADR-01 to ADR-15 was approved, and no technical decision, model, equipment rating, specification or implementation was authorized. The version number remains 0.5. | Approved — Project Owner Accepted |
 
 ## 2. Purpose, scope and definitions
 
@@ -42,7 +43,7 @@ The register is the single list of the project's architectural decisions and ope
 
 | Status | Meaning |
 | --- | --- |
-| Approved | Explicitly stated as an approved decision or a mandatory rule in the owner-authored Project Instructions (Document Register DM-34). An “approved” label in HDO alone is not enough, because HDO is itself a draft; such a record is marked Requires Verification (BL-24). Where one clause of an Approved record rests only on HDO or on a draft document, the record stays Approved and that clause is flagged for owner confirmation (§4.1). The four governance records DEC-GOV-003, DEC-GOV-007, DEC-GOV-008 and DEC-GOV-009 are Approved on explicit statements of the Project Owner dated 15 Dec 2026 (§9.3 and §9.4), not on the Project Instructions |
+| Approved | Explicitly stated as an approved decision or a mandatory rule in the owner-authored Project Instructions (Document Register DM-34). An “approved” label in HDO alone is not enough, because HDO is itself a draft; such a record is marked Requires Verification (BL-24). Where one clause of an Approved record rests only on HDO or on a draft document, the record stays Approved and that clause is flagged for owner confirmation (§4.1). The six governance records DEC-GOV-003, DEC-GOV-007, DEC-GOV-008, DEC-GOV-009, DEC-GOV-010 and DEC-GOV-011 are Approved on explicit statements of the Project Owner: the first four dated 15 Dec 2026 and the last two dated 16 Dec 2026 (§6 and §9.3 to §9.4), not on the Project Instructions |
 | Proposed — Pending Project Owner Approval | A recommended resolution exists in a source document but has not been approved |
 | Open | The question is recorded but no resolution is proposed |
 | Deferred | Owner-authored text explicitly defers the subject beyond the current scope |
@@ -70,7 +71,7 @@ ARC-REV §8.1 proposes a different list (Proposed, Pending Review, Approved, Rej
 
 ## 3. Recovery summary
 
-The "approximately 130" open decisions reported by the audit are exactly 130 and are all recoverable by ID, title and required evaluation — but none of them records options, a recommendation, an owner or a rationale. None of the 130 original source DEC records carries a dated owner approval; each is Open or Deferred. This statement does not extend to the four governance records DEC-GOV-003, DEC-GOV-007, DEC-GOV-008 and DEC-GOV-009. They are not original source DEC records: they were raised while building the registers, and each was separately approved by the Project Owner and carries its own approval record dated 15 Dec 2026 (§6 and §9.3 to §9.4).
+The "approximately 130" open decisions reported by the audit are exactly 130 and are all recoverable by ID, title and required evaluation — but none of them records options, a recommendation, an owner or a rationale. None of the 130 original source DEC records carries a dated owner approval; each is Open or Deferred. This statement does not extend to the governance records. They are not original source DEC records: they were raised while building the registers. DEC-GOV-003, DEC-GOV-007, DEC-GOV-008 and DEC-GOV-009 were separately approved by the Project Owner on 15 Dec 2026; DEC-GOV-010 and DEC-GOV-011 were separately approved on 16 Dec 2026 (§6 and §9.3 to §9.4). Each carries its own approval record.
 
 **Records by register section and status**
 
@@ -81,10 +82,10 @@ The "approximately 130" open decisions reported by the audit are exactly 130 and
 | B3 Source decision tables (DEC) | 0 | 0 | 126 | 4 | 0 | 130 |
 | B3 MPB §24 open decisions (MPB-OD) | 0 | 0 | 10 | 1 | 0 | 11 |
 | B3 PRD §22 open items (PRD-TBD) | 0 | 0 | 19 | 1 | 0 | 20 |
-| B3 Governance records (DEC-GOV) | 4 | 0 | 5 | 0 | 0 | 9 |
-| Total | 26 | 19 | 160 | 7 | 1 | 213 |
+| B3 Governance records (DEC-GOV) | 6 | 0 | 5 | 0 | 0 | 11 |
+| Total | 28 | 19 | 160 | 7 | 1 | 215 |
 
-No record is Rejected or Superseded at v0.4. Version 0.1 held 210 records; the three DEC-GOV records added in v0.2 (DEC-GOV-007 to DEC-GOV-009) account for the difference.
+No record is Rejected or Superseded at v0.5. Version 0.1 held 210 records; three DEC-GOV records were added in v0.2 (DEC-GOV-007 to DEC-GOV-009), and two additional owner-acceptance records were added in v0.5 (DEC-GOV-010 and DEC-GOV-011).
 
 **What the totals count**
 
@@ -92,15 +93,15 @@ The total counts records, each with its own ID. It does not count independent or
 
 | Measure | Count | What it counts | What it does not mean |
 | --- | --- | --- | --- |
-| Total decision records | 213 | Every row in §4 to §6 with its own ID | 213 independent decisions, or 213 resolved decisions |
+| Total decision records | 215 | Every row in §4 to §6 with its own ID | 215 independent decisions, or 215 resolved decisions |
 | Original source DEC records | 130 | Rows taken unchanged from the decision tables of nine source documents (DEC-KRN to DEC-REG) | Approved or proposed decisions; all are Open or Deferred |
 | Consolidated decision topics | 34 | The 130 source DEC records grouped by subject: 12 ADRs (43 records), 17 consolidation groups (82 records) and 5 standalone records | Fewer records; every source ID is kept |
 | Proposed ADRs | 15 | Stage 71 proposals ADR-01 to ADR-15, one decision each | Approved decisions; none is approved |
 | Baseline decisions | 28 | BL-01 to BL-28: 22 Approved, 4 Proposed, 1 Deferred, 1 Requires Verification | That all 28 are approved |
 | Open questions without source IDs | 31 | 11 MPB-OD and 20 PRD-TBD items. 29 are cross-referenced to an ADR or consolidation group (CG-18 holds only such items); MPB-OD-01 and MPB-OD-11 stand alone as product questions | New topics in addition to the 34 |
-| Governance records | 9 | DEC-GOV-001 to 006, conflicts found while building the registers, and DEC-GOV-007 to 009, owner acceptance decisions separated in v0.2. DEC-GOV-003, DEC-GOV-007, DEC-GOV-008 and DEC-GOV-009 were Approved on 15 Dec 2026; the other five are Open | Architecture decisions |
+| Governance records | 11 | DEC-GOV-001 to 006, conflicts found while building the registers; DEC-GOV-007 to 009, separate v0.2 owner acceptance decisions; and DEC-GOV-010 to 011, separate v0.5 owner acceptance decisions. DEC-GOV-003, DEC-GOV-007, DEC-GOV-008 and DEC-GOV-009 were Approved on 15 Dec 2026; DEC-GOV-010 and DEC-GOV-011 were Approved on 16 Dec 2026; the other five are Open | Architecture decisions |
 
-Check: 28 + 15 + 130 + 31 + 9 = 213. Only the 26 Approved (22 baseline records, DEC-GOV-003, DEC-GOV-007, DEC-GOV-008 and DEC-GOV-009) and 7 Deferred records are settled; every other record awaits the Project Owner.
+Check: 28 + 15 + 130 + 31 + 11 = 215. The 28 Approved records comprise 22 baseline records and six governance approvals (DEC-GOV-003, DEC-GOV-007, DEC-GOV-008, DEC-GOV-009, DEC-GOV-010 and DEC-GOV-011); the 7 Deferred records are also settled. Every other record awaits the Project Owner.
 
 **Source decision tables**
 
@@ -127,7 +128,7 @@ Check: 28 + 15 + 130 + 31 + 9 = 213. Only the 26 Approved (22 baseline records, 
 
 ## 4. Register B1 — Baseline decisions
 
-Twenty-two baseline decisions are recorded as Approved. Every one is supported by the owner-authored Project Instructions: 16 by the Project Instructions alone and 6 by both the Project Instructions and an HDO approval label (§4.1). None rests on HDO alone. Three Approved records each contain one clause that rests only on HDO or on a draft document; those clauses are flagged for Project Owner confirmation. None of the 13 source Project documents in the 15 Dec 2026 inventory snapshot was approved as a document at that review date. No separate dated approval record was found for the 22 baseline (BL) decisions themselves; their approved status rests on the evidence in §4.1. The four governance records DEC-GOV-003, DEC-GOV-007, DEC-GOV-008 and DEC-GOV-009 are a different group: each has its own Project Owner approval record dated 15 Dec 2026 (§6 and §9.3 to §9.4). Three Approved decisions — the six layers, seven subsystems and kernel component list — conflict with current drafts and await ADR-03.
+Twenty-two baseline decisions are recorded as Approved. Every one is supported by the owner-authored Project Instructions: 16 by the Project Instructions alone and 6 by both the Project Instructions and an HDO approval label (§4.1). None rests on HDO alone. Three Approved records each contain one clause that rests only on HDO or on a draft document; those clauses are flagged for Project Owner confirmation. None of the 13 source Project documents in the 15 Dec 2026 inventory snapshot was approved as a document at that review date. No separate dated approval record was found for the 22 baseline (BL) decisions themselves; their approved status rests on the evidence in §4.1. The governance records are a different group: DEC-GOV-003, DEC-GOV-007, DEC-GOV-008 and DEC-GOV-009 each have their own Project Owner approval record dated 15 Dec 2026; DEC-GOV-010 and DEC-GOV-011 each have their own approval record dated 16 Dec 2026 (§6 and §9.3 to §9.4). Three Approved decisions — the six layers, seven subsystems and kernel component list — conflict with current drafts and await ADR-03.
 
 | ID | Decision | Source evidence | Approval evidence (v0.2 check) | Category | Status | Conflicts and dependencies | Owner action |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -346,7 +347,7 @@ The entries below give the remaining fields for each ADR. "Linked" lists source 
 
 ## 6. Register B3 — Open decisions recovered from source documents
 
-The 130 source DEC records reduce to 34 decision topics: 12 ADRs, 17 consolidation groups and 5 standalone records. The 31 MPB and PRD open items are cross-referenced to the same ADRs and groups, or to CG-18, which holds only such items; the 9 governance records stand apart. For every B3 record, options, recommended option and owner are not documented in the source; the owner action is to decide it through its linked ADR or group.
+The 130 source DEC records reduce to 34 decision topics: 12 ADRs, 17 consolidation groups and 5 standalone records. The 31 MPB and PRD open items are cross-referenced to the same ADRs and groups, or to CG-18, which holds only such items; the 11 governance records stand apart. For every B3 record, options, recommended option and owner are not documented in the source; the owner action is to decide it through its linked ADR or group.
 
 **6.1 Consolidation groups**
 
@@ -597,7 +598,7 @@ Each table reproduces the source table's decision and required-evaluation text. 
 
 **Register-generated governance decisions (9)**
 
-These records were not taken from any single source table. DEC-GOV-001 to 006 were raised while building the two registers, because the sources conflict or leave a control question unanswered. DEC-GOV-007 to 009 were added in v0.2 so that separate owner decisions are not combined in one record: the Stage 72 baseline confirmation was moved out of DEC-GOV-003, and acceptance of each register was given its own record. All are recorded here so that no conflict is resolved silently.
+These records were not taken from any single source table. DEC-GOV-001 to 006 were raised while building the two registers, because the sources conflict or leave a control question unanswered. DEC-GOV-007 to 009 were added in v0.2 so that separate owner decisions are not combined in one record: the Stage 72 baseline confirmation was moved out of DEC-GOV-003, and acceptance of each v0.2 register was given its own record. DEC-GOV-010 and DEC-GOV-011 were added in v0.5 to record the separate Project Owner acceptances of the two current v0.5 registers. All are recorded here so that no owner decision is combined with another.
 
 | ID | Decision required | Evidence | Status | Related |
 | --- | --- | --- | --- | --- |
@@ -610,8 +611,10 @@ These records were not taken from any single source table. DEC-GOV-001 to 006 we
 | DEC-GOV-007 | Whether PRD-001 v0.2 is confirmed as the Stage 72 replacement baseline, including reuse of the ID of the unrecovered v0.1 (DM-32). New in v0.2 | The PRD header reads “Supersedes: Unrecovered Stage 72 draft v0.1, subject to Project Owner confirmation”; PRD §23 sets the acceptance conditions. Approved by the Project Owner on 15 Dec 2026. Selected decision: confirm USC-MST-PRD-001 v0.2 as the accepted Stage 72 reconstructed replacement baseline, including reuse of its original document ID. Accepted version v0.2; reconstruction status retained; technical contents remain subject to further review (task USC-GOV-REG-004) | Approved | RA-12; Document Register DR-03, DM-32, DA-02 (RA-12 and DA-02 closed 15 Dec 2026) |
 | DEC-GOV-008 | Whether USC-GOV-DOC-REG-001, the Master Document Register, is accepted, amended or rejected (version under decision: v0.2). New in v0.2 | Prepared as a draft under tasks USC-GOV-REG-001 and USC-GOV-REG-002; no other decision implies its acceptance. Approved by the Project Owner on 15 Dec 2026. Selected decision: accept the respective governance register, version 0.2, without substantive amendments (task USC-GOV-REG-003) | Approved | RA-09; Document Register DA-10 (RA-09 and DA-10 closed 15 Dec 2026) |
 | DEC-GOV-009 | Whether USC-GOV-ADR-REG-001, this register, is accepted, amended or rejected (version under decision: v0.2). New in v0.2 | Same basis as DEC-GOV-008; separate from the approval or rejection of ADR-15. Approved by the Project Owner on 15 Dec 2026. Selected decision: accept the respective governance register, version 0.2, without substantive amendments (task USC-GOV-REG-003) | Approved | RA-10; Document Register DA-12 (RA-10 and DA-12 closed 15 Dec 2026) |
+| DEC-GOV-010 | Whether USC-GOV-DOC-REG-001, the Master Document Register, is accepted, amended or rejected (version under decision: v0.5) | The Project Owner accepted the proposed formal acceptance of both v0.5 registers in this conversation on 16 Dec 2026. This is a separate acceptance decision from DEC-GOV-011. Selected decision: accept the Master Document Register v0.5 as the current controlled document without substantive amendment (task USC-GOV-REG-006) | Approved | Document Register §8.3; companion decision DEC-GOV-011 |
+| DEC-GOV-011 | Whether USC-GOV-ADR-REG-001, this register, is accepted, amended or rejected (version under decision: v0.5) | The Project Owner accepted the proposed formal acceptance of both v0.5 registers in this conversation on 16 Dec 2026. This is a separate acceptance decision from DEC-GOV-010 and is distinct from approval or rejection of ADR-15. Selected decision: accept the Architecture Decision Register v0.5 as the current controlled document without substantive amendment (task USC-GOV-REG-006) | Approved | ADR Register §9.3; companion decision DEC-GOV-010 |
 
-**Inventory total:** 130 source DEC items + 11 MPB-OD + 20 PRD-TBD + 9 DEC-GOV = 170 records. Together with the 28 baseline records (§4) and the 15 ADRs (§5), the register holds 213 records (210 at v0.1).
+**Inventory total:** 130 source DEC items + 11 MPB-OD + 20 PRD-TBD + 11 DEC-GOV = 172 records. Together with the 28 baseline records (§4) and the 15 ADRs (§5), the register holds 215 records (210 at v0.1).
 
 ## 7. Cross-document coordination
 
@@ -655,7 +658,7 @@ Excluding ADR-15, the documents most affected are KRN and REG (nine ADRs each), 
 
 ## 8. Governance rules for decisions
 
-These rules are part of this register and were accepted with it on 15 Dec 2026 (DEC-GOV-009) and apply as written in the accepted v0.2, which v0.3 changes only in rules 3 and 11; before acceptance they described how the register was built and bound nothing.
+These rules were accepted as part of the v0.2 register on 15 Dec 2026 (DEC-GOV-009). Rule wording was revised in v0.3, and rule 11 received the version-neutral current-status formulation in v0.5. The Project Owner separately accepted this v0.5 register on 16 Dec 2026 (DEC-GOV-011). That document acceptance does not itself approve any ADR or change the substance of the decision rules; before the v0.2 acceptance they described how the register was built and bound nothing.
 
 1. **Authority.** Only the Project Owner sets a decision to Approved, Rejected, Deferred or Superseded. Anyone may raise a decision or propose an option.
 2. **Lifecycle.** Open → Proposed — Pending Project Owner Approval → Approved, Rejected or Deferred. An Approved decision becomes Superseded only through a later approved decision that names it. Requires Verification marks a record whose source evidence is incomplete or conflicting; it must be resolved before the record can be approved.
@@ -671,7 +674,7 @@ These rules are part of this register and were accepted with it on 15 Dec 2026 (
 
 ## 9. Outstanding actions and owner priorities
 
-The order below reflects dependencies between decisions. It is a proposal; the Project Owner sets the actual order. The governance acceptance decisions are listed first. Each is a separate Project Owner decision: none is combined with another, and taking one does not imply any other. The same decisions appear in USC-GOV-DOC-REG-001 §8.1 under the action keys shown. RA-09, RA-10, RA-11 and RA-12 were closed on 15 Dec 2026 and remain listed for the record (§9.3 and §9.4).
+The order below reflects dependencies between decisions. It is a proposal; the Project Owner sets the actual order. The governance acceptance decisions are listed first. Each is a separate Project Owner decision: none is combined with another, and taking one does not imply any other. The same decisions appear in USC-GOV-DOC-REG-001 §8.1. The v0.5 acceptances are recorded as completed owner decisions and require no separate follow-up action key. RA-09, RA-10, RA-11 and RA-12 were closed on 15 Dec 2026 and remain listed for the record (§9.3 and §9.4).
 
 **9.1 Governance acceptance decisions**
 
@@ -679,6 +682,8 @@ The order below reflects dependencies between decisions. It is a proposal; the P
 | --- | --- | --- | --- |
 | Accept, amend or reject USC-GOV-DOC-REG-001 | DEC-GOV-008 — Approved, 15 Dec 2026 | RA-09 — Closed / Completed | DA-10 — Closed / Completed |
 | Accept, amend or reject USC-GOV-ADR-REG-001 (this register) | DEC-GOV-009 — Approved, 15 Dec 2026 | RA-10 — Closed / Completed | DA-12 — Closed / Completed |
+| Accept USC-GOV-DOC-REG-001, version under decision: v0.5 | DEC-GOV-010 — Approved, 16 Dec 2026 | — (completed with approval) | — (see Document Register §8.1) |
+| Accept USC-GOV-ADR-REG-001 (this register), version under decision: v0.5 | DEC-GOV-011 — Approved, 16 Dec 2026 | — (completed with approval) | — (see Document Register §8.1) |
 | Confirm or reject ARC-REV-001 v0.2 as the Stage 71 replacement baseline, including reuse of its ID | DEC-GOV-003 — Approved, 15 Dec 2026 | RA-11 — Closed / Completed | DA-01 — Closed / Completed |
 | Confirm or reject PRD-001 v0.2 as the Stage 72 replacement baseline, including reuse of its ID | DEC-GOV-007 — Approved, 15 Dec 2026 | RA-12 — Closed / Completed | DA-02 — Closed / Completed |
 | Decide the control status of the Cross-Document Architecture Integration Review (DM-33) | DEC-GOV-005 | RA-13 | DA-03 |
@@ -708,7 +713,7 @@ Accepting a register accepts that version’s content as the controlled record. 
 | RA-07 | 7 | Decide whether to update Project Instructions §5 and §12 | DEC-GOV-004; Document Register DA-06 | Depends on ADR-03 |
 | RA-08 | 8 | Work through the consolidation groups in gate order and close the source items they cover | CG-01 to CG-18 and their source items (§6) | Most open items close only once the related ADRs are approved |
 
-**9.3 Approval record**
+**9.3 Approval records**
 
 | Item | Entry |
 | --- | --- |
@@ -717,7 +722,7 @@ Accepting a register accepts that version’s content as the controlled record. 
 | Date | 15 Dec 2026 |
 | Owner statement | “I confirm acceptance of both registers v0.2.” Recorded under task USC-GOV-REG-003 |
 | Decision records | DEC-GOV-009 — Approved (this register). DEC-GOV-008 — Approved (Master Document Register). Selected decision for each: accept the respective governance register, version 0.2, without substantive amendments |
-| Document status | Version 0.2: Approved — Project Owner Accepted, with document ID USC-GOV-ADR-REG-001 and version number unchanged by the transition. Version 0.3: Draft — For Project Owner Review, previous draft revision. Version 0.4: Draft — For Project Owner Review, previous draft revision. Version 0.5: Draft — For Project Owner Review; not accepted |
+| Document status | Version 0.2: Approved — Project Owner Accepted, with document ID USC-GOV-ADR-REG-001 and version number unchanged by the transition. Version 0.3: Draft — For Project Owner Review, previous draft revision. Version 0.4: Draft — For Project Owner Review, previous draft revision. Version 0.5: Approved — Project Owner Accepted on 16 Dec 2026 (DEC-GOV-011) |
 | Actions closed | RA-09 and RA-10, with Document Register DA-10 and DA-12 |
 | Nature of the change | Administrative status transition, not a technical revision. The accepted baseline is the complete v0.2 text issued on 15 Dec 2026 |
 | Statuses left unchanged | ADR-01 to ADR-15, all Proposed — Pending Project Owner Approval, including ADR-15; DEC-GOV-001 to DEC-GOV-007, all Open at that date (DEC-GOV-003 and DEC-GOV-007 were approved later, §9.4); BL-09, BL-25, BL-26 and BL-27; every other record |
@@ -728,6 +733,23 @@ Status counts at task USC-GOV-REG-003 (current counts: §9.4). The register stil
 Governance interpretation. This register and USC-GOV-DOC-REG-001 v0.2 are accepted as the project’s official working document and decision records. The governance rules in Section 8 apply as written in the accepted v0.2; v0.3 changes only rules 3 and 11. The separate approval decisions listed above remain with the Project Owner.
 
 Versioning. Rule 4 of USC-GOV-DOC-REG-001 increments the version for every revision. The v0.2 status transition was not a revision, so the version stayed 0.2 and a revision-history row records it. A numbering convention for approved issues remains proposed for owner decision and has not been applied. Version 0.3 followed rule 4 as an ordinary revision and is preserved in artifact revision 128. Version 0.4 was a further ordinary revision under rule 4 (task USC-GOV-REG-005), correcting three wording inconsistencies; it is preserved in artifact revision 142. Version 0.5 is a further ordinary revision under rule 4, remains Draft — For Project Owner Review and has not been accepted. Its artifact revision is to be assigned upon publication. The accepted v0.2 baseline remains preserved in artifact revision 77; the v0.3 and v0.4 draft revisions remain preserved in revisions 128 and 142 respectively.
+
+
+
+**Current-version approval record — v0.5**
+
+| Item | Entry |
+| --- | --- |
+| Approved document | USC-GOV-ADR-REG-001 — Architecture Decision Register, v0.5 |
+| Approver and authority | Project Owner |
+| Date | 16 Dec 2026 |
+| Owner statement | The Project Owner accepted the proposed formal acceptance of both v0.5 registers in this conversation. Each register acceptance is recorded as a separate owner decision. |
+| Decision record | DEC-GOV-011 — Approved. Selected decision: accept the Architecture Decision Register v0.5 as the current controlled document without substantive amendment. |
+| Companion decision | DEC-GOV-010 — Approved on the same date, as a separate decision, for USC-GOV-DOC-REG-001 v0.5. |
+| Document status | Approved — Project Owner Accepted |
+| Nature of the change | Administrative approval/status transition, not a technical revision. The document version remains 0.5. |
+| Statuses left unchanged | ADR-01 to ADR-15 remain Proposed — Pending Project Owner Approval. The original 213 decision records and their statuses remain unchanged; DEC-GOV-010 and DEC-GOV-011 are two additional governance acceptance records. |
+| Not approved by this acceptance | Any ADR, engineering recommendation, architecture correction, engineering model, equipment rating, technical specification or implementation. The technical contents of Stage 71 and Stage 72 remain Draft. |
 
 Inventory. The document inventory is held in USC-GOV-DOC-REG-001, whose original snapshot of 13 documents is not altered by this acceptance. At the date of this revision (16 Dec 2026), the copy in the Claude Project Context held v0.3. The inventory of all 15 current Project Context documents has not yet been reconciled; DA-14 in the Document Register records this open document-control action.
 
@@ -750,6 +772,6 @@ Source of the ADR directions. ADR subjects, directions, priorities and gates sti
 
 Scope of the confirmation. The Project Owner’s confirmation is recorded as given. The acceptance lists in ARC-REV §11 and PRD §23 were not recorded item by item (USC-GOV-DOC-REG-001 §8.4).
 
-**Not covered by this register.** The baseline confirmation records the Project Owner’s decisions DEC-GOV-003 and DEC-GOV-007. It does not approve ADR-01 to ADR-15, additional technical or architectural decisions, engineering models, equipment ratings or technical specifications, and it does not authorize implementation. Baseline acceptance remains distinct from technical approval, and no Project document was revised. The acceptance of the two registers (DEC-GOV-008 and DEC-GOV-009) is recorded separately in §9.3. Option details for the 15 ADRs trace to the Cross-Document Architecture Integration Review, which is not yet under document control (DEC-GOV-005).
+**Not covered by this register.** The baseline confirmation records the Project Owner’s decisions DEC-GOV-003 and DEC-GOV-007. It does not approve ADR-01 to ADR-15, additional technical or architectural decisions, engineering models, equipment ratings or technical specifications, and it does not authorize implementation. Baseline acceptance remains distinct from technical approval, and no Project document was revised. The v0.2 acceptance of the two registers (DEC-GOV-008 and DEC-GOV-009) is recorded separately in §9.3; the later v0.5 acceptances are recorded as DEC-GOV-010 and DEC-GOV-011 in the same section. Option details for the 15 ADRs trace to the Cross-Document Architecture Integration Review, which is not yet under document control (DEC-GOV-005).
 
-**End of document — USC-GOV-ADR-REG-001 v0.5 — Draft — For Project Owner Review.**
+**End of document — USC-GOV-ADR-REG-001 v0.5 — Approved — Project Owner Accepted.**
