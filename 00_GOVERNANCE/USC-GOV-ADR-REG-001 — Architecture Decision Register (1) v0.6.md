@@ -754,6 +754,18 @@ Versioning. Rule 4 of USC-GOV-DOC-REG-001 increments the version for every revis
 
 Inventory. The document inventory is held in USC-GOV-DOC-REG-001, whose original snapshot of 13 documents is not altered by this acceptance. At the date of the v0.5 approval record (16 Dec 2026), the copy in the Claude Project Context held v0.3. The later addition of the two v0.5 GitHub-synced files and the remaining legacy copies are recorded in §9.5; DA-14 remains open.
 
+**Current revision review record — v0.6**
+
+| Item | Entry |
+| --- | --- |
+| Proposed document | USC-GOV-ADR-REG-001 — Architecture Decision Register, v0.6 |
+| Preparation task | USC-GOV-REG-007 |
+| Current status | Draft — For Project Owner Review |
+| Scope | Document-control corrections only: accurate v0.5/v0.6 version status, historical count cross-reference, and traceable references for the v0.5 owner-acceptance records. |
+| Owner acceptance | Not recorded. The Project Owner has not yet accepted v0.6. |
+| Decision and technical boundary | No status or content change to ADR-01 to ADR-15 or to any other decision record; no engineering model, equipment rating, technical specification or implementation is approved. |
+
+
 **9.4 Baseline confirmation record**
 
 | Item | Entry |
@@ -775,21 +787,10 @@ Scope of the confirmation. The Project Owner’s confirmation is recorded as giv
 
 **Not covered by this register.** The baseline confirmation records the Project Owner’s decisions DEC-GOV-003 and DEC-GOV-007. It does not approve ADR-01 to ADR-15, additional technical or architectural decisions, engineering models, equipment ratings or technical specifications, and it does not authorize implementation. Baseline acceptance remains distinct from technical approval, and no Project document was revised. The v0.2 acceptance of the two registers (DEC-GOV-008 and DEC-GOV-009) is recorded separately in §9.3; the later v0.5 acceptances are recorded as DEC-GOV-010 and DEC-GOV-011 in the same section. Option details for the 15 ADRs trace to the Cross-Document Architecture Integration Review, which is not yet under document control (DEC-GOV-005).
 
-**Current revision review record — v0.6**
-
-| Item | Entry |
-| --- | --- |
-| Proposed document | USC-GOV-ADR-REG-001 — Architecture Decision Register, v0.6 |
-| Preparation task | USC-GOV-REG-007 |
-| Current status | Draft — For Project Owner Review |
-| Scope | Document-control corrections only: accurate v0.5/v0.6 version status, historical count cross-reference, and traceable references for the v0.5 owner-acceptance records. |
-| Owner acceptance | Not recorded. The Project Owner has not yet accepted v0.6. |
-| Decision and technical boundary | No status or content change to ADR-01 to ADR-15 or to any other decision record; no engineering model, equipment rating, technical specification or implementation is approved. |
-
 **9.5 Project Context synchronization status — v0.6 review**
 
 On 16 Dec 2026, the two v0.5 governance-register files were added to the Claude Project through the connected GitHub repository on branch `main`. Claude confirmed that both documents were accessible and readable in full. Earlier Project Knowledge copies with filenames indicating v0.2 and content corresponding to v0.3 remain present. The complete current Project Context inventory and the disposition of those duplicate or legacy copies have not yet been reconciled; DA-14 therefore remains Open / Not Started. This note does not change the original 13-document inventory snapshot in USC-GOV-DOC-REG-001 §§3–4 and does not close DA-14.
 
-**Not covered by this register.** The baseline confirmation records the Project Owner’s decisions DEC-GOV-003 and DEC-GOV-007. It does not approve ADR-01 to ADR-15, additional technical or architectural decisions, engineering models, equipment ratings or technical specifications, and it does not authorize implementation. Baseline acceptance remains distinct from technical approval, and no Project document was revised. The v0.2 acceptance of the two registers (DEC-GOV-008 and DEC-GOV-009) is recorded separately in §9.3; the later v0.5 acceptances are recorded as DEC-GOV-010 and DEC-GOV-011 in the same section. Option details for the 15 ADRs trace to the Cross-Document Architecture Integration Review, which is not yet under document control (DEC-GOV-005).
+
 
 **End of document — USC-GOV-ADR-REG-001 v0.6 — Draft — For Project Owner Review.**
