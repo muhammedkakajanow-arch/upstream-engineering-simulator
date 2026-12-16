@@ -32,7 +32,7 @@ The v0.6 files are new files on a separate review branch. No v0.5 file on `main`
 - The companion-register reference is synchronized to Architecture Decision Register v0.6.
 - Version 0.5 remains the last approved edition (DEC-GOV-010; task USC-GOV-REG-006); version 0.6 is Draft — For Project Owner Review.
 - The v0.5 acceptance record now refers to DEC-GOV-010, USC-GOV-REG-006, and the source QA report / PR #1 merge record rather than “this conversation”.
-- A Project Context synchronization note records that the two v0.5 files are included in GitHub sync and searchable in Project Knowledge, while their complete text was read directly from main commit 3a75416305827cf8abf7097c31e3e37fe36a675f; earlier copies remain. DA-14 remains Open / Not Started.
+- A Project Context synchronization note records that the two v0.5 files are included in GitHub sync and searchable in Project Knowledge, while their complete text was read directly from main commit 3a75416305827cf8abf709e456243e069443b53e; earlier copies remain. DA-14 remains Open / Not Started.
 
 ## 3. Invariants retained
 
@@ -55,6 +55,7 @@ The v0.6 files are new files on a separate review branch. No v0.5 file on `main`
 | v0.5 recorded as last approved edition | PASS |
 | v0.6 explicitly unaccepted draft | PASS |
 | Historical count paragraph in ADR §9.4 labelled at task USC-GOV-REG-004 and current pointer to §3 | PASS |
+| Project Context full-text source commit SHA independently confirmed against main branch | PASS — 3a75416305827cf8abf709e456243e069443b53e |
 | DOC §8.3 includes v0.6 Draft status | PASS |
 | ADR §6 historic wording is version-neutral | PASS |
 | DEC-GOV-010/011 owner-acceptance source is traceable to v0.5 QA report / PR #1 | PASS |
@@ -71,7 +72,7 @@ The checks above were run against the full file contents fetched from the review
 
 ## 5. Project Context synchronization
 
-The two v0.5 files were added to the Claude Project's GitHub synchronization from main and are searchable in Project Knowledge. The Project Knowledge interface did not expose the complete synchronized file contents for direct reading in this check. The complete files were read directly from the repository's main branch at commit 3a75416305827cf8abf7097c31e3e37fe36a675f. Earlier Project Knowledge copies with v0.2-indicating filenames and v0.3 content remain. The complete current inventory and the disposition of those copies have not been reconciled. DA-14 is therefore not closed.
+The two v0.5 files were added to the Claude Project's GitHub synchronization from main and are searchable in Project Knowledge. The Project Knowledge interface did not expose the complete synchronized file contents for direct reading in this check. The complete files were read directly from the repository's main branch at commit 3a75416305827cf8abf709e456243e069443b53e. Earlier Project Knowledge copies with v0.2-indicating filenames and v0.3 content remain. The complete current inventory and the disposition of those copies have not been reconciled. DA-14 is therefore not closed.
 
 ## 6. Independent review findings and resolution
 
@@ -80,11 +81,11 @@ An independent Claude audit of this branch returned READY WITH CONDITIONS and ra
 | Finding | Resolution in this revision |
 | --- | --- |
 | F-1 — ADR §9.4 count paragraph could be read as current | Corrected: 213-record figures are explicitly historical at task USC-GOV-REG-004; current counts point to §3. |
-| F-2 — Project Context reading claim overstated | Corrected in both registers and this report: files are in GitHub sync and searchable in Project Knowledge; full contents were read directly from main commit 3a75416305827cf8abf7097c31e3e37fe36a675f. |
+| F-2 — Project Context reading claim overstated | Corrected in both registers and this report: files are in GitHub sync and searchable in Project Knowledge; full contents were read directly from main commit 3a75416305827cf8abf709e456243e069443b53e. |
 | F-3 — DOC §8.3 omitted v0.6 status | Corrected: v0.6 is included as Draft — For Project Owner Review, not yet accepted. |
 | F-4 — “current v0.5 registers” was time-sensitive | Corrected to “the two v0.5 registers”. |
-| F-5 — Historical owner-acceptance statement lacked a named source | Added the v0.5 QA report §2, PR #1 and merge commit as provenance to DEC-GOV-010/011 and the v0.5 acceptance records. |
-| F-6 — v0.6 revision-history descriptions were incomplete | Expanded both v0.6 revision-history entries to enumerate the substantive document-control and traceability changes. |
+| F-5 — Historical owner-acceptance statement lacked a named source | Added the v0.5 QA report §§2 and 6, PR #1 and merge commit as provenance to DEC-GOV-010/011 and the v0.5 acceptance records. |
+| F-6 — v0.6 revision-history descriptions were incomplete | Expanded both v0.6 revision-history entries. The ADR entry now explicitly lists the §1 approval record, §3 as-of-v0.6 label, §9.3 historical counts and Inventory paragraph, and §9.4 historical counts, in addition to the other v0.6 document-control corrections. |
 | F-7 — Prepared by field did not explain REG-006 scope | Clarified REG-006 as the v0.5 status transition and change-log task. |
 | F-8 — ADR §9.5 placement was untidy | Moved §9.5 before the closing “Not covered by this register” statement. |
 | F-9 — QA wording obscured evidence-text clarification | Clarified that decision statuses and selections were unchanged while supporting narrative/evidence wording for DEC-GOV-010/011 was made more traceable. This report now also records the F-1, F-3 and F-7 resolutions. |
@@ -94,3 +95,16 @@ An independent Claude audit of this branch returned READY WITH CONDITIONS and ra
 The v0.6 drafts are proposed for Project Owner review in GitHub Pull Request #2. The PR remains a draft and has not been merged. These files are not current approved controlled documents. The v0.5 editions remain the last approved versions on main.
 
 No Claude Project Context synchronization of v0.6 is authorized or performed by this report.
+
+## 8. Second independent audit findings and resolution
+
+A second read-only audit returned READY WITH CONDITIONS because the commit SHA used in the Project Context synchronization notes was incorrect (R-1). The audit also identified a revision-history completeness improvement (R-2) and a source-section reference clarification (R-3). These have been addressed as follows:
+
+| Finding | Resolution |
+| --- | --- |
+| R-1 — Incorrect 40-character main commit SHA in five places | Corrected in DOC §8.5, ADR §9.5, QA §2, QA §5 and QA §6. The verified main commit is `3a75416305827cf8abf709e456243e069443b53e`. |
+| R-2 — Incomplete ADR v0.6 revision-history detail | Expanded the ADR v0.6 history row to include the §1 approval record, the §3 at-v0.6 inventory label, the §9.3 historical count and Inventory wording, and the §9.4 historical count wording. Updated the QA description accordingly. |
+| R-3 — Source reference cited §2 but not the publication evidence in §6 | Updated the DOC and ADR historical approval records and the QA report to cite §§2 and 6 of the v0.5 report. |
+| R-4 — PR draft status not independently visible to the second auditor | Checked directly through the connected GitHub integration: PR #2 is Open and Draft, not merged. |
+
+The full main commit SHA above was independently verified as the comparison base commit for the review branch. The branch remains ahead of main; no merge was performed. The v0.5 source documents on main remain unchanged.
