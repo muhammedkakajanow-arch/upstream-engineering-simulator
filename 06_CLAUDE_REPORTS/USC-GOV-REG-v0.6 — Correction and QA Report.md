@@ -2,7 +2,7 @@
 
 **Prepared:** 16 Dec 2026  
 **Governance task:** USC-GOV-REG-007  
-**Current status:** Both v0.6 documents are Approved — Project Owner Accepted; PR #2 merge pending  
+**Current status:** Both v0.6 documents are Approved — Project Owner Accepted; PR #2 merged into main  
 **Working branch:** `draft/governance-v0.6-correction-review`  
 **Base branch:** `main`
 
@@ -92,7 +92,7 @@ An independent Claude audit of this branch returned READY WITH CONDITIONS and ra
 
 ## 7. Publication and approval boundary
 
-The Project Owner accepted both v0.6 registers on 16 Dec 2026 (DEC-GOV-012 and DEC-GOV-013; task USC-GOV-REG-008) and authorized publication through GitHub Pull Request #2. The PR is to be marked Ready for Review and merged into main; the merge is pending at the date of this QA revision. The v0.6 documents are approved controlled governance records; the v0.5 files remain preserved unchanged.
+The Project Owner accepted both v0.6 registers on 16 Dec 2026 (DEC-GOV-012 and DEC-GOV-013; task USC-GOV-REG-008) and authorized publication through GitHub Pull Request #2. The PR was marked Ready for Review and successfully merged into main on 16 Dec 2026. Merge commit: `ecb0ef94cd34408420fc428b71c37a25c57c6966`. The v0.6 documents are the current approved controlled governance records; the v0.5 source files remain preserved unchanged.
 
 No Claude Project Context synchronization of v0.6 is authorized or performed by this report. DA-14 remains Open / Not Started.
 
@@ -121,4 +121,26 @@ On 16 Dec 2026, the Project Owner expressly accepted both v0.6 governance regist
 
 The acceptance is administrative and confirms the two v0.6 editions as controlled governance records. It does not approve ADR-01 to ADR-15, any other technical decision, engineering model, equipment rating or technical specification, and it does not itself authorize software implementation or physical equipment control. ADR-01 to ADR-15 remain Proposed — Pending Project Owner Approval. The inventory is 217 records (30 Approved, 19 Proposed, 160 Open, 7 Deferred and 1 Requires Verification). The Document Register retains 14 actions (10 open and 4 closed); DA-14 remains Open / Not Started. The original 13-document inventory snapshot and all earlier accepted register versions are preserved.
 
-At the time of this revision, PR #2 is accepted for publication but its merge into main is pending. The merge commit and post-merge verification are to be recorded in a subsequent QA update. No v0.6 Project Context synchronization has been performed; DA-14 remains open.
+PR #2 was marked Ready for Review and merged into `main` on 16 Dec 2026. GitHub confirmed a successful merge and returned merge commit `ecb0ef94cd34408420fc428b71c37a25c57c6966`. No v0.6 Project Context synchronization has been performed; DA-14 remains Open / Not Started.
+
+
+## 10. Post-merge verification
+
+Post-merge verification was performed against the repository's `main` branch on 16 Dec 2026.
+
+| Check | Result |
+| --- | --- |
+| Pull Request #2 | Closed after successful merge; PR was marked Ready for Review before merging |
+| Merge commit | `ecb0ef94cd34408420fc428b71c37a25c57c6966` |
+| Merge base | `3a75416305827cf8abf709e456243e069443b53e` |
+| v0.6 files published on main | PASS — both governance registers and this QA report are present |
+| v0.6 register statuses | PASS — both show Approved — Project Owner Accepted |
+| v0.5 Master Document Register source blob | PASS — unchanged, `16d48925a7d817651ff1eb32d736f2feecb2e52f` |
+| v0.5 Architecture Decision Register source blob | PASS — unchanged, `2d4f09edc1cdb0024a69c65ad16e2f5a60388de5` |
+| Files added by PR #2 | PASS — exactly the three v0.6 paths; no v0.5 path was overwritten |
+| Current decision inventory | PASS — 217 records: 30 Approved, 19 Proposed, 160 Open, 7 Deferred, 1 Requires Verification |
+| ADR-01 to ADR-15 | PASS — all remain Proposed — Pending Project Owner Approval; their decision rows are unchanged from v0.5 |
+| Document Register actions | PASS — 14 total, 10 open and 4 closed; DA-14 remains Open / Not Started |
+| Claude Project Context | PASS — no v0.6 synchronization was performed; DA-14 remains open |
+
+The merge publishes the two accepted v0.6 registers as the current controlled governance records. It does not approve any technical ADR, engineering model, rating, technical specification or implementation. The v0.5 source versions and the original 13-document inventory snapshot remain preserved.
