@@ -84,7 +84,7 @@ The status transition is administrative. It does not increment the version numbe
 
 The automated checks verified document-control statuses, cross-register acceptance references, record arithmetic, action counts, ADR statuses, historical references, no-placeholder checks and the end-of-document labels.
 
-## 7. GitHub publication record
+## 6. GitHub publication record
 
 The accepted v0.5 documents and this QA report were merged into the repository's `main` branch through Pull Request [#1](https://github.com/muhammedkakajanow-arch/upstream-engineering-simulator/pull/1).
 
@@ -99,7 +99,7 @@ The accepted v0.5 documents and this QA report were merged into the repository's
 
 The historical v0.4 source files remain preserved. The Claude Project Context copies have not been updated and remain subject to the separate DA-14 reconciliation.
 
-## 6. Publication and approval boundary
+## 7. Publication and approval boundary
 
 The v0.5 documents are the Project Owner-accepted governance registers. They are separate from approval of ADR-01 to ADR-15 and from approval of engineering models, equipment ratings, technical specifications or implementation.
 
