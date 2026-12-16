@@ -1,71 +1,93 @@
-# USC-GOV-REG-v0.5 — Change Log and QA Report
+# USC-GOV-REG-v0.5 — Owner Acceptance, Change Log and Final QA
 
 **Prepared:** 16 Dec 2026  
-**Status of both revised registers:** Draft — For Project Owner Review; not accepted  
+**Current status of both registers:** Approved — Project Owner Accepted  
+**Owner acceptance date:** 16 Dec 2026  
+**Governance task:** USC-GOV-REG-006  
 **Working branch:** `draft/governance-v0.5-review`  
-**Base branch:** `main` (left unchanged)
+**Base branch:** `main`
 
 ## 1. Source baseline
 
-The two complete v0.4 source files were retrieved from the public repository before revision.
+The complete v0.4 source files were retrieved from the public GitHub repository before preparation of v0.5.
 
 | Source document | Source blob SHA |
 | --- | --- |
 | USC-GOV-DOC-REG-001 — Master Document Register v0.4 | `3f2b5b5a8fa42c98599886cacd0d823d7f129498` |
 | USC-GOV-ADR-REG-001 — Architecture Decision Register v0.4 | `53bc9a8df79339e8a4d1c988585cb2c79210cd9d` |
 
-The v0.5 files preserve the full source text and retain the original v0.4 files as historical source material. The existing v0.4 files on `main` were not overwritten, renamed or deleted.
+The historical v0.4 files on `main` were not overwritten, renamed or deleted. The v0.5 files preserve the full v0.4 source content, with the approved corrections and the subsequent administrative status transition.
 
-## 2. Changes applied
+## 2. Project Owner acceptance
+
+On 16 Dec 2026, the Project Owner accepted the proposed formal acceptance of both v0.5 registers. In accordance with the governance rule that each register is accepted separately, the two decisions are recorded as:
+
+| Decision record | Accepted document | Status | Date |
+| --- | --- | --- | --- |
+| DEC-GOV-010 | USC-GOV-DOC-REG-001 — Master Document Register v0.5 | Approved | 16 Dec 2026 |
+| DEC-GOV-011 | USC-GOV-ADR-REG-001 — Architecture Decision Register v0.5 | Approved | 16 Dec 2026 |
+
+The status transition is administrative. It does not increment the version number: both documents remain v0.5. The v0.2, v0.3 and v0.4 histories and their recorded artifact revisions remain intact. A GitHub commit is not a Claude Artifact revision; no Claude Artifact revision number has been inferred or invented.
+
+## 3. Changes and controls retained
 
 ### Master Document Register
-- Set the current document version to v0.5 and kept its status Draft — For Project Owner Review.
-- Updated the §1 approval record, companion-register version, §8.3 document-status history and Versioning paragraph to show v0.2 accepted, v0.3 and v0.4 previous drafts, and v0.5 unaccepted.
-- Preserved the known artifact revisions: v0.2 = 44, v0.3 = 89, v0.4 = 94. The v0.5 artifact revision is not invented and is to be assigned upon publication.
-- Added DA-14 with Owner = Project Owner and Status = Open / Not Started.
-- Updated the §8 action summary to 14 total actions: 10 open and 4 closed.
-- Timestamped the Project Context copy statement for 16 Dec 2026.
-- Preserved the original 13-document snapshot and linked DA-14 to the later reconciliation of the 15-document Project Context inventory.
+
+- Current status changed to **Approved — Project Owner Accepted**.
+- §1, §8.1, §8.3, the versioning statement, the status-transition history row and the end line now record DEC-GOV-010 and the 16 Dec 2026 acceptance.
+- DEC-GOV-011 is recorded as the separate companion decision for the Architecture Decision Register.
+- DA-14 remains Open / Not Started.
+- The action inventory remains 14 actions: 10 open and 4 closed. No new DA action was created for an acceptance completed at the time of the decision.
+- The original 13-document snapshot is retained. The 15-document Claude Project Context inventory has not yet been reconciled.
 
 ### Architecture Decision Register
-- Set the current document version to v0.5 and kept its status Draft — For Project Owner Review.
-- Replaced the fixed v0.3 status wording in §8 rule 11 with the approved generic rule. The separate acceptance conditions in the same rule were preserved.
-- Changed the historical wording in DEC-GOV-008 and DEC-GOV-009 from “current version v0.2” to “version under decision: v0.2”.
-- Synchronized the §9.3 status and Versioning history for v0.2–v0.5.
-- Preserved the known artifact revisions: v0.2 = 77, v0.3 = 128, v0.4 = 142. The v0.5 artifact revision is not invented and is to be assigned on publication.
-- Timestamped the Project Context copy statement for 16 Dec 2026.
 
-## 3. Invariants preserved
+- Current status changed to **Approved — Project Owner Accepted**.
+- §1, §3, §6, §8, §9.1, §9.3, the versioning statement, the status-transition history row and the end line now record DEC-GOV-011 and the 16 Dec 2026 acceptance.
+- DEC-GOV-010 is recorded as the separate companion decision for the Master Document Register.
+- Two new administrative governance records, DEC-GOV-010 and DEC-GOV-011, were added. The original 213 records and all their statuses remain unchanged.
+- The current inventory is therefore 215 records: 28 Approved, 19 Proposed, 160 Open, 7 Deferred and 1 Requires Verification.
+- The 28 Approved records comprise the 22 approved baseline records and six approved governance records: DEC-GOV-003, DEC-GOV-007, DEC-GOV-008, DEC-GOV-009, DEC-GOV-010 and DEC-GOV-011.
 
-- DEC-GOV-003, DEC-GOV-007, DEC-GOV-008 and DEC-GOV-009 remain Approved, with their 15 Dec 2026 approval records intact.
-- The decision-register inventory remains 213 records: 26 Approved, 19 Proposed, 160 Open, 7 Deferred and 1 Requires Verification.
+## 4. Invariants
+
+- DEC-GOV-003, DEC-GOV-007, DEC-GOV-008 and DEC-GOV-009 retain their original 15 Dec 2026 approvals.
+- DEC-GOV-010 and DEC-GOV-011 are separate document-acceptance decisions dated 16 Dec 2026.
 - ADR-01 through ADR-15 remain Proposed — Pending Project Owner Approval. No ADR was approved.
 - Stage 71 and Stage 72 v0.2 remain accepted working replacement baselines; their technical content remains Draft.
 - No engineering model, equipment rating, technical specification or other technical decision was approved.
-- No RA-17 was created. DA-14 is the sole new document-control action.
-- P3-3 and P3-4 were excluded. The source filename with suffix `(1)` was not renamed.
+- No RA-17 was created. No action was added for an acceptance completed immediately.
+- P3-3 and P3-4 remain excluded. The source filename with suffix `(1)` was not renamed.
 - No code, implementation, engineering specification or Claude Project Context copy was changed.
+- The v0.2/v0.3/v0.4 histories and their known artifact revisions are preserved: Document Register 44/89/94; ADR Register 77/128/142.
 
-## 4. QA results
+## 5. Final QA results
 
 | Check | Result |
 | --- | --- |
-| Master Document Register full text | 372 lines; 49,785 characters |
-| Architecture Decision Register full text | 756 lines; 93,769 characters |
-| DA action IDs | DA-01, DA-02, DA-03, DA-04, DA-05, DA-06, DA-07, DA-08, DA-09, DA-10, DA-11, DA-12, DA-13, DA-14 |
-| DA action count | 14 total; 10 open; 4 closed |
-| ADR rows | 15; ADR-01 to ADR-15 retained |
-| Decision counts | PASS — 213 total with the approved status distribution |
-| Four governance approvals | PASS — all four records remain present |
-| Generic rule 11 | PASS |
-| DEC-GOV-008/009 historical version labels | PASS — exactly two corrected occurrences; old phrase absent |
-| Project Context timestamp | PASS — present in both registers |
+| Master Document Register full text | PASS — 390 lines; 52,355 characters |
+| Architecture Decision Register full text | PASS — 778 lines; 98,731 characters |
+| Current document-control status | PASS — both v0.5 registers Approved — Project Owner Accepted |
+| Separate owner acceptance records | PASS — DEC-GOV-010 and DEC-GOV-011, both dated 16 Dec 2026 |
+| Original governance approvals | PASS — DEC-GOV-003, 007, 008 and 009 retained |
+| Current decision-record total | PASS — 215 = 28 + 19 + 160 + 7 + 1 |
+| Governance records | PASS — 11 total: 6 Approved and 5 Open |
+| Original 213 records | PASS — preserved with statuses unchanged |
+| DA actions | PASS — 14 total; 10 open; 4 closed |
+| DA-14 | PASS — present and Open / Not Started |
+| ADR rows | PASS — 15; ADR-01 to ADR-15 all Proposed |
+| Technical approval / implementation | PASS — none granted |
 | No RA-17 | PASS |
-| No known placeholder strings | PASS |
-| Both end-of-document version labels | PASS — v0.5 / Draft |
+| No known incomplete-output placeholders | PASS |
+| End-of-document labels | PASS — both show v0.5 / Approved — Project Owner Accepted |
+| Claude Project Context | NOT UPDATED — copies still require the separate inventory reconciliation and controlled replacement |
 
-**Automated content checks passed.** The checks above verify the revised files' critical counts, status assertions, approved wording and removal of the known incomplete-output placeholders. The full source documents were used as the editing baseline, and only the owner-approved v0.5 corrections were applied.
+The automated checks verified document-control statuses, cross-register acceptance references, record arithmetic, action counts, ADR statuses, historical references, no-placeholder checks and the end-of-document labels.
 
-## 5. Publication and approval boundary
+## 6. Publication and approval boundary
 
-These files are staged on a separate GitHub branch for review. The `main` branch and Claude Project Context are unchanged. Do not treat the branch publication as Project Owner acceptance. Do not replace the existing v0.2 accepted history or infer a Claude Artifact revision from a GitHub commit. The two v0.5 documents remain Draft — For Project Owner Review until separately accepted by the Project Owner.
+The v0.5 documents are the Project Owner-accepted governance registers. They are separate from approval of ADR-01 to ADR-15 and from approval of engineering models, equipment ratings, technical specifications or implementation.
+
+The Claude Project Context copies have not been replaced. DA-14 remains open until the Project Owner and document controller reconcile the 15 current Project Context documents against the preserved 13-document snapshot and update the controlled inventory through a subsequent revision.
+
+The GitHub publication record is separate from Claude Artifact revision history. No Claude Artifact revision number is claimed for v0.5.
