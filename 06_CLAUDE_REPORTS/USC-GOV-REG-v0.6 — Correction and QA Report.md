@@ -2,7 +2,7 @@
 
 **Prepared:** 16 Dec 2026  
 **Governance task:** USC-GOV-REG-007  
-**Current status:** Both v0.6 documents are Draft — For Project Owner Review; not accepted  
+**Current status:** Both v0.6 documents are Approved — Project Owner Accepted; PR #2 merge pending  
 **Working branch:** `draft/governance-v0.6-correction-review`  
 **Base branch:** `main`
 
@@ -22,7 +22,7 @@ The v0.6 files are new files on a separate review branch. No v0.5 file on `main`
 ### Architecture Decision Register
 
 - §9.3 versioning now correctly records v0.5 as the last approved edition (DEC-GOV-011; task USC-GOV-REG-006).
-- Version 0.6 is explicitly Draft — For Project Owner Review and has not been accepted.
+- Version 0.6 was expressly accepted by the Project Owner on 16 Dec 2026 (DEC-GOV-013, Approved; task USC-GOV-REG-008); the Document Register acceptance is separately recorded as DEC-GOV-012.
 - The §9.4 status-count paragraph is explicitly labelled historical for task USC-GOV-REG-004 (15 Dec 2026); the current inventory total and status distribution are directed to §3. Historical 213-record figures were not changed.
 - DEC-GOV-010 and DEC-GOV-011 and the v0.5 approval records no longer rely on the non-durable phrase “in this conversation”; they identify the decision records, task USC-GOV-REG-006, and the v0.5 source QA report / PR #1 merge record.
 - A v0.6 review record and a Project Context synchronization note were added. The note distinguishes Project Knowledge synchronization/searchability from the direct full-text read of the files on main. DA-14 remains Open / Not Started.
@@ -30,15 +30,15 @@ The v0.6 files are new files on a separate review branch. No v0.5 file on `main`
 ### Master Document Register
 
 - The companion-register reference is synchronized to Architecture Decision Register v0.6.
-- Version 0.5 remains the last approved edition (DEC-GOV-010; task USC-GOV-REG-006); version 0.6 is Draft — For Project Owner Review.
+- Version 0.5 is the previous approved edition (DEC-GOV-010; task USC-GOV-REG-006); version 0.6 is the current approved edition (DEC-GOV-012; task USC-GOV-REG-008).
 - The v0.5 acceptance record now refers to DEC-GOV-010, USC-GOV-REG-006, and the source QA report / PR #1 merge record rather than “this conversation”.
 - A Project Context synchronization note records that the two v0.5 files are included in GitHub sync and searchable in Project Knowledge, while their complete text was read directly from main commit 3a75416305827cf8abf709e456243e069443b53e; earlier copies remain. DA-14 remains Open / Not Started.
 
 ## 3. Invariants retained
 
-- The current decision inventory remains 215 records: 28 Approved, 19 Proposed, 160 Open, 7 Deferred and 1 Requires Verification.
+- The current decision inventory is 217 records: 30 Approved, 19 Proposed, 160 Open, 7 Deferred and 1 Requires Verification.
 - ADR-01 through ADR-15 remain Proposed — Pending Project Owner Approval.
-- The statuses of DEC-GOV-003, 007, 008, 009, 010 and 011 remain unchanged. The narrative/evidence wording of DEC-GOV-010 and DEC-GOV-011 was made more traceable in v0.6; no decision status or selection was changed, and no new decision record was created.
+- The existing records and their statuses remain unchanged. DEC-GOV-010 and DEC-GOV-011 retain their existing decisions; DEC-GOV-012 and DEC-GOV-013 are two new, separate Approved governance acceptance records for the v0.6 registers. No ADR-01 to ADR-15 status or selection changed.
 - Document Register action inventory remains 14 actions: 10 open and 4 closed; DA-14 remains Open / Not Started.
 - The original 13-document snapshot in the Document Register remains unchanged.
 - The two v0.5 source documents, their recorded approval state and their history are preserved.
@@ -52,17 +52,17 @@ The v0.6 files are new files on a separate review branch. No v0.5 file on `main`
 | Master Document Register v0.6 version/status and end line | PASS |
 | Architecture Decision Register v0.6 version/status and end line | PASS |
 | Companion-register references synchronized to v0.6 | PASS |
-| v0.5 recorded as last approved edition | PASS |
-| v0.6 explicitly unaccepted draft | PASS |
+| v0.5 recorded as previous approved edition | PASS |
+| v0.6 owner acceptance recorded separately for both registers (DEC-GOV-012/013) | PASS |
 | Historical count paragraph in ADR §9.4 labelled at task USC-GOV-REG-004 and current pointer to §3 | PASS |
 | Project Context full-text source commit SHA independently confirmed against main branch | PASS — 3a75416305827cf8abf709e456243e069443b53e |
-| DOC §8.3 includes v0.6 Draft status | PASS |
+| DOC §8.3 records v0.6 Approved — Project Owner Accepted | PASS |
 | ADR §6 historic wording is version-neutral | PASS |
 | DEC-GOV-010/011 owner-acceptance source is traceable to v0.5 QA report / PR #1 | PASS |
 | Prepared by task descriptions clarify REG-006 scope | PASS |
 | ADR §9.5 precedes closing scope statement | PASS |
 | Non-durable “in this conversation” wording removed from current acceptance records | PASS |
-| ADR inventory arithmetic | PASS — 215 = 28 + 19 + 160 + 7 + 1 |
+| ADR inventory arithmetic | PASS — 217 = 30 + 19 + 160 + 7 + 1; section totals 28 + 15 + 130 + 31 + 13 = 217 |
 | ADR-01 to ADR-15 approval boundary | PASS — all remain Proposed |
 | DA-14 open status | PASS |
 | Duplicate “Not covered by this register” paragraph | PASS — one instance retained |
@@ -92,9 +92,9 @@ An independent Claude audit of this branch returned READY WITH CONDITIONS and ra
 
 ## 7. Publication and approval boundary
 
-The v0.6 drafts are proposed for Project Owner review in GitHub Pull Request #2. The PR remains a draft and has not been merged. These files are not current approved controlled documents. The v0.5 editions remain the last approved versions on main.
+The Project Owner accepted both v0.6 registers on 16 Dec 2026 (DEC-GOV-012 and DEC-GOV-013; task USC-GOV-REG-008) and authorized publication through GitHub Pull Request #2. The PR is to be marked Ready for Review and merged into main; the merge is pending at the date of this QA revision. The v0.6 documents are approved controlled governance records; the v0.5 files remain preserved unchanged.
 
-No Claude Project Context synchronization of v0.6 is authorized or performed by this report.
+No Claude Project Context synchronization of v0.6 is authorized or performed by this report. DA-14 remains Open / Not Started.
 
 ## 8. Second independent audit findings and resolution
 
@@ -108,3 +108,17 @@ A second read-only audit returned READY WITH CONDITIONS because the commit SHA u
 | R-4 — PR draft status not independently visible to the second auditor | Checked directly through the connected GitHub integration: PR #2 is Open and Draft, not merged. |
 
 The full main commit SHA above was independently verified as the comparison base commit for the review branch. The branch remains ahead of main; no merge was performed. The v0.5 source documents on main remain unchanged.
+
+
+## 9. Project Owner acceptance
+
+On 16 Dec 2026, the Project Owner expressly accepted both v0.6 governance registers in the reviewed form and authorized the final verification and merge of GitHub Pull Request #2. The two acceptances are separate decisions:
+
+| Decision | Register | Status | Record |
+| --- | --- | --- | --- |
+| DEC-GOV-012 | USC-GOV-DOC-REG-001 — Master Document Register v0.6 | Approved — Project Owner Accepted | Task USC-GOV-REG-008 |
+| DEC-GOV-013 | USC-GOV-ADR-REG-001 — Architecture Decision Register v0.6 | Approved — Project Owner Accepted | Task USC-GOV-REG-008 |
+
+The acceptance is administrative and confirms the two v0.6 editions as controlled governance records. It does not approve ADR-01 to ADR-15, any other technical decision, engineering model, equipment rating or technical specification, and it does not itself authorize software implementation or physical equipment control. ADR-01 to ADR-15 remain Proposed — Pending Project Owner Approval. The inventory is 217 records (30 Approved, 19 Proposed, 160 Open, 7 Deferred and 1 Requires Verification). The Document Register retains 14 actions (10 open and 4 closed); DA-14 remains Open / Not Started. The original 13-document inventory snapshot and all earlier accepted register versions are preserved.
+
+At the time of this revision, PR #2 is accepted for publication but its merge into main is pending. The merge commit and post-merge verification are to be recorded in a subsequent QA update. No v0.6 Project Context synchronization has been performed; DA-14 remains open.
