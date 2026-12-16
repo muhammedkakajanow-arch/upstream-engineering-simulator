@@ -324,7 +324,7 @@ Accepting a register accepts that version’s content as the controlled record. 
 | DA-11 | Decide where the controlled copies of both registers are stored (Project knowledge base or elsewhere) | Project Owner | Governance rule 1 |
 | DA-12 | Accept, amend or reject the Architecture Decision Register, USC-GOV-ADR-REG-001 v0.2. Closed / Completed on 15 Dec 2026: accepted without substantive amendments | Project Owner | DEC-GOV-009; RA-10 (DEC-GOV-009 Approved; RA-10 closed) |
 | DA-13 | Approve, modify, reject or defer ADR-15 | Project Owner | ADR-15; RA-15 |
-| DA-14 | Reconcile the Claude Project Context inventory against the dated 15 Dec 2026 baseline; identify the two governance registers, verify the versions of all 15 current Project Context documents, and update the controlled inventory through a subsequent controlled revision while preserving the original 13-document snapshot. Open / Not Started | Project Owner | USC-GOV-AUDIT-VER-001; Project Context inventory; §§3–4 |
+| DA-14 | Reconcile Claude Project Context inventory against the dated 15 Dec 2026 baseline; identify the two governance registers, verify the versions of all 15 current Project Context documents, and update the controlled inventory through a subsequent controlled revision while preserving the original 13-document snapshot. Open / Not Started | Project Owner | USC-GOV-AUDIT-VER-001; Project Context inventory; §§3–4 |
 
 DA-10 in v0.1 combined acceptance of this register with the storage decision; in v0.2 these are DA-10 and DA-11. No action key has been reused for a different action.
 
