@@ -85,7 +85,7 @@ An independent Claude audit of this branch returned READY WITH CONDITIONS and ra
 | F-3 — DOC §8.3 omitted v0.6 status | Corrected: v0.6 is included as Draft — For Project Owner Review, not yet accepted. |
 | F-4 — “current v0.5 registers” was time-sensitive | Corrected to “the two v0.5 registers”. |
 | F-5 — Historical owner-acceptance statement lacked a named source | Added the v0.5 QA report §§2 and 6, PR #1 and merge commit as provenance to DEC-GOV-010/011 and the v0.5 acceptance records. |
-| F-6 — v0.6 revision-history descriptions were incomplete | Expanded both v0.6 revision-history entries. The ADR entry now explicitly lists the §1 approval record, §3 as-of-v0.6 label, §9.3 historical counts and Inventory paragraph, and §9.4 historical counts, in addition to the other v0.6 document-control corrections. |
+| F-6 — v0.6 revision-history descriptions were incomplete | Expanded both v0.6 revision-history entries. The ADR entry now explicitly lists the §1 approval record, §3 as-of-version marker from v0.5 to v0.6, §9.3 historical counts and Inventory paragraph, and §9.4 historical counts, in addition to the other v0.6 document-control corrections. |
 | F-7 — Prepared by field did not explain REG-006 scope | Clarified REG-006 as the v0.5 status transition and change-log task. |
 | F-8 — ADR §9.5 placement was untidy | Moved §9.5 before the closing “Not covered by this register” statement. |
 | F-9 — QA wording obscured evidence-text clarification | Clarified that decision statuses and selections were unchanged while supporting narrative/evidence wording for DEC-GOV-010/011 was made more traceable. This report now also records the F-1, F-3 and F-7 resolutions. |
@@ -103,7 +103,7 @@ A second read-only audit returned READY WITH CONDITIONS because the commit SHA u
 | Finding | Resolution |
 | --- | --- |
 | R-1 — Incorrect 40-character main commit SHA in five places | Corrected in DOC §8.5, ADR §9.5, QA §2, QA §5 and QA §6. The verified main commit is `3a75416305827cf8abf709e456243e069443b53e`. |
-| R-2 — Incomplete ADR v0.6 revision-history detail | Expanded the ADR v0.6 history row to include the §1 approval record, the §3 at-v0.6 inventory label, the §9.3 historical count and Inventory wording, and the §9.4 historical count wording. Updated the QA description accordingly. |
+| R-2 — Incomplete ADR v0.6 revision-history detail | Expanded the ADR v0.6 history row to include the §1 approval record, the §3 as-of-version marker from v0.5 to v0.6, the §9.3 historical count and Inventory wording, and the §9.4 historical count wording. Updated the QA description accordingly. |
 | R-3 — Source reference cited §2 but not the publication evidence in §6 | Updated the DOC and ADR historical approval records and the QA report to cite §§2 and 6 of the v0.5 report. |
 | R-4 — PR draft status not independently visible to the second auditor | Checked directly through the connected GitHub integration: PR #2 is Open and Draft, not merged. |
 
