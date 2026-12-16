@@ -11,8 +11,8 @@ Thirteen documents are registered from the Claude Project Context, and none is a
 | Document ID | USC-GOV-DOC-REG-001, as specified in task USC-GOV-REG-001 |
 | Title | Master Document Register |
 | Version | 0.5 |
-| Status | Draft — For Project Owner Review |
-| Approval record | Version 0.2 was accepted by the Project Owner on 15 Dec 2026 without substantive amendments (DEC-GOV-008, Approved; task USC-GOV-REG-003) and is preserved in artifact revision 44. Version 0.3 (task USC-GOV-REG-004, artifact revision 89) and version 0.4 (task USC-GOV-REG-005, artifact revision 94) are previous Draft revisions. Version 0.5 is Draft — For Project Owner Review and has not been accepted. At the date of this revision (16 Dec 2026), the copy in the Claude Project Context held v0.3. See §8.3 and §8.4 |
+| Status | Approved — Project Owner Accepted |
+| Approval record | Version 0.2 was accepted by the Project Owner on 15 Dec 2026 without substantive amendments (DEC-GOV-008, Approved; task USC-GOV-REG-003) and is preserved in artifact revision 44. Version 0.3 (task USC-GOV-REG-004, artifact revision 89) and version 0.4 (task USC-GOV-REG-005, artifact revision 94) are previous Draft revisions. Version 0.5 was accepted by the Project Owner on 16 Dec 2026 as the current controlled document (DEC-GOV-010, Approved; task USC-GOV-REG-006). At the date of this revision (16 Dec 2026), the copy in the Claude Project Context held v0.3. See §8.3 and §8.4 |
 | Category | Governance register |
 | Approval authority | Project Owner |
 | Prepared by | Claude, under task USC-GOV-REG-001; revised under tasks USC-GOV-REG-002 (v0.2), USC-GOV-REG-003 (v0.2 status transition), USC-GOV-REG-004 (v0.3), USC-GOV-REG-005 (v0.4), and the Project Owner-approved v0.5 correction package |
@@ -30,7 +30,8 @@ Thirteen documents are registered from the Claude Project Context, and none is a
 | 0.2 (status transition) | 15 Dec 2026 | Administrative approval record under task USC-GOV-REG-003. The Project Owner accepted this register, v0.2, without substantive amendments (DEC-GOV-008, Approved). Only the following were changed: the document status; the approval record (document control and §8.3); the closure of DA-10 and DA-12 and the status of DEC-GOV-008 and DEC-GOV-009, as shown in §8.1 and §8.2; the count of open actions in §8; the introductory sentence of Section 7; the end-of-document line; and this row. No other content of v0.2 was altered, and the version number was not changed. | Approved — Project Owner Accepted |
 | 0.3 | 15 Dec 2026 | Revised under task USC-GOV-REG-004, after the Project Owner confirmed ARC-REV-001 v0.2 and PRD-001 v0.2 as working replacement baselines on 15 Dec 2026 (DEC-GOV-003 and DEC-GOV-007, Approved). Changes: (a) DR-03 and DR-04 record the confirmation; their stated status and register status are unchanged; (b) DM-31 and DM-32 changed from Status Unverified to Superseded, with the note that the original v0.1 texts were not recovered kept; (c) DA-01 and DA-02 closed (Closed / Completed); (d) the Superseded and Status Unverified definitions, the lead paragraph, §3 introduction, A1.3, §4 introduction, A2.3, §6 introduction, §6.1, §6.2, §6.4, the §7 introduction, §8 and §8.1 to §8.3 updated to match; (e) new §8.4, the baseline confirmation record; (f) version, status, approval record, companion-register version and end line. The accepted v0.2 text is preserved in the artifact revision history (revision 44). No governance rule was changed and no registered document was modified. | Draft — For Project Owner Review |
 | 0.4 | 16 Dec 2026 | Revised under task USC-GOV-REG-005, a coordinated revision with USC-GOV-ADR-REG-001 v0.4. The companion-register reference is updated from USC-GOV-ADR-REG-001 v0.3 to v0.4. The version, approval record, prepared-by field and end line are updated to record the revision. The three wording corrections of task USC-GOV-REG-005 concern the Architecture Decision Register only. The document inventory snapshot (§3 and §4) and the governance rules were not changed, and no registered document was modified. Version 0.3 remains the previous draft revision (artifact revision 89), and the accepted v0.2 text remains in revision 44. At the date of the v0.4 revision (16 Dec 2026), the copy in the Claude Project Context held v0.3. | Draft — For Project Owner Review |
-| 0.5 | 16 Dec 2026 | Revised under the Project Owner-approved v0.5 correction package following USC-GOV-AUDIT-VER-001. Updated current version and approval-history wording; synchronized the companion-register reference; timestamped the Claude Project Context copy statement; added DA-14 for Project Context inventory reconciliation and updated the open-action count. The original 13-document inventory snapshot, all four governance approvals, the 213 decision records and their statuses, all technical specifications, and all ADR statuses are unchanged. No technical decision was approved and no implementation was authorized. The accepted v0.2 baseline remains in artifact revision 44; v0.3 and v0.4 remain in revisions 89 and 94. The v0.5 artifact revision will be assigned upon publication. | Draft — For Project Owner Review |
+| 0.5 | 16 Dec 2026 | Revised under the Project Owner-approved v0.5 correction package following USC-GOV-AUDIT-VER-001. Updated current version and approval-history wording; synchronized the companion-register reference; timestamped the Claude Project Context copy statement; added DA-14 for Project Context inventory reconciliation and updated the open-action count. At initial v0.5 issue, the original 13-document inventory snapshot, all four governance approvals, and the original 213 decision records and their statuses were unchanged. The later v0.5 status transition is recorded separately below; it does not change the original 213 records or approve any technical decision. The accepted v0.2 baseline remains in artifact revision 44; v0.3 and v0.4 remain in revisions 89 and 94. The v0.5 artifact revision will be assigned upon publication. | Draft — For Project Owner Review |
+| 0.5 (status transition) | 16 Dec 2026 | Administrative approval record under task USC-GOV-REG-006. The Project Owner separately accepted this register, v0.5, as the current controlled document (DEC-GOV-010, Approved) and the companion Architecture Decision Register v0.5 (DEC-GOV-011, Approved). Only the document status, approval record, current-version status and end-of-document line were changed. No technical decision, engineering model, equipment rating or technical specification was approved; the version number remains 0.5. | Approved — Project Owner Accepted |
 
 ## 2. Purpose, scope and definitions
 
@@ -291,7 +292,7 @@ These rules are part of this register and were accepted with it on 15 Dec 2026 (
 
 ## 8. Outstanding actions
 
-Fourteen actions are recorded: ten remain open, and DA-01, DA-02, DA-10 and DA-12 were closed on 15 Dec 2026 (§8.3 and §8.4). The governance acceptance decisions are listed first. Each is a separate Project Owner decision: none is combined with another, and taking one does not imply any other. The same decisions appear in USC-GOV-ADR-REG-001 §9 under the action keys shown.
+Fourteen actions are recorded: ten remain open, and DA-01, DA-02, DA-10 and DA-12 were closed on 15 Dec 2026 (§8.3 and §8.4). The governance acceptance decisions are listed first. Each is a separate Project Owner decision: none is combined with another, and taking one does not imply any other. The same decisions appear in USC-GOV-ADR-REG-001 §9. The v0.5 acceptances are recorded as completed owner decisions and require no separate follow-up action key.
 
 **8.1 Governance acceptance decisions**
 
@@ -299,6 +300,8 @@ Fourteen actions are recorded: ten remain open, and DA-01, DA-02, DA-10 and DA-1
 | --- | --- | --- | --- |
 | Accept, amend or reject USC-GOV-DOC-REG-001 (this register) | DEC-GOV-008 — Approved, 15 Dec 2026 | DA-10 — Closed / Completed | RA-09 — Closed / Completed |
 | Accept, amend or reject USC-GOV-ADR-REG-001 | DEC-GOV-009 — Approved, 15 Dec 2026 | DA-12 — Closed / Completed | RA-10 — Closed / Completed |
+| Accept USC-GOV-DOC-REG-001 (this register), version under decision: v0.5 | DEC-GOV-010 — Approved, 16 Dec 2026 | — (completed with approval) | — (see ADR Register §9.1) |
+| Accept USC-GOV-ADR-REG-001, version under decision: v0.5 | DEC-GOV-011 — Approved, 16 Dec 2026 | — (completed with approval) | — (see ADR Register §9.1) |
 | Confirm or reject ARC-REV-001 v0.2 as the Stage 71 replacement baseline, including reuse of its ID | DEC-GOV-003 — Approved, 15 Dec 2026 | DA-01 — Closed / Completed | RA-11 — Closed / Completed |
 | Confirm or reject PRD-001 v0.2 as the Stage 72 replacement baseline, including reuse of its ID | DEC-GOV-007 — Approved, 15 Dec 2026 | DA-02 — Closed / Completed | RA-12 — Closed / Completed |
 | Decide the control status of the Cross-Document Architecture Integration Review (DM-33) | DEC-GOV-005 | DA-03 | RA-13 |
@@ -328,7 +331,7 @@ Accepting a register accepts that version’s content as the controlled record. 
 
 DA-10 in v0.1 combined acceptance of this register with the storage decision; in v0.2 these are DA-10 and DA-11. No action key has been reused for a different action.
 
-**8.3 Approval record**
+**8.3 Approval records**
 
 | Item | Entry |
 | --- | --- |
@@ -338,16 +341,31 @@ DA-10 in v0.1 combined acceptance of this register with the storage decision; in
 | Owner statement | “I confirm acceptance of both registers v0.2.” Recorded under task USC-GOV-REG-003 |
 | Decision record | DEC-GOV-008 — Approved. Selected decision: accept the respective governance register, version 0.2, without substantive amendments |
 | Companion record | DEC-GOV-009 — Approved on the same date, as a separate decision, for USC-GOV-ADR-REG-001 v0.2 |
-| Document status | Version 0.2: Approved — Project Owner Accepted, with document ID USC-GOV-DOC-REG-001 and version number unchanged by the transition. Version 0.3: Draft — For Project Owner Review, previous draft revision. Version 0.4: Draft — For Project Owner Review, previous draft revision. Version 0.5: Draft — For Project Owner Review; not accepted |
+| Document status | Version 0.2: Approved — Project Owner Accepted, with document ID USC-GOV-DOC-REG-001 and version number unchanged by the transition. Version 0.3: Draft — For Project Owner Review, previous draft revision. Version 0.4: Draft — For Project Owner Review, previous draft revision. Version 0.5: Approved — Project Owner Accepted on 16 Dec 2026 (DEC-GOV-010) |
 | Actions closed | DA-10 (this register) and DA-12 (the Architecture Decision Register), with the linked RA-09 and RA-10 |
 | Nature of the change | Administrative status transition, not a technical revision. The accepted baseline is the complete v0.2 text issued on 15 Dec 2026 |
 | Not approved by this acceptance | ADR-01 to ADR-15 (ADR-15 remains Proposed — Pending Project Owner Approval); ARC-REV-001 v0.2 (Stage 71) and PRD-001 v0.2 (Stage 72), which were confirmed separately under task USC-GOV-REG-004 (§8.4); DEC-GOV-001 to DEC-GOV-007, of which DEC-GOV-003 and DEC-GOV-007 were approved separately under task USC-GOV-REG-004; BL-09, BL-25, BL-26 and BL-27; any engineering model, equipment rating or technical specification |
 
-Governance interpretation. This register and USC-GOV-ADR-REG-001 v0.2 are accepted as the project’s official working document and decision records. The governance rules in Section 7 apply as written in the accepted v0.2; v0.3 changes none of them. The separate approval decisions listed above remain with the Project Owner.
+
+**Current-version approval record — v0.5**
+
+| Item | Entry |
+| --- | --- |
+| Approved document | USC-GOV-DOC-REG-001 — Master Document Register, v0.5 |
+| Approver and authority | Project Owner |
+| Date | 16 Dec 2026 |
+| Owner statement | The Project Owner accepted the proposed formal acceptance of both v0.5 registers in this conversation. Each register acceptance is recorded as a separate owner decision. |
+| Decision record | DEC-GOV-010 — Approved. Selected decision: accept the Master Document Register v0.5 as the current controlled document without substantive amendment. |
+| Companion decision | DEC-GOV-011 — Approved on the same date, as a separate decision, for USC-GOV-ADR-REG-001 v0.5. |
+| Document status | Approved — Project Owner Accepted |
+| Nature of the change | Administrative approval/status transition, not a technical revision. The document version remains 0.5. |
+| Not approved by this acceptance | ADR-01 to ADR-15; engineering recommendations, architecture corrections, models, equipment ratings or technical specifications; and any implementation. The technical content of Stage 71 and Stage 72 remains Draft. |
+
+Governance interpretation. The v0.2 register editions were accepted on 15 Dec 2026 under DEC-GOV-008 and DEC-GOV-009. The current v0.5 editions were separately accepted on 16 Dec 2026 under DEC-GOV-010 and DEC-GOV-011. Acceptance of the current document versions confirms them as controlled governance records; it does not approve ADR-01 to ADR-15 or any technical content.
 
 Inventory snapshot. Sections 3 and 4 preserve the original 13-document inventory in the Claude Project Context at the review date, 15 Dec 2026. At the date of this revision (16 Dec 2026), the copy in the Claude Project Context held v0.3. The inventory of all 15 current Project Context documents has not yet been reconciled; DA-14 records this open document-control action. The original 13-document snapshot is retained unchanged.
 
-Versioning. Governance rule 4 increments the version for every revision. The v0.2 status transition was not a revision, so the version stayed 0.2 and a revision-history row records it. A numbering convention for approved issues remains proposed for owner decision and has not been applied. Version 0.3 followed rule 4 as an ordinary revision and is preserved in artifact revision 89. Version 0.4 is a further ordinary revision under rule 4 and is preserved in artifact revision 94. Version 0.5 is an ordinary revision under rule 4, remains Draft — For Project Owner Review and has not been accepted. Its artifact revision is to be assigned upon publication. The accepted v0.2 baseline remains preserved in artifact revision 44; the v0.3 and v0.4 draft revisions remain preserved in revisions 89 and 94 respectively.
+Versioning. Governance rule 4 increments the version for every revision. The v0.2 status transition was not a revision, so the version stayed 0.2 and a revision-history row records it. A numbering convention for approved issues remains proposed for owner decision and has not been applied. Version 0.3 followed rule 4 as an ordinary revision and is preserved in artifact revision 89. Version 0.4 is a further ordinary revision under rule 4 and is preserved in artifact revision 94. Version 0.5 is an ordinary revision under rule 4. Its status changed from Draft — For Project Owner Review to Approved — Project Owner Accepted on 16 Dec 2026; this was an administrative status transition, not a new numbered revision. The v0.5 artifact revision is to be assigned if published as a Claude Artifact; a GitHub commit is not a Claude Artifact revision. The accepted v0.2 baseline remains preserved in artifact revision 44; the v0.3 and v0.4 draft revisions remain preserved in revisions 89 and 94 respectively.
 
 **8.4 Baseline confirmation record**
 
@@ -368,4 +386,4 @@ Scope of the confirmation. The confirmation makes both documents the current wor
 
 Reconstruction notices. Governance rule 6 says that a replacement baseline keeps its reconstruction notice “until the owner accepts it”. The Project Owner accepted both documents and, in the same decision, instructed that the notices be preserved. They are preserved. The wording of rule 6 is unchanged in v0.3, and aligning it with this instruction is left to the Project Owner (§6.4).
 
-**End of document — USC-GOV-DOC-REG-001 v0.5 — Draft — For Project Owner Review.**
+**End of document — USC-GOV-DOC-REG-001 v0.5 — Approved — Project Owner Accepted.**
