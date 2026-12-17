@@ -1,5 +1,6 @@
 # USC-GOV-REG-v0.7 — DA-14 Reconciliation and QA Report
 
+**Status update (17 Dec 2026, after publication):** The Project Owner accepted both v0.7 registers (DEC-GOV-014 and DEC-GOV-015); they are now Approved — Project Owner Accepted. See §10. Sections 1 to 9 and the status lines below are kept unchanged as the record of the package at preparation, before acceptance.  
 **Prepared:** 17 Dec 2026  
 **Governance task:** v0.7 DA-14 reconciliation draft (no separate task identifier assigned)  
 **Current status:** Both v0.7 registers are Draft — For Project Owner Review; the v0.6 registers remain the current approved controlled editions  
@@ -143,3 +144,110 @@ The checks were run against the complete v0.7 file contents on the working branc
 ## 9. Publication and approval boundary
 
 This package is proposed through a Pull Request to `main` for Project Owner review. The Pull Request is not merged by this task. Both v0.7 registers remain Draft — For Project Owner Review, and the v0.6 registers remain the current approved controlled editions until the Project Owner decides otherwise. Merging would publish the files only. Accepting either v0.7 register requires a separate, express Project Owner decision. No Claude Project Context synchronization was performed.
+
+## 10. Addendum — Project Owner acceptance and status transition (17 Dec 2026)
+
+This addendum records events after §§1–9 were written. Sections 1 to 9 are kept unchanged as the historical account of the v0.7 package before acceptance, including its Draft status and the pre-merge state of Pull Request #3.
+
+### 10.1 Publication of v0.7 (Pull Request #3)
+
+Pull Request #3 was opened as a draft on 17 Dec 2026, from `draft/governance-v0.7-da14-reconciliation` at head commit `e73480f97d4741aa511cfd387c3a63043032fea5`. After the Project Owner authorized the merge, it was merged into `main` on 17 Dec 2026 at 11:56:44 UTC, with merge commit `c46c5e95bbcf8a7c6f0fd4a271218ff9ef37abfc`. Both values were verified through the GitHub API before the status transition was prepared. The three v0.7 files on `main` at that commit have these blob SHAs, identical to the PR #3 head:
+
+| File | Blob SHA |
+| --- | --- |
+| USC-GOV-DOC-REG-001 — Master Document Register v0.7 | `ae56ce7e1273371962300dfcae65620dcdfc5d10` |
+| USC-GOV-ADR-REG-001 — Architecture Decision Register (1) v0.7 | `6149b9dc1300d6b93fe4f405c088e2de556b47ef` |
+| USC-GOV-REG-v0.7 — DA-14 Reconciliation and QA Report | `a45cad342b3546e7e6d16454573b8ea44cb4f5f3` |
+
+### 10.2 Project Owner acceptance
+
+On 17 Dec 2026, the Project Owner expressly accepted both v0.7 registers as administrative controlled documents and authorized the merge of Pull Request #3. No separate task identifier was assigned. The two acceptances are separate decisions:
+
+| Decision | Register | Status | Record |
+| --- | --- | --- | --- |
+| DEC-GOV-014 | USC-GOV-DOC-REG-001 — Master Document Register v0.7 | Approved — Project Owner Accepted | DOC §8.1 and §8.3; ADR §6 and §9.1 |
+| DEC-GOV-015 | USC-GOV-ADR-REG-001 — Architecture Decision Register v0.7 | Approved — Project Owner Accepted | ADR §6, §9.1 and §9.3; DOC §8.1 |
+
+The acceptance is administrative and confirms the two v0.7 editions as controlled governance records. It does not approve ADR-01 to ADR-15, or any other technical decision, engineering model, equipment rating or technical specification, and it does not authorize implementation. The v0.7 editions are now the current approved controlled registers, and the v0.6 editions are the previous approved editions. The v0.6 files on `main` are not modified.
+
+### 10.3 Status-transition changes
+
+The status transition was prepared on branch `draft/governance-v0.7-owner-acceptance` from `main` at `c46c5e95bbcf8a7c6f0fd4a271218ff9ef37abfc`. The version number remains 0.7: this is an administrative status transition, not a new numbered revision.
+
+**Master Document Register v0.7**
+
+- Status changed to Approved — Project Owner Accepted.
+- The §1 approval record now records v0.6 as the previous approved edition and v0.7 as the current one (DEC-GOV-014).
+- The Prepared by field records the status transition.
+- The companion-register field now names Architecture Decision Register v0.7 as the current approved companion edition (DEC-GOV-015) and v0.6 as the previous approved edition.
+- The §8 introduction was updated.
+- §8.1 has two separate v0.7 acceptance rows.
+- The §8.3 Document status row was updated.
+- The v0.6 approval-record heading is now Previous-version, and a current-version approval record for v0.7 was added.
+- The Governance interpretation and Versioning paragraphs were updated.
+- In the §8.6 governance-register states table, the v0.6 entry now reads "the current approved editions at the time of the audit and of the v0.7 draft", so that it stays accurate after acceptance. The audit findings themselves are unchanged.
+- The end line was updated, and a "0.7 (status transition)" revision-history row was appended.
+
+**Architecture Decision Register v0.7**
+
+- **New records.** DEC-GOV-014 and DEC-GOV-015 were added to §6 as two separate Approved governance acceptance records.
+- **Dependent counts and statements updated** in:
+  - the lead paragraph;
+  - the Approved definition in §2;
+  - §3: the governance-approval statement, the count tables, the as-of-version sentence and the check line;
+  - §6: the heading, introduction and inventory total;
+  - the §8 and §9 introductions, and §9.1;
+  - §9.3: the Document status row, the v0.6 approval-record heading (now Previous-version), a new current-version approval record for v0.7, and the Versioning paragraph;
+  - the closing scope statement.
+- **§1.** The status, approval record, Prepared by and companion-register fields were updated. The companion field now names Master Document Register v0.7 as the current approved companion edition (DEC-GOV-014).
+- **§9.6.** The v0.6 statement received the same time qualifier as DOC §8.6.
+- **End matter.** The end line was updated, and a "0.7 (status transition)" revision-history row was appended.
+
+### 10.4 Updated decision inventory
+
+| Measure | Before the transition | After the transition |
+| --- | --- | --- |
+| Total decision records | 217 | 219 |
+| Approved | 30 | 32 |
+| Proposed | 19 | 19 |
+| Open | 160 | 160 |
+| Deferred | 7 | 7 |
+| Requires Verification | 1 | 1 |
+| Governance records (DEC-GOV) | 13 (8 Approved, 5 Open) | 15 (10 Approved, 5 Open) |
+
+Check: 28 + 15 + 130 + 31 + 15 = 219. The two new records are DEC-GOV-014 and DEC-GOV-015, both Approved. Every other record keeps its ID, status and row text.
+
+### 10.5 Status-transition QA results
+
+The checks were run against the full file contents on `draft/governance-v0.7-owner-acceptance`, comparing them with the v0.7 files on `main` at `c46c5e95bbcf8a7c6f0fd4a271218ff9ef37abfc`.
+
+| Check | Result |
+| --- | --- |
+| Preconditions: `main` HEAD and absence of DEC-GOV-014/015 | PASS — `main` at `c46c5e95bbcf8a7c6f0fd4a271218ff9ef37abfc`; no prior DEC-GOV-014 or DEC-GOV-015 record. The only earlier occurrence is the §7 row of this report stating that none existed |
+| Two owner-acceptance records exist and are separate | PASS — DEC-GOV-014 (DOC v0.7) and DEC-GOV-015 (ADR v0.7), each Approved, dated 17 Dec 2026 and naming the other as companion |
+| Both registers state Approved — Project Owner Accepted | PASS — status field, Document status rows and end lines |
+| Each register names the other's v0.7 as the current approved companion edition | PASS — DOC → ADR v0.7 (DEC-GOV-015); ADR → DOC v0.7 (DEC-GOV-014) |
+| v0.6 recorded as the previous approved edition | PASS — §1 approval records, companion fields, Document status rows and Previous-version record headings in both registers |
+| ADR register record count, parsed independently from the tables | PASS — 219 unique IDs, no duplicates |
+| ADR status distribution | PASS — 32 / 19 / 160 / 7 / 1. By section: BL 28, ADR 15, DEC 130, MPB-OD 11, PRD-TBD 20, DEC-GOV 15 (10 Approved, 5 Open) |
+| All 217 prior records retain ID, status and row text | PASS |
+| ADR-01 to ADR-15 | PASS — all Proposed — Pending Project Owner Approval |
+| Stated counts agree with the parsed counts | PASS — lead paragraph, §2, §3 tables and check line, §6 heading and inventory total. No stale current "217", "eight" or "13 governance" statement remains |
+| Document Register actions | PASS — §8.2 byte-identical; 14 actions, 10 open and 4 closed; DA-14 Open / Partially Completed |
+| Protected content | PASS — DOC §§2–7 (including the 13-document snapshot), §8.2, §8.4 and §8.5 byte-identical. ADR §§4, 5 and 7, rules 1–11, §§9.2, 9.4 and 9.5 byte-identical. §8.6 and §9.6 changed by one time qualifier each |
+| Governance acceptance tables (DOC §8.1, ADR §9.1) | PASS — separate v0.7 rows for DEC-GOV-014 and DEC-GOV-015 in both |
+| Revision history | PASS — all earlier rows verbatim; a "0.7 (status transition)" row appended last in each register |
+| No remaining statement that v0.7 is a Draft, outside revision history | PASS |
+| No technical approval or implementation authorization introduced | PASS — every added mention of authorization is negated or refers to the PR #3 merge; no ADR changed status |
+| No DEC-GOV-016 or later; no invented task identifier | PASS |
+| Table structure | PASS — every row has its header's column count |
+| §§1–9 of this report | PASS — kept unchanged; this addendum and the status-update line are additions only |
+| Diff against `main` | PASS — exactly the three existing v0.7 files modified; no added, deleted, renamed or unrelated files; v0.6 and earlier files untouched |
+
+### 10.6 Unresolved items after acceptance
+
+1. **DA-14 remains Open / Partially Completed.** The synchronization limitations in §5 are unchanged.
+2. **Project Knowledge.** No Claude Project Knowledge synchronization was performed. The v0.7 registers are not confirmed as present in Project Knowledge.
+3. **Task identifier.** None was assigned to the v0.7 revision or to its status transition.
+4. **Legacy copies.** Whether the two legacy register copies in Project Knowledge are retained, relabelled or removed is still not decided.
+5. **Publication.** The status transition is proposed through a separate Pull Request. It takes effect on `main` only when the Project Owner authorizes its merge.
