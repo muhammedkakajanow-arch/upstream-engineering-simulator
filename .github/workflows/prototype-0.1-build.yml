@@ -57,7 +57,9 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - uses: android-actions/setup-android@v3
+      # GitHub-hosted ubuntu runners ship the Android SDK (ANDROID_HOME set).
+      - name: Show Android SDK location
+        run: echo "ANDROID_HOME=$ANDROID_HOME" && ls "$ANDROID_HOME/platforms"
       - run: npm ci
       - run: npm run build
       - run: npx cap sync android
