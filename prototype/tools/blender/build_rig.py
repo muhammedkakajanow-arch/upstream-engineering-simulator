@@ -9,6 +9,11 @@ Outputs (glTF 2.0 binary, Y-up, metres):
     rig_main.glb   static rig + named animated/highlight nodes
     top_drive.glb  travelling block + top drive (moved at runtime)
     rig_layout.json  key points used by the runtime (flow path, hose ends)
+    detail_kit.glb   small repeated parts (valves, flanges, unions, pipe
+                     supports, gauges), one node per <kit>__<material>,
+                     authored at the origin (ROADMAP 1b.1a)
+    rig_details.json instance placements of the kit parts; the runtime
+                     draws each <kit>__<material> as ONE THREE.InstancedMesh
 
 ENGINEERING STATUS: every dimension below is ILLUSTRATIVE (Class C).
 Proportions are chosen to look plausible for a generic modern land rig;
@@ -22,6 +27,7 @@ Z-up space internally; the glTF exporter converts back to Y-up.
 import json
 import math
 import os
+import re
 import sys
 
 import bpy  # noqa: E402  (must precede bmesh)
@@ -95,7 +101,7 @@ class Asset:
 
     def __init__(self):
         self.parts = {}
-        self.tris = 0
+        self.tris_by_node = {}  # filled by export(), after vertex welding
 
     def bm(self, node, mat):
         key = (node, mat)
@@ -187,6 +193,20 @@ def pipe(a, mat, pts, r, seg=12, node='static', flanges=True):
             d = (V(*q) - V(*p)).normalized() * 0.04
             P = V(*p) + d
             rod(a, mat, (P.x, P.z, -P.y), p, r * 1.45, seg, node, caps=True)
+
+
+def ring(a, mat, c, R, r, axis='y', seg=16, node='static'):
+    """Torus-like ring (handwheel) made of short rods; circle normal = axis."""
+    def pt(k):
+        t = 2 * math.pi * k / seg
+        u, v = R * math.cos(t), R * math.sin(t)
+        if axis == 'y':
+            return (c[0] + u, c[1], c[2] + v)
+        if axis == 'x':
+            return (c[0], c[1] + u, c[2] + v)
+        return (c[0] + u, c[1] + v, c[2])
+    for k in range(seg):
+        rod(a, mat, pt(k), pt(k + 1), r, 6, node)
 
 
 def rail(a, p, q, h=1.07, mat='Paint_Yellow', posts=True, node='static'):
@@ -454,7 +474,7 @@ def build_mast(a):
         rod(a, Y, (x, yy, -0.24), (x, yy, 0.24), 0.016, 5)
 
 
-def build_tank(a, cx, cz, agitators=(-2.75, 2.75), ladder=False):
+def build_tank(a, cx, cz, agitators=(-2.75, 2.75), ladder=False, suction_x=None):
     L, W = 11.0, 3.0
     for s in (-1, 1):
         box(a, 'Paint_Dark', (cx, 0.15, cz + s * 1.2), (L, 0.3, 0.3))
@@ -474,9 +494,10 @@ def build_tank(a, cx, cz, agitators=(-2.75, 2.75), ladder=False):
         box(a, 'Paint_Grey', (x, 3.0, cz), (0.6, 0.45, 0.6), bevel=0.03)
         cyl(a, 'Paint_Blue', (x + 0.55, 3.02, cz), 0.22, 0.6, axis='x', seg=16)
         cyl(a, 'Paint_Grey', (x + 0.88, 3.02, cz), 0.16, 0.08, axis='x', seg=16)
-    # suction outlet stub on the pump side
-    for x in (cx - 3.0,):
-        rod(a, 'Line_Suction', (x, 0.62, cz + W / 2), (x, 0.62, cz + W / 2 + 0.25), 0.2, 12, caps=True)
+    # suction outlet stub on the pump side, aligned with the suction line
+    # (0.4 placed it at cx - 3.0, 6 m away from the pipe it should feed)
+    if suction_x is not None:
+        rod(a, 'Line_Suction', (suction_x, 0.62, cz + W / 2), (suction_x, 0.62, cz + W / 2 + 0.25), 0.2, 12, caps=True)
     if ladder:
         xe = cx + L / 2 + 0.25
         for s in (-1, 1):
@@ -588,7 +609,8 @@ def build_site(a):
     # mud system
     tanks = [(3.0, True), (-8.75, False), (-20.5, False)]
     for cx, ladder in tanks:
-        build_tank(a, cx, 14.0, agitators=((2.75,) if cx == 3.0 else (-2.75, 2.75)), ladder=ladder)
+        build_tank(a, cx, 14.0, agitators=((2.75,) if cx == 3.0 else (-2.75, 2.75)), ladder=ladder,
+                   suction_x=None if cx == 3.0 else cx + 3.0)
     build_shaker(a, 0.5, 14.1)
     build_pump(a, 1, -14.0, 22.0)
     build_pump(a, 2, -4.0, 22.0)
@@ -638,8 +660,7 @@ def build_piping(a):
     pipe(a, 'Line_Discharge', route, 0.1, 12, 'line_discharge')
     for y in (11.0, 15.0, 19.0, 23.0):
         box(a, 'Paint_Dark', (-2.78, y, -2.78), (0.36, 0.12, 0.36))
-    for z in (6.0, 1.0, -3.0):
-        box(a, 'Paint_Dark', (-6.8, 0.15, z), (0.5, 0.3, 0.3))
+    # (0.4 ground-run support blocks are replaced by instanced 'support_low' parts, see build_pipework_detail)
     # Return flowline (bell nipple -> shaker)
     ret = [(0.0, 5.8, 0.3), (0.0, 5.8, 1.0), (0.5, 4.8, 12.6)]
     pipe(a, 'Line_Return', ret, 0.16, 14, 'line_return')
@@ -652,6 +673,223 @@ def build_piping(a):
         [0.5, 4.2, 14.1], [0.5, 1.6, 14.1], [-17.5, 1.6, 14.1], [-17.5, 0.62, 15.75], [-17.5, 0.62, hdr_z],
         [-11.6, 0.62, hdr_z], [-11.6, 0.62, 20.5], [-11.45, 1.3, 21.0], [-11.45, 2.32, 20.9],
         [-11.45, 2.32, 20.35], [-11.45, 0.3, 20.35], [-11.45, 0.3, dis_z]] + [list(p) for p in route]
+
+
+# ------------------------------------------------- instanced detail kit (1b.1a)
+# Each kit part is authored ONCE at the origin in a canonical pose:
+#   local +X = pipe axis, local +Y = stem / handle / "up", local +Z = X x Y.
+# 'nominal_r' is the pipe radius the part fits at scale 1; a placement scales it
+# uniformly to the actual line. Shapes are generic and ILLUSTRATIVE (Class C):
+# no manufacturer design, pressure rating or size standard is represented.
+# Kit parts must NOT use 'Line_*' materials (the runtime animates those by name).
+KIT_INFO = {
+    'valve_gate': {'nominal_r': 0.10, 'shadow': True, 'desc': 'flanged gate valve, rising stem + handwheel'},
+    'valve_butterfly': {'nominal_r': 0.18, 'shadow': True, 'desc': 'wafer butterfly valve between flanges, lever'},
+    'valve_ball': {'nominal_r': 0.05, 'shadow': False, 'desc': 'small threaded ball valve, lever'},
+    'flange_bolted': {'nominal_r': 0.10, 'shadow': True, 'desc': 'bolted flange pair, 8 studs + nuts'},
+    'union_hammer': {'nominal_r': 0.10, 'shadow': True, 'desc': 'wing (hammer) union, 3 lugs'},
+    'support_low': {'nominal_r': 0.10, 'shadow': True, 'desc': 'pipe stand, pipe centre 0.30 m above grade'},
+    'support_mid': {'nominal_r': 0.18, 'shadow': True, 'desc': 'H-frame pipe stand, pipe centre 0.62 m above grade'},
+    'gauge': {'nominal_r': 0.10, 'shadow': False, 'desc': 'back-connection pressure gauge, dial faces +Z'},
+}
+
+
+def _bolt_circle(n, R, phase=0.0):
+    return [(R * math.sin(2 * math.pi * k / n + phase), R * math.cos(2 * math.pi * k / n + phase)) for k in range(n)]
+
+
+def build_kit(a):
+    # gate valve -------------------------------------------------------------
+    n, B, H = 'valve_gate', 'Paint_Grey', 'Paint_Red'
+    cyl(a, B, (0, 0, 0), 0.13, 0.36, axis='x', seg=16, node=n)
+    sphere(a, B, (0, 0, 0), 0.155, 14, node=n)
+    for s in (-1, 1):
+        cyl(a, B, (s * 0.2, 0, 0), 0.19, 0.04, axis='x', seg=20, node=n)
+        for y, z in _bolt_circle(8, 0.155, math.pi / 8):
+            cyl(a, B, (s * 0.2, y, z), 0.016, 0.08, axis='x', seg=6, node=n)
+    cyl(a, B, (0, 0.25, 0), 0.085, 0.24, seg=14, node=n)  # bonnet
+    cyl(a, B, (0, 0.16, 0), 0.125, 0.04, seg=16, node=n)  # bonnet flange
+    for s in (-1, 1):
+        beam(a, H, (0, 0.36, s * 0.06), (0, 0.6, s * 0.06), 0.03, node=n)  # yoke
+    box(a, H, (0, 0.6, 0), (0.06, 0.04, 0.16), node=n)
+    rod(a, H, (0, 0.36, 0), (0, 0.78, 0), 0.018, 8, node=n)  # stem
+    ring(a, H, (0, 0.68, 0), 0.17, 0.016, axis='y', seg=16, node=n)  # handwheel
+    for k in range(3):
+        t = 2 * math.pi * k / 3
+        rod(a, H, (0, 0.68, 0), (0.17 * math.cos(t), 0.68, 0.17 * math.sin(t)), 0.012, 5, node=n)
+    cyl(a, H, (0, 0.68, 0), 0.035, 0.05, seg=8, node=n)
+
+    # butterfly valve (wafer body clamped between two flanges) ----------------
+    n, B, H = 'valve_butterfly', 'Paint_Grey', 'Paint_Red'
+    cyl(a, B, (0, 0, 0), 0.25, 0.1, axis='x', seg=24, node=n)
+    for s in (-1, 1):
+        cyl(a, B, (s * 0.07, 0, 0), 0.3, 0.04, axis='x', seg=24, node=n)
+    for y, z in _bolt_circle(8, 0.27, math.pi / 8):
+        rod(a, B, (-0.13, y, z), (0.13, y, z), 0.016, 6, node=n)
+        for s in (-1, 1):
+            cyl(a, B, (s * 0.105, y, z), 0.027, 0.025, axis='x', seg=6, node=n)
+    cyl(a, B, (0, 0.33, 0), 0.05, 0.16, seg=10, node=n)  # neck
+    box(a, H, (0, 0.43, 0), (0.14, 0.04, 0.14), node=n)  # notch plate
+    beam(a, H, (-0.04, 0.47, 0), (0.4, 0.47, 0), 0.035, 0.025, node=n)  # lever: along pipe = open
+    box(a, H, (0.36, 0.47, 0), (0.1, 0.05, 0.05), node=n)
+
+    # small ball valve ----------------------------------------------------------
+    n, B, H = 'valve_ball', 'Steel_Bare', 'Paint_Red'
+    sphere(a, B, (0, 0, 0), 0.065, 12, node=n)
+    for s in (-1, 1):
+        cyl(a, B, (s * 0.08, 0, 0), 0.058, 0.05, axis='x', seg=6, node=n)
+    cyl(a, B, (0, 0.085, 0), 0.02, 0.05, seg=8, node=n)
+    beam(a, H, (-0.02, 0.115, 0), (0.22, 0.115, 0), 0.03, 0.012, node=n)
+
+    # bolted flange pair ------------------------------------------------------
+    n, B, S = 'flange_bolted', 'Paint_Dark', 'Steel_Bare'
+    for s in (-1, 1):
+        cyl(a, B, (s * 0.02, 0, 0), 0.2, 0.04, axis='x', seg=24, node=n)
+        cyl(a, B, (s * 0.065, 0, 0), 0.125, 0.05, axis='x', seg=16, node=n)  # hub
+    for y, z in _bolt_circle(8, 0.16, math.pi / 8):
+        rod(a, S, (-0.075, y, z), (0.075, y, z), 0.013, 6, node=n)
+        for s in (-1, 1):
+            cyl(a, S, (s * 0.052, y, z), 0.024, 0.022, axis='x', seg=6, node=n)
+
+    # hammer (wing) union -------------------------------------------------------
+    n, S = 'union_hammer', 'Steel_Bare'
+    cyl(a, S, (0, 0, 0), 0.165, 0.12, axis='x', seg=16, node=n)
+    for s in (-1, 1):
+        cyl(a, S, (s * 0.1, 0, 0), 0.125, 0.08, axis='x', seg=16, node=n)
+    for y, z in _bolt_circle(3, 1.0, math.pi / 6):
+        beam(a, S, (0, 0.15 * y, 0.15 * z), (0, 0.26 * y, 0.26 * z), 0.05, 0.085, up=(1, 0, 0), node=n)
+
+    # pipe stands (origin = pipe centre) ---------------------------------------
+    n, D = 'support_low', 'Paint_Dark'
+    box(a, D, (0, -0.295, 0), (0.3, 0.01, 0.4), node=n)
+    box(a, D, (0, -0.205, 0), (0.1, 0.17, 0.1), node=n)
+    box(a, D, (0, -0.11, 0), (0.14, 0.02, 0.42), node=n)  # saddle across the pipe
+    for s in (-1, 1):
+        box(a, D, (0, -0.15, s * 0.2), (0.12, 0.06, 0.02), node=n)
+    _ubolt(a, D, 0.105, -0.11, n)
+
+    n = 'support_mid'
+    box(a, D, (0, -0.615, 0), (0.3, 0.01, 0.7), node=n)
+    for s in (-1, 1):
+        box(a, D, (0, -0.405, s * 0.26), (0.12, 0.41, 0.1), node=n)
+        beam(a, D, (0, -0.6, s * 0.05), (0, -0.27, s * 0.25), 0.05, up=(1, 0, 0), node=n)
+    box(a, D, (0, -0.215, 0), (0.14, 0.07, 0.66), node=n)
+    _ubolt(a, D, 0.185, -0.18, n)
+
+    # back-connection pressure gauge (origin = tapping point on the pipe) -------
+    n, S, F = 'gauge', 'Steel_Bare', 'Paint_White'
+    rod(a, S, (0, 0, 0), (0, 0, 0.09), 0.011, 6, node=n)
+    cyl(a, S, (0, 0, 0.06), 0.02, 0.025, axis='z', seg=6, node=n)
+    cyl(a, S, (0, 0, 0.115), 0.075, 0.045, axis='z', seg=20, node=n)
+    cyl(a, F, (0, 0, 0.1385), 0.066, 0.003, axis='z', seg=20, node=n)
+    beam(a, S, (0, 0, 0.1415), (0.035, 0.035, 0.1415), 0.008, 0.003, up=(0, 0, 1), node=n)
+
+
+def _ubolt(a, mat, R, y_seat, node):
+    """U-bolt over a pipe along X: upper half ring + two legs down to the saddle."""
+    seg = 8
+    pts = [(0, R * math.sin(math.pi * k / seg), R * math.cos(math.pi * k / seg)) for k in range(seg + 1)]
+    for p, q in zip(pts, pts[1:]):
+        rod(a, mat, p, q, 0.009, 5, node)
+    for s in (-1, 1):
+        rod(a, mat, (0, 0, s * R), (0, y_seat, s * R), 0.009, 5, node)
+
+
+DETAILS = {}
+
+
+def place(kit, pos, axis=(1, 0, 0), up=(0, 1, 0), r=None, s=None):
+    """Record one kit instance. pos/axis/up are THREE.JS coords; r = line radius."""
+    X = Vector(axis).normalized()
+    U = Vector(up).normalized()
+    if abs(X.dot(U)) > 0.99:
+        raise ValueError(f'{kit}: axis and up are parallel at {pos}')
+    Y = (U - X * U.dot(X)).normalized()
+    Z = X.cross(Y)
+    q = Matrix((X, Y, Z)).transposed().to_quaternion()
+    if s is None:
+        s = 1.0 if r is None else r / KIT_INFO[kit]['nominal_r']
+    DETAILS.setdefault(kit, []).append([round(v, 4) for v in (pos[0], pos[1], pos[2], q.x, q.y, q.z, q.w, s)])
+
+
+AX_X, AX_Y, AX_Z = (1, 0, 0), (0, 1, 0), (0, 0, 1)
+
+
+def build_pipework_detail(a):
+    """Valves, flanges, unions, supports and gauges on the mud lines + new small lines.
+
+    Static (merged) geometry for the one-off pipe runs; repeated fittings are
+    recorded with place() and drawn instanced at runtime.
+    """
+    # --- suction side (tanks -> pumps), line r = 0.18 / 0.16 -------------------
+    for x in (-17.5, -5.75):  # tank 3 and tank 2 outlets
+        place('flange_bolted', (x, 0.62, 15.8), AX_Z, r=0.17)
+        place('valve_butterfly', (x, 0.62, 16.6), AX_Z, r=0.18)
+    for px in (-14.0, -4.0):  # pump suction branches
+        place('valve_butterfly', (px + 2.4, 0.62, 19.12), AX_Z, r=0.16)
+        place('flange_bolted', (px + 2.4, 0.62, 20.45), AX_Z, r=0.16)
+    for x in (-15.2, -13.4, -8.7, -3.7):
+        place('support_mid', (x, 0.62, 18.2), AX_X)
+
+    # --- discharge side (pumps -> standpipe), line r = 0.10 ---------------------
+    for px in (-14.0, -4.0):
+        place('flange_bolted', (px + 2.55, 2.32, 20.72), AX_Z, r=0.1)
+        place('valve_gate', (px + 2.55, 1.3, 20.35), AX_Y, up=AX_X, r=0.1)  # riser valve, stem east
+    for x in (-9.2, -5.6):
+        place('union_hammer', (x, 0.3, 19.6), AX_X)
+    for x in (-10.3, -7.4, -4.4):
+        place('support_low', (x, 0.3, 19.6), AX_X)
+    for z in (17.4, 10.6):
+        place('union_hammer', (-2.85, 0.3, z), AX_Z)
+    for z in (16.6, 11.6):
+        place('support_low', (-2.85, 0.3, z), AX_Z)
+    place('support_low', (-4.4, 0.3, 9.0), AX_X)
+    place('union_hammer', (-5.9, 0.3, 9.0), AX_X)
+    for z in (6.0, 1.0, -2.8):
+        place('support_low', (-6.8, 0.3, z), AX_Z)
+    place('valve_gate', (-6.8, 0.3, 3.4), AX_Z)  # ground isolation valve, stem up
+    place('union_hammer', (-6.8, 0.3, -1.4), AX_Z)
+    place('union_hammer', (-6.8, 3.2, -4.0), AX_Y, up=AX_X)
+    place('gauge', (-6.8, 1.6, -3.9), AX_X)
+    place('valve_gate', (-5.0, 7.6, -4.0), AX_X)  # standpipe valve at floor level, stem up
+    place('gauge', (-2.95, 8.9, -2.85), AX_X)  # standpipe gauge facing the driller's cabin (+z)
+    place('flange_bolted', (0.0, 5.8, 0.42), AX_Z, r=0.16)  # flowline at bell nipple
+
+    # --- equalizer lines between adjacent tanks (static pipe + instanced valve) --
+    for x0, x1 in ((-3.3, -2.45), (-15.05, -14.2)):
+        rod(a, 'Paint_Grey', (x0, 1.0, 13.0), (x1, 1.0, 13.0), 0.12, 12)
+        place('valve_butterfly', ((x0 + x1) / 2, 1.0, 13.0), AX_X, r=0.12)
+
+    # --- mud-gun lines on tanks 2 and 3 (static) + ball valves (instanced) -----
+    for cx in (-8.75, -20.5):
+        z, y = 15.25, 3.0
+        x_feed = cx - 5.7
+        pipe(a, 'Paint_Grey', [(x_feed, 0.55, z), (x_feed, y, z), (cx + 4.6, y, z)], 0.045, 8, flanges=False)
+        cyl(a, 'Paint_Grey', (cx + 4.62, y, z), 0.05, 0.04, axis='x', seg=8)  # end cap
+        for x in (cx - 3.8, cx - 0.6, cx + 2.6):
+            beam(a, 'Paint_Dark', (x, 2.77, z), (x, y - 0.045, z), 0.05)
+        for gx in (cx - 1.4, cx + 1.4):
+            rod(a, 'Paint_Grey', (gx, y, z), (gx, 2.1, z), 0.04, 8)  # gun downcomer into the tank
+            sphere(a, 'Paint_Grey', (gx, y, z), 0.05, 8)
+            place('valve_ball', (gx - 0.3, y, z), AX_X, r=0.045)
+        place('valve_ball', (x_feed, 1.3, z), AX_Y, up=AX_X, r=0.045)
+        place('flange_bolted', (x_feed, 0.58, z), AX_Y, up=AX_Z, r=0.045)
+
+    # --- mixing hopper at the west end of tank 3 (static) ----------------------
+    hx, hz = -27.6, 13.6
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            beam(a, 'Paint_Grey', (hx + sx * 0.38, 0.0, hz + sz * 0.38), (hx + sx * 0.3, 1.2, hz + sz * 0.3), 0.06)
+    box(a, 'Paint_Grey', (hx, 1.2, hz), (0.72, 0.06, 0.72))
+    cyl(a, 'Paint_Grey', (hx, 1.5, hz), 0.12, 0.6, seg=20, r2=0.56, caps=False)  # hopper cone (open)
+    cyl(a, 'Paint_Grey', (hx, 1.82, hz), 0.57, 0.05, seg=20, caps=False)  # rim band
+    cyl(a, 'Grating', (hx, 1.8, hz), 0.55, 0.02, seg=20)  # bag-breaker grid over the opening
+    box(a, 'Paint_Grey', (hx + 0.9, 0.98, hz), (0.6, 0.05, 0.9))  # sack table
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            beam(a, 'Paint_Grey', (hx + 0.9 + sx * 0.25, 0.0, hz + sz * 0.4), (hx + 0.9 + sx * 0.25, 0.96, hz + sz * 0.4), 0.04)
+    pipe(a, 'Paint_Grey', [(hx, 1.2, hz), (hx, 0.75, hz), (-26.05, 0.75, hz)], 0.08, 12)
+    place('valve_butterfly', (hx + 0.52, 0.75, hz), (-1, 0, 0), r=0.08)  # lever points back under the hopper frame
 
 
 # ------------------------------------------------------------- top drive
@@ -702,7 +940,9 @@ def export(a, path):
     for (node, mat), bm in a.parts.items():
         bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
         uv_project(bm, mat)
-        tris += sum(len(f.verts) - 2 for f in bm.faces)
+        n_tris = sum(len(f.verts) - 2 for f in bm.faces)
+        a.tris_by_node[node] = a.tris_by_node.get(node, 0) + n_tris
+        tris += n_tris
         me = bpy.data.meshes.new(f'{node}__{mat}')
         bm.to_mesh(me)
         bm.free()
@@ -722,12 +962,38 @@ if __name__ == '__main__':
     build_mast(main)
     build_site(main)
     build_piping(main)
+    build_pipework_detail(main)
     t1 = export(main, os.path.join(OUT, 'rig_main.glb'))
     td = Asset()
     build_top_drive(td)
     t2 = export(td, os.path.join(OUT, 'top_drive.glb'))
+    kit = Asset()
+    build_kit(kit)
+    t3 = export(kit, os.path.join(OUT, 'detail_kit.glb'))
+    kit_tris = kit.tris_by_node
     LAYOUT.update({'units': 'm', 'class': 'C (illustrative)', 'floorY': FLOOR_Y, 'crownY': FLOOR_Y + MAST_H,
-                   'triangles': {'rig_main': t1, 'top_drive': t2}})
+                   'triangles': {'rig_main': t1, 'top_drive': t2, 'detail_kit': t3}})
     with open(os.path.join(OUT, 'rig_layout.json'), 'w') as fh:
         json.dump(LAYOUT, fh, indent=1)
-    print('layout written')
+    unknown = set(DETAILS) - set(KIT_INFO)
+    if unknown:
+        raise SystemExit(f'placements for unknown kit parts: {sorted(unknown)}')
+    details = {
+        'schema': 'use.rig-details/1',
+        'units': 'm',
+        'class': 'C (illustrative)',
+        'source': 'prototype/tools/blender/build_rig.py',
+        'kitFile': 'detail_kit.glb',
+        'placement': '[x, y, z, qx, qy, qz, qw, uniformScale] in three.js coordinates; '
+                     'kit local +X = pipe axis, +Y = stem/handle',
+        'kits': {k: {'description': v['desc'], 'nominalPipeRadius': v['nominal_r'], 'shadow': v['shadow'],
+                     'trianglesPerInstance': kit_tris.get(k, 0), 'instances': DETAILS.get(k, [])}
+                 for k, v in KIT_INFO.items()},
+    }
+    txt = json.dumps(details, indent=1)
+    # one placement per line (arrays of plain numbers only)
+    txt = re.sub(r'\[\s+([-\d.e,\s]+?)\s+\]', lambda m: '[' + ', '.join(x.strip() for x in m.group(1).split(',')) + ']', txt)
+    with open(os.path.join(OUT, 'rig_details.json'), 'w') as fh:
+        fh.write(txt + '\n')
+    n_inst = sum(len(v) for v in DETAILS.values())
+    print(f'layout written; details: {n_inst} instances of {len(DETAILS)} kit parts')

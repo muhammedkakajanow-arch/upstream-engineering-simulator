@@ -157,7 +157,8 @@
  "floorY": 7.0,
  "crownY": 47.0,
  "triangles": {
-  "rig_main": 36734,
-  "top_drive": 1144
+  "rig_main": 37970,
+  "top_drive": 1144,
+  "detail_kit": 3520
  }
 }

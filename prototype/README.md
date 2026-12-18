@@ -1,3 +1,15 @@
+# Stage 1b — Realism pass (in progress)
+
+Presentation-layer work towards Prototype 0.5; the simulation is unchanged. Measured numbers per item:
+[`docs/BENCHMARK-0.5.md`](docs/BENCHMARK-0.5.md).
+
+- **1b.1a** — mud-system pipework detail: 48 instanced fittings (valves, flanges, unions, pipe stands,
+  gauges) drawn from `public/assets3d/models/detail_kit.glb` + `rig_details.json` by
+  `src/scene/details.js` (one `InstancedMesh` per kit mesh), plus equalizer lines, mud-gun lines and a
+  mixing hopper. All ILLUSTRATIVE (Class C).
+
+---
+
 # Prototype 0.4 — Visual Benchmark (ROADMAP Stage 1)
 
 Prototype 0.4 replaces the schematic box scene with a Blender-generated, PBR-textured land rig

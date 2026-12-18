@@ -5,6 +5,7 @@ import static org.junit.Assert.fail;
 import android.app.Instrumentation;
 import android.content.Context;
 import android.graphics.Bitmap;
+import android.os.Bundle;
 import android.os.ParcelFileDescriptor;
 import android.os.SystemClock;
 import android.util.Log;
@@ -28,6 +29,10 @@ import org.junit.runner.RunWith;
 public class AppSmokeTest {
   private static final String TAG = "USE-SmokeTest";
   private static final String APP_ID = "io.github.upstreamsim.prototype";
+  // How long one poll may wait for the page's main thread. Software WebGL on the CI emulator
+  // can block that thread for several seconds (first-use shader compilation, texture uploads);
+  // a single slow poll must not fail a step that still completes within its own timeout.
+  private static final long EVAL_TIMEOUT_MS = 30000;
 
   @Test public void packageNameMatchesApplicationId() {
     Context ctx = InstrumentationRegistry.getInstrumentation().getTargetContext();
@@ -58,24 +63,24 @@ public class AppSmokeTest {
       assertEquals("3D scene did not initialise: " + diag, "\"true\"", sceneOk);
 
       tapElement(inst, webView, "guidedModeBtn");
-      assertEquals("\"briefing\"", waitForString(webView, "document.body.dataset.step", "\"briefing\"", 30000));
+      expectStep(webView, "briefing", 30000);
       tapElement(inst, webView, "overlayHomeBtn");
-      assertEquals("\"home\"", waitForString(webView, "document.body.dataset.step", "\"home\"", 30000));
+      expectStep(webView, "home", 30000);
       tapElement(inst, webView, "guidedModeBtn");
-      assertEquals("\"briefing\"", waitForString(webView, "document.body.dataset.step", "\"briefing\"", 30000));
+      expectStep(webView, "briefing", 30000);
       tapElement(inst, webView, "beginBtn");
-      assertEquals("\"baseline\"", waitForString(webView, "document.body.dataset.step", "\"baseline\"", 30000));
+      expectStep(webView, "baseline", 30000);
       String title = eval(webView, "document.getElementById('stepTitle').textContent");
       assertTrue("guided step title not updated", title.contains("Step 1 of 4"));
       screenshot(inst, "02-guided-baseline");
       tapElement(inst, webView, "guideAction");
-      assertEquals("\"start\"", waitForString(webView, "document.body.dataset.step", "\"start\"", 30000));
+      expectStep(webView, "start", 30000);
       screenshot(inst, "03-guided-step2");
 
       tapElement(inst, webView, "homeBtn");
-      assertEquals("\"home\"", waitForString(webView, "document.body.dataset.step", "\"home\"", 30000));
+      expectStep(webView, "home", 30000);
       tapElement(inst, webView, "freeModeBtn");
-      assertEquals("\"freePlay\"", waitForString(webView, "document.body.dataset.step", "\"freePlay\"", 30000));
+      expectStep(webView, "freePlay", 30000);
       screenshot(inst, "04-free-play");
       tapElement(inst, webView, "startPumpBtn");
       assertEquals(1L, waitForLong(webView, "(Number(document.getElementById('spm').textContent) > 0) ? 1 : 0", 1, 30000));
@@ -87,22 +92,46 @@ public class AppSmokeTest {
         "document.getElementById('status').textContent === 'STOPPED') ? 1 : 0";
       assertEquals(1L, waitForLong(webView, resetJs, 1, 30000));
       screenshot(inst, "06-free-play-reset");
+      // Stall diagnostics (maxFrameGapMs, stalls, warmupMs) into the instrumentation output / CI log.
+      String end = diagNow(webView);
+      Log.i(TAG, "diag at end: " + end);
+      Bundle status = new Bundle();
+      status.putString("use_diag", end);
+      inst.sendStatus(2, status);
     }
   }
 
-  private static String eval(WebView webView, String js) throws InterruptedException {
+  private static void expectStep(WebView webView, String step, long timeoutMs) throws InterruptedException {
+    String expected = "\"" + step + "\"";
+    String got = waitForString(webView, "document.body.dataset.step", expected, timeoutMs);
+    if (!expected.equals(got)) fail("step " + expected + " not reached within " + timeoutMs + " ms (last: " + got + ") | " + diagNow(webView));
+  }
+
+  /** Runs js in the page; returns null if the page's main thread did not answer within timeoutMs. */
+  private static String tryEval(WebView webView, String js, long timeoutMs) throws InterruptedException {
     CountDownLatch latch = new CountDownLatch(1);
     AtomicReference<String> result = new AtomicReference<>();
     webView.post(() -> webView.evaluateJavascript(js, v -> { result.set(v); latch.countDown(); }));
-    if (!latch.await(10, TimeUnit.SECONDS)) fail("evaluateJavascript timed out: " + js);
-    return result.get();
+    return latch.await(timeoutMs, TimeUnit.MILLISECONDS) ? result.get() : null;
   }
+  private static String eval(WebView webView, String js) throws InterruptedException {
+    String v = tryEval(webView, js, EVAL_TIMEOUT_MS);
+    if (v == null) fail("evaluateJavascript timed out after " + EVAL_TIMEOUT_MS + " ms: " + js + " | " + diagNow(webView));
+    return v;
+  }
+  private static String diagNow(WebView webView) throws InterruptedException {
+    String d = tryEval(webView, "JSON.stringify(window.__USE_DIAG)", 5000);
+    return d == null ? "diag unavailable (page main thread still blocked)" : d;
+  }
+  // Polls until the value is reached or timeoutMs expires. A poll that times out counts as
+  // "not yet" (this was the intent of the old catch block, which an AssertionError bypassed).
   private static long waitForLong(WebView webView, String js, long min, long timeoutMs) throws InterruptedException {
     long end = SystemClock.uptimeMillis() + timeoutMs;
     long value = 0;
     while (SystemClock.uptimeMillis() < end) {
-      try { value = (long) Double.parseDouble(eval(webView, js)); }
-      catch (Exception ignored) { value = 0; }
+      String raw = tryEval(webView, js, Math.max(1, Math.min(EVAL_TIMEOUT_MS, end - SystemClock.uptimeMillis())));
+      try { value = raw == null ? 0 : (long) Double.parseDouble(raw); }
+      catch (NumberFormatException ignored) { value = 0; }
       if (value >= min) return value;
       SystemClock.sleep(250);
     }
@@ -112,7 +141,7 @@ public class AppSmokeTest {
     long end = SystemClock.uptimeMillis() + timeoutMs;
     String value = null;
     while (SystemClock.uptimeMillis() < end) {
-      value = eval(webView, js);
+      value = tryEval(webView, js, Math.max(1, Math.min(EVAL_TIMEOUT_MS, end - SystemClock.uptimeMillis())));
       if (expected.equals(value)) return value;
       SystemClock.sleep(250);
     }

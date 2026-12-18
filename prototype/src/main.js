@@ -152,7 +152,11 @@ function render(force = false) {
 let acc = 0;
 let last = performance.now();
 function frame(now) {
-  const dt = Math.min((now - last) / 1000, 0.25);
+  // UI-thread stall diagnostics (read by the Android smoke test): longest gap between frames.
+  const gap = now - last;
+  if (gap > (diag.maxFrameGapMs || 0)) diag.maxFrameGapMs = Math.round(gap);
+  if (gap > 2000) diag.stalls = (diag.stalls || 0) + 1;
+  const dt = Math.min(gap / 1000, 0.25);
   last = now;
   acc += dt;
   while (acc >= FIXED_DT) {
