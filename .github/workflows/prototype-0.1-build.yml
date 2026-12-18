@@ -1,0 +1,73 @@
+# Prototype 0.1 PoC build (Issue #17).
+# Temporary, reversible proof-of-concept route only — not an approved
+# stack/architecture decision. Uses only free GitHub-hosted runners and
+# public open-source dependencies; no secrets are required.
+name: Prototype 0.1 build (web + Android APK)
+
+on:
+  push:
+    paths:
+      - 'prototype/**'
+      - '.github/workflows/prototype-0.1-build.yml'
+  pull_request:
+    paths:
+      - 'prototype/**'
+      - '.github/workflows/prototype-0.1-build.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: prototype
+
+jobs:
+  web:
+    name: Web build + tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: prototype/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: use-prototype-0.1-web
+          path: prototype/dist
+          if-no-files-found: error
+
+  android:
+    name: Android debug APK
+    runs-on: ubuntu-latest
+    needs: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: prototype/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      # GitHub-hosted ubuntu runners ship the Android SDK (ANDROID_HOME set).
+      - name: Show Android SDK location
+        run: echo "ANDROID_HOME=$ANDROID_HOME" && ls "$ANDROID_HOME/platforms"
+      - run: npm ci
+      - run: npm run build
+      - run: npx cap sync android
+      - name: Assemble debug APK
+        working-directory: prototype/android
+        run: ./gradlew assembleDebug --no-daemon --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: use-prototype-0.1-debug-apk
+          path: prototype/android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error

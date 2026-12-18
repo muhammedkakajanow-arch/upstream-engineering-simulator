@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>USE Prototype 0.1 — Driller</title>
+  </head>
+  <body>
+    <canvas id="scene"></canvas>
+    <div class="banner" role="note">
+      PROTOTYPE 0.1 PoC — ILLUSTRATIVE ONLY. Values and behaviour are not a validated engineering model and are not operational instructions.
+    </div>
+    <aside class="panel" aria-label="Driller control panel">
+      <header>
+        <h1>Driller · Mud Circulation</h1>
+        <span id="status" class="status off">STOPPED</span>
+      </header>
+      <div class="controls">
+        <button data-cmd="start" class="go">Start pump</button>
+        <button data-cmd="stop" class="halt">Stop pump</button>
+        <button data-cmd="spmDown" aria-label="Decrease target SPM">− SPM</button>
+        <div class="target">Target <b id="target">60</b> SPM</div>
+        <button data-cmd="spmUp" aria-label="Increase target SPM">+ SPM</button>
+      </div>
+      <div class="gauges">
+        <div class="g"><span>Pump rate</span><b><i id="spm">0</i> SPM</b><div class="bar"><div id="spmBar"></div></div></div>
+        <div class="g"><span>Flow in</span><b><i id="flowIn">0</i> gpm</b><div class="bar"><div id="flowInBar"></div></div></div>
+        <div class="g"><span>Flow out (returns)</span><b><i id="flowOut">0</i> gpm</b><div class="bar"><div id="flowOutBar"></div></div></div>
+        <div class="g"><span>Standpipe pressure</span><b><i id="spp">0</i> psi</b><div class="bar"><div id="sppBar"></div></div></div>
+        <div class="g small"><span>Active pit</span><b><i id="pit">400.0</i> bbl</b></div>
+        <div class="g small"><span>Stroke counter</span><b><i id="strokes">0</i></b></div>
+      </div>
+      <ul id="log" class="log"></ul>
+      <footer>Sim time <span id="time">0.0</span> s · fixed step 0.1 s · deterministic · illustrative values</footer>
+    </aside>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
