@@ -23,8 +23,10 @@ No commercial, branded or paid assets are included. Brand-like markings are not 
 | `props/metal_jerrycan.glb` | Metal Jerrycan | https://polyhaven.com/a/metal_jerrycan | CC0 1.0 | Textures scaled to 512 px |
 
 Project-generated (not third-party): `models/rig_main.glb`, `models/top_drive.glb`,
-`models/rig_layout.json` — produced by `tools/blender/build_rig.py` from code in this
-repository. All dimensions are **ILLUSTRATIVE (Class C)**.
+`models/rig_layout.json`, `models/detail_kit.glb` and `models/rig_details.json` (Stage 1b.1a
+instanced fittings) — produced by `tools/blender/build_rig.py` from code in this
+repository. All dimensions and placements are **ILLUSTRATIVE (Class C)**; the generic valve,
+flange, union, pipe-stand and gauge shapes do not reproduce any manufacturer's product.
 
 Downloaded on 2026-12-18 via the Poly Haven public API (`api.polyhaven.com`, `dl.polyhaven.org`).
 Licence reference: https://polyhaven.com/license
