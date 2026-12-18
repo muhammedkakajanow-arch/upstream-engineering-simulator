@@ -152,17 +152,21 @@ export function createRigScene(canvas) {
 
   // --------------------------------------------------------------- sky/IBL
   const pmrem = new THREE.PMREMGenerator(renderer);
-  new RGBELoader().load(A('env/sky_1k.hdr'), (hdr) => {
-    hdr.mapping = THREE.EquirectangularReflectionMapping;
-    scene.environment = pmrem.fromEquirectangular(hdr).texture;
-    scene.environmentIntensity = 0.85;
-    scene.background = hdr;
-    scene.backgroundIntensity = 0.9;
-    diag.sky = 'ready';
-  }, undefined, (e) => { diag.sky = 'error: ' + (e && e.message ? e.message : e); });
+  const skyDone = new Promise((resolve) => {
+    new RGBELoader().load(A('env/sky_1k.hdr'), (hdr) => {
+      hdr.mapping = THREE.EquirectangularReflectionMapping;
+      scene.environment = pmrem.fromEquirectangular(hdr).texture;
+      scene.environmentIntensity = 0.85;
+      scene.background = hdr;
+      scene.backgroundIntensity = 0.9;
+      diag.sky = 'ready';
+      resolve();
+    }, undefined, (e) => { diag.sky = 'error: ' + (e && e.message ? e.message : e); resolve(); });
+  });
 
   // ------------------------------------------------------------ rig assets
   const rig = new THREE.Group();
+  rig.visible = false; // revealed by warmUp() once everything is loaded and compiled
   scene.add(rig);
   const lineMats = {};
   const rods = []; // { obj, baseX, phase }
@@ -214,9 +218,40 @@ export function createRigScene(canvas) {
     rig.add(topDrive);
     buildDynamic();
     buildFlow();
+    return Promise.all([loadProps(), skyDone]);
+  }).then(warmUp).then(() => {
     diag.assets = 'ready';
-    loadProps();
   }).catch((e) => { diag.assets = 'error: ' + (e && e.message ? e.message : e); });
+
+  // First use of a shader program or texture is synchronous in WebGL and, on software
+  // renderers (Android emulator), can block the UI thread for many seconds. Upload the
+  // textures one per frame and compile every program while the rig is still hidden, then
+  // reveal it and render two frames before reporting 'ready', so later interaction does
+  // not hit a first-use stall (Stage 1b.1a CI finding).
+  const TEXTURE_SLOTS = ['map', 'normalMap', 'aoMap', 'roughnessMap', 'metalnessMap', 'emissiveMap'];
+  const nextFrame = () => new Promise((resolve) => requestAnimationFrame(() => resolve()));
+  async function warmUp() {
+    const t0 = performance.now();
+    try {
+      const textures = new Set();
+      scene.traverse((o) => {
+        const mats = !o.material ? [] : Array.isArray(o.material) ? o.material : [o.material];
+        for (const m of mats) for (const k of TEXTURE_SLOTS) if (m[k] && m[k].isTexture) textures.add(m[k]);
+      });
+      for (const t of textures) {
+        renderer.initTexture(t);
+        await nextFrame();
+      }
+      if (typeof renderer.compileAsync === 'function') await renderer.compileAsync(scene, camera);
+      else renderer.compile(scene, camera);
+    } catch (e) {
+      diag.warmupError = String(e && e.message ? e.message : e);
+    }
+    rig.visible = true;
+    await nextFrame();
+    await nextFrame();
+    diag.warmupMs = Math.round(performance.now() - t0);
+  }
 
   // drill pipe, drill lines and rotary hose follow the top drive
   function buildDynamic() {
@@ -258,7 +293,7 @@ export function createRigScene(canvas) {
     rig.add(flow.mesh);
   }
 
-  // CC0 props dressing (positions illustrative)
+  // CC0 props dressing (positions illustrative). Resolves when every prop has loaded or failed.
   function loadProps() {
     const place = {
       barrel_03: [[11.2, 18.6, 0], [12.0, 18.9, 1], [11.6, 19.6, 2], [10.6, 19.4, 0.4], [-26.5, 21.0, 0], [-25.8, 21.6, 1]],
@@ -269,7 +304,7 @@ export function createRigScene(canvas) {
       industrial_pastic_container: [[9.6, 18.2, 0.3], [-8.0, 26.0, 0]],
       metal_jerrycan: [[-22.0, 13.4, 0.5], [12.6, 18.4, 2]],
     };
-    for (const [id, spots] of Object.entries(place)) {
+    return Promise.all(Object.entries(place).map(([id, spots]) => new Promise((resolve) => {
       gltf.load(A('props/' + id + '.glb'), (g) => {
         g.scene.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
         for (const [x, z, yaw] of spots) {
@@ -278,8 +313,9 @@ export function createRigScene(canvas) {
           c.rotation.y = yaw;
           rig.add(c);
         }
-      }, undefined, () => { diag.propsError = (diag.propsError || '') + id + ' '; });
-    }
+        resolve();
+      }, undefined, () => { diag.propsError = (diag.propsError || '') + id + ' '; resolve(); });
+    })));
   }
 
   // ------------------------------------------------------------- perf HUD

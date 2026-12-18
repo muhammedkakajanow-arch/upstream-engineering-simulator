@@ -92,7 +92,7 @@ instances without page errors (`assets: ready`, `details.missing: []`).
 | Production build (`npm run build`) | passed locally |
 | Assets load in headless Chromium (desktop, phone, `minimal` tier) | passed: `assets: ready`, `sky: ready`, no page or console errors |
 | Draw calls stay low with instancing | 13 draw calls for 48 fittings (one per kit mesh) |
-| Android debug APK + emulator smoke test | see the CI run on the pull request |
+| Android debug APK + emulator smoke test | see the CI run on the pull request (§2.8: first run exposed a pre-existing UI-stall flake, fixed in this PR) |
 | 60 FPS on the Project Owner's phone | **not measured** — owner device test is item 1b.6 |
 
 ### 2.6 Screenshots (software-rendered; colours and shadows match GPU output, smoothness does not)
@@ -119,7 +119,38 @@ instances without page errors (`assets: ready`, `details.missing: []`).
 - `bpy` writes GLB files that are not byte-identical between runs (same geometry and triangle
   counts); diffs of the binary assets are expected after a rebuild.
 
-### 2.8 Reproducing
+### 2.8 CI finding: UI-thread stalls on the software-rendered emulator
+
+- **Symptom.** The Android emulator smoke test failed on the first push of this item with
+  `evaluateJavascript timed out` (no answer from the page within 10 s) right after a tap.
+- **Not new.** The same job failed the same way on `develop` before this item: push run 50289290676,
+  same prototype content as the green PR #24 run.
+- **Two causes found.**
+  1. The CC0 props loaded *after* `assets: 'ready'`. Their first draw, like any first use of a shader
+     program or texture, is synchronous in WebGL. On software GL this can block the page for seconds,
+     and it could land in the middle of the touch steps.
+  2. The test's polling loops were meant to ignore a failed poll (`catch (Exception)`), but `fail()`
+     throws `AssertionError`, which that catch does not catch. So one stall over 10 s anywhere failed
+     the run.
+- **Changes.**
+  - **App (`src/scene/rig.js`).** The rig stays hidden until main assets, props and sky are all loaded.
+    `warmUp()` then uploads textures one per frame, runs `renderer.compileAsync`, reveals the rig and
+    renders two frames. Only after that does `__USE_DIAG.assets` become `'ready'`; the time taken is in
+    `__USE_DIAG.warmupMs`.
+  - **Diagnostics (`src/main.js`).** `__USE_DIAG.maxFrameGapMs` and `stalls` (frame gaps over 2 s) record
+    UI-thread stalls.
+  - **Harness (`AppSmokeTest`).** A poll that times out now counts as "not yet" within the step's
+    unchanged 30 s timeout. A single read may wait 30 s. Failures include the diag JSON, and the end of
+    the test reports it in the instrumentation output (CI log).
+  - All assertions are unchanged.
+- **Local check** (headless Chromium, software GL, CPU throttled ×6).
+  - The longest main-thread task after `ready` was about 0.5 s, the same as the base.
+  - The warm-up took 2.2–5 s before `ready`.
+  - Draw calls and triangles are unchanged from §2.4.
+  - The emulator itself cannot run in the build container, so the size of its stalls is taken from the
+    CI log.
+
+### 2.9 Reproducing
 
 ```
 # geometry + detail kit + placements (Blender 5.x Python, e.g. `pip install bpy` in a venv)
