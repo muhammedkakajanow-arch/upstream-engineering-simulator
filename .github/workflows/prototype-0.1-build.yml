@@ -3,6 +3,9 @@ name: Prototype 0.4 build (web + Android APK)
 
 on:
   push:
+    # Feature branches are built through their pull request only (avoids duplicate
+    # runs that hit Maven Central rate limits, HTTP 429).
+    branches: [develop, main]
     paths:
       - 'prototype/**'
       - '.github/workflows/prototype-0.1-build.yml'
@@ -14,6 +17,10 @@ on:
 
 permissions:
   contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 defaults:
   run:
@@ -54,6 +61,10 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+          cache: gradle
+          cache-dependency-path: |
+            prototype/android/**/*.gradle*
+            prototype/android/**/gradle-wrapper.properties
       - name: Show Android SDK location
         run: echo "ANDROID_HOME=$ANDROID_HOME" && ls "$ANDROID_HOME/platforms"
       - run: npm ci
