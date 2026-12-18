@@ -92,7 +92,7 @@ instances without page errors (`assets: ready`, `details.missing: []`).
 | Production build (`npm run build`) | passed locally |
 | Assets load in headless Chromium (desktop, phone, `minimal` tier) | passed: `assets: ready`, `sky: ready`, no page or console errors |
 | Draw calls stay low with instancing | 13 draw calls for 48 fittings (one per kit mesh) |
-| Android debug APK + emulator smoke test | see the CI run on the pull request (§2.8: first run exposed a pre-existing UI-stall flake, fixed in this PR) |
+| Android debug APK + emulator smoke test | see the CI run on the pull request; the first run hit a pre-existing UI-stall failure, analysed and addressed in §2.8 |
 | 60 FPS on the Project Owner's phone | **not measured** — owner device test is item 1b.6 |
 
 ### 2.6 Screenshots (software-rendered; colours and shadows match GPU output, smoothness does not)
