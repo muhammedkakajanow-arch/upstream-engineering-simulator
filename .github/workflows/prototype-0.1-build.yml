@@ -1,4 +1,4 @@
-# Prototype 0.1 PoC build (Issue #17).
+# Prototype 0.1 PoC build (Issue #17); Prototype 0.2 adds the emulator smoke test (Issue #19).
 # Temporary, reversible proof-of-concept route only — not an approved
 # stack/architecture decision. Uses only free GitHub-hosted runners and
 # public open-source dependencies; no secrets are required.
@@ -65,9 +65,86 @@ jobs:
       - run: npx cap sync android
       - name: Assemble debug APK
         working-directory: prototype/android
-        run: ./gradlew assembleDebug --no-daemon --stacktrace
+        run: ./gradlew assembleDebug assembleDebugAndroidTest --no-daemon --stacktrace
       - uses: actions/upload-artifact@v4
         with:
           name: use-prototype-0.1-debug-apk
           path: prototype/android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+      # Instrumentation (smoke test) APK, consumed by the emulator job below.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: use-prototype-android-test-apk
+          path: prototype/android/app/build/outputs/apk/androidTest/debug/*.apk
+          if-no-files-found: error
+
+  # Prototype 0.2 (Issue #19): Android emulator runtime smoke test.
+  # Free GitHub-hosted runner with KVM + the open-source
+  # reactivecircus/android-emulator-runner action; no secrets or paid services.
+  emulator:
+    name: Android emulator smoke test
+    runs-on: ubuntu-latest
+    needs: android
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: use-prototype-0.1-debug-apk
+          path: apk
+      - uses: actions/download-artifact@v4
+        with:
+          name: use-prototype-android-test-apk
+          path: apk-test
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Write smoke script
+        run: |
+          mkdir -p evidence
+          cat > smoke.sh <<'SH'
+          set -x
+          APP=io.github.upstreamsim.prototype
+          OUT=evidence
+          adb shell svc power stayon true || true
+          adb shell wm dismiss-keyguard || true
+          adb shell input keyevent 82 || true
+          adb shell getprop ro.build.version.release > $OUT/android-version.txt
+          adb shell dumpsys package com.google.android.webview | grep -m1 versionName > $OUT/webview-version.txt || true
+          adb install -r apk/app-debug.apk 2>&1 | tee $OUT/install.txt
+          grep -q Success $OUT/install.txt || exit 1
+          adb install -r -t apk-test/app-debug-androidTest.apk 2>&1 | tee $OUT/install-test.txt
+          grep -q Success $OUT/install-test.txt || exit 1
+          adb logcat -c || true
+          # Plain launch + screenshot (independent of the instrumentation test).
+          adb shell am start -W -n $APP/.MainActivity | tee $OUT/launch.txt
+          sleep 25
+          adb exec-out screencap -p > $OUT/screen-launch.png
+          adb shell am force-stop $APP
+          # Instrumentation smoke test: render check + real touch + visible state change.
+          adb shell am instrument -w -r -e class $APP.AppSmokeTest $APP.test/androidx.test.runner.AndroidJUnitRunner 2>&1 | tee $OUT/instrument.txt
+          adb logcat -d -v time > $OUT/logcat.txt || true
+          adb shell ls /sdcard/Android/data/$APP/files/ || true
+          for f in $(adb shell ls /sdcard/Android/data/$APP/files/ 2>/dev/null | tr -d '\r'); do adb pull /sdcard/Android/data/$APP/files/$f $OUT/$f || true; done
+          grep -q 'OK (2 tests)' $OUT/instrument.txt
+          SH
+      - name: Run emulator smoke test
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: bash smoke.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: use-prototype-android-smoke-evidence
+          path: evidence
+          if-no-files-found: warn
