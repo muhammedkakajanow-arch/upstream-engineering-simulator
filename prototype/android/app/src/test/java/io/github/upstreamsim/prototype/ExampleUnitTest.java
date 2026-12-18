@@ -1,4 +1,4 @@
-package com.getcapacitor.myapp;
+package io.github.upstreamsim.prototype;
 
 import static org.junit.Assert.*;
 

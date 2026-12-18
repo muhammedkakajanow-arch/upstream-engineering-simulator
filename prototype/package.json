@@ -1,8 +1,8 @@
 {
   "name": "use-prototype-0-1",
   "private": true,
-  "version": "0.1.0",
-  "description": "Upstream Engineering Simulator - Prototype 0.1 PoC: Driller mud-circulation vertical slice (illustrative only)",
+  "version": "0.2.0",
+  "description": "Upstream Engineering Simulator - Prototype 0.2 PoC: Driller mud-circulation slice with Flow Response Lab guided activity (illustrative only)",
   "type": "module",
   "scripts": {
     "dev": "vite",
