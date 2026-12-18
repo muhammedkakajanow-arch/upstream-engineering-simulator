@@ -1,64 +1,73 @@
-// UI layer: wires DOM input to the pure Flow Response Lab session and renders
-// its read-only view. No simulation or step logic lives here.
 import './style.css';
-import { FIXED_DT, PARAMS } from './sim/circulation.js';
+import { FIXED_DT, PARAMS, createState, step as stepModel, snapshot } from './sim/circulation.js';
 import { createSession, dispatch, tick, view, STEPS } from './sim/flowLab.js';
+import { createFreePlay, dispatchFreePlay, tickFreePlay, viewFreePlay, createModeState, selectMode, returnHome } from './sim/freePlay.js';
 import { createRigScene } from './scene/rig.js';
 
-const session = createSession();
+let session = createSession();
+let freePlay = createFreePlay();
+const modes = createModeState();
+const homeModel = createState();
 const $ = (id) => document.getElementById(id);
-
-// Diagnostics read by the Android smoke test (no behavioural effect).
-const diag = (window.__USE_DIAG = { sceneOk: false, sceneError: null, frames: 0, step: 'briefing' });
+const diag = (window.__USE_DIAG = { sceneOk: false, sceneError: null, frames: 0, step: 'home' });
 
 let scene = null;
 try {
   scene = createRigScene($('scene'));
   diag.sceneOk = true;
 } catch (err) {
-  // Keep the activity usable without 3D (e.g. WebGL unavailable).
   diag.sceneError = String(err && err.message ? err.message : err);
   document.body.classList.add('no-scene');
 }
 
-function act(action) {
-  dispatch(session, action);
+function startMode(nextMode) {
+  if (!selectMode(modes, nextMode)) return;
+  if (nextMode === 'guided') session = createSession();
+  if (nextMode === 'freePlay') freePlay = createFreePlay();
   render(true);
 }
-
-for (const el of document.querySelectorAll('[data-act]')) {
-  el.addEventListener('click', () => act(el.dataset.act));
+function goHome() {
+  returnHome(modes);
+  session = createSession();
+  freePlay = createFreePlay();
+  render(true);
 }
+function act(action) {
+  if (modes.current === 'guided') dispatch(session, action);
+  else if (modes.current === 'freePlay') dispatchFreePlay(freePlay, action);
+  render(true);
+}
+for (const el of document.querySelectorAll('[data-act]')) el.addEventListener('click', () => act(el.dataset.act));
+for (const el of document.querySelectorAll('[data-mode]')) el.addEventListener('click', () => startMode(el.dataset.mode));
 $('guideAction').addEventListener('click', (e) => act(e.currentTarget.dataset.act));
+$('homeBtn').addEventListener('click', goHome);
 
-// Step indicator.
-$('steps').innerHTML = STEPS.map((s, i) => `<li data-i="${i}" title="${s.title}"><span>${i + 1}</span></li>`).join('');
+$('steps').innerHTML = STEPS.map((s, i) => '<li data-i="' + i + '" title="' + s.title + '"><span>' + (i + 1) + '</span></li>').join('');
 const stepDots = [...$('steps').children];
-
-const bar = (el, frac) => (el.style.width = `${Math.max(0, Math.min(1, frac)) * 100}%`);
+const bar = (el, frac) => (el.style.width = (Math.max(0, Math.min(1, frac)) * 100) + '%');
 const maxFlow = PARAMS.spmMax * PARAMS.displacementGalPerStroke;
-const fmt = (v, unit) => (Number.isFinite(v) ? `${v} ${unit}` : '—');
+const fmt = (v, unit) => Number.isFinite(v) ? v + ' ' + unit : '—';
 
-function guideAction(v) {
+function getGuideAction(v) {
   if (v.stepId === 'baseline') return { act: 'confirm', label: 'I have checked the baseline', waiting: false };
   if (v.stepId === 'rampUp') return { act: 'continue', label: v.ready ? 'Continue' : 'Waiting for returns to catch up…', waiting: !v.ready };
-  if (v.stepId === 'stop') {
-    const label = v.ready ? 'Continue' : v.model.pumpOn ? 'Stop the pump to continue' : 'Waiting for returns to decay…';
-    return { act: 'continue', label, waiting: !v.ready };
-  }
+  if (v.stepId === 'stop') return { act: 'continue', label: v.ready ? 'Continue' : v.model.pumpOn ? 'Stop the pump to continue' : 'Waiting for returns to decay…', waiting: !v.ready };
   return null;
 }
-
 const HINT = { start: 'start', stop: 'stop' };
-
 let lastKey = '';
-function render(force = false) {
-  const v = view(session);
-  const m = v.model;
-  diag.step = v.stepId;
-  document.body.dataset.step = v.stepId;
 
-  // Gauges (every frame).
+function render(force = false) {
+  const mode = modes.current;
+  let v;
+  if (mode === 'guided') v = view(session);
+  else if (mode === 'freePlay') v = viewFreePlay(freePlay);
+  else v = { phase: 'home', stepId: 'home', model: snapshot(homeModel), feedback: null, completed: 0, summary: null };
+  const m = v.model;
+  const events = mode === 'freePlay' ? freePlay.model.events : mode === 'guided' ? session.model.events : homeModel.events;
+  diag.step = mode === 'home' ? 'home' : mode === 'freePlay' ? 'freePlay' : v.stepId;
+  document.body.dataset.step = diag.step;
+
   $('status').textContent = m.pumpOn ? 'CIRCULATING' : m.spm > 0 ? 'STOPPING' : 'STOPPED';
   $('status').className = 'status ' + (m.pumpOn ? 'on' : 'off');
   $('target').textContent = m.targetSpm;
@@ -74,64 +83,70 @@ function render(force = false) {
   bar($('flowOutBar'), m.flowOutGpm / maxFlow);
   bar($('sppBar'), m.sppPsi / 3000);
 
-  // Guide (only when something visible changed).
-  const key = `${v.phase}|${v.stepId}|${v.ready}|${m.pumpOn}|${session.model.events.length}|${v.feedback ? v.feedback.text + v.feedback.ok : ''}|${session.rejected}`;
+  const key = [mode, v.phase, v.stepId, v.ready, m.pumpOn, events.length, v.feedback ? v.feedback.text + v.feedback.ok : ''].join('|');
   if (!force && key === lastKey) return v;
-  const stepChanged = !lastKey.startsWith(`${v.phase}|${v.stepId}|`);
+  const stepChanged = !lastKey.startsWith(mode + '|' + v.phase + '|' + v.stepId + '|');
   lastKey = key;
-  if (stepChanged) $('panel').scrollTop = 0; // show the new instruction first on small screens
+  if (stepChanged && mode !== 'home') $('panel').scrollTop = 0;
 
-  $('overlay').hidden = v.phase === 'active';
-  $('briefing').hidden = v.phase !== 'briefing';
-  $('complete').hidden = v.phase !== 'complete';
-  $('restartBtn').hidden = v.phase !== 'active';
+  $('overlay').hidden = !(mode === 'home' || (mode === 'guided' && v.phase !== 'active'));
+  $('home').hidden = mode !== 'home';
+  $('briefing').hidden = !(mode === 'guided' && v.phase === 'briefing');
+  $('complete').hidden = !(mode === 'guided' && v.phase === 'complete');
+  $('panel').hidden = mode === 'home';
+  $('homeBtn').hidden = mode === 'home';
+  $('restartBtn').hidden = !(mode === 'guided' && v.phase === 'active');
+  $('freeResetBtn').hidden = mode !== 'freePlay';
+  $('steps').hidden = mode !== 'guided';
+  $('why').hidden = mode !== 'guided';
 
   stepDots.forEach((d, i) => {
-    d.className = i < v.completed ? 'done' : v.phase === 'active' && i === v.stepNumber - 1 ? 'current' : '';
+    d.className = i < (v.completed || 0) ? 'done' : mode === 'guided' && v.phase === 'active' && i === v.stepNumber - 1 ? 'current' : '';
     d.setAttribute('aria-current', d.className === 'current' ? 'step' : 'false');
   });
-  $('stepTitle').textContent = v.phase === 'active' ? `Step ${v.stepNumber} of ${v.stepCount} · ${v.title}` : v.phase === 'complete' ? 'Activity complete' : 'Briefing';
-  $('stepInstruction').textContent = v.instruction || '';
-  $('stepExplanation').textContent = v.explanation || '';
-
-  const fb = $('feedback');
-  fb.textContent = v.feedback ? v.feedback.text : '';
-  fb.className = 'feedback ' + (v.feedback ? (v.feedback.ok ? 'ok' : 'bad') : '');
-
-  const ga = guideAction(v);
-  const btn = $('guideAction');
-  btn.hidden = !ga;
+  if (mode === 'freePlay') {
+    $('stepTitle').textContent = 'Free Play — explore the controls';
+    $('stepInstruction').textContent = 'Adjust the illustrative target with − / + SPM, start or stop the pump, and watch the indicators respond. Use Reset model to return to the stopped baseline.';
+    $('stepExplanation').textContent = 'Free Play uses the same synthetic placeholder model as Guided Lab. It adds no field settings, validated hydraulics or operational instructions.';
+  } else if (mode === 'guided') {
+    $('stepTitle').textContent = v.phase === 'active' ? 'Step ' + v.stepNumber + ' of ' + v.stepCount + ' · ' + v.title : v.phase === 'complete' ? 'Activity complete' : 'Briefing';
+    $('stepInstruction').textContent = v.instruction || '';
+    $('stepExplanation').textContent = v.explanation || '';
+  } else {
+    $('stepTitle').textContent = 'Choose a mode';
+    $('stepInstruction').textContent = '';
+    $('stepExplanation').textContent = '';
+  }
+  $('feedback').textContent = v.feedback ? v.feedback.text : '';
+  $('feedback').className = 'feedback ' + (v.feedback ? (v.feedback.ok ? 'ok' : 'bad') : '');
+  const ga = mode === 'guided' ? getGuideAction(v) : null;
+  const button = $('guideAction');
+  button.hidden = !ga;
   if (ga) {
-    btn.textContent = ga.label;
-    btn.dataset.act = ga.act;
-    btn.classList.toggle('waiting', ga.waiting);
-    btn.setAttribute('aria-disabled', String(ga.waiting));
+    button.textContent = ga.label;
+    button.dataset.act = ga.act;
+    button.classList.toggle('waiting', ga.waiting);
+    button.setAttribute('aria-disabled', String(ga.waiting));
   }
   for (const el of document.querySelectorAll('.controls [data-act]')) {
-    el.classList.toggle('hint', v.phase === 'active' && el.dataset.act === HINT[v.stepId] && !(v.stepId === 'stop' && !m.pumpOn));
+    const hint = mode === 'guided' && v.phase === 'active' && el.dataset.act === HINT[v.stepId] && !(v.stepId === 'stop' && !m.pumpOn);
+    el.classList.toggle('hint', hint);
   }
-
-  $('log').innerHTML = session.model.events.slice(-4).reverse().map((e) => `<li>t=${e.t}s · ${e.text}</li>`).join('');
-
+  $('log').innerHTML = events.slice(-4).reverse().map((e) => '<li>t=' + e.t + 's · ' + e.text + '</li>').join('');
   if (v.summary) {
     const s = v.summary;
     const rows = [
-      ['Target pump rate', fmt(s.targetSpm, 'SPM')],
-      ['Steady flow in', fmt(s.steadyFlowGpm, 'gpm')],
-      ['Pump ramp to target', fmt(s.rampToTargetSec, 's')],
-      ['Returns caught up after start', fmt(s.returnsCatchUpSec, 's')],
-      ['Returns lag behind pump', fmt(s.returnsLagBehindPumpSec, 's')],
-      ['Pump stopped after stop', fmt(s.pumpStopSec, 's')],
-      ['Returns decayed after stop', fmt(s.returnsDecaySec, 's')],
-      ['Pit dip while returns lagged', fmt(s.pitDipBbl, 'bbl')],
+      ['Target pump rate', fmt(s.targetSpm, 'SPM')], ['Steady flow in', fmt(s.steadyFlowGpm, 'gpm')],
+      ['Pump ramp to target', fmt(s.rampToTargetSec, 's')], ['Returns caught up after start', fmt(s.returnsCatchUpSec, 's')],
+      ['Returns lag behind pump', fmt(s.returnsLagBehindPumpSec, 's')], ['Pump stopped after stop', fmt(s.pumpStopSec, 's')],
+      ['Returns decayed after stop', fmt(s.returnsDecaySec, 's')], ['Pit dip while returns lagged', fmt(s.pitDipBbl, 'bbl')],
       ['Inputs rejected as out of order', String(s.rejectedInputs)],
     ];
-    $('summaryBody').innerHTML = rows.map(([k, val]) => `<tr><th scope="row">${k}</th><td>${val}</td></tr>`).join('');
+    $('summaryBody').innerHTML = rows.map(([k, val]) => '<tr><th scope="row">' + k + '</th><td>' + val + '</td></tr>').join('');
   }
   return v;
 }
 
-// Fixed-step simulation decoupled from frame rate (deterministic stepping).
 let acc = 0;
 let last = performance.now();
 function frame(now) {
@@ -139,13 +154,16 @@ function frame(now) {
   last = now;
   acc += dt;
   while (acc >= FIXED_DT) {
-    tick(session);
+    if (modes.current === 'guided') tick(session);
+    else if (modes.current === 'freePlay') tickFreePlay(freePlay);
+    else stepModel(homeModel);
     acc -= FIXED_DT;
   }
   const v = render();
   if (scene) {
     try {
-      scene.render({ ...v.model, strokesExact: session.model.strokes }, dt);
+      const strokes = modes.current === 'guided' ? session.model.strokes : modes.current === 'freePlay' ? freePlay.model.strokes : homeModel.strokes;
+      scene.render({ ...v.model, strokesExact: strokes }, dt);
     } catch (err) {
       diag.sceneOk = false;
       diag.sceneError = String(err && err.message ? err.message : err);
