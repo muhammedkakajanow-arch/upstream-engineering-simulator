@@ -17,6 +17,7 @@ PROPS = ['barrel_03', 'korean_fire_extinguisher_01', 'propane_tank', 'wooden_cra
 args = [a for a in sys.argv[1:] if not a.endswith('.py')]
 SRC, OUT = args[0], args[1]
 PX = int(args[2]) if len(args) > 2 else 512
+TARGET_TRIS = 1500  # per prop: small set dressing must stay cheap on phones
 os.makedirs(OUT, exist_ok=True)
 
 for pid in PROPS:
@@ -29,7 +30,14 @@ for pid in PROPS:
     for img in bpy.data.images:
         if img.size[0] > PX:
             img.scale(PX, PX)
+    meshes = [o for o in bpy.data.objects if o.type == 'MESH']
+    total = sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in meshes)
+    ratio = min(1.0, TARGET_TRIS / max(total, 1))
+    if ratio < 1.0:
+        for o in meshes:
+            mod = o.modifiers.new('decimate', 'DECIMATE')
+            mod.ratio = ratio
     out = os.path.join(OUT, f'{pid}.glb')
-    bpy.ops.export_scene.gltf(filepath=out, export_format='GLB', export_image_format='JPEG',
+    bpy.ops.export_scene.gltf(filepath=out, export_format='GLB', export_image_format='JPEG', export_apply=True,
                               export_image_quality=82, export_cameras=False, export_lights=False)
-    print(f'{pid}: {os.path.getsize(out) / 1e6:.2f} MB')
+    print(f'{pid}: {total} -> ~{int(total * ratio)} tris, {os.path.getsize(out) / 1e6:.2f} MB')

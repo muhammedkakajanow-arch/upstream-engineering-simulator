@@ -27,8 +27,9 @@ Android smoke test are preserved; `__USE_DIAG` gains `assets`, `sky` and `perf`.
 | high | desktop browsers | 2.0 | 4096 | PCF soft | ≤ 8 | 160 |
 | medium | phones / small screens | 1.5 | 2048 | PCF soft | ≤ 4 | 120 |
 | low | `?quality=low` only | 1.0 | 1024 | PCF | ≤ 2 | 80 |
+| minimal | software WebGL detected (SwiftShader / llvmpipe, e.g. Android emulator) | 1.0 | off | — | 1 | 40, capped at 8 FPS |
 
-Override: append `?quality=high|medium|low` to the URL (web build). Adaptive resolution lowers the
+Override: append `?quality=high|medium|low|minimal` to the URL (web build). Adaptive resolution lowers the
 pixel ratio in 0.25 steps (minimum 1.0) if the frame rate stays below 28 FPS for 4 s.
 The current FPS, tier and pixel ratio are shown in the top-left corner.
 
@@ -40,8 +41,8 @@ The current FPS, tier and pixel ratio are shown in the top-left corner.
 | `models/top_drive.glb` | 0.06 MB | 1.1 k triangles |
 | `textures/` (7 sets × 3 maps, 1024 px JPEG) | 5.2 MB | shared by all meshes |
 | `env/sky_1k.hdr` | 1.4 MB | equirectangular, 1024 × 512 |
-| `props/` (7 GLB, textures 512 px) | 3.2 MB | |
-| **Total added to the web/APK payload** | **≈ 11.8 MB** | uncompressed |
+| `props/` (7 GLB, textures 512 px, decimated to ≈ 1.5 k triangles each) | 2.0 MB | 22 placed instances |
+| **Total added to the web/APK payload** | **≈ 10.6 MB** | uncompressed |
 
 ## 4. Render statistics (measured)
 
@@ -50,8 +51,11 @@ container on 2026-12-18, `?quality=medium`, free-play mode with the pump running
 
 | Viewport | Draw calls / frame | Triangles / frame (incl. shadow pass) |
 |---|---|---|
-| Desktop 1280 × 800 | 96 | ≈ 197 k |
-| Phone 412 × 915 (portrait) | 63 | ≈ 135 k |
+| Desktop 1280 × 800 | 96 | ≈ 82 k |
+| Phone 412 × 915 (portrait) | 90 | ≈ 79 k |
+
+Before prop decimation the same views were ≈ 197 k / 135 k triangles: the seven CC0 props
+alone contributed ≈ 147 k triangles, four times the whole rig.
 
 Frame rates measured in SwiftShader (4–8 FPS) are **CPU software rendering and are not
 representative** of any phone or desktop GPU. Real-device frame rate has **not** been measured yet.
@@ -60,10 +64,10 @@ representative** of any phone or desktop GPU. Real-device frame rate has **not**
 
 | Criterion | Result |
 |---|---|
-| Unit tests (`npm test`) | 35 / 35 passed locally (31 simulation + 4 quality-tier) |
+| Unit tests (`npm test`) | 36 / 36 passed locally (31 simulation + 5 quality-tier) |
 | Production build (`npm run build`) | passed locally |
 | Scene loads all assets without errors (desktop + phone viewports) | passed in headless Chromium (`assets: ready`, `sky: ready`, no page errors) |
-| Android debug APK build + emulator smoke test | see CI run on the pull request |
+| Android debug APK build + emulator smoke test | see CI run on the pull request; the smoke test now also waits for and asserts `assets: ready` inside the APK |
 | ≥ 30 FPS overview on the Project Owner's phone | **pending — owner device test requested** |
 | Visual quality accepted by the Project Owner | **pending** |
 

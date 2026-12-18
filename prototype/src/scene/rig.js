@@ -15,11 +15,18 @@ export const QUALITY_TIERS = {
   high: { pixelRatio: 2, shadowMap: 4096, shadows: 'soft', anisotropy: 8, particles: 160 },
   medium: { pixelRatio: 1.5, shadowMap: 2048, shadows: 'soft', anisotropy: 4, particles: 120 },
   low: { pixelRatio: 1, shadowMap: 1024, shadows: 'basic', anisotropy: 2, particles: 80 },
+  // software WebGL (no GPU, e.g. SwiftShader in emulators): keep the UI thread responsive
+  minimal: { pixelRatio: 1, shadowMap: 0, shadows: 'off', anisotropy: 1, particles: 40, maxFps: 8 },
 };
 
+export function isSoftwareRenderer(name) {
+  return /SwiftShader|llvmpipe|softpipe|Software Rasterizer|Microsoft Basic Render/i.test(name || '');
+}
+
 export function pickTier(env = {}) {
-  const forced = env.search && /[?&]quality=(high|medium|low)\b/.exec(env.search);
+  const forced = env.search && /[?&]quality=(high|medium|low|minimal)\b/.exec(env.search);
   if (forced) return forced[1];
+  if (env.softwareGL) return 'minimal';
   const ua = env.userAgent || '';
   const mobile = /Android|iPhone|iPad|Mobile/i.test(ua) || Math.min(env.screenW || 1920, env.screenH || 1080) < 700;
   return mobile ? 'medium' : 'high';
@@ -44,18 +51,22 @@ function polyPath(points) {
 
 export function createRigScene(canvas) {
   const diag = (typeof window !== 'undefined' && window.__USE_DIAG) || {};
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  const gl = renderer.getContext();
+  const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+  const glRenderer = String(dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
   const tierName = pickTier({
     search: location.search, userAgent: navigator.userAgent, screenW: screen.width, screenH: screen.height,
+    softwareGL: isSoftwareRenderer(glRenderer),
   });
   const tier = QUALITY_TIERS[tierName];
-
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  diag.glRenderer = glRenderer;
   let pixelRatio = Math.min(window.devicePixelRatio || 1, tier.pixelRatio);
   renderer.setPixelRatio(pixelRatio);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 0.95;
-  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.enabled = tier.shadows !== 'off';
   renderer.shadowMap.type = tier.shadows === 'soft' ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
   const anisotropy = Math.min(tier.anisotropy, renderer.capabilities.getMaxAnisotropy());
 
@@ -83,8 +94,8 @@ export function createRigScene(canvas) {
   const sun = new THREE.DirectionalLight(0xfff1dc, 2.6);
   sun.position.set(-38, 70, 46);
   sun.target.position.set(-4, 0, 4);
-  sun.castShadow = true;
-  sun.shadow.mapSize.set(tier.shadowMap, tier.shadowMap);
+  sun.castShadow = tier.shadows !== 'off';
+  sun.shadow.mapSize.set(tier.shadowMap || 512, tier.shadowMap || 512);
   Object.assign(sun.shadow.camera, { left: -48, right: 48, top: 48, bottom: -48, near: 10, far: 200 });
   sun.shadow.bias = -0.0003;
   sun.shadow.normalBias = 0.04;
@@ -282,7 +293,7 @@ export function createRigScene(canvas) {
       else camera.clearViewOffset();
       if (!framed && !camArg && camera.aspect < 0.8) {
         // first frame on a portrait screen: pull back so the whole site fits
-        camera.position.sub(controls.target).multiplyScalar(1.6).add(controls.target);
+        camera.position.sub(controls.target).multiplyScalar(1.35).add(controls.target);
       }
       framed = true;
       camera.updateProjectionMatrix();
@@ -310,8 +321,16 @@ export function createRigScene(canvas) {
   }
 
   let blockPhase = 0;
+  let skipped = 0;
   // view: snapshot from the sim; frameDt: real seconds (visual animation only).
   function render(view, frameDt) {
+    if (tier.maxFps) {
+      // frame cap for software rendering; animation time accumulates across skipped frames
+      skipped += frameDt;
+      if (skipped < 1 / tier.maxFps) return;
+      frameDt = skipped;
+      skipped = 0;
+    }
     resize();
     const flowFrac = Math.min(view.flowInGpm / 480, 1);
     const flowing = flowFrac > 0.01;
