@@ -7,8 +7,10 @@ import static org.junit.Assert.fail;
 import android.app.Instrumentation;
 import android.content.Context;
 import android.graphics.Bitmap;
+import android.os.ParcelFileDescriptor;
 import android.os.SystemClock;
 import android.util.Log;
+import android.view.InputDevice;
 import android.view.MotionEvent;
 import android.webkit.WebView;
 import androidx.test.core.app.ActivityScenario;
@@ -29,7 +31,7 @@ import org.junit.runner.RunWith;
  *
  * Launches the packaged app, waits for the WebView page to load and the
  * scene to render frames, then performs a real touch on the "Begin" button
- * (injected through the Android input pipeline, not a JS click) and checks
+ * (injected via UiAutomation into the Android input pipeline, not a JS click) and checks
  * that the guided activity visibly advances to step 1. Screenshots are
  * written to the app's external files dir for the CI job to collect.
  */
@@ -138,14 +140,39 @@ public class AppSmokeTest {
         latch.await(5, TimeUnit.SECONDS);
         float x = loc[0] + (float) (r.getDouble("x") * r.getDouble("dpr"));
         float y = loc[1] + (float) (r.getDouble("y") * r.getDouble("dpr"));
-        Log.i(TAG, "tap " + id + " at " + x + "," + y);
+        Log.i(TAG, "tap " + id + " at " + x + "," + y + " focus: " + focus(inst));
+        // Inject through UiAutomation (system input pipeline, touchscreen source).
         long t = SystemClock.uptimeMillis();
         MotionEvent down = MotionEvent.obtain(t, t, MotionEvent.ACTION_DOWN, x, y, 0);
-        MotionEvent up = MotionEvent.obtain(t, t + 80, MotionEvent.ACTION_UP, x, y, 0);
-        inst.sendPointerSync(down);
-        inst.sendPointerSync(up);
+        down.setSource(InputDevice.SOURCE_TOUCHSCREEN);
+        assertTrue("touch down injection failed", inst.getUiAutomation().injectInputEvent(down, true));
+        MotionEvent up = MotionEvent.obtain(t, SystemClock.uptimeMillis() + 50, MotionEvent.ACTION_UP, x, y, 0);
+        up.setSource(InputDevice.SOURCE_TOUCHSCREEN);
+        assertTrue("touch up injection failed", inst.getUiAutomation().injectInputEvent(up, true));
         down.recycle();
         up.recycle();
+    }
+
+    /** Current focused window, for diagnosing taps landing on another window. */
+    private static String focus(Instrumentation inst) {
+        StringBuilder sb = new StringBuilder();
+        for (String line : shell(inst, "dumpsys window displays").split("\n")) {
+            if (line.contains("mCurrentFocus") || line.contains("mFocusedApp")) sb.append(line.trim()).append(" | ");
+        }
+        return sb.toString();
+    }
+
+    private static String shell(Instrumentation inst, String cmd) {
+        try (ParcelFileDescriptor pfd = inst.getUiAutomation().executeShellCommand(cmd);
+             java.io.InputStream in = new ParcelFileDescriptor.AutoCloseInputStream(pfd)) {
+            java.io.ByteArrayOutputStream bos = new java.io.ByteArrayOutputStream();
+            byte[] buf = new byte[4096];
+            int n;
+            while ((n = in.read(buf)) > 0) bos.write(buf, 0, n);
+            return bos.toString("UTF-8").trim();
+        } catch (Exception e) {
+            return "n/a (" + e + ")";
+        }
     }
 
     private static void screenshot(Instrumentation inst, String name) {
