@@ -41,6 +41,7 @@ for (const el of document.querySelectorAll('[data-act]')) el.addEventListener('c
 for (const el of document.querySelectorAll('[data-mode]')) el.addEventListener('click', () => startMode(el.dataset.mode));
 $('guideAction').addEventListener('click', (e) => act(e.currentTarget.dataset.act));
 $('homeBtn').addEventListener('click', goHome);
+$('overlayHomeBtn').addEventListener('click', goHome);
 
 $('steps').innerHTML = STEPS.map((s, i) => '<li data-i="' + i + '" title="' + s.title + '"><span>' + (i + 1) + '</span></li>').join('');
 const stepDots = [...$('steps').children];
@@ -95,6 +96,7 @@ function render(force = false) {
   $('complete').hidden = !(mode === 'guided' && v.phase === 'complete');
   $('panel').hidden = mode === 'home';
   $('homeBtn').hidden = mode === 'home';
+  $('overlayHomeBtn').hidden = mode === 'home';
   $('restartBtn').hidden = !(mode === 'guided' && v.phase === 'active');
   $('freeResetBtn').hidden = mode !== 'freePlay';
   $('steps').hidden = mode !== 'guided';

@@ -52,6 +52,10 @@ public class AppSmokeTest {
 
       tapElement(inst, webView, "guidedModeBtn");
       assertEquals("\"briefing\"", waitForString(webView, "document.body.dataset.step", "\"briefing\"", 15000));
+      tapElement(inst, webView, "overlayHomeBtn");
+      assertEquals("\"home\"", waitForString(webView, "document.body.dataset.step", "\"home\"", 15000));
+      tapElement(inst, webView, "guidedModeBtn");
+      assertEquals("\"briefing\"", waitForString(webView, "document.body.dataset.step", "\"briefing\"", 15000));
       tapElement(inst, webView, "beginBtn");
       assertEquals("\"baseline\"", waitForString(webView, "document.body.dataset.step", "\"baseline\"", 15000));
       String title = eval(webView, "document.getElementById('stepTitle').textContent");
