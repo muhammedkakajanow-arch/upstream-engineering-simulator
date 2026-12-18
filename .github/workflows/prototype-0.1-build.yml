@@ -1,8 +1,5 @@
-# Prototype 0.1 PoC build (Issue #17); Prototype 0.2 adds the emulator smoke test (Issue #19).
-# Temporary, reversible proof-of-concept route only — not an approved
-# stack/architecture decision. Uses only free GitHub-hosted runners and
-# public open-source dependencies; no secrets are required.
-name: Prototype 0.1 build (web + Android APK)
+# Prototype 0.3 build workflow. Temporary reversible PoC only; no secrets or paid services.
+name: Prototype 0.3 build (web + Android APK)
 
 on:
   push:
@@ -38,7 +35,7 @@ jobs:
       - run: npm run build
       - uses: actions/upload-artifact@v4
         with:
-          name: use-prototype-0.1-web
+          name: use-prototype-0.3-web
           path: prototype/dist
           if-no-files-found: error
 
@@ -57,30 +54,25 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      # GitHub-hosted ubuntu runners ship the Android SDK (ANDROID_HOME set).
       - name: Show Android SDK location
         run: echo "ANDROID_HOME=$ANDROID_HOME" && ls "$ANDROID_HOME/platforms"
       - run: npm ci
       - run: npm run build
       - run: npx cap sync android
-      - name: Assemble debug APK
+      - name: Assemble debug and instrumentation APKs
         working-directory: prototype/android
         run: ./gradlew assembleDebug assembleDebugAndroidTest --no-daemon --stacktrace
       - uses: actions/upload-artifact@v4
         with:
-          name: use-prototype-0.1-debug-apk
+          name: use-prototype-0.3-debug-apk
           path: prototype/android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
-      # Instrumentation (smoke test) APK, consumed by the emulator job below.
       - uses: actions/upload-artifact@v4
         with:
-          name: use-prototype-android-test-apk
+          name: use-prototype-0.3-android-test-apk
           path: prototype/android/app/build/outputs/apk/androidTest/debug/*.apk
           if-no-files-found: error
 
-  # Prototype 0.2 (Issue #19): Android emulator runtime smoke test.
-  # Free GitHub-hosted runner with KVM + the open-source
-  # reactivecircus/android-emulator-runner action; no secrets or paid services.
   emulator:
     name: Android emulator smoke test
     runs-on: ubuntu-latest
@@ -92,11 +84,11 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: use-prototype-0.1-debug-apk
+          name: use-prototype-0.3-debug-apk
           path: apk
       - uses: actions/download-artifact@v4
         with:
-          name: use-prototype-android-test-apk
+          name: use-prototype-0.3-android-test-apk
           path: apk-test
       - name: Enable KVM
         run: |
@@ -115,23 +107,19 @@ jobs:
           adb shell input keyevent 82 || true
           adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS || true
           adb shell getprop ro.build.version.release > $OUT/android-version.txt
-          adb shell dumpsys package com.google.android.webview | grep -m1 versionName > $OUT/webview-version.txt || true
           adb install -r apk/app-debug.apk 2>&1 | tee $OUT/install.txt
           grep -q Success $OUT/install.txt || exit 1
           adb install -r -t apk-test/app-debug-androidTest.apk 2>&1 | tee $OUT/install-test.txt
           grep -q Success $OUT/install-test.txt || exit 1
           adb logcat -c || true
-          # Plain launch + screenshot (independent of the instrumentation test).
           adb shell am start -W -n $APP/.MainActivity | tee $OUT/launch.txt
-          sleep 25
+          sleep 20
           adb exec-out screencap -p > $OUT/screen-launch.png
           adb shell dumpsys window displays | grep -E 'mCurrentFocus|mFocusedApp' > $OUT/window-focus-launch.txt || true
           adb shell am force-stop $APP
           adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS || true
-          # Instrumentation smoke test: render check + real touch + visible state change.
           adb shell am instrument -w -r -e class $APP.AppSmokeTest $APP.test/androidx.test.runner.AndroidJUnitRunner 2>&1 | tee $OUT/instrument.txt
           adb logcat -d -v time > $OUT/logcat.txt || true
-          adb shell ls /sdcard/Android/data/$APP/files/ || true
           for f in $(adb shell ls /sdcard/Android/data/$APP/files/ 2>/dev/null | tr -d '\r'); do adb pull /sdcard/Android/data/$APP/files/$f $OUT/$f || true; done
           grep -q 'OK (2 tests)' $OUT/instrument.txt
           SH
@@ -148,6 +136,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: use-prototype-android-smoke-evidence
+          name: use-prototype-0.3-android-smoke-evidence
           path: evidence
           if-no-files-found: warn

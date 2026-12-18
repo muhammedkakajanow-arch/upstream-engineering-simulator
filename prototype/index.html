@@ -4,27 +4,28 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#10161e" />
-    <title>USE Prototype 0.2 — Flow Response Lab</title>
+    <title>USE Prototype 0.3 — Guided Lab + Free Play</title>
   </head>
-  <body data-step="briefing">
+  <body data-step="home">
     <canvas id="scene" aria-hidden="true"></canvas>
     <div class="banner" role="note">
-      <span class="long">PROTOTYPE 0.2 — ILLUSTRATIVE MODEL ONLY. Values and behaviour are placeholders, not a validated engineering model and not operational instructions.</span>
+      <span class="long">PROTOTYPE 0.3 — ILLUSTRATIVE MODEL ONLY. Values and behaviour are placeholders, not a validated engineering model and not operational instructions.</span>
       <span class="short">ILLUSTRATIVE MODEL ONLY — not validated, not operational instructions.</span>
     </div>
 
-    <aside class="panel" id="panel" aria-label="Flow Response Lab — Driller panel">
+    <aside class="panel" id="panel" aria-label="Upstream Engineering Simulator — Driller panel">
       <header>
-        <h1>Flow Response Lab</h1>
+        <h1>Driller Simulator</h1>
+        <button id="homeBtn" class="small-btn home-btn" type="button" hidden>Modes</button>
         <span id="status" class="status off">STOPPED</span>
-        <button id="restartBtn" class="small-btn" type="button" data-act="restart">Restart</button>
+        <button id="restartBtn" class="small-btn" type="button" data-act="restart" hidden>Restart</button>
       </header>
 
       <section class="guide" aria-live="polite">
         <ol class="steps" id="steps" aria-label="Activity progress"></ol>
         <h2 id="stepTitle">—</h2>
         <p id="stepInstruction" class="instruction"></p>
-        <details class="why">
+        <details class="why" id="why">
           <summary>Why this matters (illustrative)</summary>
           <p id="stepExplanation"></p>
         </details>
@@ -33,13 +34,14 @@
       </section>
 
       <div class="controls">
-        <button data-act="start" class="go" type="button">Start pump</button>
-        <button data-act="stop" class="halt" type="button">Stop pump</button>
+        <button id="startPumpBtn" data-act="start" class="go" type="button">Start pump</button>
+        <button id="stopPumpBtn" data-act="stop" class="halt" type="button">Stop pump</button>
         <div class="spm-row">
           <button data-act="spmDown" type="button" aria-label="Decrease target SPM">−</button>
           <div class="target">Target <b id="target">60</b> SPM</div>
           <button data-act="spmUp" type="button" aria-label="Increase target SPM">+</button>
         </div>
+        <button id="freeResetBtn" data-act="reset" type="button" hidden>Reset model</button>
       </div>
 
       <div class="gauges">
@@ -54,18 +56,26 @@
       <footer>Sim time <span id="time">0.0</span> s · fixed step 0.1 s · deterministic · illustrative values</footer>
     </aside>
 
-    <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="overlayTitle">
+    <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-label="Simulator mode selection and activity briefing">
       <div class="card">
-        <div id="briefing">
+        <div id="home">
+          <p class="kicker">Upstream Engineering Simulator · Prototype 0.3</p>
+          <h2 id="homeTitle">Choose your mode</h2>
+          <p class="disclaimer"><b>Illustrative model only.</b> This prototype uses synthetic placeholder behaviour. It is not a validated engineering model, drilling procedure, operating envelope or field-training tool. No values are field settings.</p>
+          <p>Explore the Driller circulation demonstrator in one of two ways:</p>
+          <div class="mode-choices">
+            <button id="guidedModeBtn" class="primary" type="button" data-mode="guided">Guided Lab <span>Follow the four-step Flow Response Lab activity</span></button>
+            <button id="freeModeBtn" class="primary mode-alt" type="button" data-mode="freePlay">Free Play <span>Explore the same illustrative controls without guided steps</span></button>
+          </div>
+        </div>
+        <div id="briefing" hidden>
           <p class="kicker">Guided activity · Driller · about 2 minutes</p>
-          <h2 id="overlayTitle">Flow Response Lab</h2>
+          <h2 id="briefingTitle">Flow Response Lab</h2>
           <p class="disclaimer"><b>Illustrative model only.</b> This activity uses a synthetic placeholder circulation model. It is not a drilling procedure, operating envelope, fault-response procedure or validated hydraulics training. Numbers on screen are not field values or settings.</p>
           <p><b>Objective:</b> see how, in this illustrative model, returns (flow out) respond with a delay when circulation is started and stopped.</p>
           <ol class="plan">
-            <li>Inspect the stopped baseline.</li>
-            <li>Start the illustrative circulation model.</li>
-            <li>Observe pump-rate ramp-up and delayed return flow.</li>
-            <li>Stop the model and observe the return decay.</li>
+            <li>Inspect the stopped baseline.</li><li>Start the illustrative circulation model.</li>
+            <li>Observe pump-rate ramp-up and delayed return flow.</li><li>Stop the model and observe the return decay.</li>
           </ol>
           <button id="beginBtn" class="primary" type="button" data-act="begin">Begin</button>
         </div>
@@ -77,6 +87,7 @@
           <p class="takeaway">In this model the returns trailed the pump on start-up and kept arriving after the pump stopped. That lag is a modelling assumption used for illustration.</p>
           <button class="primary" type="button" data-act="restart">Restart activity</button>
         </div>
+        <button id="overlayHomeBtn" class="primary overlay-home" type="button" hidden>Return to modes</button>
       </div>
     </div>
     <script type="module" src="./src/main.js"></script>
