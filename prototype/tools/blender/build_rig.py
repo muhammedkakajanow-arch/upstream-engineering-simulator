@@ -1,0 +1,733 @@
+"""Procedural land-rig asset builder for Prototype 0.4 (Visual Benchmark).
+
+Run with Blender's Python (bpy 4.x/5.x), headless:
+
+    python -I build_rig.py <output_dir>          # bpy pip wheel
+    blender -b -P build_rig.py -- <output_dir>   # full Blender
+
+Outputs (glTF 2.0 binary, Y-up, metres):
+    rig_main.glb   static rig + named animated/highlight nodes
+    top_drive.glb  travelling block + top drive (moved at runtime)
+    rig_layout.json  key points used by the runtime (flow path, hose ends)
+
+ENGINEERING STATUS: every dimension below is ILLUSTRATIVE (Class C).
+Proportions are chosen to look plausible for a generic modern land rig;
+they are NOT taken from any manufacturer, rating or standard and must not
+be used for engineering purposes. No third-party geometry is used.
+
+Authoring convention: all helper functions take THREE.JS coordinates
+(x east, y up, z towards the camera). They are converted to Blender's
+Z-up space internally; the glTF exporter converts back to Y-up.
+"""
+import json
+import math
+import os
+import sys
+
+import bpy  # noqa: E402  (must precede bmesh)
+import bmesh
+from mathutils import Matrix, Vector
+
+OUT = sys.argv[-1] if len(sys.argv) > 1 and not sys.argv[-1].endswith('.py') else 'out'
+os.makedirs(OUT, exist_ok=True)
+
+
+def V(x, y, z):
+    """three.js (x, y-up, z) -> Blender (x, -z, y)."""
+    return Vector((x, -z, y))
+
+
+# ---------------------------------------------------------------- materials
+def srgb(h):
+    c = [((h >> s) & 255) / 255 for s in (16, 8, 0)]
+    return [x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c] + [1.0]
+
+
+# name: (sRGB colour, metallic, roughness). Runtime adds textures by name prefix.
+MATS = {
+    'Paint_Yellow': (0xE0A526, 0.2, 0.55),
+    'Paint_Blue': (0x2F5E8C, 0.2, 0.5),
+    'Paint_Red': (0xB3261E, 0.2, 0.5),
+    'Paint_White': (0xE4E4DE, 0.1, 0.55),
+    'Paint_Grey': (0x6E737A, 0.25, 0.55),
+    'Paint_Green': (0x66705A, 0.15, 0.6),
+    'Paint_Steel': (0x56677A, 0.25, 0.55),
+    'Paint_Dark': (0x2E3238, 0.35, 0.5),
+    'Steel_Bare': (0x9A9EA3, 1.0, 0.42),
+    'Chrome': (0xD8DADC, 1.0, 0.14),
+    'Floor_Plate': (0x8C8E8A, 0.7, 0.5),
+    'Grating': (0x8E908C, 0.7, 0.55),
+    'Rubber': (0x1E1F21, 0.0, 0.85),
+    'Concrete': (0x9A9690, 0.0, 0.9),
+    'Glass': (0x33495A, 0.0, 0.08),
+    'Lamp': (0xFFF4D6, 0.0, 0.3),
+    'Wire': (0x3A3B3D, 0.9, 0.45),
+    'Container_White': (0xE2E2DC, 0.2, 0.55),
+    'Container_Yellow': (0xD9A020, 0.2, 0.55),
+    'Container_Blue': (0x3C6E9E, 0.2, 0.55),
+    'Line_Suction': (0x4E5560, 0.4, 0.5),
+    'Line_Discharge': (0x8E2A22, 0.3, 0.5),
+    'Line_Return': (0x4E5560, 0.4, 0.5),
+}
+# texture-space metres per UV unit (world-space box projection)
+UV_SCALE = {'Grating': 1.0, 'Floor_Plate': 1.5, 'Concrete': 3.0}
+
+
+def make_material(name):
+    if name in bpy.data.materials:
+        return bpy.data.materials[name]
+    col, met, rough = MATS[name]
+    m = bpy.data.materials.new(name)
+    try:
+        m.use_nodes = True
+    except Exception:
+        pass
+    bsdf = next(n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
+    bsdf.inputs['Base Color'].default_value = srgb(col)
+    bsdf.inputs['Metallic'].default_value = met
+    bsdf.inputs['Roughness'].default_value = rough
+    return m
+
+
+# ----------------------------------------------------------------- geometry
+class Asset:
+    """Accumulates geometry per (node, material) so the export has few draw calls."""
+
+    def __init__(self):
+        self.parts = {}
+        self.tris = 0
+
+    def bm(self, node, mat):
+        key = (node, mat)
+        if key not in self.parts:
+            self.parts[key] = bmesh.new()
+        return self.parts[key]
+
+
+def _faces(verts):
+    return list({f for v in verts for f in v.link_faces})
+
+
+def box(a, mat, c, size, yaw=0.0, node='static', bevel=0.0):
+    bm = a.bm(node, mat)
+    M = Matrix.Translation(V(*c)) @ Matrix.Rotation(yaw, 4, 'Z') @ Matrix.Diagonal((size[0], size[2], size[1], 1))
+    verts = bmesh.ops.create_cube(bm, size=1.0, matrix=M)['verts']
+    if bevel > 0:
+        edges = list({e for v in verts for e in v.link_edges})
+        bmesh.ops.bevel(bm, geom=verts + edges, offset=bevel, segments=1, affect='EDGES', profile=0.5)
+
+
+_AX = {'y': Matrix.Identity(4), 'x': Matrix.Rotation(math.pi / 2, 4, 'Y'), 'z': Matrix.Rotation(math.pi / 2, 4, 'X')}
+
+
+def cyl(a, mat, c, r, length, axis='y', seg=16, node='static', r2=None, caps=True):
+    bm = a.bm(node, mat)
+    M = Matrix.Translation(V(*c)) @ _AX[axis]
+    res = bmesh.ops.create_cone(bm, cap_ends=caps, cap_tris=False, segments=seg, radius1=r,
+                                radius2=r if r2 is None else r2, depth=length, matrix=M)
+    ax = (M.to_3x3() @ Vector((0, 0, 1))).normalized()
+    for f in _faces(res['verts']):
+        f.normal_update()
+        f.smooth = abs(f.normal.dot(ax)) < 0.9
+
+
+def sphere(a, mat, c, r, seg=16, node='static'):
+    bm = a.bm(node, mat)
+    res = bmesh.ops.create_uvsphere(bm, u_segments=seg, v_segments=max(6, seg // 2), radius=r,
+                                    matrix=Matrix.Translation(V(*c)))
+    for f in _faces(res['verts']):
+        f.smooth = True
+
+
+def _basis(d, up):
+    d = d.normalized()
+    up = up.normalized()
+    if abs(d.dot(up)) > 0.95:
+        up = Vector((1, 0, 0)) if abs(d.x) < 0.9 else Vector((0, 1, 0))
+    x = up.cross(d).normalized()
+    y = d.cross(x)
+    m = Matrix((x, y, d)).transposed()
+    return m.to_4x4()
+
+
+def beam(a, mat, p, q, w, h=None, up=(0, 1, 0), node='static'):
+    """Rectangular member from p to q (three coords); w across, h along 'up'."""
+    h = w if h is None else h
+    P, Q = V(*p), V(*q)
+    d = Q - P
+    if d.length < 1e-6:
+        return
+    R = _basis(d, V(*up))
+    M = Matrix.Translation((P + Q) / 2) @ R @ Matrix.Diagonal((w, h, d.length, 1))
+    bmesh.ops.create_cube(a.bm(node, mat), size=1.0, matrix=M)
+
+
+def rod(a, mat, p, q, r, seg=8, node='static', caps=False):
+    P, Q = V(*p), V(*q)
+    d = Q - P
+    if d.length < 1e-6:
+        return
+    M = Matrix.Translation((P + Q) / 2) @ d.to_track_quat('Z', 'Y').to_matrix().to_4x4()
+    bm = a.bm(node, mat)
+    res = bmesh.ops.create_cone(bm, cap_ends=caps, cap_tris=False, segments=seg, radius1=r, radius2=r,
+                                depth=d.length, matrix=M)
+    dn = d.normalized()
+    for f in _faces(res['verts']):
+        f.normal_update()
+        f.smooth = abs(f.normal.dot(dn)) < 0.9
+
+
+def pipe(a, mat, pts, r, seg=12, node='static', flanges=True):
+    for p, q in zip(pts, pts[1:]):
+        rod(a, mat, p, q, r, seg, node)
+    for p in pts[1:-1]:
+        sphere(a, mat, p, r * 1.02, seg, node)
+    if flanges:
+        for p, q in ((pts[0], pts[1]), (pts[-1], pts[-2])):
+            d = (V(*q) - V(*p)).normalized() * 0.04
+            P = V(*p) + d
+            rod(a, mat, (P.x, P.z, -P.y), p, r * 1.45, seg, node, caps=True)
+
+
+def rail(a, p, q, h=1.07, mat='Paint_Yellow', posts=True, node='static'):
+    """Two-rail guard rail with posts (illustrative)."""
+    P, Q = Vector(p), Vector(q)
+    n = max(1, math.ceil((Q - P).length / 1.8))
+    if posts:
+        for i in range(n + 1):
+            b = P.lerp(Q, i / n)
+            beam(a, mat, tuple(b), (b.x, b.y + h, b.z), 0.05, node=node)
+    for hh in (h, h * 0.5):
+        rod(a, mat, (P.x, P.y + hh, P.z), (Q.x, Q.y + hh, Q.z), 0.024, 6, node)
+    beam(a, mat, (P.x, P.y + 0.05, P.z), (Q.x, Q.y + 0.05, Q.z), 0.012, 0.1, node=node)
+
+
+# ------------------------------------------------------------- components
+FLOOR_Y = 7.0
+MAST_BASE, MAST_TOP_HALF, MAST_H = 2.6, 1.1, 40.0
+
+
+def mast_half(y):
+    return MAST_BASE - (MAST_BASE - MAST_TOP_HALF) * (y - FLOOR_Y) / MAST_H
+
+
+def build_substructure(a):
+    S = 'Paint_Steel'
+    for sx in (-1, 1):
+        box(a, 'Paint_Dark', (sx * 4.6, 0.12, 0), (2.5, 0.24, 17.0))  # steel mats
+        xs = (sx * 3.7, sx * 5.5)
+        zs = (-7.75, -3.9, 0.0, 3.9, 7.75)
+        for x in xs:
+            for y in (0.5, 6.4):
+                box(a, S, (x, y, 0), (0.45, 0.5, 16.0), bevel=0.02)
+            for z in zs:
+                box(a, S, (x, 3.45, z), (0.38, 5.4, 0.38))
+            for z0, z1 in zip(zs, zs[1:]):
+                beam(a, S, (x, 0.75, z0), (x, 6.15, z1), 0.2, up=(1, 0, 0))
+                beam(a, S, (x, 0.75, z1), (x, 6.15, z0), 0.2, up=(1, 0, 0))
+        for z in zs:
+            for y in (0.5, 6.4):
+                box(a, S, (sx * 4.6, y, z), (1.8, 0.35, 0.3))
+    # floor beams + drill floor
+    for z in (-7.75, -3.9, -1.2, 1.2, 3.9, 7.75):
+        box(a, S, (0, 6.5, z), (11.4, 0.4, 0.35))
+    box(a, 'Floor_Plate', (0, FLOOR_Y - 0.15, 0), (12.4, 0.3, 16.0))
+    # rotary table
+    box(a, 'Paint_Grey', (0, FLOOR_Y, 0), (2.0, 0.3, 2.0), bevel=0.03)
+    cyl(a, 'Steel_Bare', (0, FLOOR_Y + 0.18, 0), 0.75, 0.06, seg=32)
+    cyl(a, 'Paint_Dark', (0, FLOOR_Y + 0.2, 0), 0.32, 0.08, seg=24)
+    # mousehole
+    cyl(a, 'Paint_Dark', (1.6, FLOOR_Y + 0.05, -1.4), 0.18, 0.1, seg=12)
+    # floor guard rails (gaps: V-door, stairs landing, doghouse bridge, standpipe)
+    y = FLOOR_Y
+    rail(a, (6.15, y, -6.0), (6.15, y, -1.3))
+    rail(a, (6.15, y, 1.3), (6.15, y, 7.95))
+    rail(a, (-6.15, y, -7.95), (-6.15, y, -4.4))
+    rail(a, (-6.15, y, -3.6), (-6.15, y, 2.8))
+    rail(a, (-6.15, y, 6.4), (-6.15, y, 7.95))
+    rail(a, (-6.15, y, 7.95), (6.15, y, 7.95))
+    rail(a, (-6.15, y, -7.95), (1.4, y, -7.95))
+    rail(a, (3.6, y, -7.95), (6.15, y, -7.95))
+    build_drawworks(a)
+    build_cabin(a)
+    build_bop(a)
+    build_vdoor(a)
+    build_stairs(a)
+    build_doghouse(a)
+
+
+def build_drawworks(a):
+    y = FLOOR_Y
+    box(a, 'Paint_Blue', (-4.7, y + 0.25, 0), (2.6, 0.5, 4.6), bevel=0.03)
+    cyl(a, 'Steel_Bare', (-4.5, y + 1.1, 0), 0.55, 2.4, axis='z', seg=28)
+    for s in (-1, 1):
+        cyl(a, 'Paint_Blue', (-4.5, y + 1.1, s * 1.22), 0.82, 0.08, axis='z', seg=28)
+        box(a, 'Paint_Blue', (-4.75, y + 1.15, s * 1.62), (2.3, 1.8, 0.7), bevel=0.05)
+        cyl(a, 'Paint_Grey', (-5.25, y + 1.0, s * 2.35), 0.45, 0.9, axis='z', seg=20)
+        for k in range(6):
+            cyl(a, 'Paint_Grey', (-5.25, y + 1.0, s * (2.0 + 0.13 * k)), 0.5, 0.03, axis='z', seg=20)
+    box(a, 'Paint_Blue', (-5.0, y + 1.95, 0), (1.4, 0.08, 2.5))
+    # fast line drum -> crown (static, illustrative)
+    rod(a, 'Wire', (-4.3, y + 1.6, 0.3), (-1.2, FLOOR_Y + MAST_H - 0.6, 0.35), 0.02, 5)
+
+
+def build_cabin(a):
+    y = FLOOR_Y
+    c = (-4.75, y + 1.4, 4.6)
+    box(a, 'Paint_White', c, (2.6, 2.8, 3.3), bevel=0.04)
+    box(a, 'Paint_Dark', (c[0], y + 2.85, c[2]), (2.9, 0.1, 3.6))
+    box(a, 'Glass', (-3.44, y + 1.75, 4.6), (0.04, 1.4, 2.8))
+    box(a, 'Glass', (-4.75, y + 1.75, 2.94), (2.1, 1.3, 0.04))
+    box(a, 'Paint_Dark', (-4.0, y + 0.6, 2.93), (0.9, 1.2, 0.03))  # console face
+
+
+def build_bop(a):
+    for x0, x1, z0, z1 in ((-1.7, 1.7, -1.7, -1.45), (-1.7, 1.7, 1.45, 1.7), (-1.7, -1.45, -1.45, 1.45), (1.45, 1.7, -1.45, 1.45)):
+        box(a, 'Concrete', ((x0 + x1) / 2, 0.08, (z0 + z1) / 2), (x1 - x0, 0.16, z1 - z0))
+    cyl(a, 'Paint_Grey', (0, 0.3, 0), 0.42, 0.6, seg=24)
+    cyl(a, 'Steel_Bare', (0, 0.8, 0), 0.28, 0.4, seg=20)
+    for yy in (0.62, 0.98):
+        cyl(a, 'Steel_Bare', (0, yy, 0), 0.44, 0.06, seg=24)
+    box(a, 'Paint_Red', (0, 1.6, 0), (1.9, 1.2, 0.95), bevel=0.05)
+    box(a, 'Paint_Red', (0, 2.53, 0), (1.9, 0.62, 0.95), bevel=0.05)
+    for s in (-1, 1):
+        for yy in (1.3, 1.9, 2.53):
+            cyl(a, 'Paint_Red', (s * 1.2, yy, 0), 0.27, 0.55, axis='x', seg=20)
+            cyl(a, 'Steel_Bare', (s * 1.5, yy, 0), 0.12, 0.08, axis='x', seg=12)
+        pipe(a, 'Steel_Bare', [(0, 1.6, s * 0.5), (0, 1.6, s * 1.4)], 0.07, 10)
+        box(a, 'Paint_Red', (0, 1.6, s * 1.05), (0.3, 0.32, 0.25))
+    cyl(a, 'Paint_Red', (0, 3.37, 0), 0.82, 1.05, seg=28)
+    cyl(a, 'Paint_Red', (0, 4.08, 0), 0.82, 0.38, seg=28, r2=0.38)
+    cyl(a, 'Steel_Bare', (0, 5.4, 0), 0.3, 2.3, seg=20)
+
+
+def build_vdoor(a):
+    # V-door ramp + catwalk (illustrative)
+    beam(a, 'Floor_Plate', (6.2, FLOOR_Y - 0.15, 0), (19.0, 1.15, 0), 2.0, 0.3)
+    for s in (-1, 1):
+        beam(a, 'Paint_Yellow', (6.2, FLOOR_Y + 0.05, s * 1.05), (19.0, 1.35, s * 1.05), 0.1, 0.45)
+    for x in (11.0, 15.5):
+        yy = FLOOR_Y - 0.3 - (FLOOR_Y - 1.0) * (x - 6.2) / 12.8
+        for s in (-1, 1):
+            beam(a, 'Paint_Steel', (x, 0, s * 0.8), (x, yy, s * 0.8), 0.2)
+    box(a, 'Paint_Yellow', (25.0, 0.64, 0), (12.0, 1.28, 2.2), bevel=0.03)
+    box(a, 'Floor_Plate', (25.0, 1.3, 0), (12.0, 0.04, 2.0))
+    for x in (20.5, 25.0, 29.5):
+        for s in (-1, 1):
+            box(a, 'Paint_Dark', (x, 1.15, s * 1.6), (0.15, 0.15, 1.0))
+
+
+def build_pipe_rack(a, cz):
+    for x in (20.0, 25.0, 30.0):
+        for s in (-1, 1):
+            beam(a, 'Paint_Yellow', (x, 0, cz + s * 1.25), (x, 0.95, cz + s * 1.25), 0.2)
+        box(a, 'Paint_Yellow', (x, 1.05, cz), (0.25, 0.22, 2.9))
+    for k in range(3):
+        n = 17 - k
+        y = 1.23 + k * 0.122
+        for i in range(n):
+            z = cz - 1.08 + (i + 0.5 * k) * 0.135
+            rod(a, 'Paint_Dark', (20.2, y, z), (29.8, y, z), 0.064, 8)
+            for x in (20.05, 29.95):
+                rod(a, 'Steel_Bare', (x - 0.2, y, z), (x + 0.2, y, z), 0.083, 8, caps=True)
+
+
+def build_stairs(a):
+    x0, x1 = 6.8, 7.8
+    xc = (x0 + x1) / 2
+
+    def flight(z0, y0, z1, y1):
+        n = round((y1 - y0) / 0.19)
+        for i in range(1, n + 1):
+            t = i / n
+            box(a, 'Grating', (xc, y0 + (y1 - y0) * t - 0.02, z0 + (z1 - z0) * t), (1.0, 0.04, 0.27))
+        for x in (x0, x1):
+            beam(a, 'Paint_Yellow', (x, y0, z0), (x, y1, z1), 0.06, 0.28, up=(0, 1, 0))
+            rail(a, (x, y0, z0), (x, y1, z1), 1.0)
+
+    flight(-18.0, 0.0, -13.4, 3.5)
+    box(a, 'Grating', (xc, 3.48, -12.8), (1.0, 0.05, 1.2))
+    for z in (-13.4, -12.2):
+        for x in (x0, x1):
+            beam(a, 'Paint_Yellow', (x, 0, z), (x, 3.45, z), 0.1)
+    rail(a, (x1, 3.5, -13.4), (x1, 3.5, -12.2))
+    flight(-12.2, 3.5, -7.6, FLOOR_Y)
+    box(a, 'Grating', ((6.2 + x1) / 2, FLOOR_Y - 0.02, -6.8), (x1 - 6.2, 0.05, 1.6))
+    rail(a, (x1, FLOOR_Y, -7.6), (x1, FLOOR_Y, -6.0))
+    rail(a, (6.2, FLOOR_Y, -6.0), (x1, FLOOR_Y, -6.0))
+    for x in (x0, x1):
+        beam(a, 'Paint_Yellow', (x, 0, -6.1), (x, FLOOR_Y - 0.05, -6.1), 0.12)
+
+
+def build_doghouse(a):
+    y = FLOOR_Y
+    zc = -10.05
+    box(a, 'Container_White', (0, y + 1.45, zc), (8.0, 2.9, 2.6), bevel=0.04)
+    for x in (-2.4, 0.0):
+        box(a, 'Glass', (x, y + 1.8, zc + 1.31), (1.3, 0.9, 0.04))
+    box(a, 'Paint_Grey', (2.5, y + 1.1, zc + 1.31), (0.95, 2.1, 0.04))
+    box(a, 'Paint_White', (4.25, y + 2.1, zc), (0.5, 0.8, 1.0))  # AC unit
+    cyl(a, 'Paint_Dark', (4.51, y + 2.1, zc), 0.28, 0.03, axis='x', seg=16)
+    for x in (-3.8, 3.8):
+        for z in (zc - 1.15, zc + 1.15):
+            beam(a, 'Paint_Yellow', (x, 0, z), (x, y - 0.02, z), 0.25)
+    box(a, 'Grating', (2.5, y - 0.03, -8.3), (2.0, 0.06, 0.9))
+    rail(a, (1.5, y, -8.6), (1.5, y, -7.95))
+    rail(a, (3.5, y, -8.6), (3.5, y, -7.95))
+
+
+def build_mast(a):
+    Y = 'Paint_Yellow'
+    y0, y1 = FLOOR_Y, FLOOR_Y + MAST_H
+    corners = [(-1, -1), (1, -1), (1, 1), (-1, 1)]
+    for sx, sz in corners:
+        beam(a, Y, (sx * MAST_BASE, y0, sz * MAST_BASE), (sx * MAST_TOP_HALF, y1, sz * MAST_TOP_HALF), 0.38, up=(1, 0, 0))
+        box(a, 'Paint_Steel', (sx * MAST_BASE, y0 + 0.25, sz * MAST_BASE), (0.8, 0.5, 0.8))  # shoe
+    levels = [y0 + 4.0 * i for i in range(1, 11)]
+    prev = y0 + 0.6
+    for i, yl in enumerate(levels):
+        hp, hl = mast_half(prev), mast_half(yl)
+        # back (-x) and side (+-z) faces braced; front (+x) V-door face open below racking
+        for face in ('back', 'left', 'right', 'front'):
+            if face == 'back':
+                A = lambda h, y, s: (-h, y, s * h)
+            elif face == 'front':
+                A = lambda h, y, s: (h, y, s * h)
+            elif face == 'left':
+                A = lambda h, y, s: (s * h, y, -h)
+            else:
+                A = lambda h, y, s: (s * h, y, h)
+            if face != 'front' or yl > 34:
+                beam(a, Y, A(hl, yl, -1), A(hl, yl, 1), 0.18)
+            if face != 'front':
+                s0, s1 = (-1, 1) if i % 2 == 0 else (1, -1)
+                beam(a, Y, A(hp, prev, s0), A(hl, yl, s1), 0.13)
+        prev = yl
+    # torque-track guide rails for the top drive
+    for s in (-1, 1):
+        box(a, 'Paint_Dark', (-1.0, (y0 + 1.0 + y1 - 2.0) / 2, s * 0.42), (0.18, y1 - y0 - 3.0, 0.18))
+    # A-leg raising struts
+    for s in (-1, 1):
+        beam(a, Y, (-5.9, y0, s * 2.6), (-mast_half(17.0) - 0.05, 17.0, s * 2.3), 0.3)
+        box(a, 'Paint_Steel', (-5.9, y0 + 0.2, s * 2.6), (0.7, 0.4, 0.7))
+    # racking board
+    ry = 34.0
+    hx = mast_half(ry)
+    box(a, 'Grating', (hx + 1.4, ry, 0), (2.8, 0.08, 4.4))
+    for zz in (-1.6, -1.2, -0.8, 0.8, 1.2, 1.6):
+        box(a, Y, (hx + 2.4, ry + 0.05, zz), (2.6, 0.1, 0.08))
+    rail(a, (hx, ry, -2.2), (hx + 2.8, ry, -2.2))
+    rail(a, (hx, ry, 2.2), (hx + 2.8, ry, 2.2))
+    rail(a, (hx + 2.8, ry, -2.2), (hx + 2.8, ry, -0.4))
+    rail(a, (hx + 2.8, ry, 0.4), (hx + 2.8, ry, 2.2))
+    for s in (-1, 1):
+        beam(a, Y, (hx + 2.8, ry - 0.05, s * 2.1), (mast_half(ry - 4), ry - 4, s * 2.0), 0.12)
+    # setback: drill pipe stands (illustrative count)
+    for side in (-1, 1):
+        for ix in range(3):
+            for iz in range(3):
+                x = 2.95 + ix * 0.42
+                z = side * (1.5 + iz * 0.32)
+                rod(a, 'Paint_Grey', (x, FLOOR_Y + 0.05, z), (x + 0.15, ry + 0.9, z * 1.02), 0.064, 6)
+    # crown
+    top = y1
+    box(a, 'Grating', (0, top + 0.05, 0), (3.6, 0.1, 3.6))
+    box(a, Y, (0, top - 0.25, 0), (2.4, 0.5, 2.4))
+    for zz in [-0.5 + 0.2 * k for k in range(6)]:
+        cyl(a, 'Paint_Yellow', (-0.1, top + 0.75, zz), 0.72, 0.1, axis='z', seg=24)
+    box(a, Y, (-0.1, top + 0.4, 0), (1.9, 0.6, 1.4))
+    for s in (-1, 1):
+        beam(a, Y, (-1.4, top + 0.1, s * 0.9), (-0.2, top + 3.0, s * 0.2), 0.14)
+    box(a, Y, (-0.25, top + 3.0, 0), (0.25, 0.25, 0.8))
+    for p, q in (((-1.8, top, -1.8), (1.8, top, -1.8)), ((-1.8, top, 1.8), (1.8, top, 1.8)),
+                 ((-1.8, top, -1.8), (-1.8, top, 1.8)), ((1.8, top, -1.8), (1.8, top, 1.8))):
+        rail(a, p, q, 1.0)
+    # ladder on back face
+    lb, lt = (-MAST_BASE + 0.05, y0, 0), (-MAST_TOP_HALF + 0.05, top, 0)
+    for s in (-1, 1):
+        beam(a, Y, (lb[0], lb[1], s * 0.24), (lt[0], lt[1], s * 0.24), 0.05, 0.07)
+    n = int(MAST_H / 0.32)
+    for i in range(1, n):
+        t = i / n
+        x = lb[0] + (lt[0] - lb[0]) * t - 0.03
+        yy = y0 + MAST_H * t
+        rod(a, Y, (x, yy, -0.24), (x, yy, 0.24), 0.016, 5)
+
+
+def build_tank(a, cx, cz, agitators=(-2.75, 2.75), ladder=False):
+    L, W = 11.0, 3.0
+    for s in (-1, 1):
+        box(a, 'Paint_Dark', (cx, 0.15, cz + s * 1.2), (L, 0.3, 0.3))
+    box(a, 'Paint_Green', (cx, 1.5, cz), (L, 2.4, W), bevel=0.03)
+    for i in range(11):
+        x = cx - L / 2 + 0.5 + i * 1.0
+        for s in (-1, 1):
+            box(a, 'Paint_Green', (x, 1.5, cz + s * (W / 2 + 0.05)), (0.12, 2.3, 0.1))
+    for s in (-1, 1):
+        box(a, 'Paint_Green', (cx, 2.6, cz + s * (W / 2 + 0.06)), (L, 0.15, 0.14))
+        box(a, 'Paint_Green', (cx + s * (L / 2 + 0.05), 1.5, cz), (0.1, 2.3, W))
+    box(a, 'Grating', (cx, 2.74, cz), (L, 0.06, W))
+    for s in (-1, 1):
+        rail(a, (cx - L / 2, 2.77, cz + s * 1.42), (cx + L / 2, 2.77, cz + s * 1.42))
+    for ax in agitators:
+        x = cx + ax
+        box(a, 'Paint_Grey', (x, 3.0, cz), (0.6, 0.45, 0.6), bevel=0.03)
+        cyl(a, 'Paint_Blue', (x + 0.55, 3.02, cz), 0.22, 0.6, axis='x', seg=16)
+        cyl(a, 'Paint_Grey', (x + 0.88, 3.02, cz), 0.16, 0.08, axis='x', seg=16)
+    # suction outlet stub on the pump side
+    for x in (cx - 3.0,):
+        rod(a, 'Line_Suction', (x, 0.62, cz + W / 2), (x, 0.62, cz + W / 2 + 0.25), 0.2, 12, caps=True)
+    if ladder:
+        xe = cx + L / 2 + 0.25
+        for s in (-1, 1):
+            beam(a, 'Paint_Yellow', (xe, 0, cz + s * 0.25), (xe, 3.7, cz + s * 0.25), 0.05, 0.07)
+        for i in range(1, 11):
+            rod(a, 'Paint_Yellow', (xe, i * 0.27, cz - 0.25), (xe, i * 0.27, cz + 0.25), 0.016, 5)
+
+
+def build_shaker(a, cx, cz):
+    y = 2.77
+    box(a, 'Paint_Grey', (cx, y + 0.3, cz + 0.2), (1.9, 0.6, 2.6), bevel=0.03)
+    for s in (-1, 1):
+        beam(a, 'Paint_Blue', (cx + s * 0.88, y + 0.9, cz - 1.0), (cx + s * 0.88, y + 1.25, cz + 1.4), 0.12, 0.6, up=(0, 1, 0))
+        cyl(a, 'Paint_Dark', (cx + s * 1.1, y + 1.25, cz + 0.2), 0.22, 0.4, axis='x', seg=16)
+    beam(a, 'Grating', (cx, y + 0.75, cz - 0.95), (cx, y + 1.05, cz + 1.35), 1.6, 0.04, up=(0, 1, 0))
+    box(a, 'Paint_Grey', (cx, y + 1.5, cz - 1.15), (1.8, 0.75, 0.6), bevel=0.03)  # header box / possum belly
+
+
+def build_pump(a, n, px, pz):
+    def L(x, y, z):
+        return (px + x, y, pz + z)
+
+    for s in (-1, 1):
+        box(a, 'Paint_Grey', L(0, 0.175, s * 1.25), (7.0, 0.35, 0.3))
+    for x in (-3.3, -1.2, 1.0, 3.2):
+        box(a, 'Paint_Grey', L(x, 0.175, 0), (0.25, 0.3, 2.5))
+    box(a, 'Floor_Plate', L(0, 0.37, 0), (7.0, 0.04, 2.7))
+    # power end
+    box(a, 'Paint_Blue', L(-0.3, 1.17, 0), (2.6, 1.55, 2.2), bevel=0.06)
+    cyl(a, 'Paint_Blue', L(-0.3, 1.95, 0), 0.8, 2.2, axis='z', seg=28)
+    cyl(a, 'Paint_Blue', L(-0.5, 1.45, -1.2), 1.05, 0.2, axis='z', seg=32)
+    cyl(a, 'Paint_Blue', L(-1.55, 0.95, -1.35), 0.28, 0.3, axis='z', seg=16)
+    # crosshead extension (open so the rods are visible)
+    box(a, 'Paint_Blue', L(1.45, 1.95, 0), (0.9, 0.12, 2.0))
+    box(a, 'Paint_Blue', L(1.45, 0.55, 0), (0.9, 0.12, 2.0))
+    for s in (-1, 1):
+        box(a, 'Paint_Blue', L(1.45, 1.25, s * 1.0), (0.9, 1.4, 0.1))
+    box(a, 'Paint_Blue', L(1.88, 1.25, 0), (0.06, 1.3, 1.9))  # diaphragm plate
+    zs = (-0.65, 0.0, 0.65)
+    for i, z in enumerate(zs, start=1):
+        node = f'pump{n}_rod{i}'
+        cyl(a, 'Chrome', L(1.45, 1.25, z), 0.075, 1.0, axis='x', seg=14, node=node)
+        box(a, 'Steel_Bare', L(1.45, 1.25, z), (0.14, 0.26, 0.26), node=node)
+    # fluid end (three modules)
+    for z in zs:
+        box(a, 'Paint_Grey', L(2.35, 1.3, z), (0.85, 1.3, 0.58), bevel=0.04)
+        cyl(a, 'Steel_Bare', L(2.83, 1.25, z), 0.23, 0.12, axis='x', seg=24)
+        for k in range(8):
+            ang = 2 * math.pi * k / 8
+            cyl(a, 'Steel_Bare', L(2.9, 1.25 + 0.17 * math.sin(ang), z + 0.17 * math.cos(ang)), 0.035, 0.06, axis='x', seg=6)
+        cyl(a, 'Steel_Bare', L(2.83, 0.8, z), 0.16, 0.1, axis='x', seg=20)
+        cyl(a, 'Steel_Bare', L(2.2, 2.0, z), 0.2, 0.14, axis='y', seg=20)
+        rod(a, 'Paint_Grey', L(2.55, 1.95, z), L(2.55, 2.32, z), 0.08, 10)
+    cyl(a, 'Paint_Grey', L(2.55, 2.32, -0.1), 0.11, 2.1, axis='z', seg=14)
+    # pulsation dampener, relief valve, gauge
+    rod(a, 'Paint_Red', L(2.55, 2.32, 0.75), L(2.55, 2.65, 0.75), 0.12, 12)
+    sphere(a, 'Paint_Red', L(2.55, 3.0, 0.75), 0.42, 20)
+    cyl(a, 'Steel_Bare', L(2.55, 3.45, 0.75), 0.13, 0.12, seg=12)
+    cyl(a, 'Steel_Bare', L(2.55, 2.5, -0.6), 0.1, 0.3, seg=12)
+    cyl(a, 'Paint_White', L(2.66, 2.72, -0.6), 0.1, 0.04, axis='x', seg=16)
+    # suction manifold + stabiliser
+    cyl(a, 'Paint_Grey', L(2.4, 0.62, -0.15), 0.18, 2.7, axis='z', seg=16)
+    cyl(a, 'Paint_Grey', L(2.4, 0.62, -1.5), 0.27, 0.06, axis='z', seg=16)
+    cyl(a, 'Paint_Red', L(2.4, 1.0, 1.35), 0.2, 0.75, seg=16)
+    # AC motor with fins, terminal box, blower
+    cyl(a, 'Paint_Grey', L(-2.55, 1.35, -0.05), 0.62, 1.7, axis='z', seg=28)
+    for k in range(11):
+        cyl(a, 'Paint_Grey', L(-2.55, 1.35, -0.8 + 0.15 * k), 0.68, 0.04, axis='z', seg=28)
+    box(a, 'Paint_Grey', L(-2.55, 0.62, -0.05), (1.0, 0.55, 1.4))
+    box(a, 'Paint_Grey', L(-2.55, 2.1, -0.45), (0.5, 0.4, 0.5), bevel=0.02)
+    box(a, 'Paint_Grey', L(-2.55, 2.15, 0.45), (0.6, 0.45, 0.6), bevel=0.02)
+    cyl(a, 'Paint_Dark', L(-2.55, 2.4, 0.45), 0.24, 0.06, seg=16)
+    # belt guard on +z side
+    box(a, 'Paint_Yellow', L(-1.55, 1.3, 1.3), (2.05, 1.3, 0.3))
+    cyl(a, 'Paint_Yellow', L(-2.55, 1.35, 1.3), 0.7, 0.3, axis='z', seg=24)
+    cyl(a, 'Paint_Yellow', L(-0.55, 1.2, 1.3), 0.5, 0.3, axis='z', seg=24)
+    # lube system
+    box(a, 'Paint_Grey', L(-1.0, 0.65, -1.15), (0.7, 0.5, 0.45), bevel=0.02)
+    for k in range(2):
+        cyl(a, 'Steel_Bare', L(-1.2 + 0.4 * k, 1.05, -1.15), 0.08, 0.3, seg=10)
+
+
+def build_container(a, c, mat, kind):
+    x, z = c
+    box(a, 'Paint_Dark', (x, 0.1, z), (12.0, 0.2, 2.3))
+    box(a, mat, (x, 1.6, z), (12.2, 2.8, 2.44), bevel=0.04)
+    # corner posts and rails
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            box(a, 'Paint_Dark', (x + sx * 6.05, 1.6, z + sz * 1.17), (0.14, 2.84, 0.14))
+    box(a, 'Paint_Grey', (x + 6.11, 1.55, z), (0.03, 2.4, 2.1))  # end doors
+    if kind == 'gen':
+        box(a, 'Grating', (x - 6.11, 1.6, z), (0.04, 2.2, 2.0))  # radiator grille
+        for dx in (-2.0, 2.0):
+            cyl(a, 'Steel_Bare', (x + dx, 3.5, z + 0.5), 0.16, 1.4, seg=14)
+            cyl(a, 'Paint_Dark', (x + dx, 4.22, z + 0.5), 0.19, 0.06, seg=14)
+        for dx in (-4.0, -1.0, 2.0):
+            box(a, 'Grating', (x + dx, 1.9, z + 1.23), (1.4, 0.9, 0.03))
+    else:
+        for dx in (-3.5, 0.0, 3.5):
+            box(a, 'Paint_White', (x + dx, 2.0, z - 1.5), (1.0, 0.9, 0.55), bevel=0.02)
+            cyl(a, 'Paint_Dark', (x + dx, 2.0, z - 1.79), 0.3, 0.03, axis='z', seg=18)
+        box(a, 'Paint_Grey', (x - 4.8, 1.2, z + 1.23), (0.95, 2.0, 0.03))
+
+
+def build_site(a):
+    for cz in (-4.6, 4.6):
+        build_pipe_rack(a, cz)
+    # mud system
+    tanks = [(3.0, True), (-8.75, False), (-20.5, False)]
+    for cx, ladder in tanks:
+        build_tank(a, cx, 14.0, agitators=((2.75,) if cx == 3.0 else (-2.75, 2.75)), ladder=ladder)
+    build_shaker(a, 0.5, 14.1)
+    build_pump(a, 1, -14.0, 22.0)
+    build_pump(a, 2, -4.0, 22.0)
+    # power area
+    for i, (mat, kind) in enumerate((('Container_Yellow', 'gen'), ('Container_Yellow', 'gen'),
+                                     ('Container_Yellow', 'gen'), ('Container_White', 'vfd'))):
+        build_container(a, (-29.0, -6.0 + 3.7 * i), mat, kind)
+    cyl(a, 'Paint_White', (-29.0, 1.6, 17.5), 1.3, 8.0, axis='x', seg=28)
+    for dx in (-2.8, 2.8):
+        box(a, 'Paint_Dark', (-29.0 + dx, 0.45, 17.5), (0.4, 0.9, 2.2))
+    beam(a, 'Paint_Dark', (-22.8, 0.25, 5.1), (-9.0, 0.25, 5.1), 0.5, 0.15)
+    beam(a, 'Paint_Dark', (-9.0, 0.25, 5.1), (-9.0, 0.25, -2.0), 0.5, 0.15)
+    # BOP control (accumulator) unit
+    box(a, 'Paint_Red', (12.0, 0.15, -10.0), (4.2, 0.3, 1.7))
+    for i in range(8):
+        for s in (-1, 1):
+            cyl(a, 'Paint_Red', (10.3 + i * 0.48, 1.0, -10.0 + s * 0.42), 0.17, 1.4, seg=14)
+    box(a, 'Paint_Grey', (12.0, 2.0, -10.0), (4.0, 0.15, 1.6))
+    # light towers
+    for (lx, lz) in ((15.0, 12.0), (-21.0, -13.0)):
+        box(a, 'Paint_Yellow', (lx, 0.8, lz), (3.0, 1.0, 1.5), bevel=0.04)
+        for s in (-1, 1):
+            cyl(a, 'Rubber', (lx - 0.6, 0.35, lz + s * 0.8), 0.35, 0.25, axis='z', seg=18)
+        rod(a, 'Steel_Bare', (lx + 0.8, 1.3, lz), (lx + 0.8, 9.5, lz), 0.09, 10)
+        box(a, 'Paint_Dark', (lx + 0.8, 9.5, lz), (0.15, 0.15, 2.2))
+        for s in (-1.5, -0.5, 0.5, 1.5):
+            box(a, 'Lamp', (lx + 0.95, 9.75, lz + s * 0.48), (0.12, 0.4, 0.42))
+
+
+LAYOUT = {}
+
+
+def build_piping(a):
+    # Suction (tanks -> pumps)
+    hdr_z, dis_z = 18.2, 19.6
+    pipe(a, 'Line_Suction', [(-17.5, 0.62, 15.75), (-17.5, 0.62, hdr_z), (-1.6, 0.62, hdr_z)], 0.18, 14, 'line_suction')
+    pipe(a, 'Line_Suction', [(-5.75, 0.62, 15.75), (-5.75, 0.62, hdr_z)], 0.18, 14, 'line_suction')
+    for px in (-14.0, -4.0):
+        pipe(a, 'Line_Suction', [(px + 2.4, 0.62, hdr_z), (px + 2.4, 0.62, 20.5)], 0.16, 14, 'line_suction', flanges=False)
+    # Discharge (pumps -> standpipe)
+    for px in (-14.0, -4.0):
+        pipe(a, 'Line_Discharge', [(px + 2.55, 2.32, 20.9), (px + 2.55, 2.32, 20.35), (px + 2.55, 0.3, 20.35), (px + 2.55, 0.3, dis_z)], 0.1, 12, 'line_discharge', flanges=False)
+    route = [(-11.45, 0.3, dis_z), (-2.85, 0.3, dis_z), (-2.85, 0.3, 9.0), (-6.8, 0.3, 9.0), (-6.8, 0.3, -4.0),
+             (-6.8, 7.6, -4.0), (-2.95, 7.6, -4.0), (-2.95, 7.6, -2.95), (-2.95, 24.0, -2.95),
+             (-2.95, 24.5, -2.55), (-2.95, 24.1, -2.15)]
+    pipe(a, 'Line_Discharge', [(-1.45, 0.3, dis_z), (-2.85, 0.3, dis_z)], 0.1, 12, 'line_discharge', flanges=False)
+    pipe(a, 'Line_Discharge', route, 0.1, 12, 'line_discharge')
+    for y in (11.0, 15.0, 19.0, 23.0):
+        box(a, 'Paint_Dark', (-2.78, y, -2.78), (0.36, 0.12, 0.36))
+    for z in (6.0, 1.0, -3.0):
+        box(a, 'Paint_Dark', (-6.8, 0.15, z), (0.5, 0.3, 0.3))
+    # Return flowline (bell nipple -> shaker)
+    ret = [(0.0, 5.8, 0.3), (0.0, 5.8, 1.0), (0.5, 4.8, 12.6)]
+    pipe(a, 'Line_Return', ret, 0.16, 14, 'line_return')
+    for z in (4.0, 8.0, 11.0):
+        y = 5.8 - 1.0 * (z - 1.0) / 11.6
+        beam(a, 'Paint_Dark', (0.2, 0.0, z), (0.2, y - 0.16, z), 0.12)
+    LAYOUT['gooseneck'] = list(route[-1])
+    LAYOUT['returnPath'] = [list(p) for p in ret] + [[0.5, 4.6, 12.95]]
+    LAYOUT['flowPath'] = [
+        [0.5, 4.2, 14.1], [0.5, 1.6, 14.1], [-17.5, 1.6, 14.1], [-17.5, 0.62, 15.75], [-17.5, 0.62, hdr_z],
+        [-11.6, 0.62, hdr_z], [-11.6, 0.62, 20.5], [-11.45, 1.3, 21.0], [-11.45, 2.32, 20.9],
+        [-11.45, 2.32, 20.35], [-11.45, 0.3, 20.35], [-11.45, 0.3, dis_z]] + [list(p) for p in route]
+
+
+# ------------------------------------------------------------- top drive
+def build_top_drive(a):
+    """Origin = saver-sub tip; integrated block + top drive (illustrative)."""
+    cyl(a, 'Steel_Bare', (0, 0.5, 0), 0.09, 1.0, seg=14)
+    box(a, 'Paint_Red', (0, 1.75, 0), (1.3, 1.5, 1.1), bevel=0.06)
+    cyl(a, 'Paint_Red', (0, 3.0, 0), 0.52, 1.1, seg=24)
+    cyl(a, 'Paint_Dark', (0, 3.58, 0), 0.4, 0.06, seg=24)
+    box(a, 'Paint_White', (0.55, 3.0, 0.35), (0.45, 0.6, 0.5), bevel=0.02)
+    pipe(a, 'Steel_Bare', [(0.0, 2.5, -0.6), (0.0, 2.9, -0.8), (0.0, 3.2, -0.75)], 0.07, 10)
+    box(a, 'Paint_Dark', (-0.85, 2.0, 0), (0.35, 2.6, 1.15))  # guide dolly
+    for s in (-1, 1):
+        box(a, 'Steel_Bare', (0.15, 0.25, s * 0.38), (0.08, 1.6, 0.1))
+        beam(a, 'Steel_Bare', (0, 3.4, s * 0.62), (0, 4.5, s * 0.35), 0.1)
+    box(a, 'Paint_Yellow', (0.15, -0.6, 0), (0.45, 0.25, 0.9), bevel=0.02)  # elevator
+    box(a, 'Paint_Yellow', (0, 5.5, 0), (1.0, 2.2, 1.3), bevel=0.06)
+    for zz in [-0.4 + 0.2 * k for k in range(5)]:
+        cyl(a, 'Steel_Bare', (0, 6.55, zz), 0.6, 0.1, axis='z', seg=24)
+    LAYOUT['topDrive'] = {'hoseEnd': [0.0, 3.2, -0.75], 'sheaveY': 6.55, 'nominalY': 25.0}
+
+
+# ------------------------------------------------------------------ export
+def uv_project(bm, mat):
+    s = UV_SCALE.get(mat, 2.0)
+    swap = mat.startswith('Container_')
+    uv = bm.loops.layers.uv.verify()
+    for f in bm.faces:
+        f.normal_update()
+        n = f.normal
+        ax = max(range(3), key=lambda i: abs(n[i]))
+        for lp in f.loops:
+            co = lp.vert.co
+            if ax == 2:
+                u, v = co.x, co.y
+            elif ax == 0:
+                u, v = co.y, co.z
+            else:
+                u, v = co.x, co.z
+            if swap and ax != 2:
+                u, v = v, u
+            lp[uv].uv = (u / s, v / s)
+
+
+def export(a, path):
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    tris = 0
+    for (node, mat), bm in a.parts.items():
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
+        uv_project(bm, mat)
+        tris += sum(len(f.verts) - 2 for f in bm.faces)
+        me = bpy.data.meshes.new(f'{node}__{mat}')
+        bm.to_mesh(me)
+        bm.free()
+        me.materials.append(make_material(mat))
+        ob = bpy.data.objects.new(f'{node}__{mat}', me)
+        bpy.context.scene.collection.objects.link(ob)
+    bpy.ops.export_scene.gltf(filepath=path, export_format='GLB', export_yup=True, export_apply=True,
+                              export_texcoords=True, export_normals=True, export_materials='EXPORT',
+                              export_cameras=False, export_lights=False, export_extras=False)
+    print(f'{os.path.basename(path)}: {len(a.parts)} meshes, {tris} triangles, {os.path.getsize(path) / 1e6:.2f} MB')
+    return tris
+
+
+if __name__ == '__main__':
+    main = Asset()
+    build_substructure(main)
+    build_mast(main)
+    build_site(main)
+    build_piping(main)
+    t1 = export(main, os.path.join(OUT, 'rig_main.glb'))
+    td = Asset()
+    build_top_drive(td)
+    t2 = export(td, os.path.join(OUT, 'top_drive.glb'))
+    LAYOUT.update({'units': 'm', 'class': 'C (illustrative)', 'floorY': FLOOR_Y, 'crownY': FLOOR_Y + MAST_H,
+                   'triangles': {'rig_main': t1, 'top_drive': t2}})
+    with open(os.path.join(OUT, 'rig_layout.json'), 'w') as fh:
+        json.dump(LAYOUT, fh, indent=1)
+    print('layout written')

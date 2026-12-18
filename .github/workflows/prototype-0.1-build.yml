@@ -1,8 +1,11 @@
-# Prototype 0.3 build workflow. Temporary reversible PoC only; no secrets or paid services.
-name: Prototype 0.3 build (web + Android APK)
+# Prototype 0.4 build workflow. Temporary reversible PoC only; no secrets or paid services.
+name: Prototype 0.4 build (web + Android APK)
 
 on:
   push:
+    # Feature branches are built through their pull request only (avoids duplicate
+    # runs that hit Maven Central rate limits, HTTP 429).
+    branches: [develop, main]
     paths:
       - 'prototype/**'
       - '.github/workflows/prototype-0.1-build.yml'
@@ -14,6 +17,10 @@ on:
 
 permissions:
   contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 defaults:
   run:
@@ -35,7 +42,7 @@ jobs:
       - run: npm run build
       - uses: actions/upload-artifact@v4
         with:
-          name: use-prototype-0.3-web
+          name: use-prototype-0.4-web
           path: prototype/dist
           if-no-files-found: error
 
@@ -54,6 +61,10 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+          cache: gradle
+          cache-dependency-path: |
+            prototype/android/**/*.gradle*
+            prototype/android/**/gradle-wrapper.properties
       - name: Show Android SDK location
         run: echo "ANDROID_HOME=$ANDROID_HOME" && ls "$ANDROID_HOME/platforms"
       - run: npm ci
@@ -64,12 +75,12 @@ jobs:
         run: ./gradlew assembleDebug assembleDebugAndroidTest --no-daemon --stacktrace
       - uses: actions/upload-artifact@v4
         with:
-          name: use-prototype-0.3-debug-apk
+          name: use-prototype-0.4-debug-apk
           path: prototype/android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
-          name: use-prototype-0.3-android-test-apk
+          name: use-prototype-0.4-android-test-apk
           path: prototype/android/app/build/outputs/apk/androidTest/debug/*.apk
           if-no-files-found: error
 
@@ -84,11 +95,11 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: use-prototype-0.3-debug-apk
+          name: use-prototype-0.4-debug-apk
           path: apk
       - uses: actions/download-artifact@v4
         with:
-          name: use-prototype-0.3-android-test-apk
+          name: use-prototype-0.4-android-test-apk
           path: apk-test
       - name: Enable KVM
         run: |
@@ -136,6 +147,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: use-prototype-0.3-android-smoke-evidence
+          name: use-prototype-0.4-android-smoke-evidence
           path: evidence
           if-no-files-found: warn

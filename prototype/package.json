@@ -1,8 +1,8 @@
 {
-  "name": "use-prototype-0-3",
+  "name": "use-prototype-0-4",
   "private": true,
-  "version": "0.3.0",
-  "description": "Upstream Engineering Simulator - Prototype 0.3: Driller simulator with Guided Lab and Free Play (illustrative only)",
+  "version": "0.4.0",
+  "description": "Upstream Engineering Simulator - Prototype 0.4: Visual Benchmark (PBR land rig) + Driller simulator (illustrative only)",
   "type": "module",
   "scripts": {
     "dev": "vite",

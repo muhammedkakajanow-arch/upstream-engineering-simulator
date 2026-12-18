@@ -1,3 +1,15 @@
+# Prototype 0.4 — Visual Benchmark (ROADMAP Stage 1)
+
+Prototype 0.4 replaces the schematic box scene with a Blender-generated, PBR-textured land rig
+(CC0 textures, HDRI sky, CC0 props), quality tiers and an on-screen FPS indicator. The driller
+simulation, Guided Lab and Free Play below are unchanged. Build report, budget and screenshots:
+[`docs/BENCHMARK-0.4.md`](docs/BENCHMARK-0.4.md). Asset licences: [`assets/LICENSES.md`](assets/LICENSES.md).
+All geometry and values remain ILLUSTRATIVE (Class C).
+
+CI artifacts are now named `use-prototype-0.4-*`.
+
+---
+
 # Prototype 0.3 — Driller simulation PoC: Guided Lab + Free Play (Issues #17, #19, #21)
 
 > **ILLUSTRATIVE ONLY.** All values and behaviour in this prototype are placeholders for a UI and packaging demonstration. They are **not** a validated engineering model, are **not** derived from an approved project document, and are **not** operational instructions. No live-equipment control, field use or certification is implied.

@@ -42,8 +42,15 @@ public class AppSmokeTest {
       WebView webView = ref.get();
       assertTrue("WebView not available", webView != null);
       long frames = waitForLong(webView, "(window.__USE_DIAG && window.__USE_DIAG.frames) || 0", 10, 120000);
+      // Prototype 0.4: wait until the glTF models and HDRI sky have finished loading
+      // (GPU uploads can stall the UI thread on the software-rendered emulator).
+      long loaded = waitForLong(webView, "(window.__USE_DIAG && window.__USE_DIAG.assets && window.__USE_DIAG.assets !== 'loading' && window.__USE_DIAG.sky) ? 1 : 0", 1, 240000);
+      assertEquals("assets/sky did not finish loading: " + eval(webView, "JSON.stringify(window.__USE_DIAG)"), 1L, loaded);
+      long after = waitForLong(webView, "(window.__USE_DIAG && window.__USE_DIAG.frames) || 0", frames + 5, 120000);
+      assertTrue("render loop stalled after asset load", after >= frames + 5);
       String diag = eval(webView, "JSON.stringify(window.__USE_DIAG)");
       Log.i(TAG, "diag after load: " + diag);
+      assertEquals("3D assets did not load in the APK: " + diag, "\"ready\"", eval(webView, "String(window.__USE_DIAG.assets)"));
       assertTrue("render loop not running", frames >= 10);
       assertEquals("\"home\"", eval(webView, "document.body.dataset.step"));
       String sceneOk = eval(webView, "String(window.__USE_DIAG.sceneOk)");
@@ -51,34 +58,34 @@ public class AppSmokeTest {
       assertEquals("3D scene did not initialise: " + diag, "\"true\"", sceneOk);
 
       tapElement(inst, webView, "guidedModeBtn");
-      assertEquals("\"briefing\"", waitForString(webView, "document.body.dataset.step", "\"briefing\"", 15000));
+      assertEquals("\"briefing\"", waitForString(webView, "document.body.dataset.step", "\"briefing\"", 30000));
       tapElement(inst, webView, "overlayHomeBtn");
-      assertEquals("\"home\"", waitForString(webView, "document.body.dataset.step", "\"home\"", 15000));
+      assertEquals("\"home\"", waitForString(webView, "document.body.dataset.step", "\"home\"", 30000));
       tapElement(inst, webView, "guidedModeBtn");
-      assertEquals("\"briefing\"", waitForString(webView, "document.body.dataset.step", "\"briefing\"", 15000));
+      assertEquals("\"briefing\"", waitForString(webView, "document.body.dataset.step", "\"briefing\"", 30000));
       tapElement(inst, webView, "beginBtn");
-      assertEquals("\"baseline\"", waitForString(webView, "document.body.dataset.step", "\"baseline\"", 15000));
+      assertEquals("\"baseline\"", waitForString(webView, "document.body.dataset.step", "\"baseline\"", 30000));
       String title = eval(webView, "document.getElementById('stepTitle').textContent");
       assertTrue("guided step title not updated", title.contains("Step 1 of 4"));
       screenshot(inst, "02-guided-baseline");
       tapElement(inst, webView, "guideAction");
-      assertEquals("\"start\"", waitForString(webView, "document.body.dataset.step", "\"start\"", 15000));
+      assertEquals("\"start\"", waitForString(webView, "document.body.dataset.step", "\"start\"", 30000));
       screenshot(inst, "03-guided-step2");
 
       tapElement(inst, webView, "homeBtn");
-      assertEquals("\"home\"", waitForString(webView, "document.body.dataset.step", "\"home\"", 15000));
+      assertEquals("\"home\"", waitForString(webView, "document.body.dataset.step", "\"home\"", 30000));
       tapElement(inst, webView, "freeModeBtn");
-      assertEquals("\"freePlay\"", waitForString(webView, "document.body.dataset.step", "\"freePlay\"", 15000));
+      assertEquals("\"freePlay\"", waitForString(webView, "document.body.dataset.step", "\"freePlay\"", 30000));
       screenshot(inst, "04-free-play");
       tapElement(inst, webView, "startPumpBtn");
-      assertEquals(1L, waitForLong(webView, "(Number(document.getElementById('spm').textContent) > 0) ? 1 : 0", 1, 15000));
+      assertEquals(1L, waitForLong(webView, "(Number(document.getElementById('spm').textContent) > 0) ? 1 : 0", 1, 30000));
       screenshot(inst, "05-free-play-running");
       tapElement(inst, webView, "freeResetBtn");
       String resetJs = "(Number(document.getElementById('spm').textContent) === 0 && " +
         "Number(document.getElementById('flowIn').textContent) === 0 && " +
         "Number(document.getElementById('flowOut').textContent) === 0 && " +
         "document.getElementById('status').textContent === 'STOPPED') ? 1 : 0";
-      assertEquals(1L, waitForLong(webView, resetJs, 1, 15000));
+      assertEquals(1L, waitForLong(webView, resetJs, 1, 30000));
       screenshot(inst, "06-free-play-reset");
     }
   }
