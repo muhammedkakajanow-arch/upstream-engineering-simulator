@@ -1,0 +1,30 @@
+# Third-party assets — licence register (Prototype 0.4)
+
+Only assets released under **CC0 1.0 Universal (public domain dedication)** are used.
+No attribution is legally required; sources are recorded here for provenance and audit.
+No commercial, branded or paid assets are included. Brand-like markings are not modelled.
+
+| Shipped file(s) in `public/assets3d/` | Source asset | Source URL | Licence | Notes |
+|---|---|---|---|---|
+| `env/sky_1k.hdr` | Kloofendal 48d Partly Cloudy (Pure Sky), 1k HDR | https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky | CC0 1.0 | Sky background + image-based lighting |
+| `textures/paint_*` | Blue Metal Plate | https://polyhaven.com/a/blue_metal_plate | CC0 1.0 | Diffuse converted to greyscale detail map (tinted at runtime) |
+| `textures/container_*` | Painted Metal Shutter | https://polyhaven.com/a/painted_metal_shutter | CC0 1.0 | Greyscale detail map |
+| `textures/floor_*` | Metal Plate | https://polyhaven.com/a/metal_plate | CC0 1.0 | Desaturated, brightened |
+| `textures/grating_*` | Metal Grate Rusty | https://polyhaven.com/a/metal_grate_rusty | CC0 1.0 | Desaturated, brightened |
+| `textures/ground_*` | Gravelly Sand | https://polyhaven.com/a/gravelly_sand | CC0 1.0 | Partially desaturated |
+| `textures/pad_*` | Gravel Floor | https://polyhaven.com/a/gravel_floor | CC0 1.0 | Partially desaturated |
+| `textures/concrete_*` | Concrete Floor Worn 001 | https://polyhaven.com/a/concrete_floor_worn_001 | CC0 1.0 | — |
+| `props/barrel_03.glb` | Barrel 03 | https://polyhaven.com/a/barrel_03 | CC0 1.0 | Textures scaled to 512 px |
+| `props/korean_fire_extinguisher_01.glb` | Korean Fire Extinguisher 01 | https://polyhaven.com/a/korean_fire_extinguisher_01 | CC0 1.0 | Textures scaled to 512 px |
+| `props/propane_tank.glb` | Propane Tank | https://polyhaven.com/a/propane_tank | CC0 1.0 | Textures scaled to 512 px |
+| `props/wooden_crate_01.glb` | Wooden Crate 01 | https://polyhaven.com/a/wooden_crate_01 | CC0 1.0 | Textures scaled to 512 px |
+| `props/utility_box_01.glb` | Utility Box 01 | https://polyhaven.com/a/utility_box_01 | CC0 1.0 | Textures scaled to 512 px |
+| `props/industrial_pastic_container.glb` | Industrial Plastic Container | https://polyhaven.com/a/industrial_pastic_container | CC0 1.0 | Source id spelling as published |
+| `props/metal_jerrycan.glb` | Metal Jerrycan | https://polyhaven.com/a/metal_jerrycan | CC0 1.0 | Textures scaled to 512 px |
+
+Project-generated (not third-party): `models/rig_main.glb`, `models/top_drive.glb`,
+`models/rig_layout.json` — produced by `tools/blender/build_rig.py` from code in this
+repository. All dimensions are **ILLUSTRATIVE (Class C)**.
+
+Downloaded on 2026-12-18 via the Poly Haven public API (`api.polyhaven.com`, `dl.polyhaven.org`).
+Licence reference: https://polyhaven.com/license

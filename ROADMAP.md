@@ -26,11 +26,11 @@ This file is the single queue that scheduled runs read. Each run takes the **fir
 
 ## Stage 1 — Prototype 0.4: Visual Benchmark (presentation layer only; Gate A not required)
 
-- [ ] Blender (bpy) asset pipeline in `prototype/tools/blender/`: scripts → `.glb` in `prototype/public/assets/`.
-- [ ] Modern assets: triplex mud-pump skid with motor, mud tank with agitators, standpipe/manifold, drill floor and mast upgrade.
-- [ ] CC0 PBR materials and HDRI lighting (Poly Haven / ambientCG), ACES tone mapping, soft shadows.
-- [ ] Quality tiers (desktop / mobile) and a performance budget report (triangles, draw calls, frame time).
-- [ ] Screenshots desktop + phone, APK from CI, owner device test request.
+- [x] Blender (bpy) asset pipeline in `prototype/tools/blender/`: scripts → `.glb` in `prototype/public/assets3d/` (renamed from `assets/` to avoid clashing with Vite's build output folder).
+- [x] Modern assets: triplex mud-pump skid with motor, mud tank with agitators, standpipe/manifold, drill floor and mast upgrade.
+- [x] CC0 PBR materials and HDRI lighting (Poly Haven / ambientCG), ACES tone mapping, soft shadows.
+- [x] Quality tiers (desktop / mobile) and a performance budget report (triangles, draw calls, frame time) — `prototype/docs/BENCHMARK-0.4.md`; real-device frame time is collected in the next item.
+- [ ] Screenshots desktop + phone, APK from CI, owner device test request. (Screenshots + APK done in the 0.4 PR; waiting for the owner's phone result: ≥ 30 FPS overview.)
 
 ## Stage 2 — Kernel foundation (needs Gate A: ADR-03, 06, 09, 13, 14, 15)
 
