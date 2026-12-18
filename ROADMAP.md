@@ -30,7 +30,19 @@ This file is the single queue that scheduled runs read. Each run takes the **fir
 - [x] Modern assets: triplex mud-pump skid with motor, mud tank with agitators, standpipe/manifold, drill floor and mast upgrade.
 - [x] CC0 PBR materials and HDRI lighting (Poly Haven / ambientCG), ACES tone mapping, soft shadows.
 - [x] Quality tiers (desktop / mobile) and a performance budget report (triangles, draw calls, frame time) — `prototype/docs/BENCHMARK-0.4.md`; real-device frame time is collected in the next item.
-- [ ] Screenshots desktop + phone, APK from CI, owner device test request. (Screenshots + APK done in the 0.4 PR; waiting for the owner's phone result: ≥ 30 FPS overview.)
+- [x] Screenshots desktop + phone, APK from CI, owner device test. **Owner result (18 Dec 2026, Redmi Note 13 Pro+, APK from CI run 50288367641, tier `medium`): about 97–111 FPS on the overview and Guided Lab scenes (video evidence supplied by the owner). Criterion ≥ 30 FPS met.**
+
+## Stage 1b — Realism pass (presentation layer only; Gate A not required)
+
+Owner authorization: 18 Dec 2026, "да, 1b" (Project Owner in Claude chat). Goal: close the visual gap to the owner's reference screenshots while staying on the **land rig** MVP and inside CC0/zero-budget rules. References are style targets only: no copying of commercial assets, brands or names.
+Budget target: stable **60 FPS** on the owner's phone (Redmi Note 13 Pro+, tier `medium`), about 300–500 k triangles per frame (an estimate; each item must measure and report). Quality tiers keep lower-end devices usable. Each item adds measured numbers to `prototype/docs/BENCHMARK-0.5.md`.
+
+- [ ] 1b.1 Detail density: pipework, cable trays, valves and fittings, handrails, stairs, drill-floor clutter, tool boxes, drums, crates, light masts, containers; instancing to keep draw calls low.
+- [ ] 1b.2 Material weathering: rust, dirt, oil streaks, chipped paint, decals, safety markings and tag plates (generated masks plus CC0 textures); per-material roughness variation.
+- [ ] 1b.3 Lighting and atmosphere: golden-hour HDRI variant, baked or screen-space ambient occlusion on the high tier, contact shadows, subtle bloom, haze, dust, steam and flare effects.
+- [ ] 1b.4 Living scene: rotary table, travelling block, shaker, lamp flicker and crew figures (simple low-poly workers with PPE) with idle animations; all purely visual.
+- [ ] 1b.5 Camera and UX: preset viewpoints (overview, drill floor, pumps, tanks), smooth transitions, touch-friendly controls.
+- [ ] 1b.6 Owner device test: APK from CI, frame-time report from the owner's phone; accept or adjust the budget.
 
 ## Stage 2 — Kernel foundation (needs Gate A: ADR-03, 06, 09, 13, 14, 15)
 
