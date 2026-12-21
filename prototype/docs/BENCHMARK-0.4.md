@@ -54,6 +54,11 @@ container on 2026-12-18, `?quality=medium`, free-play mode with the pump running
 | Desktop 1280 × 800 | 96 | ≈ 82 k |
 | Phone 412 × 915 (portrait) | 90 | ≈ 79 k |
 
+**Correction (22 Dec 2026, Stage 1b.1b):** the column heading "incl. shadow pass" is wrong. three.js
+r170 resets `renderer.info` after the shadow-map pass, so these values are the main pass only. The
+shadow pass is now counted separately; see `BENCHMARK-0.5.md` §1 and §3.4. The values themselves are
+unchanged.
+
 Before prop decimation the same views were ≈ 197 k / 135 k triangles: the seven CC0 props
 alone contributed ≈ 147 k triangles, four times the whole rig.
 

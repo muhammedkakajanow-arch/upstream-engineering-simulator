@@ -10,8 +10,9 @@ Outputs (glTF 2.0 binary, Y-up, metres):
     top_drive.glb  travelling block + top drive (moved at runtime)
     rig_layout.json  key points used by the runtime (flow path, hose ends)
     detail_kit.glb   small repeated parts (valves, flanges, unions, pipe
-                     supports, gauges), one node per <kit>__<material>,
-                     authored at the origin (ROADMAP 1b.1a)
+                     supports, gauges; 1b.1b: cable-tray segments, tray
+                     stands, junction boxes, floodlights), one node per
+                     <kit>__<material>, authored at the origin (ROADMAP 1b.1a)
     rig_details.json instance placements of the kit parts; the runtime
                      draws each <kit>__<material> as ONE THREE.InstancedMesh
 
@@ -621,8 +622,7 @@ def build_site(a):
     cyl(a, 'Paint_White', (-29.0, 1.6, 17.5), 1.3, 8.0, axis='x', seg=28)
     for dx in (-2.8, 2.8):
         box(a, 'Paint_Dark', (-29.0 + dx, 0.45, 17.5), (0.4, 0.9, 2.2))
-    beam(a, 'Paint_Dark', (-22.8, 0.25, 5.1), (-9.0, 0.25, 5.1), 0.5, 0.15)
-    beam(a, 'Paint_Dark', (-9.0, 0.25, 5.1), (-9.0, 0.25, -2.0), 0.5, 0.15)
+    # (0.4 flat cable channel VFD -> substructure replaced by instanced ladder trays, see build_power_lighting)
     # BOP control (accumulator) unit
     box(a, 'Paint_Red', (12.0, 0.15, -10.0), (4.2, 0.3, 1.7))
     for i in range(8):
@@ -691,6 +691,16 @@ KIT_INFO = {
     'support_low': {'nominal_r': 0.10, 'shadow': True, 'desc': 'pipe stand, pipe centre 0.30 m above grade'},
     'support_mid': {'nominal_r': 0.18, 'shadow': True, 'desc': 'H-frame pipe stand, pipe centre 0.62 m above grade'},
     'gauge': {'nominal_r': 0.10, 'shadow': False, 'desc': 'back-connection pressure gauge, dial faces +Z'},
+    # 1b.1b power and lighting. Not pipe fittings: nominal_r is None and the size at
+    # scale 1 is given in 'desc'. Local axes are stated per part in build_kit_power().
+    'cable_tray': {'nominal_r': None, 'shadow': True,
+                   'desc': 'ladder cable tray segment with a cable bundle, 2.0 m long (+X) x 0.6 m wide; origin = centre of the rung plane, open side +Y'},
+    'tray_stand': {'nominal_r': None, 'shadow': True,
+                   'desc': 'T-post tray stand; origin = centre of the tray rung plane, 0.55 m above grade at scale 1'},
+    'junction_box': {'nominal_r': None, 'shadow': False,
+                     'desc': 'wall-mounted junction box 0.40 x 0.50 x 0.20 m with cable glands below; origin = back centre, door faces +Z'},
+    'floodlight': {'nominal_r': None, 'shadow': False,
+                   'desc': 'floodlight head 0.42 m wide on a yoke; origin = pivot, light aims +X, yoke foot 0.28 m along -Y; no light source, emissive lens only'},
 }
 
 
@@ -795,6 +805,52 @@ def _ubolt(a, mat, R, y_seat, node):
         rod(a, mat, (0, 0, s * R), (0, y_seat, s * R), 0.009, 5, node)
 
 
+TRAY_LEN, TRAY_HW, TRAY_RAIL = 2.0, 0.30, 0.10  # ladder tray segment at scale 1 (illustrative)
+STAND_H = 0.55  # tray rung plane above grade on a tray_stand at scale 1 (illustrative)
+
+
+def build_kit_power(a):
+    """1b.1b kit parts: cable tray, tray stand, junction box, floodlight (generic, Class C)."""
+    # ladder cable tray segment: origin = centre of the rung plane, +X = run, +Y = open side
+    n, S, C = 'cable_tray', 'Steel_Bare', 'Rubber'
+    for s in (-1, 1):
+        box(a, S, (0, TRAY_RAIL / 2 - 0.01, s * TRAY_HW), (TRAY_LEN, TRAY_RAIL, 0.012), node=n)  # side rail
+        box(a, S, (0, TRAY_RAIL - 0.014, s * (TRAY_HW - 0.018)), (TRAY_LEN, 0.008, 0.036), node=n)  # inward lip
+    for k in range(7):
+        box(a, S, (-0.9 + 0.3 * k, 0.0, 0), (0.035, 0.016, 2 * TRAY_HW), node=n)  # rungs every 0.3 m
+    # cable bundle lying on the rungs (sizes illustrative, not a cable schedule)
+    for z, r in ((-0.21, 0.032), (-0.135, 0.032), (-0.062, 0.028), (0.005, 0.028), (0.07, 0.02), (0.115, 0.02), (0.155, 0.016)):
+        rod(a, C, (-TRAY_LEN / 2, 0.008 + r, z), (TRAY_LEN / 2, 0.008 + r, z), r, 8, node=n)
+
+    # T-post tray stand: origin = tray rung-plane centre; foot STAND_H below
+    n, D = 'tray_stand', 'Paint_Dark'
+    box(a, D, (0, -0.035, 0), (0.05, 0.05, 0.74), node=n)  # strut-channel crossarm under the rungs
+    box(a, D, (0, -0.30, 0), (0.07, 0.48, 0.07), node=n)  # post
+    box(a, D, (0, -STAND_H + 0.005, 0), (0.22, 0.01, 0.22), node=n)  # base plate on grade
+    for s in (-1, 1):
+        beam(a, D, (0, -0.24, 0), (0, -0.06, s * 0.27), 0.03, up=(1, 0, 0), node=n)  # knee braces
+        box(a, D, (0, 0.03, s * (TRAY_HW + 0.025)), (0.04, 0.08, 0.012), node=n)  # hold-down clips
+
+    # junction box: origin = back centre on the mounting surface, +Z = door normal, +Y = up
+    n, G, S = 'junction_box', 'Paint_Grey', 'Steel_Bare'
+    box(a, G, (0, 0, 0.1), (0.40, 0.50, 0.20), bevel=0.012, node=n)
+    box(a, G, (0, 0.265, 0.11), (0.44, 0.03, 0.24), node=n)  # rain hood
+    box(a, S, (0.16, 0, 0.205), (0.02, 0.10, 0.016), node=n)  # door handle
+    for x in (-0.11, 0.0, 0.11):
+        cyl(a, S, (x, -0.275, 0.1), 0.024, 0.05, seg=8, node=n)  # cable glands
+
+    # floodlight: origin = pivot, light aims +X, yoke foot 0.28 m along -Y (lens is emissive only)
+    n, D, L = 'floodlight', 'Paint_Dark', 'Lamp'
+    box(a, D, (0, 0, 0), (0.12, 0.32, 0.42), bevel=0.01, node=n)  # housing
+    box(a, L, (0.062, 0, 0), (0.006, 0.27, 0.37), node=n)  # lens
+    for z in (-0.15, -0.075, 0.0, 0.075, 0.15):
+        box(a, D, (-0.085, 0, z), (0.05, 0.28, 0.012), node=n)  # cooling fins
+    for s in (-1, 1):
+        box(a, D, (0, -0.10, s * 0.232), (0.04, 0.24, 0.016), node=n)  # yoke arms
+    box(a, D, (0, -0.225, 0), (0.05, 0.03, 0.48), node=n)  # yoke bar
+    box(a, D, (0, -0.26, 0), (0.06, 0.04, 0.06), node=n)  # mounting foot
+
+
 DETAILS = {}
 
 
@@ -808,6 +864,8 @@ def place(kit, pos, axis=(1, 0, 0), up=(0, 1, 0), r=None, s=None):
     Z = X.cross(Y)
     q = Matrix((X, Y, Z)).transposed().to_quaternion()
     if s is None:
+        if r is not None and KIT_INFO[kit]['nominal_r'] is None:
+            raise ValueError(f'{kit} is not a pipe fitting; pass s=, not r=')
         s = 1.0 if r is None else r / KIT_INFO[kit]['nominal_r']
     DETAILS.setdefault(kit, []).append([round(v, 4) for v in (pos[0], pos[1], pos[2], q.x, q.y, q.z, q.w, s)])
 
@@ -892,6 +950,195 @@ def build_pipework_detail(a):
     place('valve_butterfly', (hx + 0.52, 0.75, hz), (-1, 0, 0), r=0.08)  # lever points back under the hopper frame
 
 
+# ------------------------------------------------ power and lighting (1b.1b)
+def tray_run(p0, p1, up=AX_Y, stands=True, keep_clear=(), every=2.6):
+    """Ladder tray along p0 -> p1 (rung-plane centre line, three coords).
+
+    The run is filled with n segments of length 2.0 * s (s close to 1, uniform scale)
+    so the segments abut without gaps. Ground runs get a tray_stand about every
+    'every' metres; a stand never sits within 0.45 m of a point in keep_clear
+    (pipes crossing under the tray).
+    """
+    P0, P1 = Vector(p0), Vector(p1)
+    d = P1 - P0
+    L = d.length
+    n = max(1, round(L / TRAY_LEN))
+    s = L / (TRAY_LEN * n)
+    if not 0.8 <= s <= 1.25:
+        raise ValueError(f'tray run {p0}->{p1}: segment scale {s:.3f} out of range')
+    u = d.normalized()
+    for i in range(n):
+        c = P0 + u * (L * (i + 0.5) / n)
+        place('cable_tray', tuple(c), tuple(u), up=up, s=s)
+    if not stands:
+        return
+    if abs(p0[1] - STAND_H) > 1e-6 or abs(p1[1] - STAND_H) > 1e-6:
+        raise ValueError('stands only under level ground runs at STAND_H')
+    m = max(1, round(L / every))
+    clear = [(Vector(q) - P0).dot(u) for q in keep_clear]
+    for k in range(m):
+        t = L * (k + 0.5) / m
+        for tq in clear:
+            if abs(t - tq) < 0.45:
+                t = tq + 0.6 if t >= tq else tq - 0.6
+        c = P0 + u * t
+        place('tray_stand', tuple(c), tuple(u), up=AX_Y)
+
+
+def cable(a, pts, r=0.022):
+    """Static cable (or bundle) between equipment and a tray / junction box."""
+    pipe(a, 'Rubber', pts, r, 8, flanges=False)
+
+
+def jbox(pos, facing, s=1.0):
+    """Junction box with its back at pos, door facing 'facing' (horizontal)."""
+    F = Vector(facing).normalized()
+    X = Vector(AX_Y).cross(F)
+    place('junction_box', pos, tuple(X), up=AX_Y, s=s)
+
+
+def flood(pivot, target, up=AX_Y):
+    """Floodlight with its pivot at 'pivot', aimed at 'target'; 'up' = direction foot -> head."""
+    aim = Vector(target) - Vector(pivot)
+    place('floodlight', pivot, tuple(aim.normalized()), up=up)
+
+
+def light_pole(a, x, z, targets, h=10.0):
+    """Fixed light pole (static) with three floodlights on a crossarm and a JB at the foot."""
+    box(a, 'Concrete', (x, 0.15, z), (0.8, 0.3, 0.8))  # footing
+    box(a, 'Steel_Bare', (x, 0.32, z), (0.45, 0.04, 0.45))  # base plate
+    cyl(a, 'Steel_Bare', (x, (0.34 + h) / 2, z), 0.11, h - 0.34, seg=12, r2=0.07)  # tapered pole
+    mean = sum((Vector(t) - Vector((x, h, z)) for t in targets), Vector())
+    F = Vector((mean.x, 0, mean.z)).normalized()
+    side = Vector(AX_Y).cross(F)  # crossarm direction
+    beam(a, 'Steel_Bare', tuple(Vector((x, h, z)) - side * 0.75), tuple(Vector((x, h, z)) + side * 0.75), 0.08)
+    for k, t in zip((-0.55, 0.0, 0.55), targets):
+        p = Vector((x, h + 0.04 + 0.28, z)) + side * k
+        flood(tuple(p), t)
+    jbox((x + F.x * 0.09, 1.3, z + F.z * 0.09), tuple(F))
+
+
+def build_power_lighting(a):
+    """Cable trays, junction boxes, fuel / water lines, light poles and floodlights.
+
+    ILLUSTRATIVE (Class C) layout: routes are chosen to look plausible and to keep clear
+    of the existing equipment. They are not an electrical, lighting or piping design and
+    carry no ratings. One-off geometry (poles, small lines, cables, water tank) is merged
+    into rig_main; repeated parts are placed with place() and drawn instanced.
+    """
+    y = STAND_H
+    # --- route A: VFD house east end -> substructure west face -> riser under the drill floor
+    tray_run((-22.75, y, 5.8), (-8.0, y, 5.8))
+    tray_run((-8.3, y, 5.5), (-8.3, y, -2.25))
+    tray_run((-8.0, y, -1.95), (-5.99, y, -1.95), keep_clear=[(-6.8, y, -1.95)])  # over the discharge line
+    tray_run((-5.95, y, -1.95), (-5.95, 6.55, -1.95), up=(-1, 0, 0), stands=False)  # riser, open side west
+    for yy, x0 in ((0.65, -5.73), (3.45, -5.6), (6.35, -5.73)):  # riser brackets to the substructure
+        box(a, 'Paint_Dark', ((x0 - 5.95) / 2, yy, -1.95), (abs(x0 + 5.95), 0.06, 0.72))
+    box(a, 'Paint_Grey', (-22.88, 0.75, 5.8), (0.03, 0.35, 0.75))  # cable entry plate, VFD east end
+    # --- route D: generator houses -> route A (along their east ends)
+    tray_run((-21.5, y, -6.9), (-21.5, y, 5.5))
+    for zg in (-6.0, -2.3, 1.4):
+        zj = zg - 0.6
+        jbox((-22.875, 1.25, zj), (1, 0, 0))
+        cable(a, [(-22.775, 0.93, zj), (-22.775, 0.68, zj), (-21.75, 0.6, zj)], 0.03)
+    # --- route B: VFD south side -> past tank 3 / fuel tank -> mud-pump motors
+    tray_run((-31.0, y, 6.4), (-31.0, y, 16.3))
+    tray_run((-30.7, y, 16.0), (-18.1, y, 16.0))
+    tray_run((-18.4, y, 16.3), (-18.4, y, 24.5))
+    tray_run((-18.1, y, 24.2), (-8.3, y, 24.2))
+    tray_run((-8.6, y, 23.9), (-8.6, y, 21.9))
+    box(a, 'Paint_Grey', (-31.0, 0.75, 6.34), (0.75, 0.35, 0.03))  # cable entry plate, VFD south side
+    for px in (-14.0, -4.0):
+        xp = px - 3.95  # JB post just west of the pump skid
+        xg = xp + 0.13  # gland line of the JB (door faces east)
+        beam(a, 'Paint_Dark', (xp, 0, 21.6), (xp, 1.55, 21.6), 0.06)
+        box(a, 'Paint_Dark', (xp, 0.01, 21.6), (0.2, 0.02, 0.2))
+        jbox((xp + 0.03, 1.2, 21.6), (1, 0, 0))
+        if px == -14.0:  # route B passes the JB: leave the tray sideways
+            feed = [(-18.15, 0.6, 21.71), (-17.98, 0.72, 21.71)]
+        else:  # route B ends 0.3 m short of the JB: leave the tray end
+            feed = [(-8.45, 0.6, 22.0), (-8.45, 0.66, 21.85), (-8.2, 0.72, 21.71)]
+        cable(a, feed + [(xg, 0.72, 21.71), (xg, 0.9, 21.71)])  # tray -> JB
+        cable(a, [(xg, 0.9, 21.49), (xg, 0.7, 21.49), (px - 3.3, 0.7, 21.49), (px - 3.3, 2.1, 21.55),
+                  (px - 2.8, 2.1, 21.55)], 0.026)  # JB -> motor terminal box
+    # --- route C: along the north side of the mud tanks -> agitators and shaker
+    tray_run((-30.7, y, 11.6), (7.0, y, 11.6), keep_clear=[(-2.85, y, 11.6)])  # over the discharge line
+    stations = [(-20.5 + ax, 'agitator') for ax in (-2.75, 2.75)] + [(-8.75 + ax, 'agitator') for ax in (-2.75, 2.75)] + \
+               [(5.75, 'agitator'), (1.5, 'shaker')]
+    for xa, kind in stations:
+        xj = xa + 0.9
+        jbox((xj, 1.5, 12.4), (0, 0, -1))
+        cable(a, [(xj - 0.11, 0.6, 11.6), (xj - 0.11, 0.75, 12.0), (xj - 0.11, 0.9, 12.3), (xj - 0.11, 1.21, 12.3)])
+        xr = xa + 1.35  # riser beside the JB, clear of the handrail posts
+        up = [(xj + 0.11, 1.21, 12.3), (xj + 0.11, 1.0, 12.28), (xr, 1.0, 12.28), (xr, 2.5, 12.28),
+              (xr, 2.95, 12.45), (xr, 2.95, 13.3)]
+        if kind == 'agitator':
+            up.append((xa + 0.6, 2.95, 13.76))  # agitator motor (north side)
+        else:
+            up += [(2.0, 3.1, 14.3), (1.85, 4.0, 14.3)]  # shaker vibrator motor (east)
+        cable(a, up)
+
+    # --- fuel supply / return pair: fuel tank -> generator houses (west ends), on sleepers
+    sup = [(-33.0, 0.5, 17.65), (-33.6, 0.5, 17.65), (-33.6, 0.15, 17.65), (-35.9, 0.15, 17.65), (-35.9, 0.15, -5.55),
+           (-35.9, 0.45, -5.55), (-35.12, 0.45, -5.55)]
+    ret = [(-33.0, 0.5, 17.35), (-33.4, 0.5, 17.35), (-33.4, 0.15, 17.35), (-35.75, 0.15, 17.35), (-35.75, 0.15, -5.35),
+           (-35.75, 0.3, -5.35), (-35.12, 0.3, -5.35)]
+    pipe(a, 'Paint_Dark', sup, 0.03, 8, flanges=False)
+    pipe(a, 'Paint_Dark', ret, 0.03, 8, flanges=False)
+    for zg in (-2.3, 1.4):  # tees for the other two generators (supply crosses over the return)
+        pipe(a, 'Paint_Dark', [(-35.9, 0.15, zg + 0.45), (-35.9, 0.45, zg + 0.45), (-35.12, 0.45, zg + 0.45)], 0.03, 8, flanges=False)
+        pipe(a, 'Paint_Dark', [(-35.75, 0.15, zg + 0.65), (-35.75, 0.3, zg + 0.65), (-35.12, 0.3, zg + 0.65)], 0.03, 8, flanges=False)
+    for zg in (-6.0, -2.3, 1.4):
+        place('valve_ball', (-35.5, 0.45, zg + 0.45), AX_X, r=0.03)  # supply isolation per generator
+    place('valve_ball', (-33.3, 0.5, 17.65), AX_X, r=0.03)
+    place('valve_ball', (-33.2, 0.5, 17.35), AX_X, r=0.03)
+    for z in (14.5, 11.0, 7.5, 4.0, 0.0, -3.5):
+        for x in (-35.9, -35.75):
+            place('support_low', (x, 0.15, z), AX_Z, s=0.5)
+    for x in (-34.4, -35.2):
+        for z in (17.65, 17.35):
+            place('support_low', (x, 0.15, z), AX_X, s=0.5)
+
+    # --- water tank (generic, illustrative) and water line to tank 3
+    wx, wz = -29.0, 23.6
+    cyl(a, 'Paint_Blue', (wx, 1.5, wz), 1.2, 7.0, axis='x', seg=28)
+    for dx in (-2.5, 2.5):
+        box(a, 'Paint_Dark', (wx + dx, 0.4, wz), (0.4, 0.8, 2.0))
+    cyl(a, 'Paint_Blue', (wx - 2.0, 2.72, wz), 0.3, 0.12, seg=16)  # manway
+    rod(a, 'Steel_Bare', (wx + 2.2, 2.6, wz), (wx + 2.2, 3.1, wz), 0.04, 8)  # vent
+    water = [(-25.5, 0.45, wz), (-24.6, 0.45, wz), (-24.6, 0.15, wz), (-24.6, 0.15, 16.5), (-24.6, 3.45, 16.5),
+             (-24.6, 3.45, 15.0), (-24.6, 2.5, 15.0)]
+    pipe(a, 'Paint_Blue', water, 0.05, 10, flanges=False)
+    place('flange_bolted', (-25.45, 0.45, wz), AX_X, r=0.05)
+    place('valve_gate', (-25.05, 0.45, wz), AX_X, r=0.05)
+    place('valve_ball', (-24.6, 1.3, 16.5), AX_Y, up=AX_Z, r=0.05)
+    for z in (21.8, 19.8, 17.8):
+        place('support_low', (-24.6, 0.15, z), AX_Z, s=0.5)
+
+    # --- light poles (static) with floodlights
+    light_pole(a, -12.5, 27.0, [(-15.5, 1.5, 22.0), (-9.0, 1.5, 22.5), (-3.5, 1.5, 22.0)])  # mud pumps
+    light_pole(a, -36.5, 11.0, [(-29.0, 1.0, 17.5), (-27.6, 1.0, 13.6), (-29.0, 1.0, 6.5)])  # fuel, hopper, power
+    light_pole(a, -14.6, 9.0, [(-20.5, 2.0, 13.0), (-12.0, 2.0, 13.0), (-6.0, 2.0, 13.0)])  # mud tanks
+    light_pole(a, 34.0, -8.0, [(25.0, 1.5, -4.6), (25.0, 1.3, 0.0), (25.0, 1.5, 4.6)])  # pipe racks, catwalk
+
+    # --- floodlights on the mast (inside the legs, aimed at the rotary table)
+    rotary = (0.0, 7.5, 0.0)
+    for yl in (17.0, 29.0):
+        h = mast_half(yl) - 0.42
+        for sx, sz in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+            flood((sx * h, yl, sz * h), rotary, up=(-sx, 0, -sz))
+    rb = mast_half(34.0) + 1.0  # under the racking board, aimed at the setback
+    for sz in (-1, 1):
+        flood((rb, 33.6, sz * 1.6), (2.8, 7.2, sz * 1.8), up=(1, 0, 0))
+    # --- floodlights on the substructure (under the floor, at the BOP) and on the drill floor
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            flood((sx * 2.9, 6.02, sz * 3.9), (0.0, 2.5, 0.0), up=(0, -1, 0))
+    for x in (-2.0, 2.0):
+        flood((x, FLOOR_Y + 2.9 + 0.28, -8.95), rotary)  # doghouse roof
+    flood((-3.6, FLOOR_Y + 2.9 + 0.28, 3.2), rotary)  # driller's cabin roof
+
+
 # ------------------------------------------------------------- top drive
 def build_top_drive(a):
     """Origin = saver-sub tip; integrated block + top drive (illustrative)."""
@@ -963,12 +1210,14 @@ if __name__ == '__main__':
     build_site(main)
     build_piping(main)
     build_pipework_detail(main)
+    build_power_lighting(main)
     t1 = export(main, os.path.join(OUT, 'rig_main.glb'))
     td = Asset()
     build_top_drive(td)
     t2 = export(td, os.path.join(OUT, 'top_drive.glb'))
     kit = Asset()
     build_kit(kit)
+    build_kit_power(kit)
     t3 = export(kit, os.path.join(OUT, 'detail_kit.glb'))
     kit_tris = kit.tris_by_node
     LAYOUT.update({'units': 'm', 'class': 'C (illustrative)', 'floorY': FLOOR_Y, 'crownY': FLOOR_Y + MAST_H,

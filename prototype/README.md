@@ -7,6 +7,12 @@ Presentation-layer work towards Prototype 0.5; the simulation is unchanged. Meas
   gauges) drawn from `public/assets3d/models/detail_kit.glb` + `rig_details.json` by
   `src/scene/details.js` (one `InstancedMesh` per kit mesh), plus equalizer lines, mud-gun lines and a
   mixing hopper. All ILLUSTRATIVE (Class C).
+- **1b.1b** — power and lighting: 61 ladder cable-tray segments on 47 stands (VFD house → drill
+  floor riser, mud-pump motors, agitators and shaker; generators → VFD house), 15 junction boxes,
+  29 floodlights (mast, under the drill floor, doghouse and cabin roofs, four new light poles), fuel
+  supply / return lines to the generators, and a generic water tank with a water line to tank 3. The
+  new repeated parts use the same instanced kit (7 more kit meshes). All ILLUSTRATIVE (Class C); the
+  floodlights are emissive surfaces only and add no light sources.
 
 ---
 

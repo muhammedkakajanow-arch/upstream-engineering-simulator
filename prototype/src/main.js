@@ -43,6 +43,15 @@ $('guideAction').addEventListener('click', (e) => act(e.currentTarget.dataset.ac
 $('homeBtn').addEventListener('click', goHome);
 $('overlayHomeBtn').addEventListener('click', goHome);
 
+// Input diagnostics for the Android smoke test: did a tap reach the page, and on which element?
+// Passive capture listeners only record; they never change or block input handling.
+const inputStamp = (e) => {
+  const t = e.target && e.target.closest ? e.target.closest('[id]') : null;
+  return { id: t ? t.id : null, atMs: Math.round(performance.now()), frame: diag.frames };
+};
+document.addEventListener('pointerdown', (e) => { diag.lastPointerDown = inputStamp(e); }, { capture: true, passive: true });
+document.addEventListener('click', (e) => { diag.lastClick = inputStamp(e); }, { capture: true, passive: true });
+
 $('steps').innerHTML = STEPS.map((s, i) => '<li data-i="' + i + '" title="' + s.title + '"><span>' + (i + 1) + '</span></li>').join('');
 const stepDots = [...$('steps').children];
 const bar = (el, frac) => (el.style.width = (Math.max(0, Math.min(1, frac)) * 100) + '%');
@@ -154,8 +163,18 @@ let last = performance.now();
 function frame(now) {
   // UI-thread stall diagnostics (read by the Android smoke test): longest gap between frames.
   const gap = now - last;
-  if (gap > (diag.maxFrameGapMs || 0)) diag.maxFrameGapMs = Math.round(gap);
-  if (gap > 2000) diag.stalls = (diag.stalls || 0) + 1;
+  if (gap > (diag.maxFrameGapMs || 0)) {
+    diag.maxFrameGapMs = Math.round(gap);
+    // when the longest stall ended (ms since page start) and what the app was doing
+    diag.maxFrameGapAt = { atMs: Math.round(now), step: diag.step, assets: diag.assets };
+  }
+  if (gap > 2000) {
+    diag.stalls = (diag.stalls || 0) + 1;
+    // every stall over 2 s (last 6): when it ended, how long it was, what the app was doing
+    const log = diag.stallLog || (diag.stallLog = []);
+    log.push({ atMs: Math.round(now), gapMs: Math.round(gap), step: diag.step, assets: diag.assets });
+    if (log.length > 6) log.shift();
+  }
   const dt = Math.min(gap / 1000, 0.25);
   last = now;
   acc += dt;
