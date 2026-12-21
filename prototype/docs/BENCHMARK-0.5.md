@@ -300,7 +300,40 @@ pass only). 1b.1c and 1b.1d should keep to small additions or add a per-tier swi
 - As in §2.7, `bpy` writes GLB files that are not byte-identical between runs; `top_drive.glb` was
   rebuilt with the same geometry and left unchanged in the commit.
 
-### 3.8 Reproducing
+### 3.8 CI finding: injected taps without effect on the software-rendered emulator
+
+- **Symptom.** The Android emulator smoke test of the first push of this item (run 50927316478)
+  failed at `AppSmokeTest.java:86`: after the tap on *Start pump* the pump rate stayed 0 for 30 s.
+  The assertion had no message, so the log has no page state.
+- **Not new.** The `develop` push run after the 1b.1a merge (run 50412710850, commit 4b9534e)
+  failed the same way at an earlier tap: *Modes* on the briefing overlay. The page was responsive
+  (`frames` 230, `step` still `briefing`), so that tap had no effect either. That run also logged
+  `maxFrameGapMs` 13 300 with 2 stalls; the green 1b.1a PR run logged 13 633. So `develop` has been
+  red on its own push CI since 4b9534e, and lost taps are intermittent. The new scene load may make
+  them more likely; this is not proven.
+- **Likely mechanism (not verified here).** The emulator's UI thread sometimes stalls for more than
+  10 s. Android can drop an input event that waits that long before dispatch, so a tap injected
+  just before or during such a stall may never reach the page. The evidence artifact (logcat,
+  screenshots) cannot be downloaded from the build container (proxy refuses the artifact host), so
+  this is not confirmed.
+- **Changes (second commit).**
+  - `AppSmokeTest`: before each tap, wait up to 30 s until the page has rendered two more frames
+    (`waitUntilLive`). This only times the tap; no check of the tap's effect was removed or
+    relaxed. The two assertions without a message now print `__USE_DIAG`.
+  - `main.js` records more diagnostics:
+    - `__USE_DIAG.stallLog`: the last 6 stalls over 2 s, with `atMs`, `gapMs`, `step` and `assets`.
+    - `lastPointerDown` and `lastClick`: target id, time and frame, from passive capture listeners
+      that only record.
+  - With these, a future failure shows whether the tap reached the page at all and when the
+    stalls happened.
+- **Local check.**
+  - Headless Chromium with touch emulation: the taps reach the page and are recorded, and the
+    pump starts.
+  - `npm test` 48/48 passed and `npm run build` passed.
+  - The Java change was syntax-checked with `javac` (no parse errors; Android classes not
+    available here). It compiles for real only in CI.
+
+### 3.9 Reproducing
 
 As §2.9. Blender Python used in this run: `bpy` 5.3.1 (pip wheel, Python 3.13). Probe views for
 this item: `node tools/measure_scene.cjs <url> <out> <label> --shots power,riser,tankcables,fuelwater,mast,cellar,poles`.

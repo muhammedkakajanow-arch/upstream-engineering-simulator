@@ -83,14 +83,16 @@ public class AppSmokeTest {
       expectStep(webView, "freePlay", 30000);
       screenshot(inst, "04-free-play");
       tapElement(inst, webView, "startPumpBtn");
-      assertEquals(1L, waitForLong(webView, "(Number(document.getElementById('spm').textContent) > 0) ? 1 : 0", 1, 30000));
+      long running = waitForLong(webView, "(Number(document.getElementById('spm').textContent) > 0) ? 1 : 0", 1, 30000);
+      assertEquals("pump rate did not rise after Start pump | " + diagNow(webView), 1L, running);
       screenshot(inst, "05-free-play-running");
       tapElement(inst, webView, "freeResetBtn");
       String resetJs = "(Number(document.getElementById('spm').textContent) === 0 && " +
         "Number(document.getElementById('flowIn').textContent) === 0 && " +
         "Number(document.getElementById('flowOut').textContent) === 0 && " +
         "document.getElementById('status').textContent === 'STOPPED') ? 1 : 0";
-      assertEquals(1L, waitForLong(webView, resetJs, 1, 30000));
+      long reset = waitForLong(webView, resetJs, 1, 30000);
+      assertEquals("model did not return to the stopped baseline after Reset | " + diagNow(webView), 1L, reset);
       screenshot(inst, "06-free-play-reset");
       // Stall diagnostics (maxFrameGapMs, stalls, warmupMs) into the instrumentation output / CI log.
       String end = diagNow(webView);
@@ -147,7 +149,21 @@ public class AppSmokeTest {
     }
     return value;
   }
+  // Waits (up to 30 s) until the page has rendered two more frames before a tap is injected, so
+  // the tap is not queued behind a long UI-thread stall (the CI emulator shows stalls of over
+  // 13 s; Android can drop an input event that waits about 10 s or more before dispatch). This
+  // only times the tap: every check of the tap's effect is unchanged.
+  private static void waitUntilLive(WebView webView) throws InterruptedException {
+    String js = "(window.__USE_DIAG && window.__USE_DIAG.frames) || 0";
+    String raw = tryEval(webView, js, EVAL_TIMEOUT_MS);
+    long f0;
+    try { f0 = raw == null ? 0 : (long) Double.parseDouble(raw); }
+    catch (NumberFormatException ignored) { f0 = 0; }
+    long f1 = waitForLong(webView, js, f0 + 2, 30000);
+    if (f1 < f0 + 2) Log.w(TAG, "page not live before tap (frames " + f0 + " -> " + f1 + "): " + diagNow(webView));
+  }
   private static void tapElement(Instrumentation inst, WebView webView, String id) throws Exception {
+    waitUntilLive(webView);
     String raw = eval(webView, "(function(){var e=document.getElementById('" + id + "');if(!e)return null;" +
       "e.scrollIntoView({block:'center'});var r=e.getBoundingClientRect();" +
       "return JSON.stringify({x:r.left+r.width/2,y:r.top+r.height/2,dpr:window.devicePixelRatio});})()");
