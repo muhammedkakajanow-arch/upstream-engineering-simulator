@@ -24,9 +24,11 @@ No commercial, branded or paid assets are included. Brand-like markings are not 
 
 Project-generated (not third-party): `models/rig_main.glb`, `models/top_drive.glb`,
 `models/rig_layout.json`, `models/detail_kit.glb` and `models/rig_details.json` (Stage 1b.1a
-instanced fittings) — produced by `tools/blender/build_rig.py` from code in this
-repository. All dimensions and placements are **ILLUSTRATIVE (Class C)**; the generic valve,
-flange, union, pipe-stand and gauge shapes do not reproduce any manufacturer's product.
+instanced fittings; Stage 1b.1b cable trays, tray stands, junction boxes and floodlights) —
+produced by `tools/blender/build_rig.py` from code in this repository. All dimensions and
+placements are **ILLUSTRATIVE (Class C)**; the generic valve, flange, union, pipe-stand, gauge,
+cable-tray, junction-box, floodlight, light-pole and water-tank shapes do not reproduce any
+manufacturer's product. Stage 1b.1b added no third-party assets.
 
 Downloaded on 2026-12-18 via the Poly Haven public API (`api.polyhaven.com`, `dl.polyhaven.org`).
 Licence reference: https://polyhaven.com/license

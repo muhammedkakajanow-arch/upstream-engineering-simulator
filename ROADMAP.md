@@ -39,9 +39,9 @@ Budget target: stable **60 FPS** on the owner's phone (Redmi Note 13 Pro+, tier 
 
 - [ ] 1b.1 Detail density: pipework, cable trays, valves and fittings, handrails, stairs, drill-floor clutter, tool boxes, drums, crates, light masts, containers; instancing to keep draw calls low. Split into sub-items (rule 2, 19 Dec 2026):
   - [x] 1b.1a Mud-system pipework detail and instancing base: instanced detail kit (gate / butterfly / ball valves, bolted flanges, hammer unions, pipe stands, gauges) on the suction, discharge and return lines; equalizer lines, mud-gun lines, mixing hopper; tank suction-stub alignment fix. Measured in `prototype/docs/BENCHMARK-0.5.md` §2.
-  - [ ] 1b.1b Power and lighting: cable trays and cabling (generator / VFD house → drawworks, mud pumps, agitators), junction boxes, fuel and water lines, extra light masts and floodlights on mast and substructure.
+  - [x] 1b.1b Power and lighting: cable trays and cabling (generator / VFD house → drawworks, mud pumps, agitators), junction boxes, fuel and water lines, extra light masts and floodlights on mast and substructure. Measured in `prototype/docs/BENCHMARK-0.5.md` §3.
   - [ ] 1b.1c Access completion: tank stairs, pump-skid walkways, toe boards, swing gates, ladders with cages; handrail posts instanced.
-  - [ ] 1b.1d Drill-floor and site clutter: tool boxes, drums, crates, pallets, storage containers (generic, unbranded); instanced placements.
+  - [ ] 1b.1d Drill-floor and site clutter: tool boxes, drums, crates, pallets, storage containers (generic, unbranded); instanced placements. Also re-place the three CC0 propane tanks and one jerrycan that `rig.js` has put inside the footprint of mud tank 3 since 0.4 (found in 1b.1b, see `BENCHMARK-0.5.md` §3.7).
 - [ ] 1b.2 Material weathering: rust, dirt, oil streaks, chipped paint, decals, safety markings and tag plates (generated masks plus CC0 textures); per-material roughness variation.
 - [ ] 1b.3 Lighting and atmosphere: golden-hour HDRI variant, baked or screen-space ambient occlusion on the high tier, contact shadows, subtle bloom, haze, dust, steam and flare effects.
 - [ ] 1b.4 Living scene: rotary table, travelling block, shaker, lamp flicker and crew figures (simple low-poly workers with PPE) with idle animations; all purely visual.

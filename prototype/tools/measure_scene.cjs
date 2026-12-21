@@ -4,17 +4,18 @@
 // (not a project dependency). Serve a production build first, e.g.
 //     npm run build && npx vite preview --port 4173
 // then
-//     node tools/measure_scene.cjs http://localhost:4173/ <outDir> <label> [--shots]
+//     node tools/measure_scene.cjs http://localhost:4173/ <outDir> <label> [--shots [view,view,...]]
 //
 // For each viewport it opens Free Play with ?quality=medium, starts the pump, waits 8 s
-// and records window.__USE_DIAG.perf (draw calls, triangles incl. the shadow pass) and
+// and records window.__USE_DIAG.perf (main-pass draw calls / triangles, plus shadowCalls /
+// shadowTriangles for the shadow-map pass, counted separately since 1b.1b) and
 // window.__USE_DIAG.details. --shots also saves close-up screenshots (?quality=high,
 // UI hidden) from fixed cameras. In a container without a GPU this is SOFTWARE WebGL:
 // call/triangle counts are valid, frame rates are NOT representative of any device.
 const { chromium } = require('playwright');
 const fs = require('fs');
 
-const [, , base, out = 'measure-out', label = 'run', flag] = process.argv;
+const [, , base, out = 'measure-out', label = 'run', flag, only] = process.argv;
 if (!base) {
   console.error('usage: node tools/measure_scene.cjs <baseUrl> [outDir] [label] [--shots]');
   process.exit(2);
@@ -28,6 +29,14 @@ const VIEWS = {
   standpipe: '-11,10,-9,-4,6,-3',
   groundrun: '-11.5,2.6,8.5,-6.8,0.5,3',
   hopper: '-31.5,3.2,9.5,-26.5,1.2,14',
+  // 1b.1b power and lighting
+  power: '-12,5.5,-10,-22.5,0.8,2',
+  riser: '-14,5,4,-6.5,3,-1.5',
+  tankcables: '-12,5,3,-12,1.5,12.5',
+  fuelwater: '-18,6,30,-27,1,19',
+  mast: '24,16,20,0,24,0',
+  cellar: '-2.5,2.2,7,0,4.5,0',
+  poles: '-5,4,34,-12.5,8,27',
 };
 const ready = () => window.__USE_DIAG && window.__USE_DIAG.assets && window.__USE_DIAG.assets !== 'loading' && window.__USE_DIAG.sky;
 
@@ -50,7 +59,8 @@ const ready = () => window.__USE_DIAG && window.__USE_DIAG.assets && window.__US
     await page.close();
   }
   if (flag === '--shots') {
-    for (const [name, cam] of Object.entries(VIEWS)) {
+    const pick = only ? only.split(',') : Object.keys(VIEWS);
+    for (const [name, cam] of Object.entries(VIEWS).filter(([n]) => pick.includes(n))) {
       const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 });
       await page.goto(base + '?quality=high&cam=' + cam, { waitUntil: 'load' });
       await page.waitForFunction(() => window.__USE_DIAG && window.__USE_DIAG.assets === 'ready' && window.__USE_DIAG.sky === 'ready', null, { timeout: 180000 });

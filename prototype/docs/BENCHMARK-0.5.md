@@ -16,7 +16,12 @@ test in item 1b.6).
 - The build container has **no GPU**: WebGL runs in software (ANGLE → Mesa **llvmpipe**).
   Draw calls and triangles are renderer-independent and valid; frame rates are **not**
   representative of any phone or desktop GPU and are not reported.
-- "Per frame" values are `renderer.info.render` for one frame and **include the shadow-map pass**.
+- "Per frame" values are `renderer.info.render` for one frame. **Correction (22 Dec 2026, item 1b.1b):**
+  this line said until now that these values include the shadow-map pass. They do not: three.js r170
+  resets `renderer.info` *after* the shadow-map pass (`WebGLRenderer.render`), so `calls` and
+  `triangles` cover the main pass only. That applies to every number in §2.4 and in `BENCHMARK-0.4.md`.
+  Since 1b.1b, `rig.js` counts the shadow pass separately (`__USE_DIAG.perf.shadowCalls`,
+  `shadowTriangles`); §3.4 reports both passes.
 - Desktop 1280 × 800 and phone 412 × 915 (portrait), `?quality=medium`, Free Play, pump running
   (the same method as `BENCHMARK-0.4.md`; the 0.4 baseline below was re-measured, not copied).
 - Close-ups: 1280 × 800, `?quality=high`, UI hidden, fixed `?cam=` viewpoints listed in the probe.
@@ -159,3 +164,143 @@ npm test && npm run build
 npx vite preview --port 4173 &
 node tools/measure_scene.cjs http://localhost:4173/ out after --shots   # needs Playwright + Chromium
 ```
+
+## 3. Item 1b.1b — power and lighting
+
+### 3.1 What changed
+
+| Area | Before (develop @ 4b9534e) | After (1b.1b) |
+|---|---|---|
+| Cabling | one flat dark channel on the ground (VFD house → 3.5 m short of the substructure) | **61 instanced ladder cable-tray segments** with a cable bundle, on **47 T-post stands**, in 11 runs (below) |
+| Route A | — | VFD house east end → along the power area → substructure west face → **vertical riser** to the underside of the drill floor (drawworks side); the 0.4 channel is removed |
+| Route B | — | VFD house south side → between tank 3 and the fuel tank → past mud pump 1 → between the pumps; a junction box on a post at each pump skid and a cable to each motor terminal box |
+| Route C | — | along the north side of the mud tanks; a local junction box on the tank wall at each agitator (5) and at the shaker, with a cable up the wall and over the rim to each motor |
+| Route D | — | along the east ends of the three generator houses into route A; a junction box and a cable on each generator house |
+| Fuel | fuel tank only | **supply and return lines** (pair, on sleepers) from the fuel tank to the west end of each generator house; ball valves at the tank and on each supply branch |
+| Water | none | generic **water tank** (horizontal, on saddles) south of the fuel tank; **water line** with flange, gate valve, sleepers and a ball valve, up over the south wall of tank 3 |
+| Lighting | two trailer light towers | **29 floodlight heads**: 10 on the mast (8 inside the legs at two levels, 2 under the racking board), 4 under the drill floor aimed at the BOP stack, 3 on the doghouse and driller's-cabin roofs, and 12 on **four new 10 m light poles** (mud pumps, mud tanks, fuel / power area, pipe racks) |
+| Junction boxes | none | **15** (generators 3, mud pumps 2, agitators and shaker 6, light poles 4) |
+| Diagnostics | — | `__USE_DIAG.perf.shadowCalls` / `shadowTriangles` (§1); `__USE_DIAG.maxFrameGapAt` = `{ atMs, step, assets }` of the longest UI-thread stall (follow-up from the 1b.1a CI finding, §2.8) |
+
+How it is built: `build_kit_power()` in `tools/blender/build_rig.py` adds four parts to `detail_kit.glb`;
+`build_power_lighting()` records their placements in `rig_details.json` and adds the one-off geometry
+(poles, small lines, cables, water tank, riser brackets) to `rig_main.glb`. `tray_run()` fills each
+run with 2.0 m segments at a uniform scale between 0.8 and 1.25 (actual range 0.97–1.05), so segments
+abut without gaps, and places a stand about every 2.6 m, never within 0.45 m of a pipe crossing under
+the tray. Pipe-fitting parts keep `nominalPipeRadius`; the four new parts are not pipe fittings and
+have `nominalPipeRadius: null`, with their size at scale 1 stated in `description`.
+
+### 3.2 New kit parts (from `rig_details.json`)
+
+All shapes are generic and illustrative. They do not represent any manufacturer's product, rating,
+size class, cable schedule or standard. The floodlights are **emissive surfaces only**: no light
+sources were added, so they do not light the scene and cost no shading time.
+
+| Kit part | Description (size at scale 1) | Triangles / instance | Instances | Triangles drawn (main pass) | Casts shadow |
+|---|---|---|---|---|---|
+| `cable_tray` | ladder tray segment 2.0 m × 0.6 m with 7 cables | 244 | 61 | 14 884 | yes |
+| `tray_stand` | T-post stand, tray rung plane 0.55 m above grade | 84 | 47 | 3 948 | yes |
+| `junction_box` | wall-mounted box 0.40 × 0.50 × 0.20 m, 3 cable glands | 152 | 15 | 2 280 | no |
+| `floodlight` | floodlight head 0.42 m wide on a yoke, emissive lens | 164 | 29 | 4 756 | no |
+| **New parts** | 4 parts, **7 meshes / draw calls** | 644 in the file | **152** | **25 868** | |
+| 1b.1a parts reused | `valve_gate` +1, `valve_ball` +6, `flange_bolted` +1, `support_low` +19 (fuel and water lines) | — | +27 | +6 052 | as in §2.2 |
+
+The whole kit now has 12 parts, 20 meshes and 227 placements (`__USE_DIAG.details`:
+`{ kits: 12, instances: 227, drawCalls: 20, triangles: 53 238, missing: [] }`).
+
+### 3.3 Asset budget (measured on the built files)
+
+| File | Before | After | Change |
+|---|---|---|---|
+| `models/rig_main.glb` | 2 034 620 B, 37 970 triangles, 34 meshes | 2 380 000 B, 46 418 triangles, 34 meshes | +345 kB, +8 448 triangles, no new mesh (only materials already in the file) |
+| `models/detail_kit.glb` | 190 960 B, 3 520 triangles, 13 meshes | 239 420 B, 4 164 triangles, 20 meshes | +48 kB, +7 meshes |
+| `models/rig_details.json` | 4 363 B, 48 placements | 15 540 B, 227 placements | +11 kB |
+| `dist/` (web build = APK web payload, `du -sb`) | 11 714 761 B | 12 119 846 B | **+0.41 MB** |
+
+### 3.4 Render statistics (measured 2026-12-22, software WebGL, see §1)
+
+Overview (Free Play, pump running, tier `medium`, both passes):
+
+| View | Main pass: calls / triangles, before → after | Shadow pass: calls / triangles, before → after | Both passes: triangles, before → after |
+|---|---|---|---|
+| Desktop 1280 × 800 | 109 / 104 094 → **116 / 144 462** | 90 / 92 478 → **93 / 124 610** | 196 572 → **269 072** |
+| Phone 412 × 915 | 98 / 96 654 → **105 / 137 022** | 90 / 92 478 → **93 / 124 610** | 189 132 → **261 632** |
+
+The shadow pass does not depend on the camera (fixed sun shadow camera). Software WebGL with the
+auto-selected `minimal` tier (as in the Android emulator, no shadows): 105 calls / 130 622 triangles,
+`assets: ready`, `details.missing: []`, no page or console errors.
+
+Close-ups (tier `high`, main pass only, so comparable with §2.4):
+
+| Close-up | Calls before → after | Triangles before → after |
+|---|---|---|
+| pumps | 60 → 67 | 69 902 → 110 270 |
+| suction manifold | 51 → 59 | 70 382 → 110 798 |
+| standpipe / drill floor | 61 → 70 | 71 315 → 112 883 |
+| discharge ground run | 42 → 49 | 60 654 → 101 022 |
+| mixing hopper / tank 3 | 66 → 74 | 79 332 → 119 748 |
+| power area (new view) | 46 → 54 | 71 690 → 112 106 |
+| cable riser (new) | 41 → 50 | 59 494 → 101 062 |
+| tank-side cabling (new) | 52 → 60 | 61 495 → 101 911 |
+| fuel / water tanks (new) | 40 → 48 | 68 900 → 109 316 |
+| mast (new) | 48 → 56 | 60 872 → 101 288 |
+| cellar lights (new, after only) | — → 47 | — → 98 410 |
+| light poles (new, after only) | — → 56 | — → 110 786 |
+
+The "before" values of the first five rows are the 1b.1a "after" values in §2.4 (same probe, same
+cameras); the new views were measured on develop @ 4b9534e in this run.
+
+Result: **+7 main-pass and +3 shadow-pass draw calls**, about **+40 k main-pass and +32 k shadow
+triangles** per frame. The phone overview is now about **262 k triangles over both passes**, inside
+the 300–500 k estimate but closer to its lower bound than §2.4 suggested (that section counted the main
+pass only). 1b.1c and 1b.1d should keep to small additions or add a per-tier switch for small parts.
+
+### 3.5 Acceptance check (1b.1b)
+
+| Criterion | Result |
+|---|---|
+| Unit tests (`npm test`) | **48 / 48 passed** locally (44 existing, 2 of them updated as below, + 4 new in `test/details.test.js`) |
+| New tests | trays, stands, junction boxes and floodlights are placed; tray segments are near unit scale and either level with the open side up or vertical risers; every stand is upright, stands on grade and carries a level tray segment; floodlights are above 2 m and aim level or downwards; junction boxes are upright with the door facing sideways |
+| Updated tests | `nominalPipeRadius` must be `null` for the four non-pipe parts and > 0 for pipe fittings; kit-mesh budget raised from 16 to 24 (13 + 7 now, room for 1b.1c / 1b.1d) |
+| Production build (`npm run build`) | passed locally |
+| Assets load in headless Chromium (desktop, phone, `minimal` tier) | passed: `assets: ready`, `sky: ready`, no page or console errors |
+| Draw calls stay low with instancing | 7 new draw calls for 152 new parts (one per kit mesh), + 3 in the shadow pass |
+| Android debug APK + emulator smoke test | see the CI run on the pull request |
+| 60 FPS on the Project Owner's phone | **not measured** — owner device test is item 1b.6 |
+
+### 3.6 Screenshots (software-rendered; colours and shadows match GPU output, smoothness does not)
+
+| Before | After |
+|---|---|
+| ![power before](benchmark-0.5/1b1b-before-power.jpg) | ![power after](benchmark-0.5/1b1b-after-power.jpg) |
+| ![riser before](benchmark-0.5/1b1b-before-riser.jpg) | ![riser after](benchmark-0.5/1b1b-after-riser.jpg) |
+| ![tank side before](benchmark-0.5/1b1b-before-tankcables.jpg) | ![tank side after](benchmark-0.5/1b1b-after-tankcables.jpg) |
+| ![fuel and water before](benchmark-0.5/1b1b-before-fuelwater.jpg) | ![fuel and water after](benchmark-0.5/1b1b-after-fuelwater.jpg) |
+
+| After: pump motor cabling | After: floodlights under the drill floor | After: light poles |
+|---|---|---|
+| ![pumps](benchmark-0.5/1b1b-after-pumps.jpg) | ![cellar](benchmark-0.5/1b1b-after-cellar.jpg) | ![poles](benchmark-0.5/1b1b-after-poles.jpg) |
+
+### 3.7 Known limitations
+
+- Everything is **visual only**. No electrical model, circuit, load, cable size, fuel or water flow
+  is simulated, and nothing reads or writes simulation state. The cable routes, fuel and water lines
+  are an illustrative layout, not an electrical, lighting or piping design.
+- Floodlights do not emit light. Real light sources (for a dusk or night scene) belong to item 1b.3
+  and would cost shading time on the phone.
+- The mast floodlights are small (0.42 m) and mostly seen from behind in the overview; they read as
+  fixtures only in close-ups.
+- Tray corners are plain butt joints (no elbow or tee fittings); the riser meets the ground run in a
+  simple L. Cables between equipment and trays are static tubes, not sagging catenaries.
+- No cable routing to the top drive (service loop), the doghouse or the driller's cabin, and no
+  lighting circuit cables to the poles (assumed buried).
+- Found while checking clearances, not changed here (scope): `rig.js` places three CC0 propane tanks
+  (x −22.3…−21.7, z 14.5…14.9) and one jerrycan (x −22.0, z 13.4) inside the footprint of mud tank 3
+  (x −26…−15, z 12.5…15.5) since 0.4, so they are hidden in the tank. Added to ROADMAP item 1b.1d.
+- As in §2.7, `bpy` writes GLB files that are not byte-identical between runs; `top_drive.glb` was
+  rebuilt with the same geometry and left unchanged in the commit.
+
+### 3.8 Reproducing
+
+As §2.9. Blender Python used in this run: `bpy` 5.3.1 (pip wheel, Python 3.13). Probe views for
+this item: `node tools/measure_scene.cjs <url> <out> <label> --shots power,riser,tankcables,fuelwater,mast,cellar,poles`.
