@@ -46,6 +46,7 @@ Skills (`.claude/skills/`): `ues-roadmap-execution` (start here for product work
 - The main session leads. Do small edits and ordinary work yourself.
 - Use one specialist when its knowledge matters, two at once only for independent work. No agents for extra reports, repeat reviews or trivial edits.
 - Load a Skill when the task needs it. Keep logs and large files out of the main conversation.
+- Agents and Skills load only if they exist on the branch where the session starts. If a Skill is reported as unknown, read `.claude/skills/<name>/SKILL.md` as a file and follow it.
 - Browser checks use `playwright-cli`, not Playwright MCP.
 - Before adding any plugin or tool: official source, licence, install scripts, maintenance, permissions, network and data use, token cost, no duplicate. Then ask the owner if it touches the account.
 
