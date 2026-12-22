@@ -19,7 +19,7 @@ const phone = process.argv[3] === 'phone';
   const ev = (f, a) => p.evaluate(f, a);
   const click = (s) => ev((q) => { const e = document.querySelector(q); if (!e) throw new Error('no element ' + q); e.click(); }, s);
   const button = (text) => ev((t) => { const b = [...document.querySelectorAll('button')].find((x) => x.getClientRects().length && x.textContent.trim().startsWith(t)); if (!b) throw new Error('no button ' + t); if (b.disabled) throw new Error('disabled ' + t); b.click(); }, text);
-  const until = async (f, ms = 15000) => { try { await p.waitForFunction(f, null, { timeout: ms }); return true; } catch (e) { return false; } };
+  const until = async (f, ms = 15000, arg = null) => { try { await p.waitForFunction(f, arg, { timeout: ms }); return true; } catch (e) { return false; } };
   const st = () => ev(() => { const { explore: x, scene: s, hotspots: h } = window.__USE_APP; return { view: x.state.view, open: h.open, tour: x.state.tour && x.state.tour.index, under: s.underground, walk: s.director.mode === 'walk', time: s.time, step: document.body.dataset.step, title: (document.querySelector('#sheet:not([hidden]) h2') || {}).textContent, hud: document.querySelector('#taskHud').hidden ? null : document.querySelector('#taskHud').textContent }; });
 
   await p.goto(base + '?debug&quality=low');
@@ -143,6 +143,22 @@ const phone = process.argv[3] === 'phone';
   await click('#xHome');
   s = await st();
   ok('back to the menu', s.step === 'home' && !s.walk && !s.under && s.view === null, s);
+
+  // the driller's console: from the menu into the cabin, the whole exercise on the live model
+  await click('[data-start="console"]');
+  ok('the console opens in the cabin', await until(() => { const w = window.__USE_APP.scene.director.walker; return window.__USE_APP.scene.director.mode === 'walk' && w && w.y > 7 && w.x < -4 && w.z > 4 && w.z < 5.2; }, 8000), await st());
+  await button('Упражнение');
+  // the model needs about a minute; software rendering runs it several times slower
+  const step = (n, ms) => until((k) => { const t = window.__USE_APP.explore.state.task; return Boolean(t) && (k === 5 ? t.done : t.index === k); }, ms, n);
+  ok('exercise: flows settle', await step(1, 240000));
+  await click('[aria-label="Прибавить ход"]');
+  await click('[aria-label="Прибавить ход"]');
+  ok('exercise: rate raised, return catches up', await step(3, 240000));
+  await button('Остановить насосы');
+  ok('exercise: return dies away, exercise done', await step(5, 240000) && (await ev(() => /Упражнение выполнено/.test(document.querySelector('#sheetBody').textContent))));
+  await click('#sheetClose');
+  ok('leaving the console keeps the player in the cabin', await ev(() => window.__USE_APP.scene.director.mode === 'walk' && !document.body.classList.contains('at-console')));
+  await click('#xHome');
 
   await click('#guidedModeBtn');
   ok('Guided Lab still opens', (await st()).step === 'briefing');

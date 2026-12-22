@@ -17,9 +17,11 @@ import { fxUniforms } from '../scene/worldFx.js';
 import { WELL_LABELS } from '../scene/subsurface.js';
 import { PUMP_ANCHORS } from '../scene/pumpSection.js';
 import { PUMP_PARTS, STAGES, WORN, TRIPLEX, PUMP_NOTE } from '../learn/pumpSection.js';
+import { CONSOLE_NOTE, CONSOLE_STEPS, consoleView, createConsoleTask, watchConsole } from '../learn/consoleTask.js';
+import { PARAMS } from '../sim/circulation.js';
 import { nearestFloor, floorAt } from '../nav/navGrid.js';
 import { rayBox } from '../nav/picking.js';
-import { VIEW_HINTS } from '../nav/views.js';
+import { ROOMS, VIEW_HINTS } from '../nav/views.js';
 import { createVoice } from '../voice/voice.js';
 import { createAmbience } from '../audio/ambience.js';
 
@@ -47,7 +49,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
   const actions = $('sheetActions');
   const kicker = $('sheetKicker');
   const director = scene ? scene.director : null;
-  const S = { view: null, tour: null, game: null, quiz: null, order: null, crew: null, near: null, hint: '', lastReply: '', model: null, live: [] };
+  const S = { view: null, tour: null, game: null, quiz: null, order: null, crew: null, near: null, hint: '', lastReply: '', model: null, live: [], console: null, task: null, taskKey: '' };
   const fly = (s) => (reducedMotion ? 0 : s);
 
   const voice = createVoice({ onChange: () => syncButtons() });
@@ -57,6 +59,8 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
   function show(view, label, parts, buttons = []) {
     S.view = view;
     if (view !== 'item') S.live = [];
+    if (view !== 'console') S.console = S.task = null;
+    document.body.classList.toggle('at-console', view === 'console');
     kicker.textContent = label || '';
     body.replaceChildren(...parts.flat(9).filter(Boolean));
     actions.replaceChildren(...buttons.filter(Boolean));
@@ -68,6 +72,8 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
   }
   function hideSheet() {
     S.view = null;
+    S.console = S.task = null;
+    document.body.classList.remove('at-console');
     sheet.hidden = true;
     layout();
   }
@@ -134,7 +140,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
       h('h3', {}, 'С чем связано'),
       h('div', { class: 'links' }, item.connects.map((c) => h('button', { type: 'button', class: 'link', onclick: () => openItem(c.to) }, icon('next'), h('span', {}, h('b', {}, byId.get(c.to).title), c.how)))),
       h('p', { class: 'note' }, CLASS_NOTE), h('p', { class: 'progress' }, 'Изучено ' + v.viewed + ' из ' + v.total),
-    ], [btn('Показать', () => lookAt(item), 'main', 'target'), LIVE[id] && LIVE[id].pumps && getMode() === 'explore' ? btn('В разрезе', openPump, '', 'eye') : null, listen, canWalkTo(item) ? btn('Подойти', () => walkTo(item), '', 'walk') : null]);
+    ], [btn('Показать', () => lookAt(item), 'main', 'target'), LIVE[id] && LIVE[id].pumps && getMode() === 'explore' ? btn('В разрезе', openPump, '', 'eye') : null, ROOMS[id] && getMode() === 'explore' ? (id === 'hs-driller-cabin' ? btn('За пульт', openConsole, '', 'person') : btn('Войти', () => goInside(id), '', 'walk')) : null, listen, canWalkTo(item) && !ROOMS[id] ? btn('Подойти', () => walkTo(item), '', 'walk') : null]);
     if (S.live.length) updateLive();
     mark(item);
     layer.sync();
@@ -228,6 +234,56 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
       el.style.transform = `translate(${(((p.x + 1) / 2) * width).toFixed(1)}px,${y.toFixed(1)}px)`;
       el.style.visibility = p.behind || Math.abs(p.x) > 1.05 || y < top || p.y < -1.02 ? 'hidden' : '';
     });
+  }
+
+  // ------------------------------------------------------------ rooms and the driller's console
+  function goInside(id, then = null) {
+    const p = { ...ROOMS[id], ...(innerWidth < innerHeight ? ROOMS[id].portrait : null) };
+    if (scene.underground) scene.setUnderground(false);
+    S.tour = null;
+    setThird(false);
+    fade(() => { director.enterWalk({ faceItem: true, ...p }); if (director.walker && p.pitch) director.look(0, p.pitch); afterWalk(); if (then) then(); });
+  }
+  function openConsole() {
+    closeHotspot(hotspots);
+    mark(null);
+    goInside('hs-driller-cabin');
+    S.task = null;
+    const spm = h('b', {}, '—'), target = h('b', {}, '—');
+    const pump = h('button', { type: 'button', class: 'act', onclick: () => command(S.model.pumpOn ? 'stop' : 'start') }, h('span', {}, ''));
+    const keysBox = h('div', { class: 'live' },
+      h('div', { class: 'live-r' }, h('span', {}, 'Ход насоса'), h('span', {}, spm, ' ходов в минуту')),
+      h('div', { class: 'spm' }, h('button', { type: 'button', class: 'act', 'aria-label': 'Убавить ход', onclick: () => command('spmDown') }, h('span', {}, '−')), h('p', {}, 'Задано ', target), h('button', { type: 'button', class: 'act', 'aria-label': 'Прибавить ход', onclick: () => command('spmUp') }, h('span', {}, '+'))),
+      pump);
+    const slot = h('div', { role: 'status' });
+    const start = btn('Упражнение', () => { S.task = createConsoleTask(PARAMS.spmMax, PARAMS.spmStep, PARAMS.spmMax * PARAMS.displacementGalPerStroke); S.taskKey = ''; start.lastChild.textContent = 'Сначала'; body.scrollTop = 0; drawConsole(); }, 'main', 'check');
+    show('console', 'Кабина бурильщика', [h('h2', {}, 'За пультом'), slot, keysBox, h('p', {}, 'Экраны перед вами показывают ту же учебную модель. Меняйте ход насоса и смотрите, как отвечают давление и возврат.'), h('p', { class: 'note' }, CONSOLE_NOTE)],
+      [start, btn('Выйти из-за пульта', closeSheet, '', 'close')]);
+    S.console = { spm, target, pump, slot, box: keysBox };
+    S.taskKey = '';
+    drawConsole();
+    layer.sync();
+    voice.narrate('За пультом. Экраны показывают учебную модель. Меняйте ход насоса и смотрите, как отвечают давление и возврат.');
+  }
+  function drawConsole() {
+    const c = S.console, m = S.model;
+    if (!c || !m) return;
+    c.spm.textContent = String(Math.round(m.spm));
+    c.target.textContent = String(m.targetSpm);
+    c.pump.firstChild.textContent = m.pumpOn ? 'Остановить насосы' : 'Запустить насосы';
+    if (!S.task) return;
+    c.box.classList.add('compact'); // the pump rate stands on the screen in front; the text needs the room
+    const finished = watchConsole(S.task, m);
+    const v = consoleView(S.task, m);
+    const key = [v.index, v.help].join('|');
+    if (key === S.taskKey) return;
+    S.taskKey = key;
+    c.slot.replaceChildren(...[
+      h('div', { class: 'bar-steps' }, CONSOLE_STEPS.map((_, i) => h('i', { class: i < v.index ? 'done' : i === v.index ? 'now' : '' }))),
+      v.learned ? h('p', { class: 'feedback ok' }, v.learned) : null,
+      v.done ? h('h3', {}, 'Упражнение выполнено') : h('h3', {}, v.progressText + '. ' + v.step.title),
+      v.done ? null : h('p', {}, v.step.text), v.help ? h('p', { class: 'then' }, h('span', {}, v.help)) : null].filter(Boolean));
+    if (finished) { body.scrollTop = 0; voice.narrate(v.learned + ' ' + (v.done ? 'Упражнение выполнено.' : v.step.title + '. ' + v.step.text)); }
   }
 
   // ------------------------------------------------------------ tours
@@ -473,6 +529,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
       case 'find-game': startGame(r.value || 'easy'); break;
       case 'quiz': startQuiz(); break;
       case 'walk': setWalk(true); break;
+      case 'console': leaveActivities(); openConsole(); break;
       case 'overview': setWalk(false); director.overview(fly(1.8)); break;
       case 'night': case 'day': setTime(r.intent); break;
       case 'sound-on': case 'sound-off': ambience.setEnabled(r.intent === 'sound-on'); break;
@@ -708,6 +765,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     if (w === 'mud-path' || w === 'site-tour') startTour(w);
     if (w === 'game') startGame('easy');
     if (w === 'quiz') startQuiz();
+    if (w === 'console') { leaveActivities(); enter(); openConsole(); }
   });
 
   function enter() {
@@ -749,6 +807,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     if (S.quiz) return false;
     if (S.game) return S.game.level === 'easy' && item.priority < 3;
     if (S.tour) return item.id === hotspots.open;
+    if (S.view === 'console') return false;
     if (director.mode === 'walk') return p.distance < (item.priority === 1 ? 38 : 26);
     return true;
   });
@@ -810,6 +869,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     if (tick > 0.12) {
       tick = 0;
       if (S.live.length) updateLive();
+      if (S.console) drawConsole();
       if (director.mode === 'walk') {
         const n = findNear();
         if (n !== S.near) { S.near = n; $('xInspect').hidden = !n; if (n) $('xInspect').lastChild.textContent = n.label; }
@@ -836,5 +896,5 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
 
   for (const [id, name] of [['sheetClose', 'close'], ['xHome', 'menu'], ['xSearch', 'search'], ['xMinus', 'minus'], ['xPlus', 'plus'], ['xAll', 'map'], ['xThird', 'person'], ['xNext', 'next'], ['xInspect', 'eye'], ['hotspotToggle', 'labels']]) setIcon(id, name);
   syncButtons();
-  return { update, reset, layout, markerTap, openItem, openPump, startTour, startGame, startQuiz, setWalk, run, enter, syncButtons, voice, ambience, state: S };
+  return { update, reset, layout, markerTap, openItem, openPump, openConsole, goInside, startTour, startGame, startQuiz, setWalk, run, enter, syncButtons, voice, ambience, state: S };
 }

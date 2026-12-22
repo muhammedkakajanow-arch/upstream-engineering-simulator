@@ -73,7 +73,8 @@ Reference analysis and gap table: `prototype/docs/REFERENCE-ANALYSIS-1d.md`. Rep
 - [x] 1d.4 Search and offline helper for typed and spoken requests.
 - [x] 1d.5 Reading aloud and spoken questions through the engines of the device or browser; synthesised site sound. **Voice on a real Android phone is not tested yet** (part of 1b.6).
 - [ ] 1d.6 Comparison with DrillScope3D (**blocked**: the APK is in a repository this automation cannot access; the owner has to attach it or put the file into a release of this repository).
-- [ ] 1d.7 Interiors and close-up detail: driller's cabin with a console that shows the illustrative model, doghouse, finer cabin and pump detail.
+- [x] 1d.7 Interiors: driller's cabin and doghouse can be entered; two screens in the cabin show the illustrative model; «За пультом» with a five-step exercise. `prototype/docs/LEARN-1c.md` §8.
+- [ ] 1d.10 Close-up detail outside: mud pumps, top drive, BOP, shaker (split off from 1d.7).
 - [x] 1d.8 Component inspection, mud pump: «Насос в разрезе» with moving piston and valves, eight parts and a worn discharge valve. `prototype/docs/LEARN-1c.md` §7. Further equipment (BOP, shaker, top drive) as new items when needed.
 - [ ] 1d.9 Performance after the device test of 1b.6: levels of detail, fewer draw calls, texture sizes, as measured.
 

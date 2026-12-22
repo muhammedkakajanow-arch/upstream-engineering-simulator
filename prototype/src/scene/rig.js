@@ -28,6 +28,7 @@ import { createCrew } from './crew.js';
 import { createVehicles, wheelTracks } from './vehicles.js';
 import { createSubsurface, WELL_VIEW } from './subsurface.js';
 import { createPumpSection, PUMP_VIEW } from './pumpSection.js';
+import { createConsole } from './console.js';
 import { CREW } from '../learn/crewCatalogue.js';
 import { decodeNavGrid, floorAt } from '../nav/navGrid.js';
 import { createCameraDirector, OVERVIEW, START_WALK } from '../nav/cameraDirector.js';
@@ -206,7 +207,7 @@ export function createRigScene(canvas) {
   let weathered = 0;
   const glowMats = { lamps: [], windows: [] }; // materials that light up in the evening
   const moving = { rotary: [], shaker: [] };
-  const site = { layout: null, nav: null, smoke: null, glow: null, water: null, sock: null, crew: null, vehicles: null, well: null, pump: null, dust: null };
+  const site = { layout: null, nav: null, smoke: null, glow: null, water: null, sock: null, crew: null, vehicles: null, well: null, pump: null, dust: null, console: null };
   function upgradeMaterials(root, { moving = false } = {}) {
     const seen = new Set();
     root.traverse((o) => {
@@ -222,6 +223,7 @@ export function createRigScene(canvas) {
       if (rule) applySet(m, rule.set, rule);
       if (/^Line_/.test(m.name)) lineMats[m.name] = m;
       if (m.name === 'Glass') Object.assign(m, { transparent: true, opacity: 0.55, roughness: 0.05, metalness: 0, envMapIntensity: 1.6 });
+      if (m.name === 'Glass_Clear') Object.assign(m, { transparent: true, opacity: 0.16, roughness: 0.04, metalness: 0, envMapIntensity: 1.2, depthWrite: false });
       if (m.name === 'Lamp') { m.emissive.set(0xfff1d0); m.emissiveIntensity = 0.6; if (!glowMats.lamps.includes(m)) glowMats.lamps.push(m); }
       if (m.name === 'Site_Window' || m.name === 'Glass') { m.emissive.set(0xffc879); m.emissiveIntensity = 0; if (!glowMats.windows.includes(m)) glowMats.windows.push(m); }
       if (m.name === 'Site_Window') { m.roughness = 0.12; m.metalness = 0.2; }
@@ -348,6 +350,8 @@ export function createRigScene(canvas) {
     site.pump = createPumpSection();
     site.pump.group.visible = false;
     scene.add(site.well.group, site.pump.group);
+    site.console = createConsole(layout.screens || []); // screens of the driller's cabin (1d.7)
+    rig.add(site.console.group);
     diag.crew = CREW.length;
   }
 
@@ -643,6 +647,7 @@ export function createRigScene(canvas) {
       if (site.smoke) { site.smoke.uniforms.time.value = clock; site.dust.uniforms.time.value = clock; }
       site.water.update(clock);
       site.sock.update(clock);
+      site.console.update(view, camera.position);
     }
     if (stage === 'well') site.well.update(frameDt, flowFrac);
     if (stage === 'pump') {
