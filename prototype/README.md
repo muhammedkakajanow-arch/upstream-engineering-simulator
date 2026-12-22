@@ -6,7 +6,7 @@ ILLUSTRATIVE (Class C).
 
 - **Войти на буровую**: fly around or walk through the site, tap equipment and people, day / sunset / night.
 - **Учиться**: tours «Путь раствора» (with a view underground) and «Знакомство с буровой».
-- **Практиковаться**: «Найди оборудование», the driller panel (Guided Lab, Free Play).
+- **Практиковаться**: «Найди оборудование», «За пультом в кабине» (screens and a five-step exercise), the driller panel (Guided Lab, Free Play).
 - **Проверить себя**: «Проверка знаний», a self-check, not a certification.
 - Keys: W A S D move, Shift run, F on foot / fly, V first / third person, E inspect, N time of day, + / − zoom, Esc back.
 

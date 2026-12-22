@@ -20,6 +20,7 @@ certification. Learning content is described in [`LEARN-1c.md`](LEARN-1c.md), th
 | Life | 15 people (one instanced figure in five parts), pickup on a round over the pad, tanker on the field road, exhaust smoke, dust, windsock, water, turning rotary, shaking screen | `src/scene/crew.js`, `vehicles.js`, `effects.js`, `src/learn/crewCatalogue.js` |
 | Underground view | schematic section with casing, cement, string, bit, mud down and up | `src/scene/subsurface.js` |
 | Pump section | one cylinder of the mud pump cut open, animated, with a worn-valve view (1d.8) | `src/learn/pumpSection.js`, `src/scene/pumpSection.js` |
+| Interiors | driller's cabin and doghouse as rooms with doorway, windows and furniture; two screens in the cabin drawn from the model snapshot (1d.7) | `tools/blender/build_rig.py`, `src/scene/console.js`, `src/learn/consoleTask.js`, `ROOMS` in `src/nav/views.js` |
 | Exploration | flights, framed views, picking on the 3D model, walking with stairs and collisions, first / third person, joystick, mini-map | `src/nav/*`, `tools/build_nav.mjs` → `site_nav.bin` |
 | Interface | start screen, bars, one sheet for cards, tours, quiz, search | `src/app/explore.js`, `src/ui/*`, `src/style.css` |
 | Voice and sound | reading aloud, spoken questions, synthesised site sound | `src/voice/voice.js`, `src/audio/ambience.js`, `UesVoicePlugin.java` |
@@ -46,6 +47,7 @@ certification. Learning content is described in [`LEARN-1c.md`](LEARN-1c.md), th
 | `npm test` | 396 / 396 (79 before) |
 | `npm run build` | passed |
 | `tools/check_explore.cjs` in Chromium, desktop and phone size | all 30 checks passed: cards, pump switch, tap on the model, helper, search, full tour with underground stops, ordering, full game, full quiz, walking, map, menu, Guided Lab, Free Play, no browser errors |
+| After 1d.7 (rooms, console) | `npm test` 414 / 414; browser check 39 of 39 at desktop and phone size, including the whole exercise on the running model |
 | CI on commit `4017fe0` | web, debug APK and emulator smoke test green; the emulator reported an Android voice provider with Russian speech available |
 | Views | all 38 framed views, day, sunset, night, on foot, desktop, phone and landscape looked at by eye |
 
@@ -59,7 +61,8 @@ answer in the quiz, and walks that started facing a wall. All are fixed.
 - On foot: ladders cannot be climbed; mud tanks 2 and 3 cannot be reached because the shaker blocks tank 1; the catwalk has no
   steps. Fast travel by map or «Подойти» replaces them.
 - Tapping uses boxes around the equipment, so a tap in the gap between parts still selects it.
-- The driller's cabin, doghouse and containers are closed shells (1d.7).
+- Workshop, stores, camp wagons and containers are closed shells. The cabin levers, buttons and lockers are scenery; the pump is
+  worked with the buttons of the sheet.
 - The light map ignores walls: some ground behind equipment is lit at night.
 - The driller panel is still in English; full RU / EN texts are Stage 6.
 - DrillScope3D was not examined (1d.6).
@@ -73,5 +76,9 @@ answer in the quiz, and walks that started facing a wall. All are fixed.
 | ![on the drill floor](site-1d/walk-floor.jpg) | ![phone, underground](site-1d/phone-underground.jpg) ![phone, game](site-1d/phone-game.jpg) |
 
 ![pump section](site-1d/pump-section.jpg)
+
+| | |
+|---|---|
+| ![at the console](site-1d/console.jpg) | ![doghouse](site-1d/doghouse.jpg) ![console on a phone](site-1d/phone-console.jpg) |
 
 Headless Chromium with software WebGL, tier `high`.

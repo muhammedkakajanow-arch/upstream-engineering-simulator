@@ -16,7 +16,7 @@ import { spokenTitle } from './hotspots.js';
 import { CLUES } from './findGame.js';
 import { searchCatalogue, tokenize } from './search.js';
 
-export const INTENTS = ['show', 'explain', 'who', 'next', 'prev', 'stop', 'tour', 'find-game', 'quiz', 'walk', 'overview',
+export const INTENTS = ['show', 'explain', 'who', 'next', 'prev', 'stop', 'tour', 'find-game', 'quiz', 'walk', 'console', 'overview',
   'night', 'day', 'sound-on', 'sound-off', 'voice-on', 'voice-off', 'repeat', 'help', 'unknown'];
 
 export const REPLIES = {
@@ -29,6 +29,7 @@ export const REPLIES = {
   'find-game': 'Начинаем игру «Найди оборудование».',
   quiz: 'Начинаем проверку знаний. Это самопроверка, а не экзамен.',
   walk: 'Включаю прогулку. Идите, куда хотите.',
+  console: 'Садимся за пульт. Экраны показывают учебную модель.',
   overview: 'Показываю буровую целиком.',
   night: 'Включаю ночь.',
   day: 'Включаю день.',
@@ -185,6 +186,7 @@ export function parseRequest(text, context = {}) {
 
   // ---- views, then moving through a tour, then help
   if (aboutWalk) return simple('walk');
+  if (phrase('за пульт', 'за пультом') || has('тренир', 'потренир', 'упражнен') || (!asks && has('внутрь') && named && named.id === 'hs-driller-cabin')) return simple('console');
   const wholeRig = subject.length > 0 && subject.every((t) => t.startsWith('буров'));
   if (phrase('общий вид', 'общий план', 'вид сверху', 'всю буровую', 'всю площадку', 'вся буровая') || word('сверху', 'целиком', 'издалека', 'отдали')
     || has('обзор') || (wholeRig && has('покаж'))) return simple('overview');

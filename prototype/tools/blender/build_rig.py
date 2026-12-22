@@ -69,6 +69,8 @@ MATS = {
     'Rubber': (0x1E1F21, 0.0, 0.85),
     'Concrete': (0x9A9690, 0.0, 0.9),
     'Glass': (0x33495A, 0.0, 0.08),
+    'Glass_Clear': (0x9FB4C0, 0.0, 0.05),  # windows of the rooms one can walk into (1d.7)
+    'Interior': (0xB9BDB8, 0.0, 0.6),  # desks and paper indoors: clean, without the weathering mask
     'Lamp': (0xFFF4D6, 0.0, 0.3),
     'Wire': (0x3A3B3D, 0.9, 0.45),
     'Wood': (0x9C7A4D, 0.0, 0.85),
@@ -357,13 +359,64 @@ def build_drawworks(a):
 
 
 def build_cabin(a):
+    """Driller's cabin, open to walk in (1d.7): walls with window openings, door on the +z side,
+    desk, chair and screen housings. The pictures on the screens are drawn at runtime
+    (src/scene/console.js). ILLUSTRATIVE (Class C), not a console or ergonomics design."""
     y = FLOOR_Y
-    c = (-4.75, y + 1.4, 4.6)
-    box(a, 'Paint_White', c, (2.6, 2.8, 3.3), bevel=0.04)
-    box(a, 'Paint_Dark', (c[0], y + 2.85, c[2]), (2.9, 0.1, 3.6))
-    box(a, 'Glass', (-3.44, y + 1.75, 4.6), (0.04, 1.4, 2.8))
-    box(a, 'Glass', (-4.75, y + 1.75, 2.94), (2.1, 1.3, 0.04))
-    box(a, 'Paint_Dark', (-4.0, y + 0.6, 2.93), (0.9, 1.2, 0.03))  # console face
+    X0, X1, Z0, Z1, T = -6.05, -3.45, 2.95, 6.25, 0.08
+
+    def b(mat, x0, x1, y0, y1, z0, z1, bevel=0.0):
+        box(a, mat, ((x0 + x1) / 2, y + (y0 + y1) / 2, (z0 + z1) / 2), (x1 - x0, y1 - y0, z1 - z0), bevel=bevel)
+
+    W, D = 'Paint_White', 'Paint_Dark'
+    b('Rubber', X0 + 0.02, X1 - 0.02, 0.0, 0.07, Z0 + 0.02, Z1 - 0.02)  # floor (its edge must not lie on a nav cell border)
+    b(W, X0, X1, 2.62, 2.8, Z0, Z1)  # ceiling
+    b(D, X0 - 0.15, X1 + 0.15, 2.8, 2.9, Z0 - 0.15, Z1 + 0.15)  # roof
+    b(W, X0, X0 + T, 0, 2.62, Z0, Z1)  # west wall, closed
+    # east wall towards the well: big window
+    b(W, X1 - T, X1, 0, 0.82, Z0, Z1)
+    b(W, X1 - T, X1, 2.42, 2.62, Z0, Z1)
+    for z0, z1 in ((Z0, Z0 + 0.12), (Z1 - 0.12, Z1), (4.56, 4.64)):
+        b(W, X1 - T, X1, 0.82, 2.42, z0, z1)
+    b('Glass_Clear', X1 - 0.05, X1 - 0.03, 0.82, 2.42, Z0 + 0.1, Z1 - 0.1)
+    # north wall towards the drawworks: window
+    b(W, X0, X1, 0, 1.0, Z0, Z0 + T)
+    b(W, X0, X1, 2.42, 2.62, Z0, Z0 + T)
+    for x0, x1 in ((X0, X0 + 0.5), (X1 - 0.12, X1)):
+        b(W, x0, x1, 1.0, 2.42, Z0, Z0 + T)
+    b('Glass_Clear', X0 + 0.45, X1 - 0.1, 1.0, 2.42, Z0 + 0.03, Z0 + 0.05)
+    # south wall with the doorway (the leaf stands open against the wall outside)
+    b(W, X0, -5.35, 0, 2.62, Z1 - T, Z1)
+    b(W, -4.3, X1, 0, 2.62, Z1 - T, Z1)
+    b(W, -5.35, -4.3, 2.2, 2.62, Z1 - T, Z1)
+    b('Paint_Blue', -4.24, -3.5, 0.08, 2.15, Z1 + 0.02, Z1 + 0.06)
+    b('Steel_Bare', -3.68, -3.6, 1.0, 1.2, Z1 + 0.06, Z1 + 0.11)
+    # desk along the window, side panel, screens (housings), levers
+    b(D, -4.05, X1 - T, 0.07, 0.72, 3.45, 5.75, bevel=0.02)
+    b('Interior', -4.2, X1 - T, 0.72, 0.77, 3.35, 5.85, bevel=0.01)
+    screens = (4.17, 4.97)
+    for zc in screens:
+        beam(a, 'Rubber', (-3.66, y + 0.77, zc), (-3.66, y + 0.95, zc), 0.08)
+        b('Rubber', -3.70, -3.65, 0.88, 1.36, zc - 0.385, zc + 0.385, bevel=0.01)
+    b('Lamp', -4.95, -4.75, 2.59, 2.62, 3.5, 5.7)  # ceiling light
+    for zc, mat in ((4.45, 'Paint_Red'), (4.57, 'Paint_Yellow'), (4.69, 'Paint_White')):
+        rod(a, 'Steel_Bare', (-3.98, y + 0.77, zc), (-3.94, y + 0.93, zc), 0.012, 6)
+        sphere(a, mat, (-3.94, y + 0.945, zc), 0.028, 8)
+    for k in range(6):
+        cyl(a, ('Paint_Red', 'Paint_Yellow', 'Paint_White')[k % 3], (-4.05, y + 0.78, 3.5 + 0.09 * k), 0.022, 0.02, seg=8)
+    # chair
+    cx, cz = -4.85, 3.62
+    for k in range(5):
+        t = 2 * math.pi * k / 5
+        beam(a, D, (cx, y + 0.13, cz), (cx + 0.3 * math.cos(t), y + 0.1, cz + 0.3 * math.sin(t)), 0.05)
+    cyl(a, 'Steel_Bare', (cx, y + 0.3, cz), 0.035, 0.34, seg=10)
+    box(a, 'Rubber', (cx, y + 0.5, cz), (0.52, 0.1, 0.5), bevel=0.03)
+    beam(a, 'Rubber', (cx - 0.24, y + 0.55, cz), (cx - 0.33, y + 1.15, cz), 0.46, 0.09, up=(1, 0, 0))
+    for sz in (-1, 1):
+        beam(a, D, (cx - 0.18, y + 0.72, cz + sz * 0.28), (cx + 0.16, y + 0.72, cz + sz * 0.28), 0.06)
+    # wall board and coat hook opposite the desk
+    b('Interior', X0 + T, X0 + T + 0.02, 1.15, 2.0, 3.5, 4.9)
+    LAYOUT['screens'] = [{'pos': [-3.704, y + 1.125, zc], 'normal': [-1, 0, 0], 'size': [0.72, 0.405]} for zc in screens]
 
 
 def build_bop(a):
@@ -435,17 +488,67 @@ def build_stairs(a):
 
 
 def build_doghouse(a):
+    """Crew room beside the drill floor, open to walk in (1d.7). ILLUSTRATIVE (Class C)."""
     y = FLOOR_Y
     zc = -10.05
-    box(a, 'Container_White', (0, y + 1.45, zc), (8.0, 2.9, 2.6), bevel=0.04)
-    for x in (-2.4, 0.0):
-        box(a, 'Glass', (x, y + 1.8, zc + 1.31), (1.3, 0.9, 0.04))
-    box(a, 'Paint_Grey', (2.5, y + 1.1, zc + 1.31), (0.95, 2.1, 0.04))
+    X0, X1, Z0, Z1, T = -4.0, 4.0, zc - 1.3, zc + 1.3, 0.08
+    W, D = 'Container_White', 'Paint_Dark'
+
+    def b(mat, x0, x1, y0, y1, z0, z1, bevel=0.0):
+        box(a, mat, ((x0 + x1) / 2, y + (y0 + y1) / 2, (z0 + z1) / 2), (x1 - x0, y1 - y0, z1 - z0), bevel=bevel)
+
+    b('Paint_Steel', X0, X1, -0.12, 0.0, Z0, Z1)
+    b('Concrete', X0 + 0.02, X1 - 0.02, 0.0, 0.05, Z0 + 0.02, Z1 - 0.03)  # floor covering
+    b(W, X0, X1, 2.72, 2.9, Z0, Z1, bevel=0.03)
+    b(W, X0, X1, 0, 2.72, Z0, Z0 + T)
+    b(W, X0, X0 + T, 0, 2.72, Z0, Z1)
+    b(W, X1 - T, X1, 0, 2.72, Z0, Z1)
+    # front wall towards the drill floor: two windows and the doorway
+    cuts = [(-3.05, -1.75, 1.35, 2.25), (-0.65, 0.65, 1.35, 2.25), (2.0, 3.0, 0.0, 2.15)]
+    x = X0
+    for x0, x1, y0, y1 in cuts:
+        b(W, x, x0, 0, 2.72, Z1 - T, Z1)
+        if y0 > 0:
+            b(W, x0, x1, 0, y0, Z1 - T, Z1)
+            b('Glass_Clear', x0, x1, y0, y1, Z1 - 0.05, Z1 - 0.03)
+        b(W, x0, x1, y1, 2.72, Z1 - T, Z1)
+        x = x1
+    b(W, x, X1, 0, 2.72, Z1 - T, Z1)
+    b('Paint_Grey', 3.03, 3.95, 0.06, 2.1, Z1 + 0.02, Z1 + 0.06)  # door leaf, stands open outside
+    # inside: long table with benches, lockers, shelf, notice board, heater, coat hooks
+    b('Interior', -3.2, -0.6, 0.74, 0.79, zc - 0.95, zc - 0.25, bevel=0.01)
+    for x in (-3.0, -0.8):
+        b(D, x - 0.04, x + 0.04, 0.05, 0.74, zc - 0.85, zc - 0.35)
+    b('Paint_Blue', -3.2, -0.6, 0.44, 0.49, zc + 0.02, zc + 0.36, bevel=0.01)
+    for x in (-3.0, -0.8):
+        b(D, x - 0.04, x + 0.04, 0.05, 0.44, zc + 0.08, zc + 0.3)
+    for k in range(5):  # lockers along the back wall
+        x = 0.55 + 0.46 * k
+        b('Paint_Blue', x, x + 0.44, 0.05, 1.95, Z0 + T, Z0 + T + 0.48, bevel=0.01)
+        b(D, x + 0.36, x + 0.38, 0.95, 1.15, Z0 + T + 0.48, Z0 + T + 0.5)
+        for v in range(3):
+            b(D, x + 0.12, x + 0.32, 1.66 + 0.05 * v, 1.675 + 0.05 * v, Z0 + T + 0.48, Z0 + T + 0.485)
+    b('Paint_Dark', -3.1, -0.7, 1.3, 2.1, Z0 + T, Z0 + T + 0.03)  # board
+    for k, (bx, by, mat) in enumerate(((-2.8, 1.45, 'Interior'), (-2.3, 1.5, 'Interior'), (-1.8, 1.42, 'Paint_Yellow'), (-1.2, 1.5, 'Interior'))):
+        b(mat, bx, bx + 0.32, by, by + 0.44, Z0 + T + 0.03, Z0 + T + 0.035)
+    b('Paint_White', -2.35, -2.0, 0.79, 0.805, zc - 0.75, zc - 0.5)  # open log book
+    b('Paint_Red', -2.0, -1.65, 0.79, 0.81, zc - 0.75, zc - 0.5)
+    for x, mat in ((-2.7, 'Paint_Yellow'), (-1.3, 'Paint_Blue'), (-1.05, 'Paint_Red')):  # mugs
+        cyl(a, mat, (x, y + 0.84, zc - 0.55), 0.045, 0.1, seg=10)
+    b('Paint_White', X0 + T, X0 + T + 0.12, 0.2, 0.75, zc - 0.6, zc + 0.6)  # heater
+    for k in range(4):
+        b(D, X0 + T, X0 + T + 0.05, 1.7, 1.73, zc - 0.75 + 0.5 * k, zc - 0.72 + 0.5 * k)
+        hm, hz = ('Interior', 'Paint_Yellow')[k % 2], zc - 0.73 + 0.5 * k  # helmets on hooks: crown and brim
+        sphere(a, hm, (X0 + T + 0.15, y + 1.75, hz), 0.125, 10)
+        cyl(a, hm, (X0 + T + 0.17, y + 1.70, hz), 0.165, 0.02, seg=14)
+        cyl(a, D, (X0 + T + 0.15, y + 1.655, hz), 0.115, 0.07, seg=12)
+    b('Lamp', -2.6, -1.2, 2.69, 2.72, zc - 0.1, zc + 0.1)
+    b('Lamp', 1.0, 2.4, 2.69, 2.72, zc - 0.1, zc + 0.1)
     box(a, 'Paint_White', (4.25, y + 2.1, zc), (0.5, 0.8, 1.0))  # AC unit
     cyl(a, 'Paint_Dark', (4.51, y + 2.1, zc), 0.28, 0.03, axis='x', seg=16)
     for x in (-3.8, 3.8):
         for z in (zc - 1.15, zc + 1.15):
-            beam(a, 'Paint_Yellow', (x, 0, z), (x, y - 0.02, z), 0.25)
+            beam(a, 'Paint_Yellow', (x, 0, z), (x, y - 0.12, z), 0.25)
     box(a, 'Grating', (2.5, y - 0.03, -8.3), (2.0, 0.06, 0.9))
     rail(a, (1.5, y, -8.6), (1.5, y, -7.95))
     rail(a, (3.5, y, -8.6), (3.5, y, -7.95))

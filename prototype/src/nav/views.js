@@ -13,3 +13,9 @@ export const VIEW_HINTS = {
   'hs-workshop': { az: 0.95, el: 0.3 },
   'hs-flowline': { az: 1.05, el: 0.12, dist: 15 },
 };
+
+// Rooms one can walk into: where to stand and where to look (yaw 0 = towards -z, positive = left).
+export const ROOMS = {
+  'hs-driller-cabin': { x: -5.2, y: 7.07, z: 4.57, yaw: -Math.PI / 2, pitch: -0.24, portrait: { x: -5.6 } },
+  'hs-doghouse': { x: 3.0, y: 7.05, z: -9.45, yaw: 1.25, pitch: -0.12 },
+};

@@ -29,7 +29,7 @@ export const ROLES = {
 };
 
 export const CREW = [
-  { id: 'crew-driller', role: 'driller', place: [-2.7, 7, 3.6], yaw: 2.6, anim: 'idle', cloth: RED },
+  { id: 'crew-driller', role: 'driller', place: [-5.35, 7.07, 5.72], yaw: 1.75, anim: 'idle', cloth: RED },
   { id: 'crew-floor-1', role: 'assistant', place: [1.55, 7, 1.45], yaw: -2.32, anim: 'work', cloth: ORANGE },
   { id: 'crew-floor-2', role: 'assistant', place: [-1.5, 7, 1.5], yaw: 2.35, anim: 'work', cloth: ORANGE },
   { id: 'crew-derrickman', role: 'derrickman', place: [3.9, 34.04, 0.1], yaw: -1.57, anim: 'note', cloth: ORANGE },

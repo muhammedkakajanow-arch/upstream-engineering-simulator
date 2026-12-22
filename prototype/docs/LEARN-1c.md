@@ -166,3 +166,20 @@ were read as extracts for wording and logic; the content class stays C.
 - Slider-crank motion and valve timing are geometry, tested in `test/pumpSection.test.js`. Pace, proportions and the amount that
   leaks are illustrative (Class C). The section does **not** read or change the circulation model, and the note on the screen says
   that delivery and pressure are not calculated.
+
+## 8. «За пультом» (1d.7)
+
+- Objective: the learner can read pump rate, standpipe pressure, delivery and return on the driller's screens, and can say what
+  answers at once and what answers later when the pump rate changes.
+- Opened from the start screen, the card of the cabin or the request «сесть за пульт». The learner stands in the cabin in front of
+  two screens: pumps (rate, set rate, pressure) and circulation (delivery, return, tank volume, trend). They are drawn from the
+  snapshot of the circulation model; the buttons use the same commands as the driller panel.
+- Exercise with five steps: steady flow, raise the rate, find the lag, stop the pumps, watch the return die away. A step ends when
+  the **model state** shows it, not when a button is pressed. A wrong or missing action gets a sentence that says what is missing.
+  After each step one sentence explains what was seen.
+- Logic: `src/learn/consoleTask.js` (reads snapshots only). The 3 % band that counts as «equal» is illustrative.
+- It is general cause and effect on a Class C model, not a pump start-up or flow-check procedure, and the screen says so. The last
+  step adds one general statement: on a real rig a return that does not stop is a reason to be alert. No action is taught for it. Source read for this
+  sentence: Penn State, PNG 301, page «kick indicators» (`e-education.psu.edu/png301/node/728`), which lists returns that keep
+  flowing with the pumps off as a primary indicator. The content class stays C.
+- The English Guided Lab and Free Play stay as they are.
