@@ -4,6 +4,8 @@
 // Repeated parts (fittings; 1b.1b cable trays, tray stands, junction boxes, floodlights;
 // 1b.1c handrail posts and ladder-cage segments; 1b.1d site clutter): instanced from
 // detail_kit.glb + rig_details.json (see ./details.js).
+// 1b.2: weathering mask on painted / steel materials (./weathering.js); stains, stripes,
+// tag plates and signs (./markings.js).
 // The scene only VISUALISES the simulation snapshot; it never computes engineering values.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
@@ -11,17 +13,19 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js';
 import { buildInstancedDetails } from './details.js';
 import { PROP_PLACEMENTS } from './props.js';
+import { applyWeathering, createWeatherTexture } from './weathering.js';
+import { createMarkings } from './markings.js';
 
 const BASE = (import.meta.env && import.meta.env.BASE_URL) || './';
 const A = (p) => BASE + 'assets3d/' + p;
 
 // ------------------------------------------------------------ quality tiers
 export const QUALITY_TIERS = {
-  high: { pixelRatio: 2, shadowMap: 4096, shadows: 'soft', anisotropy: 8, particles: 160 },
-  medium: { pixelRatio: 1.5, shadowMap: 2048, shadows: 'soft', anisotropy: 4, particles: 120 },
-  low: { pixelRatio: 1, shadowMap: 1024, shadows: 'basic', anisotropy: 2, particles: 80 },
+  high: { pixelRatio: 2, shadowMap: 4096, shadows: 'soft', anisotropy: 8, particles: 160, weathering: true },
+  medium: { pixelRatio: 1.5, shadowMap: 2048, shadows: 'soft', anisotropy: 4, particles: 120, weathering: true },
+  low: { pixelRatio: 1, shadowMap: 1024, shadows: 'basic', anisotropy: 2, particles: 80, weathering: false },
   // software WebGL (no GPU, e.g. SwiftShader in emulators): keep the UI thread responsive
-  minimal: { pixelRatio: 1, shadowMap: 0, shadows: 'off', anisotropy: 1, particles: 40, maxFps: 8 },
+  minimal: { pixelRatio: 1, shadowMap: 0, shadows: 'off', anisotropy: 1, particles: 40, maxFps: 8, weathering: false },
 };
 
 export function isSoftwareRenderer(name) {
@@ -178,12 +182,20 @@ export function createRigScene(canvas) {
   const dynamic = { lines: [], pipe: null, hose: null };
   const wireMat = new THREE.MeshStandardMaterial({ color: 0x3a3b3d, metalness: 0.9, roughness: 0.45 });
 
-  function upgradeMaterials(root) {
+  // 1b.2 weathering mask: GPU tiers high and medium only (two extra texture reads per pixel)
+  const weatherMap = tier.weathering ? createWeatherTexture(256) : null;
+  let weathered = 0;
+  function upgradeMaterials(root, { moving = false } = {}) {
+    const seen = new Set();
     root.traverse((o) => {
       if (!o.isMesh) return;
       o.castShadow = true;
       o.receiveShadow = true;
       const m = o.material;
+      if (weatherMap && !seen.has(m)) {
+        seen.add(m);
+        if (applyWeathering(m, weatherMap, { local: moving })) weathered += 1;
+      }
       const rule = TEX_RULES.find((r) => r.test.test(m.name));
       if (rule) applySet(m, rule.set, rule);
       if (/^Line_/.test(m.name)) lineMats[m.name] = m;
@@ -206,13 +218,17 @@ export function createRigScene(canvas) {
   ]).then(([main, td, lay, kit, detailPlan]) => {
     layout = lay;
     upgradeMaterials(main.scene);
-    upgradeMaterials(td.scene);
+    upgradeMaterials(td.scene, { moving: true }); // travelling block: pattern moves with it
     upgradeMaterials(kit.scene);
     rig.add(main.scene);
     // repeated parts (fittings, trays, stands, junction boxes, floodlights, posts, cages, clutter): one InstancedMesh per kit mesh
     const details = buildInstancedDetails(kit.scene, detailPlan);
     rig.add(details.group);
     diag.details = details.stats;
+    diag.weathering = { materials: weathered };
+    const markings = createMarkings({ anisotropy });
+    rig.add(markings.group);
+    diag.markings = markings.stats;
     main.scene.traverse((o) => {
       const m = /^pump(\d)_rod(\d)/.exec(o.name);
       if (m && o.isMesh) rods.push({ obj: o, baseX: o.position.x, phase: (Number(m[2]) - 1) / 3 });
