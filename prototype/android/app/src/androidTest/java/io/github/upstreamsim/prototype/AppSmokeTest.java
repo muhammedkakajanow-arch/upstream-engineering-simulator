@@ -34,6 +34,7 @@ public class AppSmokeTest {
   // a single slow poll must not fail a step that still completes within its own timeout.
   private static final long EVAL_TIMEOUT_MS = 30000;
   private static final long TAP_MS = 50; // finger-down time of an injected tap
+  private static final int LONG_PRESS_MS = 10000; // touch-and-hold delay while the test runs
 
   @Test public void packageNameMatchesApplicationId() {
     Context ctx = InstrumentationRegistry.getInstrumentation().getTargetContext();
@@ -42,6 +43,13 @@ public class AppSmokeTest {
 
   @Test public void launchesRendersGuidedAndFreePlayRespondsToTouch() throws Exception {
     Instrumentation inst = InstrumentationRegistry.getInstrumentation();
+    // The software-rendered CI emulator draws about 4 frames per second, so the release of a 50 ms
+    // tap can be handled after the default long-press timeout; a long press gives no click (seen in
+    // run 50997116586: contextmenu 542 ms after pointerdown). Raise the system "touch and hold delay"
+    // for this run. It must be set before the WebView is created.
+    shell(inst, "settings put secure long_press_timeout " + LONG_PRESS_MS);
+    SystemClock.sleep(1000); // the new value reaches the app process asynchronously
+    Log.i(TAG, "long_press_timeout = " + shell(inst, "settings get secure long_press_timeout"));
     try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
       AtomicReference<WebView> ref = new AtomicReference<>();
       scenario.onActivity(a -> ref.set(a.getBridge().getWebView()));
@@ -101,6 +109,8 @@ public class AppSmokeTest {
       Bundle status = new Bundle();
       status.putString("use_diag", end);
       inst.sendStatus(2, status);
+    } finally {
+      shell(inst, "settings delete secure long_press_timeout");
     }
   }
 
