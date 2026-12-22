@@ -33,6 +33,7 @@ public class AppSmokeTest {
   // can block that thread for several seconds (first-use shader compilation, texture uploads);
   // a single slow poll must not fail a step that still completes within its own timeout.
   private static final long EVAL_TIMEOUT_MS = 30000;
+  private static final long TAP_MS = 50; // finger-down time of an injected tap
 
   @Test public void packageNameMatchesApplicationId() {
     Context ctx = InstrumentationRegistry.getInstrumentation().getTargetContext();
@@ -179,9 +180,13 @@ public class AppSmokeTest {
     long t = SystemClock.uptimeMillis();
     MotionEvent down = MotionEvent.obtain(t, t, MotionEvent.ACTION_DOWN, x, y, 0);
     down.setSource(InputDevice.SOURCE_TOUCHSCREEN);
-    assertTrue("touch down injection failed", inst.getUiAutomation().injectInputEvent(down, true));
-    MotionEvent up = MotionEvent.obtain(t, SystemClock.uptimeMillis() + 50, MotionEvent.ACTION_UP, x, y, 0);
+    MotionEvent up = MotionEvent.obtain(t, t + TAP_MS, MotionEvent.ACTION_UP, x, y, 0);
     up.setSource(InputDevice.SOURCE_TOUCHSCREEN);
+    // A tap is a short gesture. Do not wait for the DOWN to be handled before sending the UP:
+    // on the software-rendered emulator that wait can exceed the long-press timeout, and a
+    // long press produces no click (pointerdown reaches the page, click never does).
+    assertTrue("touch down injection failed", inst.getUiAutomation().injectInputEvent(down, false));
+    SystemClock.sleep(TAP_MS);
     assertTrue("touch up injection failed", inst.getUiAutomation().injectInputEvent(up, true));
     down.recycle(); up.recycle();
   }

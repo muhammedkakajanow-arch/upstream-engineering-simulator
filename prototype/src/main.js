@@ -51,6 +51,10 @@ const inputStamp = (e) => {
 };
 document.addEventListener('pointerdown', (e) => { diag.lastPointerDown = inputStamp(e); }, { capture: true, passive: true });
 document.addEventListener('click', (e) => { diag.lastClick = inputStamp(e); }, { capture: true, passive: true });
+// pointerup / pointercancel / contextmenu tell a long press (no click) apart from a lost event
+for (const [type, key] of [['pointerup', 'lastPointerUp'], ['pointercancel', 'lastPointerCancel'], ['contextmenu', 'lastContextMenu']]) {
+  document.addEventListener(type, (e) => { diag[key] = inputStamp(e); }, { capture: true, passive: true });
+}
 
 $('steps').innerHTML = STEPS.map((s, i) => '<li data-i="' + i + '" title="' + s.title + '"><span>' + (i + 1) + '</span></li>').join('');
 const stepDots = [...$('steps').children];
