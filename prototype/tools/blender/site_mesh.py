@@ -12,7 +12,8 @@ bake() then
     COLOR_0 (linear RGB; alpha 1, or a tint mask for the crew asset).
 write_glb() writes glTF 2.0 with float positions, 8-bit normals (KHR_mesh_quantization,
 supported by three.js without a decoder) and 8-bit colours. It is written here and not with
-Blender's exporter because the result is then byte-identical between runs and 40 % smaller.
+Blender's exporter: the result is byte-identical between runs and a vertex takes 20 bytes
+instead of 32.
 
 All coordinates given to the helpers are THREE.JS metres (x east, y up, z south).
 """

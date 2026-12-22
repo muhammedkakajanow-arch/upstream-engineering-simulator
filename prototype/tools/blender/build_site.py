@@ -41,8 +41,8 @@ import numpy as np  # noqa: E402
 from mathutils import Quaternion, Vector  # noqa: E402
 
 import build_rig as rig  # noqa: E402
-from build_rig import beam, box, cyl, ring, rod, sphere  # noqa: E402
-from site_mesh import SiteAsset, bake, cord, lathe, line, loft, prism, quad, sag, slab, tube, write_glb  # noqa: E402
+from build_rig import beam, cyl, ring, rod, sphere  # noqa: E402
+from site_mesh import B, SiteAsset, bake, cord, lathe, line, loft, prism, quad, sag, slab, tube, write_glb  # noqa: E402
 
 X, Y, Z = (1, 0, 0), (0, 1, 0), (0, 0, 1)
 NX, NZ = (-1, 0, 0), (0, 0, -1)
@@ -65,6 +65,42 @@ def put(kit, x, z, y=0.0, yaw=0.0, s=1.0, key=None, lift=0.0):
 
 
 # ================================================================ small parts
+def box(a, mat, c, size, yaw=0.0, node='static', bevel=0.0):
+    """build_rig.box; with bevel > 0 the chamfered box is written out face by face, because
+    Blender's bevel operator returns its faces in a different order on every run."""
+    if bevel <= 0:
+        rig.box(a, mat, c, size, yaw, node)
+        return
+    bm = a.bm(node, mat)
+    cy, sy = math.cos(yaw), math.sin(yaw)
+    h = [v / 2 for v in size]
+    vs = {}
+    for sg in [(i, j, k) for i in (-1, 1) for j in (-1, 1) for k in (-1, 1)]:
+        for ax in range(3):  # corner vertex on the face normal to 'ax'
+            x, y, z = (sg[i] * (h[i] - (0 if i == ax else bevel)) for i in range(3))
+            vs[sg, ax] = bm.verts.new(B((c[0] + cy * x + sy * z, c[1] + y, c[2] - sy * x + cy * z)))
+
+    def sign(ax, s, u=0, v=0):
+        o = [0, 0, 0]
+        o[ax], o[(ax + 1) % 3], o[(ax + 2) % 3] = s, u, v
+        return tuple(o)
+    faces = []
+    for ax in range(3):
+        for s in (-1, 1):  # sides
+            faces.append([vs[sign(ax, s, u, v), ax] for u, v in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
+        b = (ax + 1) % 3  # chamfers between the faces normal to ax and to b
+        for s in (-1, 1):
+            for t in (-1, 1):
+                p, q = sign(ax, s, t, -1), sign(ax, s, t, 1)
+                faces.append([vs[p, ax], vs[q, ax], vs[q, b], vs[p, b]])
+    for sg in [(i, j, k) for i in (-1, 1) for j in (-1, 1) for k in (-1, 1)]:
+        faces.append([vs[sg, ax] for ax in range(3)])
+    C = B(c)
+    for f in faces:
+        n = (f[1].co - f[0].co).cross(f[2].co - f[0].co)
+        bm.faces.new(f if n.dot(f[0].co + f[2].co - 2 * C) > 0 else f[::-1])
+
+
 def flange(a, p, d, r, t=0.045, col='grey', bolts=0, seg=12, k=1.9):
     """Flange pair face at p; d = pipe direction."""
     P, D = Vector(p), Vector(d).normalized()
@@ -175,10 +211,10 @@ def ladder(a, foot, top, out, w=0.42, col='yellow', pitch=0.32):
         rod(a, col, tuple(c - s), tuple(c + s), 0.014, 4)
 
 
-def pipe_stand(a, x, z, y, r, along='x'):
+def pipe_stand(a, x, z, y, r, along='x', base=0.0):
     """Post with foot plate and saddle carrying a pipe of radius r whose axis is at height y."""
-    box(a, 'dgrey', (x, 0.02, z), (0.32, 0.04, 0.32))
-    box(a, 'dgrey', (x, (y - r - 0.04) / 2, z), (0.07, y - r - 0.04, 0.07))
+    box(a, 'dgrey', (x, base + 0.02, z), (0.32, 0.04, 0.32))
+    box(a, 'dgrey', (x, (base + y - r - 0.04) / 2, z), (0.07, y - r - 0.04 - base, 0.07))
     sz = (0.09, 0.05, r * 3.4) if along == 'x' else (r * 3.4, 0.05, 0.09)
     box(a, 'dgrey', (x, y - r - 0.02, z), sz)
     d = Z if along == 'x' else X
@@ -219,7 +255,7 @@ def build_choke(a):
     for z in (2.2, 4.3):
         flange(a, (9.6, yl, z), Z, R, 0.04, G, 8)
     for x in (2.2, 4.6, 6.9, 8.6):
-        pipe_stand(a, x, zl, yl, R)
+        pipe_stand(a, x, zl, yl, R, base=0.24 if 3.3 < x < 5.9 else 0.0)  # on the substructure mats
     pipe_stand(a, 9.6, 3.2, yl, R, 'z')
 
     # --- manifold skid, 4.0 x 2.2, x 9.5..13.5, z 4.1..6.3
@@ -576,12 +612,12 @@ def build_mud_side(a):
     loft(a, 'steel', [[(-0.55, 3.86, 15.66), (1.55, 3.86, 15.66), (1.55, 3.86, 16.15), (-0.55, 3.86, 16.15)],
                       [(0.0, 3.34, 15.66), (1.05, 3.34, 15.66), (1.2, 3.34, 16.0), (0.2, 3.34, 16.1)]], caps=True)
     quad(a, 'mud', [(-0.5, 3.86, 15.7), (1.5, 3.86, 15.7), (1.5, 3.86, 16.1), (-0.5, 3.86, 16.1)], Y, 0.004)
-    for (x, z, y) in ((-0.42, 15.8, 3.5), (1.42, 15.8, 3.5), (1.35, 17.05, 2.05), (2.2, 16.55, 2.05)):
+    for (x, z, y) in ((-0.42, 15.8, 3.5), (1.42, 15.8, 3.5), (1.12, 16.8, 2.25), (1.9, 16.3, 2.25)):
         rod(a, 'dgrey', (x, 0, z), (x, y, z), 0.045, 8)
         box(a, 'dgrey', (x, 0.03, z), (0.24, 0.05, 0.24))
-    beam(a, 'dgrey', (1.35, 1.98, 17.05), (2.2, 1.98, 16.55), 0.07)
+    beam(a, 'dgrey', (1.12, 2.2, 16.8), (1.9, 2.2, 16.3), 0.07)
     beam(a, 'dgrey', (-0.42, 3.36, 15.8), (1.42, 3.36, 15.8), 0.07)
-    beam(a, 'dgrey', (1.35, 0.3, 17.05), (2.2, 1.9, 16.55), 0.05)
+    beam(a, 'dgrey', (1.12, 0.3, 16.8), (1.9, 2.1, 16.3), 0.05)
     # spilled cuttings on the ground
     for x, z, r, h in ((4.5, 17.4, 0.5, 0.12), (4.55, 18.9, 0.7, 0.16), (1.0, 16.7, 0.55, 0.13)):
         heap(a, 'mud', x, 0.0, z, r, r * 0.8, h, 9)
@@ -1520,7 +1556,7 @@ def side_tank(a, x, z, s, L=1.0, col='galv'):
     """Fuel tank hung on the chassis with two straps."""
     lathe(a, col, (x, 0.68, z), X, [(0.2, -L / 2), (0.27, -L / 2 + 0.03), (0.27, L / 2 - 0.03), (0.2, L / 2)], 10)
     for k in (-0.3, 0.3):
-        rod(a, 'dark', (x + k * L - 0.025, 0.68, z), (x + k * L + 0.025, 0.68, z), 0.282, 10)
+        rod(a, 'dark', (x + k * L - 0.025, 0.68, z), (x + k * L + 0.025, 0.68, z), 0.292, 10)
     rod(a, 'black', (x + 0.25 * L, 0.9, z + s * 0.08), (x + 0.25 * L, 1.0, z + s * 0.1), 0.05, 8, caps=True)
     for k in (-0.3, 0.3):
         box(a, 'dark', (x + k * L, 0.72, z - s * 0.32), (0.06, 0.12, 0.3))
@@ -2284,7 +2320,7 @@ def build_traffic():
     # crane exclusion zone
     for x, z in ((31.6, 13.4), (35.0, 13.2), (39.0, 13.2), (43.0, 13.4), (45.0, 16.6), (45.0, 20.0), (42.0, 22.8), (37.5, 22.9), (32.0, 22.6)):
         put('cone', x, z, yaw=x, key='cones')
-    for x, z in ((4.0, 21.6), (12.9, 25.8), (13.0, 22.4), (45.0, 9.2), (49.2, 8.9)):
+    for x, z in ((4.0, 21.6), (12.9, 25.8), (13.0, 22.4), (43.9, 8.4), (50.2, 8.4)):
         put('cone', x, z, yaw=x, key='cones')
     # barriers: gate funnel and parking edge
     for x, z, yaw in ((-1.6, 46.4, N90), (-1.6, 44.2, N90), (9.4, 45.6, N90), (9.4, 43.4, N90), (-22.0, 49.6, 0.0), (-19.7, 49.6, 0.0), (-14.8, 49.6, 0.0), (-10.2, 49.6, 0.0),
