@@ -422,3 +422,36 @@ holds 60 FPS is only known after the owner device test (1b.6).
 
 Probe views for this item:
 `node tools/measure_scene.cjs <url> <out> <label> --shots tankstair,walkway,tankladder,pumpwalk,mastladder,floorgates`.
+
+## 5. Item 1b.1d — drill-floor and site clutter
+
+### 5.1 What changed
+
+- **34 instanced clutter parts**: tool chests, drums, wooden crates, pallets and three storage containers, on the
+  drill-floor edges, a yard north of the substructure, by the pipe racks and in a laydown area east of the pumps.
+  All are generic and unbranded (Class C dressing, not a housekeeping or hazardous-area layout).
+- **Props bug fixed:** the three CC0 propane tanks and one jerrycan that sat inside mud tank 3 since 0.4 (§3.7) are
+  now in the north yard. Prop positions moved to `src/scene/props.js` so tests can check them.
+- New tests: clutter stays out of equipment footprints and off the cable trays, parts on one level do not intersect,
+  props stay outside equipment. The four old prop positions all lie inside the tank footprint the test uses.
+
+### 5.2 Budget (measured)
+
+| Item | Before (1b.1c) | After |
+|---|---|---|
+| `detail_kit.glb` | 258 932 B, 4 416 triangles, 22 meshes | 328,568 B, 5 532 triangles, 28 meshes |
+| `rig_details.json` | 425 placements | 459 placements, 29,698 B |
+| `rig_main.glb` | 47 298 triangles | unchanged |
+| Desktop overview, main pass | 118 calls / 161 710 triangles | **124 / 170 518** |
+| Phone overview, main pass | 107 / 154 270 | **113 / 163 078** |
+| Shadow pass | 95 / 141 858 | **100 / 149 070** |
+| Phone, both passes | 296 128 triangles | **312 148** |
+
+Measured 2026-12-22 on software WebGL (§1): triangle and call counts are valid, frame rates are not representative.
+`npm test` 54 / 54 and `npm run build` passed. Real-device FPS is **not measured** (item 1b.6).
+
+| Storage yard | Laydown area | Drill floor |
+|---|---|---|
+| ![yard](benchmark-0.5/1b1d-after-yard.jpg) | ![laydown](benchmark-0.5/1b1d-after-laydown.jpg) | ![floor](benchmark-0.5/1b1d-after-floorclutter.jpg) |
+
+Probe views: `--shots yard,laydown,floorclutter`.

@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import * as THREE from 'three';
 import { DETAILS_SCHEMA, validateDetailsManifest, placementMatrix, kitIdOf, buildInstancedDetails } from '../src/scene/details.js';
+import { PROP_PLACEMENTS } from '../src/scene/props.js';
 
 const MODELS = fileURLToPath(new URL('../public/assets3d/models/', import.meta.url));
 const committedManifest = () => JSON.parse(readFileSync(MODELS + 'rig_details.json', 'utf8'));
@@ -18,7 +19,8 @@ function readGlbJson(path) {
 }
 
 const Q90Y = [0, Math.SQRT1_2, 0, Math.SQRT1_2]; // +90 deg about +Y: local +X -> world -Z
-const NON_PIPE_KITS = ['cable_tray', 'tray_stand', 'junction_box', 'floodlight', 'rail_post', 'cage_seg'];
+const NON_PIPE_KITS = ['cable_tray', 'tray_stand', 'junction_box', 'floodlight', 'rail_post', 'cage_seg',
+  'tool_box', 'drum', 'crate', 'pallet', 'store_box'];
 const CAGE_SEG = 0.9; // cage_seg length at scale 1 (build_rig.py)
 const STAND_H = 0.55; // tray rung plane above grade for a tray_stand at scale 1 (build_rig.py)
 const TRAY_HALF_LEN = 1.0; // cable_tray segment half-length at scale 1
@@ -85,8 +87,8 @@ describe('rig detail placements (ROADMAP 1b.1a, 1b.1b)', () => {
     for (const mat of glb.materials) expect(mat.name).not.toMatch(/^Line_/);
     // draw-call budget: one InstancedMesh per kit mesh. 1b.1a used 13, 1b.1b adds 7 (tray,
     // tray stand, junction box, floodlight), 1b.1c adds 2 (rail post, cage segment); the budget
-    // of 24 leaves room for 1b.1d.
-    expect(glb.meshes.length).toBeLessThanOrEqual(24);
+    // of 30 includes 1b.1d, which adds 6 (tool box, drum, crate, pallet, storage box x2).
+    expect(glb.meshes.length).toBeLessThanOrEqual(30);
   });
 
   it('rejects malformed manifests', () => {
@@ -247,6 +249,93 @@ describe('rig detail placements (ROADMAP 1b.1a, 1b.1b)', () => {
             .applyQuaternion(new THREE.Quaternion(...run[i - 1].slice(3, 7)).normalize())
             .add(new THREE.Vector3(...run[i - 1].slice(0, 3)));
           expect(top.distanceTo(new THREE.Vector3(...run[i].slice(0, 3)))).toBeLessThan(0.01);
+        }
+      }
+    });
+  });
+
+  describe('site clutter and props (ROADMAP 1b.1d)', () => {
+    const m = committedManifest();
+    const inst = (k) => m.kits[k].instances;
+    // half footprint [x, z] at scale 1, from the kit descriptions in build_rig.py
+    const HALF = { tool_box: [0.57, 0.32], drum: [0.305, 0.305], crate: [0.45, 0.4], pallet: [0.65, 0.65], store_box: [1.5, 1.1] };
+    // ground footprints [x0, x1, z0, z1] of large equipment (build_rig.py)
+    const EQUIPMENT = {
+      'mud tanks': [-26.0, 8.5, 12.5, 15.5],
+      'tank stair': [8.5, 13.0, 14.0, 15.0],
+      'mud pump 1': [-17.5, -9.65, 20.5, 23.5],
+      'mud pump 2': [-7.5, 0.35, 20.5, 23.5],
+      'power containers': [-35.1, -22.9, -7.3, 6.4],
+      substructure: [-6.2, 6.2, -8.0, 8.0],
+      catwalk: [19.0, 31.0, -1.2, 1.2],
+      'pipe racks': [19.8, 30.2, -6.1, 6.1],
+      'BOP control unit': [9.9, 14.1, -10.85, -9.15],
+      'fuel tank': [-33.0, -25.0, 16.2, 18.8],
+      'water tank': [-32.5, -25.5, 22.4, 24.8],
+    };
+    // world-space ground box of an upright, yawed footprint
+    const rect = (x, z, yaw, [hx, hz]) => {
+      const c = Math.abs(Math.cos(yaw));
+      const s = Math.abs(Math.sin(yaw));
+      const ex = c * hx + s * hz;
+      const ez = s * hx + c * hz;
+      return [x - ex, x + ex, z - ez, z + ez];
+    };
+    const hit = (a, b) => a[0] < b[1] && a[1] > b[0] && a[2] < b[3] && a[3] > b[2];
+    const clutter = Object.keys(HALF).flatMap((k) => inst(k).map((p) => {
+      const x = axisOf(p, [1, 0, 0]);
+      return { kit: k, p, box: rect(p[0], p[2], Math.atan2(-x.z, x.x), [HALF[k][0] * p[7], HALF[k][1] * p[7]]) };
+    }));
+    const onGrade = clutter.filter((c) => c.p[1] < 3);
+
+    it('places every clutter kit upright, on grade, on a pallet or a crate, or on the drill floor', () => {
+      for (const k of Object.keys(HALF)) expect(inst(k).length, k).toBeGreaterThanOrEqual(3);
+      for (const c of clutter) {
+        expect(axisOf(c.p, [0, 1, 0]).y, c.kit).toBeGreaterThan(0.999);
+        const y = c.p[1];
+        expect([0, 0.14, 0.84, 7].some((h) => Math.abs(y - h) < 1e-3), `${c.kit} at y=${y}`).toBe(true);
+      }
+    });
+
+    it('keeps ground clutter out of equipment and off the cable trays', () => {
+      const trays = inst('cable_tray')
+        .filter((p) => Math.abs(p[1] - STAND_H) < 1e-3)
+        .map((p) => {
+          const x = axisOf(p, [1, 0, 0]);
+          return rect(p[0], p[2], Math.atan2(-x.z, x.x), [TRAY_HALF_LEN * p[7], 0.31 * p[7]]);
+        });
+      for (const c of onGrade) {
+        const where = `${c.kit} at ${c.p.slice(0, 3)}`;
+        for (const [name, r] of Object.entries(EQUIPMENT)) expect(hit(c.box, r), `${where} in ${name}`).toBe(false);
+        expect(trays.some((t) => hit(c.box, t)), `${where} on a cable tray`).toBe(false);
+      }
+    });
+
+    it('does not intersect clutter parts that stand on the same level', () => {
+      for (let i = 0; i < clutter.length; i++) {
+        for (let j = i + 1; j < clutter.length; j++) {
+          const a = clutter[i];
+          const b = clutter[j];
+          if (Math.abs(a.p[1] - b.p[1]) > 0.05) continue;
+          // drums are round: compare centre distance
+          const clash = a.kit === 'drum' && b.kit === 'drum'
+            ? Math.hypot(a.p[0] - b.p[0], a.p[2] - b.p[2]) < 0.6
+            : hit(a.box, b.box);
+          expect(clash, `${a.kit} ${a.p.slice(0, 3)} / ${b.kit} ${b.p.slice(0, 3)}`).toBe(false);
+        }
+      }
+    });
+
+    it('keeps CC0 props outside equipment footprints', () => {
+      for (const [id, spots] of Object.entries(PROP_PLACEMENTS)) {
+        for (const [x, z] of spots) {
+          for (const name of ['mud tanks', 'mud pump 1', 'mud pump 2', 'power containers', 'substructure', 'fuel tank', 'water tank']) {
+            const r = EQUIPMENT[name];
+            expect(x > r[0] && x < r[1] && z > r[2] && z < r[3], `${id} at ${x},${z} in ${name}`).toBe(false);
+          }
+          for (const c of onGrade) {
+            expect(x > c.box[0] && x < c.box[1] && z > c.box[2] && z < c.box[3], `${id} at ${x},${z} in ${c.kit}`).toBe(false);
+          }
         }
       }
     });

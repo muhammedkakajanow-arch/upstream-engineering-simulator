@@ -12,7 +12,8 @@ Outputs (glTF 2.0 binary, Y-up, metres):
     detail_kit.glb   small repeated parts (valves, flanges, unions, pipe
                      supports, gauges; 1b.1b: cable-tray segments, tray
                      stands, junction boxes, floodlights; 1b.1c: handrail
-                     posts, ladder-cage segments), one node per <kit>__<material>,
+                     posts, ladder-cage segments; 1b.1d: tool boxes, drums, crates,
+                     pallets, storage boxes), one node per <kit>__<material>,
                      authored at the origin (ROADMAP 1b.1a)
     rig_details.json instance placements of the kit parts; the runtime
                      draws each <kit>__<material> as ONE THREE.InstancedMesh
@@ -70,6 +71,7 @@ MATS = {
     'Glass': (0x33495A, 0.0, 0.08),
     'Lamp': (0xFFF4D6, 0.0, 0.3),
     'Wire': (0x3A3B3D, 0.9, 0.45),
+    'Wood': (0x9C7A4D, 0.0, 0.85),
     'Container_White': (0xE2E2DC, 0.2, 0.55),
     'Container_Yellow': (0xD9A020, 0.2, 0.55),
     'Container_Blue': (0x3C6E9E, 0.2, 0.55),
@@ -826,6 +828,17 @@ KIT_INFO = {
                   'desc': 'handrail post, rail height 1.07 m at scale 1, with base plate and rail collars; origin = foot, +Y up'},
     'cage_seg': {'nominal_r': None, 'shadow': True,
                  'desc': 'ladder cage segment 0.9 m long (+Y): one hoop and five flat bars; origin = ladder centre line at the segment bottom, +X = climber side'},
+    # 1b.1d clutter (build_kit_clutter). Generic and unbranded; origin = base centre, +Y up.
+    'tool_box': {'nominal_r': None, 'shadow': True,
+                 'desc': 'tool chest 1.1 m (X) x 0.6 m (Z) x 0.66 m high with lid and handles; origin = base centre'},
+    'drum': {'nominal_r': None, 'shadow': True,
+             'desc': 'steel drum, 0.6 m diameter x 0.9 m high, two rolling ribs; origin = base centre'},
+    'crate': {'nominal_r': None, 'shadow': True,
+              'desc': 'wooden crate 0.9 m (X) x 0.8 m (Z) x 0.7 m high with battens; origin = base centre'},
+    'pallet': {'nominal_r': None, 'shadow': False,
+               'desc': 'wooden pallet 1.3 m (X) x 1.3 m (Z) x 0.14 m high; origin = base centre'},
+    'store_box': {'nominal_r': None, 'shadow': True,
+                  'desc': 'storage container 3.0 m (X) x 2.2 m (Z) x 2.3 m high, doors on +X; origin = base centre'},
 }
 
 
@@ -995,6 +1008,109 @@ def build_kit_access(a):
         c, sn = math.cos(math.radians(d)), math.sin(math.radians(d))
         x, z = cx + (R - 0.008) * c, (R - 0.008) * sn
         beam(a, Y, (x, 0.0, z), (x, CAGE_SEG, z), 0.04, 0.008, up=(c, 0, sn), node=n)
+
+
+PALLET_H = 0.14  # deck height of the 'pallet' kit part at scale 1 (illustrative)
+
+
+def build_kit_clutter(a):
+    """1b.1d kit parts: generic, unbranded site clutter (ILLUSTRATIVE, Class C)."""
+    n, R = 'tool_box', 'Paint_Red'
+    box(a, R, (0, 0.27, 0), (1.1, 0.46, 0.6), bevel=0.015, node=n)
+    box(a, R, (0, 0.56, 0), (1.14, 0.11, 0.64), bevel=0.02, node=n)  # lid
+    box(a, R, (0, 0.635, 0), (0.36, 0.03, 0.05), node=n)  # top handle
+    for x in (-0.45, 0.45):
+        box(a, R, (x, 0.02, 0), (0.1, 0.04, 0.56), node=n)  # skids
+    for x in (-0.3, 0.3):
+        box(a, R, (x, 0.47, 0.32), (0.08, 0.12, 0.02), node=n)  # latches
+
+    n, P = 'drum', 'Paint_Blue'
+    cyl(a, P, (0, 0.45, 0), 0.29, 0.88, seg=18, node=n)
+    for y in (0.015, 0.3, 0.6, 0.885):
+        cyl(a, P, (0, y, 0), 0.305, 0.028, seg=18, node=n)  # chimes and rolling ribs
+    cyl(a, P, (0.14, 0.9, 0.06), 0.04, 0.02, seg=8, node=n)  # bung
+
+    n, W = 'crate', 'Wood'
+    box(a, W, (0, 0.35, 0), (0.84, 0.66, 0.74), node=n)
+    for y in (0.04, 0.66):
+        for z in (-0.385, 0.385):
+            box(a, W, (0, y, z), (0.9, 0.08, 0.03), node=n)
+        for x in (-0.435, 0.435):
+            box(a, W, (x, y, 0), (0.03, 0.08, 0.74), node=n)
+    for x in (-0.42, 0.42):
+        for z in (-0.385, 0.385):
+            box(a, W, (x, 0.35, z), (0.07, 0.7, 0.035), node=n)
+    for z in (-0.39, 0.39):
+        beam(a, W, (-0.38, 0.1, z), (0.38, 0.6, z), 0.02, 0.07, node=n)
+
+    n = 'pallet'
+    for z in (-0.56, 0.0, 0.56):
+        for x in (-0.56, 0.0, 0.56):
+            box(a, W, (x, 0.06, z), (0.16, 0.08, 0.16), node=n)  # blocks
+        box(a, W, (0, 0.01, z), (1.3, 0.02, 0.16), node=n)  # bottom boards
+    for k in range(7):
+        box(a, W, (0, 0.12, -0.57 + 0.19 * k), (1.3, 0.04, 0.14), node=n)  # deck boards
+
+    n, C, D = 'store_box', 'Container_Blue', 'Paint_Dark'
+    box(a, C, (0, 1.17, 0), (2.94, 2.14, 2.14), node=n)
+    for x in (-1.45, 1.45):
+        for z in (-1.05, 1.05):
+            box(a, D, (x, 1.15, z), (0.1, 2.3, 0.1), node=n)  # corner posts
+    for y in (0.05, 2.25):
+        for z in (-1.05, 1.05):
+            box(a, D, (0, y, z), (3.0, 0.1, 0.1), node=n)
+        for x in (-1.45, 1.45):
+            box(a, D, (x, y, 0), (0.1, 0.1, 2.2), node=n)
+    for z in (-0.52, 0.0, 0.52):
+        box(a, D, (1.49, 1.15, z), (0.02, 2.0, 0.05), node=n)  # door seams / lock rods
+
+
+def put(kit, x, z, y=0.0, yaw=0.0, s=1.0):
+    """Place an upright clutter part; yaw in radians about +Y."""
+    place(kit, (x, y, z), axis=(math.cos(yaw), 0, -math.sin(yaw)), s=s)
+
+
+def build_clutter():
+    """1b.1d: drill-floor and site clutter, placed only on open ground / deck (instanced).
+
+    ILLUSTRATIVE (Class C) dressing: positions carry no operational meaning (this is not
+    a housekeeping, storage or hazardous-area layout). Items keep clear of equipment,
+    cable trays and the access routes.
+    """
+    fy = FLOOR_Y
+    # --- drill floor: edges only, rotary area, V-door and stair entry stay open
+    put('tool_box', 4.9, -4.6, y=fy, yaw=math.pi / 2)
+    put('tool_box', -1.2, 7.35, y=fy)
+    put('drum', 5.55, 5.7, y=fy)
+    put('drum', 5.55, 6.4, y=fy)
+    put('crate', 4.5, 7.2, y=fy, yaw=0.15, s=0.8)
+
+    # --- storage yard north of the substructure
+    for x, yaw in ((-18.0, math.pi / 2), (-14.6, math.pi / 2), (-11.2, math.pi / 2 + 0.04)):
+        put('store_box', x, -19.0, yaw=yaw)
+    for x, z, yaw in ((-7.4, -18.6, 0.0), (-5.6, -18.5, 0.1)):
+        put('pallet', x, z, yaw=yaw)
+    for dx, dz in ((-0.31, -0.31), (0.31, -0.31), (-0.31, 0.31), (0.31, 0.31)):
+        put('drum', -7.4 + dx, -18.6 + dz, y=PALLET_H, yaw=dx * 7)
+    put('crate', -5.6, -18.5, y=PALLET_H, yaw=0.25)
+    put('crate', -4.2, -18.4, yaw=-0.3)
+
+    # --- by the pipe racks and the catwalk
+    put('tool_box', 16.5, 3.6, yaw=-0.25)
+    put('tool_box', 33.4, -3.6, yaw=math.pi / 2)
+    put('pallet', 33.6, -6.0, yaw=0.3)
+    put('crate', 33.6, -6.0, y=PALLET_H, yaw=0.3)
+
+    # --- south laydown, east of the mud pumps
+    for x, z, yaw in ((16.0, 22.5, 0.05), (17.6, 22.6, -0.08), (16.8, 24.3, 0.2)):
+        put('pallet', x, z, yaw=yaw)
+    for dx, dz in ((-0.31, -0.31), (0.31, -0.31), (-0.31, 0.31), (0.31, 0.31)):
+        put('drum', 16.0 + dx, 22.5 + dz, y=PALLET_H, yaw=dz * 5)
+    for x, z, y, yaw in ((17.6, 22.6, PALLET_H, -0.08), (17.62, 22.58, PALLET_H + 0.7, 0.18), (16.8, 24.3, PALLET_H, 0.2)):
+        put('crate', x, z, y=y, yaw=yaw)
+    for x, z in ((19.6, 21.8), (19.7, 22.5), (19.1, 22.2)):
+        put('drum', x, z, yaw=x)
+    put('pallet', 19.6, 24.8, yaw=0.4)
 
 
 DETAILS = {}
@@ -1358,6 +1474,7 @@ if __name__ == '__main__':
     build_pipework_detail(main)
     build_power_lighting(main)
     build_access(main)
+    build_clutter()
     t1 = export(main, os.path.join(OUT, 'rig_main.glb'))
     td = Asset()
     build_top_drive(td)
@@ -1366,6 +1483,7 @@ if __name__ == '__main__':
     build_kit(kit)
     build_kit_power(kit)
     build_kit_access(kit)
+    build_kit_clutter(kit)
     t3 = export(kit, os.path.join(OUT, 'detail_kit.glb'))
     kit_tris = kit.tris_by_node
     LAYOUT.update({'units': 'm', 'class': 'C (illustrative)', 'floorY': FLOOR_Y, 'crownY': FLOOR_Y + MAST_H,

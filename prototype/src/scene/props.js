@@ -1,0 +1,13 @@
+// CC0 prop placements (see prototype/assets/LICENSES.md): prop id -> [[x, z, yaw], ...], on grade.
+// Positions are ILLUSTRATIVE (Class C) dressing and carry no engineering meaning. Kept as plain data
+// so tests can check that no prop sits inside equipment (ROADMAP 1b.1d: the propane tanks and one
+// jerrycan had been inside the footprint of mud tank 3 since 0.4).
+export const PROP_PLACEMENTS = {
+  barrel_03: [[11.2, 18.6, 0], [12.0, 18.9, 1], [11.6, 19.6, 2], [10.6, 19.4, 0.4], [-26.5, 21.0, 0], [-25.8, 21.6, 1]],
+  wooden_crate_01: [[33.2, 2.5, 0.3], [33.4, 3.4, 1.2], [-17.0, 27.0, 0.2]],
+  propane_tank: [[-2.6, -18.3, 0], [-2.2, -18.7, 0], [-1.8, -18.2, 0]],
+  korean_fire_extinguisher_01: [[8.3, -18.6, 0], [-1.6, 26.0, 0], [-21.8, 9.8, 1.6], [13.5, -8.6, 0]],
+  utility_box_01: [[-22.4, 7.3, -1.57], [-22.4, -2.0, -1.57]],
+  industrial_pastic_container: [[9.6, 18.2, 0.3], [-8.0, 26.0, 0]],
+  metal_jerrycan: [[-9.2, -17.0, 0.5], [12.6, 18.4, 2]],
+};

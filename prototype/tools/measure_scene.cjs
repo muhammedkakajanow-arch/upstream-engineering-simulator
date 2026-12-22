@@ -44,6 +44,10 @@ const VIEWS = {
   pumpwalk: '-4.5,4,28,-9.5,0.8,22',
   mastladder: '-12,13,-8,-2.5,12,-0.5',
   floorgates: '14,11,-10,6,7.3,-3',
+  // 1b.1d clutter
+  yard: '-2,9,-31,-11,0.8,-18.5',
+  laydown: '25,7,33,17,0.6,22.5',
+  floorclutter: '13,15,13,1,7.2,1',
 };
 const ready = () => window.__USE_DIAG && window.__USE_DIAG.assets && window.__USE_DIAG.assets !== 'loading' && window.__USE_DIAG.sky;
 
