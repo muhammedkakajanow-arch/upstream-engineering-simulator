@@ -39,10 +39,10 @@ export const CREW = [
   { id: 'crew-electrician', role: 'electrician', place: [-25.4, 0, 7.4], yaw: 3.14, anim: 'work', cloth: BLUE },
   { id: 'crew-slinger', role: 'slinger', place: [27.0, 0, 8.4], yaw: 0.9, anim: 'signal', cloth: ORANGE },
   { id: 'crew-welder', role: 'welder', place: [-42.6, 0.09, 38.6], yaw: 3.0, anim: 'work', cloth: GREY },
-  { id: 'crew-toolpusher', role: 'toolpusher', yaw: 0, anim: 'walk', cloth: RED, route: [[13, 31], [9.6, 21.5], [9.8, 27.5], [-1, 28.8], [-9, 28.6], [-1, 30.5]] },
+  { id: 'crew-toolpusher', role: 'toolpusher', yaw: 0, anim: 'walk', cloth: RED, route: [[11.5, 32], [3, 29], [2.8, 20.6], [14.4, 20.4], [14.4, 27], [10.8, 28.5]] },
   { id: 'crew-guard', role: 'guard', place: [8.4, 0, 47.4], yaw: 0.5, anim: 'idle', cloth: GREY },
   { id: 'crew-camp-1', role: 'offshift', place: [33.2, 0, 38.4], yaw: 2.2, anim: 'idle', cloth: GREEN },
-  { id: 'crew-camp-2', role: 'offshift', yaw: 0, anim: 'walk', cloth: BLUE, route: [[46.5, 38.9], [28.5, 38.9], [20.5, 39.6], [28.5, 41.3], [46.5, 41.3]] },
+  { id: 'crew-camp-2', role: 'offshift', yaw: 0, anim: 'walk', cloth: BLUE, route: [[47.5, 38.2], [28.5, 38.2], [20.5, 39.6], [28.5, 41.9], [47.5, 41.9]] },
   { id: 'crew-patrol', role: 'electrician', yaw: 0, anim: 'walk', cloth: ORANGE, route: [[-20.4, -9.5], [-20.4, 4.0], [-19.0, -3], [-17, -12]] },
 ];
 

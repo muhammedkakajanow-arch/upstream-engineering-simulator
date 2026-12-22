@@ -3,7 +3,7 @@
 // Presentation only: it reads nothing from the simulation.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { createWalker, stepWalker, look, WALK } from './walker.js';
+import { createWalker, stepWalker, look, openHeading, WALK } from './walker.js';
 import { nearestFloor } from './navGrid.js';
 import { frameBox } from './picking.js';
 
@@ -90,6 +90,7 @@ export function createCameraDirector(camera, canvas, { heightAt = () => 0 } = {}
     let yaw = at && at.yaw !== undefined ? at.yaw : Math.atan2(-(controls.target.x - camera.position.x), -(controls.target.z - camera.position.z));
     if (!p) { p = nearestFloor(grid, START_WALK.x, START_WALK.z, 0, 6); yaw = START_WALK.yaw; }
     if (!p) return false;
+    if (!(at && at.faceItem)) yaw = openHeading(grid, p[0], p[1], p[2], yaw);
     walker = createWalker(p[0], p[1], p[2], yaw);
     walker.pitch = -0.04;
     mode = 'walk';

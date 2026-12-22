@@ -205,7 +205,7 @@ export function createRigScene(canvas) {
   let weathered = 0;
   const glowMats = { lamps: [], windows: [] }; // materials that light up in the evening
   const moving = { rotary: [], shaker: [] };
-  const site = { layout: null, nav: null, smoke: null, glow: null, water: null, sock: null, crew: null, vehicles: null, well: null, dust: -1, ownDust: null };
+  const site = { layout: null, nav: null, smoke: null, glow: null, water: null, sock: null, crew: null, vehicles: null, well: null, dust: null };
   function upgradeMaterials(root, { moving = false } = {}) {
     const seen = new Set();
     root.traverse((o) => {
@@ -340,7 +340,7 @@ export function createRigScene(canvas) {
     const shadows = tier.shadows !== 'off';
     site.crew = createCrew(crewScene, L.crewPivots, CREW, { shadows });
     applyWorldFx(site.crew.material);
-    site.vehicles = createVehicles(kits, L, { shadows });
+    site.vehicles = createVehicles(kits, L, { shadows, groundAt: (x, z) => floorAt(site.nav, x, z, 0.25, 0.4, 0.4) || 0 });
     rig.add(site.crew.group, site.vehicles.group);
     site.well = createSubsurface(applySet);
     site.well.group.visible = false;

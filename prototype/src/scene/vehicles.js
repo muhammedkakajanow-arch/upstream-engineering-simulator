@@ -5,8 +5,8 @@ import { FIELD_ROAD, terrainHeight } from './terrain.js';
 
 // closed round on the pad (x, z); test/site.test.js checks that it stays clear of equipment
 export const PAD_LOOP = [
-  [5.5, 45], [5.5, 36], [14, 27.5], [34, 28.5], [48, 28], [53, 20], [53, 0], [52, -14], [44, -17.6], [22, -17.6], [6, -24], [-18, -27], [-38, -26],
-  [-52, -23], [-56, -10], [-56, 24], [-55.5, 41], [-50, 47.4], [-36, 46], [-31.5, 38], [-20, 35.5], [-4, 35.5], [2, 40],
+  [5.5, 45], [5.5, 36], [14, 27.5], [34, 28], [44.5, 26.5], [47, 20], [47, 14], [47, 8], [48.6, 2], [51.6, -5], [51.8, -13], [44, -17.8], [22, -17.6], [6, -24], [-18, -27], [-38, -26],
+  [-52, -23], [-56, -10], [-56, 24], [-55.5, 41], [-50, 47.6], [-37, 47], [-31.2, 44], [-29.6, 38.6], [-20, 35.5], [-4, 35.5], [2, 40],
 ];
 
 const curveOf = (pts, closed) => new THREE.CatmullRomCurve3(pts.map(([x, z]) => new THREE.Vector3(x, 0, z)), closed, 'centripetal');
@@ -36,7 +36,7 @@ const beamMaterial = () => new THREE.ShaderMaterial({
 });
 
 /** kits: Map kit name -> [{ geometry, material }]. */
-export function createVehicles(kits, layout, { shadows = true } = {}) {
+export function createVehicles(kits, layout, { shadows = true, groundAt = () => 0 } = {}) {
   const group = new THREE.Group();
   group.name = 'vehicles';
   const beamMat = beamMaterial();
@@ -58,10 +58,11 @@ export function createVehicles(kits, layout, { shadows = true } = {}) {
     return { kit, obj: g, curve, len: curve.getLength(), speed, dist: start, heightAt, heads: layout.headlights[kit], yaw: 0, pos: g.position };
   };
   const list = [
-    make('pickup', curveOf(PAD_LOOP, true), 3.6, 40, () => 0),
+    make('pickup', curveOf(PAD_LOOP, true), 3.6, 40, groundAt), // follows the ramp over the flare line
     make('tanker_truck', curveOf(FIELD_ROAD, false), 11, 520, (x, z) => Math.max(0, terrainHeight(x, z)) + 0.03),
   ];
   const p = new THREE.Vector3(), t = new THREE.Vector3();
+  let settle = 1;
   return {
     group, list, beam: beamMat.uniforms,
     update(dt) {
@@ -71,10 +72,13 @@ export function createVehicles(kits, layout, { shadows = true } = {}) {
         v.curve.getPointAt(u, p);
         v.curve.getTangentAt(u, t);
         const side = v.kit === 'tanker_truck' ? 2.2 : 0;
-        v.obj.position.set(p.x - t.z * side, v.heightAt(p.x, p.z), p.z + t.x * side);
+        const y = v.heightAt(p.x, p.z);
+        const old = v.obj.position.y;
+        v.obj.position.set(p.x - t.z * side, settle ? y : old + (y - old) * Math.min(1, dt * 6), p.z + t.x * side);
         v.yaw = Math.atan2(-t.z, t.x);
         v.obj.rotation.y = v.yaw;
       }
+      settle = 0;
     },
   };
 }

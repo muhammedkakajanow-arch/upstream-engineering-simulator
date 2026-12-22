@@ -332,7 +332,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     let main = null;
     if (q.options) {
       parts.push(h('div', { class: 'opts' }, q.options.map((o) => h('button', {
-        type: 'button', disabled: v.answered, class: 'opt' + (v.answered ? (o.id === v.solution ? ' right' : o.id === v.given ? ' wrong' : '') : ''), onclick: () => { answerQuiz(S.quiz, o.id); after(); },
+        type: 'button', disabled: v.answered, class: 'opt' + (v.answered ? (o.id === v.solution.optionId ? ' right' : o.id === v.given ? ' wrong' : '') : ''), onclick: () => { answerQuiz(S.quiz, o.id); after(); },
       }, o.text))));
     }
     if (q.cards) {
@@ -340,7 +340,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
       main = v.answered ? null : btn('Ответить', () => { answerQuiz(S.quiz, picked); after(); }, 'main', 'check');
       if (main) main.disabled = true;
       parts.push(h('p', {}, 'Нажимайте по порядку, начиная с первого.'), orderCards(q.cards, picked, () => { main.disabled = picked.length !== q.cards.length; }, v.answered));
-      if (v.answered && !v.correct) parts.push(h('p', {}, 'Правильный порядок: ' + v.solution.map((id) => byId.get(id).title).join(' → ') + '.'));
+      if (v.answered && !v.correct) parts.push(h('p', {}, 'Правильный порядок: ' + v.solution.text + '.'));
     }
     if (v.answered) parts.push(h('p', { class: 'feedback ' + (v.correct ? 'ok' : 'bad'), role: 'status' }, (v.correct ? 'Верно. ' : 'Не совсем. ') + v.feedback));
     show('quiz', 'Проверка знаний · ' + v.progressText, [...parts, h('p', { class: 'note' }, RESULT_NOTE)], v.answered ? [btn(v.isLast ? 'Итог' : 'Дальше', () => { nextQuestion(S.quiz); mark(null); drawQuiz(); }, 'main', 'next')] : [main]);
@@ -348,7 +348,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
   }
   function after() {
     const v = quizView(S.quiz);
-    if (v.question.kind === 'locate') { const it = byId.get(v.solution); mark(it, v.correct ? 'good' : 'info'); lookAt(it); }
+    if (v.question.kind === 'locate') { const it = byId.get(v.solution.items[0]); mark(it, v.correct ? 'good' : 'info'); lookAt(it); }
     voice.narrate((v.correct ? 'Верно. ' : 'Не совсем. ') + v.feedback);
     drawQuiz();
   }
@@ -456,7 +456,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     if (!best) { const n = nearestFloor(scene.nav, c[0], c[2], y, 14); if (!n) return; best = { x: n[0], y: n[1], z: n[2] }; }
     if (scene.underground) scene.setUnderground(false);
     if (S.tour) S.tour = null;
-    fade(() => { director.enterWalk({ x: best.x, y: best.y, z: best.z, yaw: Math.atan2(-(c[0] - best.x), -(c[2] - best.z)) }); afterWalk(); });
+    fade(() => { director.enterWalk({ faceItem: true, x: best.x, y: best.y, z: best.z, yaw: Math.atan2(-(c[0] - best.x), -(c[2] - best.z)) }); afterWalk(); });
   }
   function setWalk(on) {
     if (!director || (on && director.mode === 'walk') || (!on && director.mode !== 'walk')) return;

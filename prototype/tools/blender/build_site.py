@@ -2309,7 +2309,7 @@ def build_traffic():
     for x in (-8.0, -12.5, -17.0):
         put('pickup', x, 45.0, yaw=N90, key='parking')
     put('crew_bus', -26.0, 45.0, yaw=N90, key='parking')
-    put('pipe_truck', 47.0, 1.0, yaw=N90, key='pipe_truck')
+    put('pipe_truck', 43.3, 1.0, yaw=N90, key='pipe_truck')  # west of the pickup round
     put('telehandler', 24.0, 16.5, yaw=PI, key='telehandler')
     rig.DETAILS.setdefault('tanker_truck', [])
     # area lights: x, z, yaw of the arm

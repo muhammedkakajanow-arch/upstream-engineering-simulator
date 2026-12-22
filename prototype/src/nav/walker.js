@@ -20,6 +20,29 @@ export function look(w, dYaw, dPitch) {
   w.pitch = Math.max(-WALK.pitchMax, Math.min(WALK.pitchMax, w.pitch + dPitch));
 }
 
+/** How far (m, up to max) a person can walk straight ahead from here. */
+export function freeRun(grid, x, y, z, yaw, max = 6) {
+  let h = y;
+  for (let d = 0.3; d <= max; d += 0.3) {
+    const n = floorAt(grid, x - Math.sin(yaw) * d, z - Math.cos(yaw) * d, h);
+    if (n === null) return d - 0.3;
+    h = n;
+  }
+  return max;
+}
+
+/** The heading closest to `yaw` that leaves room to walk. */
+export function openHeading(grid, x, y, z, yaw, need = 3.5) {
+  let best = { yaw, run: -1 };
+  for (let k = 0; k < 16; k++) {
+    const a = yaw + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * (Math.PI / 8);
+    const run = freeRun(grid, x, y, z, a);
+    if (run >= need) return a;
+    if (run > best.run) best = { yaw: a, run };
+  }
+  return best.yaw;
+}
+
 /**
  * input: { forward, right } in -1..1 and run. yaw 0 looks to -z, positive yaw turns left.
  * Long frames are split so that a slow frame cannot tunnel through an obstacle.

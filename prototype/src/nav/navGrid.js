@@ -157,9 +157,21 @@ export function buildNavGrid(triangles, opts = {}) {
     }
   }
   const ground = new Uint8Array(Math.ceil((nx * nz) / 8));
-  // open: free ground before shrinking and reachability; used for contact shading and the mini-map
+  // open: free ground connected to the start, before shrinking by the body radius; used for
+  // contact shading and the mini-map (the inside of a closed container is not open ground)
   const open = new Uint8Array(ground.length);
-  for (let c = 0; c < nx * nz; c++) if (floors[c] && floors[c].some((y) => Math.abs(y) < 0.03)) open[c >> 3] |= 1 << (c & 7);
+  const isGround = (c) => Boolean(floors[c]) && floors[c].some((y) => Math.abs(y) < 0.12);
+  const stack = [s0];
+  open[s0 >> 3] |= 1 << (s0 & 7);
+  while (stack.length) {
+    const c = stack.pop();
+    const i = c % nx;
+    for (const n of [i > 0 ? c - 1 : -1, i < nx - 1 ? c + 1 : -1, c - nx, c + nx]) {
+      if (n < 0 || n >= nx * nz || open[n >> 3] & (1 << (n & 7)) || !isGround(n)) continue;
+      open[n >> 3] |= 1 << (n & 7);
+      stack.push(n);
+    }
+  }
   const idx = [];
   const hs = [];
   for (let c = 0; c < nx * nz; c++) {
