@@ -47,6 +47,7 @@ Directory| Purpose
 04_OTHER_DISCIPLINES| Other upstream engineering disciplines
 05_SCENARIOS_ASSESSMENT| Scenarios and competency assessment
 06_CLAUDE_REPORTS| Claude reports and development outputs
+prototype| Working prototype: web app, Android project, 3D asset pipeline, tests and reports
 99_ARCHIVE| Superseded documents and historical versions
 
 Project Governance
@@ -59,11 +60,15 @@ Document versions, approval status, source references, assumptions, and limitati
 
 Development Status
 
-Current phase: Architecture and documentation consolidation.
+ROADMAP.md is the development queue and the current source for project status.
 
-Implementation status: Not yet authorized.
+Current phase: Prototype development on the develop branch, in the order set by ROADMAP.md, alongside architecture and governance documentation.
 
-Primary objective: Establish a consistent, traceable, and technically coherent project baseline before implementation.
+Implementation status: Authorized for ROADMAP Stages 0–5 (Project Owner, 18 Dec 2026, R1). Stage 2 (Kernel foundation) also requires Gate A: approval of ADR-03, 06, 09, 13, 14 and 15. Stages 6–8 are not yet authorized.
+
+Prototype status: The prototype is illustrative (Class C). It is not a validated engineering model, operational guidance or an approved final architecture.
+
+History: Until 18 Dec 2026 the project was in architecture and documentation consolidation, to establish a consistent, traceable and technically coherent baseline, and implementation was not authorized.
 
 ---
 
