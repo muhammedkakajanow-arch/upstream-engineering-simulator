@@ -2,35 +2,127 @@
 // The scene projects the anchors (src/scene/rig.js, project()); the DOM layer
 // (src/ui/hotspotLayer.js) draws the markers and the card. Presentation only: nothing here
 // reads or changes simulation values.
-import { HOTSPOTS, HOTSPOT_SCHEMA, CONTENT_CLASS, SYSTEMS } from './equipmentCatalogue.js';
+import { HOTSPOTS, HOTSPOT_SCHEMA, CONTENT_CLASS, SYSTEMS, AREAS } from './equipmentCatalogue.js';
 
 const ID_RE = /^hs-[a-z0-9]+(-[a-z0-9]+)*$/;
 const DIGIT_RE = /\d/;
 const CYRILLIC_RE = /[А-Яа-яЁё]/;
+const LATIN_RE = /[A-Za-z]/;
+// Latin letters, "№" and capital abbreviations are read badly by a speech synthesiser.
+const UNSPEAKABLE_RE = /[A-Za-z№]|[А-ЯЁ]{2,}/;
 export const LABEL_MAX = 12;
+export const PARTS_RANGE = [2, 5];
+export const CONNECTS_RANGE = [1, 3];
+/** An anchor may lie at most this far (m, per axis) outside the item's bounds. */
+export const ANCHOR_SLACK_M = 2;
+/**
+ * Where markers may be placed (scene metres). surface: the site plan of 22 Dec 2026, from the
+ * warehouse in the west to the flare in the east and up to the crown; bounds may reach
+ * minBoundsY below grade for a pit. underground: the schematic subsurface view.
+ */
+export const SITE_LIMITS = {
+  surface: { min: [-60, 0.5, -44], max: [115, 52, 54], minBoundsY: -2 },
+  underground: { min: [-3, -30, -3], max: [3, -1, 3] },
+};
+
+const isText = (t) => typeof t === 'string' && t.trim().length > 0;
+const isPoint = (p) => Array.isArray(p) && p.length === 3 && p.every(Number.isFinite);
+const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+
+/** Every text of a card that is shown or spoken as a sentence: [[key, text], ...]. */
+export function cardTexts(h) {
+  const out = [['what', h.what], ['purpose', h.purpose], ['who', h.who]];
+  (Array.isArray(h.parts) ? h.parts : []).forEach((p, i) => {
+    out.push(['parts[' + i + '].name', p && p.name], ['parts[' + i + '].text', p && p.text]);
+  });
+  (Array.isArray(h.connects) ? h.connects : []).forEach((c, i) => out.push(['connects[' + i + '].how', c && c.how]));
+  return out;
+}
+
+/** Title as it should be spoken and used inside sentences. */
+export const spokenTitle = (h) => h.say || h.title;
+
+function checkGeometry(h, at, errors) {
+  if (!isPoint(h.anchor)) errors.push(at + ': anchor must be [x, y, z]');
+  const b = h.bounds;
+  if (!Array.isArray(b) || b.length !== 2 || !b.every(isPoint)) {
+    errors.push(at + ': bounds must be [[minx, miny, minz], [maxx, maxy, maxz]]');
+    return;
+  }
+  const [lo, hi] = b;
+  if (!lo.every((v, i) => v < hi[i])) errors.push(at + ': bounds must be ordered, min below max');
+  if (!isPoint(h.anchor)) return;
+  if (h.anchor.some((v, i) => v < lo[i] - ANCHOR_SLACK_M || v > hi[i] + ANCHOR_SLACK_M)) {
+    errors.push(at + ': anchor is not in or near the bounds');
+  }
+  const lim = h.underground ? SITE_LIMITS.underground : SITE_LIMITS.surface;
+  if (h.anchor.some((v, i) => v < lim.min[i] || v > lim.max[i])) errors.push(at + ': anchor is outside the site limits');
+  const lowest = h.underground ? lim.min[1] : lim.minBoundsY;
+  if (lo[1] < lowest || (h.underground && hi[1] > 0)) errors.push(at + ': bounds are outside the height limits');
+}
 
 /** Checks a hotspot catalogue; returns a list of problems (empty = valid). */
 export function validateCatalogue(list = HOTSPOTS) {
   const errors = [];
   if (!Array.isArray(list) || list.length === 0) return ['catalogue must be a non-empty array'];
   const seen = new Set();
+  const ids = new Set(list.map((h) => h && h.id));
   for (const h of list) {
-    const at = h && h.id ? h.id : '(no id)';
-    if (!h || typeof h.id !== 'string' || !ID_RE.test(h.id)) errors.push(at + ': id must match ' + ID_RE);
+    if (!h || typeof h !== 'object') {
+      errors.push('(no id): entry must be an object');
+      continue;
+    }
+    const at = h.id ? h.id : '(no id)';
+    if (typeof h.id !== 'string' || !ID_RE.test(h.id)) errors.push(at + ': id must match ' + ID_RE);
     else if (seen.has(h.id)) errors.push(at + ': duplicate id');
     else seen.add(h.id);
-    if (!h || !Object.prototype.hasOwnProperty.call(SYSTEMS, h.system)) errors.push(at + ': unknown system ' + (h && h.system));
-    if (!h || (h.priority !== 1 && h.priority !== 2)) errors.push(at + ': priority must be 1 or 2');
-    if (!h || !Array.isArray(h.anchor) || h.anchor.length !== 3 || !h.anchor.every(Number.isFinite)) errors.push(at + ': anchor must be [x, y, z]');
-    for (const key of ['label', 'title', 'what', 'purpose']) {
-      const text = h && h[key];
-      if (typeof text !== 'string' || !text.trim()) errors.push(at + ': ' + key + ' is empty');
+    if (!own(SYSTEMS, h.system)) errors.push(at + ': unknown system ' + h.system);
+    if (!own(AREAS, h.area)) errors.push(at + ': unknown area ' + h.area);
+    if (![1, 2, 3].includes(h.priority)) errors.push(at + ': priority must be 1, 2 or 3');
+    if (h.underground !== undefined && typeof h.underground !== 'boolean') errors.push(at + ': underground must be true, false or absent');
+    if (Boolean(h.underground) !== (h.area === 'underground')) errors.push(at + ': underground items belong to the area underground, and only they do');
+    checkGeometry(h, at, errors);
+
+    // one entry per text, so that a missing text is reported once and never crashes the check
+    const texts = [['label', h.label], ['title', h.title], ...cardTexts(h)];
+    if (h.say !== undefined) texts.push(['say', h.say]);
+    for (const [key, text] of texts) {
+      if (!isText(text)) errors.push(at + ': ' + key + ' is empty');
       else if (!CYRILLIC_RE.test(text)) errors.push(at + ': ' + key + ' must be Russian text');
+      if (key === 'label' || key === 'title') continue;
+      // Class C cards carry no numbers: no ratings, sizes or limits can slip in.
+      if (DIGIT_RE.test(text || '')) errors.push(at + ': ' + key + ' contains a digit');
+      // They are also spoken, so everything must read as plain Russian words.
+      if (isText(text) && CYRILLIC_RE.test(text) && UNSPEAKABLE_RE.test(text)) errors.push(at + ': ' + key + ' cannot be spoken as written');
     }
-    if (h && typeof h.label === 'string' && h.label.length > LABEL_MAX) errors.push(at + ': label longer than ' + LABEL_MAX);
-    // Class C cards carry no numbers: no ratings, sizes or limits can slip in.
-    for (const key of ['what', 'purpose']) if (h && DIGIT_RE.test(h[key] || '')) errors.push(at + ': ' + key + ' contains a digit');
-    if (h && h.registerCandidate !== null && !/^(EQ|ASM)-LR-[A-Z0-9-]+-\d{3}$/.test(String(h.registerCandidate))) {
+    if (isText(h.title) && h.say === undefined && (UNSPEAKABLE_RE.test(h.title) || DIGIT_RE.test(h.title))) {
+      errors.push(at + ': title needs a spoken variant (say)');
+    }
+    if (typeof h.label === 'string' && h.label.length > LABEL_MAX) errors.push(at + ': label longer than ' + LABEL_MAX);
+
+    const parts = h.parts;
+    if (!Array.isArray(parts) || parts.length < PARTS_RANGE[0] || parts.length > PARTS_RANGE[1]) {
+      errors.push(at + ': parts must have ' + PARTS_RANGE.join(' to ') + ' entries');
+    }
+    const links = h.connects;
+    if (!Array.isArray(links) || links.length < CONNECTS_RANGE[0] || links.length > CONNECTS_RANGE[1]) {
+      errors.push(at + ': connects must have ' + CONNECTS_RANGE.join(' to ') + ' entries');
+    } else {
+      const to = links.map((c) => c && c.to);
+      for (const id of to) {
+        if (id === h.id) errors.push(at + ': connects to itself');
+        else if (!ids.has(id)) errors.push(at + ': connects to unknown id ' + id);
+      }
+      if (new Set(to).size !== to.length) errors.push(at + ': connects twice to the same id');
+    }
+    const syn = h.synonyms;
+    if (!Array.isArray(syn) || syn.length === 0 || !syn.every(isText)) errors.push(at + ': synonyms must be a list of words');
+    else {
+      if (syn.some((s) => s !== s.toLowerCase().trim())) errors.push(at + ': synonyms must be lowercase');
+      if (new Set(syn).size !== syn.length) errors.push(at + ': synonyms repeat');
+      if (!syn.some((s) => CYRILLIC_RE.test(s)) || !syn.some((s) => LATIN_RE.test(s))) errors.push(at + ': synonyms need Russian and English words');
+    }
+    if (h.registerCandidate !== null && !/^(EQ|ASM)-LR-[A-Z0-9-]+-\d{3}$/.test(String(h.registerCandidate))) {
       errors.push(at + ': registerCandidate must be null or an EQ-LR-…/ASM-LR-… id');
     }
   }
@@ -125,7 +217,7 @@ export function placeOnScreen(p, viewport, opts = PLACEMENT, blockers = []) {
 
 /**
  * Hides markers that would overlap on screen. Greedy: the open marker first, then by
- * priority (1 before 2), then the nearer one; a marker is kept when no kept marker lies
+ * priority (1 before 2 before 3), then the nearer one; a marker is kept when no kept marker lies
  * within minPx. items: [{ id, priority, distance, place }] with place from placeOnScreen.
  * Returns the set of ids to show.
  */
