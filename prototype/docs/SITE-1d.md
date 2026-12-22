@@ -19,6 +19,7 @@ certification. Learning content is described in [`LEARN-1c.md`](LEARN-1c.md), th
 | Light | day, sunset, night; one light map for all floodlights; glowing windows and lamps; blinking obstruction lights; stars | `src/scene/timeOfDay.js`, `worldFx.js`, `effects.js` |
 | Life | 15 people (one instanced figure in five parts), pickup on a round over the pad, tanker on the field road, exhaust smoke, dust, windsock, water, turning rotary, shaking screen | `src/scene/crew.js`, `vehicles.js`, `effects.js`, `src/learn/crewCatalogue.js` |
 | Underground view | schematic section with casing, cement, string, bit, mud down and up | `src/scene/subsurface.js` |
+| Pump section | one cylinder of the mud pump cut open, animated, with a worn-valve view (1d.8) | `src/learn/pumpSection.js`, `src/scene/pumpSection.js` |
 | Exploration | flights, framed views, picking on the 3D model, walking with stairs and collisions, first / third person, joystick, mini-map | `src/nav/*`, `tools/build_nav.mjs` → `site_nav.bin` |
 | Interface | start screen, bars, one sheet for cards, tours, quiz, search | `src/app/explore.js`, `src/ui/*`, `src/style.css` |
 | Voice and sound | reading aloud, spoken questions, synthesised site sound | `src/voice/voice.js`, `src/audio/ambience.js`, `UesVoicePlugin.java` |
@@ -70,5 +71,7 @@ answer in the quiz, and walks that started facing a wall. All are fixed.
 | ![day](site-1d/overview-day.jpg) | ![sunset](site-1d/sunset.jpg) |
 | ![night](site-1d/night.jpg) | ![pump card](site-1d/card-pump.jpg) |
 | ![on the drill floor](site-1d/walk-floor.jpg) | ![phone, underground](site-1d/phone-underground.jpg) ![phone, game](site-1d/phone-game.jpg) |
+
+![pump section](site-1d/pump-section.jpg)
 
 Headless Chromium with software WebGL, tier `high`.

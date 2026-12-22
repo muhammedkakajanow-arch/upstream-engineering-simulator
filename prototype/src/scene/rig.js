@@ -27,6 +27,7 @@ import { createSmoke, createGlow, createWater, createWindsock } from './effects.
 import { createCrew } from './crew.js';
 import { createVehicles, wheelTracks } from './vehicles.js';
 import { createSubsurface, WELL_VIEW } from './subsurface.js';
+import { createPumpSection, PUMP_VIEW } from './pumpSection.js';
 import { CREW } from '../learn/crewCatalogue.js';
 import { decodeNavGrid, floorAt } from '../nav/navGrid.js';
 import { createCameraDirector, OVERVIEW, START_WALK } from '../nav/cameraDirector.js';
@@ -205,7 +206,7 @@ export function createRigScene(canvas) {
   let weathered = 0;
   const glowMats = { lamps: [], windows: [] }; // materials that light up in the evening
   const moving = { rotary: [], shaker: [] };
-  const site = { layout: null, nav: null, smoke: null, glow: null, water: null, sock: null, crew: null, vehicles: null, well: null, dust: null };
+  const site = { layout: null, nav: null, smoke: null, glow: null, water: null, sock: null, crew: null, vehicles: null, well: null, pump: null, dust: null };
   function upgradeMaterials(root, { moving = false } = {}) {
     const seen = new Set();
     root.traverse((o) => {
@@ -344,7 +345,9 @@ export function createRigScene(canvas) {
     rig.add(site.crew.group, site.vehicles.group);
     site.well = createSubsurface(applySet);
     site.well.group.visible = false;
-    scene.add(site.well.group);
+    site.pump = createPumpSection();
+    site.pump.group.visible = false;
+    scene.add(site.well.group, site.pump.group);
     diag.crew = CREW.length;
   }
 
@@ -392,18 +395,25 @@ export function createRigScene(canvas) {
     return true;
   }
 
-  // ----------------------------------------------------- underground view
-  let underground = false;
-  function setUnderground(on) {
-    if (!site.well || on === underground) return;
-    underground = on;
-    surface.visible = !on;
-    sky.mesh.visible = !on;
-    site.well.group.visible = on;
-    scene.background = on ? new THREE.Color(0x0d0a08) : null;
-    director.setUnderground(on);
+  // ------------------------------------------------------------- stages
+  // 'surface' is the site; 'well' and 'pump' are schematic views on their own dark stage
+  let stage = 'surface';
+  let underground = false; // true on both schematic stages
+  const pumpRun = { angle: 0, speed: 1, worn: false, pose: null };
+  function setStage(name) {
+    if (!site.well || name === stage) return;
+    stage = name;
+    const off = name !== 'surface';
+    underground = off;
+    surface.visible = !off;
+    sky.mesh.visible = !off;
+    site.well.group.visible = name === 'well';
+    site.pump.group.visible = name === 'pump';
+    scene.background = off ? new THREE.Color(name === 'pump' ? 0x34434f : 0x0d0a08) : null;
+    director.setUnderground(off);
     applyTime(timeNow);
   }
+  const setUnderground = (on) => setStage(on ? 'well' : 'surface');
 
   // First use of a shader program or texture is synchronous in WebGL and, on software
   // renderers (Android emulator), can block the UI thread for many seconds. Upload the
@@ -426,14 +436,14 @@ export function createRigScene(canvas) {
         await nextFrame();
       }
       rig.visible = true; // compile() walks visible objects only; nothing is drawn meanwhile
-      if (site.well) site.well.group.visible = true;
+      if (site.well) site.well.group.visible = site.pump.group.visible = true;
       warming = true;
       if (typeof renderer.compileAsync === 'function') await renderer.compileAsync(scene, camera);
       else renderer.compile(scene, camera);
     } catch (e) {
       diag.warmupError = String(e && e.message ? e.message : e);
     }
-    if (site.well) site.well.group.visible = underground;
+    if (site.well) { site.well.group.visible = stage === 'well'; site.pump.group.visible = stage === 'pump'; }
     warming = false;
     rig.visible = true;
     await nextFrame();
@@ -634,7 +644,11 @@ export function createRigScene(canvas) {
       site.water.update(clock);
       site.sock.update(clock);
     }
-    if (site.well && underground) site.well.update(frameDt, flowFrac);
+    if (stage === 'well') site.well.update(frameDt, flowFrac);
+    if (stage === 'pump') {
+      pumpRun.angle += frameDt * 1.5 * pumpRun.speed;
+      pumpRun.pose = site.pump.update(pumpRun.angle, pumpRun.worn, clock);
+    }
     if (tier.shadowEvery > 1 && frameNo % tier.shadowEvery === 0 && !underground) renderer.shadowMap.needsUpdate = true;
     renderer.render(scene, camera);
     updatePerf(frameDt);
@@ -675,7 +689,8 @@ export function createRigScene(canvas) {
 
   return {
     render, tier: tierName, project, viewport, isReady: () => rig.visible && !warming,
-    director, setTime, get time() { return timeName; }, setUnderground, get underground() { return underground; },
+    director, setTime, get time() { return timeName; }, setUnderground, get underground() { return underground; }, setStage, get stage() { return stage; },
+    pumpRun, markPumpPart: (id) => site.pump && site.pump.mark(id), PUMP_VIEW,
     highlight, pick, crewAt, get nav() { return site.nav; }, WELL_VIEW, START_WALK,
   };
 }

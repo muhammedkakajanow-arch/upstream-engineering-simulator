@@ -155,3 +155,14 @@ were read as extracts for wording and logic; the content class stays C.
   from the catalogue. It works offline, invents nothing and refuses numbers, procedures and machine control.
 - With the voice on, cards, stops and feedback are read aloud. Everything also stands on the screen.
 - Not tested with learners or on a real phone.
+
+## 7. «Насос в разрезе» (1d.8, first piece of equipment)
+
+- Objective: the learner can explain how piston and valves move mud, and why a worn valve lowers the delivery although the pump
+  makes the same number of strokes. This prepares the later fault scenario `SCN-DRL-MUD-001`, which itself stays in Stage 5.
+- Opened from the card of either mud pump. One cylinder of three, cut open: crankshaft, connecting rod, crosshead, piston, liner,
+  two valves, dampener. Eight parts can be marked and read. The text follows the stroke: «Сейчас: всасывание / нагнетание».
+- «Износ клапана» keeps the discharge valve slightly open and shows mud coming back during suction (orange).
+- Slider-crank motion and valve timing are geometry, tested in `test/pumpSection.test.js`. Pace, proportions and the amount that
+  leaks are illustrative (Class C). The section does **not** read or change the circulation model, and the note on the screen says
+  that delivery and pressure are not calculated.

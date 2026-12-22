@@ -15,6 +15,8 @@ import { crewCard } from '../learn/crewCatalogue.js';
 import { nextTime, TIMES } from '../scene/timeOfDay.js';
 import { fxUniforms } from '../scene/worldFx.js';
 import { WELL_LABELS } from '../scene/subsurface.js';
+import { PUMP_ANCHORS } from '../scene/pumpSection.js';
+import { PUMP_PARTS, STAGES, WORN, TRIPLEX, PUMP_NOTE } from '../learn/pumpSection.js';
 import { nearestFloor, floorAt } from '../nav/navGrid.js';
 import { rayBox } from '../nav/picking.js';
 import { VIEW_HINTS } from '../nav/views.js';
@@ -76,8 +78,9 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     closeHotspot(hotspots);
     S.crew = null;
     mark(null);
+    const back = S.view === 'pump';
     hideSheet();
-    if (scene && scene.underground && !S.tour) surfaceAgain();
+    if (back) { S.part = null; S.pumpStage = null; scene.markPumpPart(null); surfaceAgain((s) => { void s; lookAt(byId.get('hs-mud-pump-2'), null, 0); }); } else if (scene && scene.underground && !S.tour) surfaceAgain();
     layer.sync();
   }
   const btn = (text, onclick, cls = '', ic = null) => h('button', { type: 'button', class: 'act ' + cls, onclick }, ic ? icon(ic) : null, h('span', {}, text));
@@ -100,8 +103,9 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
   function lookAt(item, focus = null, seconds = 1.6) {
     if (!scene || !item) return;
     if (item.underground) {
+      const inWell = scene.stage === 'well';
       const go = () => { const w = scene.WELL_VIEW; director.flyTo(item.id === 'hs-bit' ? { pos: [4.5, -25.4, 10.5], target: [0, -27.2, 0] } : { pos: [5.5, -12.5, 13], target: [0, -14.5, 0] }, fly(seconds)); void w; };
-      if (!scene.underground) fade(() => { scene.setUnderground(true); director.flyTo(scene.WELL_VIEW, 0); go(); });
+      if (!inWell) fade(() => { scene.setUnderground(true); director.flyTo(scene.WELL_VIEW, 0); go(); });
       else go();
       return;
     }
@@ -130,7 +134,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
       h('h3', {}, 'С чем связано'),
       h('div', { class: 'links' }, item.connects.map((c) => h('button', { type: 'button', class: 'link', onclick: () => openItem(c.to) }, icon('next'), h('span', {}, h('b', {}, byId.get(c.to).title), c.how)))),
       h('p', { class: 'note' }, CLASS_NOTE), h('p', { class: 'progress' }, 'Изучено ' + v.viewed + ' из ' + v.total),
-    ], [btn('Показать', () => lookAt(item), 'main', 'target'), listen, canWalkTo(item) ? btn('Подойти', () => walkTo(item), '', 'walk') : null]);
+    ], [btn('Показать', () => lookAt(item), 'main', 'target'), LIVE[id] && LIVE[id].pumps && getMode() === 'explore' ? btn('В разрезе', openPump, '', 'eye') : null, listen, canWalkTo(item) ? btn('Подойти', () => walkTo(item), '', 'walk') : null]);
     if (S.live.length) updateLive();
     mark(item);
     layer.sync();
@@ -173,6 +177,57 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
       [voice.canSpeak() ? btn('Озвучить', () => voice.say(c.title + '. ' + c.what + ' ' + c.task), '', 'voice') : null]);
     layer.sync();
     voice.narrate(c.title + '. ' + c.what + ' ' + c.task);
+  }
+
+  // ------------------------------------------------------------ the pump cut open
+  function openPump() {
+    closeHotspot(hotspots);
+    mark(null);
+    if (director.mode === 'walk') { director.leaveWalk(); afterWalk(); }
+    fade(() => { scene.setStage('pump'); framePump(0); });
+    const run = scene.pumpRun;
+    const stage = h('div', { class: 'live' }, h('p', { class: 'live-t' }), h('p', { style: 'margin:0' }));
+    S.pumpStage = stage;
+    S.pumpWas = '';
+    const worn = h('p', { class: 'note', hidden: true }, h('b', {}, WORN.title + '. '), WORN.text);
+    const list = h('div', { class: 'links' }, PUMP_PARTS.map((p) => h('button', { type: 'button', class: 'link', 'aria-pressed': 'false', data: { part: p.id }, onclick: () => pumpPart(p.id) }, h('span', {}, h('b', {}, p.name), p.text))));
+    const wearBtn = btn(run.worn ? 'Без износа' : 'Износ клапана', () => {
+      run.worn = !run.worn;
+      worn.hidden = !run.worn;
+      wearBtn.lastChild.textContent = run.worn ? 'Без износа' : 'Износ клапана';
+      pumpPart(run.worn ? 'discharge' : null);
+      if (run.worn) { body.scrollTop = 0; voice.narrate(WORN.title + '. ' + WORN.text); }
+    }, '', 'hint');
+    const pauseBtn = btn(run.speed ? 'Пауза' : 'Пуск', () => { run.speed = run.speed ? 0 : 1; pauseBtn.lastChild.textContent = run.speed ? 'Пауза' : 'Пуск'; });
+    worn.hidden = !run.worn;
+    show('pump', 'Как это работает', [h('h2', {}, 'Насос в разрезе'), stage, worn, h('p', {}, TRIPLEX), h('h3', {}, 'Части насоса'), list, h('p', { class: 'note' }, PUMP_NOTE)],
+      [btn('К буровой', () => closeSheet(), 'main', 'prev'), pauseBtn, wearBtn]);
+    layer.sync();
+    syncButtons();
+    voice.narrate('Насос в разрезе. ' + STAGES.suction.text + ' ' + STAGES.discharge.text + ' ' + TRIPLEX);
+  }
+  const framePump = (s) => director.frame(scene.PUMP_VIEW.bounds, { hint: scene.PUMP_VIEW.hint, seconds: s });
+  function pumpPart(id) {
+    S.part = S.part === id ? null : id;
+    scene.markPumpPart(S.part);
+    pumpLabels.forEach((el, i) => el.classList.toggle('on', PUMP_PARTS[i].id === S.part));
+    for (const b of body.querySelectorAll('[data-part]')) { const on = b.dataset.part === S.part; b.setAttribute('aria-pressed', String(on)); if (on) b.scrollIntoView({ block: 'nearest' }); }
+    const p = PUMP_PARTS.find((x) => x.id === S.part);
+    if (p) voice.narrate(p.name + '. ' + p.text);
+  }
+  const pumpLabels = PUMP_PARTS.map((p) => { const el = h('button', { type: 'button', class: 'well-label tap', onclick: () => pumpPart(p.id) }, p.name); $('pumpLabels').append(el); return el; });
+  const pumpPts = PUMP_PARTS.map((p) => PUMP_ANCHORS[p.id]);
+  const pumpOut = [];
+  function placeText(els, pts, out) {
+    scene.project(pts, out);
+    const top = $('topBar').getBoundingClientRect().bottom + 16;
+    const { width, height } = scene.viewport;
+    els.forEach((el, i) => {
+      const p = out[i];
+      const y = ((1 - p.y) / 2) * height;
+      el.style.transform = `translate(${(((p.x + 1) / 2) * width).toFixed(1)}px,${y.toFixed(1)}px)`;
+      el.style.visibility = p.behind || Math.abs(p.x) > 1.05 || y < top || p.y < -1.02 ? 'hidden' : '';
+    });
   }
 
   // ------------------------------------------------------------ tours
@@ -519,6 +574,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     const now = performance.now();
     const double = lastTap && now - lastTap.t < 340 && Math.hypot(x - lastTap.x, y - lastTap.y) < 28;
     lastTap = { t: now, x, y };
+    if (scene.stage === 'pump') return;
     const r = scene.pick(x, y, scene.underground ? DEEP : SURFACE);
     if (!r) return;
     if (S.game) { if (r.item) gameTap(r.item.id); return; }
@@ -641,7 +697,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
   });
   on('xMinus', () => director.zoom(1.45));
   on('xPlus', () => director.zoom(0.69));
-  on('xAll', () => { if (S.tour || S.view) closeSheet(); if (scene.underground) surfaceAgain(); else director.overview(fly(1.8)); });
+  on('xAll', () => { if (S.view === 'pump') { framePump(fly(0.8)); return; } if (S.tour || S.view) closeSheet(); if (scene.underground) surfaceAgain(); else director.overview(fly(1.8)); });
   on('xWalk', () => setWalk(director.mode !== 'walk'));
   on('xThird', () => setThird(!director.third));
   on('xNext', () => { if (S.tour) advance(); else startTour('site-tour'); });
@@ -676,9 +732,9 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     $('xThird').hidden = !walk;
     $('xThird').lastChild.textContent = director.third ? 'От первого лица' : 'Со стороны';
     for (const id of ['xMinus', 'xPlus']) $(id).hidden = walk;
-    $('xNext').hidden = walk || Boolean(S.game || S.quiz || S.order);
+    $('xNext').hidden = walk || Boolean(S.game || S.quiz || S.order || S.view === 'pump');
     $('xNext').lastChild.textContent = S.tour && !S.tour.done ? 'Дальше · ' + tourView(S.tour).progressText : 'По порядку';
-    $('xWalk').hidden = Boolean(S.tour || S.game || S.quiz || S.order);
+    $('xWalk').hidden = Boolean(S.tour || S.game || S.quiz || S.order || S.view === 'pump');
     const g = $('hotspotLayer');
     g.classList.toggle('anon', Boolean(S.game || S.quiz));
     document.body.classList.toggle('in-task', Boolean(S.game || S.quiz));
@@ -688,7 +744,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
   // markers per situation: without labels in the easy game, none in the harder game and the quiz
   layer.setFilter((item, p) => {
     if (!scene) return false;
-    if (scene.underground) return Boolean(item.underground);
+    if (scene.underground) return scene.stage === 'well' && Boolean(item.underground);
     if (item.underground) return false;
     if (S.quiz) return false;
     if (S.game) return S.game.level === 'easy' && item.priority < 3;
@@ -731,7 +787,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
   window.addEventListener('resize', () => requestAnimationFrame(layout));
 
   // static labels of the schematic well
-  const wellLabels = WELL_LABELS.map(([, , , text]) => { const el = h('span', { class: 'well-label' }, text); $('wellLabels').append(el); return el; });
+  const wellEls = WELL_LABELS.map(([, , , text]) => { const el = h('span', { class: 'well-label' }, text); $('wellLabels').append(el); return el; });
   const wellPts = WELL_LABELS.map((l) => l.slice(0, 3));
   const wellOut = [];
 
@@ -762,12 +818,12 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
       const c = director.controls.object.position;
       ambience.update({ pos: c.toArray(), strokes: s.strokes, stride: director.walker ? director.walker.stride : 0, walking: director.mode === 'walk' && director.walker.moving, underground: scene.underground });
     }
-    const wl = $('wellLabels');
-    if (wl.hidden === scene.underground) wl.hidden = !scene.underground;
-    if (scene.underground) {
-      scene.project(wellPts, wellOut);
-      const barBottom = $('topBar').getBoundingClientRect().bottom + 16;
-      wellLabels.forEach((el, i) => { const p = wellOut[i]; el.style.transform = `translate(${(((p.x + 1) / 2) * scene.viewport.width).toFixed(1)}px,${(((1 - p.y) / 2) * scene.viewport.height).toFixed(1)}px)`; el.style.visibility = p.behind || Math.abs(p.x) > 1.05 || ((1 - p.y) / 2) * scene.viewport.height < barBottom || p.y < -1.02 ? 'hidden' : ''; });
+    for (const [box, name] of [['wellLabels', 'well'], ['pumpLabels', 'pump']]) if ($(box).hidden === (scene.stage === name)) $(box).hidden = scene.stage !== name;
+    if (scene.stage === 'well') placeText(wellEls, wellPts, wellOut);
+    if (scene.stage === 'pump') {
+      placeText(pumpLabels, pumpPts, pumpOut);
+      const pose = scene.pumpRun.pose;
+      if (pose && S.pumpStage && pose.stage !== S.pumpWas) { S.pumpWas = pose.stage; S.pumpStage.firstChild.textContent = 'Сейчас: ' + STAGES[pose.stage].title.toLowerCase(); S.pumpStage.lastChild.textContent = STAGES[pose.stage].text; }
     }
   }
   function reset() {
@@ -780,5 +836,5 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
 
   for (const [id, name] of [['sheetClose', 'close'], ['xHome', 'menu'], ['xSearch', 'search'], ['xMinus', 'minus'], ['xPlus', 'plus'], ['xAll', 'map'], ['xThird', 'person'], ['xNext', 'next'], ['xInspect', 'eye'], ['hotspotToggle', 'labels']]) setIcon(id, name);
   syncButtons();
-  return { update, reset, layout, markerTap, openItem, startTour, startGame, startQuiz, setWalk, run, enter, syncButtons, voice, ambience, state: S };
+  return { update, reset, layout, markerTap, openItem, openPump, startTour, startGame, startQuiz, setWalk, run, enter, syncButtons, voice, ambience, state: S };
 }
