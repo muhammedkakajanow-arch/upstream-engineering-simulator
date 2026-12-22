@@ -37,16 +37,28 @@ This file is the single queue that scheduled runs read. Each run takes the **fir
 Owner authorization: 18 Dec 2026, "да, 1b" (Project Owner in Claude chat). Goal: close the visual gap to the owner's reference screenshots while staying on the **land rig** MVP and inside CC0/zero-budget rules. References are style targets only: no copying of commercial assets, brands or names.
 Budget target: stable **60 FPS** on the owner's phone (Redmi Note 13 Pro+, tier `medium`), about 300–500 k triangles per frame (an estimate; each item must measure and report). Quality tiers keep lower-end devices usable. Each item adds measured numbers to `prototype/docs/BENCHMARK-0.5.md`.
 
-- [ ] 1b.1 Detail density: pipework, cable trays, valves and fittings, handrails, stairs, drill-floor clutter, tool boxes, drums, crates, light masts, containers; instancing to keep draw calls low. Split into sub-items (rule 2, 19 Dec 2026):
+- [x] 1b.1 Detail density: pipework, cable trays, valves and fittings, handrails, stairs, drill-floor clutter, tool boxes, drums, crates, light masts, containers; instancing to keep draw calls low. Split into sub-items (rule 2, 19 Dec 2026):
   - [x] 1b.1a Mud-system pipework detail and instancing base: instanced detail kit (gate / butterfly / ball valves, bolted flanges, hammer unions, pipe stands, gauges) on the suction, discharge and return lines; equalizer lines, mud-gun lines, mixing hopper; tank suction-stub alignment fix. Measured in `prototype/docs/BENCHMARK-0.5.md` §2.
   - [x] 1b.1b Power and lighting: cable trays and cabling (generator / VFD house → drawworks, mud pumps, agitators), junction boxes, fuel and water lines, extra light masts and floodlights on mast and substructure. Measured in `prototype/docs/BENCHMARK-0.5.md` §3.
   - [x] 1b.1c Access completion: tank stairs, pump-skid walkways, toe boards, swing gates, ladders with cages; handrail posts instanced. Measured in `prototype/docs/BENCHMARK-0.5.md` §4.
-  - [ ] 1b.1d Drill-floor and site clutter: tool boxes, drums, crates, pallets, storage containers (generic, unbranded); instanced placements. Also re-place the three CC0 propane tanks and one jerrycan that `rig.js` has put inside the footprint of mud tank 3 since 0.4 (found in 1b.1b, see `BENCHMARK-0.5.md` §3.7).
+  - [x] 1b.1d Drill-floor and site clutter: tool boxes, drums, crates, pallets, storage containers (generic, unbranded); instanced placements. Also re-place the three CC0 propane tanks and one jerrycan that `rig.js` has put inside the footprint of mud tank 3 since 0.4 (found in 1b.1b, see `BENCHMARK-0.5.md` §3.7). Measured in `BENCHMARK-0.5.md` §5.
 - [ ] 1b.2 Material weathering: rust, dirt, oil streaks, chipped paint, decals, safety markings and tag plates (generated masks plus CC0 textures); per-material roughness variation.
 - [ ] 1b.3 Lighting and atmosphere: golden-hour HDRI variant, baked or screen-space ambient occlusion on the high tier, contact shadows, subtle bloom, haze, dust, steam and flare effects.
 - [ ] 1b.4 Living scene: rotary table, travelling block, shaker, lamp flicker and crew figures (simple low-poly workers with PPE) with idle animations; all purely visual.
 - [ ] 1b.5 Camera and UX: preset viewpoints (overview, drill floor, pumps, tanks), smooth transitions, touch-friendly controls.
 - [ ] 1b.6 Owner device test: APK from CI, frame-time report from the owner's phone; accept or adjust the budget.
+
+## Stage 1c — Interactive learning layer (presentation only; Gate A not required)
+
+Owner authorization: 22 Dec 2026, «Одобряю добавить этап 1c (пункты 1c.1–1c.3) в ROADMAP» (Project Owner in
+Claude chat). Order: **1b.2 first, then 1c.1–1c.3, then 1b.3 onwards.** Game-like, simulation-style learning;
+ideas only from the owner's reference video, no copied graphics, names or text. On-screen texts in Russian,
+marked illustrative (Class C) unless a cited source supports more; full RU/EN localization stays in Stage 6.
+No operational competence assessment here (that is Stage 5).
+
+- [ ] 1c.1 Equipment hotspots: tap a marker on the rig to open a short card (what it is, what it is for).
+- [ ] 1c.2 «Путь раствора»: guided camera tour of the mud circulation (tank, pump, standpipe, drill string, bit, annulus, shaker, tank).
+- [ ] 1c.3 Mini-game «Найди оборудование»: find-the-equipment tasks with points and stars.
 
 ## Stage 2 — Kernel foundation (needs Gate A: ADR-03, 06, 09, 13, 14, 15)
 

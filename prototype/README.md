@@ -17,6 +17,8 @@ Presentation-layer work towards Prototype 0.5; the simulation is unchanged. Meas
   rails, a caged ladder on tank 3 and a caged mast ladder, closed swing gates, mud-pump fluid-end
   platforms; 154 handrail posts and 44 cage segments are instanced (2 more kit meshes). All
   ILLUSTRATIVE (Class C); this is not an access design.
+- **1b.1d** — site clutter: 34 instanced tool chests, drums, crates, pallets and storage containers on the
+  drill floor and site; propane tanks and a jerrycan hidden inside a mud tank since 0.4 are re-placed.
 
 ---
 

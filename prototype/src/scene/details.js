@@ -1,6 +1,7 @@
 // Instanced detail parts (ROADMAP 1b.1a): valves, flanges, unions, pipe stands, gauges;
 // 1b.1b adds cable-tray segments, tray stands, junction boxes and floodlights; 1b.1c adds
-// handrail posts and ladder-cage segments.
+// handrail posts and ladder-cage segments; 1b.1d adds tool boxes, drums, crates, pallets and
+// storage boxes.
 //
 // detail_kit.glb holds each small part ONCE at the origin, one mesh per
 // "<kit>__<material>". rig_details.json lists where each kit part is placed.

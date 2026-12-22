@@ -25,11 +25,12 @@ No commercial, branded or paid assets are included. Brand-like markings are not 
 Project-generated (not third-party): `models/rig_main.glb`, `models/top_drive.glb`,
 `models/rig_layout.json`, `models/detail_kit.glb` and `models/rig_details.json` (Stage 1b.1a
 instanced fittings; Stage 1b.1b cable trays, tray stands, junction boxes and floodlights; Stage
-1b.1c handrail posts and ladder-cage segments) —
+1b.1c handrail posts and ladder-cage segments; Stage 1b.1d tool chests, drums, crates, pallets and
+storage containers) —
 produced by `tools/blender/build_rig.py` from code in this repository. All dimensions and
 placements are **ILLUSTRATIVE (Class C)**; the generic valve, flange, union, pipe-stand, gauge,
 cable-tray, junction-box, floodlight, light-pole and water-tank shapes do not reproduce any
-manufacturer's product. Stages 1b.1b and 1b.1c added no third-party assets.
+manufacturer's product. Stages 1b.1b to 1b.1d added no third-party assets.
 
 Downloaded on 2026-12-18 via the Poly Haven public API (`api.polyhaven.com`, `dl.polyhaven.org`).
 Licence reference: https://polyhaven.com/license
