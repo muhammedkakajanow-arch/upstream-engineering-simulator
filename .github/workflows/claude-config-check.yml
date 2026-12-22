@@ -1,0 +1,27 @@
+name: Claude project config check
+
+# Tests the project hooks in .claude/ on Linux and Windows. The prototype build has its own workflow.
+on:
+  pull_request:
+    paths:
+      - '.claude/**'
+      - '.github/workflows/claude-config-check.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  hooks:
+    name: Hook tests (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test .claude/hooks/tests/hooks.test.mjs
