@@ -11,8 +11,9 @@ Outputs (glTF 2.0 binary, Y-up, metres):
     rig_layout.json  key points used by the runtime (flow path, hose ends)
     detail_kit.glb   small repeated parts (valves, flanges, unions, pipe
                      supports, gauges; 1b.1b: cable-tray segments, tray
-                     stands, junction boxes, floodlights), one node per
-                     <kit>__<material>, authored at the origin (ROADMAP 1b.1a)
+                     stands, junction boxes, floodlights; 1b.1c: handrail
+                     posts, ladder-cage segments), one node per <kit>__<material>,
+                     authored at the origin (ROADMAP 1b.1a)
     rig_details.json instance placements of the kit parts; the runtime
                      draws each <kit>__<material> as ONE THREE.InstancedMesh
 
@@ -211,16 +212,59 @@ def ring(a, mat, c, R, r, axis='y', seg=16, node='static'):
 
 
 def rail(a, p, q, h=1.07, mat='Paint_Yellow', posts=True, node='static'):
-    """Two-rail guard rail with posts (illustrative)."""
+    """Two-rail guard rail with toe board; posts are instanced 'rail_post' parts (illustrative)."""
     P, Q = Vector(p), Vector(q)
     n = max(1, math.ceil((Q - P).length / 1.8))
     if posts:
         for i in range(n + 1):
-            b = P.lerp(Q, i / n)
-            beam(a, mat, tuple(b), (b.x, b.y + h, b.z), 0.05, node=node)
+            post(tuple(P.lerp(Q, i / n)), h)
     for hh in (h, h * 0.5):
         rod(a, mat, (P.x, P.y + hh, P.z), (Q.x, Q.y + hh, Q.z), 0.024, 6, node)
     beam(a, mat, (P.x, P.y + 0.05, P.z), (Q.x, Q.y + 0.05, Q.z), 0.012, 0.1, node=node)
+
+
+POST_H = 1.07  # handrail height of the 'rail_post' kit part at scale 1 (illustrative)
+_POSTS = set()  # positions already holding a post (rails meeting at a corner share it)
+
+
+def post(foot, h=POST_H):
+    """One instanced handrail post standing on 'foot' (three coords), rail height h."""
+    key = tuple(round(v, 2) for v in foot)
+    if key in _POSTS:
+        return
+    _POSTS.add(key)
+    place('rail_post', foot, s=h / POST_H)
+
+
+def gate(a, hinge, end, h=1.0):
+    """Closed swing gate across a handrail opening, hinged at 'hinge' (static, illustrative)."""
+    H, E = Vector(hinge), Vector(end)
+    u = (E - H).normalized()
+    p0, p1 = H + u * 0.07, E - u * 0.07
+    up = Vector((0, 1, 0))
+    for hh in (0.22, h * 0.6, h):
+        rod(a, 'Paint_Red', tuple(p0 + up * hh), tuple(p1 + up * hh), 0.022, 6)
+    for p in (p0, p1):
+        rod(a, 'Paint_Red', tuple(p + up * 0.22), tuple(p + up * h), 0.022, 6)
+    rod(a, 'Paint_Red', tuple(p0 + up * 0.22), tuple(p1 + up * h), 0.016, 5)
+    for hh in (0.35, h - 0.12):
+        cyl(a, 'Steel_Bare', tuple(H + u * 0.045 + up * hh), 0.035, 0.1, seg=8)  # spring hinge barrel
+
+
+def flight(a, p0, p1, width=1.0, rail_h=1.0):
+    """Straight grating stair from p0 (bottom) to p1 (top), running along +-x or +-z."""
+    P0, P1 = Vector(p0), Vector(p1)
+    u = Vector((P1.x - P0.x, 0, P1.z - P0.z)).normalized()
+    side = Vector((abs(u.z), 0, abs(u.x)))  # +x for runs along z, +z for runs along x
+    size = (0.27, 0.04, width) if abs(u.x) > 0.5 else (width, 0.04, 0.27)
+    n = round((P1.y - P0.y) / 0.19)
+    for i in range(1, n + 1):
+        c = P0.lerp(P1, i / n)
+        box(a, 'Grating', (c.x, c.y - 0.02, c.z), size)
+    for k in (-1, 1):
+        o = side * (k * width / 2)
+        beam(a, 'Paint_Yellow', tuple(P0 + o), tuple(P1 + o), 0.06, 0.28, up=(0, 1, 0))
+        rail(a, tuple(P0 + o), tuple(P1 + o), rail_h)
 
 
 # ------------------------------------------------------------- components
@@ -269,6 +313,13 @@ def build_substructure(a):
     rail(a, (-6.15, y, 7.95), (6.15, y, 7.95))
     rail(a, (-6.15, y, -7.95), (1.4, y, -7.95))
     rail(a, (3.6, y, -7.95), (6.15, y, -7.95))
+    # 1b.1c swing gates: V-door (two leaves) and the stair landing entry
+    post((6.15, y, -1.3))
+    post((6.15, y, 1.3))
+    gate(a, (6.15, y, -1.3), (6.15, y, 0.0))
+    gate(a, (6.15, y, 1.3), (6.15, y, 0.0))
+    rail(a, (6.15, y, -7.95), (6.15, y, -7.6))
+    gate(a, (6.15, y, -7.6), (6.15, y, -6.0))
     build_drawworks(a)
     build_cabin(a)
     build_bop(a)
@@ -356,23 +407,13 @@ def build_pipe_rack(a, cz):
 def build_stairs(a):
     x0, x1 = 6.8, 7.8
     xc = (x0 + x1) / 2
-
-    def flight(z0, y0, z1, y1):
-        n = round((y1 - y0) / 0.19)
-        for i in range(1, n + 1):
-            t = i / n
-            box(a, 'Grating', (xc, y0 + (y1 - y0) * t - 0.02, z0 + (z1 - z0) * t), (1.0, 0.04, 0.27))
-        for x in (x0, x1):
-            beam(a, 'Paint_Yellow', (x, y0, z0), (x, y1, z1), 0.06, 0.28, up=(0, 1, 0))
-            rail(a, (x, y0, z0), (x, y1, z1), 1.0)
-
-    flight(-18.0, 0.0, -13.4, 3.5)
+    flight(a, (xc, 0.0, -18.0), (xc, 3.5, -13.4))
     box(a, 'Grating', (xc, 3.48, -12.8), (1.0, 0.05, 1.2))
     for z in (-13.4, -12.2):
         for x in (x0, x1):
             beam(a, 'Paint_Yellow', (x, 0, z), (x, 3.45, z), 0.1)
     rail(a, (x1, 3.5, -13.4), (x1, 3.5, -12.2))
-    flight(-12.2, 3.5, -7.6, FLOOR_Y)
+    flight(a, (xc, 3.5, -12.2), (xc, FLOOR_Y, -7.6))
     box(a, 'Grating', ((6.2 + x1) / 2, FLOOR_Y - 0.02, -6.8), (x1 - 6.2, 0.05, 1.6))
     rail(a, (x1, FLOOR_Y, -7.6), (x1, FLOOR_Y, -6.0))
     rail(a, (6.2, FLOOR_Y, -6.0), (x1, FLOOR_Y, -6.0))
@@ -395,6 +436,23 @@ def build_doghouse(a):
     box(a, 'Grating', (2.5, y - 0.03, -8.3), (2.0, 0.06, 0.9))
     rail(a, (1.5, y, -8.6), (1.5, y, -7.95))
     rail(a, (3.5, y, -8.6), (3.5, y, -7.95))
+
+
+LADDER_Z = -0.6  # mast ladder centre line (illustrative)
+CAGE_SEG = 0.9  # length of one 'cage_seg' kit part at scale 1 (illustrative)
+
+
+def caged_run(p0, p1, outward):
+    """Stack instanced cage segments along a ladder from p0 to p1; 'outward' = climber side."""
+    P0, P1 = Vector(p0), Vector(p1)
+    d = P1 - P0
+    L = d.length
+    u = d.normalized()
+    O = Vector(outward)
+    O = (O - u * O.dot(u)).normalized()  # square to the ladder
+    n = max(1, round(L / CAGE_SEG))
+    for i in range(n):
+        place('cage_seg', tuple(P0 + u * (L * i / n)), tuple(O), up=tuple(u), s=L / (CAGE_SEG * n))
 
 
 def build_mast(a):
@@ -463,19 +521,26 @@ def build_mast(a):
     for p, q in (((-1.8, top, -1.8), (1.8, top, -1.8)), ((-1.8, top, 1.8), (1.8, top, 1.8)),
                  ((-1.8, top, -1.8), (-1.8, top, 1.8)), ((1.8, top, -1.8), (1.8, top, 1.8))):
         rail(a, p, q, 1.0)
-    # ladder on back face
-    lb, lt = (-MAST_BASE + 0.05, y0, 0), (-MAST_TOP_HALF + 0.05, top, 0)
+    # ladder outside the back face, offset to -z so the fast line stays clear; caged from 2.4 m up
+    lb = (-MAST_BASE - 0.24, y0, LADDER_Z)
+    lt = (-MAST_TOP_HALF - 0.24, top, LADDER_Z)
     for s in (-1, 1):
-        beam(a, Y, (lb[0], lb[1], s * 0.24), (lt[0], lt[1], s * 0.24), 0.05, 0.07)
+        beam(a, Y, (lb[0], lb[1], LADDER_Z + s * 0.24), (lt[0], lt[1], LADDER_Z + s * 0.24), 0.05, 0.07)
     n = int(MAST_H / 0.32)
     for i in range(1, n):
         t = i / n
-        x = lb[0] + (lt[0] - lb[0]) * t - 0.03
+        x = lb[0] + (lt[0] - lb[0]) * t
         yy = y0 + MAST_H * t
-        rod(a, Y, (x, yy, -0.24), (x, yy, 0.24), 0.016, 5)
+        rod(a, Y, (x, yy, LADDER_Z - 0.24), (x, yy, LADDER_Z + 0.24), 0.016, 5)
+    for yl in levels:  # stand-off brackets to the back-face girts
+        x = lb[0] + (lt[0] - lb[0]) * (yl - y0) / MAST_H
+        for s in (-1, 1):
+            beam(a, Y, (x, yl, LADDER_Z + s * 0.24), (-mast_half(yl), yl, LADDER_Z + s * 0.24), 0.04)
+    P0, P1 = Vector(lb), Vector(lt)
+    caged_run(tuple(P0.lerp(P1, 2.4 / MAST_H)), tuple(P0.lerp(P1, 1 - 0.2 / MAST_H)), (-1, 0, 0))
 
 
-def build_tank(a, cx, cz, agitators=(-2.75, 2.75), ladder=False, suction_x=None):
+def build_tank(a, cx, cz, agitators=(-2.75, 2.75), suction_x=None):
     L, W = 11.0, 3.0
     for s in (-1, 1):
         box(a, 'Paint_Dark', (cx, 0.15, cz + s * 1.2), (L, 0.3, 0.3))
@@ -499,12 +564,6 @@ def build_tank(a, cx, cz, agitators=(-2.75, 2.75), ladder=False, suction_x=None)
     # (0.4 placed it at cx - 3.0, 6 m away from the pipe it should feed)
     if suction_x is not None:
         rod(a, 'Line_Suction', (suction_x, 0.62, cz + W / 2), (suction_x, 0.62, cz + W / 2 + 0.25), 0.2, 12, caps=True)
-    if ladder:
-        xe = cx + L / 2 + 0.25
-        for s in (-1, 1):
-            beam(a, 'Paint_Yellow', (xe, 0, cz + s * 0.25), (xe, 3.7, cz + s * 0.25), 0.05, 0.07)
-        for i in range(1, 11):
-            rod(a, 'Paint_Yellow', (xe, i * 0.27, cz - 0.25), (xe, i * 0.27, cz + 0.25), 0.016, 5)
 
 
 def build_shaker(a, cx, cz):
@@ -608,9 +667,8 @@ def build_site(a):
     for cz in (-4.6, 4.6):
         build_pipe_rack(a, cz)
     # mud system
-    tanks = [(3.0, True), (-8.75, False), (-20.5, False)]
-    for cx, ladder in tanks:
-        build_tank(a, cx, 14.0, agitators=((2.75,) if cx == 3.0 else (-2.75, 2.75)), ladder=ladder,
+    for cx in (3.0, -8.75, -20.5):
+        build_tank(a, cx, 14.0, agitators=((2.75,) if cx == 3.0 else (-2.75, 2.75)),
                    suction_x=None if cx == 3.0 else cx + 3.0)
     build_shaker(a, 0.5, 14.1)
     build_pump(a, 1, -14.0, 22.0)
@@ -638,6 +696,68 @@ def build_site(a):
         box(a, 'Paint_Dark', (lx + 0.8, 9.5, lz), (0.15, 0.15, 2.2))
         for s in (-1.5, -0.5, 0.5, 1.5):
             box(a, 'Lamp', (lx + 0.95, 9.75, lz + s * 0.48), (0.12, 0.4, 0.42))
+
+
+# ------------------------------------------------------- access completion (1b.1c)
+def build_access(a):
+    """Tank stair, inter-tank walkways, deck end rails with gates, caged tank ladder,
+    pump fluid-end platforms. ILLUSTRATIVE (Class C): a plausible arrangement only, not an
+    access design; no standard, load rating or dimension rule is represented.
+    """
+    deck = 2.77
+    z_lo, z_hi = 14.0 - 1.42, 14.0 + 1.42  # tank side rails
+    br0, br1 = 13.6, 14.4  # walkway between adjacent tanks
+
+    def end_rail(x, gap0, gap1):
+        rail(a, (x, deck, z_lo), (x, deck, gap0))
+        rail(a, (x, deck, gap1), (x, deck, z_hi))
+
+    # deck ends: tank 1 (x -2.5..8.5), tank 2 (-14.25..-3.25), tank 3 (-26..-15)
+    end_rail(8.5, 14.0, 15.0)  # stair head
+    for x in (-2.5, -3.25, -14.25, -15.0):
+        end_rail(x, br0, br1)
+    end_rail(-26.0, 14.25, 14.95)  # ladder head
+
+    # walkways across the two gaps between tanks
+    for x0, x1 in ((-3.25, -2.5), (-15.0, -14.25)):
+        box(a, 'Grating', ((x0 + x1) / 2, deck - 0.03, (br0 + br1) / 2), (x1 - x0, 0.06, br1 - br0))
+        for z in (br0, br1):
+            rail(a, (x0, deck, z), (x1, deck, z))
+            beam(a, 'Paint_Grey', (x0, deck - 0.1, z), (x1, deck - 0.1, z), 0.08)
+
+    # stair at the east end of tank 1: ground -> landing -> deck
+    zc = 14.5
+    box(a, 'Grating', (8.98, deck - 0.03, zc), (0.95, 0.06, 1.0))
+    for z in (14.0, 15.0):
+        beam(a, 'Paint_Yellow', (9.4, 0, z), (9.4, deck - 0.06, z), 0.1)
+        rail(a, (8.5, deck, z), (9.45, deck, z), 1.0)
+    flight(a, (13.0, 0.0, zc), (9.45, deck, zc))
+    gate(a, (8.5, deck, 14.0), (8.5, deck, 15.0))
+
+    # caged ladder at the west end of tank 3
+    lx, lz = -26.24, 14.6
+    for s in (-1, 1):
+        rod(a, 'Paint_Yellow', (lx, 0, lz + s * 0.24), (lx, deck + 1.1, lz + s * 0.24), 0.025, 6)
+        for y in (0.9, 2.3):
+            beam(a, 'Paint_Yellow', (lx, y, lz + s * 0.24), (-26.0, y, lz + s * 0.24), 0.04)
+    for i in range(1, int(deck / 0.3) + 1):
+        rod(a, 'Paint_Yellow', (lx, i * 0.3, lz - 0.24), (lx, i * 0.3, lz + 0.24), 0.016, 5)
+    caged_run((lx, 2.1, lz), (lx, deck + 1.1, lz), (-1, 0, 0))
+    gate(a, (-26.0, deck, 14.25), (-26.0, deck, 14.95))
+
+    # low platform along the fluid end of each mud pump, with a step at the +z end
+    for px in (-14.0, -4.0):
+        x0, x1, z0, z1, y = px + 3.55, px + 4.35, 20.9, 23.2, 0.45
+        box(a, 'Grating', ((x0 + x1) / 2, y - 0.025, (z0 + z1) / 2), (x1 - x0, 0.05, z1 - z0))
+        for x in (x0 + 0.04, x1 - 0.04):
+            for z in (z0 + 0.06, (z0 + z1) / 2, z1 - 0.06):
+                beam(a, 'Paint_Grey', (x, 0, z), (x, y - 0.05, z), 0.07)
+            beam(a, 'Paint_Yellow', (x, y - 0.07, z0), (x, y - 0.07, z1), 0.05, 0.08)
+        rail(a, (x1, y, z0), (x1, y, z1))
+        rail(a, (x0, y, z0), (x1, y, z0))
+        box(a, 'Grating', ((x0 + x1) / 2, y / 2 - 0.02, z1 + 0.15), (x1 - x0, 0.04, 0.28))  # step
+        for x in (x0 + 0.04, x1 - 0.04):
+            beam(a, 'Paint_Grey', (x, 0, z1 + 0.15), (x, y / 2 - 0.04, z1 + 0.15), 0.06)
 
 
 LAYOUT = {}
@@ -701,6 +821,11 @@ KIT_INFO = {
                      'desc': 'wall-mounted junction box 0.40 x 0.50 x 0.20 m with cable glands below; origin = back centre, door faces +Z'},
     'floodlight': {'nominal_r': None, 'shadow': False,
                    'desc': 'floodlight head 0.42 m wide on a yoke; origin = pivot, light aims +X, yoke foot 0.28 m along -Y; no light source, emissive lens only'},
+    # 1b.1c access parts (build_kit_access)
+    'rail_post': {'nominal_r': None, 'shadow': True,
+                  'desc': 'handrail post, rail height 1.07 m at scale 1, with base plate and rail collars; origin = foot, +Y up'},
+    'cage_seg': {'nominal_r': None, 'shadow': True,
+                 'desc': 'ladder cage segment 0.9 m long (+Y): one hoop and five flat bars; origin = ladder centre line at the segment bottom, +X = climber side'},
 }
 
 
@@ -849,6 +974,27 @@ def build_kit_power(a):
         box(a, D, (0, -0.10, s * 0.232), (0.04, 0.24, 0.016), node=n)  # yoke arms
     box(a, D, (0, -0.225, 0), (0.05, 0.03, 0.48), node=n)  # yoke bar
     box(a, D, (0, -0.26, 0), (0.06, 0.04, 0.06), node=n)  # mounting foot
+
+
+def build_kit_access(a):
+    """1b.1c kit parts: handrail post and ladder cage segment (generic, Class C)."""
+    n, Y = 'rail_post', 'Paint_Yellow'
+    box(a, Y, (0, POST_H / 2, 0), (0.05, POST_H, 0.05), node=n)
+    box(a, Y, (0, 0.008, 0), (0.11, 0.016, 0.11), node=n)  # base plate
+    for y in (POST_H, POST_H / 2):
+        box(a, Y, (0, y, 0), (0.068, 0.055, 0.068), node=n)  # rail collar
+
+    n = 'cage_seg'
+    cx, R = 0.34, 0.38  # hoop centre offset and radius (illustrative)
+    hoop = [(0.0, -0.24)]
+    hoop += [(cx + R * math.cos(math.radians(d)), R * math.sin(math.radians(d))) for d in range(-130, 131, 26)]
+    hoop.append((0.0, 0.24))
+    for (xa, za), (xb, zb) in zip(hoop, hoop[1:]):
+        beam(a, Y, (xa, CAGE_SEG / 2, za), (xb, CAGE_SEG / 2, zb), 0.008, 0.055, node=n)
+    for d in (-90, -45, 0, 45, 90):
+        c, sn = math.cos(math.radians(d)), math.sin(math.radians(d))
+        x, z = cx + (R - 0.008) * c, (R - 0.008) * sn
+        beam(a, Y, (x, 0.0, z), (x, CAGE_SEG, z), 0.04, 0.008, up=(c, 0, sn), node=n)
 
 
 DETAILS = {}
@@ -1211,6 +1357,7 @@ if __name__ == '__main__':
     build_piping(main)
     build_pipework_detail(main)
     build_power_lighting(main)
+    build_access(main)
     t1 = export(main, os.path.join(OUT, 'rig_main.glb'))
     td = Asset()
     build_top_drive(td)
@@ -1218,6 +1365,7 @@ if __name__ == '__main__':
     kit = Asset()
     build_kit(kit)
     build_kit_power(kit)
+    build_kit_access(kit)
     t3 = export(kit, os.path.join(OUT, 'detail_kit.glb'))
     kit_tris = kit.tris_by_node
     LAYOUT.update({'units': 'm', 'class': 'C (illustrative)', 'floorY': FLOOR_Y, 'crownY': FLOOR_Y + MAST_H,

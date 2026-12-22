@@ -13,6 +13,10 @@ Presentation-layer work towards Prototype 0.5; the simulation is unchanged. Meas
   supply / return lines to the generators, and a generic water tank with a water line to tank 3. The
   new repeated parts use the same instanced kit (7 more kit meshes). All ILLUSTRATIVE (Class C); the
   floodlights are emissive surfaces only and add no light sources.
+- **1b.1c** — access completion: a stair to the mud-tank decks, walkways between the tanks, deck end
+  rails, a caged ladder on tank 3 and a caged mast ladder, closed swing gates, mud-pump fluid-end
+  platforms; 154 handrail posts and 44 cage segments are instanced (2 more kit meshes). All
+  ILLUSTRATIVE (Class C); this is not an access design.
 
 ---
 
