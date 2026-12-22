@@ -1,30 +1,23 @@
-// DOM layer for the equipment hotspots (ROADMAP 1c.1): marker buttons over the 3D canvas,
-// one information card and a show/hide toggle. State and placement rules live in
-// ../learn/hotspots.js; the scene supplies projected anchors. Presentation only.
-import { tapHotspot, closeHotspot, setHotspotsEnabled, hotspotView, placeOnScreen, declutter, PLACEMENT } from '../learn/hotspots.js';
-import { CLASS_NOTE } from '../learn/equipmentCatalogue.js';
+// DOM layer for the equipment markers (ROADMAP 1c.1, extended for the explorable site): marker
+// buttons over the 3D canvas and a show/hide toggle. The card itself is the sheet of
+// exploreUi.js. State and placement rules live in ../learn/hotspots.js; the scene supplies
+// projected anchors. Presentation only.
+import { setHotspotsEnabled, hotspotView, placeOnScreen, declutter, placeLabels, PLACEMENT } from '../learn/hotspots.js';
 
-export const MIN_MARKER_GAP_PX = 34;
+export const MIN_MARKER_GAP_PX = 30;
+// a marker of this priority shows only when the camera is nearer than this (m)
+export const PRIORITY_RANGE = { 1: 400, 2: 190, 3: 74 };
 
-export function createHotspotLayer({ state, doc = document, onChange = () => {} }) {
-  const $ = (id) => doc.getElementById(id);
-  const root = $('hotspotLayer');
-  const card = $('hotspotCard');
-  const toggle = $('hotspotToggle');
-  const ui = {
-    title: $('hotspotCardTitle'), system: $('hotspotCardSystem'), what: $('hotspotCardWhat'),
-    purpose: $('hotspotCardPurpose'), note: $('hotspotCardNote'), progress: $('hotspotCardProgress'),
-  };
-  ui.note.textContent = CLASS_NOTE;
-
+export function createHotspotLayer({ state, onTap, doc = document, onChange = () => {} }) {
+  const root = doc.getElementById('hotspotLayer');
+  const toggle = doc.getElementById('hotspotToggle');
   const markers = state.list.map((h) => {
     const el = doc.createElement('button');
     el.type = 'button';
-    el.className = 'hotspot';
+    el.className = 'hotspot p' + h.priority;
     el.id = h.id;
     el.dataset.hotspot = h.id;
     el.setAttribute('aria-label', h.title);
-    el.setAttribute('aria-controls', 'hotspotCard');
     el.setAttribute('aria-expanded', 'false');
     const dot = doc.createElement('span');
     dot.className = 'hs-dot';
@@ -34,53 +27,35 @@ export function createHotspotLayer({ state, doc = document, onChange = () => {} 
     label.textContent = h.label;
     el.append(dot, label);
     el.style.display = 'none';
-    el.addEventListener('click', () => { tapHotspot(state, h.id); sync(); });
+    el.addEventListener('click', () => onTap(h.id));
     root.appendChild(el);
-    return { id: h.id, priority: h.priority, el, shown: false, left: NaN, top: NaN, opacity: NaN, scale: NaN };
+    return { item: h, id: h.id, priority: h.priority, labelW: 32 + h.label.length * 7.5, el, shown: false, text: false, left: NaN, top: NaN, opacity: NaN, scale: NaN };
   });
 
   let active = false;
   let blockers = [];
+  let filter = null;
 
   function sync() {
     const v = hotspotView(state);
-    card.hidden = !(active && v.open);
-    if (v.open) {
-      ui.title.textContent = v.open.title;
-      ui.system.textContent = v.system;
-      ui.what.textContent = v.open.what;
-      ui.purpose.textContent = v.open.purpose;
-      ui.progress.textContent = 'Изучено ' + v.viewed + ' из ' + v.total;
-    }
     for (const m of markers) {
-      const isOpen = v.open && v.open.id === m.id;
-      m.el.classList.toggle('active', Boolean(isOpen));
+      const isOpen = Boolean(v.open && v.open.id === m.id);
+      m.el.classList.toggle('active', isOpen);
       m.el.classList.toggle('viewed', state.viewed.has(m.id));
-      m.el.setAttribute('aria-expanded', String(Boolean(isOpen)));
+      m.el.setAttribute('aria-expanded', String(isOpen));
     }
     toggle.setAttribute('aria-pressed', String(v.enabled));
-    toggle.textContent = v.enabled ? 'Метки: вкл' : 'Метки: выкл';
+    root.hidden = !(active && state.enabled);
     onChange({ ...v, open: v.open ? v.open.id : null });
     return v;
   }
-
   function setActive(on) {
     if (on === active) return;
     active = on;
     toggle.hidden = !on;
-    root.hidden = !(on && state.enabled);
     sync();
   }
-
-  toggle.addEventListener('click', () => {
-    setHotspotsEnabled(state, !state.enabled);
-    root.hidden = !(active && state.enabled);
-    sync();
-  });
-  $('hotspotCardClose').addEventListener('click', () => { closeHotspot(state); sync(); });
-  doc.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && state.open) { closeHotspot(state); sync(); }
-  });
+  toggle.addEventListener('click', () => { setHotspotsEnabled(state, !state.enabled); sync(); });
 
   /**
    * projected: scene.project(anchors), same order as state.list; viewport: { width, height }
@@ -90,21 +65,25 @@ export function createHotspotLayer({ state, doc = document, onChange = () => {} 
   function update(projected, viewport, on) {
     setActive(on);
     if (!active || !state.enabled) return 0;
-    const items = markers.map((m, i) => ({
-      id: m.id, priority: m.priority, distance: projected[i].distance,
-      place: placeOnScreen(projected[i], viewport, PLACEMENT, blockers),
-    }));
+    const wide = viewport.width > 700;
+    const items = markers.map((m, i) => {
+      const p = projected[i];
+      const open = state.open === m.id;
+      const range = PRIORITY_RANGE[m.priority] * (wide ? 1 : 0.92);
+      const allowed = filter ? filter(m.item, p) : !m.item.underground;
+      return {
+        id: m.id, priority: m.priority, distance: p.distance, labelW: m.labelW,
+        place: allowed && (open || p.distance < range) ? placeOnScreen(p, viewport, PLACEMENT, blockers) : { visible: false },
+      };
+    });
     const keep = declutter(items, MIN_MARKER_GAP_PX, state.open);
-    let count = 0;
+    const text = placeLabels(items.filter((i) => keep.has(i.id)), state.open, viewport.width);
     items.forEach((it, i) => {
       const m = markers[i];
       const on1 = keep.has(it.id);
-      if (on1 !== m.shown) {
-        m.el.style.display = on1 ? '' : 'none';
-        m.shown = on1;
-      }
+      if (on1 !== m.shown) { m.el.style.display = on1 ? '' : 'none'; m.shown = on1; }
       if (!on1) return;
-      count += 1;
+      if (text.has(it.id) !== m.text) { m.text = !m.text; m.el.classList.toggle('lab', m.text); }
       const p = it.place;
       // written as !(<=) so that the initial NaN values always trigger the first write
       if (!(Math.abs(p.left - m.left) <= 0.3 && Math.abs(p.top - m.top) <= 0.3 && Math.abs(p.scale - m.scale) <= 0.005)) {
@@ -113,23 +92,17 @@ export function createHotspotLayer({ state, doc = document, onChange = () => {} 
         m.scale = p.scale;
         m.el.style.transform = 'translate(' + p.left.toFixed(1) + 'px,' + p.top.toFixed(1) + 'px) scale(' + p.scale.toFixed(3) + ')';
       }
-      if (!(Math.abs(p.opacity - m.opacity) <= 0.01)) {
-        m.opacity = p.opacity;
-        m.el.style.opacity = p.opacity.toFixed(2);
-      }
+      if (!(Math.abs(p.opacity - m.opacity) <= 0.01)) { m.opacity = p.opacity; m.el.style.opacity = p.opacity.toFixed(2); }
     });
-    return count;
-  }
-
-  function close() {
-    if (closeHotspot(state)) sync();
-  }
-
-  /** Screen rectangles of opaque UI (the driller panel) that markers must not show through. */
-  function setBlockers(rects) {
-    blockers = rects.filter(Boolean).map((r) => ({ left: r.left, top: r.top, right: r.right, bottom: r.bottom }));
+    return keep.size;
   }
 
   sync();
-  return { update, sync, close, setBlockers };
+  return {
+    update, sync,
+    /** Screen rectangles of UI that markers must not show through. */
+    setBlockers(rects) { blockers = rects.filter(Boolean).map((r) => ({ left: r.left, top: r.top, right: r.right, bottom: r.bottom })); },
+    /** (item, projected) => boolean; null restores the default (everything above ground). */
+    setFilter(f) { filter = f; },
+  };
 }

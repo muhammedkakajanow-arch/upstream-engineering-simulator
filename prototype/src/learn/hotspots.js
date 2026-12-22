@@ -222,8 +222,7 @@ export function placeOnScreen(p, viewport, opts = PLACEMENT, blockers = []) {
  * Returns the set of ids to show.
  */
 export function declutter(items, minPx, openId = null) {
-  const order = items.filter((i) => i.place.visible).sort((a, b) =>
-    (b.id === openId) - (a.id === openId) || a.priority - b.priority || a.distance - b.distance || (a.id < b.id ? -1 : 1));
+  const order = byImportance(items, openId);
   const kept = [];
   const min2 = minPx * minPx;
   for (const it of order) {
@@ -231,4 +230,28 @@ export function declutter(items, minPx, openId = null) {
     if (!clash) kept.push(it);
   }
   return new Set(kept.map((k) => k.id));
+}
+
+function byImportance(items, openId) {
+  return items.filter((i) => i.place.visible).sort((a, b) =>
+    (b.id === openId) - (a.id === openId) || a.priority - b.priority || a.distance - b.distance || (a.id < b.id ? -1 : 1));
+}
+
+/**
+ * Which of the shown markers get their text: a label is dropped when it would cover another
+ * dot or label or run off the screen. items as in declutter() plus labelW (px, from the dot
+ * centre to the end of the text). The open marker always keeps its label.
+ */
+export function placeLabels(items, openId = null, viewportWidth = Infinity) {
+  const list = byImportance(items, openId);
+  const taken = list.map((i) => ({ id: i.id, x0: i.place.left - 10, x1: i.place.left + 10, y0: i.place.top - 10, y1: i.place.top + 10 }));
+  const out = new Set();
+  for (const i of list) {
+    const r = { x0: i.place.left + 11, x1: i.place.left + (i.labelW || 0), y0: i.place.top - 12, y1: i.place.top + 12 };
+    const free = r.x1 < viewportWidth && !taken.some((t) => t.id !== i.id && r.x0 < t.x1 && r.x1 > t.x0 && r.y0 < t.y1 && r.y1 > t.y0);
+    if (!free && i.id !== openId) continue;
+    out.add(i.id);
+    taken.push({ ...r, id: i.id });
+  }
+  return out;
 }

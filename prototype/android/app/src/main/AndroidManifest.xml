@@ -35,6 +35,12 @@
         </provider>
     </application>
 
+    <!-- Package visibility (Android 11+): find the installed speech engines (UesVoicePlugin) -->
+    <queries>
+        <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>
+        <intent><action android:name="android.speech.action.RECOGNIZE_SPEECH" /></intent>
+    </queries>
+
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />

@@ -4,11 +4,13 @@ import { createSession, dispatch, tick, view, STEPS } from './sim/flowLab.js';
 import { createFreePlay, dispatchFreePlay, tickFreePlay, viewFreePlay, createModeState, selectMode, returnHome } from './sim/freePlay.js';
 import { createRigScene } from './scene/rig.js';
 import { HOTSPOTS } from './learn/equipmentCatalogue.js';
-import { createHotspotState, closeHotspot } from './learn/hotspots.js';
+import { createHotspotState } from './learn/hotspots.js';
 import { createHotspotLayer } from './ui/hotspotLayer.js';
+import { createExplore } from './app/explore.js';
 
 let session = createSession();
 let freePlay = createFreePlay();
+let siteModel = createFreePlay(); // illustrative circulation shown while exploring the site
 const modes = createModeState();
 const homeModel = createState();
 const $ = (id) => document.getElementById(id);
@@ -23,32 +25,48 @@ try {
   document.body.classList.add('no-scene');
 }
 
-// 1c.1 equipment hotspots (presentation only). Markers appear once the rig is shown, in a
-// mode, while no modal overlay is open.
+// Equipment markers and the explorable site (presentation only). Markers appear once the rig is
+// shown, in a mode, while no modal overlay is open. A failure in this layer switches it off and
+// leaves the driller panel, the scene and the simulation running.
 const hotspots = createHotspotState(HOTSPOTS);
 const anchors = HOTSPOTS.map((h) => h.anchor);
 const projected = [];
 let overlayOpen = true;
 let hotspotLayer = null;
+let explore = null;
 try {
   hotspotLayer = createHotspotLayer({
     state: hotspots,
+    onTap: (id) => { if (explore) explore.markerTap(id); },
     onChange: (v) => { diag.hotspots = { total: v.total, enabled: v.enabled, open: v.open, viewed: v.viewed, shown: diag.hotspots ? diag.hotspots.shown : 0 }; },
   });
+  if (scene) {
+    explore = createExplore({
+      scene, hotspots, layer: hotspotLayer, diag, getMode: () => modes.current, setMode: startMode, goHome,
+      command: (action) => { dispatchFreePlay(siteModel, action); render(true); },
+      reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
+    });
+    if (/[?&]debug\b/.test(location.search)) window.__USE_APP = { scene, explore, hotspots };
+  }
 } catch (err) {
+  hotspotLayer = null;
+  explore = null;
   diag.hotspotError = String(err && err.message ? err.message : err);
 }
+if (!scene || !explore) for (const el of document.querySelectorAll('[data-start]')) el.disabled = true;
 
 function startMode(nextMode) {
   if (!selectMode(modes, nextMode)) return;
   if (nextMode === 'guided') session = createSession();
   if (nextMode === 'freePlay') freePlay = createFreePlay();
+  if (nextMode === 'explore') { siteModel = createFreePlay(); dispatchFreePlay(siteModel, 'start'); } // the site is alive when you enter
+  else if (explore) explore.reset();
   render(true);
+  if (nextMode !== 'explore' && explore) scene.director.overview(0);
 }
 function goHome() {
   returnHome(modes);
-  closeHotspot(hotspots);
-  if (hotspotLayer) hotspotLayer.sync();
+  if (explore) { explore.reset(); scene.director.overview(1.6); }
   session = createSession();
   freePlay = createFreePlay();
   render(true);
@@ -97,10 +115,11 @@ function render(force = false) {
   let v;
   if (mode === 'guided') v = view(session);
   else if (mode === 'freePlay') v = viewFreePlay(freePlay);
+  else if (mode === 'explore') v = viewFreePlay(siteModel);
   else v = { phase: 'home', stepId: 'home', model: snapshot(homeModel), feedback: null, completed: 0, summary: null };
   const m = v.model;
   const events = mode === 'freePlay' ? freePlay.model.events : mode === 'guided' ? session.model.events : homeModel.events;
-  diag.step = mode === 'home' ? 'home' : mode === 'freePlay' ? 'freePlay' : v.stepId;
+  diag.step = mode === 'guided' ? v.stepId : mode;
   document.body.dataset.step = diag.step;
 
   $('status').textContent = m.pumpOn ? 'CIRCULATING' : m.spm > 0 ? 'STOPPING' : 'STOPPED';
@@ -129,7 +148,7 @@ function render(force = false) {
   $('home').hidden = mode !== 'home';
   $('briefing').hidden = !(mode === 'guided' && v.phase === 'briefing');
   $('complete').hidden = !(mode === 'guided' && v.phase === 'complete');
-  $('panel').hidden = mode === 'home';
+  $('panel').hidden = mode === 'home' || mode === 'explore';
   $('homeBtn').hidden = mode === 'home';
   $('overlayHomeBtn').hidden = mode === 'home';
   $('restartBtn').hidden = !(mode === 'guided' && v.phase === 'active');
@@ -181,23 +200,15 @@ function render(force = false) {
     ];
     $('summaryBody').innerHTML = rows.map(([k, val]) => '<tr><th scope="row">' + k + '</th><td>' + val + '</td></tr>').join('');
   }
-  updateHotspotBlockers();
+  if (explore) { explore.layout(); explore.syncButtons(); }
   return v;
 }
 
-// The panel is drawn over the canvas; markers under it are hidden instead of showing through.
-// Read only when the UI state changes or the window is resized (one layout read).
-function updateHotspotBlockers() {
-  if (!hotspotLayer) return;
-  const panel = $('panel');
-  hotspotLayer.setBlockers(panel.hidden ? [] : [panel.getBoundingClientRect()]);
-}
-window.addEventListener('resize', updateHotspotBlockers);
-
 // Hotspot markers follow the camera of the frame just drawn. A failure here only switches the
 // markers off; it never stops the render loop or the simulation.
-function updateHotspots() {
+function updateHotspots(model, strokes, dt) {
   try {
+    if (explore) explore.update({ model, strokes }, dt);
     const on = !overlayOpen && modes.current !== 'home' && scene.isReady();
     const shown = hotspotLayer.update(scene.project(anchors, projected), scene.viewport, on);
     if (diag.hotspots) diag.hotspots.shown = shown;
@@ -231,15 +242,16 @@ function frame(now) {
   while (acc >= FIXED_DT) {
     if (modes.current === 'guided') tick(session);
     else if (modes.current === 'freePlay') tickFreePlay(freePlay);
+    else if (modes.current === 'explore') tickFreePlay(siteModel);
     else stepModel(homeModel);
     acc -= FIXED_DT;
   }
   const v = render();
   if (scene) {
     try {
-      const strokes = modes.current === 'guided' ? session.model.strokes : modes.current === 'freePlay' ? freePlay.model.strokes : homeModel.strokes;
+      const strokes = modes.current === 'guided' ? session.model.strokes : modes.current === 'freePlay' ? freePlay.model.strokes : modes.current === 'explore' ? siteModel.model.strokes : homeModel.strokes;
       const drawn = scene.render({ ...v.model, strokesExact: strokes }, dt);
-      if (drawn && hotspotLayer) updateHotspots();
+      if (drawn && hotspotLayer) updateHotspots(v.model, strokes, dt);
     } catch (err) {
       diag.sceneOk = false;
       diag.sceneError = String(err && err.message ? err.message : err);

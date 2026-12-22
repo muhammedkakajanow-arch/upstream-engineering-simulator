@@ -4,28 +4,47 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#10161e" />
-    <title>USE Prototype 0.4 — Guided Lab + Free Play</title>
+    <title>Upstream Engineering Simulator</title>
   </head>
   <body data-step="home">
     <canvas id="scene" aria-hidden="true"></canvas>
-    <!-- 1c.1 equipment hotspots: markers are added by src/ui/hotspotLayer.js -->
+    <!-- equipment markers are added by src/ui/hotspotLayer.js -->
     <div id="hotspotLayer" class="hotspot-layer" role="group" lang="ru" aria-label="Метки оборудования" hidden></div>
-    <button id="hotspotToggle" class="hotspot-toggle" type="button" lang="ru" aria-pressed="true" hidden>Метки: вкл</button>
-    <section id="hotspotCard" class="eq-card" lang="ru" role="dialog" aria-labelledby="hotspotCardTitle" hidden>
-      <header>
-        <p id="hotspotCardSystem" class="kicker"></p>
-        <button id="hotspotCardClose" class="small-btn eq-close" type="button" aria-label="Закрыть карточку">✕</button>
-      </header>
-      <h2 id="hotspotCardTitle"></h2>
-      <h3>Что это</h3>
-      <p id="hotspotCardWhat"></p>
-      <h3>Для чего</h3>
-      <p id="hotspotCardPurpose"></p>
-      <p id="hotspotCardNote" class="eq-note"></p>
-      <p id="hotspotCardProgress" class="eq-progress"></p>
+    <div id="wellLabels" class="hotspot-layer" lang="ru" aria-hidden="true" hidden></div>
+
+    <!-- explorable site (src/app/explore.js): bars, sheet, walking controls -->
+    <div id="topBar" class="topbar" lang="ru">
+      <button id="xHome" class="round" type="button" aria-label="Меню"></button>
+      <span class="spacer"></span>
+      <button id="hotspotToggle" class="round" type="button" aria-label="Метки оборудования" aria-pressed="true" hidden></button>
+      <button id="xSearch" class="round" type="button" aria-label="Поиск и помощник"></button>
+      <button id="xTime" class="round" type="button" aria-label="Время суток"></button>
+      <button id="xSound" class="round" type="button" aria-label="Звуки площадки" aria-pressed="false"></button>
+      <button id="xVoice" class="round" type="button" aria-label="Чтение вслух" aria-pressed="false"></button>
+    </div>
+    <div id="taskHud" class="task-hud" lang="ru" hidden></div>
+    <button id="xInspect" class="inspect" type="button" lang="ru" hidden><span></span></button>
+    <div id="dock" class="dock" lang="ru">
+      <button id="xMinus" class="act" type="button" aria-label="Отдалить"></button>
+      <button id="xPlus" class="act" type="button" aria-label="Приблизить"></button>
+      <button id="xAll" class="act" type="button" aria-label="Вся площадка"><span class="wide">Вся площадка</span></button>
+      <button id="xThird" class="act" type="button" hidden><span></span></button>
+      <button id="xWalk" class="act" type="button"><span>Пешком</span></button>
+      <button id="xNext" class="act main" type="button"><span>По порядку</span></button>
+    </div>
+    <div id="stick" class="stick" aria-hidden="true"><i id="stickKnob"></i></div>
+    <canvas id="miniMap" class="minimap" width="200" height="160" role="img" aria-label="Карта площадки. Нажмите, чтобы перейти в это место."></canvas>
+    <i class="crosshair" aria-hidden="true"></i>
+    <section id="sheet" class="sheet" lang="ru" role="dialog" aria-labelledby="sheetKicker" hidden>
+      <header><p id="sheetKicker" class="kicker"></p><button id="sheetClose" class="round" type="button" aria-label="Закрыть"></button></header>
+      <div id="sheetBody" class="sheet-body"></div>
+      <footer id="sheetActions" class="sheet-actions"></footer>
     </section>
-    <div class="banner" role="note">
-      <span class="long">PROTOTYPE 0.4 — ILLUSTRATIVE MODEL ONLY. Values and behaviour are placeholders, not a validated engineering model and not operational instructions.</span>
+    <p id="toast" class="toast" lang="ru" role="status" hidden></p>
+    <div id="fade" class="fade" aria-hidden="true"></div>
+
+    <div class="banner" id="banner" role="note">
+      <span class="long">PROTOTYPE 0.5 — ILLUSTRATIVE MODEL ONLY. Values and behaviour are placeholders, not a validated engineering model and not operational instructions.</span>
       <span class="short">ILLUSTRATIVE MODEL ONLY — not validated, not operational instructions.</span>
     </div>
 
@@ -74,15 +93,26 @@
 
     <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-label="Simulator mode selection and activity briefing">
       <div class="card">
-        <div id="home">
-          <p class="kicker">Upstream Engineering Simulator · Prototype 0.4</p>
-          <h2 id="homeTitle">Choose your mode</h2>
-          <p class="disclaimer"><b>Illustrative model only.</b> This prototype uses synthetic placeholder behaviour. It is not a validated engineering model, drilling procedure, operating envelope or field-training tool. No values are field settings.</p>
-          <p>Explore the Driller circulation demonstrator in one of two ways:</p>
+        <div id="home" lang="ru">
+          <p class="kicker">Upstream Engineering Simulator</p>
+          <h2 id="homeTitle">Буровая площадка</h2>
+          <button id="exploreModeBtn" class="primary hero" type="button" data-start="explore">Войти на буровую <span>Облетайте и обходите площадку пешком, нажимайте на оборудование и людей</span></button>
+          <h3 class="home-h">Учиться</h3>
           <div class="mode-choices">
-            <button id="guidedModeBtn" class="primary" type="button" data-mode="guided">Guided Lab <span>Follow the four-step Flow Response Lab activity</span></button>
-            <button id="freeModeBtn" class="primary mode-alt" type="button" data-mode="freePlay">Free Play <span>Explore the same illustrative controls without guided steps</span></button>
+            <button class="mode-alt" type="button" data-start="mud-path">Путь раствора <span>Экскурсия по кругу: от ёмкостей до долота и обратно</span></button>
+            <button class="mode-alt" type="button" data-start="site-tour">Знакомство с буровой <span>Обзор площадки по порядку</span></button>
           </div>
+          <h3 class="home-h">Практиковаться</h3>
+          <div class="mode-choices">
+            <button class="mode-alt" type="button" data-start="game">Найди оборудование <span>Без спешки: подсказки, очки и звёзды</span></button>
+            <button id="guidedModeBtn" class="mode-alt" type="button" data-mode="guided">Пульт: урок по шагам <span>Guided Lab: четыре шага с моделью циркуляции</span></button>
+            <button id="freeModeBtn" class="mode-alt" type="button" data-mode="freePlay">Пульт: свободная работа <span>Free Play: те же насосы и приборы без заданий</span></button>
+          </div>
+          <h3 class="home-h">Проверить себя</h3>
+          <div class="mode-choices">
+            <button class="mode-alt" type="button" data-start="quiz">Проверка знаний <span>Вопросы с пояснениями. Это самопроверка, не аттестация</span></button>
+          </div>
+          <p class="disclaimer"><b>Только иллюстрация (класс C).</b> Учебная модель с условными значениями: не проверенная инженерная модель, не инструкция для работы и не допуск к ней.</p>
         </div>
         <div id="briefing" hidden>
           <p class="kicker">Guided activity · Driller · about 2 minutes</p>

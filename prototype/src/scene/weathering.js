@@ -66,6 +66,7 @@ const RULES = [
   { test: /^Line_/, amt: [0.6, 0.45, 0.35, 0.25] },
   { test: /^(Floor_Plate|Grating)$/, amt: [0.45, 0.8, 0.0, 0.35] },
   { test: /^Concrete$/, amt: [0.0, 0.7, 0.45, 0.15] },
+  { test: /^Site_VC$/, amt: [0.22, 0.5, 0.38, 0.25] }, // site models with vertex colours (1d.2)
 ];
 
 /** Strengths for a material name, or null when the material stays clean (glass, lamps, chrome...). */

@@ -8,26 +8,42 @@
 // tag plates and signs (./markings.js).
 // 1c.1: project() maps equipment-hotspot anchors to screen space for the DOM marker layer
 // (src/ui/hotspotLayer.js); the scene itself draws nothing for the hotspots.
+// 1b.3-1b.5, 1c.2, 1d: the whole site (site_main.glb, site_kit.glb), surroundings (./terrain.js),
+// time of day and light pools (./timeOfDay.js, ./worldFx.js), smoke and lamps (./effects.js),
+// crew and vehicles, the schematic well (./subsurface.js) and the camera modes
+// (../nav/cameraDirector.js).
 // The scene only VISUALISES the simulation snapshot; it never computes engineering values.
 import * as THREE from 'three';
-import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js';
 import { buildInstancedDetails } from './details.js';
 import { PROP_PLACEMENTS } from './props.js';
 import { applyWeathering, createWeatherTexture } from './weathering.js';
 import { createMarkings } from './markings.js';
+import { applyWorldFx, createPoolTexture, fxUniforms, setSelection } from './worldFx.js';
+import { TIMES, mixTime } from './timeOfDay.js';
+import { createTerrain, createSky, terrainHeight } from './terrain.js';
+import { createSmoke, createGlow, createWater, createWindsock } from './effects.js';
+import { createCrew } from './crew.js';
+import { createVehicles, wheelTracks } from './vehicles.js';
+import { createSubsurface, WELL_VIEW } from './subsurface.js';
+import { CREW } from '../learn/crewCatalogue.js';
+import { decodeNavGrid, floorAt } from '../nav/navGrid.js';
+import { createCameraDirector, OVERVIEW, START_WALK } from '../nav/cameraDirector.js';
+import { pickItem, rayBox } from '../nav/picking.js';
 
 const BASE = (import.meta.env && import.meta.env.BASE_URL) || './';
 const A = (p) => BASE + 'assets3d/' + p;
 
 // ------------------------------------------------------------ quality tiers
+// scenery: 0 bare ground, 1 fewer shrubs and stones, 2 full; puffs: smoke particles per exhaust;
+// shadowEvery: the shadow map is redrawn every n-th frame (slow movers only, so it does not show)
 export const QUALITY_TIERS = {
-  high: { pixelRatio: 2, shadowMap: 4096, shadows: 'soft', anisotropy: 8, particles: 160, weathering: true },
-  medium: { pixelRatio: 1.5, shadowMap: 2048, shadows: 'soft', anisotropy: 4, particles: 120, weathering: true },
-  low: { pixelRatio: 1, shadowMap: 1024, shadows: 'basic', anisotropy: 2, particles: 80, weathering: false },
+  high: { pixelRatio: 2, shadowMap: 4096, shadows: 'soft', anisotropy: 8, particles: 160, weathering: true, scenery: 2, puffs: 16, shadowEvery: 1 },
+  medium: { pixelRatio: 1.5, shadowMap: 2048, shadows: 'soft', anisotropy: 4, particles: 120, weathering: true, scenery: 1, puffs: 12, shadowEvery: 3 },
+  low: { pixelRatio: 1, shadowMap: 1024, shadows: 'basic', anisotropy: 2, particles: 80, weathering: false, scenery: 1, puffs: 7, shadowEvery: 4 },
   // software WebGL (no GPU, e.g. SwiftShader in emulators): keep the UI thread responsive
-  minimal: { pixelRatio: 1, shadowMap: 0, shadows: 'off', anisotropy: 1, particles: 40, maxFps: 8, weathering: false },
+  minimal: { pixelRatio: 1, shadowMap: 0, shadows: 'off', anisotropy: 1, particles: 40, maxFps: 8, weathering: false, scenery: 0, puffs: 0, shadowEvery: 1 },
 };
 
 export function isSoftwareRenderer(name) {
@@ -83,16 +99,13 @@ export function createRigScene(canvas) {
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0xb7cbe0);
-  scene.fog = new THREE.Fog(0xc3ced6, 120, 720);
+  scene.fog = new THREE.Fog(0xc3ced6, 170, 1150);
 
-  const camera = new THREE.PerspectiveCamera(45, 1, 0.3, 2000);
-  camera.position.set(44, 24, 50);
-  const controls = new OrbitControls(camera, canvas);
-  controls.target.set(-3, 9, 4);
-  controls.enableDamping = true;
-  controls.maxPolarAngle = Math.PI * 0.48;
-  controls.minDistance = 6;
-  controls.maxDistance = 220;
+  const camera = new THREE.PerspectiveCamera(45, 1, 0.3, 2400);
+  const director = createCameraDirector(camera, canvas, { heightAt: terrainHeight });
+  const controls = director.controls;
+  camera.position.set(...OVERVIEW.pos);
+  controls.target.set(...OVERVIEW.target);
   // Benchmark/debug only: ?cam=px,py,pz,tx,ty,tz sets the initial view.
   const camArg = /[?&]cam=([-\d.,]+)/.exec(location.search);
   if (camArg) {
@@ -102,16 +115,31 @@ export function createRigScene(canvas) {
 
   const hemi = new THREE.HemisphereLight(0xdfe9f5, 0x8a7656, 0.35);
   scene.add(hemi);
+  // one directional light: the sun by day, the moon at night
   const sun = new THREE.DirectionalLight(0xfff1dc, 2.6);
-  sun.position.set(-38, 70, 46);
-  sun.target.position.set(-4, 0, 4);
   sun.castShadow = tier.shadows !== 'off';
   sun.shadow.mapSize.set(tier.shadowMap || 512, tier.shadowMap || 512);
-  Object.assign(sun.shadow.camera, { left: -48, right: 48, top: 48, bottom: -48, near: 10, far: 200 });
   sun.shadow.bias = -0.0003;
   sun.shadow.normalBias = 0.04;
   sun.shadow.radius = 3;
+  renderer.shadowMap.autoUpdate = tier.shadowEvery === 1;
   scene.add(sun, sun.target);
+  const sunDir = new THREE.Vector3(...TIMES.day.sunDir);
+  const shadowBox = { half: 0, x: NaN, z: NaN };
+  // whole pad from above; a tighter, sharper box around the player on foot
+  function placeSun(force) {
+    const w = director.mode === 'walk' ? director.walker : null;
+    const half = w ? 30 : 70;
+    const texel = (half * 2) / (tier.shadowMap || 512);
+    const x = w ? Math.round(w.x / (texel * 24)) * texel * 24 : 0, z = w ? Math.round(w.z / (texel * 24)) * texel * 24 : 4;
+    if (!force && half === shadowBox.half && x === shadowBox.x && z === shadowBox.z) return;
+    Object.assign(shadowBox, { half, x, z });
+    sun.target.position.set(x, 0, z);
+    sun.position.set(x, 0, z).addScaledVector(sunDir, 150);
+    Object.assign(sun.shadow.camera, { left: -half, right: half, top: half, bottom: -half, near: 20, far: 290 });
+    sun.shadow.camera.updateProjectionMatrix();
+    renderer.shadowMap.needsUpdate = true;
+  }
 
   // ------------------------------------------------------------- textures
   const texLoader = new THREE.TextureLoader();
@@ -141,33 +169,21 @@ export function createRigScene(canvas) {
     material.needsUpdate = true;
   }
 
-  // ---------------------------------------------------------------- ground
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(2400, 2400), new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0 }));
-  ground.rotation.x = -Math.PI / 2;
-  ground.receiveShadow = true;
-  applySet(ground.material, 'ground', { tint: false, normalScale: 1 }, 2400 / 5);
-  ground.material.metalnessMap = null;
-  ground.material.color.set(0xd2c9bb);
-  scene.add(ground);
-  const pad = new THREE.Mesh(new THREE.PlaneGeometry(96, 72), new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0 }));
-  pad.rotation.x = -Math.PI / 2;
-  pad.position.set(-4, 0.02, 4);
-  pad.receiveShadow = true;
-  applySet(pad.material, 'pad', { tint: false, normalScale: 1 }, 1);
-  pad.material.map.repeat.set(96 / 4, 72 / 4);
-  pad.material.metalnessMap = null;
-  pad.material.color.set(0xc9c4bb);
-  scene.add(pad);
-
-  // --------------------------------------------------------------- sky/IBL
+  // --------------------------------------------------- surroundings, sky/IBL
+  const surface = new THREE.Group(); // everything that is hidden in the underground view
+  scene.add(surface);
+  let terrain = null;
+  const sky = createSky();
+  scene.add(sky.mesh);
+  scene.background = null;
   const pmrem = new THREE.PMREMGenerator(renderer);
   const skyDone = new Promise((resolve) => {
     new RGBELoader().load(A('env/sky_1k.hdr'), (hdr) => {
       hdr.mapping = THREE.EquirectangularReflectionMapping;
       scene.environment = pmrem.fromEquirectangular(hdr).texture;
-      scene.environmentIntensity = 0.85;
-      scene.background = hdr;
-      scene.backgroundIntensity = 0.9;
+      hdr.wrapS = THREE.RepeatWrapping;
+      sky.uniforms.map.value = hdr;
+      sky.uniforms.hasMap.value = 1;
       diag.sky = 'ready';
       resolve();
     }, undefined, (e) => { diag.sky = 'error: ' + (e && e.message ? e.message : e); resolve(); });
@@ -176,7 +192,7 @@ export function createRigScene(canvas) {
   // ------------------------------------------------------------ rig assets
   const rig = new THREE.Group();
   rig.visible = false; // revealed by warmUp() once everything is loaded and compiled
-  scene.add(rig);
+  surface.add(rig);
   const lineMats = {};
   const rods = []; // { obj, baseX, phase }
   let topDrive = null;
@@ -187,6 +203,9 @@ export function createRigScene(canvas) {
   // 1b.2 weathering mask: GPU tiers high and medium only (two extra texture reads per pixel)
   const weatherMap = tier.weathering ? createWeatherTexture(256) : null;
   let weathered = 0;
+  const glowMats = { lamps: [], windows: [] }; // materials that light up in the evening
+  const moving = { rotary: [], shaker: [] };
+  const site = { layout: null, nav: null, smoke: null, glow: null, water: null, sock: null, crew: null, vehicles: null, well: null, dust: -1, ownDust: null };
   function upgradeMaterials(root, { moving = false } = {}) {
     const seen = new Set();
     root.traverse((o) => {
@@ -202,7 +221,11 @@ export function createRigScene(canvas) {
       if (rule) applySet(m, rule.set, rule);
       if (/^Line_/.test(m.name)) lineMats[m.name] = m;
       if (m.name === 'Glass') Object.assign(m, { transparent: true, opacity: 0.55, roughness: 0.05, metalness: 0, envMapIntensity: 1.6 });
-      if (m.name === 'Lamp') { m.emissive.set(0xfff1d0); m.emissiveIntensity = 0.6; }
+      if (m.name === 'Lamp') { m.emissive.set(0xfff1d0); m.emissiveIntensity = 0.6; if (!glowMats.lamps.includes(m)) glowMats.lamps.push(m); }
+      if (m.name === 'Site_Window' || m.name === 'Glass') { m.emissive.set(0xffc879); m.emissiveIntensity = 0; if (!glowMats.windows.includes(m)) glowMats.windows.push(m); }
+      if (m.name === 'Site_Window') { m.roughness = 0.12; m.metalness = 0.2; }
+      if (m.name === 'Site_VC') m.vertexColors = true;
+      applyWorldFx(m);
       if (m.name === 'Chrome') m.envMapIntensity = 1.4;
     });
   }
@@ -217,8 +240,22 @@ export function createRigScene(canvas) {
     json(A('models/rig_layout.json')),
     load(A('models/detail_kit.glb')),
     json(A('models/rig_details.json')),
-  ]).then(([main, td, lay, kit, detailPlan]) => {
+    load(A('models/site_main.glb')),
+    load(A('models/site_kit.glb')),
+    json(A('models/site_details.json')),
+    json(A('models/site_layout.json')),
+    load(A('models/crew.glb')),
+    fetch(A('models/site_nav.bin')).then((r) => { if (!r.ok) throw new Error('site_nav.bin: HTTP ' + r.status); return r.arrayBuffer(); }),
+  ]).then(([main, td, lay, kit, detailPlan, siteMain, siteKit, sitePlan, siteLay, crewGlb, navBuf]) => {
     layout = lay;
+    site.layout = siteLay;
+    site.nav = decodeNavGrid(navBuf);
+    director.setGrid(site.nav);
+    director.clearAt = (x, y, z) => floorAt(site.nav, x, z, y - 1.4, 1.6, 9) !== null;
+    terrain = createTerrain({ applySet, scenery: tier.scenery, hole: siteLay.holes.water_pit });
+    terrain.setGrid(site.nav, wheelTracks());
+    terrain.group.traverse((o) => { if (o.isMesh) applyWorldFx(o.material); });
+    surface.add(terrain.group);
     upgradeMaterials(main.scene);
     upgradeMaterials(td.scene, { moving: true }); // travelling block: pattern moves with it
     upgradeMaterials(kit.scene);
@@ -229,20 +266,144 @@ export function createRigScene(canvas) {
     diag.details = details.stats;
     diag.weathering = { materials: weathered };
     const markings = createMarkings({ anisotropy });
+    markings.group.traverse((o) => { if (o.isMesh) applyWorldFx(o.material); });
     rig.add(markings.group);
     diag.markings = markings.stats;
+    buildSite(siteMain.scene, siteKit.scene, sitePlan, crewGlb.scene, detailPlan);
     main.scene.traverse((o) => {
       const m = /^pump(\d)_rod(\d)/.exec(o.name);
       if (m && o.isMesh) rods.push({ obj: o, baseX: o.position.x, phase: (Number(m[2]) - 1) / 3 });
+      if (o.isMesh && /^rotary__/.test(o.name)) moving.rotary.push(o);
+      if (o.isMesh && /^shaker_deck__/.test(o.name)) moving.shaker.push(o);
     });
     topDrive = td.scene;
     rig.add(topDrive);
     buildDynamic();
     buildFlow();
+    rig.traverse((o) => { if (o.isMesh && o.material.isMeshStandardMaterial) applyWorldFx(o.material); });
+    setTime(timeName, 0);
     return Promise.all([loadProps(), skyDone]);
   }).then(warmUp).then(() => {
     diag.assets = 'ready';
   }).catch((e) => { diag.assets = 'error: ' + (e && e.message ? e.message : e); });
+
+  // the site around the rig, people, vehicles and effects
+  function buildSite(mainScene, kitScene, plan, crewScene, rigPlan) {
+    const L = site.layout;
+    upgradeMaterials(mainScene);
+    upgradeMaterials(kitScene);
+    rig.add(mainScene);
+    const kits = new Map();
+    kitScene.traverse((o) => { if (o.isMesh) { const k = o.name.split('__')[0]; if (!kits.has(k)) kits.set(k, []); kits.get(k).push({ geometry: o.geometry, material: o.material }); } });
+    const inst = buildInstancedDetails(kitScene, plan);
+    rig.add(inst.group);
+    diag.site = inst.stats;
+
+    // lamps: floodlights of the rig (aim = local +X), area and door lamps of the site
+    const lamps = [];
+    const glow = [];
+    const qv = new THREE.Quaternion(), aim = new THREE.Vector3();
+    for (const p of rigPlan.kits.floodlight.instances) {
+      aim.set(1, 0, 0).applyQuaternion(qv.set(p[3], p[4], p[5], p[6]));
+      const onFloor = p[1] > 7 && Math.abs(p[0]) < 7 && p[2] > -10 && p[2] < 8.5;
+      if (p[1] < 14) lamps.push({ pos: [p[0], p[1], p[2]], aim: aim.toArray(), level: onFloor ? 'high' : 'low', gain: 1.15 });
+      glow.push({ pos: [p[0] + aim.x * 0.3, p[1] + aim.y * 0.3, p[2] + aim.z * 0.3], size: 1.7, color: [1, 0.82, 0.55] });
+    }
+    for (const p of L.lamps) { lamps.push({ pos: p, level: 'low', gain: p[1] > 5 ? 1.05 : 0.8 }); glow.push({ pos: [p[0], p[1] - 0.12, p[2]], size: p[1] > 5 ? 1.7 : 0.9, color: [1, 0.8, 0.52] }); }
+    for (const p of L.doorLamps) { lamps.push({ pos: p, level: 'low', gain: 0.55 }); glow.push({ pos: p, size: 0.7, color: [1, 0.74, 0.42] }); }
+    for (const [x, z] of [[15.8, 12], [-20.2, -13]]) { lamps.push({ pos: [x + 0.95, 9.75, z], aim: [0.8, -1, 0], level: 'low', gain: 1.3 }); glow.push({ pos: [x + 1.1, 9.75, z], size: 2.4, color: [1, 0.86, 0.62] }); }
+    for (const p of [[-3, 9, 4.6], [0, 9.3, -8.4]]) lamps.push({ pos: [p[0], p[1] + 1.4, p[2]], level: 'high', gain: 0.6 });
+    createPoolTexture(lamps);
+    // obstruction lights
+    const crown = layout.crownY;
+    glow.push({ pos: [0, crown + 3.6, 0], size: 3.2, color: [1, 0.06, 0.03], kind: 1 }, { pos: [L.mastLight[0], L.mastLight[1] + 0.2, L.mastLight[2]], size: 2.0, color: [1, 0.06, 0.03], kind: 1 });
+    // headlights: two points per driving vehicle, updated every frame
+    site.headAt = glow.length;
+    for (let i = 0; i < 4; i++) glow.push({ pos: [0, -50, 0], size: 1.1, color: [1, 0.88, 0.66] });
+    site.glow = createGlow(glow);
+    rig.add(site.glow.mesh);
+
+    if (tier.puffs > 0) {
+      const src = L.rigExhausts.map((p, i) => ({ pos: p, size: 0.85, rise: 1.15 + (i % 3) * 0.12 }));
+      src.push({ pos: L.smoke[0], size: 0.45, rise: 0.7 });
+      site.smoke = createSmoke(src, tier.puffs);
+      site.dust = createSmoke([{ pos: [0, -20, 0], size: 1.25, rise: 0.22 }, { pos: [0, -20, 0], size: 2.1, rise: 0.3 }], tier.puffs);
+      site.dust.mesh.name = 'dust';
+      rig.add(site.smoke.mesh, site.dust.mesh);
+    }
+    site.water = createWater(L.waterPlane, tier.scenery ? tex('concrete_nor', false, 1) : null);
+    applyWorldFx(site.water.mesh.material);
+    site.sock = createWindsock(L.windsock);
+    applyWorldFx(site.sock.mesh.material);
+    rig.add(site.water.mesh, site.sock.mesh);
+
+    const shadows = tier.shadows !== 'off';
+    site.crew = createCrew(crewScene, L.crewPivots, CREW, { shadows });
+    applyWorldFx(site.crew.material);
+    site.vehicles = createVehicles(kits, L, { shadows });
+    rig.add(site.crew.group, site.vehicles.group);
+    site.well = createSubsurface(applySet);
+    site.well.group.visible = false;
+    scene.add(site.well.group);
+    diag.crew = CREW.length;
+  }
+
+  // ----------------------------------------------------------- time of day
+  let timeName = (/[?&]time=(day|sunset|night)\b/.exec(location.search) || [])[1] || 'day';
+  let timeFrom = mixTime(TIMES[timeName], TIMES[timeName], 0), timeNow = timeFrom, timeT = 1, timeDur = 1;
+  function applyTime(s) {
+    timeNow = s;
+    const under = underground;
+    if (under) sunDir.set(-0.35, 0.35, 0.87); else sunDir.fromArray(s.sunDir);
+    sun.color.setRGB(...(under ? [1, 0.95, 0.88] : s.sun));
+    sun.intensity = under ? 2.4 : s.sunI;
+    hemi.color.setRGB(...(under ? [0.8, 0.85, 0.95] : s.hemiSky));
+    hemi.groundColor.setRGB(...(under ? [0.5, 0.42, 0.34] : s.hemiGround));
+    hemi.intensity = under ? 2.0 : s.hemiI;
+    scene.environmentIntensity = under ? 0.55 : s.env;
+    renderer.toneMappingExposure = under ? 1 : s.exposure;
+    scene.fog.color.setRGB(...s.haze);
+    scene.fog.near = s.fogNear;
+    scene.fog.far = s.fogFar;
+    const u = sky.uniforms;
+    u.gain.value = s.skyGain;
+    u.tint.value.setRGB(...s.skyTint);
+    u.zenith.value.setRGB(...s.zenith);
+    u.haze.value.setRGB(...s.haze);
+    u.hazeAmt.value = s.hazeAmt;
+    u.stars.value = s.stars;
+    u.sunDir.value.copy(sunDir);
+    u.sunColor.value.setRGB(...s.sun).multiplyScalar(s.stars > 0.5 ? 0.14 : 0.55);
+    fxUniforms.fxNight.value = under ? 0 : s.lamps * 1.55;
+    for (const m of glowMats.lamps) m.emissiveIntensity = 0.45 + s.lamps * 2.6;
+    for (const m of glowMats.windows) m.emissiveIntensity = s.windows * 0.95;
+    if (site.glow) site.glow.uniforms.night.value = s.lamps;
+    if (site.vehicles) site.vehicles.beam.night.value = s.lamps;
+    if (site.smoke) { site.smoke.uniforms.color.value.setRGB(...s.smoke); site.dust.uniforms.color.value.setRGB(s.smoke[0] * 1.25, s.smoke[1] * 1.08, s.smoke[2] * 0.86); site.dust.uniforms.opacity.value = 0.16; }
+    placeSun(true);
+  }
+  function setTime(name, seconds = 2.2) {
+    if (!TIMES[name]) return false;
+    timeName = name;
+    timeFrom = timeNow;
+    timeT = seconds > 0 ? 0 : 1;
+    timeDur = seconds || 1;
+    if (seconds <= 0) applyTime(mixTime(TIMES[name], TIMES[name], 1));
+    return true;
+  }
+
+  // ----------------------------------------------------- underground view
+  let underground = false;
+  function setUnderground(on) {
+    if (!site.well || on === underground) return;
+    underground = on;
+    surface.visible = !on;
+    sky.mesh.visible = !on;
+    site.well.group.visible = on;
+    scene.background = on ? new THREE.Color(0x0d0a08) : null;
+    director.setUnderground(on);
+    applyTime(timeNow);
+  }
 
   // First use of a shader program or texture is synchronous in WebGL and, on software
   // renderers (Android emulator), can block the UI thread for many seconds. Upload the
@@ -251,6 +412,7 @@ export function createRigScene(canvas) {
   // not hit a first-use stall (Stage 1b.1a CI finding).
   const TEXTURE_SLOTS = ['map', 'normalMap', 'aoMap', 'roughnessMap', 'metalnessMap', 'emissiveMap'];
   const nextFrame = () => new Promise((resolve) => requestAnimationFrame(() => resolve()));
+  let warming = false; // the canvas keeps its last picture while programs compile
   async function warmUp() {
     const t0 = performance.now();
     try {
@@ -263,11 +425,16 @@ export function createRigScene(canvas) {
         renderer.initTexture(t);
         await nextFrame();
       }
+      rig.visible = true; // compile() walks visible objects only; nothing is drawn meanwhile
+      if (site.well) site.well.group.visible = true;
+      warming = true;
       if (typeof renderer.compileAsync === 'function') await renderer.compileAsync(scene, camera);
       else renderer.compile(scene, camera);
     } catch (e) {
       diag.warmupError = String(e && e.message ? e.message : e);
     }
+    if (site.well) site.well.group.visible = underground;
+    warming = false;
     rig.visible = true;
     await nextFrame();
     await nextFrame();
@@ -348,7 +515,6 @@ export function createRigScene(canvas) {
     shadowInfo.triangles = r.triangles - t0;
   };
 
-  let framed = false;
   const viewport = { width: 1, height: 1 }; // canvas size in CSS pixels at the last drawn frame
   function resize() {
     const w = canvas.clientWidth, h = canvas.clientHeight;
@@ -357,18 +523,8 @@ export function createRigScene(canvas) {
     const pr = renderer.getPixelRatio();
     if (canvas.width !== Math.floor(w * pr) || canvas.height !== Math.floor(h * pr)) {
       renderer.setSize(w, h, false);
-      camera.aspect = w / Math.max(h, 1);
-      camera.fov = camera.aspect < 0.8 ? 62 : 45;
-      // Portrait phones: the control sheet covers the lower half, so shift the
-      // projection centre upwards to keep the rig visible above it.
-      if (camera.aspect < 0.8) camera.setViewOffset(w, h, 0, Math.round(h * 0.2), w, h);
-      else camera.clearViewOffset();
-      if (!framed && !camArg && camera.aspect < 0.8) {
-        // first frame on a portrait screen: pull back so the whole site fits
-        camera.position.sub(controls.target).multiplyScalar(1.35).add(controls.target);
-      }
-      framed = true;
-      camera.updateProjectionMatrix();
+      director.resize(w, h);
+      if (site.glow) site.glow.uniforms.scale.value = h * pr;
     }
   }
 
@@ -387,7 +543,7 @@ export function createRigScene(canvas) {
     if (perf.acc - perf.lastHud > 0.5) {
       perf.lastHud = perf.acc;
       const info = renderer.info.render;
-      hud.textContent = Math.round(perf.ema) + ' FPS · ' + tierName + ' · ' + pixelRatio.toFixed(2) + 'x';
+      hud.textContent = Math.round(perf.ema) + ' FPS' + (document.body.dataset.step === 'explore' ? '' : ' · ' + tierName + ' · ' + pixelRatio.toFixed(2) + 'x');
       diag.perf = {
         fps: Math.round(perf.ema), tier: tierName, pixelRatio, calls: info.calls, triangles: info.triangles,
         shadowCalls: shadowInfo.calls, shadowTriangles: shadowInfo.triangles,
@@ -397,6 +553,9 @@ export function createRigScene(canvas) {
 
   let blockPhase = 0;
   let skipped = 0;
+  let clock = 0;
+  let frameNo = 0;
+  const dustAt = new THREE.Vector3();
   // view: snapshot from the sim; frameDt: real seconds (visual animation only).
   // Returns true when a frame was drawn, false when the frame cap skipped it.
   function render(view, frameDt) {
@@ -407,7 +566,10 @@ export function createRigScene(canvas) {
       frameDt = skipped;
       skipped = 0;
     }
+    if (warming) return false;
     resize();
+    clock += frameDt;
+    frameNo += 1;
     const flowFrac = Math.min(view.flowInGpm / 480, 1);
     const flowing = flowFrac > 0.01;
     const returning = view.flowOutGpm > 4;
@@ -446,16 +608,76 @@ export function createRigScene(canvas) {
       }
     }
 
-    controls.update();
+    // rotary table and shaker follow the illustrative circulation state
+    if (flowing) for (const o of moving.rotary) o.rotation.y -= frameDt * 1.9;
+    for (const o of moving.shaker) o.position.set(flowing || returning ? Math.sin(clock * 61) * 0.006 : 0, flowing || returning ? Math.cos(clock * 61) * 0.009 : 0, 0);
+
+    if (timeT < 1) {
+      timeT = Math.min(1, timeT + frameDt / timeDur);
+      const k = timeT * timeT * (3 - 2 * timeT);
+      applyTime(mixTime(timeFrom, TIMES[timeName], k));
+    }
+    director.update(frameDt);
+    placeSun(false);
+    if (fxUniforms.fxSelAmt.value > 0) fxUniforms.fxSelAmt.value = selAmount * (0.8 + 0.2 * Math.sin(clock * 3.4));
+    if (site.crew && !underground) {
+      const w = director.mode === 'walk' && director.third ? director.walker : null;
+      site.crew.update(clock, frameDt, w ? { x: w.x, y: w.eyeY - 1.68, z: w.z, yaw: w.yaw + Math.PI, stride: w.stride, moving: w.moving } : null);
+      site.vehicles.update(frameDt);
+      site.vehicles.list.forEach((v, i) => {
+        const c = Math.cos(v.yaw), sn = Math.sin(v.yaw);
+        v.heads.forEach((p, k) => site.glow.setPoint(site.headAt + i * 2 + k, [v.pos.x + p[0] * c + p[2] * sn, v.pos.y + p[1], v.pos.z - p[0] * sn + p[2] * c]));
+        if (site.dust) site.dust.trail(i, dustAt.set(v.pos.x - 2.6 * c, v.pos.y + 0.25, v.pos.z + 2.6 * sn), clock);
+      });
+      site.glow.uniforms.time.value = clock;
+      if (site.smoke) { site.smoke.uniforms.time.value = clock; site.dust.uniforms.time.value = clock; }
+      site.water.update(clock);
+      site.sock.update(clock);
+    }
+    if (site.well && underground) site.well.update(frameDt, flowFrac);
+    if (tier.shadowEvery > 1 && frameNo % tier.shadowEvery === 0 && !underground) renderer.shadowMap.needsUpdate = true;
     renderer.render(scene, camera);
     updatePerf(frameDt);
     return true;
   }
 
+  // ------------------------------------------------- selection and picking
+  let selAmount = 0;
+  function highlight(item) {
+    setSelection(item ? item.bounds : null);
+    selAmount = item ? 1 : 0;
+    fxUniforms.fxSelAmt.value = selAmount;
+  }
+  const ray = new THREE.Raycaster();
+  const ndc = new THREE.Vector2();
+  /** What lies under a screen point (CSS px): { crew: id } | { item } | { ground: [x, y, z] } | null. */
+  function pick(px, py, items) {
+    ndc.set((px / viewport.width) * 2 - 1, 1 - (py / viewport.height) * 2);
+    ray.setFromCamera(ndc, camera);
+    const o = ray.ray.origin.toArray(), d = ray.ray.direction.toArray();
+    const hit = pickItem(items, o, d);
+    let who = null;
+    if (site.crew && !underground) for (const c of site.crew.people) {
+      const b = [[c.pos.x - 0.42, c.pos.y, c.pos.z - 0.42], [c.pos.x + 0.42, c.pos.y + 1.85, c.pos.z + 0.42]];
+      const t = rayBox(o, d, b);
+      if (t !== null && t < 70 && (!who || t < who.t)) who = { id: c.id, t };
+    }
+    const big = hit && (hit.item.bounds[1][1] - hit.item.bounds[0][1] < 1 || hit.item.id === 'hs-mast' || hit.item.id === 'hs-camp'); // decks and areas people stand in
+    if (who && (!hit || big || who.t < hit.distance + 0.4)) return { crew: who.id };
+    const g = d[1] < -0.02 ? -o[1] / d[1] : Infinity;
+    if (hit && hit.distance < g + 2) return { item: hit.item };
+    return g < 400 ? { ground: [o[0] + d[0] * g, 0, o[2] + d[2] * g] } : null;
+  }
+  const crewAt = (id) => { const c = site.crew && site.crew.people.find((p) => p.id === id); return c ? [c.pos.x, c.pos.y + 2.15, c.pos.z] : null; };
+
   // 1c.1: hotspot anchors for the camera of the last drawn frame
   const project = (anchors, out) => projectAnchors(camera, anchors, out);
 
-  return { render, tier: tierName, project, viewport, isReady: () => rig.visible };
+  return {
+    render, tier: tierName, project, viewport, isReady: () => rig.visible && !warming,
+    director, setTime, get time() { return timeName; }, setUnderground, get underground() { return underground; },
+    highlight, pick, crewAt, get nav() { return site.nav; }, WELL_VIEW, START_WALK,
+  };
 }
 
 // 1c.1: world anchors [[x, y, z], ...] (m) -> [{ x, y, z (NDC), distance (m), behind }].

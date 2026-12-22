@@ -1,7 +1,7 @@
 import { createState, applyCommand, step, snapshot, FIXED_DT } from './circulation.js';
 
 const COMMANDS = new Set(['start', 'stop', 'spmUp', 'spmDown']);
-const AVAILABLE_MODES = new Set(['guided', 'freePlay']);
+const AVAILABLE_MODES = new Set(['guided', 'freePlay', 'explore']);
 
 export function createModeState() { return { current: 'home' }; }
 export function selectMode(state, mode) {

@@ -1,0 +1,229 @@
+// Camera modes for exploring the site (ROADMAP 1b.5 / 1d.1): orbit with smooth flights between
+// view points, and walking in first or third person on the navigation grid.
+// Presentation only: it reads nothing from the simulation.
+import * as THREE from 'three';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { createWalker, stepWalker, look, WALK } from './walker.js';
+import { nearestFloor } from './navGrid.js';
+import { frameBox } from './picking.js';
+
+export const OVERVIEW = { pos: [68, 46, 82], target: [0, 6, 6] };
+export const OVERVIEW_PORTRAIT = { pos: [62, 62, 118], target: [0, 8, 6] };
+export const START_WALK = { x: 4, z: 46, yaw: 0.05 };
+const REACH = { minX: -120, maxX: 130, minZ: -90, maxZ: 170, minY: -34, maxY: 50 };
+
+const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+
+export function createCameraDirector(camera, canvas, { heightAt = () => 0 } = {}) {
+  const controls = new OrbitControls(camera, canvas);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.09;
+  controls.maxPolarAngle = Math.PI * 0.488;
+  controls.minDistance = 3.5;
+  controls.maxDistance = 260;
+  controls.zoomSpeed = 0.9;
+  controls.panSpeed = 0.9;
+  controls.screenSpacePanning = false;
+
+  let mode = 'orbit';
+  let flight = null;
+  let grid = null;
+  let walker = null;
+  let third = false;
+  let underground = false;
+  let armLength = 0;
+  const input = { forward: 0, right: 0, run: false };
+  const pan = { forward: 0, right: 0, run: false };
+  const inset = { x: 0, y: 0, tx: 0, ty: 0, fw: 1, fh: 1 };
+  const size = { w: 1, h: 1 };
+  let free = null;
+  const v = new THREE.Vector3(), q = new THREE.Vector3();
+  const baseFov = () => (mode === 'walk' ? (size.w / size.h < 0.8 ? 76 : 64) : size.w / size.h < 0.8 ? 62 : 45);
+
+  function applyLens(force) {
+    const fov = baseFov();
+    const near = mode === 'walk' ? 0.08 : 0.3;
+    const moved = Math.abs(inset.x - inset.tx) > 0.4 || Math.abs(inset.y - inset.ty) > 0.4;
+    if (!force && !moved && camera.fov === fov && camera.near === near) return;
+    camera.fov = fov;
+    camera.near = near;
+    camera.aspect = size.w / Math.max(size.h, 1);
+    if (Math.abs(inset.x) > 0.5 || Math.abs(inset.y) > 0.5) camera.setViewOffset(size.w, size.h, Math.round(inset.x), Math.round(inset.y), size.w, size.h);
+    else camera.clearViewOffset();
+    camera.updateProjectionMatrix();
+  }
+
+  /** Visible angles of the screen area that no panel covers. */
+  function freeAngles() {
+    const vf = 2 * Math.atan(Math.tan((baseFov() * Math.PI) / 360) * inset.fh);
+    const hf = 2 * Math.atan(Math.tan((baseFov() * Math.PI) / 360) * (size.w / size.h) * inset.fw);
+    return { vfov: Math.max(0.12, vf), hfov: Math.max(0.12, hf) };
+  }
+
+  function flyTo(pose, seconds = 1.5, done = null) {
+    const to = { pos: new THREE.Vector3(...pose.pos), target: new THREE.Vector3(...pose.target) };
+    if (mode === 'walk') leaveWalk();
+    controls.enabled = false;
+    if (seconds <= 0) {
+      camera.position.copy(to.pos);
+      controls.target.copy(to.target);
+      flight = null;
+      controls.enabled = true;
+      controls.update();
+      if (done) done();
+      return;
+    }
+    // interpolate around the target (distance, azimuth, elevation), which gives an arc, not a cut through the rig
+    const a = new THREE.Spherical().setFromVector3(v.subVectors(camera.position, controls.target));
+    const b = new THREE.Spherical().setFromVector3(v.subVectors(to.pos, to.target));
+    let dTheta = b.theta - a.theta;
+    dTheta = Math.atan2(Math.sin(dTheta), Math.cos(dTheta));
+    const travel = controls.target.distanceTo(to.target);
+    flight = { a, b, dTheta, from: controls.target.clone(), to, t: 0, T: seconds * (0.75 + Math.min(1, travel / 90) * 0.7), hop: Math.min(26, travel * 0.22), done };
+  }
+
+  function enterWalk(at = null) {
+    if (!grid) return false;
+    flight = null;
+    const from = at || { x: controls.target.x, z: controls.target.z, y: 0 };
+    let p = nearestFloor(grid, from.x, from.z, from.y || 0, 14, 0.25) || nearestFloor(grid, from.x, from.z, from.y || 0, 14, 0.9);
+    let yaw = at && at.yaw !== undefined ? at.yaw : Math.atan2(-(controls.target.x - camera.position.x), -(controls.target.z - camera.position.z));
+    if (!p) { p = nearestFloor(grid, START_WALK.x, START_WALK.z, 0, 6); yaw = START_WALK.yaw; }
+    if (!p) return false;
+    walker = createWalker(p[0], p[1], p[2], yaw);
+    walker.pitch = -0.04;
+    mode = 'walk';
+    controls.enabled = false;
+    armLength = third ? 3.1 : 0;
+    applyLens(true);
+    return true;
+  }
+
+  function leaveWalk() {
+    if (mode !== 'walk') return;
+    mode = 'orbit';
+    input.forward = input.right = 0;
+    const f = v.set(-Math.sin(walker.yaw), 0, -Math.cos(walker.yaw));
+    controls.target.set(walker.x + f.x * 6, walker.y + 1.2, walker.z + f.z * 6);
+    camera.position.set(walker.x - f.x * 9, walker.y + 7, walker.z - f.z * 9);
+    controls.enabled = true;
+    applyLens(true);
+    controls.update();
+  }
+
+  function update(dt) {
+    const k = 1 - Math.exp(-dt * 7);
+    if (Math.abs(inset.x - inset.tx) > 0.4 || Math.abs(inset.y - inset.ty) > 0.4) {
+      inset.x += (inset.tx - inset.x) * k;
+      inset.y += (inset.ty - inset.y) * k;
+      if (Math.abs(inset.x - inset.tx) < 0.8) inset.x = inset.tx;
+      if (Math.abs(inset.y - inset.ty) < 0.8) inset.y = inset.ty;
+      applyLens(true);
+    }
+    if (mode === 'walk') {
+      stepWalker(walker, input, grid, dt);
+      const cp = Math.cos(walker.pitch);
+      const d = v.set(-Math.sin(walker.yaw) * cp, Math.sin(walker.pitch), -Math.cos(walker.yaw) * cp);
+      const want = third ? 3.1 : 0;
+      armLength += (want - armLength) * (1 - Math.exp(-dt * 8));
+      camera.position.set(walker.x, walker.eyeY, walker.z);
+      if (armLength > 0.05) {
+        // over the shoulder; the arm shortens when it would leave walkable space
+        const side = 0.42 * (armLength / 3.1);
+        const cx = Math.cos(walker.yaw) * side, cz = -Math.sin(walker.yaw) * side;
+        let L = armLength;
+        for (; L > 0.7; L -= 0.35) if (api.clearAt(walker.x + cx - d.x * L, walker.eyeY + 0.25 - d.y * L, walker.z + cz - d.z * L)) break;
+        camera.position.set(walker.x + cx - d.x * L, Math.max(walker.y + 0.35, walker.eyeY + 0.25 - d.y * L), walker.z + cz - d.z * L);
+      }
+      camera.lookAt(q.copy(camera.position).add(d));
+      return;
+    }
+    if (flight) {
+      flight.t = Math.min(1, flight.t + dt / flight.T);
+      const e = easeInOut(flight.t);
+      const s = new THREE.Spherical(
+        flight.a.radius + (flight.b.radius - flight.a.radius) * e + Math.sin(Math.PI * e) * flight.hop,
+        flight.a.phi + (flight.b.phi - flight.a.phi) * e, flight.a.theta + flight.dTheta * e);
+      controls.target.lerpVectors(flight.from, flight.to.target, e);
+      camera.position.setFromSpherical(s).add(controls.target);
+      if (!underground && !(flight.to.pos.y < 0)) camera.position.y = Math.max(camera.position.y, heightAt(camera.position.x, camera.position.z) + 1.2);
+      camera.lookAt(controls.target);
+      if (flight.t >= 1) { const f = flight.done; flight = null; controls.enabled = true; if (f) f(); }
+      return;
+    }
+    if (pan.forward || pan.right) {
+      const dist = camera.position.distanceTo(controls.target);
+      const sp = Math.min(60, 5 + dist * 0.55) * (pan.run ? 2.2 : 1) * dt;
+      v.subVectors(controls.target, camera.position).setY(0).normalize();
+      q.set(v.x * pan.forward - v.z * pan.right, 0, v.z * pan.forward + v.x * pan.right).multiplyScalar(sp);
+      controls.target.add(q);
+      camera.position.add(q);
+    }
+    const t = controls.target;
+    const cx = THREE.MathUtils.clamp(t.x, REACH.minX, REACH.maxX) - t.x, cy = THREE.MathUtils.clamp(t.y, underground ? REACH.minY : 0, REACH.maxY) - t.y, cz = THREE.MathUtils.clamp(t.z, REACH.minZ, REACH.maxZ) - t.z;
+    if (cx || cy || cz) { t.x += cx; t.y += cy; t.z += cz; camera.position.x += cx; camera.position.y += cy; camera.position.z += cz; }
+    controls.update();
+    if (!underground) {
+      const floor = heightAt(camera.position.x, camera.position.z) + 0.9;
+      if (camera.position.y < floor) camera.position.y = floor;
+    }
+  }
+
+  const api = {
+    controls, input, pan, update, flyTo, enterWalk, leaveWalk,
+    /** Replaced by the scene: is there room for the third-person camera here? */
+    clearAt: () => true,
+    get mode() { return mode; },
+    get flying() { return Boolean(flight); },
+    get walker() { return walker; },
+    get third() { return third; },
+    setGrid(g) { grid = g; },
+    setThird(on) { third = Boolean(on); },
+    setUnderground(on) { underground = Boolean(on); controls.maxPolarAngle = on ? Math.PI * 0.62 : Math.PI * 0.488; },
+    look(dx, dy) { if (mode === 'walk') look(walker, dx, dy); },
+    resize(w, h) {
+      const first = size.w <= 1;
+      size.w = w;
+      size.h = h;
+      if (free) api.setFreeArea(free, first);
+      applyLens(true);
+    },
+    /** Free screen rectangle in CSS px; the view centre moves to its middle. */
+    setFreeArea(r, instant = false) {
+      free = r;
+      if (size.w <= 1) return; // not drawn yet; resize() applies it
+      inset.tx = size.w / 2 - (r.left + r.right) / 2;
+      inset.ty = size.h / 2 - (r.top + r.bottom) / 2;
+      inset.fw = Math.max(0.25, (r.right - r.left) / size.w);
+      inset.fh = Math.max(0.25, (r.bottom - r.top) / size.h);
+      if (instant) { inset.x = inset.tx; inset.y = inset.ty; applyLens(true); }
+    },
+    overview(seconds = 1.8) {
+      const o = size.w / size.h < 0.8 ? OVERVIEW_PORTRAIT : OVERVIEW;
+      // a small free area (driller panel, open sheet) needs more distance
+      const k = Math.min(1.45, Math.max(1, 0.72 / Math.max(0.3, Math.min(inset.fw, inset.fh * 1.05))));
+      flyTo({ pos: o.pos.map((p, i) => o.target[i] + (p - o.target[i]) * k), target: o.target }, seconds);
+    },
+    frame(bounds, { blockers = [], dist = null, target = null, seconds = 1.5, elevations, hint = null } = {}) {
+      const from = v.subVectors(camera.position, controls.target);
+      const azimuth = Math.atan2(from.x, from.z);
+      const pose = frameBox(bounds, { ...freeAngles(), azimuth, blockers, dist, target, hint, ...(elevations ? { elevations } : {}) });
+      flyTo(pose, seconds);
+      return pose;
+    },
+    zoom(f) {
+      if (mode === 'walk') return;
+      const off = v.subVectors(camera.position, controls.target);
+      const len = THREE.MathUtils.clamp(off.length() * f, controls.minDistance, controls.maxDistance);
+      const p = q.copy(controls.target).add(off.setLength(len));
+      flyTo({ pos: p.toArray(), target: controls.target.toArray() }, 0.35);
+    },
+    moveFocus(point) {
+      const off = v.subVectors(camera.position, controls.target).multiplyScalar(0.62);
+      if (off.length() < 9) off.setLength(9);
+      flyTo({ pos: [point[0] + off.x, Math.max(2, point[1] + off.y), point[2] + off.z], target: point }, 1);
+    },
+    dispose() { controls.dispose(); },
+  };
+  return api;
+}
