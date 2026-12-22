@@ -6,6 +6,8 @@
 // detail_kit.glb + rig_details.json (see ./details.js).
 // 1b.2: weathering mask on painted / steel materials (./weathering.js); stains, stripes,
 // tag plates and signs (./markings.js).
+// 1c.1: project() maps equipment-hotspot anchors to screen space for the DOM marker layer
+// (src/ui/hotspotLayer.js); the scene itself draws nothing for the hotspots.
 // The scene only VISUALISES the simulation snapshot; it never computes engineering values.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
@@ -347,8 +349,11 @@ export function createRigScene(canvas) {
   };
 
   let framed = false;
+  const viewport = { width: 1, height: 1 }; // canvas size in CSS pixels at the last drawn frame
   function resize() {
     const w = canvas.clientWidth, h = canvas.clientHeight;
+    viewport.width = w;
+    viewport.height = h;
     const pr = renderer.getPixelRatio();
     if (canvas.width !== Math.floor(w * pr) || canvas.height !== Math.floor(h * pr)) {
       renderer.setSize(w, h, false);
@@ -393,11 +398,12 @@ export function createRigScene(canvas) {
   let blockPhase = 0;
   let skipped = 0;
   // view: snapshot from the sim; frameDt: real seconds (visual animation only).
+  // Returns true when a frame was drawn, false when the frame cap skipped it.
   function render(view, frameDt) {
     if (tier.maxFps) {
       // frame cap for software rendering; animation time accumulates across skipped frames
       skipped += frameDt;
-      if (skipped < 1 / tier.maxFps) return;
+      if (skipped < 1 / tier.maxFps) return false;
       frameDt = skipped;
       skipped = 0;
     }
@@ -443,7 +449,31 @@ export function createRigScene(canvas) {
     controls.update();
     renderer.render(scene, camera);
     updatePerf(frameDt);
+    return true;
   }
 
-  return { render, tier: tierName };
+  // 1c.1: hotspot anchors for the camera of the last drawn frame
+  const project = (anchors, out) => projectAnchors(camera, anchors, out);
+
+  return { render, tier: tierName, project, viewport, isReady: () => rig.visible };
+}
+
+// 1c.1: world anchors [[x, y, z], ...] (m) -> [{ x, y, z (NDC), distance (m), behind }].
+// Uses the camera's current matrixWorldInverse / projectionMatrix (the renderer updates them
+// each drawn frame). Reuses `out` to avoid per-frame allocation.
+const pv = new THREE.Vector3();
+export function projectAnchors(camera, anchors, out = []) {
+  out.length = anchors.length;
+  for (let i = 0; i < anchors.length; i++) {
+    const a = anchors[i];
+    pv.set(a[0], a[1], a[2]).applyMatrix4(camera.matrixWorldInverse);
+    const o = out[i] || (out[i] = {});
+    o.behind = pv.z > -camera.near;
+    o.distance = pv.length();
+    pv.applyMatrix4(camera.projectionMatrix);
+    o.x = pv.x;
+    o.y = pv.y;
+    o.z = pv.z;
+  }
+  return out;
 }

@@ -8,6 +8,22 @@
   </head>
   <body data-step="home">
     <canvas id="scene" aria-hidden="true"></canvas>
+    <!-- 1c.1 equipment hotspots: markers are added by src/ui/hotspotLayer.js -->
+    <div id="hotspotLayer" class="hotspot-layer" role="group" lang="ru" aria-label="Метки оборудования" hidden></div>
+    <button id="hotspotToggle" class="hotspot-toggle" type="button" lang="ru" aria-pressed="true" hidden>Метки: вкл</button>
+    <section id="hotspotCard" class="eq-card" lang="ru" role="dialog" aria-labelledby="hotspotCardTitle" hidden>
+      <header>
+        <p id="hotspotCardSystem" class="kicker"></p>
+        <button id="hotspotCardClose" class="small-btn eq-close" type="button" aria-label="Закрыть карточку">✕</button>
+      </header>
+      <h2 id="hotspotCardTitle"></h2>
+      <h3>Что это</h3>
+      <p id="hotspotCardWhat"></p>
+      <h3>Для чего</h3>
+      <p id="hotspotCardPurpose"></p>
+      <p id="hotspotCardNote" class="eq-note"></p>
+      <p id="hotspotCardProgress" class="eq-progress"></p>
+    </section>
     <div class="banner" role="note">
       <span class="long">PROTOTYPE 0.4 — ILLUSTRATIVE MODEL ONLY. Values and behaviour are placeholders, not a validated engineering model and not operational instructions.</span>
       <span class="short">ILLUSTRATIVE MODEL ONLY — not validated, not operational instructions.</span>

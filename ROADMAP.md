@@ -56,7 +56,7 @@ ideas only from the owner's reference video, no copied graphics, names or text. 
 marked illustrative (Class C) unless a cited source supports more; full RU/EN localization stays in Stage 6.
 No operational competence assessment here (that is Stage 5).
 
-- [ ] 1c.1 Equipment hotspots: tap a marker on the rig to open a short card (what it is, what it is for).
+- [x] 1c.1 Equipment hotspots: tap a marker on the rig to open a short card (what it is, what it is for). 17 markers, Class C texts; report in `prototype/docs/LEARN-1c.md` §1.
 - [ ] 1c.2 «Путь раствора»: guided camera tour of the mud circulation (tank, pump, standpipe, drill string, bit, annulus, shaker, tank).
 - [ ] 1c.3 Mini-game «Найди оборудование»: find-the-equipment tasks with points and stars.
 
