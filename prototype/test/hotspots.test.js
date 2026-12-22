@@ -1,14 +1,25 @@
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
-import { HOTSPOTS, HOTSPOT_SCHEMA, CONTENT_CLASS, SYSTEMS, CLASS_NOTE } from '../src/learn/equipmentCatalogue.js';
+import { HOTSPOTS, HOTSPOT_SCHEMA, CONTENT_CLASS, SYSTEMS, AREAS, AREA_HINTS, CLASS_NOTE } from '../src/learn/equipmentCatalogue.js';
 import {
   validateCatalogue, catalogueInfo, createHotspotState, openHotspot, closeHotspot, tapHotspot,
-  setHotspotsEnabled, hotspotView, placeOnScreen, declutter, PLACEMENT, LABEL_MAX,
+  setHotspotsEnabled, hotspotView, placeOnScreen, declutter, PLACEMENT, LABEL_MAX, SITE_LIMITS, ANCHOR_SLACK_M,
+  cardTexts, spokenTitle,
 } from '../src/learn/hotspots.js';
 import { projectAnchors } from '../src/scene/rig.js';
 
-const clone = () => HOTSPOTS.map((h) => ({ ...h, anchor: [...h.anchor] }));
+const clone = () => structuredClone(HOTSPOTS);
 const byId = (id) => HOTSPOTS.find((h) => h.id === id);
+
+// The markers of item 1c.1. Their ids are stable and every one must stay in the catalogue.
+const FIRST_IDS = ['hs-mud-tanks', 'hs-mud-pump-1', 'hs-mud-pump-2', 'hs-standpipe', 'hs-top-drive', 'hs-drill-string',
+  'hs-flowline', 'hs-shaker', 'hs-mast', 'hs-drawworks', 'hs-drill-floor', 'hs-driller-cabin', 'hs-bop',
+  'hs-bop-accumulator', 'hs-pipe-rack', 'hs-generators', 'hs-vfd-house'];
+// Added for the living site (owner's direction of 22 Dec 2026).
+const SITE_IDS = ['hs-crown-block', 'hs-racking-board', 'hs-doghouse', 'hs-mixing-hopper', 'hs-choke-manifold',
+  'hs-gas-separator', 'hs-cuttings', 'hs-flare', 'hs-fuel-tank', 'hs-water-tank', 'hs-water-pit', 'hs-casing',
+  'hs-crane', 'hs-workshop', 'hs-warehouse', 'hs-chem-store', 'hs-camp', 'hs-gate', 'hs-bit', 'hs-annulus',
+  'hs-wellhead'];
 
 // Candidate records listed in USC-RIG-EQP-REG-001 §6.3–6.5 (Draft; "proposed pending approval").
 const REGISTER_CANDIDATES = new Set([
@@ -24,7 +35,11 @@ describe('equipment hotspot catalogue (1c.1)', () => {
     expect(catalogueInfo()).toEqual({ schema: HOTSPOT_SCHEMA, class: 'C', count: HOTSPOTS.length });
     expect(CONTENT_CLASS).toBe('C');
     expect(CLASS_NOTE).toMatch(/класс C/);
-    expect(HOTSPOTS.length).toBeGreaterThanOrEqual(12);
+    expect(HOTSPOT_SCHEMA).toBe('use.hotspots/2');
+  });
+
+  it('keeps every id of 1c.1 and has every place of the bigger site', () => {
+    expect(HOTSPOTS.map((h) => h.id).sort()).toEqual([...FIRST_IDS, ...SITE_IDS].sort());
   });
 
   it('covers the surface part of the MVP mud-circulation chain with priority-1 markers', () => {
@@ -34,19 +49,98 @@ describe('equipment hotspot catalogue (1c.1)', () => {
       expect(byId(id), id).toBeTruthy();
       expect(byId(id).priority, id).toBe(1);
     }
+    // the part below ground exists only in the schematic view, and the card says so
+    for (const id of ['hs-bit', 'hs-annulus']) {
+      expect(byId(id), id).toMatchObject({ priority: 1, underground: true, area: 'underground' });
+      expect(byId(id).what, id).toMatch(/не в масштабе/);
+    }
+    expect(HOTSPOTS.filter((h) => h.underground).map((h) => h.id).sort()).toEqual(['hs-annulus', 'hs-bit']);
   });
 
-  it('places every anchor on the rig site, above grade and below the crown', () => {
-    // site pad: 96 m x 72 m centred at (-4, 4) (rig.js); crown at y = 47 m (rig_layout.json)
-    for (const h of HOTSPOTS) {
+  it('places every surface anchor on the site or at the flare, above grade and not above the crown', () => {
+    // site plan of 22 Dec 2026: pad x -60..60, z -44..52; the gate is in the berm at z 52 and only
+    // the flare stands outside the pad; the crown platform is at y = 47 m (rig_layout.json) and
+    // its sheaves reach about 50 m
+    for (const h of HOTSPOTS.filter((i) => !i.underground)) {
       const [x, y, z] = h.anchor;
-      expect(x, h.id).toBeGreaterThan(-52);
-      expect(x, h.id).toBeLessThan(44);
-      expect(z, h.id).toBeGreaterThan(-32);
-      expect(z, h.id).toBeLessThan(40);
+      expect(x, h.id).toBeGreaterThan(-60);
+      expect(x, h.id).toBeLessThan(h.id === 'hs-flare' ? 115 : 60);
+      expect(z, h.id).toBeGreaterThan(-44);
+      expect(z, h.id).toBeLessThan(52);
       expect(y, h.id).toBeGreaterThan(0.5);
-      expect(y, h.id).toBeLessThan(47);
+      expect(y, h.id).toBeLessThan(h.id === 'hs-crown-block' ? 52 : 47);
+      // only the lined pit is dug into the ground
+      expect(h.bounds[0][1], h.id).toBeGreaterThanOrEqual(h.id === 'hs-water-pit' ? SITE_LIMITS.surface.minBoundsY : 0);
     }
+  });
+
+  it('places the underground anchors inside the schematic subsurface view', () => {
+    for (const h of HOTSPOTS.filter((i) => i.underground)) {
+      const [lo, hi] = h.bounds;
+      for (const [i, v] of h.anchor.entries()) {
+        expect(v, h.id).toBeGreaterThanOrEqual(lo[i]);
+        expect(v, h.id).toBeLessThanOrEqual(hi[i]);
+      }
+      expect(Math.max(...[lo[0], hi[0], lo[2], hi[2]].map(Math.abs)), h.id).toBeLessThanOrEqual(3);
+      expect(lo[1], h.id).toBeGreaterThanOrEqual(-30);
+      expect(hi[1], h.id).toBeLessThan(0);
+    }
+    expect(byId('hs-bit').bounds[1][1]).toBeLessThan(byId('hs-annulus').bounds[0][1]); // the bit is deeper
+  });
+
+  it('keeps the tap boxes apart, except for things that stand inside the mast', () => {
+    const overlap = (a, b) => a[0].every((lo, i) => Math.min(a[1][i], b[1][i]) - Math.max(lo, b[0][i]) > 1e-6);
+    const nested = [];
+    HOTSPOTS.forEach((a, i) => HOTSPOTS.slice(i + 1).forEach((b) => {
+      if (overlap(a.bounds, b.bounds)) nested.push([a.id, b.id].sort().join(' + '));
+    }));
+    expect(nested.sort()).toEqual(['hs-drill-string + hs-mast', 'hs-mast + hs-racking-board', 'hs-mast + hs-standpipe', 'hs-mast + hs-top-drive']);
+    // so a tap that picks the smallest box still reaches the thing inside
+    const volume = ([lo, hi]) => lo.reduce((v, c, i) => v * (hi[i] - c), 1);
+    for (const id of ['hs-drill-string', 'hs-racking-board', 'hs-standpipe', 'hs-top-drive']) {
+      expect(volume(byId(id).bounds), id).toBeLessThan(volume(byId('hs-mast').bounds));
+    }
+  });
+
+  it('follows the flow direction in the links of the circulation path', () => {
+    // each item names the next one downstream (USC-RIG-EQP-REG-001 §23.5, extended below ground)
+    const loop = ['hs-mud-tanks', 'hs-mud-pump-1', 'hs-standpipe', 'hs-top-drive', 'hs-drill-string', 'hs-bit',
+      'hs-annulus', 'hs-wellhead', 'hs-bop', 'hs-flowline', 'hs-shaker', 'hs-mud-tanks'];
+    for (let i = 0; i + 1 < loop.length; i++) expect(byId(loop[i]).connects[0].to, loop[i]).toBe(loop[i + 1]);
+    // gas path when the preventers are closed: BOP, choke manifold, gas separator, flare
+    const gas = ['hs-bop', 'hs-choke-manifold', 'hs-gas-separator', 'hs-flare'];
+    for (let i = 0; i + 1 < gas.length; i++) expect(byId(gas[i]).connects.map((c) => c.to), gas[i]).toContain(gas[i + 1]);
+    // the separator gives gas to the flare and mud back to the tanks, never gas to the tanks
+    expect(byId('hs-gas-separator').connects.find((c) => c.to === 'hs-mud-tanks').how).toMatch(/раствор/);
+    expect(byId('hs-gas-separator').connects.find((c) => c.to === 'hs-flare').how).toMatch(/газ/);
+  });
+
+  it('gives every area a name, a search hint and at least one item', () => {
+    expect(Object.keys(AREAS)).toEqual(['rig', 'mud', 'wellcontrol', 'pipe', 'power', 'yard', 'camp', 'field', 'underground']);
+    for (const key of Object.keys(AREAS)) {
+      expect(AREA_HINTS[key], key).toMatch(/^Ищите .+\.$/);
+      expect(HOTSPOTS.some((h) => h.area === key), key).toBe(true);
+    }
+  });
+
+  it('writes card texts as short whole sentences that can be read aloud', () => {
+    for (const h of HOTSPOTS) {
+      for (const [key, text] of cardTexts(h)) {
+        expect(text, h.id + ' ' + key).toBe(text.trim());
+        expect(text, h.id + ' ' + key).not.toMatch(/\s{2}|[A-Za-z№]|[А-ЯЁ]{2,}/);
+        expect(text.length, h.id + ' ' + key).toBeLessThanOrEqual(260);
+        if (/^(what|purpose|who)$|\.text$/.test(key)) expect(text, h.id + ' ' + key).toMatch(/^[А-ЯЁ].*\.$/);
+        if (/\.(name|how)$/.test(key)) expect(text, h.id + ' ' + key).toMatch(/^[А-ЯЁ].*[^.]$/);
+      }
+      expect(spokenTitle(h), h.id).not.toMatch(/[A-Za-z№\d]|[А-ЯЁ]{2,}/);
+    }
+    expect(spokenTitle(byId('hs-mud-pump-1'))).toBe('Буровой насос номер один');
+    expect(spokenTitle(byId('hs-shaker'))).toBe('Вибросито');
+  });
+
+  it('names no brand, no standard and no certificate', () => {
+    const all = HOTSPOTS.flatMap((h) => [h.title, h.label, ...h.synonyms, ...cardTexts(h).map(([, t]) => t)]).join(' ').toLowerCase();
+    expect(all).not.toMatch(/koomey|hydril|cameron|national|varco|brandt|уралмаш|бентек|гост|\bapi\b|\biso\b|iadc|сертификат|квалификац|аттестац/);
   });
 
   it('points only at candidate records that exist in the equipment register, each at most once', () => {
@@ -70,23 +164,65 @@ describe('equipment hotspot catalogue (1c.1)', () => {
 
     const bad = clone();
     bad[0].system = 'offshore';
-    bad[1].priority = 3;
+    bad[1].priority = 4;
     bad[2].anchor = [0, NaN, 0];
     bad[3].label = 'Очень длинная подпись';
     bad[4].registerCandidate = 'MP-1';
     bad[5].id = 'Mud Pump';
     const text = validateCatalogue(bad).join('\n');
     expect(text).toMatch(/unknown system/);
-    expect(text).toMatch(/priority must be 1 or 2/);
+    expect(text).toMatch(/priority must be 1, 2 or 3/);
     expect(text).toMatch(/anchor must be/);
     expect(text).toMatch(new RegExp('label longer than ' + LABEL_MAX));
     expect(text).toMatch(/registerCandidate must be/);
     expect(text).toMatch(/id must match/);
     expect(validateCatalogue([])).toEqual(['catalogue must be a non-empty array']);
+    expect(validateCatalogue([null]).join()).toMatch(/entry must be an object/);
   });
 
-  it('names a known system for every entry', () => {
+  // one deliberate fault per case: the validator must name exactly that fault
+  const faults = [
+    ['who missing', (h) => { delete h.who; }, /who is empty/],
+    ['digit in who', (h) => { h.who = 'Здесь работают 2 человека.'; }, /who contains a digit/],
+    ['digit in a part', (h) => { h.parts[0].text = 'Длина 12 метров.'; }, /parts\[0\]\.text contains a digit/],
+    ['digit in a link', (h) => { h.connects[0].how = 'Подаёт 30 литров'; }, /connects\[0\]\.how contains a digit/],
+    ['abbreviation in a text', (h) => { h.purpose = 'Питает ПВО.'; }, /purpose cannot be spoken/],
+    ['Latin letters in a text', (h) => { h.what = 'Контейнер VFD.'; }, /what cannot be spoken/],
+    ['title without a spoken form', (h) => { h.title = 'Насос № 3'; delete h.say; }, /title needs a spoken variant/],
+    ['too few parts', (h) => { h.parts = h.parts.slice(0, 1); }, /parts must have 2 to 5/],
+    ['no parts', (h) => { delete h.parts; }, /parts must have 2 to 5/],
+    ['no links', (h) => { h.connects = []; }, /connects must have 1 to 3/],
+    ['link to nowhere', (h) => { h.connects[0].to = 'hs-nowhere'; }, /connects to unknown id hs-nowhere/],
+    ['link to itself', (h) => { h.connects[0].to = h.id; }, /connects to itself/],
+    ['the same link twice', (h) => { h.connects = [h.connects[0], h.connects[0]]; }, /connects twice/],
+    ['no synonyms', (h) => { h.synonyms = []; }, /synonyms must be a list/],
+    ['capital synonyms', (h) => { h.synonyms = ['Насос', 'pump']; }, /synonyms must be lowercase/],
+    ['only Russian synonyms', (h) => { h.synonyms = ['насос']; }, /Russian and English/],
+    ['unknown area', (h) => { h.area = 'sea'; }, /unknown area/],
+    ['no bounds', (h) => { delete h.bounds; }, /bounds must be \[\[/],
+    ['turned bounds', (h) => { h.bounds.reverse(); }, /bounds must be ordered/],
+    ['anchor far from the box', (h) => { h.anchor[1] = h.bounds[1][1] + ANCHOR_SLACK_M + 0.1; }, /anchor is not in or near/],
+    ['anchor off the site', (h) => { h.anchor[0] += 500; h.bounds[0][0] += 500; h.bounds[1][0] += 500; }, /outside the site limits/],
+    ['surface item below grade', (h) => { h.bounds[0][1] = -9; }, /bounds are outside the height limits/],
+    ['underground flag on a surface area', (h) => { h.underground = true; }, /belong to the area underground/],
+  ];
+  it.each(faults)('finds the fault: %s', (_name, breakIt, message) => {
+    const list = clone();
+    breakIt(list[1]);
+    expect(validateCatalogue(list).join('\n')).toMatch(message);
+  });
+
+  it('does not let an underground item leave the subsurface view', () => {
+    const list = clone();
+    const bit = list.find((h) => h.id === 'hs-bit');
+    bit.anchor = [0, 5, 0];
+    bit.bounds = [[-3, 4, -3], [3, 6, 3]];
+    expect(validateCatalogue(list).join('\n')).toMatch(/hs-bit: anchor is outside the site limits/);
+  });
+
+  it('names a known system for every entry and uses every system', () => {
     for (const h of HOTSPOTS) expect(SYSTEMS[h.system], h.id).toBeTruthy();
+    for (const key of Object.keys(SYSTEMS)) expect(HOTSPOTS.some((h) => h.system === key), key).toBe(true);
   });
 });
 
@@ -191,12 +327,16 @@ describe('hotspot anchors in the default views', () => {
     c.updateProjectionMatrix();
     return c;
   }
-  const anchors = HOTSPOTS.map((h) => h.anchor);
+  // This view shows the rig itself. The camp, the yard and the flare lie outside it and are
+  // reached by moving the camera, and underground markers belong to the subsurface view.
+  const atRig = HOTSPOTS.filter((h) => FIRST_IDS.includes(h.id));
+  const anchors = atRig.map((h) => h.anchor);
 
-  it('shows every marker on a desktop screen at the start (before decluttering)', () => {
+  it('shows every rig marker of 1c.1 on a desktop screen at the start (before decluttering)', () => {
+    expect(atRig.length).toBe(17);
     const p = projectAnchors(camera(1280 / 800, 45), anchors);
     const vp = { width: 1280, height: 800 };
-    p.forEach((q, i) => expect(placeOnScreen(q, vp).visible, HOTSPOTS[i].id).toBe(true));
+    p.forEach((q, i) => expect(placeOnScreen(q, vp).visible, atRig[i].id).toBe(true));
   });
 
   it('keeps the mud-circulation markers on a portrait phone screen at the start', () => {
@@ -205,7 +345,8 @@ describe('hotspot anchors in the default views', () => {
     c.setViewOffset(412, 915, 0, Math.round(915 * 0.2), 412, 915);
     c.updateProjectionMatrix();
     const p = projectAnchors(c, anchors);
-    HOTSPOTS.forEach((h, i) => {
+    expect(atRig.filter((h) => h.priority === 1).length).toBe(HOTSPOTS.filter((h) => h.priority === 1 && !h.underground).length);
+    atRig.forEach((h, i) => {
       if (h.priority === 1) expect(placeOnScreen(p[i], { width: 412, height: 915 }).visible, h.id).toBe(true);
     });
   });

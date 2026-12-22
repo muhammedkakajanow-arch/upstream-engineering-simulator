@@ -238,9 +238,16 @@ def post(foot, h=POST_H):
     place('rail_post', foot, s=h / POST_H)
 
 
-def gate(a, hinge, end, h=1.0):
-    """Closed swing gate across a handrail opening, hinged at 'hinge' (static, illustrative)."""
+def gate(a, hinge, end, h=1.0, swing=0.0):
+    """Swing gate across a handrail opening, hinged at 'hinge' (static, illustrative).
+
+    swing turns the leaf about the hinge (radians about +Y): the gates at the two stair heads
+    stand open so that a player on foot can pass (ROADMAP 1d.1)."""
     H, E = Vector(hinge), Vector(end)
+    if swing:
+        d = E - H
+        c, s = math.cos(swing), math.sin(swing)
+        E = H + Vector((c * d.x + s * d.z, d.y, -s * d.x + c * d.z))
     u = (E - H).normalized()
     p0, p1 = H + u * 0.07, E - u * 0.07
     up = Vector((0, 1, 0))
@@ -301,8 +308,12 @@ def build_substructure(a):
     box(a, 'Floor_Plate', (0, FLOOR_Y - 0.15, 0), (12.4, 0.3, 16.0))
     # rotary table
     box(a, 'Paint_Grey', (0, FLOOR_Y, 0), (2.0, 0.3, 2.0), bevel=0.03)
-    cyl(a, 'Steel_Bare', (0, FLOOR_Y + 0.18, 0), 0.75, 0.06, seg=32)
-    cyl(a, 'Paint_Dark', (0, FLOOR_Y + 0.2, 0), 0.32, 0.08, seg=24)
+    # turning part (node 'rotary', spun at runtime about the well axis, 1b.4)
+    cyl(a, 'Steel_Bare', (0, FLOOR_Y + 0.18, 0), 0.75, 0.06, seg=32, node='rotary')
+    cyl(a, 'Paint_Dark', (0, FLOOR_Y + 0.2, 0), 0.32, 0.08, seg=24, node='rotary')
+    for k in range(4):
+        t = math.pi / 2 * k
+        box(a, 'Paint_Dark', (0.52 * math.cos(t), FLOOR_Y + 0.225, 0.52 * math.sin(t)), (0.16, 0.05, 0.16), yaw=-t, node='rotary')
     # mousehole
     cyl(a, 'Paint_Dark', (1.6, FLOOR_Y + 0.05, -1.4), 0.18, 0.1, seg=12)
     # floor guard rails (gaps: V-door, stairs landing, doghouse bridge, standpipe)
@@ -321,7 +332,7 @@ def build_substructure(a):
     gate(a, (6.15, y, -1.3), (6.15, y, 0.0))
     gate(a, (6.15, y, 1.3), (6.15, y, 0.0))
     rail(a, (6.15, y, -7.95), (6.15, y, -7.6))
-    gate(a, (6.15, y, -7.6), (6.15, y, -6.0))
+    gate(a, (6.15, y, -7.6), (6.15, y, -6.0), swing=-math.pi / 2)  # stands open, inwards
     build_drawworks(a)
     build_cabin(a)
     build_bop(a)
@@ -572,9 +583,9 @@ def build_shaker(a, cx, cz):
     y = 2.77
     box(a, 'Paint_Grey', (cx, y + 0.3, cz + 0.2), (1.9, 0.6, 2.6), bevel=0.03)
     for s in (-1, 1):
-        beam(a, 'Paint_Blue', (cx + s * 0.88, y + 0.9, cz - 1.0), (cx + s * 0.88, y + 1.25, cz + 1.4), 0.12, 0.6, up=(0, 1, 0))
-        cyl(a, 'Paint_Dark', (cx + s * 1.1, y + 1.25, cz + 0.2), 0.22, 0.4, axis='x', seg=16)
-    beam(a, 'Grating', (cx, y + 0.75, cz - 0.95), (cx, y + 1.05, cz + 1.35), 1.6, 0.04, up=(0, 1, 0))
+        beam(a, 'Paint_Blue', (cx + s * 0.88, y + 0.9, cz - 1.0), (cx + s * 0.88, y + 1.25, cz + 1.4), 0.12, 0.6, up=(0, 1, 0), node='shaker_deck')
+        cyl(a, 'Paint_Dark', (cx + s * 1.1, y + 1.25, cz + 0.2), 0.22, 0.4, axis='x', seg=16, node='shaker_deck')
+    beam(a, 'Grating', (cx, y + 0.75, cz - 0.95), (cx, y + 1.05, cz + 1.35), 1.6, 0.04, up=(0, 1, 0), node='shaker_deck')  # vibrates at runtime (1b.4)
     box(a, 'Paint_Grey', (cx, y + 1.5, cz - 1.15), (1.8, 0.75, 0.6), bevel=0.03)  # header box / possum belly
 
 
@@ -734,7 +745,7 @@ def build_access(a):
         beam(a, 'Paint_Yellow', (9.4, 0, z), (9.4, deck - 0.06, z), 0.1)
         rail(a, (8.5, deck, z), (9.45, deck, z), 1.0)
     flight(a, (13.0, 0.0, zc), (9.45, deck, zc))
-    gate(a, (8.5, deck, 14.0), (8.5, deck, 15.0))
+    gate(a, (8.5, deck, 14.0), (8.5, deck, 15.0), swing=-math.pi / 2)  # stands open, inwards
 
     # caged ladder at the west end of tank 3
     lx, lz = -26.24, 14.6

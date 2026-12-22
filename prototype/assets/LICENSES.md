@@ -34,5 +34,13 @@ manufacturer's product. Stages 1b.1b to 1b.2 added no third-party assets; the 1b
 stains, stripes, plates and signs are generated at runtime by `src/scene/weathering.js` and
 `src/scene/markings.js`.
 
+**Site assets (project-generated, not third-party):** `models/site_main.glb`, `models/site_kit.glb`,
+`models/crew.glb`, `models/site_details.json` and `models/site_layout.json` are produced by
+`tools/blender/build_site.py` and `tools/blender/site_mesh.py` from code in this repository (camp,
+workshop, stores, vehicles, crane, choke manifold, gas separator, pits, flare, berm, crew figure).
+They contain no third-party geometry or textures, no brand names, logos or readable text, and do not
+reproduce any manufacturer's product. All shapes, sizes, routes and positions are
+**ILLUSTRATIVE (Class C)** and carry no ratings.
+
 Downloaded on 2026-12-18 via the Poly Haven public API (`api.polyhaven.com`, `dl.polyhaven.org`).
 Licence reference: https://polyhaven.com/license

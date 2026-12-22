@@ -1,6 +1,7 @@
 # Stage 1c — Interactive learning layer: build report
 
-Status: **in progress.** Item 1c.1 is done; 1c.2 («Путь раствора») and 1c.3 («Найди оборудование») follow.
+Status: items 1c.1, 1c.2 and 1c.3 are done; §4–§6 describe the learning parts of Stage 1d. The card, the marker layer and the
+catalogue of §1 were extended by Stage 1d: §1 is the record of the first version, §5 lists the changes.
 Presentation layer only: nothing in Stage 1c reads or changes simulation values, and nothing here is an
 operational competence assessment (that is Stage 5). Content class: **ILLUSTRATIVE (Class C)**. This is
 educational prototype software, not a validated engineering model and not operational guidance.
@@ -111,3 +112,46 @@ The markers are DOM elements, not WebGL geometry, so they add no draw calls or t
 
 Screenshots: headless Chromium, software WebGL (desktop tier `high`, phones tier `medium`); device scale 2
 except the landscape view.
+
+## 2. Item 1c.2 — «Путь раствора» and «Знакомство с буровой»
+
+- Objective: after the tour the learner can trace the mud around its loop and say what happens in each part.
+- 13 stops in flow order: tanks, suction line, pump, standpipe, hose and top drive, drill string, **bit and annulus underground**,
+  BOP, return line, shaker, cuttings, tanks again. Each stop has two or three sentences and one sentence «what comes next».
+- The camera flies to every stop and the equipment lights up. The underground view is a schematic section; the text and a note
+  say that it is not to scale. Moving dots show direction only.
+- At the end: put the parts in order. A wrong order gets a hint about the first wrong place and keeps the right beginning.
+- «Знакомство с буровой»: 14 stops from the gate to the flare. Data and logic: `src/learn/tours.js`.
+
+## 3. Item 1c.3 — «Найди оборудование»
+
+- Six tasks (easy) or eight (harder), by name or by function. The learner taps the equipment on the 3D model. Easy: dots without
+  names; harder: no dots.
+- First miss: the area. Second: a stronger hint. Third: the answer is shown. Points are never taken away and there is no clock.
+  One to three stars and a list «Посмотрите ещё раз» at the end. `src/learn/findGame.js`.
+
+## 4. «Проверка знаний» (1d.3)
+
+- 28 questions: choice, order, find on the model, and teaching situations. A run has ten, mixed by kind and topic. One attempt
+  per question, an explanation after each, a summary by topic with «Что повторить».
+- It is a self-check. The screen says that it is no exam, certificate or permission to work. Operational assessment stays in
+  Stage 5. `src/learn/quiz.js`.
+
+## 5. Catalogue version 2
+
+`use.hotspots/2`: 38 items (21 new). New fields: who works here, parts, connections, search words, area, box for tapping and framing,
+spoken title. Rules of §1.3 now cover all card texts, and tests enforce them. Several older texts were corrected (for example the
+BOP title). Pump, standpipe, return line and tank cards also show live values of the illustrative model, marked as Class C.
+
+Statements that rest on general knowledge and were not checked against an opened source: who assembles the wellhead, who checks flare
+and accumulator, who runs the stores, and the use of «культбудка» for the hut at drill-floor level. Sources that were opened: SLB
+Energy Glossary, IADC Lexicon, OSHA drilling eTool, ГОСТ Р 71075-2023, ГОСТ 13862-90 (one page), ЕТКС (assistants, mud mixer). They
+were read as extracts for wording and logic; the content class stays C.
+
+## 6. Search, helper, voice (1d.4, 1d.5)
+
+- Search accepts forms of words, «е» for «ё», small typing errors and English names.
+- The helper maps typed or spoken requests to actions («покажи вибросито», «зачем нужен превентор», «включи ночь») and answers only
+  from the catalogue. It works offline, invents nothing and refuses numbers, procedures and machine control.
+- With the voice on, cards, stops and feedback are read aloud. Everything also stands on the screen.
+- Not tested with learners or on a real phone.

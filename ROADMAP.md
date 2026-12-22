@@ -43,10 +43,10 @@ Budget target: stable **60 FPS** on the owner's phone (Redmi Note 13 Pro+, tier 
   - [x] 1b.1c Access completion: tank stairs, pump-skid walkways, toe boards, swing gates, ladders with cages; handrail posts instanced. Measured in `prototype/docs/BENCHMARK-0.5.md` §4.
   - [x] 1b.1d Drill-floor and site clutter: tool boxes, drums, crates, pallets, storage containers (generic, unbranded); instanced placements. Also re-place the three CC0 propane tanks and one jerrycan that `rig.js` has put inside the footprint of mud tank 3 since 0.4 (found in 1b.1b, see `BENCHMARK-0.5.md` §3.7). Measured in `BENCHMARK-0.5.md` §5.
 - [x] 1b.2 Material weathering: rust, dirt, oil streaks, chipped paint, decals, safety markings and tag plates (generated masks plus CC0 textures); per-material roughness variation. Measured in `prototype/docs/BENCHMARK-0.5.md` §6.
-- [ ] 1b.3 Lighting and atmosphere: golden-hour HDRI variant, baked or screen-space ambient occlusion on the high tier, contact shadows, subtle bloom, haze, dust, steam and flare effects.
-- [ ] 1b.4 Living scene: rotary table, travelling block, shaker, lamp flicker and crew figures (simple low-poly workers with PPE) with idle animations; all purely visual.
-- [ ] 1b.5 Camera and UX: preset viewpoints (overview, drill floor, pumps, tanks), smooth transitions, touch-friendly controls.
-- [ ] 1b.6 Owner device test: APK from CI, frame-time report from the owner's phone; accept or adjust the budget.
+- [x] 1b.3 Lighting and atmosphere: day, sunset and night from one HDRI, light pools of the floodlights, lamp glow, contact shading on the pad, haze, exhaust smoke, dust. Decided against: bloom and screen-space ambient occlusion (full-screen passes, too costly for the phone target) and a flare flame (the flare does not burn in normal drilling). `prototype/docs/BENCHMARK-0.5.md` §7.
+- [x] 1b.4 Living scene: rotary table, travelling block, shaker, blinking obstruction lights, 15 crew figures with PPE and work, walk and signal poses, two driving vehicles, windsock; all purely visual.
+- [x] 1b.5 Camera and UX: a framed view for each of the 38 catalogue items, smooth flights, zoom bar, touch and keyboard control, layout for desktop, phone and landscape.
+- [ ] 1b.6 Owner device test (**waits for the owner**; now covers the whole site of Stage 1d, day and night, orbit and walking): APK from CI, frame-time report from the owner's phone; accept or adjust the budget.
 
 ## Stage 1c — Interactive learning layer (presentation only; Gate A not required)
 
@@ -57,8 +57,25 @@ marked illustrative (Class C) unless a cited source supports more; full RU/EN lo
 No operational competence assessment here (that is Stage 5).
 
 - [x] 1c.1 Equipment hotspots: tap a marker on the rig to open a short card (what it is, what it is for). 17 markers, Class C texts; report in `prototype/docs/LEARN-1c.md` §1.
-- [ ] 1c.2 «Путь раствора»: guided camera tour of the mud circulation (tank, pump, standpipe, drill string, bit, annulus, shaker, tank).
-- [ ] 1c.3 Mini-game «Найди оборудование»: find-the-equipment tasks with points and stars.
+- [x] 1c.2 «Путь раствора»: guided camera tour of the mud circulation (tank, pump, standpipe, drill string, bit, annulus, shaker, tank), 13 stops with a schematic view underground and an ordering exercise. `prototype/docs/LEARN-1c.md` §2.
+- [x] 1c.3 Mini-game «Найди оборудование»: find-the-equipment tasks with points and stars, two levels. `prototype/docs/LEARN-1c.md` §3.
+
+## Stage 1d — Explorable living site (presentation only; Gate A not required)
+
+Owner authorization: 22 Dec 2026, «MASTER AUTONOMOUS MISSION — Transform Upstream Engineering Simulator into a realistic,
+fully interactive 3D drilling-facility simulation» (Project Owner in Claude chat, with a video reference). Scope taken from it:
+everything that is presentation, exploration and learning. It does **not** open Stage 2: the directive itself keeps Gate A.
+Reference analysis and gap table: `prototype/docs/REFERENCE-ANALYSIS-1d.md`. Report: `prototype/docs/SITE-1d.md`.
+
+- [x] 1d.1 Free exploration: tapping equipment and people on the 3D model, walking in first and third person with stairs and collisions, joystick, mini-map.
+- [x] 1d.2 Whole site: camp, workshop, stores, crane, vehicles, water pit, choke manifold, gas separator, flare line, terrain, roads.
+- [x] 1d.3 «Проверка знаний»: self-check with explanations (28 questions). Not a competence assessment (that is Stage 5).
+- [x] 1d.4 Search and offline helper for typed and spoken requests.
+- [x] 1d.5 Reading aloud and spoken questions through the engines of the device or browser; synthesised site sound. **Voice on a real Android phone is not tested yet** (part of 1b.6).
+- [ ] 1d.6 Comparison with DrillScope3D (**blocked**: the APK is in a repository this automation cannot access; the owner has to attach it or put the file into a release of this repository).
+- [ ] 1d.7 Interiors and close-up detail: driller's cabin with a console that shows the illustrative model, doghouse, finer cabin and pump detail.
+- [ ] 1d.8 Component inspection: isolate one piece of equipment (mud pump first), turn it, open its parts one by one.
+- [ ] 1d.9 Performance after the device test of 1b.6: levels of detail, fewer draw calls, texture sizes, as measured.
 
 ## Stage 2 — Kernel foundation (needs Gate A: ADR-03, 06, 09, 13, 14, 15)
 
@@ -66,6 +83,8 @@ No operational competence assessment here (that is Stage 5).
 - [ ] Port the circulation model onto the kernel; keep all existing tests green.
 
 ## Stage 3 — Land rig v1
+
+Note (22 Dec 2026): Stage 1d delivers the visible part of both items as presentation. They stay open here until the kernel exists and equipment has state.
 
 - [ ] Full rig layout (substructure, drawworks, top drive, pipe rack, catwalk, mud system, power).
 - [ ] Navigation: orbit + walk mode; LOD; phone performance budget.

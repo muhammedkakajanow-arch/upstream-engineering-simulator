@@ -1,0 +1,105 @@
+// Site sound (ROADMAP 1d.6), synthesised with Web Audio: diesels, mud pumps in the rhythm of the
+// illustrative pump rate, wind and footsteps. No audio files. Off until the player switches it
+// on. Loudness only follows the distance; it is not an acoustic model or a noise assessment.
+
+export const SOURCES = { gens: [-29, 2, -2], pumps: [-9, 1.5, 22] };
+
+/** 0..1 loudness at a distance in metres. */
+export function loudness(d, ref = 9) {
+  return Math.min(1, (ref / Math.max(ref, d)) ** 1.35);
+}
+
+export function createAmbience(win = window) {
+  const AC = win.AudioContext || win.webkitAudioContext;
+  let ctx = null;
+  let nodes = null;
+  let on = false;
+  let lastStroke = 0;
+  let lastStep = 0;
+  function build() {
+    ctx = new AC();
+    const master = ctx.createGain();
+    master.gain.value = 0;
+    master.connect(ctx.destination);
+    const len = ctx.sampleRate * 2;
+    const noise = ctx.createBuffer(1, len, ctx.sampleRate);
+    const d = noise.getChannelData(0);
+    let b = 0;
+    for (let i = 0; i < len; i++) { b = b * 0.97 + (Math.random() * 2 - 1) * 0.03; d[i] = b * 9; }
+    const loop = (freq, q, type) => {
+      const s = ctx.createBufferSource();
+      s.buffer = noise;
+      s.loop = true;
+      const f = ctx.createBiquadFilter();
+      f.type = type;
+      f.frequency.value = freq;
+      f.Q.value = q;
+      const g = ctx.createGain();
+      g.gain.value = 0;
+      s.connect(f).connect(g).connect(master);
+      s.start();
+      return { f, g };
+    };
+    const wind = loop(420, 0.6, 'bandpass');
+    const diesel = ctx.createGain();
+    diesel.gain.value = 0;
+    const low = ctx.createBiquadFilter();
+    low.type = 'lowpass';
+    low.frequency.value = 210;
+    low.connect(diesel).connect(master);
+    for (const [f, v] of [[37, 0.5], [55.5, 0.34], [74.3, 0.26], [111, 0.12]]) {
+      const o = ctx.createOscillator();
+      o.type = 'sawtooth';
+      o.frequency.value = f;
+      const g = ctx.createGain();
+      g.gain.value = v;
+      o.connect(g).connect(low);
+      o.start();
+    }
+    nodes = { master, wind, diesel, noise };
+  }
+  function burst(freq, dur, gain, type = 'lowpass') {
+    const s = ctx.createBufferSource();
+    s.buffer = nodes.noise;
+    const f = ctx.createBiquadFilter();
+    f.type = type;
+    f.frequency.value = freq;
+    const g = ctx.createGain();
+    const t = ctx.currentTime;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, gain), t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    s.connect(f).connect(g).connect(nodes.master);
+    s.start(t, Math.random());
+    s.stop(t + dur + 0.02);
+  }
+  return {
+    available: () => Boolean(AC),
+    get enabled() { return on; },
+    setEnabled(v) {
+      if (!AC) return false;
+      on = Boolean(v);
+      if (on && !ctx) build();
+      if (ctx) {
+        if (on) ctx.resume();
+        nodes.master.gain.setTargetAtTime(on ? 0.5 : 0, ctx.currentTime, 0.25);
+        if (!on) setTimeout(() => { if (!on && ctx) ctx.suspend(); }, 900);
+      }
+      return on;
+    },
+    /** s: { pos: [x, y, z], strokes, stride, walking, underground } */
+    update(s) {
+      if (!on || !ctx) return;
+      const t = ctx.currentTime;
+      const dist = (p) => Math.hypot(s.pos[0] - p[0], s.pos[1] - p[1], s.pos[2] - p[2]);
+      const k = s.underground ? 0.12 : 1;
+      nodes.diesel.gain.setTargetAtTime(0.36 * loudness(dist(SOURCES.gens), 11) * k, t, 0.3);
+      nodes.wind.g.gain.setTargetAtTime((0.05 + Math.min(0.12, s.pos[1] * 0.0022)) * (1 + 0.4 * Math.sin(t * 0.37)) * k, t, 0.5);
+      nodes.wind.f.frequency.setTargetAtTime(380 + 140 * Math.sin(t * 0.23), t, 0.5);
+      const beat = Math.floor((s.strokes || 0) * 3); // three pistons
+      if (beat !== lastStroke) { lastStroke = beat; burst(150, 0.16, 0.5 * loudness(dist(SOURCES.pumps), 9) * k); }
+      const step = Math.floor((s.stride || 0) / 0.78);
+      if (s.walking && step !== lastStep) { lastStep = step; burst(900, 0.09, 0.1, 'bandpass'); }
+    },
+  };
+}

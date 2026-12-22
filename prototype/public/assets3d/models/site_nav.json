@@ -1,0 +1,13 @@
+{
+ "schema": "use.site-nav/1",
+ "class": "C (illustrative)",
+ "sources": [
+  "rig_main.glb",
+  "detail_kit.glb",
+  "rig_details.json",
+  "site_main.glb",
+  "site_kit.glb",
+  "site_details.json"
+ ],
+ "digest": "dcda01f4bf0b7d434dd664d13d1367d31c6809b72f71bb3d4c06491704e94d8d"
+}
