@@ -16,7 +16,7 @@ export const CONNECTS_RANGE = [1, 3];
 /** An anchor may lie at most this far (m, per axis) outside the item's bounds. */
 export const ANCHOR_SLACK_M = 2;
 /**
- * Where items may be placed (scene metres). surface: the site plan of 22 Dec 2026, from the
+ * Where markers may be placed (scene metres). surface: the site plan of 22 Dec 2026, from the
  * warehouse in the west to the flare in the east and up to the crown; bounds may reach
  * minBoundsY below grade for a pit. underground: the schematic subsurface view.
  */
