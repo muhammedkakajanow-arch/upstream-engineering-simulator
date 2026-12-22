@@ -18,7 +18,8 @@ function readGlbJson(path) {
 }
 
 const Q90Y = [0, Math.SQRT1_2, 0, Math.SQRT1_2]; // +90 deg about +Y: local +X -> world -Z
-const NON_PIPE_KITS = ['cable_tray', 'tray_stand', 'junction_box', 'floodlight'];
+const NON_PIPE_KITS = ['cable_tray', 'tray_stand', 'junction_box', 'floodlight', 'rail_post', 'cage_seg'];
+const CAGE_SEG = 0.9; // cage_seg length at scale 1 (build_rig.py)
 const STAND_H = 0.55; // tray rung plane above grade for a tray_stand at scale 1 (build_rig.py)
 const TRAY_HALF_LEN = 1.0; // cable_tray segment half-length at scale 1
 
@@ -83,7 +84,8 @@ describe('rig detail placements (ROADMAP 1b.1a, 1b.1b)', () => {
     }
     for (const mat of glb.materials) expect(mat.name).not.toMatch(/^Line_/);
     // draw-call budget: one InstancedMesh per kit mesh. 1b.1a used 13, 1b.1b adds 7 (tray,
-    // tray stand, junction box, floodlight); the budget of 24 leaves room for 1b.1c / 1b.1d.
+    // tray stand, junction box, floodlight), 1b.1c adds 2 (rail post, cage segment); the budget
+    // of 24 leaves room for 1b.1d.
     expect(glb.meshes.length).toBeLessThanOrEqual(24);
   });
 
@@ -201,6 +203,51 @@ describe('rig detail placements (ROADMAP 1b.1a, 1b.1b)', () => {
         expect(p[1]).toBeGreaterThan(0.5);
         expect(axisOf(p, [0, 1, 0]).y).toBeGreaterThan(0.999);
         expect(Math.abs(axisOf(p, [0, 0, 1]).y)).toBeLessThan(1e-3); // door faces sideways
+      }
+    });
+  });
+
+  describe('access placements (ROADMAP 1b.1c)', () => {
+    const m = committedManifest();
+    const inst = (k) => m.kits[k].instances;
+
+    it('handrail posts are upright, near unit scale and never doubled at a corner', () => {
+      const posts = inst('rail_post');
+      expect(posts.length).toBeGreaterThanOrEqual(120);
+      const seen = new Set();
+      for (const p of posts) {
+        expect(axisOf(p, [0, 1, 0]).y).toBeGreaterThan(0.999);
+        expect(p[7]).toBeGreaterThanOrEqual(0.85);
+        expect(p[7]).toBeLessThanOrEqual(1.1);
+        const key = [p[0], p[1], p[2]].map((v) => v.toFixed(2)).join(',');
+        expect(seen.has(key), `second post at ${key}`).toBe(false);
+        seen.add(key);
+      }
+    });
+
+    it('cage segments follow a near-vertical ladder, climber side outwards, without gaps', () => {
+      const segs = inst('cage_seg');
+      expect(segs.length).toBeGreaterThanOrEqual(30);
+      const runs = new Map(); // one run per ladder, keyed by its z centre line
+      for (const p of segs) {
+        const along = axisOf(p, [0, 1, 0]);
+        const out = axisOf(p, [1, 0, 0]);
+        expect(along.y).toBeGreaterThan(0.99);
+        expect(out.x).toBeLessThan(-0.99); // both caged ladders are climbed from the west
+        expect(p[1]).toBeGreaterThan(2); // cages start above head height over the ladder foot
+        const key = p[2].toFixed(2);
+        if (!runs.has(key)) runs.set(key, []);
+        runs.get(key).push(p);
+      }
+      expect(runs.size).toBe(2); // mast ladder and tank ladder
+      for (const run of runs.values()) {
+        run.sort((a, b) => a[1] - b[1]);
+        for (let i = 1; i < run.length; i++) {
+          const top = new THREE.Vector3(0, CAGE_SEG * run[i - 1][7], 0)
+            .applyQuaternion(new THREE.Quaternion(...run[i - 1].slice(3, 7)).normalize())
+            .add(new THREE.Vector3(...run[i - 1].slice(0, 3)));
+          expect(top.distanceTo(new THREE.Vector3(...run[i].slice(0, 3)))).toBeLessThan(0.01);
+        }
       }
     });
   });

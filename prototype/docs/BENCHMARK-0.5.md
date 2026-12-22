@@ -337,3 +337,88 @@ pass only). 1b.1c and 1b.1d should keep to small additions or add a per-tier swi
 
 As §2.9. Blender Python used in this run: `bpy` 5.3.1 (pip wheel, Python 3.13). Probe views for
 this item: `node tools/measure_scene.cjs <url> <out> <label> --shots power,riser,tankcables,fuelwater,mast,cellar,poles`.
+
+## 4. Item 1b.1c — access completion
+
+### 4.1 What changed
+
+| Area | Before (develop @ 0b401a8) | After (1b.1c) |
+|---|---|---|
+| Handrail posts | merged into the static mesh | **154 instanced `rail_post` parts** (base plate and two rail collars); a corner shared by two rails gets one post |
+| Toe boards | on every `rail()` run | unchanged in kind; the new end rails, walkways and platforms are built with `rail()`, so they have them too |
+| Tank decks | side rails only, both ends open | **end rails on all six deck ends**, with openings only at the stair, the walkways and the ladder |
+| Tank access | one short uncaged ladder at the east end of tank 1 | **stair** with landing at the east end of tank 1; **two walkways** across the gaps between the tanks; **caged ladder** at the west end of tank 3 |
+| Mast ladder | inside the back face, no cage | outside the back face, offset 0.6 m to −z (keeps the drawworks fast line clear), stand-off brackets, **caged** from 2.4 m above the drill floor |
+| Gates | none | closed swing gates at the V-door (two leaves), the drill-floor stair landing, the tank stair head and the tank ladder head |
+| Mud pumps | no walkway | low grating **platform with rail and step** along the fluid end of each pump |
+
+All of it is visual only and illustrative (Class C). It is not an access design: no standard, load
+rating or dimension rule is represented, and nothing reads or writes simulation state.
+
+### 4.2 New kit parts (from `rig_details.json`)
+
+| Kit part | Description (size at scale 1) | Triangles / instance | Instances | Triangles drawn (main pass) | Casts shadow |
+|---|---|---|---|---|---|
+| `rail_post` | post for a 1.07 m handrail | 48 | 154 | 7 392 | yes |
+| `cage_seg` | 0.9 m cage segment: one hoop, five flat bars | 204 | 44 | 8 976 | yes |
+
+The whole kit now has 14 parts, 22 meshes and 425 placements (`__USE_DIAG.details`:
+`{ kits: 14, instances: 425, drawCalls: 22, triangles: 69 606, missing: [] }`).
+
+### 4.3 Asset budget (measured on the built files)
+
+| File | Before | After | Change |
+|---|---|---|---|
+| `models/rig_main.glb` | 2 380 000 B, 46 418 triangles, 34 meshes | 2 424 476 B, 47 298 triangles, 34 meshes | +44 kB, +880 triangles, no new mesh |
+| `models/detail_kit.glb` | 239 420 B, 4 164 triangles, 20 meshes | 258 932 B, 4 416 triangles, 22 meshes | +20 kB, +2 meshes |
+| `models/rig_details.json` | 15 542 B, 227 placements | 26 714 B, 425 placements | +11 kB |
+| `dist/` (`du -sb`) | 12 119 846 B | 12 195 479 B | +0.08 MB |
+
+### 4.4 Render statistics (measured 2026-12-22, software WebGL, see §1)
+
+Overview (Free Play, pump running, tier `medium`):
+
+| View | Main pass: calls / triangles, before → after | Shadow pass: calls / triangles, before → after | Both passes: triangles, before → after |
+|---|---|---|---|
+| Desktop 1280 × 800 | 116 / 144 462 → **118 / 161 710** | 93 / 124 610 → **95 / 141 858** | 269 072 → **303 568** |
+| Phone 412 × 915 | 105 / 137 022 → **107 / 154 270** | 93 / 124 610 → **95 / 141 858** | 261 632 → **296 128** |
+
+Software WebGL with the auto-selected `minimal` tier: 107 calls / 147 870 triangles, `assets: ready`,
+`details.missing: []`, no page or console errors, warm-up 2.3 s.
+
+The phone overview is now about **296 k triangles over both passes**, at the lower edge of the
+300–500 k estimate, for +2 draw calls per pass. There is still room for 1b.1d, but whether the phone
+holds 60 FPS is only known after the owner device test (1b.6).
+
+### 4.5 Acceptance check (1b.1c)
+
+| Criterion | Result |
+|---|---|
+| Unit tests (`npm test`) | **50 / 50 passed** locally (48 existing + 2 new in `test/details.test.js`) |
+| New tests | posts are upright, near unit scale and never doubled; cage segments follow a near-vertical ladder, face west, start above 2 m and stack without gaps, on two ladders |
+| Production build (`npm run build`) | passed locally |
+| Assets load in headless Chromium (desktop, phone, `minimal` tier) | passed, no errors |
+| Handrail posts instanced | one `InstancedMesh` for 154 posts |
+| Android debug APK + emulator smoke test | see the CI run on the pull request |
+| 60 FPS on the Project Owner's phone | **not measured** — item 1b.6 |
+
+### 4.6 Screenshots (software-rendered, tier `high`)
+
+| Tank stair and gate | Tank walkway | Caged tank ladder |
+|---|---|---|
+| ![tank stair](benchmark-0.5/1b1c-after-tankstair.jpg) | ![walkway](benchmark-0.5/1b1c-after-walkway.jpg) | ![tank ladder](benchmark-0.5/1b1c-after-tankladder.jpg) |
+
+| Pump platforms | Caged mast ladder | Drill-floor gates |
+|---|---|---|
+| ![pump platform](benchmark-0.5/1b1c-after-pumpwalk.jpg) | ![mast ladder](benchmark-0.5/1b1c-after-mastladder.jpg) | ![gates](benchmark-0.5/1b1c-after-floorgates.jpg) |
+
+### 4.7 Known limitations
+
+- Gates are static and always closed; they do not open. Walk mode does not exist yet (Stage 3).
+- The pump platforms cover the fluid end only, not the whole skid.
+- No rest platforms on the mast ladder.
+- The shaker still takes up most of the width of tank 1's deck next to it.
+- The six new close-up views have "after" screenshots only.
+
+Probe views for this item:
+`node tools/measure_scene.cjs <url> <out> <label> --shots tankstair,walkway,tankladder,pumpwalk,mastladder,floorgates`.

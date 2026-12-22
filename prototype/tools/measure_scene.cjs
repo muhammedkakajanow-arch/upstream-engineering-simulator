@@ -37,6 +37,13 @@ const VIEWS = {
   mast: '24,16,20,0,24,0',
   cellar: '-2.5,2.2,7,0,4.5,0',
   poles: '-5,4,34,-12.5,8,27',
+  // 1b.1c access completion
+  tankstair: '17,6,22,9,1.6,14',
+  walkway: '-8,9,21,-9,2.6,14',
+  tankladder: '-34,5,20,-26,2.4,14.5',
+  pumpwalk: '-4.5,4,28,-9.5,0.8,22',
+  mastladder: '-12,13,-8,-2.5,12,-0.5',
+  floorgates: '14,11,-10,6,7.3,-3',
 };
 const ready = () => window.__USE_DIAG && window.__USE_DIAG.assets && window.__USE_DIAG.assets !== 'loading' && window.__USE_DIAG.sky;
 
