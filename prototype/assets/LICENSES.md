@@ -30,7 +30,9 @@ storage containers) —
 produced by `tools/blender/build_rig.py` from code in this repository. All dimensions and
 placements are **ILLUSTRATIVE (Class C)**; the generic valve, flange, union, pipe-stand, gauge,
 cable-tray, junction-box, floodlight, light-pole and water-tank shapes do not reproduce any
-manufacturer's product. Stages 1b.1b to 1b.1d added no third-party assets.
+manufacturer's product. Stages 1b.1b to 1b.2 added no third-party assets; the 1b.2 weathering mask,
+stains, stripes, plates and signs are generated at runtime by `src/scene/weathering.js` and
+`src/scene/markings.js`.
 
 Downloaded on 2026-12-18 via the Poly Haven public API (`api.polyhaven.com`, `dl.polyhaven.org`).
 Licence reference: https://polyhaven.com/license

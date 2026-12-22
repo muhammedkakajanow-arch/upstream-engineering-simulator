@@ -48,6 +48,12 @@ const VIEWS = {
   yard: '-2,9,-31,-11,0.8,-18.5',
   laydown: '25,7,33,17,0.6,22.5',
   floorclutter: '13,15,13,1,7.2,1',
+  // 1b.2 weathering and markings
+  wxtanks: '-6,3.5,26,-9,1.6,15.5',
+  wxpumps: '-9,3,30,-13,1.3,22.5',
+  wxfloor: '8,14,9,0,7,0',
+  wxgen: '-15,3.5,2,-23,1.8,-1',
+  wxsign: '-2,2.6,29.5,-0.6,1.3,24',
 };
 const ready = () => window.__USE_DIAG && window.__USE_DIAG.assets && window.__USE_DIAG.assets !== 'loading' && window.__USE_DIAG.sky;
 

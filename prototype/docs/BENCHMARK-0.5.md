@@ -455,3 +455,40 @@ Measured 2026-12-22 on software WebGL (§1): triangle and call counts are valid,
 | ![yard](benchmark-0.5/1b1d-after-yard.jpg) | ![laydown](benchmark-0.5/1b1d-after-laydown.jpg) | ![floor](benchmark-0.5/1b1d-after-floorclutter.jpg) |
 
 Probe views: `--shots yard,laydown,floorclutter`.
+
+## 6. Item 1b.2 — material weathering and markings
+
+### 6.1 What changed
+
+| Area | After (1b.2) |
+|---|---|
+| Weathering | `src/scene/weathering.js`: a seeded 256 px mask generated in code, sampled in world space by the painted, container, mud-line, floor, grating and concrete materials: rust patches, paint chips, dirt near the ground and the drill floor, vertical streaks, colour and roughness variation. Glass, lamps, chrome, rubber, wire, bare steel and wood stay clean |
+| Moving parts | the travelling block keeps its pattern in object space, so it does not slide while moving |
+| Stains | 20 oil / mud stains on the ground and the drill floor (one instanced draw call) |
+| Safety marking | yellow / black stripes at the V-door edge, around the rotary table and at two stair feet |
+| Tags and signs | MP-1/2, MT-1/2/3, GEN-1/2/3, VFD plates and three Russian signs on posts; all drawn on one canvas atlas, one merged mesh |
+| Tiers | weathering on `high` and `medium`; off on `low` and `minimal`. Stains, stripes and plates are on every tier |
+
+No third-party assets were added. Everything is illustrative (Class C): the wear says nothing about the condition of
+equipment, the signs follow no safety-sign standard and the tag names are not a numbering system.
+
+### 6.2 Budget (measured 2026-12-22, software WebGL, see §1)
+
+| View (tier `medium`) | Before (1b.1d): calls / triangles | After |
+|---|---|---|
+| Desktop overview, main pass | 124 / 170 518 | **126 / 170 672** |
+| Phone overview, main pass | 113 / 163 078 | **115 / 163 232** |
+| Shadow pass | 100 / 149 070 | unchanged |
+
+`dist/` grows by about 10 kB (code only). The cost that these counts do **not** show is shading: every weathered
+pixel reads the mask twice more. It was not measured on a GPU, so the 60 FPS target on the owner's phone is
+**unverified** (item 1b.6); if it fails, weathering is the first thing to switch off for `medium`.
+
+`npm test` 62 / 62 and `npm run build` passed. Headless Chromium: desktop, phone and `minimal` tier load with no
+console errors (a shader that fails to compile would log one).
+
+| Mud tanks | Mud pump | Drill floor | Sign |
+|---|---|---|---|
+| ![tanks](benchmark-0.5/1b2-after-wxtanks.jpg) | ![pump](benchmark-0.5/1b2-after-wxpumps.jpg) | ![floor](benchmark-0.5/1b2-after-wxfloor.jpg) | ![sign](benchmark-0.5/1b2-after-wxsign.jpg) |
+
+Probe views: `--shots wxtanks,wxpumps,wxfloor,wxgen,wxsign`.
