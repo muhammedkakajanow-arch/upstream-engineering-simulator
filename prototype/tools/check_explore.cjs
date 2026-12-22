@@ -41,6 +41,17 @@ const phone = process.argv[3] === 'phone';
   await click('#sheetClose');
   ok('the card closes', (await st()).view === null);
 
+  // the pump cut open
+  await click('#hs-mud-pump-1');
+  await button('В разрезе');
+  ok('the pump section opens', await until(() => window.__USE_APP.scene.stage === 'pump' && window.__USE_APP.scene.pumpRun.pose !== null, 6000));
+  await button('Износ клапана');
+  ok('the worn valve is shown and explained', await ev(() => window.__USE_APP.scene.pumpRun.worn && /подаёт меньше/.test(document.querySelector('#sheetBody .note').textContent)));
+  await click('[data-part=piston]');
+  ok('a part can be marked', (await ev(() => document.querySelector('.link[aria-pressed=true]').dataset.part)) === 'piston');
+  await button('К буровой');
+  ok('back from the section to the site', await until(() => window.__USE_APP.scene.stage === 'surface', 4000) && (await st()).view === null);
+
   // tap on the 3D model itself, in the middle of the framed pump
   await ev(() => window.__USE_APP.explore.openItem('hs-fuel-tank'));
   await click('#sheetClose');

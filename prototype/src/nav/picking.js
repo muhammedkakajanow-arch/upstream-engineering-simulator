@@ -45,14 +45,14 @@ export function pickItem(items, o, d, pad = 0.15) {
  * vfov, hfov: visible angles of the free screen area (radians). azimuth: current camera
  * azimuth around the target (0 = from +z). blockers: boxes that may hide the target; the
  * least hidden of several directions close to the current one is taken. hint: a fixed direction
- * { az, el, dist? } from views.js.
+ * { az, el, dist?, wide? } from views.js; wide < 1 moves closer to flat, wide objects.
  */
 export function frameBox(bounds, { vfov, hfov, azimuth = 0.7, blockers = [], minDist = 7, maxDist = 130, dist = null, target = null, elevations = [0.42, 0.62, 0.3], hint = null }) {
   const c = target || bounds[0].map((v, i) => (v + bounds[1][i]) / 2);
   const r = Math.hypot(...bounds[0].map((v, i) => bounds[1][i] - v)) / 2;
   const D = dist || Math.min(maxDist, Math.max(minDist, (r / Math.sin(Math.min(vfov, hfov) / 2)) * 0.95));
   if (hint) {
-    const L = dist || hint.dist || D;
+    const L = dist || hint.dist || D * (hint.wide || 1);
     const pos = [c[0] + Math.sin(hint.az) * Math.cos(hint.el) * L, c[1] + Math.sin(hint.el) * L, c[2] + Math.cos(hint.az) * Math.cos(hint.el) * L];
     return { cost: 0, pos: [pos[0], Math.max(1.5, pos[1]), pos[2]], target: [...c], dist: L };
   }

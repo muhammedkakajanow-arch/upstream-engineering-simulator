@@ -74,7 +74,7 @@ Reference analysis and gap table: `prototype/docs/REFERENCE-ANALYSIS-1d.md`. Rep
 - [x] 1d.5 Reading aloud and spoken questions through the engines of the device or browser; synthesised site sound. **Voice on a real Android phone is not tested yet** (part of 1b.6).
 - [ ] 1d.6 Comparison with DrillScope3D (**blocked**: the APK is in a repository this automation cannot access; the owner has to attach it or put the file into a release of this repository).
 - [ ] 1d.7 Interiors and close-up detail: driller's cabin with a console that shows the illustrative model, doghouse, finer cabin and pump detail.
-- [ ] 1d.8 Component inspection: isolate one piece of equipment (mud pump first), turn it, open its parts one by one.
+- [x] 1d.8 Component inspection, mud pump: «Насос в разрезе» with moving piston and valves, eight parts and a worn discharge valve. `prototype/docs/LEARN-1c.md` §7. Further equipment (BOP, shaker, top drive) as new items when needed.
 - [ ] 1d.9 Performance after the device test of 1b.6: levels of detail, fewer draw calls, texture sizes, as measured.
 
 ## Stage 2 — Kernel foundation (needs Gate A: ADR-03, 06, 09, 13, 14, 15)
