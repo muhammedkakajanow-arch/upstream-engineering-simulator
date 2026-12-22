@@ -492,3 +492,25 @@ console errors (a shader that fails to compile would log one).
 | ![tanks](benchmark-0.5/1b2-after-wxtanks.jpg) | ![pump](benchmark-0.5/1b2-after-wxpumps.jpg) | ![floor](benchmark-0.5/1b2-after-wxfloor.jpg) | ![sign](benchmark-0.5/1b2-after-wxsign.jpg) |
 
 Probe views: `--shots wxtanks,wxpumps,wxfloor,wxgen,wxsign`.
+
+## 7. Items 1b.3, 1b.4, 1b.5 and Stage 1d — whole site, light, life
+
+What was added is described in [`SITE-1d.md`](SITE-1d.md). Measured 23 Dec 2026 with `tools/measure_scene.cjs` (Free Play, pump running,
+tier `medium`, overview of the whole site), software WebGL, see §1.
+
+| | Before (1b.2) | After |
+|---|---|---|
+| Desktop, main pass: calls / triangles | 126 / 170 672 | **191 / 335 892** |
+| Phone, main pass | 115 / 163 232 | **190 / 335 652** |
+| Shadow pass, each time it is drawn | 100 / 149 070 | **151 / 275 582** |
+| Shadow pass, how often on `medium` | every frame | every third frame |
+| Average per frame on `medium`, both passes (calculated) | 226 / 319 742 | about **241 / 427 750** |
+| Lowest tier `minimal` (emulator), main pass | 116 / 156 578 | 184 / 301 980 |
+| Same machine, `minimal`, Free Play: frames in 8 s | 20 | 19 |
+| CI emulator: longest stall | 15.0 s | 15.6 s |
+| Model files | 2.8 MB | 5.9 MB (`site_nav.bin` 0.37 MB) |
+| JavaScript, minified / gzip | 658 kB / 177 kB | 859 kB / 256 kB |
+
+The main pass stays inside the estimated 300–500 k triangles per frame. The counts do not show the cost per pixel: every lit
+material now reads one more texture at night and tests one box while something is selected. **Frame rate on the owner's phone is not
+measured** (1b.6). If it is too low, in this order: scenery level, weathering, shadow interval, then levels of detail (1d.9).

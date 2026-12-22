@@ -1,3 +1,21 @@
+# Stage 1d — Explorable living site (Prototype 0.5)
+
+Report: [`docs/SITE-1d.md`](docs/SITE-1d.md) · reference and gap analysis: [`docs/REFERENCE-ANALYSIS-1d.md`](docs/REFERENCE-ANALYSIS-1d.md)
+· learning content: [`docs/LEARN-1c.md`](docs/LEARN-1c.md). Presentation only; the circulation model is unchanged. Everything is
+ILLUSTRATIVE (Class C).
+
+- **Войти на буровую**: fly around or walk through the site, tap equipment and people, day / sunset / night.
+- **Учиться**: tours «Путь раствора» (with a view underground) and «Знакомство с буровой».
+- **Практиковаться**: «Найди оборудование», the driller panel (Guided Lab, Free Play).
+- **Проверить себя**: «Проверка знаний», a self-check, not a certification.
+- Keys: W A S D move, Shift run, F on foot / fly, V first / third person, E inspect, N time of day, + / − zoom, Esc back.
+
+After any change of `public/assets3d/models/*.glb` or `*_details.json` run `node tools/build_nav.mjs`: it rebuilds the walkable
+surfaces, and `npm test` fails if this was forgotten. Site models: `tools/blender/build_site.py`. End-to-end check of all flows in
+a browser: `tools/check_explore.cjs`.
+
+---
+
 # Stage 1c — Interactive learning layer (in progress)
 
 Presentation only; the simulation is unchanged. Report per item: [`docs/LEARN-1c.md`](docs/LEARN-1c.md).

@@ -44,11 +44,11 @@ describe('tour data', () => {
     }
   });
 
-  it('says that the subsurface picture, the preventers and the flame are only illustrations', () => {
+  it('says that the subsurface picture and the preventers are only illustrations and that the flare does not burn', () => {
     const text = (tour, item) => TOURS[tour].stops.find((s) => s.item === item).text;
     expect(text('mud-path', 'hs-bit')).toMatch(/не в масштабе/);
     expect(text('site-tour', 'hs-bop')).toMatch(/не моделируется/);
-    expect(text('site-tour', 'hs-flare')).toMatch(/для наглядности/);
+    expect(text('site-tour', 'hs-flare')).toMatch(/пламени нет/);
   });
 
   it('the validator finds broken tours', () => {

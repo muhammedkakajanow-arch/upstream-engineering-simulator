@@ -766,7 +766,8 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     if (wl.hidden === scene.underground) wl.hidden = !scene.underground;
     if (scene.underground) {
       scene.project(wellPts, wellOut);
-      wellLabels.forEach((el, i) => { const p = wellOut[i]; el.style.transform = `translate(${(((p.x + 1) / 2) * scene.viewport.width).toFixed(1)}px,${(((1 - p.y) / 2) * scene.viewport.height).toFixed(1)}px)`; el.style.visibility = p.behind || Math.abs(p.x) > 1.05 || Math.abs(p.y) > 1.05 ? 'hidden' : ''; });
+      const barBottom = $('topBar').getBoundingClientRect().bottom + 16;
+      wellLabels.forEach((el, i) => { const p = wellOut[i]; el.style.transform = `translate(${(((p.x + 1) / 2) * scene.viewport.width).toFixed(1)}px,${(((1 - p.y) / 2) * scene.viewport.height).toFixed(1)}px)`; el.style.visibility = p.behind || Math.abs(p.x) > 1.05 || ((1 - p.y) / 2) * scene.viewport.height < barBottom || p.y < -1.02 ? 'hidden' : ''; });
     }
   }
   function reset() {
