@@ -1,3 +1,15 @@
+# Stage 1c — Interactive learning layer (in progress)
+
+Presentation only; the simulation is unchanged. Report per item: [`docs/LEARN-1c.md`](docs/LEARN-1c.md).
+
+- **1c.1** — equipment hotspots: 17 markers on the rig (mud tanks, both mud pumps, standpipe, top drive,
+  drill string, return line, shaker, mast, drawworks, drill floor, driller's cabin, BOP, BOP control unit,
+  pipe racks, generators, VFD house). Tap a marker for a short Russian card «Что это / Для чего»;
+  «Метки: вкл / выкл» hides them. Data in `src/learn/equipmentCatalogue.js`, logic in `src/learn/hotspots.js`,
+  DOM in `src/ui/hotspotLayer.js`. All texts ILLUSTRATIVE (Class C), with no numbers.
+
+---
+
 # Stage 1b — Realism pass (in progress)
 
 Presentation-layer work towards Prototype 0.5; the simulation is unchanged. Measured numbers per item:

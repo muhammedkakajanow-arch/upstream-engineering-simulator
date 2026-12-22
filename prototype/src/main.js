@@ -3,6 +3,9 @@ import { FIXED_DT, PARAMS, createState, step as stepModel, snapshot } from './si
 import { createSession, dispatch, tick, view, STEPS } from './sim/flowLab.js';
 import { createFreePlay, dispatchFreePlay, tickFreePlay, viewFreePlay, createModeState, selectMode, returnHome } from './sim/freePlay.js';
 import { createRigScene } from './scene/rig.js';
+import { HOTSPOTS } from './learn/equipmentCatalogue.js';
+import { createHotspotState, closeHotspot } from './learn/hotspots.js';
+import { createHotspotLayer } from './ui/hotspotLayer.js';
 
 let session = createSession();
 let freePlay = createFreePlay();
@@ -20,6 +23,22 @@ try {
   document.body.classList.add('no-scene');
 }
 
+// 1c.1 equipment hotspots (presentation only). Markers appear once the rig is shown, in a
+// mode, while no modal overlay is open.
+const hotspots = createHotspotState(HOTSPOTS);
+const anchors = HOTSPOTS.map((h) => h.anchor);
+const projected = [];
+let overlayOpen = true;
+let hotspotLayer = null;
+try {
+  hotspotLayer = createHotspotLayer({
+    state: hotspots,
+    onChange: (v) => { diag.hotspots = { total: v.total, enabled: v.enabled, open: v.open, viewed: v.viewed, shown: diag.hotspots ? diag.hotspots.shown : 0 }; },
+  });
+} catch (err) {
+  diag.hotspotError = String(err && err.message ? err.message : err);
+}
+
 function startMode(nextMode) {
   if (!selectMode(modes, nextMode)) return;
   if (nextMode === 'guided') session = createSession();
@@ -28,6 +47,8 @@ function startMode(nextMode) {
 }
 function goHome() {
   returnHome(modes);
+  closeHotspot(hotspots);
+  if (hotspotLayer) hotspotLayer.sync();
   session = createSession();
   freePlay = createFreePlay();
   render(true);
@@ -103,7 +124,8 @@ function render(force = false) {
   lastKey = key;
   if (stepChanged && mode !== 'home') $('panel').scrollTop = 0;
 
-  $('overlay').hidden = !(mode === 'home' || (mode === 'guided' && v.phase !== 'active'));
+  overlayOpen = mode === 'home' || (mode === 'guided' && v.phase !== 'active');
+  $('overlay').hidden = !overlayOpen;
   $('home').hidden = mode !== 'home';
   $('briefing').hidden = !(mode === 'guided' && v.phase === 'briefing');
   $('complete').hidden = !(mode === 'guided' && v.phase === 'complete');
@@ -159,7 +181,31 @@ function render(force = false) {
     ];
     $('summaryBody').innerHTML = rows.map(([k, val]) => '<tr><th scope="row">' + k + '</th><td>' + val + '</td></tr>').join('');
   }
+  updateHotspotBlockers();
   return v;
+}
+
+// The panel is drawn over the canvas; markers under it are hidden instead of showing through.
+// Read only when the UI state changes or the window is resized (one layout read).
+function updateHotspotBlockers() {
+  if (!hotspotLayer) return;
+  const panel = $('panel');
+  hotspotLayer.setBlockers(panel.hidden ? [] : [panel.getBoundingClientRect()]);
+}
+window.addEventListener('resize', updateHotspotBlockers);
+
+// Hotspot markers follow the camera of the frame just drawn. A failure here only switches the
+// markers off; it never stops the render loop or the simulation.
+function updateHotspots() {
+  try {
+    const on = !overlayOpen && modes.current !== 'home' && scene.isReady();
+    const shown = hotspotLayer.update(scene.project(anchors, projected), scene.viewport, on);
+    if (diag.hotspots) diag.hotspots.shown = shown;
+  } catch (err) {
+    diag.hotspotError = String(err && err.message ? err.message : err);
+    try { hotspotLayer.update([], scene.viewport, false); } catch (e2) { /* layer stays as it is */ }
+    hotspotLayer = null;
+  }
 }
 
 let acc = 0;
@@ -192,7 +238,8 @@ function frame(now) {
   if (scene) {
     try {
       const strokes = modes.current === 'guided' ? session.model.strokes : modes.current === 'freePlay' ? freePlay.model.strokes : homeModel.strokes;
-      scene.render({ ...v.model, strokesExact: strokes }, dt);
+      const drawn = scene.render({ ...v.model, strokesExact: strokes }, dt);
+      if (drawn && hotspotLayer) updateHotspots();
     } catch (err) {
       diag.sceneOk = false;
       diag.sceneError = String(err && err.message ? err.message : err);
