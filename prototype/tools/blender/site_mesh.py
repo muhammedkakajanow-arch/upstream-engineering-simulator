@@ -39,12 +39,13 @@ PAL = {
     'dark': 0x35383C, 'black': 0x1E1F21, 'rubber': 0x27282A, 'rim': 0xA2A4A4, 'galv': 0x9CA1A3,
     'steel': 0x868B90, 'yellow': 0xD79C1D, 'orange': 0xCB5F1B, 'red': 0xA02B20, 'dred': 0x7C241C,
     'blue': 0x2E5D8B, 'lblue': 0x7299B4, 'green': 0x2F6B45, 'olive': 0x66705A, 'rust': 0x7B4B31,
-    'wood': 0xA3835A, 'dwood': 0x7D6243, 'concrete': 0xA9A498, 'soil': 0xA08D6D, 'dsoil': 0x7C6A4E,
-    'mud': 0x5A4F42, 'gravel': 0x9A9284, 'sack': 0xC9BFA6, 'bag': 0xDAD7CC, 'liner': 0x2A2C30,
+    'wood': 0xA3835A, 'dwood': 0x7D6243, 'concrete': 0xA9A498, 'soil': 0x75634A, 'dsoil': 0x5F503B,
+    'mud': 0x4E4338, 'gravel': 0x9A9284, 'sack': 0xC9BFA6, 'bag': 0xDAD7CC, 'liner': 0x2A2C30,
     'burnt': 0x322A24, 'fabric': 0xC4C6BD, 'tarp': 0x3F6E77, 'amber': 0xE08A12, 'tail': 0xB01E16,
     'hivis': 0xD6E03A, 'silver': 0xC9CCCB, 'skin': 0xB98262, 'cloth': 0xECECEA, 'hat': 0xF0EFEA,
     'glove': 0xC7A24A, 'boot': 0x2B2623, 'lens': 0x2A3033,
 }
+SOIL = {'soil', 'dsoil', 'mud', 'burnt'}
 TINTABLE = {'cloth'}  # alpha 1 in assets with a tint mask
 
 
@@ -73,9 +74,11 @@ class SiteAsset:
         self.smooth = None
         self.xf = None
         self.ground = ground
+        self.hole = None  # (x0, z0, x1, z1): opening in the ground plane (lined pit)
         self.rnd = random.Random(seed)
         self.boxes = {}  # plan key -> list of AABBs, filled by bake()
         self.tris = {}
+        self.key_tris = {}
 
     # build_rig helpers call this once per primitive
     def bm(self, node, mat):
@@ -121,7 +124,7 @@ def _solid(bm):
 def loft(a, col, rings, caps=True, closed=True, node='static', orient=None):
     """Skin a list of rings (equal-length lists of three.js points).
 
-    closed rings with caps give a solid; for open sheets pass orient=(x, y, z), the side
+    closed rings with caps give a solid (caps='start' leaves the last ring open); for open sheets pass orient=(x, y, z), the side
     that must be visible.
     """
     bm = a.bm(node, col)
@@ -139,7 +142,7 @@ def loft(a, col, rings, caps=True, closed=True, node='static', orient=None):
             if len(uniq) >= 3:
                 bm.faces.new(uniq)
     if caps and closed:
-        for r in (vs[0], vs[-1]):
+        for r in ((vs[0],) if caps == 'start' else (vs[0], vs[-1])):
             if (r[0].co - r[n // 2].co).length > 1e-6:
                 bm.faces.new(r)
     if orient is None:
@@ -248,6 +251,25 @@ def tube(a, col, pts, r, seg=10, bend=None, n=3, caps=True, node='static'):
     return loft(a, col, rings, caps=caps, node=node)
 
 
+def slab(a, col, x0, x1, z0, z1, y0, y1, step=1.0, node='static'):
+    """Floor slab whose top is a grid, so that contact shading and stains stay local."""
+    nx, nz = max(1, round((x1 - x0) / step)), max(1, round((z1 - z0) / step))
+    bm = a.bm(node, col)
+    g = [[bm.verts.new(B((x0 + (x1 - x0) * i / nx, y1, z0 + (z1 - z0) * j / nz))) for i in range(nx + 1)] for j in range(nz + 1)]
+    for j in range(nz):
+        for i in range(nx):
+            bm.faces.new([g[j][i], g[j + 1][i], g[j + 1][i + 1], g[j][i + 1]])
+    lo = [bm.verts.new(B(p)) for p in ((x0, y0, z0), (x1, y0, z0), (x1, y0, z1), (x0, y0, z1))]
+    edge = [g[0][::1], [r[-1] for r in g], g[-1][::-1], [r[0] for r in g][::-1]]
+    for k in range(4):
+        a0, a1 = lo[k], lo[(k + 1) % 4]
+        bm.faces.new([a0] + edge[k] + [a1])
+    for f in bm.faces:
+        f.normal_update()
+    c = B(((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2))
+    bmesh.ops.reverse_faces(bm, faces=[f for f in bm.faces if f.normal.dot(f.calc_center_median() - c) < 0])
+
+
 def cord(a, col, pts, w=0.012, node='static'):
     """Thin rope or cable: triangular tube, 6 triangles per segment."""
     return tube(a, col, pts, w, seg=3, bend=0.0, n=1, caps=False, node=node)
@@ -281,7 +303,7 @@ def _noise(p, f=0.9):
         * (0.6 + 0.4 * math.sin(4.7 * z + 3.9 * x))
 
 
-def bake(a, ao_dist=1.6, ao_strength=0.8, dust=0.4, dust_h=0.35, top_dust=0.1, rays=28, occluders=None,
+def bake(a, ao_dist=1.6, ao_strength=0.85, dust=0.3, dust_h=0.3, top_dust=0.09, rays=32, ground_ao=0.45,
          mask=False, cull=True):
     """Resolve the primitives to {(node, material): arrays}. See the module docstring."""
     V, T, TN, CN, PR = [], [], [], [], []  # verts, tris, tri normals, corner normals, prim of tri
@@ -334,14 +356,17 @@ def bake(a, ao_dist=1.6, ao_strength=0.8, dust=0.4, dust_h=0.35, top_dust=0.1, r
     a.prims_info = [(p.node, p.mat) for p in a.prims]
 
     occ_v, occ_t = V, T
-    if occluders is not None:
-        ov, ot = occluders
-        occ_v, occ_t = np.concatenate([V, ov]), np.concatenate([T, ot + len(V)])
     solid_tree = BVHTree.FromPolygons([tuple(v) for v in V], [tuple(int(i) for i in t) for t in T])
     if a.ground:
-        g = np.array([[-400, 0, -400], [400, 0, -400], [400, 0, 400], [-400, 0, 400]], float)
-        occ_t = np.concatenate([occ_t, np.array([[0, 2, 1], [0, 3, 2]]) + len(occ_v)])
-        occ_v = np.concatenate([occ_v, g])
+        R = 400.0
+        strips = [(-R, -R, R, R)]
+        if a.hole:
+            x0, z0, x1, z1 = a.hole
+            strips = [(-R, -R, R, z0), (-R, z1, R, R), (-R, z0, x0, z1), (x1, z0, R, z1)]
+        for x0, z0, x1, z1 in strips:
+            g = np.array([[x0, 0, z0], [x1, 0, z0], [x1, 0, z1], [x0, 0, z1]], float)
+            occ_t = np.concatenate([occ_t, np.array([[0, 2, 1], [0, 3, 2]]) + len(occ_v)])
+            occ_v = np.concatenate([occ_v, g])
     tree = BVHTree.FromPolygons([tuple(v) for v in occ_v], [tuple(int(i) for i in t) for t in occ_t])
 
     # --- faces nobody can see
@@ -379,40 +404,59 @@ def bake(a, ao_dist=1.6, ao_strength=0.8, dust=0.4, dust_h=0.35, top_dust=0.1, r
     inv = inv.reshape(-1)
     pull = np.zeros((len(first), 3))
     np.add.at(pull, inv, cen - P)
-    ln = np.linalg.norm(pull, axis=1)
-    pull /= np.maximum(ln, 1e-9)[:, None]
     # short faces must not be pulled past their own centre
     dist = np.full(len(first), 1e9)
     np.minimum.at(dist, inv, np.linalg.norm(cen - P, axis=1))
     P, N, prim = P[first], N[first], prim[first]
+    # stay on the face: on a convex edge the raw direction would lead into the solid
+    pull -= N * (pull * N).sum(1)[:, None]
+    pull /= np.maximum(np.linalg.norm(pull, axis=1), 1e-9)[:, None]
 
     hemi = _rays(rays, True)
+    n_solid = len(occ_t) - (0 if not a.ground else 2 * (4 if a.hole else 1))
     col = np.ones((len(first), 4))
     for i in range(len(first)):
         pr = a.prims[prim[i]]
         if pr.mat in MATERIALS:
             continue
         n = N[i]
-        o = P[i] + n * 0.012 + pull[i] * min(0.03, dist[i] * 0.4)
         x, y = _frame(Vector(n))
-        M = np.stack([np.array(x), np.array(y), n], 0)
-        D = hemi @ M
-        occ = 0.0
-        O = Vector(o)
-        for d in D:
-            hit = tree.ray_cast(O, Vector(d), ao_dist)
-            if hit[0] is not None:
-                occ += (1 - hit[3] / ao_dist) ** 0.7
+        D = hemi @ np.stack([np.array(x), np.array(y), n], 0)
+        # A corner hidden inside another part (a wall end behind its corner post) must not
+        # darken the whole face: walk towards the face centre until the point is in the open.
+        for step in (min(0.03, dist[i] * 0.4), min(0.12, dist[i] * 0.5), min(0.3, dist[i] * 0.6), dist[i] * 0.8):
+            o = P[i] + n * 0.012 + pull[i] * step
+            if a.ground and -0.1 < o[1] < 0.03:
+                o[1] = 0.03  # skirts dipping into the ground are lit like the ground line
+            occ, inside = 0.0, 0
+            O = Vector(o)
+            for d in D:
+                dv = Vector(d)
+                hit = tree.ray_cast(O, dv, ao_dist)
+                if hit[0] is None:
+                    continue
+                if hit[1].dot(dv) > 0:
+                    inside += 1
+                w = (1 - hit[3] / ao_dist) ** 0.7
+                occ += w if hit[2] < n_solid else w * ground_ao  # open ground also bounces light
+            if inside < rays * 0.3:
+                break
+        else:
+            occ = min(occ, rays * 0.45)
         ao = 1 - ao_strength * occ / rays
         c = PAL_LIN[pr.mat] * pr.shade
-        if pr.dirt > 0:
+        if pr.dirt > 0 and pr.mat not in SOIL:
             nz = _noise(P[i])
-            k = dust * math.exp(-max(P[i][1], 0) / dust_h) * (0.55 + 0.9 * nz)
+            k = dust * math.exp(-max(P[i][1], 0) / dust_h) * (0.5 + nz)
             if n[1] > 0.5:
                 k = max(k, top_dust * (0.4 + 1.2 * nz))
-            k = min(k * pr.dirt, 0.7)
+            k = min(k * pr.dirt, 0.6)
             c = c * (1 - k) + DUST * k
-            c = c * (0.94 + 0.12 * nz)
+            c = c * (0.93 + 0.14 * nz)
+        if pr.mat in SOIL:  # loose earth: strong small-scale variation instead of dust
+            c = c * (0.84 + 0.32 * _noise(P[i], 2.7)) * (0.92 + 0.16 * _noise(P[i], 0.31))
+        elif pr.mat == 'concrete':
+            c = c * (0.86 + 0.22 * _noise(P[i], 1.9))
         col[i, :3] = np.clip(c * max(ao, 0.18), 0, 1)
         if mask:
             col[i, 3] = 1.0 if pr.mat in TINTABLE else 0.0
@@ -442,7 +486,9 @@ def bake(a, ao_dist=1.6, ao_strength=0.8, dust=0.4, dust_h=0.35, top_dust=0.1, r
         src[order] = f2
         out[key] = {'pos': P[used][src], 'nrm': N[used][src], 'col': col[used][src], 'idx': order[flat]}
         a.tris[key] = len(tri)
-    a.world = (V, T)
+    for p in prim_of_tri:
+        k = a.prims[p].key or a.prims[p].node
+        a.key_tris[k] = a.key_tris.get(k, 0) + 1
     return out
 
 

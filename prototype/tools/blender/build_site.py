@@ -5,8 +5,9 @@ Run with Blender's Python (bpy 4.x/5.x), headless:
     python -I tools/blender/build_site.py [output_dir]     # default public/assets3d/models
 
 Outputs (glTF 2.0 binary, Y-up, metres):
-    site_main.glb      one-off static geometry, nodes "<zone>__<material>" with the zones
-                       well, mud, camp, yard, pit, field (frustum culling)
+    site_main.glb      one-off static geometry, nodes "<zone>__Site_VC" with the zones well,
+                       mud, camp, yard, pit, field (frustum culling), plus camp__Site_Window
+                       and camp__Lamp with the few window and lamp quads of all zones
     site_kit.glb       repeated parts, each once at the origin, nodes "<kit>__<material>"
     site_details.json  placements of the kit parts, schema use.rig-details/1 (same format and
                        runtime path as rig_details.json)
@@ -37,27 +38,30 @@ sys.argv = [sys.argv[0], OUT]  # build_rig reads its output directory at import 
 
 import bpy  # noqa: E402,F401  (must precede bmesh)
 import numpy as np  # noqa: E402
-from mathutils import Vector  # noqa: E402
+from mathutils import Quaternion, Vector  # noqa: E402
 
 import build_rig as rig  # noqa: E402
 from build_rig import beam, box, cyl, ring, rod, sphere  # noqa: E402
-from site_mesh import SiteAsset, bake, cord, lathe, line, loft, prism, quad, sag, tube, write_glb  # noqa: E402
+from site_mesh import SiteAsset, bake, cord, lathe, line, loft, prism, quad, sag, slab, tube, write_glb  # noqa: E402
 
 X, Y, Z = (1, 0, 0), (0, 1, 0), (0, 0, 1)
 NX, NZ = (-1, 0, 0), (0, 0, -1)
 PI = math.pi
 N90 = PI / 2  # yaw that turns local +X to world -Z (north)
+GATE_OPEN = 1.36  # rad, raised barrier arm
 
-LAYOUT = {'units': 'm', 'class': 'C (illustrative)', 'lamps': [], 'doorLamps': [], 'smoke': []}
+LAYOUT = {'units': 'm', 'class': 'C (illustrative)', 'lamps': [], 'doorLamps': [], 'smoke': [],
+          # stacks of the generator houses in rig_main.glb (build_rig.build_container)
+          'rigExhausts': [[x, 4.3, z] for z in (-5.5, -1.8, 1.9) for x in (-31.0, -27.0)]}
 HEAD = {}  # kit -> two headlight points
-PUTS = []  # (kit, x, y, z, yaw, plan key)
+PUTS = []  # (kit, position, quaternion, plan key)
 
 
-def put(kit, x, z, y=0.0, yaw=0.0, s=1.0, key=None):
-    """One upright kit instance; yaw in radians about +Y."""
-    rig.DETAILS.setdefault(kit, []).append(
-        [round(v, 4) for v in (x, y, z, 0.0, math.sin(yaw / 2), 0.0, math.cos(yaw / 2), s)])
-    PUTS.append((kit, x, y, z, yaw, key))
+def put(kit, x, z, y=0.0, yaw=0.0, s=1.0, key=None, lift=0.0):
+    """One kit instance; yaw in radians about +Y, then lift about the part's own Z axis."""
+    q = Quaternion(Y, yaw) @ Quaternion(Z, lift)
+    rig.DETAILS.setdefault(kit, []).append([round(v, 4) for v in (x, y, z, q.x, q.y, q.z, q.w, s)])
+    PUTS.append((kit, (x, y, z), q, key))
 
 
 # ================================================================ small parts
@@ -72,7 +76,7 @@ def flange(a, p, d, r, t=0.045, col='grey', bolts=0, seg=12, k=1.9):
         for i in range(bolts):
             t0 = 2 * PI * (i + 0.5) / bolts
             c = P + (u * math.cos(t0) + v * math.sin(t0)) * (R * 0.82)
-            rod(a, 'steel', tuple(c - D * (t + 0.018)), tuple(c + D * (t + 0.018)), R * 0.1, 5, caps=True)
+            rod(a, 'steel', tuple(c - D * (t + 0.018)), tuple(c + D * (t + 0.018)), R * 0.1, 4, caps=True)
 
 
 def handwheel(a, c, axis, R, col='dark', seg=12, spokes=3):
@@ -228,14 +232,14 @@ def build_choke(a):
     for z in (4.18, 6.22):  # towing pipes across the skid ends
         for x in (9.5, 13.5):
             rod(a, D, (x - 0.06, 0.12, z), (x + 0.06, 0.12, z), 0.06, 8, caps=True)
-    box(a, 'galv', (11.5, 0.235, 5.2), (3.9, 0.03, 1.94))  # walkway plate
+    slab(a, 'galv', 9.55, 13.45, 4.23, 6.17, 0.2, 0.25, 0.45)  # walkway plate
     y = yl
     zs = (4.62, 5.2, 5.78)
     # inlet: block tee, header cross
-    box(a, 'red', (9.6, y, 4.62), (0.27, 0.3, 0.27))
+    box(a, 'red', (9.6, y, 4.62), (0.27, 0.3, 0.27), bevel=0.018)
     rod(a, 'red', (9.6, y, 4.62), (9.6, y, 5.78), R * 1.25, 12)
-    box(a, 'red', (9.6, y, 5.2), (0.27, 0.3, 0.27))
-    box(a, 'red', (9.6, y, 5.78), (0.27, 0.3, 0.27))
+    box(a, 'red', (9.6, y, 5.2), (0.27, 0.3, 0.27), bevel=0.018)
+    box(a, 'red', (9.6, y, 5.78), (0.27, 0.3, 0.27), bevel=0.018)
     gauge(a, (9.6, y + 0.15, 5.2), (-1, 0.15, 0))
     for z in zs:
         s = {4.62: NZ, 5.2: Y, 5.78: Z}[z]
@@ -283,7 +287,7 @@ def build_separator(a):
         ibeam(a, D, (11.0, 0, z), (13.0, 0, z), 0.22, 0.16)
     for x in (11.08, 12.92):
         ibeam(a, D, (x, 0, 8.5), (x, 0, 10.3), 0.2, 0.12)
-    box(a, 'galv', (cx, 0.235, cz), (1.9, 0.03, 1.74))
+    slab(a, 'galv', cx - 0.95, cx + 0.95, cz - 0.87, cz + 0.87, 0.2, 0.25, 0.4)
     prof = [(0.12, 0.82), (0.36, 0.88), (0.54, 1.0), (0.6, 1.16), (0.6, 2.6), (0.605, 2.61), (0.605, 2.66), (0.6, 2.67), (0.6, 5.2),
             (0.54, 5.36), (0.36, 5.48), (0.12, 5.54)]
     lathe(a, S, (cx, 0, cz), Y, prof, 24)
@@ -362,9 +366,20 @@ def build_crossing(a, x, z, w, run, col):
     h = 0.5
     t = 0.05
     for s in (-1, 1):
-        # solid ramp wedge on each side, flat landing over the pipe
-        poly = [(z + s * (0.22 + run), 0.0), (z + s * 0.22, 0.0), (z + s * 0.22, h)]
-        prism(a, col if col != 'yellow' else 'galv', poly, 'x', x - w / 2, x + w / 2)
+        # solid ramp on each side, flat landing over the pipe
+        if col == 'yellow':
+            poly = [(z + s * (0.22 + run), 0.0), (z + s * 0.22, 0.0), (z + s * 0.22, h)]
+            prism(a, 'galv', poly, 'x', x - w / 2, x + w / 2)
+            continue
+        rings = []  # earth ramp: worn wheel tracks, sloughed ends
+        for i in range(10):
+            u = i / 9
+            k = 0.12 if i in (0, 9) else 1.0
+            xx = x + (u - 0.5) * (w + (0.7 if i in (0, 9) else -0.1))
+            wear = 0.05 if i in (2, 3, 6, 7) else 0.0
+            f = [(0.0, h), (0.35, h * 0.8 - wear), (0.72, h * 0.33 - wear), (1.0 + 0.1 * rig_rand(i * 3.3 + s), -0.03)]
+            rings.append([(xx, -0.03, z + s * 0.22)] + [(xx, max(-0.03, yy * k + 0.02 * rig_rand(i * 2.1 + j * 5 + s)) if j else yy * k, z + s * (0.22 + run * t)) for j, (t, yy) in enumerate(f)])
+        loft(a, col, rings)
     box(a, 'galv', (x, h + t / 2, z), (w, t, 0.62))
     if col == 'yellow':
         for k in (-1, 1):
@@ -460,6 +475,10 @@ def build_crane(a):
         prism(a, C, [(-1.75, 2.0), (0.55, 2.0), (-0.65, 3.25), (-1.3, 3.25)], 'z', s * 0.42 - 0.05, s * 0.42 + 0.05)
     rod(a, 'steel', (-1.0, 2.95, -0.52), (-1.0, 2.95, 0.52), 0.11, 12, caps=True)
     prism(a, 'dgrey', [(-3.35, 1.55), (-2.5, 1.55), (-2.5, 2.95), (-3.15, 2.95), (-3.35, 2.75)], 'z', -1.25, 1.25, inset=0.05, edge=0.1)  # counterweight
+    for zz in (-0.42, 0.42):
+        line(a, 'black', (-3.35, 1.95, zz), (-3.35, 2.74, zz), 0.03, NX, 0.004)
+        rod(a, 'steel', (-2.9, 2.93, zz * 1.8), (-2.9, 3.06, zz * 1.8), 0.05, 6, caps=True)
+    line(a, 'black', (-3.35, 2.32, -1.15), (-3.35, 2.32, 1.15), 0.03, NX, 0.004)
     for i in range(5):
         z = -1.0 + 0.5 * i
         quad(a, 'yellow' if i % 2 == 0 else 'black', [(-3.35, 1.72, z - 0.22), (-3.35, 1.72, z + 0.22), (-3.35, 1.9, z + 0.22), (-3.35, 1.9, z - 0.22)], NX)
@@ -648,11 +667,15 @@ def container(a, cx, cz, col, y=0.0, door=1, L=12.19, W=2.44, H=2.59, frame=None
             poly = S + [(dx, cz + hz - t), (bx + t, cz + hz - t), (bx + t, cz - hz + t), (dx, cz - hz + t)] + N
         else:
             raise ValueError('open containers have their doors at +x')
+        a.smooth = 12
         prism(a, col, poly, 'y', yb, yt)
+        a.smooth = None
         box(a, 'dwood', (cx, y + 0.14, cz), (L - 0.2, 0.06, W - 0.16))
         box(a, col, (cx, y + H - 0.07, cz), (L - 0.05, 0.05, W - 0.06))
     else:
+        a.smooth = 12
         prism(a, col, S + N, 'y', yb, yt)
+        a.smooth = None
         box(a, col, (cx, y + H - 0.07, cz), (L - 0.05, 0.05, W - 0.06))
     for sz in (-1, 1):
         box(a, frame, (cx, y + 0.1, cz + sz * (hz - 0.05)), (L - 0.2, 0.16, 0.1))
@@ -751,7 +774,7 @@ def build_workshop(a):
     cx, cz = -42.0, 38.0
     container(a, cx, cz - 3.7, 'lblue', door=1)
     container(a, cx, cz + 3.7, 'cream', door=1)
-    box(a, 'concrete', (cx + 0.2, 0.045, cz), (13.0, 0.09, 4.9))
+    slab(a, 'concrete', cx - 6.3, cx + 6.7, cz - 2.45, cz + 2.45, 0.0, 0.09, 0.8)
     # fabric vault between the container roofs, scalloped between its ribs
     x0, x1 = cx - 6.7, cx + 6.7
     ys, rise, half = 2.62, 2.75, 3.25
@@ -871,7 +894,7 @@ def build_chem_store(a):
     a.node = 'yard'
     a.key = 'chem_store'
     x0, x1, z0, z1 = -51.0, -41.0, 10.0, 18.0
-    box(a, 'concrete', ((x0 + x1) / 2, 0.06, (z0 + z1) / 2), (10.0, 0.12, 8.0))
+    slab(a, 'concrete', x0, x1, z0, z1, 0.0, 0.12, 1.0)
     G = 'galv'
     hw, he = 4.3, 3.6  # roof height west / east
     for x in (x0 + 0.25, -46.0, x1 - 0.25):
@@ -895,12 +918,14 @@ def build_chem_store(a):
     rings = []
     for x, h in ((x0 - 0.4, hw - 0.09), (x1 + 0.4, he - 0.1)):
         rings.append([(x, h + d, z) for z, d in zz] + [(x, h + d - 0.02, z) for z, d in reversed(zz)])
+    a.smooth = 12
     loft(a, 'lblue', rings)
     # cladding on the west side and half of the north side
     wall = corr_wall(z0 + 0.1, z1 - 0.1, 0.42, 0.04)
     prism(a, 'lblue', [(x0 + 0.12 + d, z) for z, d in wall] + [(x0 + 0.14 + 0.0, z1 - 0.1), (x0 + 0.14, z0 + 0.1)], 'y', 0.5, hw - 0.45)
     wall = corr_wall(x0 + 0.1, -46.1, 0.42, 0.04)
     prism(a, 'lblue', [(x, z0 + 0.12 + d) for x, d in wall] + [(-46.1, z0 + 0.14), (x0 + 0.1, z0 + 0.14)], 'y', 0.5, 3.75)
+    a.smooth = None
     for yy in (0.6, 2.2):
         beam(a, G, (x0 + 0.2, yy, z0 + 0.3), (x0 + 0.2, yy, z1 - 0.3), 0.06)
     # fluorescent lamps
@@ -958,9 +983,11 @@ def build_camp(a):
         w = corr_wall(cx - hl - 0.5, cx + hl + 0.5, 0.5, 0.045)
         rings = [[(x, y0 + d, z) for x, d in w] + [(x, y0 + d - 0.015, z) for x, d in reversed(w)]
                  for z, y0 in ((cz + s * 0.0, ridge + 0.03), (cz + s * 1.85, eave + 0.06))]
+        a.smooth = 12
         loft(a, 'green', rings)
+        a.smooth = None
     box(a, 'green', (cx, ridge + 0.06, cz), (2 * hl + 1.0, 0.03, 0.34))
-    box(a, 'gravel', (cx, 0.03, cz), (12.4, 0.08, 2.5))
+    slab(a, 'concrete', cx - 6.2, cx + 6.2, cz - 1.25, cz + 1.25, 0.0, 0.07, 0.8)
     for x in (cx - 3.4, cx + 0.2):  # tables with benches
         box(a, 'wood', (x, 0.78, cz), (2.0, 0.05, 0.7))
         for s in (-1, 1):
@@ -1004,7 +1031,7 @@ def build_camp(a):
     # --- muster point
     a.key = 'muster'
     a.at(16.0, 40.0)
-    box(a, 'gravel', (0, 0.03, 0.6), (4.0, 0.07, 3.6))
+    slab(a, 'concrete', -2.0, 2.0, -1.2, 2.4, 0.0, 0.065, 0.8)
     for s in (-1, 1):
         box(a, 'green', (s * 2.0, 0.05, 0.6), (0.08, 0.1, 3.7))
         box(a, 'green', (0, 0.05, 0.6 + s * 1.82), (4.08, 0.1, 0.08))
@@ -1039,7 +1066,9 @@ def build_gate(a):
     box(a, 'orange', (8.6, 0.68, z), (0.42, 1.1, 0.5), bevel=0.03)
     box(a, 'dgrey', (8.6, 1.25, z), (0.46, 0.06, 0.54))
     rod(a, 'dgrey', (8.6, 1.0, z - 0.3), (8.6, 1.0, z - 0.42), 0.1, 10, caps=True)
-    put('gate_arm', 8.6, z - 0.42, 1.0, yaw=PI, key='gate')
+    put('gate_arm', 8.6, z - 0.42, 1.0, yaw=PI, key='gate', lift=GATE_OPEN)
+    LAYOUT['gateArm'] = {'hinge': [8.6, 1.0, z - 0.42], 'yaw': round(PI, 4), 'openLift': GATE_OPEN,
+                         'note': 'placed open; closed = lift 0 about the kit Z axis'}
     # rest post on the west side
     box(a, 'galv', (-0.45, 0.45, z - 0.42), (0.1, 0.9, 0.1))
     box(a, 'galv', (-0.45, 0.92, z - 0.42), (0.1, 0.06, 0.28))
@@ -1048,8 +1077,10 @@ def build_gate(a):
         for yy in (0.7, 1.15):
             rod(a, 'red', (x, yy, z + 1.1), (x, yy + 0.2, z + 1.1), 0.096, 10)
     # speed bump
+    a.dirt = 0.35
     for i in range(12):
         prism(a, 'yellow' if i % 2 else 'black', [(47.35, 0.0), (47.4, 0.05), (47.55, 0.085), (47.7, 0.085), (47.85, 0.05), (47.9, 0.0)], 'x', -0.6 + i * 0.72, 0.12 + i * 0.72)
+    a.dirt = 1.0
     # guard booth at (11.5, 49)
     bx, bz = 11.5, 49.0
     box(a, 'concrete', (bx, 0.07, bz), (2.6, 0.16, 2.6))
@@ -1181,7 +1212,7 @@ def build_water_pit(a):
             x, y, z = ln[li][i]
             k = 0.05 * rig_rand(i * 2.7 + li) if 1 < li < 5 else 0.0
             ln[li][i] = (x + k, y + 0.0, z + k)
-    a.dirt = 0.6
+    a.dirt = 0.2
     loft(a, 'liner', ln, caps=False, orient=Y)
     loft(a, 'liner', [ln[-1], [(cx + (x - cx) * 0.02, -1.6, cz + (z - cz) * 0.02) for x, y, z in ln[-1]]], caps=False, orient=Y)
     # liner skirt hanging over the outer crest
@@ -1326,7 +1357,7 @@ def build_flare(a):
     # burner
     a.key = 'flare_pit'
     fx, fz = 108.0, -24.0
-    box(a, 'concrete', (fx, 0.14, fz), (1.6, 0.3, 1.6))
+    slab(a, 'concrete', fx - 0.8, fx + 0.8, fz - 0.8, fz + 0.8, 0.0, 0.29, 0.55)
     lathe(a, 'dgrey', (fx, 0.3, fz), Y, [(0.2, 0.0), (0.2, 0.04), (0.1, 0.05), (0.1, 2.0), (0.13, 2.02), (0.13, 2.3)], 12)
     tube(a, G, [(107.2, y, fz), (fx - 0.12, y + 0.02, fz)], r, 10)
     flange(a, (107.3, y, fz), X, r, 0.045, G, 8)
@@ -1364,12 +1395,13 @@ def wheel(a, x, y, z, r, w, side, seg=14, rim='rim', node='static', inner=False)
     """Tyre and dished rim; side = +1 when the visible face looks towards +z."""
     ax = (0, 0, side)
     if inner:  # inner tyre of a twin: tread only
-        lathe(a, 'rubber', (x, y, z), ax, [(r * 0.9, -w / 2), (r, -w * 0.36), (r, w * 0.36), (r * 0.9, w / 2)], seg, node=node)
+        lathe(a, 'rubber', (x, y, z), ax, [(r, -w * 0.5), (r, w * 0.5)], seg, node=node)
         return
-    lathe(a, 'rubber', (x, y, z), ax, [(r * 0.9, -w / 2), (r, -w * 0.36), (r, w * 0.36), (r * 0.93, w * 0.5), (r * 0.64, w * 0.5),
-                                       (r * 0.62, w * 0.2)], seg, node=node)
-    loft_c = [(r * 0.62, w * 0.42), (r * 0.57, w * 0.46), (r * 0.5, w * 0.27), (r * 0.27, w * 0.32), (r * 0.23, w * 0.52), (0.0, w * 0.54)]
-    lathe_open(a, rim, (x, y, z), ax, loft_c, 10, node)
+    lathe(a, 'rubber', (x, y, z), ax, [(r * 0.97, -w / 2), (r, -w * 0.36), (r, w * 0.36), (r * 0.93, w * 0.5), (r * 0.6, w * 0.5)],
+          seg, caps='start', node=node)
+    d = min(w, 0.4)
+    loft_c = [(r * 0.61, w * 0.5), (r * 0.49, w * 0.5 - d * 0.24), (r * 0.25, w * 0.5 - d * 0.16), (r * 0.2, w * 0.5 + d * 0.04), (0.0, w * 0.5 + d * 0.04)]
+    lathe_open(a, rim, (x, y, z), ax, loft_c, 10 if seg > 12 else 8, node)
 
 
 def lathe_open(a, col, c, axis, prof, seg, node='static'):
@@ -1405,7 +1437,7 @@ def tail_pair(a, x, y, z, w=0.3, h=0.12):
 def mirror(a, x, y, z, s, h=0.42, w=0.2):
     rod(a, 'black', (x - 0.02, y + h * 0.4, z), (x + 0.06, y + h * 0.4, z + s * 0.2), 0.014, 5)
     rod(a, 'black', (x - 0.02, y - h * 0.4, z), (x + 0.06, y - h * 0.4, z + s * 0.2), 0.014, 5)
-    box(a, 'black', (x + 0.07, y, z + s * 0.24), (0.07, h, w), bevel=0.012)
+    box(a, 'black', (x + 0.07, y, z + s * 0.24), (0.07, h, w))
     quad(a, 'silver', [(x + 0.035, y - h * 0.4, z + s * 0.24 - w * 0.38), (x + 0.035, y - h * 0.4, z + s * 0.24 + w * 0.38),
                        (x + 0.035, y + h * 0.4, z + s * 0.24 + w * 0.38), (x + 0.035, y + h * 0.4, z + s * 0.24 - w * 0.38)], NX, 0.004)
 
@@ -1423,7 +1455,7 @@ def cab_over(a, xf, col, W=2.42, y0=1.0, H=1.95, L=1.95, wheel_x=None, kit=None,
     for s in (-1, 1):
         z = s * hw
         quad(a, 'black', [(x1 + 0.08, lower + 0.24, z), (xf - 0.12, lower + 0.24, z), (xf - 0.12, lower + 0.3, z), (x1 + 0.08, lower + 0.3, z)], (0, 0, s))
-        fender(a, wx, r, s * (hw - 0.42), s * (hw + 0.02), r + 0.1, 'dark', -0.1, PI * 0.96)
+        fender(a, wx, r, s * (hw - 0.42), s * (hw + 0.02), r + 0.1, 'dark', -0.1, PI * 0.96, n=6)
         # window, seams, handle
         w = [(xf - 0.3, y0 + 0.84), (xf - 0.46, y0 + H - 0.22), (xb + 0.52, y0 + H - 0.22), (xb + 0.52, y0 + 0.84)]
         quad(a, 'black', [(w[0][0] + 0.07, w[0][1] - 0.05, z), (w[1][0] + 0.05, w[1][1] + 0.05, z), (w[2][0] - 0.05, w[2][1] + 0.05, z), (w[3][0] - 0.05, w[3][1] - 0.05, z)], (0, 0, s), 0.006)
@@ -1458,21 +1490,26 @@ def cab_over(a, xf, col, W=2.42, y0=1.0, H=1.95, L=1.95, wheel_x=None, kit=None,
 def chassis(a, x0, x1, y=0.86, h=0.22, gauge_z=0.42):
     for s in (-1, 1):
         box(a, 'dark', ((x0 + x1) / 2, y, s * gauge_z), (x1 - x0, h, 0.09))
-    n = max(2, round((x1 - x0) / 1.6))
+    n = max(2, round((x1 - x0) / 2.2))
     for i in range(n + 1):
         box(a, 'dark', (x0 + 0.08 + (x1 - x0 - 0.16) * i / n, y, 0), (0.1, h * 0.7, 2 * gauge_z))
 
 
-def axle(a, x, r, w, track, twin=False, node='static', rim='rim'):
-    """Axle beam with two wheels, or two twin wheels; track = outer face to outer face."""
+def axle(a, x, r, w, track, twin=False, node='static', rim='rim', seg=None):
+    """Axle beam with two wheels, or two twin wheels; track = outer face to outer face.
+
+    twin='wide' draws one broad tyre per side (semitrailer).
+    """
+    if twin == 'wide':
+        w = 0.56
     rod(a, 'dark', (x, r, -track / 2 + w), (x, r, track / 2 - w), r * 0.17, 8)
     if twin:
-        sphere(a, 'dark', (x, r, 0), r * 0.42, 8)
+        rod(a, 'dark', (x - r * 0.42, r, 0), (x + r * 0.42, r, 0), r * 0.36, 8, caps=True)
     for s in (-1, 1):
         zc = s * (track / 2 - w / 2)
-        wheel(a, x, r, zc, r, w, s, rim=rim)
-        if twin:
-            wheel(a, x, r, zc - s * (w + 0.04), r, w, s, inner=True)
+        wheel(a, x, r, zc, r, w, s, seg or (12 if twin else 14), rim=rim)
+        if twin is True:
+            wheel(a, x, r, zc - s * (w + 0.04), r, w, s, 12, inner=True)
 
 
 def mudflap(a, x, z, w=0.55, y=0.3, h=0.5):
@@ -1481,17 +1518,17 @@ def mudflap(a, x, z, w=0.55, y=0.3, h=0.5):
 
 def side_tank(a, x, z, s, L=1.0, col='galv'):
     """Fuel tank hung on the chassis with two straps."""
-    lathe(a, col, (x, 0.68, z), X, [(0.2, -L / 2), (0.27, -L / 2 + 0.03), (0.27, L / 2 - 0.03), (0.2, L / 2)], 12)
+    lathe(a, col, (x, 0.68, z), X, [(0.2, -L / 2), (0.27, -L / 2 + 0.03), (0.27, L / 2 - 0.03), (0.2, L / 2)], 10)
     for k in (-0.3, 0.3):
-        lathe(a, 'dark', (x + k * L, 0.68, z), X, [(0.279, -0.025), (0.279, 0.025)], 12, caps=False) if False else rod(a, 'dark', (x + k * L - 0.025, 0.68, z), (x + k * L + 0.025, 0.68, z), 0.279, 12)
+        rod(a, 'dark', (x + k * L - 0.025, 0.68, z), (x + k * L + 0.025, 0.68, z), 0.282, 10)
     rod(a, 'black', (x + 0.25 * L, 0.9, z + s * 0.08), (x + 0.25 * L, 1.0, z + s * 0.1), 0.05, 8, caps=True)
     for k in (-0.3, 0.3):
         box(a, 'dark', (x + k * L, 0.72, z - s * 0.32), (0.06, 0.12, 0.3))
 
 
 def exhaust_stack(a, x, z, y0, y1):
-    rod(a, 'steel', (x, y0, z), (x, y1 - 0.5, z), 0.085, 10, caps=True)
-    tube(a, 'steel', [(x, y1 - 0.5, z), (x, y1 - 0.05, z), (x - 0.12, y1 + 0.06, z)], 0.055, 8, bend=0.1)
+    rod(a, 'steel', (x, y0, z), (x, y1 - 0.5, z), 0.085, 8, caps=True)
+    tube(a, 'steel', [(x, y1 - 0.5, z), (x, y1 - 0.05, z), (x - 0.12, y1 + 0.06, z)], 0.055, 6, bend=0.1, n=2)
 
 
 def kit_pickup(a):
@@ -1503,7 +1540,7 @@ def kit_pickup(a):
     arch = lambda xc, rr=0.49: [(xc + rr * math.cos(t), r + rr * math.sin(t)) for t in [PI * i / 6 for i in range(7)]]  # from +x to -x
     yb = 0.4
     # front body and cabin sills (full width), wheel arches cut out
-    low = [(-0.72, yb), (-0.72, 1.1), (0.92, 1.12), (1.2, 1.1), (2.25, 1.0), (2.5, 0.92), (2.56, 0.72), (2.56, yb + 0.05)] + [(xf + 0.49, yb)] + arch(xf) + [(xf - 0.49, yb)]
+    low = [(-0.72, yb), (-0.72, 1.1), (0.92, 1.12), (1.2, 1.12), (2.3, 1.05), (2.5, 0.98), (2.56, 0.74), (2.56, yb + 0.05)] + [(xf + 0.49, yb)] + arch(xf) + [(xf - 0.49, yb)]
     prism(a, C, low, 'z', -hw, hw, inset=0.035, edge=0.07)
     box(a, 'black', (1.62, 0.62, 0), (1.05, 0.5, 1.3))  # closes the front wheel wells
     # load bed: floor, side panels with arches, tailgate
@@ -1550,13 +1587,13 @@ def kit_pickup(a):
     quad(a, 'Site_Window', [(0.97, 1.145, -zl + 0.09), (0.97, 1.145, zl - 0.09), (0.31, 1.735, zh - 0.06), (0.31, 1.735, -zh + 0.06)], (0.6, 0.7, 0), 0.014)
     quad(a, 'Site_Window', [(-0.7, 1.2, -zl + 0.12), (-0.7, 1.2, zl - 0.12), (-0.59, 1.68, zh - 0.05), (-0.59, 1.68, -zh + 0.05)], (-1, 0.2, 0), 0.02)
     # front: grille, lamps, bumper; rear bumper and lamps
-    quad(a, 'black', [(2.56, 0.68, -0.52), (2.56, 0.68, 0.52), (2.5, 0.9, 0.52), (2.5, 0.9, -0.52)], X, 0.012)
-    for i in range(2):
-        box(a, 'silver', (2.55 - 0.012 * i, 0.75 + 0.075 * i, 0), (0.03, 0.022, 1.0))
+    quad(a, 'black', [(2.56, 0.68, -0.52), (2.56, 0.68, 0.52), (2.507, 0.95, 0.52), (2.507, 0.95, -0.52)], X, 0.016)
+    for i in range(3):
+        box(a, 'silver', (2.56 - 0.018 * i, 0.74 + 0.075 * i, 0), (0.03, 0.022, 1.0))
     prism(a, 'dgrey', [(2.3, 0.36), (2.62, 0.36), (2.68, 0.44), (2.68, 0.58), (2.6, 0.64), (2.3, 0.64)], 'z', -hw - 0.01, hw + 0.01, inset=0.03, edge=0.12)
-    HEAD[n] = [[2.56, 0.8, -0.71], [2.56, 0.8, 0.71]]
+    HEAD[n] = [[2.56, 0.85, -0.71], [2.56, 0.85, 0.71]]
     for s in (-1, 1):
-        quad(a, 'Lamp', [(2.555, 0.71, s * 0.71 - 0.15), (2.555, 0.71, s * 0.71 + 0.15), (2.505, 0.89, s * 0.71 + 0.15), (2.505, 0.89, s * 0.71 - 0.15)], X, 0.016)
+        quad(a, 'Lamp', [(2.556, 0.76, s * 0.71 - 0.15), (2.556, 0.76, s * 0.71 + 0.15), (2.511, 0.94, s * 0.71 + 0.15), (2.511, 0.94, s * 0.71 - 0.15)], X, 0.018)
         quad(a, 'tail', [(-2.6, 0.75, s * (hw - 0.08) - 0.05), (-2.6, 0.75, s * (hw - 0.08) + 0.05), (-2.6, 1.04, s * (hw - 0.08) + 0.05), (-2.6, 1.04, s * (hw - 0.08) - 0.05)], NX, 0.02)
         mudflap(a, xr - 0.46, s * 0.77, 0.28, 0.2, 0.3)
     box(a, 'dgrey', (-2.68, 0.5, 0), (0.14, 0.14, 1.75), bevel=0.02)
@@ -1712,7 +1749,7 @@ def kit_tanker(a):
     r, w = 0.52, 0.29
     cab_over(a, xf, 'white', y0=1.05, H=1.9, L=1.9, wheel_x=3.3, kit=n, r=r, stripe='blue')
     chassis(a, -4.45, 4.2, 0.92, 0.24)
-    axle(a, 3.3, r, w, 2.42)
+    axle(a, 3.3, r, w, 2.42, seg=12)
     for x in (-1.9, -3.3):
         axle(a, x, r, w, 2.44, twin=True)
         for s in (-1, 1):
@@ -1723,22 +1760,24 @@ def kit_tanker(a):
     # tank
     yc, ry, rz = 2.12, 0.86, 1.2
     x0, x1 = -4.5, 2.4
-    seg = 20
+    seg = 18
 
     def ell(x, k):
         return [(x, yc + ry * k * math.sin(2 * PI * i / seg), rz * k * math.cos(2 * PI * i / seg)) for i in range(seg)]
     T = 'lblue'
-    loft(a, T, [ell(x0, 0.55), ell(x0 + 0.08, 0.86), ell(x0 + 0.24, 0.985), ell(x0 + 0.3, 1.0), ell(x1 - 0.3, 1.0), ell(x1 - 0.24, 0.985), ell(x1 - 0.08, 0.86), ell(x1, 0.55)])
+    a.smooth = 65
+    loft(a, T, [ell(x0, 0.5), ell(x0 + 0.06, 0.78), ell(x0 + 0.16, 0.94), ell(x0 + 0.3, 1.0), ell(x1 - 0.3, 1.0), ell(x1 - 0.16, 0.94), ell(x1 - 0.06, 0.78), ell(x1, 0.5)])
+    a.smooth = None
     for x in (-3.0, -1.05, 0.9):
-        loft(a, 'silver', [ell(x - 0.035, 1.004), ell(x - 0.035, 1.02), ell(x + 0.035, 1.02), ell(x + 0.035, 1.004)], caps=False, orient=None)
+        loft(a, 'silver', [ell(x - 0.035, 1.012), ell(x + 0.035, 1.012)], caps=False)
     for s in (-1, 1):
         line(a, 'white', (x0 + 0.4, yc, s * rz), (x1 - 0.4, yc, s * rz), 0.22, (0, 0, s), 0.006)
     for x in (-3.8, -2.3, -0.8, 0.7, 1.9):  # saddles
         prism(a, 'dark', [(-0.95, 1.52), (-0.5, 1.02), (0.5, 1.02), (0.95, 1.52), (0.5, 1.4), (-0.5, 1.4)], 'x', x - 0.05, x + 0.05)
     # catwalk with rail and manholes
     box(a, 'galv', ((x0 + x1) / 2, yc + ry + 0.05, 0), (x1 - x0 - 1.0, 0.04, 0.62))
-    for x in (-2.9, -0.6, 1.3):
-        lathe(a, 'silver', (x, yc + ry + 0.02, 0), Y, [(0.27, 0), (0.27, 0.13), (0.3, 0.14), (0.3, 0.18), (0.1, 0.22)], 12)
+    for x in (-2.4, 1.0):
+        lathe(a, 'silver', (x, yc + ry + 0.02, 0), Y, [(0.27, 0), (0.27, 0.13), (0.3, 0.14), (0.3, 0.18), (0.1, 0.22)], 10)
     for s in (0.34,):
         for x in (-3.9, -1.95, 0.0, 1.8):
             rod(a, 'galv', (x, yc + ry, s), (x, yc + ry + 0.55, s), 0.018, 5)
@@ -1746,7 +1785,7 @@ def kit_tanker(a):
     ladder(a, (x0 - 0.1, 0.85, 0.55), (x0 - 0.02, yc + ry + 0.3, 0.55), NX, 0.4, 'galv', 0.3)
     # hose tubes, valve box, tank
     for s in (-1, 1):
-        rod(a, 'galv', (-1.05, 0.98, s * 1.08), (2.1, 0.98, s * 1.08), 0.11, 10, caps=True)
+        rod(a, 'galv', (-1.05, 0.98, s * 1.08), (2.1, 0.98, s * 1.08), 0.11, 8, caps=True)
         box(a, 'galv', (0.6, 0.72, s * 1.02), (0.5, 0.36, 0.4), bevel=0.02)
         tube(a, 'yellow', [(-1.25, 0.62, s * 1.18), (2.2, 0.62, s * 1.18)], 0.025, 5)  # side guard rail
         for x in (-1.1, 0.4, 2.0):
@@ -1767,17 +1806,17 @@ def kit_pipe_truck(a):
     r, w = 0.5, 0.28
     cab_over(a, xf, 'blue', y0=1.02, H=2.0, L=2.0, wheel_x=5.1, kit=n, r=r)
     chassis(a, 1.7, 6.1, 0.9, 0.22)
-    axle(a, 5.1, r, w, 2.4)
+    axle(a, 5.1, r, w, 2.4, seg=12)
     axle(a, 2.45, r, w, 2.44, twin=True)
     for s in (-1, 1):
-        fender(a, 2.45, r, s * 0.6, s * 1.22, r + 0.09, 'dark', 0.1, PI - 0.1, 0.03, 6)
+        fender(a, 2.45, r, s * 0.6, s * 1.22, r + 0.09, 'dark', 0.1, PI - 0.1, 0.03, 5)
         mudflap(a, 1.8, s * 0.92, 0.6, 0.28, 0.5)
     side_tank(a, 3.75, 0.92, 1, 1.0)
     box(a, 'galv', (3.75, 0.7, -0.95), (0.8, 0.5, 0.42), bevel=0.03)
     exhaust_stack(a, 4.25, -0.9, 1.1, 3.3)
     lathe(a, 'dark', (2.45, 1.02, 0), Y, [(0.45, 0), (0.45, 0.1), (0.3, 0.16)], 12)  # fifth wheel
-    tube(a, 'red', [(4.35, 1.6, 0.15), (3.95, 1.35, 0.2), (3.6, 1.55, 0.15)], 0.02, 5, bend=0.2)
-    tube(a, 'black', [(4.35, 1.6, -0.15), (3.95, 1.3, -0.2), (3.6, 1.55, -0.15)], 0.02, 5, bend=0.2)
+    tube(a, 'red', [(4.35, 1.6, 0.15), (3.95, 1.35, 0.2), (3.6, 1.55, 0.15)], 0.02, 4, bend=0.2, n=2, caps=False)
+    tube(a, 'black', [(4.35, 1.6, -0.15), (3.95, 1.3, -0.2), (3.6, 1.55, -0.15)], 0.02, 4, bend=0.2, n=2, caps=False)
     # trailer
     x0, x1 = -6.5, 3.6
     yd = 1.42
@@ -1785,21 +1824,20 @@ def kit_pipe_truck(a):
     for s in (-1, 1):
         prism(a, D, [(x0, yd - 0.14), (x0, yd - 0.42), (1.2, yd - 0.42), (1.6, yd - 0.24), (x1, yd - 0.24), (x1, yd - 0.14)], 'z', s * 0.45 - 0.05, s * 0.45 + 0.05)
         box(a, D, ((x0 + x1) / 2, yd - 0.07, s * 1.2), (x1 - x0, 0.16, 0.08))
-        quads = 9
-        for i in range(quads):
-            x = x0 + 0.5 + i * 1.12
+        for i in range(7):
+            x = x0 + 0.5 + i * 1.44
             line(a, 'amber' if i % 2 else 'white', (x, yd - 0.07, s * 1.24), (x + 0.3, yd - 0.07, s * 1.24), 0.05, (0, 0, s))
-    for i in range(10):
+    for i in range(5):
         a.vary(0.1)
-        box(a, 'wood', (x0 + 0.505 + i * 1.01, yd - 0.02, 0), (0.99, 0.05, 2.34))
+        box(a, 'wood', (x0 + 1.01 + i * 2.02, yd - 0.02, 0), (2.0, 0.05, 2.34))
     a.shade = 1.0
-    for x in np.arange(x0 + 0.3, x1, 1.4):
+    for x in np.arange(x0 + 0.3, x1, 2.2):
         box(a, D, (x, yd - 0.16, 0), (0.08, 0.1, 2.3))
     box(a, D, (x1 - 0.03, yd + 0.45, 0), (0.07, 0.95, 2.4))  # headboard
     for x in (-3.4, -4.7):
-        axle(a, x, r, w, 2.44, twin=True)
+        axle(a, x, r, w, 2.44, twin='wide')
         for s in (-1, 1):
-            fender(a, x, r, s * 0.6, s * 1.22, r + 0.08, 'dark', 0.35, PI - 0.35, 0.025, 5)
+            fender(a, x, r, s * 0.6, s * 1.22, r + 0.08, 'dark', 0.45, PI - 0.45, 0.025, 3)
     for s in (-1, 1):
         mudflap(a, -5.35, s * 0.92, 0.6, 0.26, 0.6)
         box(a, 'dgrey', (0.35, 0.55, s * 0.75), (0.12, 0.95, 0.12))  # landing legs
@@ -1808,35 +1846,36 @@ def kit_pipe_truck(a):
         for x in (-2.4, -0.4):
             rod(a, 'dark', (x, 0.72, s * 1.16), (x, 1.05, s * 0.6), 0.022, 5)
         for x in (-5.9, -3.2, -0.5, 2.4):  # stanchions
-            box(a, 'dgrey', (x, yd + 0.42, s * 1.13), (0.08, 0.85, 0.07))
+            box(a, 'dgrey', (x, yd + 0.46, s * 1.13), (0.08, 0.92, 0.07))
     box(a, 'dgrey', (-1.4, 0.95, 0.9), (1.0, 0.45, 0.45), bevel=0.02)
     tail_pair(a, x0 - 0.02, yd - 0.3, 0.95, 0.4, 0.14)
     box(a, 'dgrey', (x0 + 0.02, yd - 0.3, 0), (0.08, 0.2, 2.35))
     box(a, 'dgrey', (x0 + 0.05, 0.62, 0), (0.08, 0.12, 2.2))
     for s in (-1, 1):
         beam(a, 'dgrey', (x0 + 0.05, 0.65, s * 0.7), (x0 + 0.15, yd - 0.3, s * 0.7), 0.07)
-    # load: pipe with tool joints on timber
+    # load: pipe with collars on timber; only pipes that can be seen are drawn full length
     for x in (-5.3, -1.5, 2.3):
         box(a, 'dwood', (x, yd + 0.05, 0), (0.12, 0.09, 2.1))
-    rp = 0.075
+    rp = 0.13
     for lay in range(3):
-        k = 13 - lay
+        k = 7 - lay
         for i in range(k):
-            a.vary(0.1)
-            z = (i - (k - 1) / 2) * 0.162
-            yy = yd + 0.1 + rp + lay * 0.142
+            a.vary(0.12)
+            z = (i - (k - 1) / 2) * 0.285
+            yy = yd + 0.1 + rp + lay * 0.247
             dx = 0.12 * rig_rand(i * 1.3 + lay)
-            outer = lay == 2 or i in (0, k - 1)
-            if outer:
-                rod(a, 'dgrey', (-6.1 + dx, yy, z), (3.1 + dx, yy, z), rp * 0.85, 6)
-            for xa in (-6.3 + dx, 2.95 + dx):
-                rod(a, 'steel', (xa, yy, z), (xa + 0.4, yy, z), rp, 6, caps=True)
+            if lay == 2 or i in (0, k - 1):
+                rod(a, 'dgrey', (-6.1 + dx, yy, z), (3.35 + dx, yy, z), rp * 0.88, 6)
+            seen = lay == 2 or i in (0, k - 1)
+            m = 7 if seen else 6
+            lathe(a, 'steel', (-6.3 + dx, yy, z), X, [(rp * 0.8, 0.0), (rp, 0.0), (rp, 0.35)][0 if seen else 1:], m, caps=False)
+            quad(a, 'black', [(-6.299 + dx, yy + rp * math.sin(t) * (0.8 if seen else 0.95), z + rp * math.cos(t) * (0.8 if seen else 0.95)) for t in [2 * PI * (j + 0.5) / m for j in range(m)]], NX, 0.0)
     a.shade = 1.0
     for x in (-3.6, 0.6):  # ratchet straps
-        top = yd + 0.1 + 0.075 * 2 + 0.142 * 2 + 0.01
-        pts = [(x, yd - 0.05, -1.24), (x, yd + 0.24, -1.09), (x, top, -0.88), (x, top, 0.88), (x, yd + 0.24, 1.09), (x, yd - 0.05, 1.24)]
+        top = yd + 0.1 + 0.13 * 2 + 0.247 * 2 + 0.012
+        pts = [(x, yd - 0.05, -1.24), (x, yd + 0.22, -1.03), (x, top, -0.7), (x, top, 0.7), (x, yd + 0.22, 1.03), (x, yd - 0.05, 1.24)]
         for p, q in zip(pts, pts[1:]):
-            beam(a, 'amber', p, q, 0.06, 0.012, up=(0, 1, 0.001) if abs(p[1] - q[1]) < 0.01 else (0, 0, 1))
+            line(a, 'amber', p, q, 0.06, (0, abs(q[2] - p[2]), (p[2] + q[2]) * abs(q[1] - p[1])), 0.004)
     LAYOUT.setdefault('kitSmoke', {})[n] = [4.13, 3.36, -0.9]
 
 
@@ -1972,7 +2011,9 @@ def kit_small(a):
             f = 1 + (0.03 * rig_rand(i * 2.3 + y * 7) if 0 < y < 1 else 0)
             ring_.append((0.47 * kk * f * c / m, y + pallet_h, 0.47 * kk * f * s / m))
         lv.append(ring_)
+    a.smooth = 70
     loft(a, 'bag', lv)
+    a.smooth = None
     for sx in (-1, 1):
         for sz in (-1, 1):
             tube(a, 'blue', [(sx * 0.4, 0.78, sz * 0.4), (sx * 0.36, 1.08, sz * 0.3), (sx * 0.22, 1.1, sz * 0.4), (sx * 0.36, 0.8, sz * 0.43)], 0.022, 4, bend=0.05, n=2)
@@ -1990,12 +2031,14 @@ def kit_small(a):
 
     # --- traffic cone
     a.node = 'cone'
+    a.dirt = 0.3
     box(a, 'black', (0, 0.02, 0), (0.38, 0.04, 0.38))
     lathe(a, 'orange', (0, 0.04, 0), Y, [(0.15, 0), (0.115, 0.2)], 10, caps=False)
     lathe(a, 'white', (0, 0.04, 0), Y, [(0.115, 0.2), (0.085, 0.37)], 10, caps=False)
     lathe(a, 'orange', (0, 0.04, 0), Y, [(0.085, 0.37), (0.03, 0.68), (0.012, 0.69)], 10, caps=False)
 
     # --- concrete road barrier, 2 m along X
+    a.dirt = 0.7
     a.node = 'barrier_block'
     prof = [(-0.3, 0.0), (0.3, 0.0), (0.3, 0.09), (0.13, 0.36), (0.1, 0.82), (-0.1, 0.82), (-0.13, 0.36), (-0.3, 0.09)]
     prism(a, 'concrete', prof, 'x', -1.0, 1.0)
@@ -2051,7 +2094,9 @@ def kit_wagon(a, name, body, trim, variant):
     # corrugated walls
     f = [(x, hz + d) for x, d in corr_wall(-hx, hx, 0.8, 0.035)]
     b = [(x, -hz - d) for x, d in corr_wall(hx, -hx, 0.8, 0.035)]
+    a.smooth = 8
     prism(a, body, [(-hx, hz)] + f + [(hx, hz), (hx, -hz)] + b + [(-hx, -hz)], 'y', y0, y1)
+    a.smooth = None
     # roof with overhang
     prism(a, 'lgrey', [(-1.38, 2.6), (1.38, 2.6), (1.38, 2.67), (0, 2.8), (-1.38, 2.67)], 'x', -hx - 0.08, hx + 0.08)
     # trim band, corner posts
@@ -2120,6 +2165,7 @@ def kit_wagon(a, name, body, trim, variant):
 def build_crew(a):
     """One worker, 1.8 m, facing +Z. Alpha 1 = coverall cloth to be tinted at runtime."""
     a.dirt = 0.0
+    a.smooth = 58  # eight- and ten-sided limbs read as round
     seg = 10
 
     def ell(y, rx, rz, cx=0.0, cz=0.0, n=seg, p=2.4):
@@ -2134,7 +2180,7 @@ def build_crew(a):
     # --- torso, neck, head, hat
     a.node = 'crew_torso'
     body = [(0.85, 0.135, 0.095, 0.0), (0.92, 0.172, 0.118, -0.005), (1.0, 0.168, 0.112, 0.0), (1.09, 0.163, 0.11, 0.003), (1.22, 0.183, 0.122, 0.006),
-            (1.34, 0.2, 0.128, 0.004), (1.42, 0.19, 0.112, 0.0), (1.475, 0.135, 0.085, -0.004), (1.5, 0.075, 0.066, 0.0)]
+            (1.34, 0.2, 0.128, 0.004), (1.43, 0.196, 0.108, 0.0), (1.48, 0.13, 0.082, -0.004), (1.5, 0.075, 0.066, 0.0)]
     loft(a, 'cloth', [ell(y, rx, rz, 0, cz) for y, rx, rz, cz in body])
 
     def band(y0, y1, col, off=0.004):
@@ -2146,12 +2192,9 @@ def build_crew(a):
             raise ValueError(y)
         loft(a, col, [at(y0), at(y1)], caps=False, orient=None)
     band(1.0, 1.035, 'dark', 0.006)  # belt
-    band(1.09, 1.1, 'hivis')
-    band(1.1, 1.14, 'silver', 0.0045)
-    band(1.14, 1.15, 'hivis')
-    band(1.235, 1.245, 'hivis')
-    band(1.245, 1.285, 'silver', 0.0045)
-    band(1.285, 1.295, 'hivis')
+    for y in (1.12, 1.265):
+        band(y - 0.032, y + 0.032, 'hivis')
+        band(y - 0.02, y + 0.02, 'silver', 0.006)
     for s in (-1, 1):  # shoulder braces, front and back
         for sz in (-1, 1):
             pts = [(s * 0.1, 1.29, sz * 0.131), (s * 0.1, 1.38, sz * 0.127), (s * 0.095, 1.45, sz * 0.098)]
@@ -2162,18 +2205,16 @@ def build_crew(a):
     head = [(1.555, 0.035, 0.045, 0.022), (1.575, 0.055, 0.072, 0.02), (1.625, 0.07, 0.09, 0.012), (1.68, 0.076, 0.097, 0.006), (1.725, 0.074, 0.093, 0.0)]
     loft(a, 'skin', [ell(y, rx, rz, 0, cz, 10, 2.2) for y, rx, rz, cz in head])
     prism(a, 'skin', [(0.096, 1.672), (0.126, 1.637), (0.095, 1.628)], 'x', -0.012, 0.012)  # nose
-    for s in (-1, 1):
-        box(a, 'skin', (s * 0.077, 1.655, 0.0), (0.016, 0.05, 0.034))
     # safety glasses: curved strip
     g = [(-0.083, -0.02), (-0.078, 0.055), (-0.045, 0.102), (0.0, 0.112), (0.045, 0.102), (0.078, 0.055), (0.083, -0.02)]
     loft(a, 'lens', [[(x, 1.665, z) for x, z in g], [(x * 0.98, 1.705, z * 0.99) for x, z in g]], caps=False, closed=False, orient=Z)
     # hard hat: shell, ridge, brim with peak
     shell = [(1.708, 0.1, 0.122, 0.0), (1.735, 0.098, 0.12, 0.0), (1.768, 0.082, 0.1, -0.002), (1.79, 0.052, 0.064, -0.004), (1.799, 0.016, 0.02, -0.005)]
-    loft(a, 'hat', [ell(y, rx, rz, 0, cz, 12, 2.0) for y, rx, rz, cz in shell])
+    loft(a, 'hat', [ell(y, rx, rz, 0, cz, 10, 2.0) for y, rx, rz, cz in shell])
     prism(a, 'hat', [(-0.09, 1.762), (-0.045, 1.795), (0.0, 1.8), (0.05, 1.79), (0.1, 1.755), (0.0, 1.76)], 'x', -0.014, 0.014)
     brim_o, brim_i = [], []
-    for i in range(12):
-        t = 2 * PI * i / 12
+    for i in range(10):
+        t = 2 * PI * i / 10
         c, s = math.cos(t), math.sin(t)
         fr = max(0.0, s) ** 2
         brim_o.append((0.112 * c, 1.704 - 0.008 * fr, 0.134 * s + 0.045 * fr))
@@ -2182,27 +2223,26 @@ def build_crew(a):
     loft(a, 'hat', [low, brim_o, brim_i])
     # radio on the belt, chest pocket
     box(a, 'black', (-0.176, 1.02, 0.03), (0.034, 0.11, 0.055))
-    rod(a, 'black', (-0.176, 1.07, 0.015), (-0.176, 1.17, 0.015), 0.006, 4)
 
     # --- arms: pivot at the shoulder
     P = {}
     for s, name in ((1, 'crew_armL'), (-1, 'crew_armR')):
         a.node = name
-        px, py = s * 0.205, 1.425
+        px, py = s * 0.2, 1.42
         P[name] = (px, py, 0.0)
-        arm = [(0.05, 0.028, 0.034, 0.006, 0.0), (0.03, 0.05, 0.058, 0.012, 0.0), (-0.03, 0.058, 0.066, 0.02, 0.0), (-0.15, 0.051, 0.057, 0.034, 0.0),
+        arm = [(0.052, 0.026, 0.034, -0.012, 0.0), (0.034, 0.05, 0.058, -0.004, 0.0), (-0.02, 0.06, 0.068, 0.01, 0.0), (-0.15, 0.052, 0.058, 0.03, 0.0),
                (-0.28, 0.045, 0.051, 0.048, 0.006), (-0.41, 0.041, 0.046, 0.056, 0.028), (-0.5, 0.037, 0.041, 0.06, 0.046)]
         loft(a, 'cloth', [ell(py + dy, rx, rz, px + s * cx, cz, 8, 2.1) for dy, rx, rz, cx, cz in arm])
-        for d0, d1, col, o in ((-0.33, -0.34, 'hivis', 0.004), (-0.34, -0.38, 'silver', 0.0045), (-0.38, -0.39, 'hivis', 0.004)):
+        for d0, d1, col, o in ((-0.325, -0.395, 'hivis', 0.004), (-0.34, -0.38, 'silver', 0.006)):
             def ar(d):
                 for (ya, xa, za, ca, ka), (yb, xb, zb, cb, kb) in zip(arm, arm[1:]):
                     if yb <= d <= ya:
                         t = (d - ya) / (yb - ya)
                         return ell(py + d, xa + (xb - xa) * t + o, za + (zb - za) * t + o, px + s * (ca + (cb - ca) * t), ka + (kb - ka) * t, 8, 2.1)
             loft(a, col, [ar(d0), ar(d1)], caps=False)
-        hand = [(-0.49, 0.045, 0.049, 0.06, 0.045), (-0.55, 0.036, 0.042, 0.062, 0.055), (-0.6, 0.026, 0.05, 0.062, 0.066), (-0.66, 0.026, 0.05, 0.058, 0.076), (-0.72, 0.016, 0.034, 0.048, 0.08)]
+        hand = [(-0.49, 0.045, 0.049, 0.06, 0.045), (-0.55, 0.036, 0.042, 0.062, 0.055), (-0.61, 0.027, 0.05, 0.062, 0.068), (-0.685, 0.02, 0.043, 0.054, 0.08)]
         loft(a, 'glove', [ell(py + dy, rx, rz, px + s * cx, cz, 8, 2.4) for dy, rx, rz, cx, cz in hand])
-        rod(a, 'glove', (px + s * 0.05, py - 0.58, 0.1), (px + s * 0.04, py - 0.66, 0.125), 0.014, 5, caps=True)
+        rod(a, 'glove', (px + s * 0.045, py - 0.57, 0.1), (px + s * 0.036, py - 0.645, 0.125), 0.015, 4, caps=True)
 
     # --- legs: pivot at the hip
     for s, name in ((1, 'crew_legL'), (-1, 'crew_legR')):
@@ -2212,7 +2252,7 @@ def build_crew(a):
         leg = [(0.02, 0.07, 0.09, 0.0, 0.0), (-0.06, 0.084, 0.106, 0.002, 0.0), (-0.22, 0.08, 0.094, 0.004, 0.004), (-0.44, 0.063, 0.071, 0.006, 0.008),
                (-0.58, 0.061, 0.071, 0.008, -0.004), (-0.76, 0.057, 0.063, 0.01, -0.01), (-0.82, 0.062, 0.07, 0.01, -0.008)]
         loft(a, 'cloth', [ell(py + dy, rx, rz, px + s * cx, cz, 8, 2.1) for dy, rx, rz, cx, cz in leg])
-        for d0, d1, col, o in ((-0.51, -0.52, 'hivis', 0.004), (-0.52, -0.56, 'silver', 0.0045), (-0.56, -0.57, 'hivis', 0.004)):
+        for d0, d1, col, o in ((-0.505, -0.575, 'hivis', 0.004), (-0.52, -0.56, 'silver', 0.006)):
             def lr(d):
                 for (ya, xa, za, ca, ka), (yb, xb, zb, cb, kb) in zip(leg, leg[1:]):
                     if yb <= d <= ya:
@@ -2221,7 +2261,7 @@ def build_crew(a):
             loft(a, col, [lr(d0), lr(d1)], caps=False)
         bx = px + s * 0.012
         boot = [(0.0, 0.046, 0.13, 0.05), (0.03, 0.05, 0.138, 0.052), (0.07, 0.047, 0.122, 0.042), (0.105, 0.045, 0.085, 0.012), (0.16, 0.046, 0.058, -0.012)]
-        loft(a, 'boot', [ell(y, rx, rz, bx + s * 0.004 * (1 - y / 0.16), cz, 10, 2.6) for y, rx, rz, cz in boot])
+        loft(a, 'boot', [ell(y, rx, rz, bx + s * 0.004 * (1 - y / 0.16), cz, 8, 2.6) for y, rx, rz, cz in boot])
     P['crew_torso'] = (0.0, 0.95, 0.0)
     return P
 
@@ -2302,10 +2342,15 @@ def main():
         raise SystemExit(f'kit parts without a description: {sorted(groups)}')
 
     m = SiteAsset(seed=11)
+    m.hole = (24.9, -36.1, 51.1, -23.9)
     for fn in (build_choke, build_separator, build_casing_rack, build_crane, build_mud_side, build_workshop, build_warehouse, build_chem_store,
                build_camp, build_water_pit, build_berm, build_flare):
         fn(m)
     build_traffic()
+    # glazing and lamp lenses are a handful of quads: one node each instead of one per zone
+    for p in m.prims:
+        if p.mat in ('Site_Window', 'Lamp'):
+            p.node = 'camp'
     main_out = bake(m)
 
     crew = SiteAsset(ground=False, seed=5)
@@ -2339,18 +2384,20 @@ def main():
         kit_box[name] = (lo, hi)
     boxes = {k: list(v) for k, v in m.boxes.items()}
     parts = {}
-    for name, x, y, z, yaw, key in PUTS:
+    for name, pos, q, key in PUTS:
         lo, hi = kit_box[name]
-        c, s = math.cos(yaw), math.sin(yaw)
-        P = [(x + c * u + s * w, y + v, z - s * u + c * w) for u in (lo[0], hi[0]) for v in (lo[1], hi[1]) for w in (lo[2], hi[2])]
+        P = [tuple(Vector(pos) + q @ Vector((u, v, w))) for u in (lo[0], hi[0]) for v in (lo[1], hi[1]) for w in (lo[2], hi[2])]
         b = (np.min(P, 0), np.max(P, 0))
         boxes.setdefault(key, []).append(b)
         parts.setdefault(key, []).append({'kit': name, 'box': aabb(*b)})
     foot = {k: aabb(np.min([b[0] for b in v], 0), np.max([b[1] for b in v], 0)) for k, v in sorted(boxes.items())}
+    ground = {k: aabb(np.min([b[0] for b in v], 0), np.max([b[1] for b in v], 0))
+              for k, v in ((k, [b for b in v if b[0][1] < 2.0]) for k, v in sorted(boxes.items())) if v}
     VEH = ('pickup', 'crew_bus', 'dump_truck', 'tanker_truck', 'pipe_truck', 'telehandler')
     LAYOUT.update({
         'windows': 'material Site_Window in site_main.glb and site_kit.glb: wagons, guard booth, crane and vehicle cabs',
         'footprints': foot,
+        'footprintsBelow2m': ground,
         'footprintParts': {k: v for k, v in parts.items() if k in ('camp', 'parking', 'cuttings_bins', 'barriers', 'site_lamps')},
         'vehicleSizes': {k: [round(float(v), 3) for v in (kit_box[k][1] - kit_box[k][0])] for k in VEH},
         'headlights': {k: HEAD[k] for k in VEH},
@@ -2365,6 +2412,8 @@ def main():
     for k in KIT_INFO:
         print(f'  {k:14s} {kit_tris[k]:5d} x {len(rig.DETAILS.get(k, []))}')
     print('  zones', {f'{k[0]}/{k[1]}': v for k, v in m.tris.items()})
+    print('  keys', dict(sorted(m.key_tris.items(), key=lambda v: -v[1])))
+    print('  crew', {k[0]: v for k, v in crew.tris.items()})
     print('  drawn', LAYOUT['triangles']['site_kit_drawn'])
 
 
