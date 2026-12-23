@@ -5,8 +5,56 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#10161e" />
     <title>Upstream Engineering Simulator</title>
+      <style>
+      .boot { position: fixed; inset: 0; z-index: 50; overflow: auto; display: grid; place-items: center; background: #0d141c; color: #e7edf3; font: 16px/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; transition: opacity .35s; }
+      .boot.gone { opacity: 0; pointer-events: none; }
+      .boot-in { width: min(430px, 100%); padding: 24px max(20px, env(safe-area-inset-right, 0px)) 24px max(20px, env(safe-area-inset-left, 0px)); }
+      .boot h1 { margin: 0 0 18px; font-size: 25px; line-height: 1.15; }
+      .boot h2 { margin: 16px 0 4px; font-size: 18px; color: #ffb9ae; }
+      .boot-k { margin: 0; color: #3fd0ff; font-weight: 700; }
+      .boot-bar { height: 8px; border-radius: 4px; background: #24313f; overflow: hidden; }
+      .boot-bar i { display: block; height: 100%; width: 0; border-radius: 4px; background: #3fd0ff; }
+      .boot p { margin: 8px 0; }
+    </style>
   </head>
   <body data-step="home">
+    <!-- loading screen (src/ui/loadScreen.js); the small script below works before the application -->
+    <section id="boot" class="boot" role="dialog" aria-modal="true" aria-labelledby="bootTitle">
+      <div class="boot-in">
+        <div class="boot-top"><p class="boot-k" data-t="boot.subtitle">Land drilling rig</p><div id="bootLang"></div></div>
+        <h1 id="bootTitle" data-t="boot.title">Upstream Engineering Simulator</h1>
+        <div id="bootBar" class="boot-bar" role="progressbar" aria-labelledby="bootTitle" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+        <p id="bootCount" class="boot-count"></p>
+        <ul id="bootStages" class="boot-stages"></ul>
+        <h2 id="bootProblem" hidden></h2>
+        <p id="bootNote" class="boot-note" role="status"></p>
+        <div id="bootActions" class="boot-actions"></div>
+      </div>
+    </section>
+    <script>
+      (function () {
+        var T = "__BOOT_TEXTS__", lang = 'en';
+        try { var s = localStorage.getItem('use.lang'); if (T[s]) lang = s; } catch (e) { /* storage blocked */ }
+        var x = T[lang] || {}, $ = function (id) { return document.getElementById(id); };
+        document.documentElement.lang = lang;
+        document.querySelector('[data-t="boot.subtitle"]').textContent = x.subtitle || '';
+        $('bootNote').textContent = x.starting || '';
+        function offer(title, text) {
+          if (window.__USE_BOOTED) return;
+          $('bootProblem').hidden = !title;
+          $('bootProblem').textContent = title;
+          $('bootNote').textContent = text;
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = x.reload;
+          b.onclick = function () { location.reload(); };
+          $('bootActions').replaceChildren(b);
+        }
+        addEventListener('error', function (e) { if (e.target && e.target.tagName === 'SCRIPT') offer(x.appFailedTitle, x.appFailedText); }, true);
+        setTimeout(function () { offer('', x.slow); }, 15000);
+      })();
+    </script>
+    <p id="loadChip" class="load-chip" role="status" hidden><span></span><button type="button" hidden></button></p>
     <canvas id="scene" aria-hidden="true"></canvas>
     <!-- equipment markers are added by src/ui/hotspotLayer.js -->
     <div id="hotspotLayer" class="hotspot-layer" role="group" lang="ru" aria-label="Метки оборудования" hidden></div>
@@ -138,6 +186,6 @@
         <button id="overlayHomeBtn" class="primary overlay-home" type="button" hidden>Return to modes</button>
       </div>
     </div>
-    <script type="module" src="./src/main.js"></script>
+    <script type="module" src="./src/boot.js"></script>
   </body>
 </html>

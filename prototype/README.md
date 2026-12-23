@@ -10,6 +10,8 @@ ILLUSTRATIVE (Class C).
 - **Проверить себя**: «Проверка знаний», a self-check, not a certification.
 - Keys: W A S D move, Shift run, F on foot / fly, V first / third person, E inspect, N time of day, + / − zoom, Esc back.
 
+Start-up and loading: [`docs/STARTUP-1e.md`](docs/STARTUP-1e.md). After any change in `public/assets3d` run `node tools/asset_sizes.mjs`.
+
 After any change of `public/assets3d/models/*.glb` or `*_details.json` run `node tools/build_nav.mjs`: it rebuilds the walkable
 surfaces, and `npm test` fails if this was forgotten. Site models: `tools/blender/build_site.py`. End-to-end check of all flows in
 a browser: `tools/check_explore.cjs`.

@@ -299,3 +299,16 @@ body[data-step="home"] .card h2 { font-size: 34px; line-height: 1.1; margin-bott
   .inspect { bottom: calc(66px + var(--safe-b)); } .task-hud { width: min(480px, 60vw); padding: 8px 12px; } .hud-p { font-size: 15px; }
 }
 @media (prefers-reduced-motion: reduce) { .fade { transition: none; } }
+
+/* loading screen (first lines are inline in index.html) */
+.boot-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
+.lang { display: inline-flex; border: 1px solid #3b4c5e; border-radius: 10px; overflow: hidden; } .lang button { border: 0; margin: 0; min-width: 46px; min-height: 40px; background: #18222d; color: #c9d5e0; font-weight: 700; cursor: pointer; } .lang button[aria-pressed="true"] { background: var(--accent); color: #062431; }
+.boot-count { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+.boot-stages { list-style: none; margin: 16px 0; padding: 0; font-size: 15px; } .boot-stages li { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; border-top: 1px solid #1c2733; color: var(--muted); } .boot-stages i { font-style: normal; font-variant-numeric: tabular-nums; }
+.boot-stages .running { color: #fff; font-weight: 600; } .boot-stages .running i { color: var(--accent); } .boot-stages .done i { color: var(--accent2); } .boot-stages .failed i { color: var(--bad); } .boot-stages .later { opacity: .72; }
+.boot[data-mode="app-failed"] .boot-stages, .boot[data-mode="no-gl"] .boot-stages, .boot[data-mode="lost"] .boot-stages, .boot[data-mode="stuck"] .boot-stages, .boot:not([data-mode="loading"]):not([data-mode="failed"]) .boot-bar, .boot:not([data-mode="loading"]):not([data-mode="failed"]) .boot-count { display: none; }
+.boot-note:empty { display: none; }
+.boot-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; } .boot-actions button, .load-chip button { min-height: 44px; padding: 8px 16px; border-radius: 10px; border: 1px solid #3b4c5e; background: #1b2632; color: #fff; font-weight: 600; cursor: pointer; } .boot-actions .main { background: var(--accent); border-color: var(--accent); color: #062431; }
+.load-chip { position: fixed; z-index: 40; left: 50%; bottom: calc(10px + var(--safe-b)); transform: translateX(-50%); display: flex; align-items: center; gap: 10px; max-width: calc(100vw - 24px); margin: 0; padding: 6px 14px; border-radius: 16px; background: rgba(13,20,28,.86); color: #dbe6ef; font-size: 13px; pointer-events: none; font-variant-numeric: tabular-nums; } .load-chip button { min-height: 36px; padding: 4px 12px; pointer-events: auto; }
+body:not([data-step="home"]) .load-chip { bottom: auto; top: calc(var(--banner-h) + var(--safe-t) + 58px); }
+.mode-choices button:disabled, .primary:disabled { opacity: .5; cursor: default; }
