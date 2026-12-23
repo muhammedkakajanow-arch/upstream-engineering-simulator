@@ -1,1 +1,709 @@
-{}
+{
+ "systems": {
+  "mud": "Mud circulation",
+  "hoist": "Hoisting and rotation",
+  "pipe": "Pipe handling",
+  "control": "Rig control",
+  "wellcontrol": "Well control equipment",
+  "power": "Power supply",
+  "well": "The well",
+  "supply": "Supplies and storage",
+  "service": "Maintenance and heavy vehicles",
+  "camp": "Camp and site access"
+ },
+ "areas": {
+  "rig": "Mast and rig floor",
+  "mud": "Pumps and mud tanks",
+  "wellcontrol": "Well control equipment",
+  "pipe": "Pipe yard",
+  "power": "Power area",
+  "yard": "Stores and workshop",
+  "camp": "Rig camp",
+  "field": "Beyond the site",
+  "underground": "Below ground"
+ },
+ "areaHints": {
+  "rig": "Look on the mast or on the rig floor.",
+  "mud": "Look near the mud pumps and the mud tanks.",
+  "wellcontrol": "Look at the foot of the mast: under the rig floor or on the ground next to it.",
+  "pipe": "Look where pipe lies on the racks.",
+  "power": "Look away from the mast, where the containers with the diesel engines stand.",
+  "yard": "Look closer to the edge of the site, among the stores and the vehicles.",
+  "camp": "Look near the site entrance and the living trailers.",
+  "field": "Look far from the mast, beyond the edge of the site.",
+  "underground": "Look below ground, on the diagram of the well."
+ },
+ "classNote": "Illustrative (Class C): a simplified teaching description. These are not the specifications of real equipment, and this is not an operating manual.",
+ "hs-mud-tanks": {
+  "label": "Mud tanks",
+  "title": "Mud tanks",
+  "what": "Open-top steel tanks where drilling mud is stored and prepared. Drilling mud is the fluid that is pumped through the well. Agitators mounted on top keep the solids from settling.",
+  "purpose": "The pumps take mud from here, and it returns here from the well after cleaning. The crew watches the tank level to track the volume of mud. The mud itself carries rock out of the well, cools the bit and holds back the formation pressure.",
+  "who": "The derrickhand and the floorhands watch the mud level. The mud engineer checks the properties of the mud.",
+  "parts": [
+   { "name": "Compartments", "text": "The tanks stand in a row and are connected. In some of them the mud is cleaned, in others it is kept ready for the pumps." },
+   { "name": "Agitators", "text": "Electric motors turn blades inside the tank, and the mud stays evenly mixed." },
+   { "name": "Mud guns", "text": "Jets of mud lift the sediment off the bottom and out of the corners." },
+   { "name": "Walkway with handrails", "text": "The crew uses it to cross the tanks and inspect the equipment." }
+  ],
+  "connects": {
+   "hs-mud-pump-1": "Feed mud to the inlet of the mud pumps",
+   "hs-shaker": "Receive cleaned mud from the shale shaker",
+   "hs-mixing-hopper": "Receive mud with fresh additives from the mixing hopper"
+  },
+  "synonyms": ["mud tank", "mud tanks", "tank", "tanks", "mud pit", "mud pits", "pits", "mud", "drilling mud", "drilling fluid", "active tank", "active pit", "suction tank", "suction pit", "settling tank", "mud system", "circulating system", "pit volume", "tank level", "agitator", "agitators", "mud gun", "mud guns"]
+ },
+ "hs-mud-pump-1": {
+  "label": "Mud pump 1",
+  "title": "Mud pump No. 1",
+  "say": "Mud pump number one",
+  "what": "A high-pressure piston pump driven by an electric motor. The pump in the model has three cylinders; this type is called a triplex.",
+  "purpose": "Takes mud from the tanks and sends it under pressure through the discharge line and the standpipe into the drill string. This rig has two mud pumps. They run one at a time or together.",
+  "who": "The driller starts and stops the pump from the driller's console. The derrickhand and the rig mechanic look after the condition of the pump.",
+  "parts": [
+   { "name": "Electric motor", "text": "Turns the pump shaft through belts." },
+   { "name": "Power end", "text": "Converts the rotation of the shaft into the back-and-forth motion of the pistons." },
+   { "name": "Fluid end", "text": "Here the pistons and valves draw mud in and push it out into the line." },
+   { "name": "Pulsation dampener", "text": "The red ball at the outlet. It smooths out the pressure pulses from the pistons." },
+   { "name": "Pressure relief valve", "text": "Lets mud out if the pressure rises too high." }
+  ],
+  "connects": {
+   "hs-standpipe": "Sends mud to the standpipe",
+   "hs-mud-tanks": "Takes mud from the tanks",
+   "hs-vfd-house": "Gets power for its motor from the variable-frequency drive house"
+  },
+  "synonyms": ["pump", "pumps", "mud pump", "mud pumps", "first pump", "pump one", "pump number one", "number one pump", "triplex", "triplex pump", "piston pump", "slush pump", "rig pump", "power end", "fluid end", "pulsation dampener", "dampener", "relief valve", "pop off valve"]
+ },
+ "hs-mud-pump-2": {
+  "label": "Mud pump 2",
+  "title": "Mud pump No. 2",
+  "say": "Mud pump number two",
+  "what": "The second high-pressure piston pump, of the same design as the first.",
+  "purpose": "Sends mud into the same discharge line. With a second pump the crew can increase the flow or keep circulating while the first pump is being serviced.",
+  "who": "The driller controls the pump from the driller's console. The derrickhand and the rig mechanic change its valves and pistons.",
+  "parts": [
+   { "name": "Power end", "text": "Converts rotation into the motion of the pistons." },
+   { "name": "Fluid end", "text": "The pistons and valves push mud into the line. These parts wear out faster than the others." },
+   { "name": "Discharge line", "text": "A high-pressure pipe. It carries the mud from both pumps to the mast." }
+  ],
+  "connects": {
+   "hs-standpipe": "Sends mud to the standpipe",
+   "hs-mud-tanks": "Takes mud from the tanks"
+  },
+  "synonyms": ["pump", "pumps", "second pump", "pump two", "pump number two", "number two pump", "other pump", "backup pump", "standby pump", "spare pump", "mud pump", "triplex"]
+ },
+ "hs-standpipe": {
+  "label": "Standpipe",
+  "title": "Standpipe and rotary hose",
+  "what": "A vertical high-pressure pipe that runs up the mast. The flexible rotary hose is connected at its top and leads to the top drive.",
+  "purpose": "Carries mud from the pumps up to the top drive. The pump pressure is measured on the standpipe line. It is one of the main readings that the driller watches.",
+  "who": "The driller watches the standpipe pressure. The assistant driller takes care of the valves on the line.",
+  "parts": [
+   { "name": "Standpipe", "text": "A steel pipe fastened along a leg of the mast." },
+   { "name": "Gate valve", "text": "Shuts off the line at the level of the rig floor." },
+   { "name": "Pressure gauge", "text": "Shows the pressure at which mud enters the drill string." },
+   { "name": "Rotary hose", "text": "A flexible high-pressure hose. It bends as the top drive travels up and down." }
+  ],
+  "connects": {
+   "hs-top-drive": "Sends mud through the hose to the top drive",
+   "hs-mud-pump-1": "Receives mud from the mud pumps"
+  },
+  "synonyms": ["standpipe", "stand pipe", "standpipe manifold", "rotary hose", "kelly hose", "mud hose", "hose", "discharge line", "high pressure line", "standpipe pressure", "pump pressure", "spp", "pressure gauge"]
+ },
+ "hs-top-drive": {
+  "label": "Top drive",
+  "title": "Top drive",
+  "what": "A motor with a gearbox that hangs from the traveling block. It travels up and down on guide rails inside the mast.",
+  "purpose": "Rotates the drill string and passes mud from the rotary hose into the pipe. The drawworks raises and lowers it together with the string.",
+  "who": "The driller controls the top drive from the cabin. The rig mechanic and the rig electrician maintain it.",
+  "parts": [
+   { "name": "Motor and gearbox", "text": "Produce the rotation that is passed on to the drill string." },
+   { "name": "Swivel", "text": "Takes mud from the hose, which does not rotate, and passes it into the rotating pipe." },
+   { "name": "Traveling block", "text": "A moving block with sheaves. The top drive hangs from it." },
+   { "name": "Elevators", "text": "The clamp that holds the pipe while it is raised and lowered." },
+   { "name": "Carriage", "text": "Slides along the guide rails and keeps the top drive itself from turning." }
+  ],
+  "connects": {
+   "hs-drill-string": "Rotates the drill string and sends mud into it",
+   "hs-standpipe": "Receives mud from the standpipe through the hose",
+   "hs-drawworks": "Is raised and lowered on the drilling line by the drawworks"
+  },
+  "synonyms": ["top drive", "topdrive", "top drive system", "tds", "swivel", "traveling block", "travelling block", "blocks", "hook", "elevator", "elevators", "bails", "carriage", "dolly"]
+ },
+ "hs-drill-string": {
+  "label": "Drill string",
+  "title": "Drill string",
+  "what": "Joints of drill pipe screwed together, with heavy drill collars and the bit at the bottom. The part below ground is shown only in a schematic view, not to scale.",
+  "purpose": "Passes rotation and weight to the bit. Mud flows down inside the string to the bit and returns up the annulus, the space between the string and the wall of the well, carrying the drilled rock with it.",
+  "who": "The driller lowers and rotates the string. The floorhands screw the pipe together. When the string is pulled out, the derrickhand handles the top end of the pipe.",
+  "parts": [
+   { "name": "Drill pipe", "text": "Hollow steel pipe. Almost the entire string consists of it." },
+   { "name": "Tool joints", "text": "The thick threaded ends that join one pipe to the next." },
+   { "name": "Drill collars", "text": "Thick-walled pipe above the bit. Its weight presses the bit against the rock." },
+   { "name": "Bit", "text": "Breaks the rock at the very end of the string." }
+  ],
+  "connects": {
+   "hs-bit": "Sends mud to the bit and rotates it",
+   "hs-top-drive": "Receives rotation and mud from the top drive",
+   "hs-drill-floor": "Goes down into the well through the rotary table"
+  },
+  "synonyms": ["drill string", "drillstring", "string", "pipe string", "drill stem", "drill pipe", "drill pipes", "drillpipe", "drill collar", "drill collars", "collars", "tool joint", "tool joints", "bottom hole assembly", "bha"]
+ },
+ "hs-bit": {
+  "label": "Bit",
+  "title": "Drill bit",
+  "what": "The tool that breaks the rock at the very end of the drill string. The picture below ground is schematic and not to scale: a real well is much deeper.",
+  "purpose": "The drill string presses the bit against the rock and rotates it, and the well gets deeper. Mud flows out through the nozzles in the bit. It cools the bit and washes the rock off the bottom of the well.",
+  "who": "Engineers choose the bit to suit the rock that has to be drilled. The driller sets the weight on the bit and the rotation speed from the cabin.",
+  "parts": [
+   { "name": "Cutting structure", "text": "Fixed cutters shear the rock. Other bits have rolling cones that crush it." },
+   { "name": "Nozzles", "text": "Narrow openings that shoot out jets of mud." },
+   { "name": "Threaded body", "text": "The thread is used to screw the bit onto the drill string." }
+  ],
+  "connects": {
+   "hs-annulus": "Releases mud at the bottom of the well, and the mud rises through the annulus",
+   "hs-drill-string": "Receives rotation and mud from the drill string"
+  },
+  "synonyms": ["bit", "bits", "drill bit", "rock bit", "roller cone", "roller cone bit", "tricone", "tricone bit", "pdc", "pdc bit", "cutters", "nozzles", "jets", "bottom hole", "bottom of the hole", "bottom of the well", "underground"]
+ },
+ "hs-annulus": {
+  "label": "Annulus",
+  "title": "Annulus",
+  "what": "The gap between the drill string and the wall of the well. Drilling crews often call it the backside. The picture below ground is schematic and not to scale.",
+  "purpose": "Mud rises through it from the bit to the wellhead and carries out the drilled rock. The column of mud presses on the wall of the well and holds back the liquids and gas in the formations.",
+  "who": "Nobody works here: everything happens below ground. The driller judges the well by the pressure and by how much mud comes back from it.",
+  "parts": [
+   { "name": "Wall of the well", "text": "The rock that the bit has drilled through." },
+   { "name": "Cased section", "text": "The upper part of the well is lined with casing. Here the mud flows between two strings of pipe." },
+   { "name": "Upward flow", "text": "Mud with small pieces of rock. If the flow is too weak, the rock settles." }
+  ],
+  "connects": {
+   "hs-wellhead": "Carries mud up to the wellhead",
+   "hs-bit": "Receives the mud that has left the bit"
+  },
+  "synonyms": ["annulus", "annular space", "annular gap", "backside", "borehole", "wellbore", "open hole", "hole", "wall of the well", "borehole wall"]
+ },
+ "hs-flowline": {
+  "label": "Flowline",
+  "title": "Flowline",
+  "what": "A sloping pipe that leads from the top of the blowout preventers, under the rig floor, to the shale shaker.",
+  "purpose": "Mud that has come up from the well runs through it by gravity to be cleaned. The flow in this line is called flow out. It is compared with the flow that the pumps send in.",
+  "who": "A floorhand makes sure that the pipe does not plug up with rock. The driller compares the return flow with the output of the pumps.",
+  "parts": [
+   { "name": "Bell nipple", "text": "Sits above the blowout preventers. It collects the mud as it leaves the well and directs it into the pipe." },
+   { "name": "Sloping pipe", "text": "The mud runs down it by itself, no pump is needed." },
+   { "name": "Flow sensor", "text": "On a real rig it shows whether mud is coming out of the well. It is not shown in the model." }
+  ],
+  "connects": {
+   "hs-shaker": "Takes mud to the shale shaker",
+   "hs-bop": "Receives mud that has passed through the blowout preventers"
+  },
+  "synonyms": ["flowline", "flow line", "return line", "mud return line", "returns", "return flow", "mud returns", "flow out", "bell nipple", "flow sensor", "flow paddle", "flow show"]
+ },
+ "hs-shaker": {
+  "label": "Shale shaker",
+  "title": "Shale shaker",
+  "what": "A machine with vibrating screens. The mud that returns from the well passes through them.",
+  "purpose": "Separates the drilled rock, called cuttings, from the mud. This is the first stage of cleaning. The cleaned mud runs down into the tanks. Later stages remove fine sand and silt; they are not in the model.",
+  "who": "A floorhand looks after the screens, which must be undamaged and not clogged. Geologists take rock samples here.",
+  "parts": [
+   { "name": "Header box", "text": "Slows the flow and spreads the mud evenly over the screens." },
+   { "name": "Screens", "text": "Mud passes through them, and the rock stays on top." },
+   { "name": "Vibrators", "text": "Motors with off-center weights. They shake the frame that holds the screens." }
+  ],
+  "connects": {
+   "hs-mud-tanks": "Returns cleaned mud to the tanks",
+   "hs-cuttings": "Drops the drilled rock into the bins",
+   "hs-flowline": "Receives mud from the flowline"
+  },
+  "synonyms": ["shale shaker", "shale shakers", "shaker", "shakers", "screen", "screens", "shaker screen", "header box", "possum belly", "solids control", "mud cleaning", "shaker hand", "geologist", "geologists", "mud logger", "rock samples"]
+ },
+ "hs-cuttings": {
+  "label": "Cuttings bins",
+  "title": "Cuttings bins",
+  "what": "Open steel bins next to the shale shaker. They collect cuttings: drilled rock that is still wet with mud.",
+  "purpose": "Receive the rock that the shale shaker has separated from the mud. Later it is hauled off the site for treatment or disposal.",
+  "who": "A floorhand watches how full the bins are. A dump truck driver hauls the rock away.",
+  "parts": [
+   { "name": "Chute", "text": "Rock slides down it from the shale shaker into a bin." },
+   { "name": "Bins", "text": "While one is filling, the other can be hauled away." },
+   { "name": "Dump truck", "text": "Stands nearby and picks up the rock." }
+  ],
+  "connects": {
+   "hs-shaker": "Receive rock from the shale shaker"
+  },
+  "synonyms": ["cuttings", "drill cuttings", "cuttings bin", "cuttings bins", "cuttings box", "cuttings pit", "drilled rock", "rock", "chute", "dump truck", "disposal"]
+ },
+ "hs-mixing-hopper": {
+  "label": "Mixing hopper",
+  "title": "Mixing hopper",
+  "what": "A cone-shaped hopper above a pipe in which mud flows fast. Powders are poured into it from sacks.",
+  "purpose": "The jet of mud draws the powder in and mixes it at once. This is how mud is prepared and how its properties are changed.",
+  "who": "The derrickhand or a floorhand pours in the powders. The mud engineer decides what to add and how much.",
+  "parts": [
+   { "name": "Hopper with a grate", "text": "The grate catches lumps and scraps of sacks." },
+   { "name": "Jet mixer", "text": "A narrow nozzle under the hopper speeds up the mud, and the fast mud sucks in the powder." },
+   { "name": "Sack table", "text": "The sack rests on it at the edge of the hopper, so nobody has to hold its weight." },
+   { "name": "Hopper pump", "text": "On a real rig a separate pump feeds mud to the hopper. It is not shown in the model." }
+  ],
+  "connects": {
+   "hs-mud-tanks": "Sends the mixed mud to the tanks",
+   "hs-chem-store": "Gets powders from the mud chemical storage"
+  },
+  "synonyms": ["mixing hopper", "mud hopper", "hopper", "jet hopper", "jet mixer", "mixer", "mud mixer", "mixing mud", "mud mixing", "sack table"]
+ },
+ "hs-water-tank": {
+  "label": "Water tank",
+  "title": "Water tank",
+  "what": "A horizontal steel tank with water for the work on the rig. It is not drinking water.",
+  "purpose": "Keeps water close at hand. The water is added to the drilling mud and used to wash the equipment.",
+  "who": "A floorhand keeps track of the water supply.",
+  "parts": [
+   { "name": "Tank", "text": "Stands on supports next to the fuel tank." },
+   { "name": "Hatch", "text": "The tank is inspected and cleaned through it." },
+   { "name": "Water line", "text": "A thin pipe that leads to the mud tanks." }
+  ],
+  "connects": {
+   "hs-mud-tanks": "Supplies water to the mud tanks",
+   "hs-water-pit": "Gets its water from the water pit"
+  },
+  "synonyms": ["water", "water tank", "water tanks", "water supply", "water storage", "drill water", "industrial water", "rig water", "water line"]
+ },
+ "hs-water-pit": {
+  "label": "Water pit",
+  "title": "Water pit",
+  "what": "A pit dug in the ground and lined with plastic sheeting, with a low berm around it. Do not confuse it with a reserve pit, where the cuttings are put.",
+  "purpose": "Holds a large supply of water for making mud, cementing and washing. The liner keeps the water from soaking into the ground.",
+  "who": "A floorhand watches the water level. The toolpusher arranges the water deliveries.",
+  "parts": [
+   { "name": "Liner", "text": "Covers the bottom and the slopes so that the water does not soak away." },
+   { "name": "Berm", "text": "A low bank along the edge. It keeps rain runoff and dirt out." },
+   { "name": "Fence", "text": "Separates the water from the walkways and roads." },
+   { "name": "Pump at the edge", "text": "Moves water from the pit to where it is needed." }
+  ],
+  "connects": {
+   "hs-water-tank": "Refills the water tank"
+  },
+  "synonyms": ["water pit", "pit", "lined pit", "pond", "water pond", "reservoir", "water reservoir", "water reserve", "water", "pit liner"]
+ },
+ "hs-mast": {
+  "label": "Mast",
+  "title": "Mast",
+  "say": "Mast",
+  "what": "A steel lattice structure above the rig floor. At its top is the crown block, whose sheaves guide the drilling line. Lower down is the racking board, where the derrickhand works.",
+  "purpose": "Carries the hoisting system and the top drive, and supports the stands of drill pipe pulled out of the well.",
+  "who": "The derrickhand works high up on the racking board. The rig mechanic and the toolpusher check the condition of the mast.",
+  "parts": [
+   { "name": "Legs and braces", "text": "The steel frame. It passes the weight of the drill string down to the substructure." },
+   { "name": "Guide rails", "text": "Two rails inside the mast. The top drive travels along them." },
+   { "name": "Caged ladder", "text": "The way up to the racking board and the crown block." }
+  ],
+  "connects": {
+   "hs-crown-block": "Holds the crown block at its top",
+   "hs-racking-board": "Carries the racking board",
+   "hs-drill-floor": "Stands on the rig floor"
+  },
+  "synonyms": ["mast", "derrick", "tower", "drilling mast", "drilling tower", "rig mast", "guide rails", "ladder"]
+ },
+ "hs-crown-block": {
+  "label": "Crown block",
+  "title": "Crown block",
+  "what": "A fixed block with sheaves at the very top of the mast.",
+  "purpose": "The drilling line runs over its sheaves and down to the traveling block. The line passes between the two blocks many times, so it is easier for the drawworks to lift the heavy drill string.",
+  "who": "Nobody works here all the time. The derrickhand and the rig mechanic climb up to inspect and grease the block.",
+  "parts": [
+   { "name": "Sheaves", "text": "Grooved wheels that the line runs over." },
+   { "name": "Frame", "text": "Passes the weight of the drill string to the legs of the mast." },
+   { "name": "Platform with handrails", "text": "The place from which the sheaves are inspected and greased." }
+  ],
+  "connects": {
+   "hs-drawworks": "Receives the drilling line from the drawworks",
+   "hs-top-drive": "Holds the traveling block with the top drive on the line",
+   "hs-mast": "Rests on the top of the mast"
+  },
+  "synonyms": ["crown block", "crown", "crown sheaves", "sheave", "sheaves", "pulley", "pulleys", "block and tackle", "hoisting system", "top of the mast", "top of the derrick"]
+ },
+ "hs-racking-board": {
+  "label": "Racking board",
+  "title": "Racking board",
+  "what": "A work platform high up on the mast. It carries the fingerboard: rows of metal fingers that hold the upper ends of the pipe.",
+  "purpose": "When the string is pulled out, it is taken apart into stands. A stand is several joints left screwed together and set upright. Here the top of each stand is guided between the fingers so that it cannot fall over.",
+  "who": "The derrickhand works here when pipe is raised or lowered. The rest of the time the derrickhand helps at the pumps and the mud tanks.",
+  "parts": [
+   { "name": "Fingerboard", "text": "Holds the upper ends of the stands in rows." },
+   { "name": "Platform with handrails", "text": "The derrickhand reaches the pipe from here." },
+   { "name": "Stands", "text": "Their lower ends stand on the rig floor, and their upper ends lean against the racking board." }
+  ],
+  "connects": {
+   "hs-drill-floor": "Holds the tops of the stands that are set on the rig floor",
+   "hs-top-drive": "Here the pipe is placed in the elevators of the top drive",
+   "hs-mast": "Is fastened to the mast"
+  },
+  "synonyms": ["racking board", "racking platform", "monkey board", "monkeyboard", "finger board", "fingerboard", "fingers", "derrickhand", "derrick hand", "derrickman", "derrick man", "stands", "pipe stands", "stand of pipe"]
+ },
+ "hs-drawworks": {
+  "label": "Drawworks",
+  "title": "Drawworks",
+  "what": "A drum with the drilling line, electric drive motors and a brake, installed on the rig floor.",
+  "purpose": "Winds the line in or lets it out, and so raises or lowers the top drive together with the drill string. The line runs from the drum over the crown block to the traveling block.",
+  "who": "The driller controls the drawworks from the cabin. The rig mechanic and the rig electrician maintain it.",
+  "parts": [
+   { "name": "Drum", "text": "The drilling line is wound onto it." },
+   { "name": "Electric motors", "text": "Turn the drum when the drill string is raised." },
+   { "name": "Brake", "text": "Holds the drill string in place and helps to lower it smoothly." }
+  ],
+  "connects": {
+   "hs-crown-block": "Pulls the line over the crown block",
+   "hs-top-drive": "Raises and lowers the top drive",
+   "hs-vfd-house": "Gets power for its motors from the variable-frequency drive house"
+  },
+  "synonyms": ["drawworks", "draw works", "drawwork", "winch", "hoist", "drum", "drilling line", "drill line", "block line", "fast line", "wire rope", "cable", "brake"]
+ },
+ "hs-drill-floor": {
+  "label": "Rig floor",
+  "title": "Rig floor and rotary table",
+  "what": "The crew's work platform, raised above the ground on the substructure. In its center is the rotary table with an opening through which the drill string goes down into the well.",
+  "purpose": "Here pipe is screwed together and taken apart. The slips hold the drill string while a new joint is added. With a top drive, the rotary table mainly serves as a support for the slips.",
+  "who": "The floorhands work here: they receive the pipe, screw it together and set the slips. The driller is in charge.",
+  "parts": [
+   { "name": "Rotary table", "text": "The round table in the center of the floor, directly above the well." },
+   { "name": "Slips", "text": "Grip the pipe and hold the drill string suspended. They are not shown in the model." },
+   { "name": "Tongs", "text": "Used to tighten and loosen the threaded joints. They are not shown in the model." },
+   { "name": "Setback", "text": "The area of the floor where the stands of pipe pulled from the well are set." },
+   { "name": "Mousehole", "text": "An opening to one side of the rotary table. The next joint of pipe waits in it." }
+  ],
+  "connects": {
+   "hs-drill-string": "Holds the drill string while a joint of pipe is added",
+   "hs-pipe-rack": "Receives pipe from the catwalk",
+   "hs-driller-cabin": "The driller directs the work on the floor from the cabin"
+  },
+  "synonyms": ["rig floor", "drill floor", "drilling floor", "derrick floor", "floor", "rotary table", "rotary", "slips", "tongs", "setback", "mousehole", "mouse hole", "floorhand", "floorhands", "floor hand", "floorman", "roughneck", "roughnecks", "making a connection", "substructure"]
+ },
+ "hs-driller-cabin": {
+  "label": "Driller cabin",
+  "title": "Driller's cabin",
+  "what": "The driller's enclosed workplace on the rig floor, with a control console and screens.",
+  "purpose": "From here the driller controls the drawworks, the top drive and the pumps and watches the readings. The control panel in this application is a simplified training version of such a console.",
+  "who": "The driller works here, runs the drilling and leads the crew on shift.",
+  "parts": [
+   { "name": "Console", "text": "Levers and buttons that control the machines of the rig." },
+   { "name": "Screens", "text": "Show the pressure, the pump output, the load and other readings." },
+   { "name": "Large windows", "text": "Through them the driller sees the rotary table, the pipe and the people on the floor." }
+  ],
+  "connects": {
+   "hs-drawworks": "Controls the drawworks",
+   "hs-top-drive": "Controls the top drive",
+   "hs-mud-pump-1": "Controls the output of the mud pumps"
+  },
+  "synonyms": ["driller's cabin", "driller cabin", "drillers cabin", "cabin", "driller", "driller's console", "console", "control room", "control panel", "controls", "driller's chair", "joystick"]
+ },
+ "hs-doghouse": {
+  "label": "Doghouse",
+  "title": "Doghouse",
+  "what": "A small insulated building at the same level as the rig floor. Doghouse is the name that the drilling crews themselves use.",
+  "purpose": "Here the crew warms up, meets for short briefings, keeps the log books and stores small tools.",
+  "who": "The whole crew comes in here: the driller, the floorhands, the rig mechanic and the rig electrician.",
+  "parts": [
+   { "name": "Desk with log books", "text": "The work done during the shift is written down here." },
+   { "name": "Lockers", "text": "Hold small tools and work clothes." },
+   { "name": "Windows onto the floor", "text": "They show what is going on at the rotary table." }
+  ],
+  "connects": {
+   "hs-drill-floor": "Is connected to the rig floor by a walkway"
+  },
+  "synonyms": ["doghouse", "dog house", "crew room", "change room", "changing room", "break room", "shack", "lockers", "log book", "log books", "safety meeting", "toolbox talk"]
+ },
+ "hs-bop": {
+  "label": "BOP stack",
+  "title": "Blowout preventer stack (BOP)",
+  "say": "Blowout preventer stack",
+  "what": "A set of ram preventers with an annular preventer above them, installed on the wellhead under the rig floor. This is the main part of the well control equipment.",
+  "purpose": "Makes it possible to seal the well quickly if formation fluid, which means gas, oil or water, starts to flow into it. The operation of the preventers is not simulated in this prototype.",
+  "who": "The driller operates the preventers from the driller's console. The toolpusher and the company man, who represents the oil company, supervise their assembly and testing.",
+  "parts": [
+   { "name": "Annular preventer", "text": "Sits on top. A rubber ring squeezes around the pipe and closes the gap." },
+   { "name": "Ram preventers", "text": "Two steel rams with seals move toward each other." },
+   { "name": "Side outlets", "text": "When the well is closed, flow is led out through them or mud is pumped in." }
+  ],
+  "connects": {
+   "hs-flowline": "During normal work lets mud pass up to the flowline",
+   "hs-choke-manifold": "When the preventers are closed, the flow goes to the choke manifold",
+   "hs-bop-accumulator": "Is closed by the pressure of hydraulic fluid from the control unit"
+  },
+  "synonyms": ["bop", "bops", "bop stack", "blowout preventer", "blowout preventers", "blow out preventer", "preventer", "preventers", "stack", "annular", "annular preventer", "bag preventer", "rams", "pipe rams", "blind rams", "shear rams", "ram preventer", "well control"]
+ },
+ "hs-wellhead": {
+  "label": "Wellhead",
+  "title": "Wellhead",
+  "what": "The top of the well at ground level, under the blowout preventers. It includes the casing head, a steel assembly in which the casing is secured.",
+  "purpose": "Holds the tops of the casing strings and supports the blowout preventers. The drill string goes down through the wellhead, and the mud comes up through it.",
+  "who": "Rig mechanics and floorhands assemble the wellhead under the supervision of the toolpusher.",
+  "parts": [
+   { "name": "Casing head", "text": "Holds the casing string and seals the gap between the pipes." },
+   { "name": "Flanges", "text": "Flat rings with bolts that join pieces of equipment together." },
+   { "name": "Cellar", "text": "The pit around the wellhead. Only its edge is shown in the model." }
+  ],
+  "connects": {
+   "hs-bop": "Supports the blowout preventer stack and lets mud pass up into it",
+   "hs-casing": "Secures the tops of the casing strings",
+   "hs-annulus": "Receives mud from the annulus"
+  },
+  "synonyms": ["wellhead", "well head", "well", "casing head", "casing hanger", "cellar", "well cellar", "flange", "flanges", "well center"]
+ },
+ "hs-bop-accumulator": {
+  "label": "BOP control",
+  "title": "Blowout preventer control unit",
+  "what": "A set of hydraulic accumulators, the red bottles, with pumps and control valves.",
+  "purpose": "Stores hydraulic energy under pressure, so that the blowout preventers can be closed even when the pumps of the unit are stopped. It is not simulated in this prototype.",
+  "who": "The driller gives the command to the blowout preventers. The rig mechanic and the toolpusher check that the unit is in working order.",
+  "parts": [
+   { "name": "Accumulator bottles", "text": "Compressed gas inside them keeps the hydraulic fluid under pressure." },
+   { "name": "Pumps of the unit", "text": "Pump hydraulic fluid into the bottles. They are not shown in the model." },
+   { "name": "Control valves", "text": "Direct the fluid to close or to open the preventers." }
+  ],
+  "connects": {
+   "hs-bop": "Supplies hydraulic fluid under pressure to the blowout preventers"
+  },
+  "synonyms": ["bop control unit", "bop control", "control unit", "closing unit", "accumulator", "accumulators", "accumulator unit", "accumulator bottles", "bottles", "red bottles", "hydraulic unit", "hydraulic fluid"]
+ },
+ "hs-choke-manifold": {
+  "label": "Choke manifold",
+  "title": "Choke manifold",
+  "say": "Choke manifold",
+  "what": "An assembly of pipes, valves and two chokes. A choke is an adjustable restriction that narrows the path of the flow.",
+  "purpose": "When the blowout preventers are closed, mud with gas is led out of the well to this manifold. The choke holds back the flow, and this is how the pressure in the well is controlled. Its operation is not simulated in this prototype.",
+  "who": "The driller and the toolpusher work with the chokes. On difficult jobs the company man, who represents the oil company, watches over this work.",
+  "parts": [
+   { "name": "Inlet line", "text": "Brings the flow from the blowout preventer stack. It is called the choke line." },
+   { "name": "Chokes", "text": "There are two of them. If one plugs up or wears out, the flow is switched to the other." },
+   { "name": "Valves", "text": "Open the branch that is needed and shut off the others." },
+   { "name": "Pressure gauges", "text": "Show the pressure before and after the chokes." }
+  ],
+  "connects": {
+   "hs-gas-separator": "Sends the flow to the mud-gas separator",
+   "hs-bop": "Receives the flow from the blowout preventer stack"
+  },
+  "synonyms": ["choke manifold", "manifold", "choke", "chokes", "choke line", "adjustable choke", "back pressure", "well control manifold"]
+ },
+ "hs-gas-separator": {
+  "label": "Gas separator",
+  "title": "Mud-gas separator",
+  "what": "A tall vertical vessel with baffles inside. Mud runs down over them, and gas collects at the top. Do not confuse it with a degasser, which removes the small bubbles that are left in the mud.",
+  "purpose": "Separates gas from the mud that comes from the choke manifold. The gas goes to the flare, and the mud returns to the tanks. The operation of the separator is not simulated in this prototype.",
+  "who": "The assistant driller and the toolpusher watch over the separator. The mud engineer checks the mud that comes out of it.",
+  "parts": [
+   { "name": "Baffles", "text": "Mud spreads over them in a thin layer and gives up its gas faster." },
+   { "name": "Gas line", "text": "Leaves from the top and leads to the flare." },
+   { "name": "Mud line", "text": "Leaves from the bottom and returns mud to the tanks." }
+  ],
+  "connects": {
+   "hs-flare": "Sends gas to the flare",
+   "hs-mud-tanks": "Returns mud to the tanks",
+   "hs-choke-manifold": "Receives the flow from the choke manifold"
+  },
+  "synonyms": ["mud gas separator", "mud-gas separator", "gas separator", "separator", "mgs", "poor boy degasser", "poor boy separator", "poor boy", "poorboy", "gas buster", "gasbuster", "gas"]
+ },
+ "hs-flare": {
+  "label": "Flare",
+  "title": "Flare",
+  "what": "A pipe with a burner at its end, surrounded by an earth berm. It is placed away from the mast, the equipment and the living quarters.",
+  "purpose": "Burns the gas that the separator has taken out of the mud, so that gas does not build up around the rig. During ordinary drilling the flare usually does not burn, so there is no flame here either.",
+  "who": "Nobody works here all the time. The rig mechanic and the toolpusher check that the flare is ready.",
+  "parts": [
+   { "name": "Flare line", "text": "A long pipe that brings the gas from the separator." },
+   { "name": "Burner", "text": "The end of the pipe, where the gas comes out and burns." },
+   { "name": "Igniter", "text": "Lights the gas as it leaves the burner." },
+   { "name": "Earth berm", "text": "Keeps fire and liquid from getting out." }
+  ],
+  "connects": {
+   "hs-gas-separator": "Receives gas from the mud-gas separator"
+  },
+  "synonyms": ["flare", "flare line", "flare pit", "flare stack", "gas flare", "burner", "igniter", "flame", "fire", "burning gas", "gas burning"]
+ },
+ "hs-pipe-rack": {
+  "label": "Pipe racks",
+  "title": "Pipe racks and catwalk",
+  "what": "Racks with drill pipe laid on them and the catwalk that leads to the rig floor through the V-door, the opening in the mast.",
+  "purpose": "Pipe is stored here and sent up to the rig floor when the drill string is made longer.",
+  "who": "The floorhands lay out the pipe, measure it and get it ready for lifting. The crane moves the heavy bundles.",
+  "parts": [
+   { "name": "Racks", "text": "Pipe lies on them in even rows and does not roll around on the ground." },
+   { "name": "Catwalk", "text": "The flat walkway between the racks. Pipe is rolled onto it before it is lifted." },
+   { "name": "Ramp", "text": "Pipe is pulled up along it to the rig floor." }
+  ],
+  "connects": {
+   "hs-drill-floor": "Pipe goes from here up to the rig floor",
+   "hs-crane": "Receive the pipe that the crane unloads"
+  },
+  "synonyms": ["pipe rack", "pipe racks", "rack", "racks", "catwalk", "cat walk", "ramp", "pipe ramp", "v-door", "v door", "v door ramp", "beaver slide", "pipe", "pipes", "pipe yard", "pipe storage", "tubulars"]
+ },
+ "hs-casing": {
+  "label": "Casing",
+  "title": "Casing",
+  "what": "Large-diameter steel pipe, clearly wider than drill pipe. It is not used for drilling: it is run into a section of the well that has already been drilled.",
+  "purpose": "When a section of the well is ready, a casing string is run into it and cemented in place. It keeps the walls from caving in and separates the formations from each other.",
+  "who": "The floorhands and a casing crew prepare the pipe and run it into the well. A separate cementing crew cements the string.",
+  "parts": [
+   { "name": "Joints of casing", "text": "Each new string is narrower than the one before it and passes inside it." },
+   { "name": "Couplings", "text": "Short threaded connectors between the joints." },
+   { "name": "Thread protectors", "text": "Caps that protect the threads while the pipe lies on the rack." }
+  ],
+  "connects": {
+   "hs-wellhead": "The top of the casing string is secured in the wellhead",
+   "hs-drill-floor": "Casing is run into the well from the rig floor"
+  },
+  "synonyms": ["casing", "casing pipe", "casing string", "casing joints", "surface casing", "casing crew", "couplings", "thread protectors", "cement", "cementing", "cement job"]
+ },
+ "hs-crane": {
+  "label": "Truck crane",
+  "title": "Truck crane",
+  "what": "A truck with a swinging boom. Before work it is set on outriggers.",
+  "purpose": "Lifts and moves heavy loads: pipe, containers and parts of the equipment.",
+  "who": "The crane operator runs the crane. A rigger attaches the load to the hook.",
+  "parts": [
+   { "name": "Boom", "text": "Extends and swings around to reach the load." },
+   { "name": "Hook on a cable", "text": "The load is attached to it." },
+   { "name": "Outriggers", "text": "Widen the base so that the crane does not tip over." }
+  ],
+  "connects": {
+   "hs-pipe-rack": "Unloads pipe onto the racks",
+   "hs-casing": "Moves the casing"
+  },
+  "synonyms": ["crane", "truck crane", "mobile crane", "crane truck", "picker truck", "cherry picker", "boom", "outriggers", "crane operator", "rigger", "lifting"]
+ },
+ "hs-generators": {
+  "label": "Generators",
+  "title": "Diesel generators",
+  "what": "Containers with diesel engines and alternating current generators.",
+  "purpose": "Produce electricity for the whole rig: the pumps, the drawworks, the top drive and the lighting.",
+  "who": "The motorman looks after the engines. The rig electrician is responsible for the electrical part.",
+  "parts": [
+   { "name": "Diesel engine", "text": "Burns fuel and turns the generator." },
+   { "name": "Generator", "text": "Converts rotation into electric current." },
+   { "name": "Radiator", "text": "Cools the engine. Its grille can be seen at the end of the container." },
+   { "name": "Exhaust stacks", "text": "Carry the exhaust gases up above the roof." }
+  ],
+  "connects": {
+   "hs-vfd-house": "Send electricity to the variable-frequency drive house",
+   "hs-fuel-tank": "Receive fuel from the fuel tank"
+  },
+  "synonyms": ["generator", "generators", "genset", "gensets", "generator set", "diesel generator", "diesel", "diesel engine", "engine", "engines", "light plant", "power plant", "power", "electricity", "motorman", "motor man"]
+ },
+ "hs-vfd-house": {
+  "label": "VFD house",
+  "title": "Variable-frequency drive (VFD) house",
+  "say": "Variable-frequency drive house",
+  "what": "A container with cabinets of variable-frequency drives and switchgear.",
+  "purpose": "Distributes the electricity from the generators and smoothly adjusts the speed of the pump, drawworks and top drive motors. From here the cables run along cable trays.",
+  "who": "The rig electrician works here, watches the cabinets and traces faults.",
+  "parts": [
+   { "name": "Variable-frequency drives", "text": "Cabinets with electronics. They change the frequency of the current and with it the speed of the motor." },
+   { "name": "Switchboard", "text": "Divides the electricity among the consumers and disconnects a faulty line." },
+   { "name": "Air conditioners", "text": "Cool the electronics, which get very hot." },
+   { "name": "Cable trays", "text": "The cables run in them to the mast, the pumps and the tanks." }
+  ],
+  "connects": {
+   "hs-mud-pump-1": "Powers the motors of the mud pumps",
+   "hs-drawworks": "Powers the motors of the drawworks",
+   "hs-top-drive": "Powers the motor of the top drive"
+  },
+  "synonyms": ["vfd", "vfds", "vfd house", "variable frequency drive", "variable frequency drives", "variable speed drive", "drive house", "power control room", "electrical room", "switchgear", "switchboard", "electrician", "cable trays", "cables"]
+ },
+ "hs-fuel-tank": {
+  "label": "Fuel tank",
+  "title": "Fuel tank",
+  "what": "A horizontal steel tank with diesel fuel.",
+  "purpose": "Stores the fuel for the diesel generators. Without fuel the rig would have no electricity.",
+  "who": "The motorman keeps track of the fuel. The toolpusher orders the deliveries.",
+  "parts": [
+   { "name": "Tank", "text": "Rests on supports so that it can be inspected from below." },
+   { "name": "Supply line", "text": "Carries fuel to the diesel engines." },
+   { "name": "Return line", "text": "Brings unused fuel back from the diesel engines." }
+  ],
+  "connects": {
+   "hs-generators": "Supplies fuel to the diesel generators"
+  },
+  "synonyms": ["fuel", "fuel tank", "fuel storage", "diesel fuel", "diesel tank", "diesel", "refueling"]
+ },
+ "hs-chem-store": {
+  "label": "Mud chemicals",
+  "title": "Mud chemical storage",
+  "what": "A canopy with pallets under it. On the pallets are sacks and big bags of powder.",
+  "purpose": "Stores the materials for the drilling mud: clay, weighting material and additives. The canopy keeps them out of the rain, because damp powder cakes into lumps.",
+  "who": "The mud engineer keeps track of the stock. A forklift driver brings the pallets.",
+  "parts": [
+   { "name": "Sacks on pallets", "text": "Easy to move with a forklift." },
+   { "name": "Big bags", "text": "Large bags with lifting loops. A forklift or a crane lifts them." },
+   { "name": "Canopy", "text": "Protects the powders from rain and sun." }
+  ],
+  "connects": {
+   "hs-mixing-hopper": "Supplies powders to the mixing hopper"
+  },
+  "synonyms": ["mud chemicals", "chemicals", "chemical storage", "mud products", "mud materials", "additives", "sacks", "sack storage", "big bags", "bags", "pallets", "barite", "weighting material", "bentonite", "gel", "clay", "mud engineer", "mud man", "forklift"]
+ },
+ "hs-warehouse": {
+  "label": "Spare parts",
+  "title": "Spare parts store",
+  "what": "Shipping containers that hold spare parts and supplies.",
+  "purpose": "A rig is often a long way from its base. Having the right part on site saves hours or even days of downtime.",
+  "who": "The toolpusher's assistant or a storekeeper looks after the store.",
+  "parts": [
+   { "name": "Containers", "text": "Protect the parts from rain, dust and cold. They are easy to move to a new location." },
+   { "name": "Shelves inside", "text": "The parts lie on the shelves and are labeled." }
+  ],
+  "connects": {
+   "hs-workshop": "Supplies spare parts to the workshop"
+  },
+  "synonyms": ["spare parts", "spares", "parts", "store", "stores", "storeroom", "storage", "warehouse", "parts house", "container", "containers", "shipping container", "conex", "storekeeper"]
+ },
+ "hs-workshop": {
+  "label": "Workshop",
+  "title": "Repair workshop",
+  "what": "A canopy between two containers. Under it are a workbench, tools and a welding station.",
+  "purpose": "Equipment is repaired and parts are made ready here, so that they do not have to be sent to the base.",
+  "who": "Rig mechanics and a welder work here.",
+  "parts": [
+   { "name": "Workbench", "text": "A sturdy table where assemblies are taken apart and put back together." },
+   { "name": "Welding station", "text": "The place where metal is cut and welded." },
+   { "name": "Containers", "text": "Serve as the walls, and the tools are kept inside." }
+  ],
+  "connects": {
+   "hs-warehouse": "Gets parts from the spare parts store",
+   "hs-mud-pump-1": "Repairs parts of the mud pumps"
+  },
+  "synonyms": ["workshop", "repair workshop", "shop", "repair shop", "mechanic shop", "repair", "repairs", "maintenance", "mechanic", "mechanics", "welder", "welding", "welding shop", "workbench", "tools"]
+ },
+ "hs-camp": {
+  "label": "Rig camp",
+  "title": "Rig camp",
+  "what": "Rows of trailers with a canopy between them.",
+  "purpose": "The rig works around the clock. Here people live, eat and rest between shifts.",
+  "who": "Almost everyone who works on the rig lives here. The toolpusher, the engineers and the company man, who represents the oil company, work in the office trailers.",
+  "parts": [
+   { "name": "Living trailers", "text": "Rooms where people rest between shifts." },
+   { "name": "Mess hall and drying room", "text": "Here people eat and dry their work clothes. The model does not show which trailer is which." },
+   { "name": "Office trailers", "text": "The offices of the toolpusher, the company man and the engineers." },
+   { "name": "Skids", "text": "The trailers stand on them and are moved on them to a new location." }
+  ],
+  "connects": {
+   "hs-gate": "Stands next to the site entrance"
+  },
+  "synonyms": ["camp", "rig camp", "man camp", "trailer", "trailers", "living quarters", "accommodation", "bunkhouse", "sleep", "eat", "mess hall", "mess", "canteen", "kitchen", "office", "offices", "toolpusher", "tool pusher", "pusher", "company man", "supervisor"]
+ },
+ "hs-gate": {
+  "label": "Site entrance",
+  "title": "Site entrance and guard booth",
+  "what": "A passage through the earth berm with a barrier and a guard booth.",
+  "purpose": "All people and all cargo pass through the entrance. This way the rig always knows who is on site.",
+  "who": "A security guard is on duty here, checks the passes and writes down who has arrived and who has left.",
+  "parts": [
+   { "name": "Barrier", "text": "Stops vehicles until they have been checked." },
+   { "name": "Guard booth", "text": "The security guard's workplace." },
+   { "name": "Earth berm", "text": "A bank of earth around the site. It holds in runoff and marks the boundary." }
+  ],
+  "connects": {
+   "hs-camp": "From here the road leads to the rig camp"
+  },
+  "synonyms": ["entrance", "site entrance", "gate", "main gate", "entry", "way in", "exit", "barrier", "security", "security guard", "guard", "guard booth", "guard shack", "gatehouse", "checkpoint", "passes", "sign in"]
+ }
+}

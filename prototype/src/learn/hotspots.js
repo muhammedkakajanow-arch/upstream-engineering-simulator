@@ -2,15 +2,32 @@
 // The scene projects the anchors (src/scene/rig.js, project()); the DOM layer
 // (src/ui/hotspotLayer.js) draws the markers and the card. Presentation only: nothing here
 // reads or changes simulation values.
-import { HOTSPOTS, HOTSPOT_SCHEMA, CONTENT_CLASS, SYSTEMS, AREAS } from './equipmentCatalogue.js';
+import { HOTSPOTS, HOTSPOT_SCHEMA, CONTENT_CLASS, SYSTEMS, AREAS, catalogueIn } from './equipmentCatalogue.js';
+import { getLang } from '../i18n/i18n.js';
 
 const ID_RE = /^hs-[a-z0-9]+(-[a-z0-9]+)*$/;
 const DIGIT_RE = /\d/;
 const CYRILLIC_RE = /[А-Яа-яЁё]/;
 const LATIN_RE = /[A-Za-z]/;
-// Latin letters, "№" and capital abbreviations are read badly by a speech synthesiser.
-const UNSPEAKABLE_RE = /[A-Za-z№]|[А-ЯЁ]{2,}/;
-export const LABEL_MAX = 12;
+/**
+ * What texts of each language must look like. unspeakable: what a speech synthesiser reads badly
+ * in that language: the other alphabet, signs that stand for words, capital and written
+ * abbreviations. Extend this table when a language is added.
+ */
+const TEXT_RULES = {
+  en: {
+    name: 'English', script: LATIN_RE,
+    unspeakable: /[А-Яа-яЁё№#&/%+=°]|[A-Z]{2,}|\bNo\.|\b(?:e\.g|i\.e|etc|vs|approx|psi|rpm|spm|gpm|ppg)\b/,
+    synonymsOk: (list) => !list.some((s) => CYRILLIC_RE.test(s)), synonyms: 'must be English words',
+  },
+  ru: {
+    name: 'Russian', script: CYRILLIC_RE,
+    unspeakable: /[A-Za-z№]|[А-ЯЁ]{2,}/,
+    synonymsOk: (list) => list.some((s) => CYRILLIC_RE.test(s)) && list.some((s) => LATIN_RE.test(s)), synonyms: 'need Russian and English words',
+  },
+};
+/** Longest marker label by language, in characters. */
+export const LABEL_MAX = { en: 14, ru: 12 };
 export const PARTS_RANGE = [2, 5];
 export const CONNECTS_RANGE = [1, 3];
 /** An anchor may lie at most this far (m, per axis) outside the item's bounds. */
@@ -42,6 +59,20 @@ export function cardTexts(h) {
 /** Title as it should be spoken and used inside sentences. */
 export const spokenTitle = (h) => h.say || h.title;
 
+/**
+ * What is wrong with a text that is shown and read aloud (empty list = nothing): empty, in another
+ * language, not speakable, or with a digit (Class C texts carry no numbers).
+ */
+export function textFaults(text, lang = getLang()) {
+  const rules = TEXT_RULES[lang];
+  if (!isText(text)) return ['is empty'];
+  const faults = [];
+  if (!rules.script.test(text)) faults.push('must be ' + rules.name + ' text');
+  else if (rules.unspeakable.test(text)) faults.push('cannot be spoken as written');
+  if (DIGIT_RE.test(text)) faults.push('contains a digit');
+  return faults;
+}
+
 function checkGeometry(h, at, errors) {
   if (!isPoint(h.anchor)) errors.push(at + ': anchor must be [x, y, z]');
   const b = h.bounds;
@@ -61,8 +92,15 @@ function checkGeometry(h, at, errors) {
   if (lo[1] < lowest || (h.underground && hi[1] > 0)) errors.push(at + ': bounds are outside the height limits');
 }
 
-/** Checks a hotspot catalogue; returns a list of problems (empty = valid). */
-export function validateCatalogue(list = HOTSPOTS) {
+/**
+ * Checks a hotspot catalogue by the rules of one language; returns a list of problems (empty =
+ * valid). The application's own catalogue is read in that language; any other list is checked as
+ * it is.
+ */
+export function validateCatalogue(list = HOTSPOTS, lang = getLang()) {
+  const rules = TEXT_RULES[lang];
+  if (!rules) return ['no text rules for the language ' + lang];
+  if (list === HOTSPOTS) list = catalogueIn(lang);
   const errors = [];
   if (!Array.isArray(list) || list.length === 0) return ['catalogue must be a non-empty array'];
   const seen = new Set();
@@ -87,18 +125,19 @@ export function validateCatalogue(list = HOTSPOTS) {
     const texts = [['label', h.label], ['title', h.title], ...cardTexts(h)];
     if (h.say !== undefined) texts.push(['say', h.say]);
     for (const [key, text] of texts) {
-      if (!isText(text)) errors.push(at + ': ' + key + ' is empty');
-      else if (!CYRILLIC_RE.test(text)) errors.push(at + ': ' + key + ' must be Russian text');
-      if (key === 'label' || key === 'title') continue;
-      // Class C cards carry no numbers: no ratings, sizes or limits can slip in.
-      if (DIGIT_RE.test(text || '')) errors.push(at + ': ' + key + ' contains a digit');
-      // They are also spoken, so everything must read as plain Russian words.
-      if (isText(text) && CYRILLIC_RE.test(text) && UNSPEAKABLE_RE.test(text)) errors.push(at + ': ' + key + ' cannot be spoken as written');
+      if (key === 'label' || key === 'title') {
+        if (!isText(text)) errors.push(at + ': ' + key + ' is empty');
+        else if (!rules.script.test(text)) errors.push(at + ': ' + key + ' must be ' + rules.name + ' text');
+        continue;
+      }
+      // Class C cards carry no numbers: no ratings, sizes or limits can slip in. They are also
+      // spoken, so everything must read as plain words of the language.
+      for (const fault of textFaults(text, lang)) errors.push(at + ': ' + key + ' ' + fault);
     }
-    if (isText(h.title) && h.say === undefined && (UNSPEAKABLE_RE.test(h.title) || DIGIT_RE.test(h.title))) {
+    if (isText(h.title) && h.say === undefined && (rules.unspeakable.test(h.title) || DIGIT_RE.test(h.title))) {
       errors.push(at + ': title needs a spoken variant (say)');
     }
-    if (typeof h.label === 'string' && h.label.length > LABEL_MAX) errors.push(at + ': label longer than ' + LABEL_MAX);
+    if (typeof h.label === 'string' && h.label.length > LABEL_MAX[lang]) errors.push(at + ': label longer than ' + LABEL_MAX[lang]);
 
     const parts = h.parts;
     if (!Array.isArray(parts) || parts.length < PARTS_RANGE[0] || parts.length > PARTS_RANGE[1]) {
@@ -120,7 +159,7 @@ export function validateCatalogue(list = HOTSPOTS) {
     else {
       if (syn.some((s) => s !== s.toLowerCase().trim())) errors.push(at + ': synonyms must be lowercase');
       if (new Set(syn).size !== syn.length) errors.push(at + ': synonyms repeat');
-      if (!syn.some((s) => CYRILLIC_RE.test(s)) || !syn.some((s) => LATIN_RE.test(s))) errors.push(at + ': synonyms need Russian and English words');
+      if (!rules.synonymsOk(syn)) errors.push(at + ': synonyms ' + rules.synonyms);
     }
     if (h.registerCandidate !== null && !/^(EQ|ASM)-LR-[A-Z0-9-]+-\d{3}$/.test(String(h.registerCandidate))) {
       errors.push(at + ': registerCandidate must be null or an EQ-LR-…/ASM-LR-… id');

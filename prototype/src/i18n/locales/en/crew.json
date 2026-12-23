@@ -1,1 +1,62 @@
-{}
+{
+ "driller": {
+  "title": "Driller",
+  "what": "In charge on the rig floor. Controls the drawworks, the top drive and the pumps.",
+  "task": "Watches the readings on the screens and directs the crew. This is the role that you try out in the training simulator."
+ },
+ "assistant": {
+  "title": "Floorhand",
+  "what": "Works at the rotary table: receives pipe, puts it in place, screws it together and takes it apart.",
+  "task": "Helps the driller when pipe is added to the drill string and keeps the rig floor in order."
+ },
+ "derrickman": {
+  "title": "Derrickhand",
+  "what": "Works high up on the racking board of the mast.",
+  "task": "Guides the upper ends of the pipe when the drill string is raised or lowered, and places them between the fingers of the racking board."
+ },
+ "mudwatch": {
+  "title": "Shaker hand",
+  "what": "A floorhand who watches the shale shaker and the mud tanks.",
+  "task": "Checks how much rock the mud carries out and whether the level in the tanks is changing, and tells the driller at once."
+ },
+ "mudengineer": {
+  "title": "Mud engineer",
+  "what": "Responsible for the properties of the drilling mud.",
+  "task": "Takes samples, tests the mud and decides what to add to it."
+ },
+ "mechanic": {
+  "title": "Rig mechanic",
+  "what": "Maintains the pumps and the other mechanical equipment.",
+  "task": "Inspects the pumps, replaces worn parts and listens to how the machines run."
+ },
+ "electrician": {
+  "title": "Rig electrician",
+  "what": "Maintains the generators, the drives and the cables.",
+  "task": "Makes sure that the electricity supply of the rig is not interrupted."
+ },
+ "slinger": {
+  "title": "Rigger",
+  "what": "Works together with the crane operator.",
+  "task": "Attaches the load and gives hand signals to the crane operator."
+ },
+ "welder": {
+  "title": "Welder",
+  "what": "Works in the workshop.",
+  "task": "Repairs metal parts and fastenings."
+ },
+ "toolpusher": {
+  "title": "Toolpusher",
+  "what": "Manages the work of the whole drilling crew.",
+  "task": "Walks around the site, checks how the work is going and decides what to do next."
+ },
+ "guard": {
+  "title": "Security guard",
+  "what": "On duty at the site entrance.",
+  "task": "Lets people and vehicles onto the site and knows who is there at the moment."
+ },
+ "offshift": {
+  "title": "Off-duty crew member",
+  "what": "Lives in a trailer in the rig camp for the length of the work rotation.",
+  "task": "Is resting now and will soon relieve a crewmate on the rig."
+ }
+}

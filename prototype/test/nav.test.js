@@ -6,7 +6,9 @@ import { createWalker, stepWalker, look, freeRun, openHeading, WALK } from '../s
 import { rayBox, pickItem, frameBox, overlapShare } from '../src/nav/picking.js';
 import { VIEW_HINTS } from '../src/nav/views.js';
 import { HOTSPOTS } from '../src/learn/equipmentCatalogue.js';
-import { CREW, ROLES, validateCrew } from '../src/learn/crewCatalogue.js';
+import { CREW, ROLES, crewCard, validateCrew } from '../src/learn/crewCatalogue.js';
+import { LANGS, DEFAULT_LANG, setLang } from '../src/i18n/i18n.js';
+import { LOCALES } from '../src/i18n/locales/index.js';
 import { routePoint } from '../src/scene/crew.js';
 import { PAD_LOOP, wheelTracks } from '../src/scene/vehicles.js';
 
@@ -175,8 +177,22 @@ describe('picking and framing', () => {
 
 describe('people and vehicles stay on free ground', () => {
   it('crew catalogue is valid and Class C', () => {
-    expect(validateCrew()).toEqual([]);
     expect(Object.keys(ROLES).length).toBeGreaterThan(8);
+    for (const role of Object.keys(ROLES)) expect(CREW.some((c) => c.role === role), role).toBe(true);
+    for (const { id } of LANGS) {
+      expect(validateCrew(CREW, id), id).toEqual([]);
+      expect(Object.keys(LOCALES[id].crew), id).toEqual(Object.keys(ROLES));
+    }
+    expect(validateCrew([{ id: 'x', role: 'nobody', place: [0, 0, 0] }, { id: 'x', role: 'driller', anim: 'walk' }]).join()).toMatch(/unknown role.*duplicate id.*no place or route/);
+  });
+  it('a crew card follows the selected language', () => {
+    setLang('en', { persist: false });
+    const card = crewCard('crew-driller');
+    expect(card).toEqual({ id: 'crew-driller', title: 'Driller', what: ROLES.driller.what, task: ROLES.driller.task });
+    setLang('ru', { persist: false });
+    expect([card.title, ROLES.driller.title]).toEqual(['Бурильщик', 'Бурильщик']);
+    setLang(DEFAULT_LANG, { persist: false });
+    expect(crewCard('crew-nobody')).toBe(null);
   });
   it('standing people are on a floor', () => {
     for (const c of CREW.filter((k) => k.place && k.id !== 'crew-derrickman')) expect(nearestFloor(nav, c.place[0], c.place[2], c.place[1], 0.6, 0.35), c.id).not.toBe(null);
