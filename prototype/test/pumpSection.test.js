@@ -1,14 +1,26 @@
-import { describe, it, expect } from 'vitest';
-import { PUMP, PUMP_PARTS, PUMP_NOTE, WORN, pumpPose, pumpMud, validatePumpSection } from '../src/learn/pumpSection.js';
+import { describe, it, expect, afterEach } from 'vitest';
+import { PUMP, PUMP_PARTS, PUMP_NOTE, STAGES, TRIPLEX, WORN, pumpPose, pumpMud, validatePumpSection } from '../src/learn/pumpSection.js';
 import { PUMP_ANCHORS } from '../src/scene/pumpSection.js';
+import { LANGS, missing, raw, setLang } from '../src/i18n/i18n.js';
+
+afterEach(() => setLang('en', { persist: false }));
 
 const TAU = Math.PI * 2;
 describe('pump section (1d.8)', () => {
   it('has valid Class C content and an anchor for every part', () => {
-    expect(validatePumpSection()).toEqual([]);
-    expect(PUMP_NOTE).toMatch(/класс C/);
+    const says = { en: [/Class C/, /same number of strokes/, /three/], ru: [/класс C/, /столько же ходов/, /три/] };
+    for (const { id } of LANGS) {
+      setLang(id, { persist: false });
+      expect(validatePumpSection(), id).toEqual([]);
+      expect(PUMP_NOTE).toMatch(says[id][0]);
+      expect(WORN.text).toMatch(says[id][1]);
+      expect(TRIPLEX).toMatch(says[id][2]);
+      expect(Object.keys(raw('pump.parts'))).toEqual(PUMP_PARTS.map((p) => p.id));
+      expect(new Set(PUMP_PARTS.map((p) => p.name)).size).toBe(PUMP_PARTS.length);
+      for (const s of Object.values(STAGES)) expect(s.text).toMatch(/^[A-ZА-Я].*\.$/);
+    }
     for (const p of PUMP_PARTS) expect(PUMP_ANCHORS[p.id], p.id).toHaveLength(3);
-    expect(WORN.text).toMatch(/столько же ходов/);
+    expect([...missing]).toEqual([]);
   });
   it('moves the piston by two crank radii and keeps it inside the liner', () => {
     let lo = Infinity, hi = -Infinity;

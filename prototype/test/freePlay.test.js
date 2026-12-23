@@ -50,6 +50,16 @@ describe('Free Play sandbox', () => {
     expect(JSON.stringify(state.model)).toBe(before);
     expect(state.rejected).toBe(7);
   });
+  it('answers every input with a key and its values', () => {
+    const state = createFreePlay();
+    expect(dispatchFreePlay(state, 'spmUp')).toEqual({ ok: true, key: 'free.targetUp', params: { spm: 70 } });
+    expect(state.feedback).toEqual({ ok: true, key: 'free.targetUp', params: { spm: 70 } });
+    expect(dispatchFreePlay(state, 'spmDown')).toEqual({ ok: true, key: 'free.targetDown', params: { spm: 60 } });
+    expect(dispatchFreePlay(state, 'start')).toEqual({ ok: true, key: 'free.started' });
+    expect(dispatchFreePlay(state, 'stop')).toEqual({ ok: true, key: 'free.stopped' });
+    expect(dispatchFreePlay(state, 'fault')).toEqual({ ok: false, key: 'free.unavailable' });
+    expect(dispatchFreePlay(state, 'reset')).toEqual({ ok: true, key: 'free.reset' });
+  });
   it('replays identical input scripts deterministically', () => {
     const script = [
       { at: 0, action: 'spmUp' }, { at: 1, action: 'start' }, { at: 8, action: 'spmUp' },

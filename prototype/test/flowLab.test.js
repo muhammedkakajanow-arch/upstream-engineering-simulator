@@ -62,6 +62,15 @@ describe('Flow Response Lab session', () => {
     expect(v.summary.pitDipBbl).toBeGreaterThan(0);
   });
 
+  it('answers every input with a key and its values', () => {
+    const s = createSession();
+    expect(dispatch(s, 'start')).toEqual({ ok: false, key: 'guided.readBriefing' });
+    expect(dispatch(s, 'x')).toEqual({ ok: false, key: 'guided.unknownInput', params: { input: 'x' } });
+    dispatch(s, 'begin');
+    expect(dispatch(s, 'spmUp')).toEqual({ ok: true, key: 'guided.targetSet', params: { spm: 70 } });
+    expect(view(s).feedback).toEqual({ ok: true, key: 'guided.targetSet', params: { spm: 70 } });
+  });
+
   it('replays deterministically for an identical input script', () => {
     const a = runSessionScript(happyPath, 90);
     const b = runSessionScript(happyPath, 90);

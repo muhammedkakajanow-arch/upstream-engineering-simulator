@@ -1,1 +1,110 @@
-{}
+{
+ "heading": {
+  "step": "Step {n} of {count} · {title}",
+  "briefing": "Briefing",
+  "complete": "Activity complete",
+  "home": "Choose a mode"
+ },
+ "steps": {
+  "baseline": {
+   "title": "Inspect the stopped baseline",
+   "instruction": "The pump is stopped. Look at the indicators: pump rate, flow in, flow out and pressure all read zero. Tap “I have checked the baseline” to continue.",
+   "explanation": "When the starting state is known, it is easy to see what caused every later change. In this illustrative model nothing moves until circulation is started."
+  },
+  "start": {
+   "title": "Start the illustrative circulation model",
+   "instruction": "Adjust the target pump rate with “−” and “+” if you like. Then tap “Start pump”.",
+   "explanation": "Starting gives the pump its target rate. The model does not jump to it: the rate rises at a fixed illustrative pace."
+  },
+  "rampUp": {
+   "title": "Watch the ramp-up and the delayed returns",
+   "instruction": "Pump rate and flow in rise first, and flow out (the returns) follows behind. When the returns have caught up with flow in, tap “Continue”.",
+   "explanation": "In this model the returns follow flow in with a built-in first-order lag. While they lag, more mud leaves the tanks than comes back, so the illustrative active pit volume falls slightly."
+  },
+  "stop": {
+   "title": "Stop the pump and watch the returns die away",
+   "instruction": "Tap “Stop pump”. Pump rate and flow in fall quickly, and flow out falls more slowly. When the returns have nearly stopped, tap “Continue”.",
+   "explanation": "The same lag works in reverse: mud keeps coming out of the well after the pump stops, so the illustrative pit volume recovers."
+  }
+ },
+ "freePlay": {
+  "title": "Free Play: explore the controls",
+  "instruction": "Change the illustrative target pump rate with “−” and “+”, start and stop the pump, and watch how the indicators respond. “Reset model” brings back the stopped baseline.",
+  "explanation": "Free Play uses the same illustrative model as the guided lab. It contains no field settings, no validated hydraulics and no operating instructions."
+ },
+ "button": {
+  "begin": "Begin",
+  "confirm": "I have checked the baseline",
+  "continue": "Continue",
+  "start": "Start pump",
+  "stop": "Stop pump",
+  "restart": "Restart activity",
+  "reset": "Reset model"
+ },
+ "waiting": {
+  "returnsRise": "Waiting for the returns to catch up…",
+  "stopPump": "Stop the pump to continue",
+  "returnsDecay": "Waiting for the returns to die away…"
+ },
+ "guided": {
+  "restarted": "Activity restarted from the briefing.",
+  "unknownInput": "Unrecognized input “{input}”.",
+  "begun": "Activity started.",
+  "readBriefing": "Read the briefing and tap “Begin” first.",
+  "finished": "The activity is complete. Tap “Restart activity” to run it again.",
+  "inProgress": "The activity is already in progress.",
+  "nothingToConfirm": "There is nothing to confirm at this step.",
+  "notAtRest": "The model is not at rest yet.",
+  "baselineChecked": "Baseline checked: everything is at rest.",
+  "targetLocked": "The target pump rate is fixed during this observation so that the response is easy to read.",
+  "targetTooLow": "The activity needs a target pump rate above zero to show a response.",
+  "targetTooHigh": "The illustrative control range ends at {max} SPM.",
+  "targetSet": "Target set to {spm} SPM.",
+  "checkBaselineFirst": "Check the stopped baseline first.",
+  "alreadyRunning": "The pump is already running.",
+  "startNotHere": "Starting the pump is not part of this step.",
+  "started": "Circulation started, target {spm} SPM.",
+  "keepCirculating": "Keep circulating until the returns have caught up, then continue.",
+  "notRunning": "The pump is not running.",
+  "stopped": "Circulation stopped. Watch the returns die away.",
+  "useConfirm": "Tap “I have checked the baseline” to continue.",
+  "startFirst": "Start the pump to continue.",
+  "returnsRising": "The returns have not caught up yet. Keep watching.",
+  "stopFirst": "Stop the pump first.",
+  "returnsDecaying": "The returns are still dying away. Keep watching.",
+  "recorded": "Observation recorded.",
+  "notValidHere": "This input has no effect here."
+ },
+ "free": {
+  "reset": "Model reset to the stopped baseline.",
+  "unavailable": "This input is not available in Free Play.",
+  "refused": "The model did not accept this input.",
+  "started": "Illustrative circulation started.",
+  "stopped": "Illustrative circulation stopped.",
+  "targetUp": "Target pump rate raised: {spm} SPM.",
+  "targetDown": "Target pump rate lowered: {spm} SPM."
+ },
+ "event": {
+  "started": "Circulation started (target {spm} SPM)",
+  "stopped": "Circulation stopped",
+  "target": "Target set to {spm} SPM"
+ },
+ "logLine": "{time} s · {text}",
+ "summary": {
+  "targetSpm": "Target pump rate",
+  "steadyFlowGpm": "Steady flow in",
+  "rampToTargetSec": "Pump ramp-up to target",
+  "returnsCatchUpSec": "Returns caught up after start",
+  "returnsLagBehindPumpSec": "Returns lag behind the pump",
+  "pumpStopSec": "Pump at rest after stop",
+  "returnsDecaySec": "Returns died away after stop",
+  "pitDipBbl": "Drop in pit volume while the returns lagged",
+  "rejectedInputs": "Inputs rejected as out of order"
+ },
+ "unit": {
+  "spm": "{v} SPM",
+  "gpm": "{v} gpm",
+  "sec": "{v} s",
+  "bbl": "{v} bbl"
+ }
+}

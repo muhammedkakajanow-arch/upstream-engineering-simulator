@@ -15,31 +15,28 @@ export function returnHome(state) {
   return state.current;
 }
 
+// Feedback is data: { ok, key, params? }. labText() in src/learn/labText.js makes the sentence.
 export function createFreePlay() { return { model: createState(), feedback: null, rejected: 0 }; }
-function accept(state, text) {
-  state.feedback = { ok: true, text };
-  return { ok: true, text };
+function accept(state, key, params) {
+  state.feedback = { ok: true, key, ...(params && { params }) };
+  return { ...state.feedback };
 }
-function reject(state, text) {
+function reject(state, key) {
   state.rejected += 1;
-  state.feedback = { ok: false, text };
-  return { ok: false, text };
+  state.feedback = { ok: false, key };
+  return { ...state.feedback };
 }
 export function dispatchFreePlay(state, action) {
   if (action === 'reset') {
     Object.assign(state, createFreePlay());
-    return accept(state, 'Model reset to the stopped baseline.');
+    return accept(state, 'free.reset');
   }
-  if (!COMMANDS.has(action)) return reject(state, 'Input is not available in Free Play.');
+  if (!COMMANDS.has(action)) return reject(state, 'free.unavailable');
   try { applyCommand(state.model, action); }
-  catch { return reject(state, 'The model rejected this input.'); }
-  const messages = {
-    start: 'Illustrative circulation started.',
-    stop: 'Illustrative circulation stopped.',
-    spmUp: 'Target increased to ' + state.model.targetSpm + ' SPM.',
-    spmDown: 'Target decreased to ' + state.model.targetSpm + ' SPM.',
-  };
-  return accept(state, messages[action]);
+  catch { return reject(state, 'free.refused'); }
+  if (action === 'start') return accept(state, 'free.started');
+  if (action === 'stop') return accept(state, 'free.stopped');
+  return accept(state, action === 'spmUp' ? 'free.targetUp' : 'free.targetDown', { spm: state.model.targetSpm });
 }
 export function tickFreePlay(state, dt = FIXED_DT) { step(state.model, dt); return state; }
 export function viewFreePlay(state) {

@@ -1,1 +1,52 @@
-{}
+{
+ "note": "Schematic (Class C): one of the three cylinders is shown, and its proportions and speed are illustrative. Flow and pressure are not calculated here.",
+ "triplex": "The pump has three of these cylinders. They work in turn, so the flow is almost steady.",
+ "stages": {
+  "suction": {
+   "title": "Suction",
+   "text": "The piston moves back. The lower valve is open and mud enters the cylinder. The upper valve is closed."
+  },
+  "discharge": {
+   "title": "Discharge",
+   "text": "The piston moves forward. The lower valve is closed, the upper valve is open, and mud leaves for the discharge line."
+  }
+ },
+ "worn": {
+  "title": "Worn discharge valve",
+  "text": "The valve does not close tightly. During suction some of the mud flows back from the line into the cylinder. The pump makes the same number of strokes but delivers less."
+ },
+ "parts": {
+  "crank": {
+   "name": "Crankshaft",
+   "text": "The motor turns the shaft. The crank changes this rotation into back-and-forth motion."
+  },
+  "conrod": {
+   "name": "Connecting rod",
+   "text": "Links the crankshaft to the crosshead. One end travels in a circle, the other in a straight line."
+  },
+  "crosshead": {
+   "name": "Crosshead",
+   "text": "Slides along its guides and keeps the piston rod in line, so that the piston does not tilt."
+  },
+  "piston": {
+   "name": "Piston and rod",
+   "text": "Moving back, it draws mud in. Moving forward, it pushes mud out. Its rubber cups press against the liner and keep mud from slipping past."
+  },
+  "liner": {
+   "name": "Liner",
+   "text": "A replaceable sleeve in which the piston runs. The wider it is, the more mud the pump delivers with each stroke."
+  },
+  "suction": {
+   "name": "Suction valve",
+   "text": "Opens when the piston moves back and lets mud in from below. It stays closed while the piston pushes."
+  },
+  "discharge": {
+   "name": "Discharge valve",
+   "text": "Opens when the piston pushes and lets mud out at the top, into the discharge line. It stays closed during suction."
+  },
+  "dampener": {
+   "name": "Pulsation dampener",
+   "text": "Compressed gas sits behind a rubber diaphragm. It acts like a spring and smooths out the pressure pulses."
+  }
+ }
+}

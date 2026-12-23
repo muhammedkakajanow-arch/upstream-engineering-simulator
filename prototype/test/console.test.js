@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, afterEach } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { PARAMS } from '../src/sim/circulation.js';
 import { createFreePlay, dispatchFreePlay, tickFreePlay, viewFreePlay } from '../src/sim/freePlay.js';
@@ -8,11 +8,16 @@ import { ROOMS } from '../src/nav/views.js';
 import { decodeNavGrid, floorAt } from '../src/nav/navGrid.js';
 import { createWalker, stepWalker } from '../src/nav/walker.js';
 import { HOTSPOTS } from '../src/learn/equipmentCatalogue.js';
+import { LANGS, missing, raw, setLang, t } from '../src/i18n/i18n.js';
+
+afterEach(() => setLang('en', { persist: false }));
+/** Runs the check once per language. */
+const eachLang = (fn) => { for (const { id } of LANGS) { setLang(id, { persist: false }); fn(id); } };
 
 const models = new URL('../public/assets3d/models/', import.meta.url);
 const layout = JSON.parse(readFileSync(new URL('rig_layout.json', models), 'utf8'));
-const raw = readFileSync(new URL('site_nav.bin', models));
-const grid = decodeNavGrid(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength));
+const nav = readFileSync(new URL('site_nav.bin', models));
+const grid = decodeNavGrid(nav.buffer.slice(nav.byteOffset, nav.byteOffset + nav.byteLength));
 
 const task = () => createConsoleTask(PARAMS.spmMax, PARAMS.spmStep, PARAMS.spmMax * PARAMS.displacementGalPerStroke);
 /** Runs the model and the task together; actions: { [seconds]: [commands] } */
@@ -29,25 +34,26 @@ function play(seconds, actions, t = task(), model = createFreePlay()) {
 
 describe('practice at the console', () => {
   it('is finished in order by the described actions', () => {
-    const { t, finished } = play(140, { 0: ['start'], 30: ['spmUp', 'spmUp'], 70: ['stop'] });
+    const { t: done, finished } = play(140, { 0: ['start'], 30: ['spmUp', 'spmUp'], 70: ['stop'] });
     expect(finished.map((f) => f[0])).toEqual(['steady', 'raise', 'lag', 'stop', 'drain']);
     expect(finished[1][1]).toBeGreaterThanOrEqual(30);
     expect(finished[2][1]).toBeGreaterThan(finished[1][1] + 2); // the return really lags behind
     expect(finished[4][1]).toBeGreaterThan(finished[3][1] + 2);
-    expect(t.done).toBe(true);
-    expect(consoleView(t, {}).learned).toBe(CONSOLE_STEPS[4].why);
+    expect(done.done).toBe(true);
+    eachLang(() => expect(consoleView(done, {})).toMatchObject({ learned: CONSOLE_STEPS[4].why, progressText: t('console.done'), help: null }));
   });
   it('does not advance without the action and says what is missing', () => {
-    const { t, model, finished } = play(60, { 0: ['start'], 30: ['spmUp'] });
+    const { t: running, model, finished } = play(60, { 0: ['start'], 30: ['spmUp'] });
+    const help = () => consoleView(running, viewFreePlay(model).model).help;
     expect(finished.map((f) => f[0])).toEqual(['steady']);
-    expect(consoleView(t, viewFreePlay(model).model).help).toMatch(/Прибавьте/);
+    eachLang((lang) => expect(help()).toMatch(lang === 'ru' ? /Прибавьте/ : /Raise/));
     dispatchFreePlay(model, 'stop');
-    expect(consoleView(t, viewFreePlay(model).model).help).toMatch(/остановлены/);
+    eachLang((lang) => expect(help()).toMatch(lang === 'ru' ? /остановлены/ : /stopped/));
   });
   it('asks for room below the upper limit first', () => {
-    const { t, model, finished } = play(60, { 0: ['start', ...Array(9).fill('spmUp')] });
+    const { t: running, model, finished } = play(60, { 0: ['start', ...Array(9).fill('spmUp')] });
     expect(finished).toEqual([]);
-    expect(consoleView(t, viewFreePlay(model).model).help).toMatch(/Убавьте/);
+    eachLang((lang) => expect(consoleView(running, viewFreePlay(model).model).help).toMatch(lang === 'ru' ? /Убавьте/ : /Lower/));
   });
   it('never changes the model and is deterministic', () => {
     const script = { 0: ['start'], 30: ['spmUp', 'spmUp'], 70: ['stop'] };
@@ -59,8 +65,35 @@ describe('practice at the console', () => {
     expect(m).toEqual(copy);
   });
   it('gives no field values and is labelled illustrative', () => {
-    for (const s of CONSOLE_STEPS) for (const text of [s.title, s.text, s.why]) expect(text).not.toMatch(/\d/);
-    expect(CONSOLE_NOTE).toMatch(/класс C/);
+    eachLang((lang) => {
+      expect(Object.keys(raw('console.steps'))).toEqual(CONSOLE_STEPS.map((s) => s.id));
+      for (const s of CONSOLE_STEPS) for (const text of [s.title, s.text, s.why]) expect(text, s.id).toMatch(/^\D+$/);
+      for (const text of Object.values(raw('console.help'))) expect(text).toMatch(/^\D+$/);
+      expect(CONSOLE_NOTE).toMatch(lang === 'ru' ? /класс C/ : /Class C/);
+      expect(CONSOLE_NOTE).toBe(t('console.note')); // the exported note follows the language
+      // a button named in a text is called exactly like the button
+      const quoted = CONSOLE_STEPS.flatMap((s) => s.text.match(/(?<=[“«])[^”»]{2,}/g) || []);
+      expect(quoted).toEqual([t('console.button.stop')]);
+    });
+  });
+  it('survives a language change in the middle', () => {
+    const { t: running, model } = play(32, { 0: ['start'], 30: ['spmUp'] });
+    const saved = JSON.stringify(running);
+    const m = viewFreePlay(model).model;
+    const texts = () => { const v = consoleView(running, m); return [v.step.title, v.step.text, v.help, v.learned, v.progressText]; };
+    for (const x of texts()) expect(x).toMatch(/^[^А-Яа-яЁё]+$/);
+    setLang('ru', { persist: false });
+    for (const x of texts()) expect(x).toMatch(/[А-Яа-яЁё]/);
+    expect(JSON.stringify(running)).toBe(saved);
+  });
+  it('has a text for every help key', () => {
+    const at = (o) => ({ pumpOn: true, targetSpm: 60, spm: 60, flowInGpm: 240, flowOutGpm: 100, ...o });
+    const mem = { need: 80, room: 100, max: 480 };
+    const keys = new Set();
+    for (const s of CONSOLE_STEPS) for (const m of [at({}), at({ targetSpm: 0 }), at({ targetSpm: 120 }), at({ pumpOn: false })]) keys.add(s.help(m, mem));
+    keys.delete(null);
+    expect([...keys].sort()).toEqual(Object.keys(raw('console.help')).sort());
+    expect([...missing]).toEqual([]);
   });
 });
 
