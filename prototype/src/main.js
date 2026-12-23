@@ -1,4 +1,3 @@
-import './style.css';
 import { FIXED_DT, PARAMS, createState, step as stepModel, snapshot } from './sim/circulation.js';
 import { createSession, dispatch, tick, view, STEPS } from './sim/flowLab.js';
 import { createFreePlay, dispatchFreePlay, tickFreePlay, viewFreePlay, createModeState, selectMode, returnHome } from './sim/freePlay.js';
@@ -8,6 +7,8 @@ import { createHotspotState } from './learn/hotspots.js';
 import { createHotspotLayer } from './ui/hotspotLayer.js';
 import { createExplore } from './app/explore.js';
 
+/** Starts the application; called once by boot.js. tracker and screen belong to the loading screen. */
+export function start({ tracker, screen }) {
 let session = createSession();
 let freePlay = createFreePlay();
 let siteModel = createFreePlay(); // illustrative circulation shown while exploring the site
@@ -18,7 +19,7 @@ const diag = (window.__USE_DIAG = { sceneOk: false, sceneError: null, frames: 0,
 
 let scene = null;
 try {
-  scene = createRigScene($('scene'));
+  scene = createRigScene($('scene'), { tracker });
   diag.sceneOk = true;
 } catch (err) {
   diag.sceneError = String(err && err.message ? err.message : err);
@@ -53,7 +54,24 @@ try {
   explore = null;
   diag.hotspotError = String(err && err.message ? err.message : err);
 }
-if (!scene || !explore) for (const el of document.querySelectorAll('[data-start]')) el.disabled = true;
+// Loading (1e.1): the start buttons of the 3D site open as soon as the rig stands. Everything
+// else (driller panel, Guided Lab, Free Play) works without the 3D scene.
+const allow3d = (on) => { for (const el of document.querySelectorAll('[data-start]')) el.disabled = !on; };
+allow3d(false);
+diag.load = () => tracker.snapshot();
+function load3d() {
+  scene.load({ onInteractive: () => { if (explore) allow3d(true); if (!scene.lost) screen.close(); render(true); } })
+    .then((ok) => { if (!ok && !scene.isReady()) screen.failed(); });
+}
+screen.on({ skip: () => { document.body.classList.toggle('no-scene', !scene || !scene.isReady()); screen.close(); }, retry: scene ? load3d : null });
+if (scene) {
+  let stuck = 0;
+  scene.onContext((state) => {
+    clearTimeout(stuck);
+    if (state === 'lost') { screen.lost(); stuck = setTimeout(() => screen.stuck(), 9000); } else screen.restored(diag.interactiveMs !== undefined);
+  });
+  load3d();
+} else screen.noGl();
 
 function startMode(nextMode) {
   if (!selectMode(modes, nextMode)) return;
@@ -263,3 +281,4 @@ function frame(now) {
 }
 render(true);
 requestAnimationFrame(frame);
+}

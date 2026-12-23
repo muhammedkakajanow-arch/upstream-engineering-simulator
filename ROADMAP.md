@@ -78,6 +78,20 @@ Reference analysis and gap table: `prototype/docs/REFERENCE-ANALYSIS-1d.md`. Rep
 - [x] 1d.8 Component inspection, mud pump: «Насос в разрезе» with moving piston and valves, eight parts and a worn discharge valve. `prototype/docs/LEARN-1c.md` §7. Further equipment (BOP, shaker, top drive) as new items when needed.
 - [ ] 1d.9 Performance after the device test of 1b.6: levels of detail, fewer draw calls, texture sizes, as measured.
 
+## Stage 1e — Reliability, two languages, realism, working equipment (presentation and prototype models; Gate A not required)
+
+Owner authorization: 23 Dec 2026, «APPROVED DEVELOPMENT DIRECTIVE — Realism, bilingual experience, startup reliability and interactive
+equipment operations» (Project Owner in Claude chat). It keeps Gate A: no kernel, no ADR decision. Equipment behavior is written as
+small deterministic prototype models beside the circulation PoC, Class C, to be ported when Stage 2 opens.
+
+- [x] 1e.1 Start-up: cause of the hanging start found and removed, staged loading with real progress, retry, fallback, lost graphics context. `prototype/docs/STARTUP-1e.md`.
+- [ ] 1e.2 English (default) and Russian for the whole application, glossary, tests for missing texts, voice in both languages.
+- [ ] 1e.3 Rendering quality: benchmark, materials, light, quality settings Auto / Low / Medium / High, levels of detail (takes over 1d.9 as far as possible without the owner's device).
+- [ ] 1e.4 Equipment close-up: mud pumps, top drive, drawworks, BOP, shaker, manifolds (takes over 1d.10).
+- [ ] 1e.5 Reusable equipment-operation framework: Learn, Guided, Practice, Assess on prototype models with state.
+- [ ] 1e.6 Modules: mud pump, circulation, tanks and manifold.
+- [ ] 1e.7 Modules: shaker, driller's cabin, drawworks and top drive, BOP recognition.
+
 ## Stage 2 — Kernel foundation (needs Gate A: ADR-03, 06, 09, 13, 14, 15)
 
 - [ ] Kernel state store, command gateway, fixed-step scheduler, event log, units dictionary.

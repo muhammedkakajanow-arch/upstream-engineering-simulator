@@ -66,6 +66,11 @@ public class AppSmokeTest {
       Log.i(TAG, "diag after load: " + diag);
       assertEquals("3D assets did not load in the APK: " + diag, "\"ready\"", eval(webView, "String(window.__USE_DIAG.assets)"));
       assertTrue("render loop not running", frames >= 10);
+      // 1e.1: the loading screen must be gone, nothing may be missing and the rig usable
+      long bootGone = waitForLong(webView, "document.getElementById('boot').hidden ? 1 : 0", 1, 30000);
+      assertEquals("loading screen still open: " + diag, 1L, bootGone);
+      assertEquals("files missing in the APK: " + diag, "\"0\"", eval(webView, "String(window.__USE_DIAG.load().failed.length)"));
+      assertEquals("start buttons still locked: " + diag, "\"false\"", eval(webView, "String(document.getElementById('exploreModeBtn').disabled)"));
       assertEquals("\"home\"", eval(webView, "document.body.dataset.step"));
       String sceneOk = eval(webView, "String(window.__USE_DIAG.sceneOk)");
       screenshot(inst, "01-mode-selection");

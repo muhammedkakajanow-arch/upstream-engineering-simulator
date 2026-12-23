@@ -1,0 +1,23 @@
+// What the 3D scene needs, in the order in which it is fetched (ROADMAP 1e.1).
+// required: the rig itself. As soon as it stands, the scene can be used; everything else arrives
+// while the learner is already inside, and a missing part never blocks the rest.
+import SIZES from './assetSizes.json';
+
+export const STAGES = [
+  { id: 'app', required: true }, { id: 'rig', required: true }, { id: 'graphics', required: true },
+  { id: 'site', required: false }, { id: 'textures', required: false }, { id: 'extras', required: false },
+];
+const FILES = {
+  rig: ['models/rig_main.glb', 'models/top_drive.glb', 'models/rig_layout.json', 'models/site_layout.json', 'models/site_nav.bin'],
+  site: ['models/detail_kit.glb', 'models/rig_details.json', 'models/site_main.glb', 'models/site_kit.glb', 'models/site_details.json', 'models/crew.glb'],
+  textures: ['env/sky_1k.hdr', ...['paint', 'floor', 'grating', 'pad', 'ground', 'container', 'concrete'].flatMap((s) => ['diff', 'nor', 'arm'].map((k) => 'textures/' + s + '_' + k + '.jpg'))],
+  extras: ['korean_fire_extinguisher_01', 'metal_jerrycan', 'industrial_pastic_container', 'wooden_crate_01', 'propane_tank', 'utility_box_01', 'barrel_03'].map((p) => 'props/' + p + '.glb'),
+};
+export const filesOf = (stage) => FILES[stage];
+export const PLANNED_FILES = Object.values(FILES).flat();
+export const TASKS = [
+  { id: 'app', stage: 'app' },
+  ...Object.entries(FILES).flatMap(([stage, files]) => files.map((f) => ({ id: f, stage, bytes: SIZES[f] || 0 }))),
+  { id: 'build-rig', stage: 'graphics' }, { id: 'compile-rig', stage: 'graphics' }, { id: 'first-picture', stage: 'graphics' },
+  { id: 'build-site', stage: 'site' },
+];
