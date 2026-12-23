@@ -380,7 +380,7 @@
   "synonyms": ["rig floor", "drill floor", "drilling floor", "derrick floor", "floor", "rotary table", "rotary", "slips", "tongs", "setback", "mousehole", "mouse hole", "floorhand", "floorhands", "floor hand", "floorman", "roughneck", "roughnecks", "making a connection", "substructure"]
  },
  "hs-driller-cabin": {
-  "label": "Driller cabin",
+  "label": "Driller's cabin",
   "title": "Driller's cabin",
   "what": "The driller's enclosed workplace on the rig floor, with a control console and screens.",
   "purpose": "From here the driller controls the drawworks, the top drive and the pumps and watches the readings. The control panel in this application is a simplified training version of such a console.",

@@ -1,6 +1,7 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { glossaryMd } from '../tools/glossary_md.mjs';
 import { LOCALES } from '../src/i18n/locales/index.js';
 import { LANGS, DEFAULT_LANG, STORAGE_KEY, bindText, getLang, missing, onLang, perLang, raw, setLang, t, tn, fill } from '../src/i18n/i18n.js';
 
@@ -43,6 +44,34 @@ describe('locale files', () => {
     for (const [k, v] of leaves(LOCALES.en)) expect(/[А-Яа-яЁё]/.test(v), 'en:' + k + ' ' + v).toBe(false);
     for (const [k, v] of leaves(LOCALES.ru)) if (/[A-Za-z]{4,}/.test(v) && !/[А-Яа-яЁё]/.test(v)) latinOnly.push(k);
     expect(latinOnly.filter((k) => !/synonyms|words/.test(k) && k !== 'boot.title')).toEqual([]);
+  });
+});
+
+describe('program files', () => {
+  const root = fileURLToPath(new URL('../', import.meta.url));
+  const walk = (d) => readdirSync(root + d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(d + e.name + '/') : /\.js$/.test(e.name) ? [d + e.name] : []));
+  const files = [...walk('src/'), 'index.html'].filter((f) => !f.startsWith('src/i18n/'));
+  // language rules (word endings, search aliases, letter classes) are data about a language, not texts for the screen
+  const RULES = new Set(['src/learn/search.js', 'src/learn/assistant/ru.js', 'src/learn/assistant/en.js', 'src/learn/assistant.js', 'src/learn/hotspots.js', 'src/learn/speakable.js', 'src/voice/voice.js', 'src/learn/findGame.js']);
+  const strip = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"])\/\/.*$/gm, '$1').replace(/<!--[\s\S]*?-->/g, '');
+  it('contain no Russian text for the screen', () => {
+    for (const f of files) if (!RULES.has(f)) expect(strip(readFileSync(root + f, 'utf8')).match(/[А-Яа-яЁё][^\n]{0,40}/), f).toBeNull();
+  });
+  it('ask only for keys that exist', () => {
+    const asked = new Map();
+    for (const f of files) {
+      const s = readFileSync(root + f, 'utf8');
+      for (const m of s.matchAll(/data-t(?:-label|-title|-placeholder)?="([\w.-]+)"/g)) asked.set(m[1], f);
+      for (const m of s.matchAll(/(?<![\w.])t\('([a-z]\w*(?:\.[\w-]*\w)+)'/g)) asked.set(m[1], f);
+      for (const m of s.matchAll(/(?<![\w.])ui\('([\w.]*\w)'/g)) asked.set('ui.' + m[1], f);
+    }
+    expect(asked.size).toBeGreaterThan(120);
+    for (const [k, f] of asked) for (const { id } of LANGS) expect(typeof raw(k, id), f + ' ' + id + ':' + k).toBe('string');
+  });
+  it('the page names its texts by key: no sentence is written into index.html', () => {
+    const body = strip(readFileSync(root + 'index.html', 'utf8')).replace(/<(style|script)[\s\S]*?<\/\1>/g, '').split('<body')[1];
+    const words = body.replace(/<[^>]*>/g, '\n').split('\n').map((x) => x.trim()).filter((x) => /[A-Za-z]{3,}/.test(x));
+    expect(words.filter((x) => !['Upstream Engineering Simulator', 'Land drilling rig', 'data-step="home">'].includes(x))).toEqual([]);
   });
 });
 
@@ -99,6 +128,7 @@ describe('language switching', () => {
 });
 
 describe('glossary', () => {
+  it('is printed in the documentation', () => { expect(readFileSync(new URL('../docs/GLOSSARY.md', import.meta.url), 'utf8')).toBe(glossaryMd()); });
   const g = JSON.parse(readFileSync(new URL('../src/i18n/glossary.json', import.meta.url), 'utf8'));
   it('has unique ids and both languages', () => {
     expect(new Set(g.terms.map((x) => x.id)).size).toBe(g.terms.length);

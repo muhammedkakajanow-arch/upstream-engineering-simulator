@@ -1,6 +1,9 @@
 import { FIXED_DT, PARAMS, createState, step as stepModel, snapshot } from './sim/circulation.js';
-import { createSession, dispatch, tick, view, STEPS } from './sim/flowLab.js';
+import { createSession, dispatch, tick, view } from './sim/flowLab.js';
 import { createFreePlay, dispatchFreePlay, tickFreePlay, viewFreePlay, createModeState, selectMode, returnHome } from './sim/freePlay.js';
+import { labLog, labSteps, labSummary, labView } from './learn/labText.js';
+import { getLang, missing, onLang, setLang, t } from './i18n/i18n.js';
+import { languageSwitch } from './ui/loadScreen.js';
 import { createRigScene } from './scene/rig.js';
 import { HOTSPOTS } from './learn/equipmentCatalogue.js';
 import { createHotspotState } from './learn/hotspots.js';
@@ -47,7 +50,7 @@ try {
       command: (action) => { dispatchFreePlay(siteModel, action); render(true); },
       reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
     });
-    if (/[?&]debug\b/.test(location.search)) window.__USE_APP = { scene, explore, hotspots };
+    if (/[?&]debug\b/.test(location.search)) window.__USE_APP = { scene, explore, hotspots, i18n: { t, setLang, getLang, missing } };
   }
 } catch (err) {
   hotspotLayer = null;
@@ -113,18 +116,14 @@ for (const [type, key] of [['pointerup', 'lastPointerUp'], ['pointercancel', 'la
   document.addEventListener(type, (e) => { diag[key] = inputStamp(e); }, { capture: true, passive: true });
 }
 
-$('steps').innerHTML = STEPS.map((s, i) => '<li data-i="' + i + '" title="' + s.title + '"><span>' + (i + 1) + '</span></li>').join('');
+$('steps').innerHTML = labSteps().map((s, i) => '<li data-i="' + i + '"><span>' + (i + 1) + '</span></li>').join('');
 const stepDots = [...$('steps').children];
+const nameSteps = () => labSteps().forEach((s, i) => { stepDots[i].title = s.title; });
+nameSteps();
+$('homeLang').replaceChildren(languageSwitch());
+onLang(() => { nameSteps(); render(true); if (explore) explore.redraw(); });
 const bar = (el, frac) => (el.style.width = (Math.max(0, Math.min(1, frac)) * 100) + '%');
 const maxFlow = PARAMS.spmMax * PARAMS.displacementGalPerStroke;
-const fmt = (v, unit) => Number.isFinite(v) ? v + ' ' + unit : '—';
-
-function getGuideAction(v) {
-  if (v.stepId === 'baseline') return { act: 'confirm', label: 'I have checked the baseline', waiting: false };
-  if (v.stepId === 'rampUp') return { act: 'continue', label: v.ready ? 'Continue' : 'Waiting for returns to catch up…', waiting: !v.ready };
-  if (v.stepId === 'stop') return { act: 'continue', label: v.ready ? 'Continue' : v.model.pumpOn ? 'Stop the pump to continue' : 'Waiting for returns to decay…', waiting: !v.ready };
-  return null;
-}
 const HINT = { start: 'start', stop: 'stop' };
 let lastKey = '';
 
@@ -135,12 +134,13 @@ function render(force = false) {
   else if (mode === 'freePlay') v = viewFreePlay(freePlay);
   else if (mode === 'explore') v = viewFreePlay(siteModel);
   else v = { phase: 'home', stepId: 'home', model: snapshot(homeModel), feedback: null, completed: 0, summary: null };
+  v = labView(v); // adds heading, title, instruction, explanation, feedback.text and action
   const m = v.model;
   const events = mode === 'freePlay' ? freePlay.model.events : mode === 'guided' ? session.model.events : homeModel.events;
   diag.step = mode === 'guided' ? v.stepId : mode;
   document.body.dataset.step = diag.step;
 
-  $('status').textContent = m.pumpOn ? 'CIRCULATING' : m.spm > 0 ? 'STOPPING' : 'STOPPED';
+  $('status').textContent = t('ui.status.' + (m.pumpOn ? 'on' : m.spm > 0 ? 'stopping' : 'off'));
   $('status').className = 'status ' + (m.pumpOn ? 'on' : 'off');
   $('target').textContent = m.targetSpm;
   $('spm').textContent = m.spm.toFixed(0);
@@ -178,22 +178,12 @@ function render(force = false) {
     d.className = i < (v.completed || 0) ? 'done' : mode === 'guided' && v.phase === 'active' && i === v.stepNumber - 1 ? 'current' : '';
     d.setAttribute('aria-current', d.className === 'current' ? 'step' : 'false');
   });
-  if (mode === 'freePlay') {
-    $('stepTitle').textContent = 'Free Play — explore the controls';
-    $('stepInstruction').textContent = 'Adjust the illustrative target with − / + SPM, start or stop the pump, and watch the indicators respond. Use Reset model to return to the stopped baseline.';
-    $('stepExplanation').textContent = 'Free Play uses the same synthetic placeholder model as Guided Lab. It adds no field settings, validated hydraulics or operational instructions.';
-  } else if (mode === 'guided') {
-    $('stepTitle').textContent = v.phase === 'active' ? 'Step ' + v.stepNumber + ' of ' + v.stepCount + ' · ' + v.title : v.phase === 'complete' ? 'Activity complete' : 'Briefing';
-    $('stepInstruction').textContent = v.instruction || '';
-    $('stepExplanation').textContent = v.explanation || '';
-  } else {
-    $('stepTitle').textContent = 'Choose a mode';
-    $('stepInstruction').textContent = '';
-    $('stepExplanation').textContent = '';
-  }
+  $('stepTitle').textContent = v.heading;
+  $('stepInstruction').textContent = v.instruction;
+  $('stepExplanation').textContent = v.explanation;
   $('feedback').textContent = v.feedback ? v.feedback.text : '';
   $('feedback').className = 'feedback ' + (v.feedback ? (v.feedback.ok ? 'ok' : 'bad') : '');
-  const ga = mode === 'guided' ? getGuideAction(v) : null;
+  const ga = v.action;
   const button = $('guideAction');
   button.hidden = !ga;
   if (ga) {
@@ -206,18 +196,9 @@ function render(force = false) {
     const hint = mode === 'guided' && v.phase === 'active' && el.dataset.act === HINT[v.stepId] && !(v.stepId === 'stop' && !m.pumpOn);
     el.classList.toggle('hint', hint);
   }
-  $('log').innerHTML = events.slice(-4).reverse().map((e) => '<li>t=' + e.t + 's · ' + e.text + '</li>').join('');
-  if (v.summary) {
-    const s = v.summary;
-    const rows = [
-      ['Target pump rate', fmt(s.targetSpm, 'SPM')], ['Steady flow in', fmt(s.steadyFlowGpm, 'gpm')],
-      ['Pump ramp to target', fmt(s.rampToTargetSec, 's')], ['Returns caught up after start', fmt(s.returnsCatchUpSec, 's')],
-      ['Returns lag behind pump', fmt(s.returnsLagBehindPumpSec, 's')], ['Pump stopped after stop', fmt(s.pumpStopSec, 's')],
-      ['Returns decayed after stop', fmt(s.returnsDecaySec, 's')], ['Pit dip while returns lagged', fmt(s.pitDipBbl, 'bbl')],
-      ['Inputs rejected as out of order', String(s.rejectedInputs)],
-    ];
-    $('summaryBody').innerHTML = rows.map(([k, val]) => '<tr><th scope="row">' + k + '</th><td>' + val + '</td></tr>').join('');
-  }
+  const row = (tag, parts) => { const el = document.createElement(tag); el.append(...parts); return el; };
+  $('log').replaceChildren(...labLog(events).map((line) => row('li', [line])));
+  if (v.summary) $('summaryBody').replaceChildren(...labSummary(v.summary).map(([k, val]) => row('tr', [row('th', [k]), row('td', [val])])));
   if (explore) { explore.layout(); explore.syncButtons(); }
   return v;
 }

@@ -116,7 +116,11 @@ describe('screens of the cabin', () => {
     expect(trend).toHaveLength(1);
   });
   it('name the pump state', () => {
-    expect([pumpWord({ pumpOn: true, spm: 0 }), pumpWord({ pumpOn: false, spm: 5 }), pumpWord({ pumpOn: false, spm: 0 })]).toEqual(['РАБОТАЮТ', 'ОСТАНАВЛИВАЮТСЯ', 'ОСТАНОВЛЕНЫ']);
+    const words = () => [pumpWord({ pumpOn: true, spm: 0 }), pumpWord({ pumpOn: false, spm: 5 }), pumpWord({ pumpOn: false, spm: 0 })];
+    expect(words()).toEqual(['RUNNING', 'STOPPING', 'STOPPED']);
+    setLang('ru', { persist: false });
+    expect(words()).toEqual(['РАБОТАЮТ', 'ОСТАНАВЛИВАЮТСЯ', 'ОСТАНОВЛЕНЫ']);
+    setLang('en', { persist: false });
   });
 });
 

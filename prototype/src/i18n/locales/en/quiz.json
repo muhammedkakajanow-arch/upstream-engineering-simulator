@@ -207,7 +207,7 @@
     "The mud is cleaner after the shale shaker",
     "The rotary hose has become longer"
    ],
-   "explain": "The extra volume has to come from somewhere. Most likely, fluid from the formation is pushing the mud up. That is why the return flow is watched all the time."
+   "explain": "The extra volume has to come from somewhere. Most likely, fluid from the formation is pushing the mud up. Drillers call this a kick. That is why the return flow is watched all the time."
   },
   "q-weak-pump": {
    "prompt": "Training scenario. The pump makes as many strokes as before, but the standpipe pressure has dropped and less mud is delivered. Where is the most likely cause?",

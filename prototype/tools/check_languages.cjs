@@ -1,0 +1,96 @@
+// Language check in a real browser (ROADMAP 1e.2): opens every screen in both languages at phone
+// and desktop size and looks for texts of the other language, missing keys and cut-off buttons.
+//   npm run build && npx vite preview --port 4173 &   node tools/check_languages.cjs [url] [shots-dir]
+const { chromium } = require('playwright');
+const path = require('path');
+const base = process.argv[2] || 'http://localhost:4173/';
+const shots = process.argv[3];
+let failed = 0;
+const ok = (name, cond, info) => { if (!cond) failed += 1; console.log((cond ? 'ok   ' : 'FAIL ') + name + (cond ? '' : '  ' + JSON.stringify(info))); };
+
+/** Visible texts that do not belong to the language, and buttons whose text does not fit. */
+function scan(lang) {
+  const wrong = [], cut = [];
+  const seen = (el) => el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden';
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  while (w.nextNode()) {
+    const el = w.currentNode.parentElement, s = w.currentNode.data.trim();
+    if (!s || /^(SCRIPT|STYLE)$/.test(el.tagName) || !seen(el) || el.closest('.lang, .perf-hud, .seg')) continue;
+    if (lang === 'en' && /[А-Яа-яЁё]/.test(s)) wrong.push(s.slice(0, 60));
+    if (lang === 'ru' && /[A-Za-z]{3,}/.test(s.replace(/Upstream Engineering Simulator|WebGL|Shift|psi/g, '')) && !/[А-Яа-яЁё]/.test(s)) wrong.push(s.slice(0, 60));
+  }
+  for (const el of document.querySelectorAll('[aria-label],[title],[placeholder]')) for (const a of ['aria-label', 'title', 'placeholder']) {
+    const s = el.getAttribute(a);
+    if (s && seen(el) && !el.closest('.lang') && (lang === 'en' ? /[А-Яа-яЁё]/ : /^[^А-Яа-яЁё]*[A-Za-z]{4,}[^А-Яа-яЁё]*$/).test(s) && s !== 'Upstream Engineering Simulator') wrong.push(a + '=' + s.slice(0, 60));
+  }
+  for (const b of document.querySelectorAll('button, .well-label')) if (seen(b) && !b.matches('.hotspot') && b.scrollWidth > b.clientWidth + 2) cut.push(b.textContent.slice(0, 40) + ' ' + b.scrollWidth + '>' + b.clientWidth);
+  const side = document.scrollingElement.scrollWidth > innerWidth + 1 ? ['page scrolls sideways'] : [];
+  return { wrong, cut: [...cut, ...side], missing: [...window.__USE_APP.i18n.missing] };
+}
+
+(async () => {
+  const browser = await chromium.launch({ args: ['--ignore-gpu-blocklist', '--enable-unsafe-swiftshader'] });
+  for (const [size, viewport] of [['phone', { width: 360, height: 780 }], ['desktop', { width: 1100, height: 700 }]]) {
+    const ctx = await browser.newContext({ viewport, reducedMotion: 'reduce', locale: 'ru-RU' });
+    const p = await ctx.newPage();
+    const errors = [];
+    p.on('pageerror', (e) => errors.push(String(e)));
+    await p.goto(base + '?debug&quality=minimal');
+    await p.waitForFunction(() => window.__USE_DIAG && window.__USE_DIAG.assets === 'ready', null, { timeout: 240000 });
+    await p.waitForTimeout(600);
+    if (size === 'phone') ok('a new installation starts in English, whatever the device speaks', await p.evaluate(() => document.documentElement.lang === 'en' && document.getElementById('homeTitle').textContent === 'Drilling site'));
+    const x = (f, a) => p.evaluate(f, a);
+    const wait = (ms = 450) => p.waitForTimeout(ms);
+    const reset = () => x(() => { const e = window.__USE_APP.explore; if (e.state.view) document.getElementById('sheetClose').click(); });
+    const items = await x(() => window.__USE_APP.hotspots.list.map((h) => h.id));
+    const screens = {
+      home: async () => {},
+      briefing: () => x(() => document.getElementById('guidedModeBtn').click()),
+      baseline: () => x(() => document.getElementById('beginBtn').click()),
+      'guided step 2': () => x(() => { document.getElementById('guideAction').click(); document.getElementById('startPumpBtn').click(); }),
+      'free play': () => x(() => { document.getElementById('homeBtn').click(); document.getElementById('freeModeBtn').click(); document.getElementById('startPumpBtn').click(); }),
+      site: () => x(() => { document.getElementById('homeBtn').click(); document.getElementById('exploreModeBtn').click(); }),
+      settings: () => x(() => document.getElementById('xSettings').click()),
+      search: () => x(() => document.getElementById('xSearch').click()),
+      ...Object.fromEntries(items.map((id) => ['card ' + id, () => x((i) => { window.__USE_APP.explore.openItem(i, { fly: false }); document.querySelector('#sheetBody details').open = true; }, id)])),
+      'crew card': () => x(() => window.__USE_APP.explore.openCrew('crew-driller')),
+      'pump cutaway': () => x(() => window.__USE_APP.explore.openPump()),
+      'tour 1': async () => { await reset(); await x(() => window.__USE_APP.explore.startTour('mud-path')); },
+      'tour underground': () => x(() => { while (!window.__USE_APP.hotspots.byId.get(window.__USE_APP.hotspots.open).underground) [...document.querySelectorAll('#sheetActions .main')].pop().click(); }),
+      'tour end': () => x(() => { for (let i = 0; i < 20 && window.__USE_APP.explore.state.tour && !window.__USE_APP.explore.state.tour.done; i++) [...document.querySelectorAll('#sheetActions .main')].pop().click(); }),
+      order: () => x(() => document.querySelector('#sheetActions .main').click()),
+      'site tour': () => x(() => window.__USE_APP.explore.startTour('site-tour')),
+      game: () => x(() => { window.__USE_APP.explore.startGame('normal'); }),
+      'game hint': () => x(() => document.querySelector('#taskHud button').click()),
+      'game end': () => x(() => { const e = window.__USE_APP.explore; for (let i = 0; i < 14 && e.state.game; i++) e.markerTap(e.state.game.tasks[e.state.game.index].item); }),
+      quiz: () => x(() => window.__USE_APP.explore.startQuiz()),
+      console: async () => { await x(() => { document.getElementById('xHome').click(); document.querySelector('[data-start="console"]').click(); }); await wait(700); await x(() => document.querySelector('#sheetActions .main').click()); },
+      walking: async () => { await reset(); await wait(300); },
+    };
+    const shoot = new Set(['home', 'settings', 'card hs-shaker', 'tour underground', 'console', 'free play', 'pump cutaway']);
+    for (const [name, open] of Object.entries(screens)) {
+      await open();
+      await wait(name.startsWith('card') ? 120 : 500);
+      const res = {};
+      for (const lang of ['en', 'ru', 'en']) {
+        await x((l) => window.__USE_APP.i18n.setLang(l), lang);
+        await wait(name.startsWith('card') ? 60 : 200);
+        const r = await x(scan, lang);
+        if (r.wrong.length || r.cut.length || r.missing.length) res[lang] = r;
+        if (shots && shoot.has(name) && !(lang === 'en' && res.shot)) { await p.screenshot({ path: path.join(shots, `${size}-${name.replace(/ /g, '-')}-${lang}.jpg`), quality: 78 }); if (lang === 'en') res.shot = true; }
+      }
+      delete res.shot;
+      if (Object.keys(res).length || !name.startsWith('card')) ok(size + ' · ' + name, !Object.keys(res).length, res);
+    }
+    ok(size + ' · all ' + items.length + ' cards', true);
+    await x(() => window.__USE_APP.i18n.setLang('ru'));
+    await p.reload();
+    await p.waitForFunction(() => window.__USE_DIAG && window.__USE_DIAG.interactiveMs, null, { timeout: 120000 });
+    ok(size + ' · the choice survives a restart', await x(() => document.documentElement.lang === 'ru' && document.getElementById('homeTitle').textContent === 'Буровая'));
+    ok(size + ' · no page errors', errors.length === 0, errors);
+    await ctx.close();
+  }
+  await browser.close();
+  console.log(failed ? failed + ' check(s) failed' : 'all checks passed');
+  process.exit(failed ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(1); });

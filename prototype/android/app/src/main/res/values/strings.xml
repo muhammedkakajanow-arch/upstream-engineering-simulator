@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">USE Prototype 0.3</string>
-    <string name="title_activity_main">USE Prototype 0.3</string>
+    <string name="app_name">Upstream Simulator</string>
+    <string name="title_activity_main">Upstream Simulator</string>
     <string name="package_name">io.github.upstreamsim.prototype</string>
     <string name="custom_url_scheme">io.github.upstreamsim.prototype</string>
 </resources>

@@ -192,7 +192,7 @@ describe.each(LANGS.map((l) => l.id))('catalogue texts in %s', (lang) => {
       }
       expect(spokenTitle(h), h.id).not.toMatch(T.unspeakable);
       expect(spokenTitle(h), h.id).not.toMatch(/\d/);
-      expect(h.label.length, h.id).toBeLessThanOrEqual({ en: 14, ru: 12 }[lang]);
+      expect(h.label.length, h.id).toBeLessThanOrEqual({ en: 15, ru: 12 }[lang]);
     }
     expect(spokenTitle(byId('hs-mud-pump-1'))).toBe(T.pump);
     expect(spokenTitle(byId('hs-shaker'))).toBe(T.shaker);

@@ -27,7 +27,7 @@ const TEXT_RULES = {
   },
 };
 /** Longest marker label by language, in characters. */
-export const LABEL_MAX = { en: 14, ru: 12 };
+export const LABEL_MAX = { en: 15, ru: 12 };
 export const PARTS_RANGE = [2, 5];
 export const CONNECTS_RANGE = [1, 3];
 /** An anchor may lie at most this far (m, per axis) outside the item's bounds. */

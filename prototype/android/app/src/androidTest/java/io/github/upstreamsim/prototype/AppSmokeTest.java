@@ -76,6 +76,16 @@ public class AppSmokeTest {
       screenshot(inst, "01-mode-selection");
       assertEquals("3D scene did not initialise: " + diag, "\"true\"", sceneOk);
 
+      // 1e.2: English on a new installation; the switch changes the page at once and back again
+      assertEquals("\"en\"", eval(webView, "document.documentElement.lang"));
+      assertEquals("\"Drilling site\"", eval(webView, "document.getElementById('homeTitle').textContent"));
+      eval(webView, "document.querySelector('#homeLang [data-lang=ru]').click()");
+      assertEquals("language did not change", "\"ru\"", waitForString(webView, "document.documentElement.lang", "\"ru\"", 30000));
+      assertEquals("choice was not stored", "\"ru\"", eval(webView, "localStorage.getItem('use.lang')"));
+      screenshot(inst, "01b-russian");
+      eval(webView, "document.querySelector('#homeLang [data-lang=en]').click()");
+      assertEquals("\"en\"", waitForString(webView, "document.documentElement.lang", "\"en\"", 30000));
+
       tapElement(inst, webView, "guidedModeBtn");
       expectStep(webView, "briefing", 30000);
       tapElement(inst, webView, "overlayHomeBtn");

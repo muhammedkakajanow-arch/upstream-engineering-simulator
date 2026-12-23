@@ -15,7 +15,7 @@
   "raise": {
    "title": "Raise the pump rate",
    "text": "Tap “+” twice and watch the left-hand screen: the pump rate rises gradually, and the standpipe pressure rises with it.",
-   "why": "The more mud moves through the same pipe, the greater the resistance. That is why pressure rises faster than flow."
+   "why": "Resistance in the pipe grows faster than the flow itself. That is why the pressure rises faster than the flow."
   },
   "lag": {
    "title": "Spot the lag",
@@ -25,12 +25,12 @@
   "stop": {
    "title": "Stop the pumps",
    "text": "Tap “Stop pumps” and see which disappears first: the pressure or the return flow.",
-   "why": "The pumps stopped, and the pressure was gone together with flow in. But mud is still coming out of the well."
+   "why": "The pumps stopped, and in this model the pressure disappeared together with flow in. On a real rig some pressure can stay trapped in the line. Mud is still coming out of the well."
   },
   "drain": {
    "title": "Wait for the return flow to die away",
    "text": "The pumps are off. Watch the orange line: it falls gradually.",
-   "why": "After the pumps stop, the return flow should die away. In this model it always does. On a real rig, return flow that does not stop is an immediate warning sign."
+   "why": "After the pumps stop, the return flow should die away. In this model it always does. On a real rig, flow that does not stop is a direct sign of a kick."
   }
  },
  "help": {

@@ -1,1 +1,32 @@
-{}
+{
+ "well": {
+  "casing": "Casing",
+  "cement": "Cement sheath",
+  "pipe": "Drill pipe",
+  "collars": "Drill collars",
+  "rock": "Rock"
+ },
+ "screen": {
+  "pumps": "MUD PUMPS",
+  "flow": "CIRCULATION",
+  "note": "Teaching model, placeholder values (Class C)",
+  "on": "RUNNING",
+  "stopping": "STOPPING",
+  "off": "STOPPED",
+  "rate": "Pump rate",
+  "set": "Set",
+  "spp": "Standpipe pressure",
+  "in": "Flow in",
+  "out": "Flow out",
+  "pit": "Pit volume",
+  "spm": "SPM",
+  "gpm": "gpm",
+  "psi": "psi",
+  "bbl": "bbl"
+ },
+ "sign": {
+  "pressure": "HIGH PRESSURE",
+  "nosmoking": "NO SMOKING",
+  "helmet": "HARD HAT AREA"
+ }
+}

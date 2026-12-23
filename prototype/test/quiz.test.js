@@ -209,7 +209,7 @@ describe('quiz session', () => {
     expect(r.solution.text).toBe(labels());
     setLang('ru', { persist: false });
     expect(quizView(quiz).solution.text).toBe(labels());
-    expect(labels()).toBe('ПВО → Манифольд → Сепаратор → Факел');
+    expect(labels()).toBe('Превенторы → Дроссели → Сепаратор → Факел');
   });
 
   it('sums up by topic and lists what to read again', () => {

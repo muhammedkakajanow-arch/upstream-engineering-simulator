@@ -3,6 +3,7 @@
 // ILLUSTRATIVE (Class C): not a real driller's display and no field values.
 import * as THREE from 'three';
 import { PARAMS } from '../sim/circulation.js';
+import { t, getLang } from '../i18n/i18n.js';
 
 const W = 640, H = 360;
 export const TREND = { every: 0.5, keep: 120 }; // seconds of model time between points, points kept
@@ -18,7 +19,8 @@ export function pushTrend(trend, m) {
   return true;
 }
 
-export const pumpWord = (m) => (m.pumpOn ? 'РАБОТАЮТ' : m.spm > 0 ? 'ОСТАНАВЛИВАЮТСЯ' : 'ОСТАНОВЛЕНЫ');
+const T = (k) => t('scene.screen.' + k);
+export const pumpWord = (m) => T(m.pumpOn ? 'on' : m.spm > 0 ? 'stopping' : 'off');
 
 const MAX_FLOW = PARAMS.spmMax * PARAMS.displacementGalPerStroke;
 const MAX_SPP = PARAMS.sppCoefficient * MAX_FLOW ** 2;
@@ -42,7 +44,7 @@ function page(g, title, state = null) {
   g.fillRect(24, 52, W - 48, 2);
   g.fillStyle = C.dim;
   g.font = '16px sans-serif';
-  g.fillText('Учебная модель, условные значения (класс C)', 24, H - 14);
+  g.fillText(T('note'), 24, H - 14);
 }
 function value(g, x, y, name, v, unit, color = C.text, size = 62) {
   g.fillStyle = C.dim;
@@ -57,20 +59,20 @@ function value(g, x, y, name, v, unit, color = C.text, size = 62) {
   g.fillText(unit, x + w + 8, y + size + 2);
 }
 function drawPumps(g, m) {
-  page(g, 'БУРОВЫЕ НАСОСЫ', { text: pumpWord(m), color: m.pumpOn ? C.ok : C.off });
-  value(g, 24, 86, 'Ход насоса', String(Math.round(m.spm)), 'ход/мин');
-  value(g, 340, 86, 'Задано', String(m.targetSpm), 'ход/мин', C.in);
-  value(g, 24, 196, 'Давление на стояке', String(Math.round(m.sppPsi)), 'psi', C.text, 52);
+  page(g, T('pumps'), { text: pumpWord(m), color: m.pumpOn ? C.ok : C.off });
+  value(g, 24, 86, T('rate'), String(Math.round(m.spm)), T('spm'));
+  value(g, 340, 86, T('set'), String(m.targetSpm), T('spm'), C.in);
+  value(g, 24, 196, T('spp'), String(Math.round(m.sppPsi)), T('psi'), C.text, 52);
   g.fillStyle = C.line;
   g.fillRect(24, 276, W - 48, 22);
   g.fillStyle = C.in;
   g.fillRect(24, 276, (W - 48) * Math.min(1, m.sppPsi / MAX_SPP), 22);
 }
 function drawFlow(g, m, trend) {
-  page(g, 'ЦИРКУЛЯЦИЯ');
-  value(g, 24, 82, 'Подача', String(Math.round(m.flowInGpm)), 'гал/мин', C.in, 44);
-  value(g, 236, 82, 'Возврат', String(Math.round(m.flowOutGpm)), 'гал/мин', C.out, 44);
-  value(g, 448, 82, 'Ёмкость', m.pitBbl.toFixed(1), 'барр.', C.text, 44);
+  page(g, T('flow'));
+  value(g, 24, 82, T('in'), String(Math.round(m.flowInGpm)), T('gpm'), C.in, 44);
+  value(g, 236, 82, T('out'), String(Math.round(m.flowOutGpm)), T('gpm'), C.out, 44);
+  value(g, 448, 82, T('pit'), m.pitBbl.toFixed(1), T('bbl'), C.text, 44);
   const x0 = 24, x1 = W - 24, y0 = 316, y1 = 148;
   g.strokeStyle = C.line;
   g.lineWidth = 2;
@@ -110,7 +112,7 @@ export function createConsole(screens) {
   function update(m, eye) {
     pushTrend(trend, m);
     if (!list.length || (drawn && eye.distanceTo(at) > FAR)) return;
-    const key = [Math.floor(m.time / TREND.every), m.pumpOn, m.targetSpm].join('|');
+    const key = [Math.floor(m.time / TREND.every), m.pumpOn, m.targetSpm, getLang()].join('|');
     if (key === drawn) return;
     drawn = key;
     for (const s of list) { s.draw(s.g, m, trend); s.map.needsUpdate = true; }

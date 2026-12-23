@@ -57,60 +57,61 @@
     <p id="loadChip" class="load-chip" role="status" hidden><span></span><button type="button" hidden></button></p>
     <canvas id="scene" aria-hidden="true"></canvas>
     <!-- equipment markers are added by src/ui/hotspotLayer.js -->
-    <div id="hotspotLayer" class="hotspot-layer" role="group" lang="ru" aria-label="Метки оборудования" hidden></div>
-    <div id="wellLabels" class="hotspot-layer" lang="ru" aria-hidden="true" hidden></div>
-    <div id="pumpLabels" class="hotspot-layer" role="group" lang="ru" aria-label="Части насоса" hidden></div>
+    <div id="hotspotLayer" class="hotspot-layer" role="group" data-t-label="ui.aria.markers" hidden></div>
+    <div id="wellLabels" class="hotspot-layer" aria-hidden="true" hidden></div>
+    <div id="pumpLabels" class="hotspot-layer" role="group" data-t-label="ui.aria.pumpParts" hidden></div>
 
     <!-- explorable site (src/app/explore.js): bars, sheet, walking controls -->
-    <div id="topBar" class="topbar" lang="ru">
-      <button id="xHome" class="round" type="button" aria-label="Меню"></button>
+    <div id="topBar" class="topbar">
+      <button id="xHome" class="round" type="button" data-t-label="ui.menu"></button>
       <span class="spacer"></span>
-      <button id="hotspotToggle" class="round" type="button" aria-label="Метки оборудования" aria-pressed="true" hidden></button>
-      <button id="xSearch" class="round" type="button" aria-label="Поиск и помощник"></button>
-      <button id="xTime" class="round" type="button" aria-label="Время суток"></button>
-      <button id="xSound" class="round" type="button" aria-label="Звуки площадки" aria-pressed="false"></button>
-      <button id="xVoice" class="round" type="button" aria-label="Чтение вслух" aria-pressed="false"></button>
+      <button id="hotspotToggle" class="round" type="button" data-t-label="ui.aria.markers" aria-pressed="true" hidden></button>
+      <button id="xSearch" class="round" type="button" data-t-label="ui.search"></button>
+      <button id="xTime" class="round" type="button" data-t-label="ui.time.day"></button>
+      <button id="xSound" class="round" type="button" data-t-label="ui.sound.label" aria-pressed="false"></button>
+      <button id="xSettings" class="round" type="button" data-t-label="ui.settings"></button>
+      <button id="xVoice" class="round" type="button" data-t-label="ui.voice.label" aria-pressed="false"></button>
     </div>
-    <div id="taskHud" class="task-hud" lang="ru" hidden></div>
-    <button id="xInspect" class="inspect" type="button" lang="ru" hidden><span></span></button>
-    <div id="dock" class="dock" lang="ru">
-      <button id="xMinus" class="act" type="button" aria-label="Отдалить"></button>
-      <button id="xPlus" class="act" type="button" aria-label="Приблизить"></button>
-      <button id="xAll" class="act" type="button" aria-label="Вся площадка"><span class="wide">Вся площадка</span></button>
+    <div id="taskHud" class="task-hud" hidden></div>
+    <button id="xInspect" class="inspect" type="button" hidden><span></span></button>
+    <div id="dock" class="dock">
+      <button id="xMinus" class="act" type="button" data-t-label="ui.zoomOut"></button>
+      <button id="xPlus" class="act" type="button" data-t-label="ui.zoomIn"></button>
+      <button id="xAll" class="act" type="button" data-t-label="ui.wholeSite"><span class="wide" data-t="ui.wholeSite"></span></button>
       <button id="xThird" class="act" type="button" hidden><span></span></button>
-      <button id="xWalk" class="act" type="button"><span>Пешком</span></button>
-      <button id="xNext" class="act main" type="button"><span>По порядку</span></button>
+      <button id="xWalk" class="act" type="button"><span></span></button>
+      <button id="xNext" class="act main" type="button"><span></span></button>
     </div>
     <div id="stick" class="stick" aria-hidden="true"><i id="stickKnob"></i></div>
-    <canvas id="miniMap" class="minimap" width="200" height="160" role="img" aria-label="Карта площадки. Нажмите, чтобы перейти в это место."></canvas>
+    <canvas id="miniMap" class="minimap" width="200" height="160" role="img" data-t-label="ui.aria.map"></canvas>
     <i class="crosshair" aria-hidden="true"></i>
-    <section id="sheet" class="sheet" lang="ru" role="dialog" aria-labelledby="sheetKicker" hidden>
-      <header><p id="sheetKicker" class="kicker"></p><button id="sheetClose" class="round" type="button" aria-label="Закрыть"></button></header>
+    <section id="sheet" class="sheet" role="dialog" aria-labelledby="sheetKicker" hidden>
+      <header><p id="sheetKicker" class="kicker"></p><button id="sheetClose" class="round" type="button" data-t-label="ui.close"></button></header>
       <div id="sheetBody" class="sheet-body"></div>
       <footer id="sheetActions" class="sheet-actions"></footer>
     </section>
-    <p id="toast" class="toast" lang="ru" role="status" hidden></p>
+    <p id="toast" class="toast" role="status" hidden></p>
     <div id="fade" class="fade" aria-hidden="true"></div>
 
     <div class="banner" id="banner" role="note">
-      <span class="long">PROTOTYPE 0.5 — ILLUSTRATIVE MODEL ONLY. Values and behaviour are placeholders, not a validated engineering model and not operational instructions.</span>
-      <span class="short">ILLUSTRATIVE MODEL ONLY — not validated, not operational instructions.</span>
+      <span class="long" data-t="ui.banner.long"></span>
+      <span class="short" data-t="ui.banner.short"></span>
     </div>
 
-    <aside class="panel" id="panel" aria-label="Upstream Engineering Simulator — Driller panel">
+    <aside class="panel" id="panel" data-t-label="ui.aria.panel">
       <header>
-        <h1>Driller Simulator</h1>
-        <button id="homeBtn" class="small-btn home-btn" type="button" hidden>Modes</button>
-        <span id="status" class="status off">STOPPED</span>
-        <button id="restartBtn" class="small-btn" type="button" data-act="restart" hidden>Restart</button>
+        <h1 data-t="ui.panel.title"></h1>
+        <button id="homeBtn" class="small-btn home-btn" type="button" data-t="ui.panel.modes" hidden></button>
+        <span id="status" class="status off"></span>
+        <button id="restartBtn" class="small-btn" type="button" data-act="restart" data-t="lab.button.restart" hidden></button>
       </header>
 
       <section class="guide" aria-live="polite">
-        <ol class="steps" id="steps" aria-label="Activity progress"></ol>
+        <ol class="steps" id="steps" data-t-label="ui.aria.progress"></ol>
         <h2 id="stepTitle">—</h2>
         <p id="stepInstruction" class="instruction"></p>
         <details class="why" id="why">
-          <summary>Why this matters (illustrative)</summary>
+          <summary data-t="ui.panel.why"></summary>
           <p id="stepExplanation"></p>
         </details>
         <p id="feedback" class="feedback" role="status"></p>
@@ -118,72 +119,69 @@
       </section>
 
       <div class="controls">
-        <button id="startPumpBtn" data-act="start" class="go" type="button">Start pump</button>
-        <button id="stopPumpBtn" data-act="stop" class="halt" type="button">Stop pump</button>
+        <button id="startPumpBtn" data-act="start" class="go" type="button" data-t="lab.button.start"></button>
+        <button id="stopPumpBtn" data-act="stop" class="halt" type="button" data-t="lab.button.stop"></button>
         <div class="spm-row">
-          <button data-act="spmDown" type="button" aria-label="Decrease target SPM">−</button>
-          <div class="target">Target <b id="target">60</b> SPM</div>
-          <button data-act="spmUp" type="button" aria-label="Increase target SPM">+</button>
+          <button data-act="spmDown" type="button" data-t-label="ui.aria.slower">−</button>
+          <div class="target"><span data-t="ui.panel.target"></span> <b id="target">60</b> <span data-t="ui.panel.spm"></span></div>
+          <button data-act="spmUp" type="button" data-t-label="ui.aria.faster">+</button>
         </div>
-        <button id="freeResetBtn" data-act="reset" type="button" hidden>Reset model</button>
+        <button id="freeResetBtn" data-act="reset" type="button" data-t="lab.button.reset" hidden></button>
       </div>
 
       <div class="gauges">
-        <div class="g"><span>Pump rate</span><b><i id="spm">0</i> SPM</b><div class="bar"><div id="spmBar"></div></div></div>
-        <div class="g"><span>Flow in</span><b><i id="flowIn">0</i> gpm</b><div class="bar"><div id="flowInBar"></div></div></div>
-        <div class="g"><span>Flow out (returns)</span><b><i id="flowOut">0</i> gpm</b><div class="bar"><div id="flowOutBar" class="out"></div></div></div>
-        <div class="g"><span>Standpipe pressure</span><b><i id="spp">0</i> psi</b><div class="bar"><div id="sppBar"></div></div></div>
-        <div class="g small"><span>Active pit</span><b><i id="pit">400.0</i> bbl</b></div>
-        <div class="g small"><span>Stroke counter</span><b><i id="strokes">0</i></b></div>
+        <div class="g"><span data-t="ui.panel.rate"></span><b><i id="spm">0</i> <span class="u" data-t="ui.panel.spm"></span></b><div class="bar"><div id="spmBar"></div></div></div>
+        <div class="g"><span data-t="ui.panel.flowIn"></span><b><i id="flowIn">0</i> <span class="u" data-t="ui.panel.gpm"></span></b><div class="bar"><div id="flowInBar"></div></div></div>
+        <div class="g"><span data-t="ui.panel.flowOut"></span><b><i id="flowOut">0</i> <span class="u" data-t="ui.panel.gpm"></span></b><div class="bar"><div id="flowOutBar" class="out"></div></div></div>
+        <div class="g"><span data-t="ui.panel.spp"></span><b><i id="spp">0</i> <span class="u" data-t="ui.panel.psi"></span></b><div class="bar"><div id="sppBar"></div></div></div>
+        <div class="g small"><span data-t="ui.panel.pit"></span><b><i id="pit">400.0</i> <span class="u" data-t="ui.panel.bbl"></span></b></div>
+        <div class="g small"><span data-t="ui.panel.strokes"></span><b><i id="strokes">0</i></b></div>
       </div>
-      <ul id="log" class="log" aria-label="Event log"></ul>
-      <footer>Sim time <span id="time">0.0</span> s · fixed step 0.1 s · deterministic · illustrative values</footer>
+      <ul id="log" class="log" data-t-label="ui.aria.log"></ul>
+      <footer><span data-t="ui.panel.time"></span> <span id="time">0.0</span> <span data-t="ui.panel.timeNote"></span></footer>
     </aside>
 
-    <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-label="Simulator mode selection and activity briefing">
+    <div class="overlay" id="overlay" role="dialog" aria-modal="true" data-t-label="ui.aria.overlay">
       <div class="card">
-        <div id="home" lang="ru">
-          <p class="kicker">Upstream Engineering Simulator</p>
-          <h2 id="homeTitle">Буровая площадка</h2>
-          <button id="exploreModeBtn" class="primary hero" type="button" data-start="explore">Войти на буровую <span>Облетайте и обходите площадку пешком, нажимайте на оборудование и людей</span></button>
-          <h3 class="home-h">Учиться</h3>
+        <div id="home">
+          <div class="home-top"><p class="kicker" data-t="boot.title"></p><div id="homeLang"></div></div>
+          <h2 id="homeTitle" data-t="ui.home.title"></h2>
+          <button id="exploreModeBtn" class="primary hero" type="button" data-start="explore"><b data-t="ui.home.enter"></b> <span data-t="ui.home.enterText"></span></button>
+          <h3 class="home-h" data-t="ui.home.learn"></h3>
           <div class="mode-choices">
-            <button class="mode-alt" type="button" data-start="mud-path">Путь раствора <span>Экскурсия по кругу: от ёмкостей до долота и обратно</span></button>
-            <button class="mode-alt" type="button" data-start="site-tour">Знакомство с буровой <span>Обзор площадки по порядку</span></button>
+            <button class="mode-alt" type="button" data-start="mud-path"><b data-t="tours.mud-path.title"></b> <span data-t="ui.home.mudPathText"></span></button>
+            <button class="mode-alt" type="button" data-start="site-tour"><b data-t="tours.site-tour.title"></b> <span data-t="ui.home.siteTourText"></span></button>
           </div>
-          <h3 class="home-h">Практиковаться</h3>
+          <h3 class="home-h" data-t="ui.home.practice"></h3>
           <div class="mode-choices">
-            <button class="mode-alt" type="button" data-start="game">Найди оборудование <span>Без спешки: подсказки, очки и звёзды</span></button>
-            <button class="mode-alt" type="button" data-start="console">За пультом в кабине <span>Место бурильщика: экраны, ход насосов и короткое упражнение</span></button>
-            <button id="guidedModeBtn" class="mode-alt" type="button" data-mode="guided">Пульт: урок по шагам <span>Guided Lab: четыре шага с моделью циркуляции</span></button>
-            <button id="freeModeBtn" class="mode-alt" type="button" data-mode="freePlay">Пульт: свободная работа <span>Free Play: те же насосы и приборы без заданий</span></button>
+            <button class="mode-alt" type="button" data-start="console"><b data-t="ui.home.console"></b> <span data-t="ui.home.consoleText"></span></button>
+            <button class="mode-alt" type="button" data-start="game"><b data-t="ui.home.game"></b> <span data-t="ui.home.gameText"></span></button>
+            <button id="guidedModeBtn" class="mode-alt" type="button" data-mode="guided"><b data-t="ui.home.guided"></b> <span data-t="ui.home.guidedText"></span></button>
+            <button id="freeModeBtn" class="mode-alt" type="button" data-mode="freePlay"><b data-t="ui.home.free"></b> <span data-t="ui.home.freeText"></span></button>
           </div>
-          <h3 class="home-h">Проверить себя</h3>
+          <h3 class="home-h" data-t="ui.home.assess"></h3>
           <div class="mode-choices">
-            <button class="mode-alt" type="button" data-start="quiz">Проверка знаний <span>Вопросы с пояснениями. Это самопроверка, не аттестация</span></button>
+            <button class="mode-alt" type="button" data-start="quiz"><b data-t="ui.home.quiz"></b> <span data-t="ui.home.quizText"></span></button>
           </div>
-          <p class="disclaimer"><b>Только иллюстрация (класс C).</b> Учебная модель с условными значениями: не проверенная инженерная модель, не инструкция для работы и не допуск к ней.</p>
+          <p class="disclaimer"><b data-t="ui.home.note"></b> <span data-t="ui.home.noteText"></span></p>
         </div>
         <div id="briefing" hidden>
-          <p class="kicker">Guided activity · Driller · about 2 minutes</p>
-          <h2 id="briefingTitle">Flow Response Lab</h2>
-          <p class="disclaimer"><b>Illustrative model only.</b> This activity uses a synthetic placeholder circulation model. It is not a drilling procedure, operating envelope, fault-response procedure or validated hydraulics training. Numbers on screen are not field values or settings.</p>
-          <p><b>Objective:</b> see how, in this illustrative model, returns (flow out) respond with a delay when circulation is started and stopped.</p>
-          <ol class="plan">
-            <li>Inspect the stopped baseline.</li><li>Start the illustrative circulation model.</li>
-            <li>Observe pump-rate ramp-up and delayed return flow.</li><li>Stop the model and observe the return decay.</li>
-          </ol>
-          <button id="beginBtn" class="primary" type="button" data-act="begin">Begin</button>
+          <p class="kicker" data-t="ui.brief.kicker"></p>
+          <h2 id="briefingTitle" data-t="ui.brief.title"></h2>
+          <p class="disclaimer"><b data-t="ui.brief.caution"></b> <span data-t="ui.brief.cautionText"></span></p>
+          <p><b data-t="ui.brief.goal"></b> <span data-t="ui.brief.goalText"></span></p>
+          <ol class="plan"><li data-t="ui.brief.plan1"></li><li data-t="ui.brief.plan2"></li><li data-t="ui.brief.plan3"></li><li data-t="ui.brief.plan4"></li></ol>
+          <button id="beginBtn" class="primary" type="button" data-act="begin" data-t="lab.button.begin"></button>
         </div>
         <div id="complete" hidden>
-          <p class="kicker">Activity complete · 4 of 4 steps</p>
-          <h2>Flow Response Lab — summary</h2>
-          <p class="disclaimer">Figures below are outputs of the illustrative placeholder model only.</p>
+          <p class="kicker" data-t="ui.brief.doneKicker"></p>
+          <h2 data-t="ui.brief.doneTitle"></h2>
+          <p class="disclaimer" data-t="ui.brief.doneNote"></p>
           <table class="summary"><tbody id="summaryBody"></tbody></table>
-          <p class="takeaway">In this model the returns trailed the pump on start-up and kept arriving after the pump stopped. That lag is a modelling assumption used for illustration.</p>
-          <button class="primary" type="button" data-act="restart">Restart activity</button>
+          <p class="takeaway" data-t="ui.brief.takeaway"></p>
+          <button class="primary" type="button" data-act="restart" data-t="lab.button.restart"></button>
         </div>
-        <button id="overlayHomeBtn" class="primary overlay-home" type="button" hidden>Return to modes</button>
+        <button id="overlayHomeBtn" class="primary overlay-home" type="button" data-t="ui.brief.back" hidden></button>
       </div>
     </div>
     <script type="module" src="./src/boot.js"></script>
