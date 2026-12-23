@@ -6,6 +6,7 @@
 // the tag names are not an equipment numbering system, and nothing here carries meaning
 // for operations.
 import * as THREE from 'three';
+import { t, onLang } from '../i18n/i18n.js';
 
 // flat stains: [x, y, z, size_x, size_z, yaw] in metres (y = surface height + small lift)
 export const STAINS = [
@@ -41,9 +42,9 @@ export const PLATES = [
   { id: 'tag_gen2', text: 'GEN-2', pos: [-22.84, 2.5, -2.3], yaw: Math.PI / 2, w: 0.9, h: 0.32, style: 'tag' },
   { id: 'tag_gen3', text: 'GEN-3', pos: [-22.84, 2.5, 1.4], yaw: Math.PI / 2, w: 0.9, h: 0.32, style: 'tag' },
   { id: 'tag_vfd', text: 'VFD', pos: [-22.84, 2.5, 5.1], yaw: Math.PI / 2, w: 0.9, h: 0.32, style: 'tag' },
-  { id: 'sign_pressure', text: 'ВЫСОКОЕ ДАВЛЕНИЕ', pos: [-0.8, 1.45, 24.6], yaw: 0, w: 1.3, h: 0.7, style: 'warning', post: true },
-  { id: 'sign_nosmoking', text: 'НЕ КУРИТЬ', pos: [-23.8, 1.45, 20.2], yaw: Math.PI / 2, w: 1.1, h: 0.7, style: 'prohibit', post: true },
-  { id: 'sign_helmet', text: 'ТОЛЬКО В КАСКЕ', pos: [5.6, 1.45, -18.5], yaw: Math.PI, w: 1.2, h: 0.7, style: 'mandatory', post: true },
+  { id: 'sign_pressure', key: 'pressure', pos: [-0.8, 1.45, 24.6], yaw: 0, w: 1.3, h: 0.7, style: 'warning', post: true },
+  { id: 'sign_nosmoking', key: 'nosmoking', pos: [-23.8, 1.45, 20.2], yaw: Math.PI / 2, w: 1.1, h: 0.7, style: 'prohibit', post: true },
+  { id: 'sign_helmet', key: 'helmet', pos: [5.6, 1.45, -18.5], yaw: Math.PI, w: 1.2, h: 0.7, style: 'mandatory', post: true },
 ];
 
 const ATLAS = 1024;
@@ -89,7 +90,7 @@ function drawAtlas(canvas, plates, cells) {
     g.fillStyle = s.fg;
     g.textAlign = 'center';
     g.textBaseline = 'middle';
-    const words = p.style === 'tag' ? [p.text] : p.text.split(' ');
+    const words = p.style === 'tag' ? [p.text] : t('scene.sign.' + p.key).split(' ');
     const lines = words.length > 2 ? [words.slice(0, -1).join(' '), words[words.length - 1]] : words;
     let size = lines.length > 1 ? 40 : 76;
     g.font = `bold ${size}px sans-serif`;
@@ -212,10 +213,10 @@ export function createMarkings({ anisotropy = 1 } = {}) {
   group.name = 'markings';
   const canvas = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
   const texture = (c) => {
-    const t = new THREE.CanvasTexture(c);
-    t.colorSpace = THREE.SRGBColorSpace;
-    t.anisotropy = anisotropy;
-    return t;
+    const tx = new THREE.CanvasTexture(c);
+    tx.colorSpace = THREE.SRGBColorSpace;
+    tx.anisotropy = anisotropy;
+    return tx;
   };
 
   const atlas = canvas(ATLAS, ATLAS);
@@ -224,6 +225,7 @@ export function createMarkings({ anisotropy = 1 } = {}) {
     name: 'Markings', map: texture(atlas), roughness: 0.7, metalness: 0.0, polygonOffset: true, polygonOffsetFactor: -2,
   }));
   plates.receiveShadow = true;
+  onLang(() => { drawAtlas(atlas, PLATES, atlasLayout(PLATES)); plates.material.map.needsUpdate = true; });
 
   const blot = canvas(256, 256);
   drawStain(blot);

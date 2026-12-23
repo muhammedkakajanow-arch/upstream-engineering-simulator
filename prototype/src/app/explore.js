@@ -12,7 +12,9 @@ import { createQuiz, quizView, answerQuiz, nextQuestion, quizSummary, RESULT_NOT
 import { searchCatalogue } from '../learn/search.js';
 import { parseRequest } from '../learn/assistant.js';
 import { crewCard } from '../learn/crewCatalogue.js';
-import { nextTime, TIMES } from '../scene/timeOfDay.js';
+import { t, setLang, getLang, LANGS } from '../i18n/i18n.js';
+import { statusText } from '../voice/voice.js';
+import { nextTime } from '../scene/timeOfDay.js';
 import { fxUniforms } from '../scene/worldFx.js';
 import { WELL_LABELS } from '../scene/subsurface.js';
 import { PUMP_ANCHORS } from '../scene/pumpSection.js';
@@ -34,13 +36,15 @@ const SOLID = HOTSPOTS.filter((x) => !x.underground && !['hs-mast', 'hs-drill-st
 const COLOR = { info: [0.1, 0.62, 0.95], good: [0.12, 0.85, 0.35], bad: [0.95, 0.2, 0.08] };
 
 // which readouts of the illustrative model belong to which equipment
+const PUMP_ROWS = [['rate', 'spm', 'spm'], ['flowIn', 'flowInGpm', 'gpm']]; // [text key, model field, unit key]
 const LIVE = {
-  'hs-mud-pump-1': { rows: [['Ход насоса', 'spm', 'ходов в минуту'], ['Подача', 'flowInGpm', 'галлонов в минуту']], pumps: true },
-  'hs-mud-pump-2': { rows: [['Ход насоса', 'spm', 'ходов в минуту'], ['Подача', 'flowInGpm', 'галлонов в минуту']], pumps: true },
-  'hs-standpipe': { rows: [['Давление на стояке', 'sppPsi', 'psi']] },
-  'hs-flowline': { rows: [['Расход на выходе', 'flowOutGpm', 'галлонов в минуту'], ['Подача насосов', 'flowInGpm', 'галлонов в минуту']] },
-  'hs-mud-tanks': { rows: [['Объём в рабочей ёмкости', 'pitBbl', 'баррелей']] },
+  'hs-mud-pump-1': { rows: PUMP_ROWS, pumps: true },
+  'hs-mud-pump-2': { rows: PUMP_ROWS, pumps: true },
+  'hs-standpipe': { rows: [['spp', 'sppPsi', 'psi']] },
+  'hs-flowline': { rows: [['flowOut', 'flowOutGpm', 'gpm'], ['flowIn', 'flowInGpm', 'gpm']] },
+  'hs-mud-tanks': { rows: [['pit', 'pitBbl', 'bbl']] },
 };
+const ui = (key, params) => t('ui.' + key, params);
 
 export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, goHome, command, reducedMotion = false }) {
   const canvas = $('scene');
@@ -49,15 +53,17 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
   const actions = $('sheetActions');
   const kicker = $('sheetKicker');
   const director = scene ? scene.director : null;
-  const S = { view: null, tour: null, game: null, quiz: null, order: null, crew: null, near: null, hint: '', lastReply: '', model: null, live: [], console: null, task: null, taskKey: '' };
+  const S = { view: null, tour: null, game: null, quiz: null, order: null, crew: null, near: null, hint: '', lastReply: '', model: null, live: [], console: null, task: null, taskKey: '', redraw: null };
   const fly = (s) => (reducedMotion ? 0 : s);
 
-  const voice = createVoice({ onChange: () => syncButtons() });
+  const voice = createVoice({ onChange: () => { syncButtons(); if (S.view === 'settings') openSettings(); } });
   const ambience = createAmbience();
 
   // ------------------------------------------------------------ sheet
-  function show(view, label, parts, buttons = []) {
+  // again: draws the same view once more, after a change of language
+  function show(view, label, parts, buttons = [], again = null) {
     S.view = view;
+    S.redraw = again;
     if (view !== 'item') S.live = [];
     if (view !== 'console') S.console = S.task = null;
     document.body.classList.toggle('at-console', view === 'console');
@@ -72,6 +78,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
   }
   function hideSheet() {
     S.view = null;
+    S.redraw = null;
     S.console = S.task = null;
     document.body.classList.remove('at-console');
     sheet.hidden = true;
@@ -132,15 +139,15 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     S.live = [];
     const v = hotspotView(hotspots);
     const live = LIVE[id] && S.model ? liveBlock(LIVE[id]) : null;
-    const listen = voice.canSpeak() ? btn('Озвучить', () => voice.say(cardSpeech(item)), '', 'voice') : null;
+    const listen = voice.canSpeak() ? btn(ui('card.say'), () => voice.say(cardSpeech(item)), '', 'voice') : null;
     show('item', AREAS[item.area], [
       h('h2', {}, item.title), live,
-      sec('Что это', item.what), sec('Для чего', item.purpose), sec('Кто работает', item.who),
-      h('details', {}, h('summary', {}, 'Из чего состоит'), h('dl', {}, item.parts.map((p) => [h('dt', {}, p.name), h('dd', {}, p.text)]))),
-      h('h3', {}, 'С чем связано'),
+      sec(ui('card.what'), item.what), sec(ui('card.purpose'), item.purpose), sec(ui('card.who'), item.who),
+      h('details', {}, h('summary', {}, ui('card.parts')), h('dl', {}, item.parts.map((p) => [h('dt', {}, p.name), h('dd', {}, p.text)]))),
+      h('h3', {}, ui('card.links')),
       h('div', { class: 'links' }, item.connects.map((c) => h('button', { type: 'button', class: 'link', onclick: () => openItem(c.to) }, icon('next'), h('span', {}, h('b', {}, byId.get(c.to).title), c.how)))),
-      h('p', { class: 'note' }, CLASS_NOTE), h('p', { class: 'progress' }, 'Изучено ' + v.viewed + ' из ' + v.total),
-    ], [btn('Показать', () => lookAt(item), 'main', 'target'), LIVE[id] && LIVE[id].pumps && getMode() === 'explore' ? btn('В разрезе', openPump, '', 'eye') : null, ROOMS[id] && getMode() === 'explore' ? (id === 'hs-driller-cabin' ? btn('За пульт', openConsole, '', 'person') : btn('Войти', () => goInside(id), '', 'walk')) : null, listen, canWalkTo(item) && !ROOMS[id] ? btn('Подойти', () => walkTo(item), '', 'walk') : null]);
+      h('p', { class: 'note' }, CLASS_NOTE), h('p', { class: 'progress' }, ui('card.progress', { n: v.viewed, total: v.total })),
+    ], [btn(ui('card.show'), () => lookAt(item), 'main', 'target'), LIVE[id] && LIVE[id].pumps && getMode() === 'explore' ? btn(ui('card.inside'), () => openPump(), '', 'eye') : null, ROOMS[id] && getMode() === 'explore' ? (id === 'hs-driller-cabin' ? btn(ui('card.console'), () => openConsole(), '', 'person') : btn(ui('card.enter'), () => goInside(id), '', 'walk')) : null, listen, canWalkTo(item) && !ROOMS[id] ? btn(ui('card.walk'), () => walkTo(item), '', 'walk') : null], () => openItem(id, { fly: false, speak: false }));
     if (S.live.length) updateLive();
     mark(item);
     layer.sync();
@@ -150,67 +157,69 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
   const cardSpeech = (item) => spokenTitle(item) + '. ' + item.what + ' ' + item.purpose;
 
   function liveBlock(def) {
-    const box = h('div', { class: 'live' }, h('p', { class: 'live-t' }, 'Учебная модель сейчас'));
+    const box = h('div', { class: 'live' }, h('p', { class: 'live-t' }, ui('live.title')));
     for (const [name, key, unit] of def.rows) {
       const val = h('b', {}, '—');
       S.live.push({ key, val });
-      box.append(h('div', { class: 'live-r' }, h('span', {}, name), h('span', {}, val, ' ' + unit)));
+      box.append(h('div', { class: 'live-r' }, h('span', {}, ui('live.' + name)), h('span', {}, val, ' ' + ui('unit.' + unit))));
     }
     if (def.pumps && getMode() === 'explore') {
       const b = h('button', { type: 'button', class: 'act small', onclick: () => { command(S.model.pumpOn ? 'stop' : 'start'); } }, h('span', {}, ''));
       S.live.push({ button: b });
       box.append(b);
     }
-    box.append(h('p', { class: 'live-n' }, 'Условные значения (класс C), не данные реальной буровой.'));
+    box.append(h('p', { class: 'live-n' }, ui('live.note')));
     return box;
   }
   function updateLive() {
     const m = S.model;
     if (!m) return;
     for (const l of S.live) {
-      if (l.button) l.button.firstChild.textContent = m.pumpOn ? 'Остановить насосы' : 'Запустить насосы';
+      if (l.button) l.button.firstChild.textContent = t(m.pumpOn ? 'console.button.stop' : 'console.button.start');
       else { const v = m[l.key]; l.val.textContent = l.key === 'pitBbl' ? v.toFixed(1) : String(Math.round(v)); }
     }
   }
 
-  function openCrew(id) {
+  function openCrew(id, speak = true) {
     const c = crewCard(id);
     if (!c) return;
     closeHotspot(hotspots);
     mark(null);
     S.crew = id;
-    show('crew', 'Люди на площадке', [h('h2', {}, c.title), sec('Кто это', c.what), sec('Чем занят', c.task), h('p', { class: 'note' }, 'Иллюстративно (класс C): общее описание роли, не должностная инструкция. Фигуры только показывают роли и не управляют моделью.')],
-      [voice.canSpeak() ? btn('Озвучить', () => voice.say(c.title + '. ' + c.what + ' ' + c.task), '', 'voice') : null]);
+    const speech = () => { const k = crewCard(id); return k.title + '. ' + k.what + ' ' + k.task; };
+    show('crew', ui('crew.kicker'), [h('h2', {}, c.title), sec(ui('crew.what'), c.what), sec(ui('crew.task'), c.task), h('p', { class: 'note' }, ui('crew.note'))],
+      [voice.canSpeak() ? btn(ui('card.say'), () => voice.say(speech()), '', 'voice') : null], () => openCrew(id, false));
     layer.sync();
-    voice.narrate(c.title + '. ' + c.what + ' ' + c.task);
+    if (speak) voice.narrate(speech());
   }
 
   // ------------------------------------------------------------ the pump cut open
-  function openPump() {
+  function openPump(first = true) {
     closeHotspot(hotspots);
     mark(null);
     if (director.mode === 'walk') { director.leaveWalk(); afterWalk(); }
-    fade(() => { scene.setStage('pump'); framePump(0); });
+    if (first) fade(() => { scene.setStage('pump'); framePump(0); });
     const run = scene.pumpRun;
     const stage = h('div', { class: 'live' }, h('p', { class: 'live-t' }), h('p', { style: 'margin:0' }));
     S.pumpStage = stage;
     S.pumpWas = '';
     const worn = h('p', { class: 'note', hidden: true }, h('b', {}, WORN.title + '. '), WORN.text);
     const list = h('div', { class: 'links' }, PUMP_PARTS.map((p) => h('button', { type: 'button', class: 'link', 'aria-pressed': 'false', data: { part: p.id }, onclick: () => pumpPart(p.id) }, h('span', {}, h('b', {}, p.name), p.text))));
-    const wearBtn = btn(run.worn ? 'Без износа' : 'Износ клапана', () => {
+    const wearBtn = btn(ui(run.worn ? 'pump.noWear' : 'pump.wear'), () => {
       run.worn = !run.worn;
       worn.hidden = !run.worn;
-      wearBtn.lastChild.textContent = run.worn ? 'Без износа' : 'Износ клапана';
+      wearBtn.lastChild.textContent = ui(run.worn ? 'pump.noWear' : 'pump.wear');
       pumpPart(run.worn ? 'discharge' : null);
       if (run.worn) { body.scrollTop = 0; voice.narrate(WORN.title + '. ' + WORN.text); }
     }, '', 'hint');
-    const pauseBtn = btn(run.speed ? 'Пауза' : 'Пуск', () => { run.speed = run.speed ? 0 : 1; pauseBtn.lastChild.textContent = run.speed ? 'Пауза' : 'Пуск'; });
+    const pauseBtn = btn(ui(run.speed ? 'pump.pause' : 'pump.run'), () => { run.speed = run.speed ? 0 : 1; pauseBtn.lastChild.textContent = ui(run.speed ? 'pump.pause' : 'pump.run'); });
     worn.hidden = !run.worn;
-    show('pump', 'Как это работает', [h('h2', {}, 'Насос в разрезе'), stage, worn, h('p', {}, TRIPLEX), h('h3', {}, 'Части насоса'), list, h('p', { class: 'note' }, PUMP_NOTE)],
-      [btn('К буровой', () => closeSheet(), 'main', 'prev'), pauseBtn, wearBtn]);
+    show('pump', ui('pump.kicker'), [h('h2', {}, ui('pump.title')), stage, worn, h('p', {}, TRIPLEX), h('h3', {}, ui('pump.parts')), list, h('p', { class: 'note' }, PUMP_NOTE)],
+      [btn(ui('pump.back'), () => closeSheet(), 'main', 'prev'), pauseBtn, wearBtn], () => openPump(false));
+    pumpLabels.forEach((el, i) => { el.textContent = PUMP_PARTS[i].name; });
     layer.sync();
     syncButtons();
-    voice.narrate('Насос в разрезе. ' + STAGES.suction.text + ' ' + STAGES.discharge.text + ' ' + TRIPLEX);
+    if (first) voice.narrate(ui('pump.title') + '. ' + STAGES.suction.text + ' ' + STAGES.discharge.text + ' ' + TRIPLEX);
   }
   const framePump = (s) => director.frame(scene.PUMP_VIEW.bounds, { hint: scene.PUMP_VIEW.hint, seconds: s });
   function pumpPart(id) {
@@ -244,33 +253,34 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     setThird(false);
     fade(() => { director.enterWalk({ faceItem: true, ...p }); if (director.walker && p.pitch) director.look(0, p.pitch); afterWalk(); if (then) then(); });
   }
-  function openConsole() {
+  function openConsole(first = true) {
     closeHotspot(hotspots);
     mark(null);
-    goInside('hs-driller-cabin');
-    S.task = null;
+    if (first) goInside('hs-driller-cabin');
+    const running = first ? null : S.task;
     const spm = h('b', {}, '—'), target = h('b', {}, '—');
     const pump = h('button', { type: 'button', class: 'act', onclick: () => command(S.model.pumpOn ? 'stop' : 'start') }, h('span', {}, ''));
     const keysBox = h('div', { class: 'live' },
-      h('div', { class: 'live-r' }, h('span', {}, 'Ход насоса'), h('span', {}, spm, ' ходов в минуту')),
-      h('div', { class: 'spm' }, h('button', { type: 'button', class: 'act', 'aria-label': 'Убавить ход', onclick: () => command('spmDown') }, h('span', {}, '−')), h('p', {}, 'Задано ', target), h('button', { type: 'button', class: 'act', 'aria-label': 'Прибавить ход', onclick: () => command('spmUp') }, h('span', {}, '+'))),
+      h('div', { class: 'live-r' }, h('span', {}, ui('console.rate')), h('span', {}, spm, ' ' + ui('unit.spm'))),
+      h('div', { class: 'spm' }, h('button', { type: 'button', class: 'act', 'aria-label': ui('aria.slower'), data: { act: 'slower' }, onclick: () => command('spmDown') }, h('span', {}, '−')), h('p', {}, ui('panel.target') + ' ', target), h('button', { type: 'button', class: 'act', 'aria-label': ui('aria.faster'), data: { act: 'faster' }, onclick: () => command('spmUp') }, h('span', {}, '+'))),
       pump);
     const slot = h('div', { role: 'status' });
-    const start = btn('Упражнение', () => { S.task = createConsoleTask(PARAMS.spmMax, PARAMS.spmStep, PARAMS.spmMax * PARAMS.displacementGalPerStroke); S.taskKey = ''; start.lastChild.textContent = 'Сначала'; body.scrollTop = 0; drawConsole(); }, 'main', 'check');
-    show('console', 'Кабина бурильщика', [h('h2', {}, 'За пультом'), slot, keysBox, h('p', {}, 'Экраны перед вами показывают ту же учебную модель. Меняйте ход насоса и смотрите, как отвечают давление и возврат.'), h('p', { class: 'note' }, CONSOLE_NOTE)],
-      [start, btn('Выйти из-за пульта', closeSheet, '', 'close')]);
+    const start = btn(ui(running ? 'console.restart' : 'console.exercise'), () => { S.task = createConsoleTask(PARAMS.spmMax, PARAMS.spmStep, PARAMS.spmMax * PARAMS.displacementGalPerStroke); S.taskKey = ''; start.lastChild.textContent = ui('console.restart'); body.scrollTop = 0; drawConsole(); }, 'main', 'check');
+    show('console', ui('console.kicker'), [h('h2', {}, ui('console.title')), slot, keysBox, h('p', {}, ui('console.text')), h('p', { class: 'note' }, CONSOLE_NOTE)],
+      [start, btn(ui('console.leave'), closeSheet, '', 'close')], () => openConsole(false));
+    S.task = running;
     S.console = { spm, target, pump, slot, box: keysBox };
     S.taskKey = '';
     drawConsole();
     layer.sync();
-    voice.narrate('За пультом. Экраны показывают учебную модель. Меняйте ход насоса и смотрите, как отвечают давление и возврат.');
+    if (first) voice.narrate(ui('console.title') + '. ' + ui('console.text'));
   }
   function drawConsole() {
     const c = S.console, m = S.model;
     if (!c || !m) return;
     c.spm.textContent = String(Math.round(m.spm));
     c.target.textContent = String(m.targetSpm);
-    c.pump.firstChild.textContent = m.pumpOn ? 'Остановить насосы' : 'Запустить насосы';
+    c.pump.firstChild.textContent = t(m.pumpOn ? 'console.button.stop' : 'console.button.start');
     if (!S.task) return;
     c.box.classList.add('compact'); // the pump rate stands on the screen in front; the text needs the room
     const finished = watchConsole(S.task, m);
@@ -281,9 +291,9 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     c.slot.replaceChildren(...[
       h('div', { class: 'bar-steps' }, CONSOLE_STEPS.map((_, i) => h('i', { class: i < v.index ? 'done' : i === v.index ? 'now' : '' }))),
       v.learned ? h('p', { class: 'feedback ok' }, v.learned) : null,
-      v.done ? h('h3', {}, 'Упражнение выполнено') : h('h3', {}, v.progressText + '. ' + v.step.title),
+      v.done ? h('h3', {}, ui('console.done')) : h('h3', {}, v.progressText + '. ' + v.step.title),
       v.done ? null : h('p', {}, v.step.text), v.help ? h('p', { class: 'then' }, h('span', {}, v.help)) : null].filter(Boolean));
-    if (finished) { body.scrollTop = 0; voice.narrate(v.learned + ' ' + (v.done ? 'Упражнение выполнено.' : v.step.title + '. ' + v.step.text)); }
+    if (finished) { body.scrollTop = 0; voice.narrate(v.learned + ' ' + (v.done ? ui('console.done') + '.' : v.step.title + '. ' + v.step.text)); }
   }
 
   // ------------------------------------------------------------ tours
@@ -293,7 +303,8 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     S.tour = createTour(id);
     showStop();
   }
-  function showStop() {
+  function showStop(still = false) {
+    still = still === true; // also used as a click handler
     const v = tourView(S.tour);
     const { stop } = v;
     const item = byId.get(stop.item);
@@ -302,19 +313,19 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
       h('div', { class: 'bar-steps', role: 'progressbar', 'aria-valuenow': v.index + 1, 'aria-valuemax': v.count }, Array.from({ length: v.count }, (_, i) => h('i', { class: i < v.index ? 'done' : i === v.index ? 'now' : '' }))),
       v.isFirst ? h('p', { class: 'lead' }, v.tour.intro) : null,
       h('h2', {}, stop.title), h('p', {}, stop.text), stop.next ? h('p', { class: 'then' }, icon('next'), h('span', {}, stop.next)) : null,
-      h('button', { type: 'button', class: 'link plain', onclick: () => { const t = S.tour; openItem(stop.item, { fly: false }); S.tour = t; actions.prepend(btn('К экскурсии', showStop, 'main', 'prev')); } }, h('span', {}, 'Подробнее: ' + item.title)),
-      item.underground ? h('p', { class: 'note' }, 'Схема не в масштабе: настоящая скважина намного глубже и уже.') : null,
-      h('p', { class: 'progress' }, v.progressText + ' · иллюстративно (класс C)'),
+      h('button', { type: 'button', class: 'link plain', onclick: () => { const t = S.tour; openItem(stop.item, { fly: false }); S.tour = t; actions.prepend(btn(ui('tour.return'), showStop, 'main', 'prev')); } }, h('span', {}, ui('tour.more', { title: item.title }))),
+      item.underground ? h('p', { class: 'note' }, ui('tour.scale')) : null,
+      h('p', { class: 'progress' }, ui('tour.class', { progress: v.progressText })),
     ], [
-      btn('Назад', () => { prevStop(S.tour); showStop(); }, v.isFirst ? 'off' : '', 'prev'),
-      voice.canSpeak() ? btn('Озвучить', () => voice.say(stopSpeech(stop)), '', 'voice') : null,
-      btn(v.isLast ? 'Завершить' : 'Дальше', advance, 'main', v.isLast ? 'check' : 'next'),
-    ]);
+      btn(ui('tour.back'), () => { prevStop(S.tour); showStop(); }, v.isFirst ? 'off' : '', 'prev'),
+      voice.canSpeak() ? btn(ui('card.say'), () => voice.say(stopSpeech(stop)), '', 'voice') : null,
+      btn(ui(v.isLast ? 'tour.finish' : 'tour.next'), advance, 'main', v.isLast ? 'check' : 'next'),
+    ], () => showStop(true));
     if (v.isFirst) actions.firstChild.disabled = true;
     mark(item);
-    lookAt(item, stop.focus);
+    if (!still) lookAt(item, stop.focus);
     layer.sync();
-    voice.narrate((v.isFirst ? v.tour.intro + ' ' : '') + stopSpeech(stop));
+    if (!still) voice.narrate((v.isFirst ? v.tour.intro + ' ' : '') + stopSpeech(stop));
     syncButtons();
   }
   const stopSpeech = (s) => s.title + '. ' + (s.say || s.text) + ' ' + (s.next || '');
@@ -327,9 +338,10 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     layer.sync();
     const id = S.tour.tourId;
     const canOrder = Boolean(TOURS[id].check);
-    show('tour', v.tour.title, [h('h2', {}, 'Экскурсия пройдена'), h('p', {}, v.tour.outro)], [
-      canOrder ? btn('Расставить по порядку', () => startOrder(id), 'main', 'check') : btn('Путь раствора', () => startTour('mud-path'), 'main', 'next'),
-      btn('Свободный осмотр', stopTour, '', 'map')]);
+    const end = () => show('tour', TOURS[id].title, [h('h2', {}, ui('tour.done')), h('p', {}, TOURS[id].outro)], [
+      canOrder ? btn(ui('tour.order'), () => startOrder(id), 'main', 'check') : btn(TOURS['mud-path'].title, () => startTour('mud-path'), 'main', 'next'),
+      btn(ui('tour.free'), stopTour, '', 'map')], end);
+    end();
     voice.narrate(v.tour.outro);
     if (scene.underground) surfaceAgain(); else director.overview(fly(1.8));
     syncButtons();
@@ -356,22 +368,20 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     draw();
     return wrap;
   }
-  function startOrder(tourId) {
+  function startOrder(tourId, task = createOrderTask(tourId), picked = []) {
     S.tour = null;
-    const task = createOrderTask(tourId);
     S.order = task;
-    const picked = [];
     const fb = h('p', { class: 'feedback', role: 'status' });
-    const check = btn('Проверить', () => {
+    const check = btn(ui('order.check'), () => {
       const r = submitOrder(task, picked);
       fb.className = 'feedback ' + (r.correct ? 'ok' : 'bad');
       fb.textContent = r.correct ? task.success : r.hintText;
-      if (r.correct) { actions.replaceChildren(btn('Готово', stopTour, 'main', 'check')); } else { picked.length = Math.max(0, r.firstWrongIndex); again(); }
+      if (r.correct) { actions.replaceChildren(btn(ui('order.done'), stopTour, 'main', 'check')); } else { picked.length = Math.max(0, r.firstWrongIndex); again(); }
       voice.narrate(fb.textContent);
     }, 'main', 'check');
     const slot = h('div');
     const again = () => { slot.replaceChildren(orderCards(task.cards, picked, () => { check.disabled = picked.length !== task.cards.length; })); check.disabled = picked.length !== task.cards.length; };
-    show('order', 'Путь раствора · проверьте себя', [h('h2', {}, 'По порядку'), h('p', {}, task.prompt), slot, fb], [btn('Выйти', stopTour), check]);
+    show('order', ui('order.kicker', { tour: TOURS[tourId].title }), [h('h2', {}, ui('order.title')), h('p', {}, task.prompt), slot, fb], [btn(ui('exit'), stopTour), check], () => startOrder(tourId, task, picked));
     again();
   }
 
@@ -388,9 +398,9 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
   }
   function drawGame(text = '', tone = '') {
     const v = gameView(S.game);
-    if (v.done) return endGame(v);
-    hud([h('p', { class: 'hud-k' }, 'Найди оборудование · ' + v.progressText + ' · очки: ' + v.points), h('p', { class: 'hud-p' }, v.prompt), text || v.hintText ? h('p', { class: 'hud-f ' + tone, role: 'status' }, text || v.hintText) : null],
-      [btn('Подсказка', () => { const r = askHint(S.game); drawGame(r.text, 'hint'); }, '', 'hint'), btn('Выйти', () => { stopGame(); }, '', 'close')]);
+    if (v.done) return endGame(S.game);
+    hud([h('p', { class: 'hud-k' }, ui('game.hud', { progress: v.progressText, points: v.points })), h('p', { class: 'hud-p' }, v.prompt), text || v.hintText ? h('p', { class: 'hud-f ' + tone, role: 'status' }, text || v.hintText) : null],
+      [btn(ui('game.hint'), () => { const r = askHint(S.game); drawGame(r.text, 'hint'); }, '', 'hint'), btn(ui('exit'), () => { stopGame(); }, '', 'close')]);
     return undefined;
   }
   function gameTap(id) {
@@ -404,14 +414,15 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     clearTimeout(S.markT);
     S.markT = setTimeout(() => { if (S.game) mark(null); }, r.reveal ? 4200 : 1500);
   }
-  function endGame(v) {
+  function endGame(game) {
+    const v = gameView(game);
     hud(null);
     S.game = null;
-    show('game', 'Найди оборудование', [
-      h('div', { class: 'stars', 'aria-label': 'Звёзды: ' + v.stars + ' из 3' }, [1, 2, 3].map((n) => h('i', { class: n <= v.stars ? 'on' : '' }, icon('star', true)))),
-      h('h2', {}, v.resultText), h('p', {}, 'Очки: ' + v.points + ' из ' + v.maxPoints + '.'),
-      v.review.length ? [h('h3', {}, 'Посмотрите ещё раз'), reviewLinks(v.review)] : null, h('p', { class: 'note' }, GAME_NOTE),
-    ], [btn('Ещё раз', () => startGame('easy'), v.stars < 3 ? 'main' : ''), btn('Сложнее', () => startGame('normal'), v.stars === 3 ? 'main' : ''), btn('Закрыть', closeSheet)]);
+    show('game', ui('home.game'), [
+      h('div', { class: 'stars', 'aria-label': ui('game.stars', { n: v.stars }) }, [1, 2, 3].map((n) => h('i', { class: n <= v.stars ? 'on' : '' }, icon('star', true)))),
+      h('h2', {}, v.resultText), h('p', {}, ui('game.points', { n: v.points, max: v.maxPoints })),
+      v.review.length ? [h('h3', {}, ui('game.review')), reviewLinks(v.review)] : null, h('p', { class: 'note' }, GAME_NOTE),
+    ], [btn(ui('again'), () => startGame('easy'), v.stars < 3 ? 'main' : ''), btn(ui('game.harder'), () => startGame('normal'), v.stars === 3 ? 'main' : ''), btn(ui('close'), closeSheet)], () => endGame(game));
     mark(null);
     syncButtons();
   }
@@ -434,7 +445,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     const q = v.question;
     if (q.kind === 'locate' && !v.answered) {
       hideSheet();
-      hud([h('p', { class: 'hud-k' }, 'Проверка знаний · ' + v.progressText), h('p', { class: 'hud-p' }, q.prompt), h('p', { class: 'hud-f' }, 'Нажмите на оборудование прямо на площадке. Площадку можно вращать и приближать.')], [btn('Выйти', stopQuiz, '', 'close')]);
+      hud([h('p', { class: 'hud-k' }, ui('quiz.kicker', { progress: v.progressText })), h('p', { class: 'hud-p' }, q.prompt), h('p', { class: 'hud-f' }, ui('quiz.locate'))], [btn(ui('exit'), stopQuiz, '', 'close')]);
       director.overview(fly(1.4));
       return undefined;
     }
@@ -448,27 +459,27 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     }
     if (q.cards) {
       const picked = v.answered ? [...v.given] : [];
-      main = v.answered ? null : btn('Ответить', () => { answerQuiz(S.quiz, picked); after(); }, 'main', 'check');
+      main = v.answered ? null : btn(ui('quiz.answer'), () => { answerQuiz(S.quiz, picked); after(); }, 'main', 'check');
       if (main) main.disabled = true;
-      parts.push(h('p', {}, 'Нажимайте по порядку, начиная с первого.'), orderCards(q.cards, picked, () => { main.disabled = picked.length !== q.cards.length; }, v.answered));
-      if (v.answered && !v.correct) parts.push(h('p', {}, 'Правильный порядок: ' + v.solution.text + '.'));
+      parts.push(h('p', {}, ui('quiz.order')), orderCards(q.cards, picked, () => { main.disabled = picked.length !== q.cards.length; }, v.answered));
+      if (v.answered && !v.correct) parts.push(h('p', {}, ui('quiz.rightOrder', { text: v.solution.text })));
     }
-    if (v.answered) parts.push(h('p', { class: 'feedback ' + (v.correct ? 'ok' : 'bad'), role: 'status' }, (v.correct ? 'Верно. ' : 'Не совсем. ') + v.feedback));
-    show('quiz', 'Проверка знаний · ' + v.progressText, [...parts, h('p', { class: 'note' }, RESULT_NOTE)], v.answered ? [btn(v.isLast ? 'Итог' : 'Дальше', () => { nextQuestion(S.quiz); mark(null); drawQuiz(); }, 'main', 'next')] : [main]);
+    if (v.answered) parts.push(h('p', { class: 'feedback ' + (v.correct ? 'ok' : 'bad'), role: 'status' }, v.feedback));
+    show('quiz', ui('quiz.kicker', { progress: v.progressText }), [...parts, h('p', { class: 'note' }, RESULT_NOTE)], v.answered ? [btn(ui(v.isLast ? 'quiz.result' : 'tour.next'), () => { nextQuestion(S.quiz); mark(null); drawQuiz(); }, 'main', 'next')] : [main], () => drawQuiz());
     return undefined;
   }
   function after() {
     const v = quizView(S.quiz);
     if (v.question.kind === 'locate') { const it = byId.get(v.solution.items[0]); mark(it, v.correct ? 'good' : 'info'); lookAt(it); }
-    voice.narrate((v.correct ? 'Верно. ' : 'Не совсем. ') + v.feedback);
+    voice.narrate(v.feedback);
     drawQuiz();
   }
-  function endQuiz() {
-    const s = quizSummary(S.quiz);
+  function endQuiz(quiz = S.quiz) {
+    const s = quizSummary(quiz);
     S.quiz = null;
     hud(null);
-    show('summary', 'Проверка знаний · итог', [h('h2', {}, s.scoreText), h('p', {}, s.text), h('div', { class: 'topics' }, s.byTopic.map((t) => h('div', {}, h('span', {}, t.title), h('b', {}, t.correct + ' из ' + t.total)))),
-      s.review.length ? [h('h3', {}, 'Что повторить'), reviewLinks(s.review)] : null, h('p', { class: 'note' }, s.note)], [btn('Ещё раз', startQuiz, 'main'), btn('Закрыть', closeSheet)]);
+    show('summary', ui('quiz.summary'), [h('h2', {}, s.scoreText), h('p', {}, s.text), h('div', { class: 'topics' }, s.byTopic.map((x) => h('div', {}, h('span', {}, x.title), h('b', {}, ui('quiz.of', { n: x.correct, total: x.total }))))),
+      s.review.length ? [h('h3', {}, ui('quiz.review')), reviewLinks(s.review)] : null, h('p', { class: 'note' }, s.note)], [btn(ui('again'), startQuiz, 'main'), btn(ui('close'), closeSheet)], () => endQuiz(quiz));
     syncButtons();
   }
   function stopQuiz() { S.quiz = null; hud(null); mark(null); hideSheet(); syncButtons(); }
@@ -492,11 +503,12 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
   }
 
   // ------------------------------------------------------------ search and helper
-  function openSearch() {
+  function openSearch(text = '') {
     if (S.quiz || S.game) return;
     const results = h('div', { class: 'links' });
     const reply = h('p', { class: 'reply', role: 'status' });
-    const input = h('input', { type: 'search', id: 'askInput', autocomplete: 'off', enterkeyhint: 'search', placeholder: 'Насос, вышка… или «зачем вибросито»', 'aria-label': 'Поиск и вопрос помощнику' });
+    const input = h('input', { type: 'search', id: 'askInput', autocomplete: 'off', enterkeyhint: 'search', placeholder: ui('ask.placeholder'), 'aria-label': ui('ask.label') });
+    input.value = text;
     const list = (items) => results.replaceChildren(...items.map((it) => h('button', { type: 'button', class: 'link', onclick: () => openItem(it.id) }, icon('next'), h('span', {}, h('b', {}, it.title), AREAS[it.area]))));
     const refresh = () => { const q = input.value.trim(); list(q ? searchCatalogue(q, 6).map((r) => r.item) : HOTSPOTS.filter((x) => x.priority === 1)); };
     const ask = (text) => {
@@ -504,19 +516,19 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
       if (S.view === 'search') { reply.textContent = r.reply; refresh(); }
     };
     input.addEventListener('input', refresh);
-    const mic = voice.canListen() ? h('button', { type: 'button', class: 'round', 'aria-label': 'Спросить голосом', onclick: async () => {
+    const mic = voice.canListen() ? h('button', { type: 'button', class: 'round', 'aria-label': ui('ask.mic'), onclick: async () => {
       voice.stop();
-      reply.textContent = 'Слушаю…';
-      try { const t = await voice.listen(); if (t) { input.value = t; ask(t); } else reply.textContent = 'Не расслышал. Попробуйте ещё раз или напишите.'; } catch (e) { reply.textContent = 'Распознавание речи сейчас недоступно. Напишите вопрос.'; }
+      reply.textContent = ui('ask.listening');
+      try { const t = await voice.listen(); if (t) { input.value = t; ask(t); } else reply.textContent = ui('ask.silence'); } catch (e) { reply.textContent = ui(/not-allowed/.test(String(e)) ? 'ask.denied' : 'ask.unavailable'); }
     } }, icon('mic')) : null;
-    show('search', 'Поиск и помощник', [
-      h('form', { class: 'ask', onsubmit: (e) => { e.preventDefault(); if (input.value.trim()) ask(input.value); } }, input, mic, h('button', { type: 'submit', class: 'round', 'aria-label': 'Найти' }, icon('search'))), reply, results,
-      h('p', { class: 'note' }, 'Помощник работает без интернета и отвечает только по карточкам этого приложения.' + (mic ? ' Речь распознаёт система устройства или браузер: они могут отправлять запись своему поставщику.' : ''))]);
+    show('search', ui('search'), [
+      h('form', { class: 'ask', onsubmit: (e) => { e.preventDefault(); if (input.value.trim()) ask(input.value); } }, input, mic, h('button', { type: 'submit', class: 'round', 'aria-label': ui('ask.find') }, icon('search'))), reply, results,
+      h('p', { class: 'note' }, ui('ask.note') + (mic ? ' ' + ui('ask.noteMic') : ''))], [], () => openSearch(input.value));
     refresh();
     if (matchMedia('(pointer: fine)').matches) input.focus();
   }
   function run(text) {
-    const r = parseRequest(text, { openItem: hotspots.open, inTour: Boolean(S.tour), lastReply: S.lastReply });
+    const r = parseRequest(text, { openItem: hotspots.open, inTour: Boolean(S.tour), lastReply: S.lastReply, canOperate: () => false });
     S.lastReply = r.reply;
     toast(r.reply);
     const speak = () => voice.narrate(r.reply);
@@ -529,6 +541,8 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
       case 'find-game': startGame(r.value || 'easy'); break;
       case 'quiz': startQuiz(); break;
       case 'walk': setWalk(true); break;
+      case 'lang-en': case 'lang-ru': setLang(r.intent.slice(5)); break;
+      case 'operate': openItem(r.itemId, { speak: false }); speak(); break;
       case 'console': leaveActivities(); openConsole(); break;
       case 'overview': setWalk(false); director.overview(fly(1.8)); break;
       case 'night': case 'day': setTime(r.intent); break;
@@ -538,6 +552,23 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     }
     syncButtons();
     return r;
+  }
+
+  // ------------------------------------------------------------ settings
+  const voiceStatus = () => statusText(voice.status(), voice.voiceLang === 'auto' ? getLang() : voice.voiceLang);
+  const choice = (label, options, value, pick) => [h('h3', {}, label), h('div', { class: 'seg', role: 'group', 'aria-label': label }, options.map(([id, text]) => h('button', { type: 'button', 'aria-pressed': String(id === value), data: { value: id }, onclick: () => { pick(id); if (S.view === 'settings') openSettings(); syncButtons(); } }, text)))];
+  function openSettings() {
+    if (S.quiz || S.game) return;
+    const st = voiceStatus();
+    show('settings', ui('settings'), [
+      h('h2', {}, ui('set.title')),
+      choice(ui('set.language'), LANGS.map((l) => [l.id, l.name]), getLang(), setLang),
+      choice(ui('set.voice'), [['on', ui('set.on')], ['off', ui('set.off')]], voice.enabled ? 'on' : 'off', (v) => voice.setEnabled(v === 'on')),
+      h('p', { class: 'note' }, st.speak + ' ' + st.listen),
+      choice(ui('set.voiceLang'), [['auto', ui('set.auto')], ...LANGS.map((l) => [l.id, l.name])], voice.voiceLang, (v) => voice.setVoiceLang(v)),
+      choice(ui('set.sound'), [['on', ui('set.on')], ['off', ui('set.off')]], ambience.enabled ? 'on' : 'off', (v) => ambience.setEnabled(v === 'on')),
+      h('h3', {}, ui('set.about')), h('p', { class: 'note' }, ui('set.aboutText')),
+    ], [btn(ui('close'), closeSheet, 'main', 'check')], openSettings);
   }
 
   let toastT = 0;
@@ -579,7 +610,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
       const t = director.controls.target;
       const near = director.controls.object.position.distanceTo(t) < 55;
       fade(() => { director.enterWalk(near && t.y < 9 ? { x: t.x, z: t.z, y: t.y > 5 ? 7 : 0, yaw: Math.atan2(-(t.x - director.controls.object.position.x), -(t.z - director.controls.object.position.z)) } : { ...scene.START_WALK }); afterWalk(); });
-      toast(touch ? 'Ходите джойстиком слева, осматривайтесь пальцем по экрану.' : 'Ходьба: W A S D, бег: Shift, осмотр: мышью с нажатой кнопкой, осмотреть: E.');
+      toast(ui(touch ? 'walk.touch' : 'walk.keys'));
     } else { director.leaveWalk(); afterWalk(); }
   }
   function afterWalk() { document.body.classList.toggle('walking', director.mode === 'walk'); drawMap(true); syncButtons(); layout(); }
@@ -647,7 +678,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     if (hotspots.open === id && S.view === 'item') return closeSheet();
     const t = S.tour;
     openItem(id, { fly: getMode() === 'explore' });
-    if (t && S.view === 'item') { S.tour = t; actions.prepend(btn('К экскурсии', showStop, 'main', 'prev')); }
+    if (t && S.view === 'item') { S.tour = t; actions.prepend(btn(ui('tour.return'), showStop, 'main', 'prev')); }
     return undefined;
   }
 
@@ -737,18 +768,19 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
   });
 
   // ------------------------------------------------------------ buttons
-  function setTime(name) { scene.setTime(name); toast(TIMES[name].title); syncButtons(); }
+  function setTime(name) { scene.setTime(name); toast(ui('time.' + name)); syncButtons(); }
   function setThird(on) { director.setThird(on); syncButtons(); }
   const on = (id, fn) => $(id).addEventListener('click', fn);
   on('sheetClose', closeSheet);
   on('xHome', () => goHome());
   on('xSearch', () => (S.view === 'search' ? closeSheet() : openSearch()));
+  on('xSettings', () => (S.view === 'settings' ? closeSheet() : openSettings()));
   on('xTime', () => setTime(nextTime(scene.time)));
-  on('xSound', () => { ambience.setEnabled(!ambience.enabled); syncButtons(); toast(ambience.enabled ? 'Звуки площадки включены' : 'Звуки площадки выключены'); });
+  on('xSound', () => { ambience.setEnabled(!ambience.enabled); syncButtons(); toast(ui(ambience.enabled ? 'sound.on' : 'sound.off')); });
   on('xVoice', () => {
-    if (!voice.canSpeak()) { toast('На этом устройстве нет русского голоса. Весь текст остаётся на экране.'); return; }
+    if (!voice.canSpeak()) { toast(voiceStatus().speak); return; }
     voice.setEnabled(!voice.enabled);
-    toast(voice.enabled ? 'Голос включён: карточки и экскурсии читаются вслух' : 'Голос выключен');
+    toast(ui(voice.enabled ? 'voice.on' : 'voice.off'));
     if (voice.enabled && S.tour) voice.narrate(stopSpeech(tourView(S.tour).stop));
     syncButtons();
   });
@@ -761,7 +793,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
   on('xInspect', () => { if (S.near) openItem(S.near.id); });
   for (const el of document.querySelectorAll('[data-start]')) el.addEventListener('click', () => {
     const w = el.dataset.start;
-    if (w === 'explore') { leaveActivities(); enter(); director.overview(fly(2.2)); toast(touch ? 'Вращайте площадку пальцем, приближайте двумя. Нажмите на любое оборудование.' : 'Вращайте мышью, приближайте колесом, W A S D — перемещение. Нажмите на любое оборудование.'); }
+    if (w === 'explore') { leaveActivities(); enter(); director.overview(fly(2.2)); toast(ui(touch ? 'fly.touch' : 'fly.keys')); }
     if (w === 'mud-path' || w === 'site-tour') startTour(w);
     if (w === 'game') startGame('easy');
     if (w === 'quiz') startQuiz();
@@ -778,20 +810,20 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     if (!scene) return;
     const walk = director.mode === 'walk';
     setIcon('xTime', { day: 'sun', sunset: 'dusk', night: 'moon' }[scene.time]);
-    $('xTime').setAttribute('aria-label', 'Время суток: ' + TIMES[scene.time].title);
+    $('xTime').setAttribute('aria-label', ui('time.label', { name: ui('time.' + scene.time) }));
     setIcon('xSound', ambience.enabled ? 'sound' : 'mute');
     $('xSound').setAttribute('aria-pressed', String(ambience.enabled));
     setIcon('xVoice', 'voice');
     $('xVoice').setAttribute('aria-pressed', String(voice.enabled));
     $('xVoice').classList.toggle('dim', !voice.canSpeak());
-    $('xSearch').disabled = Boolean(S.game || S.quiz);
-    $('xWalk').lastChild.textContent = walk ? 'Облёт' : 'Пешком';
+    $('xSearch').disabled = $('xSettings').disabled = Boolean(S.game || S.quiz);
+    $('xWalk').lastChild.textContent = ui(walk ? 'walk.off' : 'walk.on');
     setIcon('xWalk', walk ? 'orbit' : 'walk');
     $('xThird').hidden = !walk;
-    $('xThird').lastChild.textContent = director.third ? 'От первого лица' : 'Со стороны';
+    $('xThird').lastChild.textContent = ui(director.third ? 'walk.first' : 'walk.third');
     for (const id of ['xMinus', 'xPlus']) $(id).hidden = walk;
     $('xNext').hidden = walk || Boolean(S.game || S.quiz || S.order || S.view === 'pump');
-    $('xNext').lastChild.textContent = S.tour && !S.tour.done ? 'Дальше · ' + tourView(S.tour).progressText : 'По порядку';
+    $('xNext').lastChild.textContent = S.tour && !S.tour.done ? ui('tour.nextShort', { progress: tourView(S.tour).progressText }) : ui('tour.start');
     $('xWalk').hidden = Boolean(S.tour || S.game || S.quiz || S.order || S.view === 'pump');
     const g = $('hotspotLayer');
     g.classList.toggle('anon', Boolean(S.game || S.quiz));
@@ -846,7 +878,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
   window.addEventListener('resize', () => requestAnimationFrame(layout));
 
   // static labels of the schematic well
-  const wellEls = WELL_LABELS.map(([, , , text]) => { const el = h('span', { class: 'well-label' }, text); $('wellLabels').append(el); return el; });
+  const wellEls = WELL_LABELS.map(([, , , key]) => { const el = h('span', { class: 'well-label' }, t('scene.well.' + key)); $('wellLabels').append(el); return el; });
   const wellPts = WELL_LABELS.map((l) => l.slice(0, 3));
   const wellOut = [];
 
@@ -883,8 +915,26 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     if (scene.stage === 'pump') {
       placeText(pumpLabels, pumpPts, pumpOut);
       const pose = scene.pumpRun.pose;
-      if (pose && S.pumpStage && pose.stage !== S.pumpWas) { S.pumpWas = pose.stage; S.pumpStage.firstChild.textContent = 'Сейчас: ' + STAGES[pose.stage].title.toLowerCase(); S.pumpStage.lastChild.textContent = STAGES[pose.stage].text; }
+      if (pose && S.pumpStage && pose.stage !== S.pumpWas) { S.pumpWas = pose.stage; S.pumpStage.firstChild.textContent = ui('pump.now', { stage: STAGES[pose.stage].title.toLowerCase() }); S.pumpStage.lastChild.textContent = STAGES[pose.stage].text; }
     }
+  }
+  /** Everything on the screen again, in the language that was just chosen. */
+  function redraw() {
+    voice.stop();
+    $('toast').hidden = true;
+    wellEls.forEach((el, i) => { el.textContent = t('scene.well.' + WELL_LABELS[i][3]); });
+    pumpLabels.forEach((el, i) => { el.textContent = PUMP_PARTS[i].name; });
+    S.pumpWas = '';
+    S.taskKey = '';
+    if (S.near) $('xInspect').lastChild.textContent = S.near.label;
+    const top = body.scrollTop, open = Boolean(body.querySelector('details[open]'));
+    if (S.game) drawGame();
+    else if (S.quiz) drawQuiz();
+    else if (S.redraw) S.redraw();
+    if (open && body.querySelector('details')) body.querySelector('details').open = true;
+    body.scrollTop = top;
+    if (S.console) drawConsole();
+    syncButtons();
   }
   function reset() {
     leaveActivities();
@@ -894,7 +944,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     S.near = null;
   }
 
-  for (const [id, name] of [['sheetClose', 'close'], ['xHome', 'menu'], ['xSearch', 'search'], ['xMinus', 'minus'], ['xPlus', 'plus'], ['xAll', 'map'], ['xThird', 'person'], ['xNext', 'next'], ['xInspect', 'eye'], ['hotspotToggle', 'labels']]) setIcon(id, name);
+  for (const [id, name] of [['sheetClose', 'close'], ['xHome', 'menu'], ['xSearch', 'search'], ['xSettings', 'gear'], ['xMinus', 'minus'], ['xPlus', 'plus'], ['xAll', 'map'], ['xThird', 'person'], ['xNext', 'next'], ['xInspect', 'eye'], ['hotspotToggle', 'labels']]) setIcon(id, name);
   syncButtons();
-  return { update, reset, layout, markerTap, openItem, openPump, openConsole, goInside, startTour, startGame, startQuiz, setWalk, run, enter, syncButtons, voice, ambience, state: S };
+  return { update, reset, redraw, layout, markerTap, openItem, openCrew, openPump, openConsole, goInside, startTour, startGame, startQuiz, setWalk, run, enter, syncButtons, voice, ambience, state: S };
 }

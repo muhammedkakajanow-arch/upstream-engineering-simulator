@@ -1,1 +1,173 @@
-{}
+{
+ "progress": "{n} of {count}",
+ "order": {
+  "start": "Check the very beginning.",
+  "soFar": "Everything up to this point is correct.",
+  "extra": "There is one card too many here."
+ },
+ "mud-path": {
+  "title": "Follow the mud",
+  "goal": "After this tour you will be able to trace the path of the drilling mud around the loop and explain what happens to it on each section.",
+  "intro": "Drilling mud is always moving in a loop: from the surface into the well and back. Let's follow it all the way around.",
+  "outro": "You have been around the whole loop. Check yourself: put the parts of the path in order.",
+  "stops": {
+   "mud-01-tanks": {
+    "title": "Mud tanks: the start of the path",
+    "text": "Drilling mud is stored in these tanks. Agitators keep it from separating. This is where its path begins.",
+    "next": "From here the mud flows through a wide pipe to the pumps."
+   },
+   "mud-02-suction": {
+    "title": "Suction line",
+    "text": "This pipe leads from the tanks to the inlet of the pumps. It is wide so that mud can flow in freely and the pump always gets enough.",
+    "next": "Next comes the mud pump, the heart of the whole system."
+   },
+   "mud-03-pump": {
+    "title": "Mud pump",
+    "text": "The pistons draw mud in and push it out into the line at high pressure. The red ball at the outlet smooths out the pulses. If the pumps stop, the whole loop stops.",
+    "next": "The discharge line takes the mud to the mast, to the standpipe."
+   },
+   "mud-04-standpipe": {
+    "title": "Discharge line and standpipe",
+    "text": "The high-pressure pipe runs along the ground and climbs to the rig floor. From there the mud goes up the standpipe, along a leg of the mast. Its pressure is measured here.",
+    "next": "At the top the mud passes into a flexible hose and reaches the top drive."
+   },
+   "mud-05-top-drive": {
+    "title": "Rotary hose and top drive",
+    "text": "The top drive travels up and down, and the flexible hose bends with it. Through the swivel the mud gets inside the rotating drill string.",
+    "next": "Now the mud goes down inside the pipe."
+   },
+   "mud-06-drill-string": {
+    "title": "Inside the drill string",
+    "text": "Drill pipe is hollow. The mud flows down inside it, all the way to the bit. At the same time the drill string rotates the bit.",
+    "next": "Let's go below ground, to the bit."
+   },
+   "mud-07-bit": {
+    "title": "The bit on bottom",
+    "text": "We are on bottom, as drillers call the bottom of the well. Mud jets out of the nozzles, cools the bit and washes away the broken rock. The picture here is schematic, not to scale.",
+    "next": "From here the mud turns back up."
+   },
+   "mud-08-annulus": {
+    "title": "Annulus",
+    "text": "On the way up the mud flows outside the drill string, between the pipe and the wall of the well. It carries small pieces of rock with it. If the flow is too weak, the rock starts to settle.",
+    "next": "The mud rises to the wellhead and passes through the blowout preventers."
+   },
+   "mud-09-bop": {
+    "title": "Blowout preventers",
+    "text": "During normal work the blowout preventers are open, and the mud flows freely through them. They are there in case the well has to be closed.",
+    "next": "Above the blowout preventers the mud flows off into a sloping pipe."
+   },
+   "mud-10-flowline": {
+    "title": "Flowline",
+    "text": "Mud runs down this sloping pipe by itself, no pump is needed here. This flow shows how much mud has come back from the well.",
+    "next": "Now the rock has to be cleaned out of the mud."
+   },
+   "mud-11-shaker": {
+    "title": "Shale shaker",
+    "text": "The screens of the shale shaker vibrate rapidly. Mud passes through them, and the larger pieces of rock stay on top.",
+    "next": "The rock goes off to the side. Let's see where it ends up."
+   },
+   "mud-12-cuttings": {
+    "title": "Rock leaves the loop",
+    "text": "The rock slides down a chute into the bins. Drillers call it cuttings. It will not go back into the well: it will be hauled off the site.",
+    "next": "The cleaned mud runs back into the tanks."
+   },
+   "mud-13-tanks": {
+    "title": "Back in the mud tanks",
+    "text": "The mud is back where it started. Here its properties are checked and the necessary materials are added. Then the pumps send it into the well again.",
+    "next": "The loop is closed, and everything starts over."
+   }
+  },
+  "check": {
+   "prompt": "Put the parts of the mud path in order. Start with the place where mud is stored.",
+   "hints": [
+    "The path begins where mud is stored and prepared.",
+    "Mud will not flow into the well by itself. Think about what creates the pressure.",
+    "After the pump the mud has to climb the mast. Think about which pipe it goes up.",
+    "From the top the mud goes down into the well. Think about what it flows inside.",
+    "Think about where the mud leaves the pipe at the very bottom of the well.",
+    "The mud turns back up. Think about where it flows outside the pipe.",
+    "The mud has come out of the well. Think about which pipe takes it down to be cleaned.",
+    "The rock still has to be separated. Think about where the vibrating screens are."
+   ],
+   "success": "All correct. After the shale shaker the clean mud returns to the tanks, and the loop starts again."
+  }
+ },
+ "site-tour": {
+  "title": "Get to know the rig",
+  "goal": "After this tour you will be able to name the main parts of the rig and point out where they are.",
+  "intro": "Let's walk across the site from the entrance to the flare and see where things are and what they are for.",
+  "outro": "You have been around the whole rig. Now you can walk around freely, follow the path of the mud or play the game of finding equipment.",
+  "stops": {
+   "site-01-gate": {
+    "title": "Site entrance",
+    "text": "We are at the guard booth. Passes are checked here, and everyone who arrives is written down. Everything around you is a training model, not a copy of a real rig.",
+    "next": "First let's look at where the crew lives."
+   },
+   "site-02-camp": {
+    "title": "Rig camp",
+    "text": "The rig works day and night, so people live next to it. In the trailers they sleep, eat and rest between shifts. The toolpusher's office is here too.",
+    "next": "Now let's see where the rig gets its electricity."
+   },
+   "site-03-generators": {
+    "title": "Diesel generators",
+    "text": "Diesel engines turn the generators and supply the rig with electricity. It runs the pumps, the drawworks, the top drive and the lighting.",
+    "next": "The electricity goes to the container next door first."
+   },
+   "site-04-vfd": {
+    "title": "Variable-frequency drive house",
+    "text": "Here the electricity is divided among the machines. The variable-frequency drives change the speed of the motors smoothly.",
+    "next": "Next comes the equipment that handles the drilling mud."
+   },
+   "site-05-tanks": {
+    "title": "Mud tanks",
+    "text": "Drilling mud is stored and prepared in these tanks. It carries rock out of the well, cools the bit and holds back the formation pressure.",
+    "next": "Next to them are the pumps that send the mud into the well."
+   },
+   "site-06-pumps": {
+    "title": "Mud pumps",
+    "text": "Two pumps send mud into the well at high pressure. They run one at a time or together. The tour “Follow the mud” shows the whole loop.",
+    "next": "Let's cross to the other side of the mast, to the pipe."
+   },
+   "site-07-pipes": {
+    "title": "Pipe racks and catwalk",
+    "text": "Drill pipe lies on the racks and waits for its turn. It goes up to the rig floor along the catwalk. The deeper the well, the longer the drill string.",
+    "next": "Let's follow the pipe up to the rig floor."
+   },
+   "site-08-floor": {
+    "title": "Rig floor",
+    "text": "In the center is the rotary table, through which the drill string goes down into the well. When a pipe has gone down almost all the way, the crew adds the next one. This is called making a connection.",
+    "next": "Let's see where this work is controlled from."
+   },
+   "site-09-cabin": {
+    "title": "Driller's cabin",
+    "text": "From here the driller controls the drawworks, the top drive and the pumps. In front of the driller are screens with readings and windows onto the rig floor.",
+    "next": "Look up: the mast is right above us."
+   },
+   "site-10-mast": {
+    "title": "Mast",
+    "text": "The mast carries the whole drill string. The drawworks pulls the line in or lets it out, and the top drive goes up or down. The derrickhand works high up on the racking board.",
+    "next": "Now let's go down under the rig floor, to the wellhead."
+   },
+   "site-11-bop": {
+    "title": "Blowout preventers on the wellhead",
+    "text": "If gas, oil or water from the formation starts to flow into the well, the blowout preventers can close it. Their operation is not simulated in this application, we only look at how they are built.",
+    "next": "A separate line leads off to the side from the blowout preventers. Let's follow it."
+   },
+   "site-12-choke": {
+    "title": "Choke manifold",
+    "text": "When the blowout preventers are closed, the flow from the well comes here. The choke narrows its path, and this is how the pressure in the well is controlled.",
+    "next": "If there is gas in the mud, it has to be separated."
+   },
+   "site-13-separator": {
+    "title": "Mud-gas separator",
+    "text": "In this tall vessel gas rises to the top and mud runs down. The mud returns to the tanks, and the gas leaves through a long pipe.",
+    "next": "Let's follow the gas pipe to its very end."
+   },
+   "site-14-flare": {
+    "title": "Flare",
+    "text": "Here gas is burned away from people and equipment. During ordinary drilling the flare usually does not burn, so there is no flame here either.",
+    "next": "The tour is over. Choose what you want to look at more closely."
+   }
+  }
+ }
+}

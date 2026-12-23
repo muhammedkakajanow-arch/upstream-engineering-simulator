@@ -1,18 +1,34 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { HOTSPOTS } from '../src/learn/equipmentCatalogue.js';
 import {
-  TOURS, validateTours, createTour, tourView, nextStop, prevStop, goToStop, endTour, createOrderTask, submitOrder,
+  TOURS, toursIn, validateTours, createTour, tourView, nextStop, prevStop, goToStop, endTour, createOrderTask, submitOrder,
 } from '../src/learn/tours.js';
 import { seededRng } from '../src/learn/rng.js';
+import { LANGS, DEFAULT_LANG, missing, setLang } from '../src/i18n/i18n.js';
+import { LOCALES } from '../src/i18n/locales/index.js';
 
 const items = (id) => TOURS[id].stops.map((s) => s.item);
+const select = (lang) => setLang(lang, { persist: false });
+afterEach(() => { select(DEFAULT_LANG); });
+
+const TEXT = {
+  en: {
+    mud: 'Follow the mud', site: 'Get to know the rig', progress: ['1 of 13', '13 of 13'],
+    notToScale: /not to scale/, notSimulated: /not simulated/, noFlame: /no flame/, allCorrect: /All correct/,
+    soFar: /Everything up to this point is correct/, start: /Check the very beginning/, extra: /one card too many/, hint: /bottom of the well/, answer: /\bbits?\b/i,
+    digit: 'There are 40 people here.', abbreviation: 'Next is the BOP.', foreign: 'Дальше насос.',
+  },
+  ru: {
+    mud: 'Путь раствора', site: 'Знакомство с буровой', progress: ['1 из 13', '13 из 13'],
+    notToScale: /не в масштабе/, notSimulated: /не моделируется/, noFlame: /пламени нет/, allCorrect: /Всё верно/,
+    soFar: /До этого места всё верно/, start: /Проверьте самое начало/, extra: /лишняя карточка/, hint: /дне скважины/, answer: /долот/i,
+    digit: 'Здесь работают 40 человек.', abbreviation: 'Дальше ПВО.', foreign: 'Next is the pump.',
+  },
+};
 
 describe('tour data', () => {
-  it('is valid and complete', () => {
-    expect(validateTours()).toEqual([]);
+  it('has the two tours', () => {
     expect(Object.keys(TOURS)).toEqual(['mud-path', 'site-tour']);
-    expect(TOURS['mud-path'].title).toBe('Путь раствора');
-    expect(TOURS['site-tour'].title).toBe('Знакомство с буровой');
   });
 
   it('leads the mud path through the whole loop in flow order and closes it', () => {
@@ -31,8 +47,24 @@ describe('tour data', () => {
     expect(at.every((v, i) => v > (at[i - 1] ?? -1))).toBe(true);
     expect(list.some((id) => HOTSPOTS.find((h) => h.id === id).underground)).toBe(false);
   });
+});
 
-  it('keeps every stop short: up to three sentences and one sentence about what is next', () => {
+describe.each(LANGS.map((l) => l.id))('tour texts in %s', (lang) => {
+  const T = TEXT[lang];
+  beforeEach(() => { select(lang); });
+
+  it('are valid and complete, and every text in the file is in use', () => {
+    missing.clear();
+    expect(validateTours()).toEqual([]);
+    expect(TOURS['mud-path'].title).toBe(T.mud);
+    expect(TOURS['site-tour'].title).toBe(T.site);
+    const file = LOCALES[lang].tours;
+    expect(Object.keys(file).sort()).toEqual(['order', 'progress', ...Object.keys(TOURS)].sort());
+    for (const tour of Object.values(TOURS)) expect(Object.keys(file[tour.id].stops)).toEqual(tour.stops.map((s) => s.id));
+    expect([...missing]).toEqual([]);
+  });
+
+  it('keep every stop short: up to three sentences and one sentence about what is next', () => {
     const sentences = (t) => (t.match(/[.!?](\s|$)/g) || []).length;
     for (const tour of Object.values(TOURS)) {
       for (const s of tour.stops) {
@@ -44,38 +76,100 @@ describe('tour data', () => {
     }
   });
 
-  it('says that the subsurface picture and the preventers are only illustrations and that the flare does not burn', () => {
+  it('say that the subsurface picture and the preventers are only illustrations and that the flare does not burn', () => {
     const text = (tour, item) => TOURS[tour].stops.find((s) => s.item === item).text;
-    expect(text('mud-path', 'hs-bit')).toMatch(/не в масштабе/);
-    expect(text('site-tour', 'hs-bop')).toMatch(/не моделируется/);
-    expect(text('site-tour', 'hs-flare')).toMatch(/пламени нет/);
+    expect(text('mud-path', 'hs-bit')).toMatch(T.notToScale);
+    expect(text('site-tour', 'hs-bop')).toMatch(T.notSimulated);
+    expect(text('site-tour', 'hs-flare')).toMatch(T.noFlame);
   });
 
-  it('the validator finds broken tours', () => {
+  it('name the other tour by its title', () => {
+    expect(TOURS['site-tour'].stops.find((s) => s.id === 'site-06-pumps').text).toContain(TOURS['mud-path'].title);
+  });
+
+  it('are checked: the validator finds broken tours', () => {
     const bad = structuredClone(TOURS);
     bad['mud-path'].stops.pop();
     bad['mud-path'].stops[0].item = 'hs-nowhere';
     bad['mud-path'].check.items[1] = bad['mud-path'].check.items[0];
-    bad['site-tour'].stops[0].text = 'Здесь работают 40 человек.';
+    bad['mud-path'].check.hints[2] = '';
+    bad['mud-path'].goal = undefined;
+    bad['site-tour'].stops[0].text = T.digit;
     bad['site-tour'].stops[1].id = bad['site-tour'].stops[0].id;
-    bad['site-tour'].stops[2].next = 'Дальше ПВО.';
+    bad['site-tour'].stops[2].next = T.abbreviation;
+    bad['site-tour'].stops[3].next = T.foreign;
     const text = validateTours(bad).join('\n');
     expect(text).toMatch(/unknown item hs-nowhere/);
     expect(text).toMatch(/loop is not closed/);
     expect(text).toMatch(/check repeats an item/);
+    expect(text).toMatch(/check hints\[2\] is empty/);
+    expect(text).toMatch(/goal is empty/);
     expect(text).toMatch(/text contains a digit/);
     expect(text).toMatch(/duplicate stop id/);
     expect(text).toMatch(/cannot be spoken/);
+    expect(text).toMatch(/must be (English|Russian) text/);
+  });
+
+  it('count the stops', () => {
+    const t = createTour('mud-path');
+    expect(tourView(t).progressText).toBe(T.progress[0]);
+    for (let i = 1; i < 13; i++) nextStop(t);
+    expect(tourView(t).progressText).toBe(T.progress[1]);
+  });
+
+  it('praise the right order', () => {
+    const task = createOrderTask('mud-path', seededRng(1));
+    expect(submitOrder(task, task.solution).hintText).toMatch(T.allCorrect);
+  });
+
+  it('point at the first wrong place without giving the answer', () => {
+    const task = createOrderTask('mud-path', seededRng(1));
+    const ids = [...task.solution];
+    [ids[4], ids[5]] = [ids[5], ids[4]]; // annulus before bit
+    const { hintText } = submitOrder(task, ids);
+    expect(hintText).toMatch(T.soFar);
+    expect(hintText).toMatch(T.hint);
+    expect(hintText).not.toMatch(T.answer);
+    expect(submitOrder(task, []).hintText).toMatch(T.start);
+    expect(submitOrder(task, [...task.solution, 'hs-crane']).hintText).toMatch(T.extra);
+    // no hint names the equipment it asks for
+    task.solution.forEach((id, i) => expect(task.hints[i].toLowerCase(), id).not.toContain(HOTSPOTS.find((h) => h.id === id).title.toLowerCase()));
+  });
+});
+
+describe('tour languages', () => {
+  it('can be read and checked without being selected', () => {
+    for (const { id } of LANGS) {
+      select(id);
+      expect(structuredClone(toursIn(id))).toEqual(structuredClone(TOURS));
+      for (const other of LANGS) expect(validateTours(TOURS, HOTSPOTS, other.id), other.id + ' while ' + id).toEqual([]);
+    }
+    expect(validateTours(toursIn('en'), HOTSPOTS, 'ru').length).toBeGreaterThan(50);
+  });
+
+  it('change in a running tour and a running exercise without losing the place', () => {
+    const t = goToStop(createTour('mud-path'), 6);
+    const task = createOrderTask('mud-path', seededRng(3));
+    submitOrder(task, []);
+    const read = () => [tourView(t).tour.title, tourView(t).stop.text, tourView(t).progressText, task.prompt, task.success, task.hints[0], task.cards[0].title, task.cards[0].label];
+    const en = read();
+    const order = task.cards.map((c) => c.id);
+    select('ru');
+    const ru = read();
+    en.forEach((text, i) => expect(text, ru[i]).not.toBe(ru[i]));
+    expect(ru[1]).toMatch(TEXT.ru.notToScale);
+    expect(task.cards.map((c) => c.id)).toEqual(order);
+    expect([t.index, task.attempts]).toEqual([6, 1]);
   });
 });
 
 describe('tour state', () => {
   it('walks forward to the end and finishes after the last stop', () => {
     const t = createTour('mud-path');
-    expect(tourView(t)).toMatchObject({ index: 0, count: 13, isFirst: true, isLast: false, done: false, progressText: '1 из 13' });
+    expect(tourView(t)).toMatchObject({ index: 0, count: 13, isFirst: true, isLast: false, done: false });
     expect(tourView(t).stop.id).toBe('mud-01-tanks');
     for (let i = 1; i < 13; i++) nextStop(t);
-    expect(tourView(t)).toMatchObject({ index: 12, isLast: true, done: false, progressText: '13 из 13', visited: 13 });
+    expect(tourView(t)).toMatchObject({ index: 12, isLast: true, done: false, visited: 13 });
     nextStop(t);
     expect(tourView(t)).toMatchObject({ index: 12, done: true, completed: true });
     nextStop(t);
@@ -130,21 +224,15 @@ describe('ordering exercise of the mud path', () => {
 
   it('accepts the right order', () => {
     const task = createOrderTask('mud-path', seededRng(1));
-    const r = submitOrder(task, task.solution);
-    expect(r).toMatchObject({ correct: true, firstWrongIndex: -1 });
-    expect(r.hintText).toMatch(/Всё верно/);
+    expect(submitOrder(task, task.solution)).toMatchObject({ correct: true, firstWrongIndex: -1, hintText: task.success });
     expect(task).toMatchObject({ attempts: 1, solved: true });
   });
 
-  it('points at the first wrong place and gives a hint without the answer', () => {
+  it('points at the first wrong place', () => {
     const task = createOrderTask('mud-path', seededRng(1));
     const ids = [...task.solution];
     [ids[4], ids[5]] = [ids[5], ids[4]]; // annulus before bit
-    const r = submitOrder(task, ids);
-    expect(r).toMatchObject({ correct: false, firstWrongIndex: 4 });
-    expect(r.hintText).toMatch(/До этого места всё верно/);
-    expect(r.hintText).toMatch(/дне скважины/);
-    expect(r.hintText).not.toMatch(/долот/i);
+    expect(submitOrder(task, ids)).toMatchObject({ correct: false, firstWrongIndex: 4 });
     expect(submitOrder(task, [...task.solution].reverse())).toMatchObject({ firstWrongIndex: 0 });
     expect(submitOrder(task, task.solution.slice(0, 3))).toMatchObject({ correct: false, firstWrongIndex: 3 });
     expect(submitOrder(task, [])).toMatchObject({ correct: false, firstWrongIndex: 0 });

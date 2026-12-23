@@ -6,9 +6,9 @@ import * as THREE from 'three';
 
 export const WELL = { top: -3, shoe: -15.2, collars: -22, bitTop: -27.4, bottom: -29, pipeR: 0.42, collarR: 0.62, holeR: 1.25, casingR: 1.42 };
 export const WELL_VIEW = { pos: [9, -13, 27], target: [0, -16.5, 0] };
-// static labels: [x, y, z, text]
+// static labels: [x, y, z, key in the texts `scene.well`]
 export const WELL_LABELS = [
-  [-1.6, -8, 0, 'Обсадная колонна'], [-1.75, -12.3, 0, 'Цементное кольцо'], [0.5, -10, 0.2, 'Бурильные трубы'], [0.7, -24.2, 0.3, 'Утяжелённые трубы'], [-6.5, -22.5, 0, 'Горная порода'],
+  [-1.6, -8, 0, 'casing'], [-1.75, -12.3, 0, 'cement'], [0.5, -10, 0.2, 'pipe'], [0.7, -24.2, 0.3, 'collars'], [-6.5, -22.5, 0, 'rock'],
 ];
 
 /** Path of one mud particle, u in 0..1: down inside the string, around the bit, up the annulus. */

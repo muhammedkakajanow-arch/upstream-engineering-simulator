@@ -11,6 +11,7 @@ import { loudness } from '../src/audio/ambience.js';
 import { speakable, splitForSpeech, webProvider, silentProvider, androidProvider } from '../src/voice/voice.js';
 import { HOTSPOTS } from '../src/learn/equipmentCatalogue.js';
 import { spokenTitle } from '../src/learn/hotspots.js';
+import { LANGS, DEFAULT_LANG, setLang } from '../src/i18n/i18n.js';
 
 describe('time of day', () => {
   it('cycles and blends', () => {
@@ -116,7 +117,13 @@ describe('voice', () => {
     expect(speakable('Насос № 1 — «сердце» системы')).toBe('Насос номер 1, сердце системы');
     const parts = splitForSpeech('Первое предложение. Второе предложение! Третье?', 25);
     expect(parts).toEqual(['Первое предложение.', 'Второе предложение!', 'Третье?']);
-    for (const h of HOTSPOTS) for (const p of splitForSpeech(spokenTitle(h) + '. ' + h.what + ' ' + h.purpose)) expect(p.length, h.id).toBeLessThan(260);
+  });
+  it('cuts every card into pieces that speech engines can finish, in every language', () => {
+    for (const { id } of LANGS) {
+      setLang(id, { persist: false });
+      for (const h of HOTSPOTS) for (const p of splitForSpeech(spokenTitle(h) + '. ' + h.what + ' ' + h.purpose)) expect(p.length, id + ' ' + h.id).toBeLessThan(260);
+    }
+    setLang(DEFAULT_LANG, { persist: false });
   });
   it('is silent without a Russian voice and speaks with one', async () => {
     expect(silentProvider.canSpeak()).toBe(false);
@@ -126,20 +133,20 @@ describe('voice', () => {
       SpeechSynthesisUtterance: class { constructor(t) { this.text = t; } },
     });
     const none = webProvider(win([{ lang: 'en-US' }]));
-    expect(none.canSpeak()).toBe(false);
-    expect(await none.speak('Привет.')).toBe(false);
+    expect(none.canSpeak('ru')).toBe(false);
+    expect(await none.speak('Привет.', 'ru')).toBe(false);
     const ru = webProvider(win([{ lang: 'ru-RU', localService: true }]));
-    expect(ru.canSpeak()).toBe(true);
-    expect(await ru.speak('Привет. Это буровая.')).toBe(true);
+    expect(ru.canSpeak('ru')).toBe(true);
+    expect(await ru.speak('Привет. Это буровая.', 'ru')).toBe(true);
     expect(said.join(' ')).toBe('Привет. Это буровая.');
     expect(ru.canListen()).toBe(false);
   });
   it('uses the Android plugin according to what the device reports', async () => {
     const calls = [];
-    const p = await androidProvider({ available: async () => ({ tts: true, stt: false }), speak: async (o) => calls.push(o.text), stop: async () => {}, listen: async () => ({ text: 'насос' }) });
-    expect(p.canSpeak()).toBe(true);
-    expect(p.canListen()).toBe(false);
-    await p.speak('Насос № 2');
+    const p = await androidProvider({ available: async () => ({ tts: { en: false, ru: true }, stt: false }), speak: async (o) => calls.push(o.text), stop: async () => {}, listen: async () => ({ text: 'насос' }) });
+    expect(p.canSpeak('ru')).toBe(true);
+    expect(p.canListen('ru')).toBe(false);
+    await p.speak('Насос № 2', 'ru');
     expect(calls).toEqual(['Насос номер 2']);
   });
 });

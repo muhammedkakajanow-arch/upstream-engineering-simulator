@@ -1,1 +1,235 @@
-{}
+{
+ "banner": {
+  "long": "PROTOTYPE 0.6: ILLUSTRATIVE MODEL ONLY. Values and behavior are placeholders, not a validated engineering model and not operating instructions.",
+  "short": "ILLUSTRATIVE MODEL ONLY. Not validated, not operating instructions."
+ },
+ "aria": {
+  "overlay": "Start page and briefing",
+  "markers": "Equipment markers",
+  "pumpParts": "Pump parts",
+  "map": "Site map. Tap to go to that place.",
+  "panel": "Driller's panel",
+  "progress": "Progress of the lesson",
+  "log": "Event log",
+  "slower": "Lower the pump rate",
+  "faster": "Raise the pump rate"
+ },
+ "menu": "Menu",
+ "close": "Close",
+ "search": "Search and helper",
+ "settings": "Settings",
+ "zoomOut": "Zoom out",
+ "zoomIn": "Zoom in",
+ "wholeSite": "Whole site",
+ "home": {
+  "title": "Drilling site",
+  "enter": "Enter the site",
+  "enterText": "Fly around or walk, tap equipment and people",
+  "learn": "Learn",
+  "practice": "Practice",
+  "assess": "Check yourself",
+  "mudPathText": "A tour around the loop: from the tanks to the bit and back",
+  "siteTourText": "The main places of the site, one after another",
+  "game": "Find the equipment",
+  "gameText": "No hurry: hints, points and stars",
+  "console": "At the driller's console",
+  "consoleText": "The driller's place: screens, pump rate and a short exercise",
+  "guided": "Panel: guided lesson",
+  "guidedText": "Four steps with the circulation model",
+  "free": "Panel: free play",
+  "freeText": "The same pumps and instruments without tasks",
+  "quiz": "Knowledge check",
+  "quizText": "Questions with explanations. A self-check, not a certificate",
+  "note": "Illustration only (Class C).",
+  "noteText": "A teaching model with placeholder values: not a validated engineering model, not operating instructions and not a permit to work."
+ },
+ "brief": {
+  "kicker": "Guided lesson · Driller · about 2 minutes",
+  "title": "Flow response lab",
+  "caution": "Illustrative model only.",
+  "cautionText": "This activity uses a synthetic placeholder circulation model. It is not a drilling procedure, operating envelope, fault-response procedure or validated hydraulics training. Numbers on screen are not field values or settings.",
+  "goal": "Objective:",
+  "goalText": "see how, in this illustrative model, returns (flow out) respond with a delay when circulation is started and stopped.",
+  "plan1": "Inspect the stopped baseline.",
+  "plan2": "Start the illustrative circulation model.",
+  "plan3": "Observe pump-rate ramp-up and delayed return flow.",
+  "plan4": "Stop the model and observe the return decay.",
+  "doneKicker": "Lesson complete · 4 of 4 steps",
+  "doneTitle": "Flow response lab: summary",
+  "doneNote": "The figures below come from the illustrative placeholder model only.",
+  "takeaway": "In this model the returns trailed the pump on start-up and kept arriving after the pump stopped. That lag is a modeling assumption used for illustration.",
+  "back": "Back to the menu"
+ },
+ "panel": {
+  "title": "Driller's panel",
+  "modes": "Menu",
+  "target": "Set rate",
+  "spm": "SPM",
+  "gpm": "gpm",
+  "psi": "psi",
+  "bbl": "bbl",
+  "rate": "Pump rate",
+  "flowIn": "Flow in",
+  "flowOut": "Flow out",
+  "spp": "Standpipe pressure",
+  "pit": "Pit volume",
+  "strokes": "Stroke counter",
+  "why": "Why this matters (illustrative)",
+  "time": "Model time",
+  "timeNote": "s · fixed step 0.1 s · deterministic · illustrative values"
+ },
+ "status": {
+  "on": "CIRCULATING",
+  "stopping": "STOPPING",
+  "off": "STOPPED"
+ },
+ "card": {
+  "what": "What it is",
+  "purpose": "What it is for",
+  "who": "Who works here",
+  "parts": "Main parts",
+  "links": "Connected with",
+  "progress": "{n} of {total} explored",
+  "show": "Show",
+  "inside": "Cutaway",
+  "console": "At the console",
+  "enter": "Go inside",
+  "walk": "Walk there",
+  "say": "Read aloud"
+ },
+ "live": {
+  "title": "The teaching model right now",
+  "note": "Placeholder values (Class C), not data of a real rig.",
+  "rate": "Pump rate",
+  "flowIn": "Flow in",
+  "flowOut": "Return flow",
+  "spp": "Standpipe pressure",
+  "pit": "Pit volume"
+ },
+ "unit": {
+  "spm": "strokes per minute",
+  "gpm": "gallons per minute",
+  "psi": "psi",
+  "bbl": "barrels"
+ },
+ "crew": {
+  "kicker": "People on site",
+  "what": "Who this is",
+  "task": "What they are doing",
+  "note": "Illustrative (Class C): a general description of the role, not a job description. The figures only show the roles and do not control the model."
+ },
+ "pump": {
+  "kicker": "How it works",
+  "title": "Pump cutaway",
+  "parts": "Parts of the pump",
+  "back": "Back to the site",
+  "pause": "Pause",
+  "run": "Run",
+  "wear": "Worn valve",
+  "noWear": "Good valve",
+  "now": "Now: {stage}"
+ },
+ "console": {
+  "kicker": "Driller's cabin",
+  "title": "At the console",
+  "rate": "Pump rate",
+  "text": "The screens in front of you show the same teaching model. Change the pump rate and watch how pressure and returns respond.",
+  "exercise": "Exercise",
+  "restart": "Start over",
+  "leave": "Leave the console",
+  "done": "Exercise complete"
+ },
+ "tour": {
+  "more": "More: {title}",
+  "scale": "Diagram, not to scale: a real well is far deeper and narrower.",
+  "class": "{progress} · illustrative (Class C)",
+  "back": "Back",
+  "next": "Next",
+  "finish": "Finish",
+  "return": "Back to the tour",
+  "done": "Tour complete",
+  "order": "Put it in order",
+  "free": "Look around freely",
+  "nextShort": "Next · {progress}",
+  "start": "Guided tour"
+ },
+ "order": {
+  "kicker": "{tour} · check yourself",
+  "title": "In the right order",
+  "check": "Check",
+  "done": "Done"
+ },
+ "exit": "Exit",
+ "game": {
+  "hud": "Find the equipment · {progress} · points: {points}",
+  "hint": "Hint",
+  "stars": "Stars: {n} of 3",
+  "points": "Points: {n} of {max}.",
+  "review": "Look at these again",
+  "harder": "Harder"
+ },
+ "again": "Again",
+ "quiz": {
+  "kicker": "Knowledge check · {progress}",
+  "locate": "Tap the equipment on the site itself. You can turn and zoom the view.",
+  "answer": "Answer",
+  "order": "Tap in order, starting with the first.",
+  "rightOrder": "Right order: {text}.",
+  "result": "Result",
+  "summary": "Knowledge check · result",
+  "of": "{n} of {total}",
+  "review": "What to repeat"
+ },
+ "ask": {
+  "placeholder": "Pump, mast… or “what is the shaker for”",
+  "label": "Search or ask the helper",
+  "mic": "Ask by voice",
+  "find": "Find",
+  "listening": "Listening…",
+  "silence": "I did not catch that. Try again or type.",
+  "denied": "The microphone is not allowed. Type your question.",
+  "unavailable": "Speech recognition is not available right now. Type your question.",
+  "note": "The helper works offline and answers only from the cards of this application.",
+  "noteMic": "Speech is recognized by the system of the device or by the browser; they may send the recording to their provider."
+ },
+ "walk": {
+  "touch": "Walk with the stick on the left, look around by dragging on the screen.",
+  "keys": "Walk: W A S D, run: Shift, look: drag with the mouse, inspect: E.",
+  "on": "On foot",
+  "off": "Fly",
+  "first": "First person",
+  "third": "Third person"
+ },
+ "fly": {
+  "touch": "Turn the site with one finger, zoom with two. Tap any equipment.",
+  "keys": "Turn with the mouse, zoom with the wheel, move with W A S D. Click any equipment."
+ },
+ "time": {
+  "label": "Time of day: {name}",
+  "day": "Day",
+  "sunset": "Sunset",
+  "night": "Night"
+ },
+ "sound": {
+  "label": "Site sounds",
+  "on": "Site sounds on",
+  "off": "Site sounds off"
+ },
+ "voice": {
+  "label": "Read aloud",
+  "on": "Voice on: cards and tours are read aloud",
+  "off": "Voice off"
+ },
+ "set": {
+  "title": "Settings",
+  "language": "Language",
+  "voice": "Voice",
+  "voiceLang": "Voice language",
+  "auto": "As the application",
+  "sound": "Sound",
+  "on": "On",
+  "off": "Off",
+  "about": "About the content",
+  "aboutText": "All texts, values and models are illustrative (Class C). Speech uses the engines of this device; without them everything stays readable on the screen."
+ }
+}

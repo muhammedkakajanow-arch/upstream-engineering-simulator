@@ -1,3 +1,4 @@
+import { t } from '../src/i18n/i18n.js';
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
 import { generateWeatherData, weatherRuleFor, patchWeatherShader, applyWeathering } from '../src/scene/weathering.js';
@@ -83,7 +84,7 @@ describe('markings: stains, stripes, plates (ROADMAP 1b.2)', () => {
     expect(new Set(ids).size).toBe(ids.length);
     for (const p of PLATES) {
       expect(p.id).toMatch(/^(tag|sign)_[a-z0-9_]+$/);
-      expect(p.text.length).toBeGreaterThan(0);
+      for (const l of ['en', 'ru']) expect(p.text || t('scene.sign.' + p.key, null, l), p.id).toMatch(p.style === 'tag' ? /^[A-Z]+(-\d)?$/ : l === 'ru' ? /^[А-Я ]+$/ : /^[A-Z ]+$/);
       expect(p.w).toBeGreaterThan(0);
       expect(p.pos[1] - p.h / 2).toBeGreaterThan(0);
     }

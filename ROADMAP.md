@@ -85,7 +85,7 @@ equipment operations» (Project Owner in Claude chat). It keeps Gate A: no kerne
 small deterministic prototype models beside the circulation PoC, Class C, to be ported when Stage 2 opens.
 
 - [x] 1e.1 Start-up: cause of the hanging start found and removed, staged loading with real progress, retry, fallback, lost graphics context. `prototype/docs/STARTUP-1e.md`.
-- [ ] 1e.2 English (default) and Russian for the whole application, glossary, tests for missing texts, voice in both languages.
+- [x] 1e.2 English (default) and Russian for the whole application, glossary, tests for missing texts, voice in both languages. `prototype/docs/I18N-1e.md`. Real voices are not tested yet (1b.6).
 - [ ] 1e.3 Rendering quality: benchmark, materials, light, quality settings Auto / Low / Medium / High, levels of detail (takes over 1d.9 as far as possible without the owner's device).
 - [ ] 1e.4 Equipment close-up: mud pumps, top drive, drawworks, BOP, shaker, manifolds (takes over 1d.10).
 - [ ] 1e.5 Reusable equipment-operation framework: Learn, Guided, Practice, Assess on prototype models with state.

@@ -312,3 +312,13 @@ body[data-step="home"] .card h2 { font-size: 34px; line-height: 1.1; margin-bott
 .load-chip { position: fixed; z-index: 40; left: 50%; bottom: calc(10px + var(--safe-b)); transform: translateX(-50%); display: flex; align-items: center; gap: 10px; max-width: calc(100vw - 24px); margin: 0; padding: 6px 14px; border-radius: 16px; background: rgba(13,20,28,.86); color: #dbe6ef; font-size: 13px; pointer-events: none; font-variant-numeric: tabular-nums; } .load-chip button { min-height: 36px; padding: 4px 12px; pointer-events: auto; }
 body:not([data-step="home"]) .load-chip { bottom: auto; top: calc(var(--banner-h) + var(--safe-t) + 58px); }
 .mode-choices button:disabled, .primary:disabled { opacity: .5; cursor: default; }
+
+/* language switch on the start page, choices in the settings */
+.home-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; } .home-top .kicker { margin: 0; }
+.seg { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 12px; } .seg button { flex: 1 1 auto; min-height: 46px; padding: 8px 14px; border-radius: 10px; border: 1px solid #3b4c5e; background: #18222d; color: #dbe6ef; font-weight: 600; cursor: pointer; } .seg button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #062431; }
+.mode-choices button b, .hero b { display: block; font-weight: 700; }
+.g .u { font-size: 12px; font-weight: 600; color: var(--muted); }
+.sheet-actions { flex-wrap: wrap; }
+body[data-step="explore"] .perf-hud { top: calc(var(--banner-h) + var(--safe-t) + 60px); }
+@media (max-width: 480px) { #xSound, #xVoice { display: none; } }
+@media (max-width: 385px) { .dock .act { padding: 0 9px; font-size: 13px; gap: 5px; } .dock { gap: 5px; } #xNext .ico { display: none; } }

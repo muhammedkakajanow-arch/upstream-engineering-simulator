@@ -2,6 +2,7 @@
 // buttons over the 3D canvas and a show/hide toggle. The card itself is the sheet of
 // exploreUi.js. State and placement rules live in ../learn/hotspots.js; the scene supplies
 // projected anchors. Presentation only.
+import { onLang } from '../i18n/i18n.js';
 import { setHotspotsEnabled, hotspotView, placeOnScreen, declutter, placeLabels, PLACEMENT } from '../learn/hotspots.js';
 
 export const MIN_MARKER_GAP_PX = 30;
@@ -17,20 +18,22 @@ export function createHotspotLayer({ state, onTap, doc = document, onChange = ()
     el.className = 'hotspot p' + h.priority;
     el.id = h.id;
     el.dataset.hotspot = h.id;
-    el.setAttribute('aria-label', h.title);
     el.setAttribute('aria-expanded', 'false');
     const dot = doc.createElement('span');
     dot.className = 'hs-dot';
     dot.setAttribute('aria-hidden', 'true');
     const label = doc.createElement('span');
     label.className = 'hs-label';
-    label.textContent = h.label;
     el.append(dot, label);
     el.style.display = 'none';
     el.addEventListener('click', () => onTap(h.id));
     root.appendChild(el);
-    return { item: h, id: h.id, priority: h.priority, labelW: 32 + h.label.length * 7.5, el, shown: false, text: false, left: NaN, top: NaN, opacity: NaN, scale: NaN };
+    return { item: h, id: h.id, priority: h.priority, labelW: 0, label, el, shown: false, text: false, left: NaN, top: NaN, opacity: NaN, scale: NaN };
   });
+
+  function name() { for (const m of markers) { m.label.textContent = m.item.label; m.el.setAttribute('aria-label', m.item.title); m.labelW = 32 + m.item.label.length * 7.5; } }
+  name();
+  onLang(name);
 
   let active = false;
   let blockers = [];

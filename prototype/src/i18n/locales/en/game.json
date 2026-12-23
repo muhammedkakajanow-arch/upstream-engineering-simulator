@@ -1,1 +1,199 @@
-{}
+{
+ "note": "This is a game for getting to know the rig. Points and stars do not measure professional knowledge.",
+ "levels": {
+  "easy": {
+   "title": "Easy"
+  },
+  "normal": {
+   "title": "Normal"
+  }
+ },
+ "progress": "{n} of {count}",
+ "right": "Correct! You found it: {title}. {purpose}",
+ "wrong": "That is something else: {title}. {hint}",
+ "reveal": "Here is the answer: {title}. {purpose}",
+ "over": "The game is over. You can start a new one.",
+ "tapEquipment": "Tap a piece of equipment or its marker.",
+ "stars": {
+  "1": "A good start. Read the cards in the list and play again.",
+  "2": "Well done! You found almost everything on your own or with a small hint.",
+  "3": "Excellent! You know your way around the rig."
+ },
+ "clues": {
+  "hs-mud-tanks": {
+   "name": "Find the mud tanks",
+   "clue": "Find the place where drilling mud is stored and prepared for the pumps",
+   "hint": "Look for a long row of gray-green tanks with walkways and handrails on top."
+  },
+  "hs-mud-pump-1": {
+   "name": "Find a mud pump",
+   "clue": "Find a machine that sends drilling mud into the well under pressure",
+   "hint": "There are two of these machines. They are blue with a red ball on top, and they stand behind the tanks as seen from the mast."
+  },
+  "hs-standpipe": {
+   "name": "Find the standpipe",
+   "clue": "Find the vertical pipe that carries mud up along the mast",
+   "hint": "It is fixed to a leg of the mast and ends at the top in a bend with a flexible hose."
+  },
+  "hs-top-drive": {
+   "name": "Find the top drive",
+   "clue": "Find the machine that rotates the drill string",
+   "hint": "It is red and hangs inside the mast, directly above the drill string."
+  },
+  "hs-drill-string": {
+   "name": "Find the drill string",
+   "clue": "Find the pipe that carries mud down to the bit",
+   "hint": "It is the vertical pipe in the middle of the mast, from the top drive to the center of the rig floor."
+  },
+  "hs-flowline": {
+   "name": "Find the flowline",
+   "clue": "Find the pipe where mud from the well runs by gravity to be cleaned",
+   "hint": "It comes out from under the rig floor and slopes gently toward the shale shaker."
+  },
+  "hs-shaker": {
+   "name": "Find the shale shaker",
+   "clue": "Find the equipment that separates the drilled rock from the mud",
+   "hint": "It stands right on top of the end tank, where the sloping pipe ends."
+  },
+  "hs-cuttings": {
+   "name": "Find the cuttings bins",
+   "clue": "Find the place where the rock goes after the shale shaker",
+   "hint": "Look for open containers on the ground next to the tank that carries the shale shaker."
+  },
+  "hs-mixing-hopper": {
+   "name": "Find the mixing hopper",
+   "clue": "Find the place where powders are added to the mud",
+   "hint": "It is small and stands on the ground at the far end of the row of tanks."
+  },
+  "hs-water-tank": {
+   "name": "Find the water tank",
+   "clue": "Find the vessel that supplies water for the mud",
+   "hint": "It is a blue horizontal tank next to the white fuel tank."
+  },
+  "hs-water-pit": {
+   "name": "Find the water pit",
+   "clue": "Find the excavation that holds a large reserve of water",
+   "hint": "It is dug into the ground at the edge of the site and has a fence around it."
+  },
+  "hs-mast": {
+   "name": "Find the mast",
+   "clue": "Find the structure that carries the whole drill string",
+   "hint": "It is the tallest structure on the site."
+  },
+  "hs-crown-block": {
+   "name": "Find the crown block",
+   "clue": "Find the fixed sheaves that the drilling line runs over",
+   "hint": "Look at the very top of the mast."
+  },
+  "hs-racking-board": {
+   "name": "Find the racking board",
+   "clue": "Find the place high up where the tops of the pipe are guided between fingers",
+   "hint": "It is a platform with handrails on the mast, below its top."
+  },
+  "hs-drawworks": {
+   "name": "Find the drawworks",
+   "clue": "Find the machine with the drum that the drilling line is wound on",
+   "hint": "It stands on the rig floor to one side of the rotary table, next to the driller's cabin."
+  },
+  "hs-drill-floor": {
+   "name": "Find the rig floor with the rotary table",
+   "clue": "Find the place where the crew screws pipe together and makes the string longer",
+   "hint": "It is raised above the ground, and the mast stands right on it."
+  },
+  "hs-driller-cabin": {
+   "name": "Find the driller's cabin",
+   "clue": "Find the place from which the driller controls the drawworks, the top drive and the pumps",
+   "hint": "It is a small white room with large windows on the rig floor."
+  },
+  "hs-doghouse": {
+   "name": "Find the doghouse",
+   "clue": "Find the small building where the crew warms up and keeps the records",
+   "hint": "It stands on legs at the same level as the rig floor."
+  },
+  "hs-bop": {
+   "name": "Find the blowout preventer stack",
+   "clue": "Find the equipment that closes the well if gas flows into it",
+   "hint": "It is a large red assembly on the wellhead, directly under the rig floor."
+  },
+  "hs-wellhead": {
+   "name": "Find the wellhead",
+   "clue": "Find the assembly close to the ground where the casing is secured",
+   "hint": "Look below the blowout preventers, at ground level."
+  },
+  "hs-bop-accumulator": {
+   "name": "Find the blowout preventer control unit",
+   "clue": "Find the equipment that supplies hydraulic fluid under pressure to close the blowout preventers",
+   "hint": "Look for rows of red bottles on the ground not far from the mast."
+  },
+  "hs-choke-manifold": {
+   "name": "Find the choke manifold",
+   "clue": "Find the equipment that holds back the flow from a closed well",
+   "hint": "It is a low frame with pipes and valves next to the tall separator."
+  },
+  "hs-gas-separator": {
+   "name": "Find the mud-gas separator",
+   "clue": "Find the equipment that takes the gas out of the mud",
+   "hint": "It is a tall vertical vessel next to the choke manifold."
+  },
+  "hs-flare": {
+   "name": "Find the flare",
+   "clue": "Find the place where gas is burned",
+   "hint": "Follow the long gas line from the separator to its very end."
+  },
+  "hs-pipe-rack": {
+   "name": "Find the pipe racks and the catwalk",
+   "clue": "Find the place from which drill pipe is moved up to the rig floor",
+   "hint": "A long sloping ramp runs down to them from the rig floor."
+  },
+  "hs-casing": {
+   "name": "Find the casing",
+   "clue": "Find the pipe that supports the walls of the well",
+   "hint": "It is noticeably wider than drill pipe and lies on a rack of its own."
+  },
+  "hs-crane": {
+   "name": "Find the truck crane",
+   "clue": "Find the machine that unloads pipe and other heavy loads",
+   "hint": "Look for a raised boom not far from the pipe racks."
+  },
+  "hs-generators": {
+   "name": "Find the diesel generators",
+   "clue": "Find the equipment that makes electricity for the rig",
+   "hint": "Look for yellow containers with exhaust stacks on the roof."
+  },
+  "hs-vfd-house": {
+   "name": "Find the variable-frequency drive house",
+   "clue": "Find the place where the speed of the electric motors is adjusted smoothly",
+   "hint": "It is a white container next to the yellow ones."
+  },
+  "hs-fuel-tank": {
+   "name": "Find the fuel tank",
+   "clue": "Find the vessel that feeds the diesel engines",
+   "hint": "It is a white horizontal tank between the generator containers and the pumps."
+  },
+  "hs-chem-store": {
+   "name": "Find the mud chemical storage",
+   "clue": "Find the place where the materials for making drilling mud are kept",
+   "hint": "It is a canopy with sacks on pallets under it."
+  },
+  "hs-warehouse": {
+   "name": "Find the spare parts store",
+   "clue": "Find the place where replacement items for the equipment are kept",
+   "hint": "Look for long containers in the far corner of the site. One is stacked on another."
+  },
+  "hs-workshop": {
+   "name": "Find the repair workshop",
+   "clue": "Find the place where mechanics fix equipment",
+   "hint": "It is a canopy between two containers."
+  },
+  "hs-camp": {
+   "name": "Find the rig camp",
+   "clue": "Find the place where people live between shifts",
+   "hint": "It is two rows of trailers with a canopy between them."
+  },
+  "hs-gate": {
+   "name": "Find the site entrance",
+   "clue": "Find the place where passes are checked",
+   "hint": "Look for the barrier and the booth where the road enters the site."
+  }
+ }
+}

@@ -1,15 +1,41 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import * as THREE from 'three';
-import { HOTSPOTS, HOTSPOT_SCHEMA, CONTENT_CLASS, SYSTEMS, AREAS, AREA_HINTS, CLASS_NOTE } from '../src/learn/equipmentCatalogue.js';
+import { HOTSPOTS, HOTSPOT_SCHEMA, CONTENT_CLASS, SYSTEMS, AREAS, AREA_HINTS, CLASS_NOTE, catalogueIn } from '../src/learn/equipmentCatalogue.js';
 import {
   validateCatalogue, catalogueInfo, createHotspotState, openHotspot, closeHotspot, tapHotspot,
   setHotspotsEnabled, hotspotView, placeOnScreen, declutter, PLACEMENT, LABEL_MAX, SITE_LIMITS, ANCHOR_SLACK_M,
-  cardTexts, spokenTitle,
+  cardTexts, spokenTitle, textFaults,
 } from '../src/learn/hotspots.js';
 import { projectAnchors } from '../src/scene/rig.js';
+import { LANGS, DEFAULT_LANG, missing, setLang } from '../src/i18n/i18n.js';
+import { LOCALES } from '../src/i18n/locales/index.js';
 
 const clone = () => structuredClone(HOTSPOTS);
 const byId = (id) => HOTSPOTS.find((h) => h.id === id);
+const select = (lang) => setLang(lang, { persist: false });
+
+// What the texts of each language must look like, written here independently of the validator.
+const TEXT = {
+  en: {
+    classC: /Class C/, notToScale: /not to scale/, mud: /mud/, gas: /gas/, where: /^Look .+\.$/,
+    sentence: /^[A-Z].*\.$/, phrase: /^[A-Z].*[^.]$/, unspeakable: /\s{2}|[А-Яа-яЁё№]|[A-Z]{2,}|\bNo\./,
+    pump: 'Mud pump number one', shaker: 'Shale shaker',
+    foreign: 'Стальная ёмкость.', language: 'English', longLabel: 'A very long label',
+    digits: ['Pumps 500 gallons per minute.', 'It takes 2 people.', 'It is 12 meters long.', 'Sends 30 liters'],
+    abbreviation: 'Supplies power to the BOP.', mixed: 'A container с приводами.', badTitle: 'Mud pump No. 3',
+    capitalSynonyms: ['Pump', 'mud pump'], badSynonyms: ['pump', 'насос'], synonymFault: /synonyms must be English words/,
+  },
+  ru: {
+    classC: /класс C/, notToScale: /не в масштабе/, mud: /раствор/, gas: /газ/, where: /^Ищите .+\.$/,
+    sentence: /^[А-ЯЁ].*\.$/, phrase: /^[А-ЯЁ].*[^.]$/, unspeakable: /\s{2}|[A-Za-z№]|[А-ЯЁ]{2,}/,
+    pump: 'Буровой насос номер один', shaker: 'Вибросито',
+    foreign: 'A steel tank.', language: 'Russian', longLabel: 'Очень длинная подпись',
+    digits: ['Подаёт 500 галлонов в минуту.', 'Здесь работают 2 человека.', 'Длина 12 метров.', 'Подаёт 30 литров'],
+    abbreviation: 'Питает ПВО.', mixed: 'Контейнер VFD.', badTitle: 'Насос № 3',
+    capitalSynonyms: ['Насос', 'pump'], badSynonyms: ['насос'], synonymFault: /synonyms need Russian and English words/,
+  },
+};
+afterEach(() => { select(DEFAULT_LANG); });
 
 // The markers of item 1c.1. Their ids are stable and every one must stay in the catalogue.
 const FIRST_IDS = ['hs-mud-tanks', 'hs-mud-pump-1', 'hs-mud-pump-2', 'hs-standpipe', 'hs-top-drive', 'hs-drill-string',
@@ -30,11 +56,9 @@ const REGISTER_CANDIDATES = new Set([
 ]);
 
 describe('equipment hotspot catalogue (1c.1)', () => {
-  it('is valid, versioned and labelled Class C', () => {
-    expect(validateCatalogue(HOTSPOTS)).toEqual([]);
+  it('is versioned and labelled Class C', () => {
     expect(catalogueInfo()).toEqual({ schema: HOTSPOT_SCHEMA, class: 'C', count: HOTSPOTS.length });
     expect(CONTENT_CLASS).toBe('C');
-    expect(CLASS_NOTE).toMatch(/класс C/);
     expect(HOTSPOT_SCHEMA).toBe('use.hotspots/2');
   });
 
@@ -49,11 +73,8 @@ describe('equipment hotspot catalogue (1c.1)', () => {
       expect(byId(id), id).toBeTruthy();
       expect(byId(id).priority, id).toBe(1);
     }
-    // the part below ground exists only in the schematic view, and the card says so
-    for (const id of ['hs-bit', 'hs-annulus']) {
-      expect(byId(id), id).toMatchObject({ priority: 1, underground: true, area: 'underground' });
-      expect(byId(id).what, id).toMatch(/не в масштабе/);
-    }
+    // the part below ground exists only in the schematic view
+    for (const id of ['hs-bit', 'hs-annulus']) expect(byId(id), id).toMatchObject({ priority: 1, underground: true, area: 'underground' });
     expect(HOTSPOTS.filter((h) => h.underground).map((h) => h.id).sort()).toEqual(['hs-annulus', 'hs-bit']);
   });
 
@@ -110,37 +131,14 @@ describe('equipment hotspot catalogue (1c.1)', () => {
     // gas path when the preventers are closed: BOP, choke manifold, gas separator, flare
     const gas = ['hs-bop', 'hs-choke-manifold', 'hs-gas-separator', 'hs-flare'];
     for (let i = 0; i + 1 < gas.length; i++) expect(byId(gas[i]).connects.map((c) => c.to), gas[i]).toContain(gas[i + 1]);
-    // the separator gives gas to the flare and mud back to the tanks, never gas to the tanks
-    expect(byId('hs-gas-separator').connects.find((c) => c.to === 'hs-mud-tanks').how).toMatch(/раствор/);
-    expect(byId('hs-gas-separator').connects.find((c) => c.to === 'hs-flare').how).toMatch(/газ/);
   });
 
-  it('gives every area a name, a search hint and at least one item', () => {
+  it('names a known system and area for every entry and uses all of them', () => {
     expect(Object.keys(AREAS)).toEqual(['rig', 'mud', 'wellcontrol', 'pipe', 'power', 'yard', 'camp', 'field', 'underground']);
-    for (const key of Object.keys(AREAS)) {
-      expect(AREA_HINTS[key], key).toMatch(/^Ищите .+\.$/);
-      expect(HOTSPOTS.some((h) => h.area === key), key).toBe(true);
-    }
-  });
-
-  it('writes card texts as short whole sentences that can be read aloud', () => {
-    for (const h of HOTSPOTS) {
-      for (const [key, text] of cardTexts(h)) {
-        expect(text, h.id + ' ' + key).toBe(text.trim());
-        expect(text, h.id + ' ' + key).not.toMatch(/\s{2}|[A-Za-z№]|[А-ЯЁ]{2,}/);
-        expect(text.length, h.id + ' ' + key).toBeLessThanOrEqual(260);
-        if (/^(what|purpose|who)$|\.text$/.test(key)) expect(text, h.id + ' ' + key).toMatch(/^[А-ЯЁ].*\.$/);
-        if (/\.(name|how)$/.test(key)) expect(text, h.id + ' ' + key).toMatch(/^[А-ЯЁ].*[^.]$/);
-      }
-      expect(spokenTitle(h), h.id).not.toMatch(/[A-Za-z№\d]|[А-ЯЁ]{2,}/);
-    }
-    expect(spokenTitle(byId('hs-mud-pump-1'))).toBe('Буровой насос номер один');
-    expect(spokenTitle(byId('hs-shaker'))).toBe('Вибросито');
-  });
-
-  it('names no brand, no standard and no certificate', () => {
-    const all = HOTSPOTS.flatMap((h) => [h.title, h.label, ...h.synonyms, ...cardTexts(h).map(([, t]) => t)]).join(' ').toLowerCase();
-    expect(all).not.toMatch(/koomey|hydril|cameron|national|varco|brandt|уралмаш|бентек|гост|\bapi\b|\biso\b|iadc|сертификат|квалификац|аттестац/);
+    expect(Object.keys(AREA_HINTS)).toEqual(Object.keys(AREAS));
+    for (const h of HOTSPOTS) { expect(SYSTEMS[h.system], h.id).toBeTruthy(); expect(AREAS[h.area], h.id).toBeTruthy(); }
+    for (const key of Object.keys(SYSTEMS)) expect(HOTSPOTS.some((h) => h.system === key), key).toBe(true);
+    for (const key of Object.keys(AREAS)) expect(HOTSPOTS.some((h) => h.area === key), key).toBe(true);
   });
 
   it('points only at candidate records that exist in the equipment register, each at most once', () => {
@@ -148,32 +146,96 @@ describe('equipment hotspot catalogue (1c.1)', () => {
     for (const r of used) expect(REGISTER_CANDIDATES.has(r), r).toBe(true);
     expect(new Set(used).size).toBe(used.length);
   });
+});
 
-  it('rejects broken entries', () => {
+describe.each(LANGS.map((l) => l.id))('catalogue texts in %s', (lang) => {
+  const T = TEXT[lang];
+  beforeEach(() => { select(lang); });
+
+  it('are valid and complete, and every text in the file is in use', () => {
+    missing.clear();
+    expect(validateCatalogue(HOTSPOTS)).toEqual([]);
+    expect(CLASS_NOTE).toMatch(T.classC);
+    const file = LOCALES[lang].catalogue;
+    expect(Object.keys(file).sort()).toEqual(['areaHints', 'areas', 'classNote', 'systems', ...HOTSPOTS.map((h) => h.id)].sort());
+    expect(Object.keys(file.areas)).toEqual(Object.keys(AREAS));
+    expect(Object.keys(file.systems)).toEqual(Object.keys(SYSTEMS));
+    for (const h of HOTSPOTS) expect(Object.keys(file[h.id].connects), h.id).toEqual(h.connects.map((c) => c.to));
+    expect([...missing]).toEqual([]);
+  });
+
+  it('say that the part below ground is a drawing not to scale, and where gas and mud go', () => {
+    for (const id of ['hs-bit', 'hs-annulus', 'hs-drill-string']) expect(byId(id).what, id).toMatch(T.notToScale);
+    // the separator gives gas to the flare and mud back to the tanks, never gas to the tanks
+    const how = (to) => byId('hs-gas-separator').connects.find((c) => c.to === to).how;
+    expect(how('hs-mud-tanks')).toMatch(T.mud);
+    expect(how('hs-mud-tanks')).not.toMatch(T.gas);
+    expect(how('hs-flare')).toMatch(T.gas);
+  });
+
+  it('give every area a name and a hint where to look', () => {
+    for (const key of Object.keys(AREAS)) {
+      expect(AREAS[key], key).toBeTruthy();
+      expect(AREA_HINTS[key], key).toMatch(T.where);
+      expect(textFaults(AREA_HINTS[key]), key).toEqual([]);
+    }
+  });
+
+  it('are short whole sentences that can be read aloud', () => {
+    for (const h of HOTSPOTS) {
+      for (const [key, text] of cardTexts(h)) {
+        expect(text, h.id + ' ' + key).toBe(text.trim());
+        expect(text, h.id + ' ' + key).not.toMatch(T.unspeakable);
+        expect(text.length, h.id + ' ' + key).toBeLessThanOrEqual(260);
+        if (/^(what|purpose|who)$|\.text$/.test(key)) expect(text, h.id + ' ' + key).toMatch(T.sentence);
+        if (/\.(name|how)$/.test(key)) expect(text, h.id + ' ' + key).toMatch(T.phrase);
+      }
+      expect(spokenTitle(h), h.id).not.toMatch(T.unspeakable);
+      expect(spokenTitle(h), h.id).not.toMatch(/\d/);
+      expect(h.label.length, h.id).toBeLessThanOrEqual({ en: 15, ru: 12 }[lang]);
+    }
+    expect(spokenTitle(byId('hs-mud-pump-1'))).toBe(T.pump);
+    expect(spokenTitle(byId('hs-shaker'))).toBe(T.shaker);
+  });
+
+  it('name no brand, no standard and no certificate', () => {
+    const all = HOTSPOTS.flatMap((h) => [h.title, h.label, ...h.synonyms, ...cardTexts(h).map(([, t]) => t)]).join(' ').toLowerCase();
+    expect(all).not.toMatch(/koomey|hydril|shaffer|cameron|national|varco|brandt|cyberbase|уралмаш|бентек|гост|\bapi\b|\biso\b|iadc|сертификат|квалификац|аттестац|certif|qualif|accredit/);
+  });
+
+  it('give each entry search words of its own', () => {
+    for (const h of HOTSPOTS) expect(h.synonyms.length, h.id).toBeGreaterThanOrEqual(5);
+    const sets = HOTSPOTS.map((h) => [...h.synonyms].sort().join());
+    expect(new Set(sets).size).toBe(HOTSPOTS.length);
+  });
+
+  it('are checked: broken entries are rejected', () => {
     const dup = clone();
     dup[1].id = dup[0].id;
     expect(validateCatalogue(dup).join()).toMatch(/duplicate id/);
 
     const digit = clone();
-    digit[0].purpose = 'Подаёт 500 галлонов в минуту.';
+    digit[0].purpose = T.digits[0];
     expect(validateCatalogue(digit).join()).toMatch(/purpose contains a digit/);
 
-    const english = clone();
-    english[0].what = 'A steel tank.';
-    expect(validateCatalogue(english).join()).toMatch(/what must be Russian text/);
+    const foreign = clone();
+    foreign[0].what = T.foreign;
+    foreign[1].label = T.foreign.slice(0, 7);
+    expect(validateCatalogue(foreign).join()).toMatch('what must be ' + T.language + ' text');
+    expect(validateCatalogue(foreign).join()).toMatch('label must be ' + T.language + ' text');
 
     const bad = clone();
     bad[0].system = 'offshore';
     bad[1].priority = 4;
     bad[2].anchor = [0, NaN, 0];
-    bad[3].label = 'Очень длинная подпись';
+    bad[3].label = T.longLabel;
     bad[4].registerCandidate = 'MP-1';
     bad[5].id = 'Mud Pump';
     const text = validateCatalogue(bad).join('\n');
     expect(text).toMatch(/unknown system/);
     expect(text).toMatch(/priority must be 1, 2 or 3/);
     expect(text).toMatch(/anchor must be/);
-    expect(text).toMatch(new RegExp('label longer than ' + LABEL_MAX));
+    expect(text).toMatch(new RegExp('label longer than ' + LABEL_MAX[lang]));
     expect(text).toMatch(/registerCandidate must be/);
     expect(text).toMatch(/id must match/);
     expect(validateCatalogue([])).toEqual(['catalogue must be a non-empty array']);
@@ -183,12 +245,14 @@ describe('equipment hotspot catalogue (1c.1)', () => {
   // one deliberate fault per case: the validator must name exactly that fault
   const faults = [
     ['who missing', (h) => { delete h.who; }, /who is empty/],
-    ['digit in who', (h) => { h.who = 'Здесь работают 2 человека.'; }, /who contains a digit/],
-    ['digit in a part', (h) => { h.parts[0].text = 'Длина 12 метров.'; }, /parts\[0\]\.text contains a digit/],
-    ['digit in a link', (h) => { h.connects[0].how = 'Подаёт 30 литров'; }, /connects\[0\]\.how contains a digit/],
-    ['abbreviation in a text', (h) => { h.purpose = 'Питает ПВО.'; }, /purpose cannot be spoken/],
-    ['Latin letters in a text', (h) => { h.what = 'Контейнер VFD.'; }, /what cannot be spoken/],
-    ['title without a spoken form', (h) => { h.title = 'Насос № 3'; delete h.say; }, /title needs a spoken variant/],
+    ['label missing', (h) => { h.label = ' '; }, /label is empty/],
+    ['digit in who', (h) => { h.who = T.digits[1]; }, /who contains a digit/],
+    ['digit in a part', (h) => { h.parts[0].text = T.digits[2]; }, /parts\[0\]\.text contains a digit/],
+    ['digit in a link', (h) => { h.connects[0].how = T.digits[3]; }, /connects\[0\]\.how contains a digit/],
+    ['abbreviation in a text', (h) => { h.purpose = T.abbreviation; }, /purpose cannot be spoken/],
+    ['the other alphabet in a text', (h) => { h.what = T.mixed; }, /what cannot be spoken/],
+    ['unspeakable spoken title', (h) => { h.say = T.badTitle; }, /say cannot be spoken/],
+    ['title without a spoken form', (h) => { h.title = T.badTitle; delete h.say; }, /title needs a spoken variant/],
     ['too few parts', (h) => { h.parts = h.parts.slice(0, 1); }, /parts must have 2 to 5/],
     ['no parts', (h) => { delete h.parts; }, /parts must have 2 to 5/],
     ['no links', (h) => { h.connects = []; }, /connects must have 1 to 3/],
@@ -196,8 +260,8 @@ describe('equipment hotspot catalogue (1c.1)', () => {
     ['link to itself', (h) => { h.connects[0].to = h.id; }, /connects to itself/],
     ['the same link twice', (h) => { h.connects = [h.connects[0], h.connects[0]]; }, /connects twice/],
     ['no synonyms', (h) => { h.synonyms = []; }, /synonyms must be a list/],
-    ['capital synonyms', (h) => { h.synonyms = ['Насос', 'pump']; }, /synonyms must be lowercase/],
-    ['only Russian synonyms', (h) => { h.synonyms = ['насос']; }, /Russian and English/],
+    ['capital synonyms', (h) => { h.synonyms = T.capitalSynonyms; }, /synonyms must be lowercase/],
+    ['synonyms of the wrong language', (h) => { h.synonyms = T.badSynonyms; }, T.synonymFault],
     ['unknown area', (h) => { h.area = 'sea'; }, /unknown area/],
     ['no bounds', (h) => { delete h.bounds; }, /bounds must be \[\[/],
     ['turned bounds', (h) => { h.bounds.reverse(); }, /bounds must be ordered/],
@@ -206,23 +270,60 @@ describe('equipment hotspot catalogue (1c.1)', () => {
     ['surface item below grade', (h) => { h.bounds[0][1] = -9; }, /bounds are outside the height limits/],
     ['underground flag on a surface area', (h) => { h.underground = true; }, /belong to the area underground/],
   ];
-  it.each(faults)('finds the fault: %s', (_name, breakIt, message) => {
+  it.each(faults)('are checked: finds the fault: %s', (_name, breakIt, message) => {
     const list = clone();
     breakIt(list[1]);
     expect(validateCatalogue(list).join('\n')).toMatch(message);
   });
 
-  it('does not let an underground item leave the subsurface view', () => {
+  it('do not let an underground item leave the subsurface view', () => {
     const list = clone();
     const bit = list.find((h) => h.id === 'hs-bit');
     bit.anchor = [0, 5, 0];
     bit.bounds = [[-3, 4, -3], [3, 6, 3]];
     expect(validateCatalogue(list).join('\n')).toMatch(/hs-bit: anchor is outside the site limits/);
   });
+});
 
-  it('names a known system for every entry and uses every system', () => {
-    for (const h of HOTSPOTS) expect(SYSTEMS[h.system], h.id).toBeTruthy();
-    for (const key of Object.keys(SYSTEMS)) expect(HOTSPOTS.some((h) => h.system === key), key).toBe(true);
+describe('catalogue languages', () => {
+  it('follow the selected language in the same objects', () => {
+    const shaker = byId('hs-shaker');
+    const link = shaker.connects[0];
+    const read = () => [shaker.title, shaker.label, shaker.what, shaker.parts[1].name, link.how, shaker.synonyms[0], SYSTEMS.mud, AREAS.mud, AREA_HINTS.mud, CLASS_NOTE];
+    const en = read();
+    select('ru');
+    const ru = read();
+    en.forEach((text, i) => expect(text, ru[i]).not.toBe(ru[i]));
+    expect(ru.every((text) => /[А-Яа-яЁё]/.test(text))).toBe(true);
+    select('en');
+    expect(read()).toEqual(en);
+  });
+
+  it('can be read and checked without being selected', () => {
+    for (const { id } of LANGS) {
+      select(id);
+      expect(structuredClone(catalogueIn(id))).toEqual(structuredClone(HOTSPOTS));
+      for (const other of LANGS) expect(validateCatalogue(HOTSPOTS, other.id), other.id + ' while ' + id).toEqual([]);
+    }
+    // a list is checked by the rules of the language that is asked for, not of the selected one
+    const errors = validateCatalogue(catalogueIn('en'), 'ru');
+    expect(errors.filter((e) => /what must be Russian text/.test(e)).length).toBe(HOTSPOTS.length);
+    expect(validateCatalogue(HOTSPOTS, 'xx')).toEqual(['no text rules for the language xx']);
+  });
+
+  it('use US spelling and sentence case in English', () => {
+    for (const h of catalogueIn('en')) {
+      const texts = [h.title, h.label, ...cardTexts(h).map(([, t]) => t)].join(' ');
+      expect(texts, h.id).not.toMatch(/travelling|centre|\bgrey\b|colour|metre|litre|labelled|tyre|aluminium|organis|\bmould/i);
+      for (const name of [h.title, h.label, ...h.parts.map((p) => p.name)]) expect(name.replace(/\(?\b(BOP|VFD)\b\)?|No\. \d/g, '').slice(1), h.id).not.toMatch(/[A-Z]/);
+    }
+  });
+
+  it('find what an English speech engine reads badly', () => {
+    for (const bad of ['Runs at high psi.', 'Pumps, tanks, etc. are here.', 'Pump & tank', 'Mud and/or water.', 'The VFDs are here.', 'Pump No. two.', 'Half full, i.e. low.']) expect(textFaults(bad, 'en'), bad).toEqual(['cannot be spoken as written']);
+    for (const good of ["The driller's cabin.", 'Up through the V-door.', 'No pump is needed.', 'High-pressure pipe; it bends.']) expect(textFaults(good, 'en'), good).toEqual([]);
+    expect(textFaults('', 'en')).toEqual(['is empty']);
+    expect(textFaults('Насос 2', 'en')).toEqual(['must be English text', 'contains a digit']);
   });
 });
 
@@ -234,6 +335,8 @@ describe('hotspot state', () => {
     const v = hotspotView(s);
     expect(v.open.id).toBe('hs-shaker');
     expect(v.system).toBe(SYSTEMS.mud);
+    select('ru');
+    expect(hotspotView(s)).toMatchObject({ system: SYSTEMS.mud, open: { title: TEXT.ru.shaker } });
     expect(tapHotspot(s, 'hs-mud-pump-1')).toEqual({ ok: true, open: 'hs-mud-pump-1' });
     expect(tapHotspot(s, 'hs-mud-pump-1')).toEqual({ ok: true, open: null });
     expect(tapHotspot(s, 'hs-shaker').open).toBe('hs-shaker');
