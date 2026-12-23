@@ -1,1 +1,63 @@
-{}
+{
+ "replies": {
+  "next": "Moving on.",
+  "prev": "Going back.",
+  "noTour": "No tour is running right now. Say “start the tour”, and we will begin.",
+  "stop": "All right, stopping.",
+  "mud-path": "Starting the tour “Follow the mud”.",
+  "site-tour": "Starting the tour “Get to know the rig”.",
+  "find-game": "Starting the game “Find the equipment”.",
+  "quiz": "Starting the knowledge check. It is a self-check, not an exam.",
+  "walk": "Walking mode is on. Go wherever you like.",
+  "console": "Taking a seat at the console. The screens show a training model. Some equipment also has its own training mode.",
+  "noTraining": "This equipment has no exercise of its own yet. Here is its card.",
+  "overview": "Showing the whole rig.",
+  "night": "Switching to night.",
+  "day": "Switching to daylight.",
+  "sound-on": "Turning the sound on.",
+  "sound-off": "Turning the sound off.",
+  "voice-on": "Turning the voice on.",
+  "voice-off": "Turning the voice off.",
+  "lang-en": "The application is in English now.",
+  "lang-ru": "The application is in Russian now.",
+  "nothingToRepeat": "There is nothing to repeat yet. Ask me about any piece of equipment.",
+  "help": "I show the equipment, explain what it is for and who works with it, lead tours, and open the game, the knowledge check and the equipment exercises.",
+  "hello": "Hello! Ask me about the rig.",
+  "thanks": "You are welcome! Ask me anything else.",
+  "empty": "I did not catch that. Please say it again or type it.",
+  "noItem": "Which equipment do you mean? Name it or open its card.",
+  "noSuchItem": "I could not find that equipment on the model. Try another name for it.",
+  "numbers": "I do not give numbers or ratings: this training model has no verified data about real equipment.",
+  "procedure": "I do not give operating steps: this is a training model, not an instruction. On a real rig the crew follows approved procedures.",
+  "control": "I cannot operate equipment for you. Use the driller's panel for that. Some equipment also has its own training mode.",
+  "notUnderstood": "I did not understand the question. I only know the equipment of this rig."
+ },
+ "say": {
+  "show": "Showing: {title}.",
+  "operate": "Opening the training mode: {title}. This is a training model, not a real procedure.",
+  "parts": "Main parts: {list}.",
+  "try": "You can ask, for example: “{a}” or “{b}”.",
+  "example": "For example, say “{a}”."
+ },
+ "suggest": {
+  "help": [
+   "Show me the mud pump",
+   "Start the tour “Follow the mud”",
+   "Test my knowledge"
+  ],
+  "default": [
+   "Show me the drawworks",
+   "What is a blowout preventer?",
+   "Start the tour"
+  ],
+  "show": "Show me {name}",
+  "tell": "Tell me about {name}",
+  "operate": "Training mode: {title}"
+ },
+ "cluePrefix": "Find ",
+ "names": {
+  "hs-mud-pump-2": "the second mud pump",
+  "hs-bit": "the drill bit",
+  "hs-annulus": "the annulus"
+ }
+}
