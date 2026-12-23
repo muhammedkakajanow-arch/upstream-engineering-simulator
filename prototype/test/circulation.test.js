@@ -58,6 +58,16 @@ describe('illustrative circulation model', () => {
     expect(s.targetSpm).toBe(0);
   });
 
+  it('logs events as data with the model time, not as sentences', () => {
+    const { events } = runScript(script, 60);
+    expect(events).toEqual([
+      { t: 0, key: 'event.started', params: { spm: 60 } },
+      { t: 5, key: 'event.target', params: { spm: 70 } },
+      { t: 20, key: 'event.target', params: { spm: 60 } },
+      { t: 40, key: 'event.stopped' },
+    ]);
+  });
+
   it('rejects unknown commands', () => {
     expect(() => applyCommand(createState(), 'bogus')).toThrow();
   });

@@ -43,8 +43,10 @@ const round = (v, dp) => {
   return Math.round(v * f) / f;
 };
 
-function log(state, text) {
-  state.events.push({ t: round(state.time, 1), text });
+// An event is data: { t: model time, key, params? }. The sentence for the screen is made by
+// labText() in src/learn/labText.js; the model knows no language.
+function log(state, key, params) {
+  state.events.push({ t: round(state.time, 1), key, ...(params && { params }) });
   if (state.events.length > 50) state.events.shift();
 }
 
@@ -54,22 +56,22 @@ export function applyCommand(state, cmd) {
     case 'start':
       if (!state.pumpOn) {
         state.pumpOn = true;
-        log(state, `Circulation started (target ${state.targetSpm} SPM)`);
+        log(state, 'event.started', { spm: state.targetSpm });
       }
       break;
     case 'stop':
       if (state.pumpOn) {
         state.pumpOn = false;
-        log(state, 'Circulation stopped');
+        log(state, 'event.stopped');
       }
       break;
     case 'spmUp':
       state.targetSpm = clamp(state.targetSpm + PARAMS.spmStep, 0, PARAMS.spmMax);
-      log(state, `Target set to ${state.targetSpm} SPM`);
+      log(state, 'event.target', { spm: state.targetSpm });
       break;
     case 'spmDown':
       state.targetSpm = clamp(state.targetSpm - PARAMS.spmStep, 0, PARAMS.spmMax);
-      log(state, `Target set to ${state.targetSpm} SPM`);
+      log(state, 'event.target', { spm: state.targetSpm });
       break;
     default:
       throw new Error(`Unknown command: ${cmd}`);

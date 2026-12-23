@@ -1,1 +1,243 @@
-{}
+{
+ "note": "This is a self-check for your own use. It is not an exam or a certification, and it does not confirm any qualification or permission to work.",
+ "situation": "Training scenario.",
+ "topics": {
+  "mud": "The path of the mud",
+  "cleaning": "Cleaning the mud",
+  "hoist": "Mast and pipe",
+  "wellcontrol": "Well control and gas",
+  "power": "Power",
+  "crew": "People and roles"
+ },
+ "progress": "{n} of {count}",
+ "right": "Correct. {explain}",
+ "wrong": "Not quite. {explain}",
+ "score": "Correct answers: {correct} of {count}",
+ "result": {
+  "all": "All answers are correct. Try again: the questions will be different.",
+  "good": "A good result. Open the cards in the list to fill the gaps.",
+  "low": "There are things to review. Open the cards in the list, take a tour and try again."
+ },
+ "questions": {
+  "q-mud-purpose": {
+   "prompt": "Which of these does drilling mud do?",
+   "options": [
+    "It carries drilled rock to the surface",
+    "It glues the drill pipe together",
+    "It is the fuel for the generators",
+    "It takes the place of the casing"
+   ],
+   "explain": "Mud rises from the bit and carries the rock with it. It also cools the bit and holds back the pressure of the formations."
+  },
+  "q-pump-purpose": {
+   "prompt": "What does a mud pump do?",
+   "options": [
+    "It sends mud under pressure into the drill string",
+    "It pumps oil out of the well",
+    "It lifts pipe to the rig floor",
+    "It separates gas from the mud"
+   ],
+   "explain": "The pump takes mud from the tanks and pushes it through the standpipe into the drill string. It does not produce oil during drilling."
+  },
+  "q-way-down": {
+   "prompt": "How does mud get from the top drive to the bit?",
+   "options": [
+    "Inside the drill pipe",
+    "Outside the pipe, along the wall of the well",
+    "Through a separate hose next to the drill string",
+    "Through the flowline"
+   ],
+   "explain": "Drill pipe is hollow. Mud goes down inside it and comes back up on the outside."
+  },
+  "q-way-up": {
+   "prompt": "Where does the mud come back up to the surface?",
+   "options": [
+    "Between the drill string and the wall of the well",
+    "Inside the drill pipe",
+    "Inside the rotary hose",
+    "Through the standpipe"
+   ],
+   "explain": "This space is called the annulus. The standpipe, the hose and the pipe carry mud the other way, toward the bit."
+  },
+  "q-shaker-top": {
+   "prompt": "What stays on top of the shale shaker screens?",
+   "options": [
+    "Pieces of drilled rock",
+    "Cleaned mud",
+    "Diesel fuel",
+    "Gas from the well"
+   ],
+   "explain": "Mud passes through the screens and runs down into the tank. The rock stays on top and slides off into the cuttings bin."
+  },
+  "q-drawworks": {
+   "prompt": "What raises and lowers the top drive together with the drill string?",
+   "options": [
+    "The drawworks with the drilling line",
+    "The mud pump",
+    "The truck crane",
+    "The blowout preventer control unit"
+   ],
+   "explain": "The drawworks winds in the line. The line runs over the crown block to the traveling block, and the top drive hangs from the traveling block."
+  },
+  "q-crown": {
+   "prompt": "Where is the crown block?",
+   "options": [
+    "At the very top of the mast",
+    "Under the rig floor",
+    "In the driller's cabin",
+    "Inside the mud pump"
+   ],
+   "explain": "The crown block sits at the top of the mast. Its sheaves guide the drilling line down to the traveling block."
+  },
+  "q-casing": {
+   "prompt": "Why is casing run into the well?",
+   "options": [
+    "To support the walls and keep the formations apart",
+    "To rotate the bit",
+    "To store a reserve of drilling mud",
+    "To bring electricity to the bit"
+   ],
+   "explain": "Casing is run into a finished section of the well and cemented in place. The bit is rotated by a different string, the drill string."
+  },
+  "q-bop": {
+   "prompt": "What are the blowout preventers for?",
+   "options": [
+    "To close the well if gas or oil flows into it",
+    "To clean sand out of the mud",
+    "To rotate the drill string",
+    "To store a reserve of water"
+   ],
+   "explain": "The blowout preventers stand on the wellhead. They are open during normal work and can close the well in case of danger."
+  },
+  "q-gas-way": {
+   "prompt": "Where does the gas go from the mud-gas separator?",
+   "options": [
+    "To the flare",
+    "Back into the drill string",
+    "Into the fuel tank",
+    "Into the mud tanks"
+   ],
+   "explain": "The gas goes through a separate line to the flare, where it is burned. The mud goes back to the tanks after the gas has been separated from it."
+  },
+  "q-derrickman": {
+   "prompt": "Who works on the racking board when pipe is pulled out of the well?",
+   "options": [
+    "The derrickhand",
+    "The mud engineer",
+    "The crane operator",
+    "The electrician"
+   ],
+   "explain": "The derrickhand guides the tops of the stands between the fingers of the racking board."
+  },
+  "q-mud-engineer": {
+   "prompt": "Who decides which additives the drilling mud needs?",
+   "options": [
+    "The mud engineer",
+    "The derrickhand",
+    "The rig mechanic",
+    "The rigger"
+   ],
+   "explain": "The mud engineer checks the properties of the mud and chooses the additives. The rig crew pours the powders into the mixing hopper."
+  },
+  "q-order-down": {
+   "prompt": "Put the path of the mud in order, from storage to the bottom of the well.",
+   "explain": "The pump takes mud from the tanks and sends it up the standpipe. From there it goes down inside the drill string to the bit."
+  },
+  "q-order-up": {
+   "prompt": "Put the return path of the mud in order, from the bottom of the well to the mud tanks.",
+   "explain": "Mud rises through the annulus and runs down the flowline to the shale shaker. Cleaned, it returns to the tanks."
+  },
+  "q-order-gas": {
+   "prompt": "The blowout preventers are closed, and mud with gas is coming out of the well. Put the path of the gas in order.",
+   "explain": "The flow leaves through a side outlet to the choke manifold and then goes to the separator. There the gas is separated and goes to the flare."
+  },
+  "q-order-power": {
+   "prompt": "Put the path of the energy in order, from the fuel to the mud pump.",
+   "explain": "Diesel engines burn the fuel and turn the generators. The current goes to the variable-frequency drives, and from there to the pump motor."
+  },
+  "q-find-shaker": {
+   "prompt": "On the model, point out the equipment that cleans rock out of the mud first.",
+   "explain": "This is the shale shaker. It stands on the end tank, and the flowline leads to it."
+  },
+  "q-find-pump": {
+   "prompt": "On the model, point out a machine that puts the mud under pressure.",
+   "explain": "This is a mud pump. There are two on the site, and either one is right."
+  },
+  "q-find-bop": {
+   "prompt": "On the model, point out the equipment that closes the well.",
+   "explain": "This is the blowout preventer stack. It stands on the wellhead, under the rig floor. The unit with the red bottles only supplies it with hydraulic fluid under pressure."
+  },
+  "q-find-drawworks": {
+   "prompt": "On the model, point out the machine that winds in the drilling line.",
+   "explain": "This is the drawworks. It stands on the rig floor next to the driller's cabin."
+  },
+  "q-find-generators": {
+   "prompt": "On the model, point out where the electricity is made.",
+   "explain": "These are the containers with the diesel generators. The container next to them only distributes the electricity."
+  },
+  "q-find-cabin": {
+   "prompt": "On the model, point out the driller's workplace.",
+   "explain": "This is the cabin on the rig floor. From here the driller controls the drawworks, the top drive and the pumps."
+  },
+  "q-less-returns": {
+   "prompt": "Training scenario. The pumps run steadily, but less mud comes back from the well than goes into it. There are no leaks on the surface. What can this mean?",
+   "options": [
+    "Some of the mud is going into the rock",
+    "The shale shaker cleans the mud too well",
+    "The top drive is turning too fast",
+    "The generators supply too little electricity"
+   ],
+   "explain": "Mud can escape into cracks and pores in the rock. Drillers call this lost circulation."
+  },
+  "q-check-first": {
+   "prompt": "Training scenario. Less mud seems to come back than goes in. Which readings help to find out whether this is true?",
+   "options": [
+    "The level in the tanks, flow in and flow out",
+    "The fuel supply and the generator load",
+    "The number of joints on the pipe racks",
+    "The wind speed and the weather"
+   ],
+   "explain": "Mud moves in a loop, so three places are compared: how much went in, how much came back and how much is left in the tanks. If all three agree, mud really is being lost."
+  },
+  "q-more-returns": {
+   "prompt": "Training scenario. The pump output has not changed, but more mud comes out of the well than is pumped into it. What can this mean?",
+   "options": [
+    "Gas, oil or water from the formation is entering the well",
+    "The bit has become dull",
+    "The mud is cleaner after the shale shaker",
+    "The rotary hose has become longer"
+   ],
+   "explain": "The extra volume has to come from somewhere. Most likely, fluid from the formation is pushing the mud up. That is why the return flow is watched all the time."
+  },
+  "q-weak-pump": {
+   "prompt": "Training scenario. The pump makes as many strokes as before, but the standpipe pressure has dropped and less mud is delivered. Where is the most likely cause?",
+   "options": [
+    "In the pump itself: valves or pistons are letting mud through",
+    "In the mud-gas separator",
+    "On the racking board",
+    "In the cuttings bins"
+   ],
+   "explain": "Worn valves and pistons let some of the mud slip back. The pump runs as before but delivers less."
+  },
+  "q-blocked-screens": {
+   "prompt": "Training scenario. Mud does not pass down through the shale shaker but runs off with the rock into the bin. What has most likely happened?",
+   "options": [
+    "The screens are clogged, and the mud cannot get through in time",
+    "The diesel fuel has run out",
+    "The blowout preventers have closed",
+    "The drill string has become too long"
+   ],
+   "explain": "A clogged screen lets little mud through, so mud leaves together with the rock and is wasted."
+  },
+  "q-blackout": {
+   "prompt": "Training scenario. All at once the lights on the rig went out, and the pumps and the drawworks stopped. Which part of the rig is the logical place to start looking for the cause?",
+   "options": [
+    "The power system: generators and power distribution",
+    "The mud pumps",
+    "The drawworks",
+    "The shale shaker"
+   ],
+   "explain": "Everything stopped at once, so the cause is a shared one. All these machines get their electricity from one place, the power system."
+  }
+ }
+}

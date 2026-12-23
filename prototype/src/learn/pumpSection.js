@@ -1,33 +1,27 @@
-// «Насос в разрезе» (ROADMAP 1d.8): content and motion of the cut-open mud pump. Data and pure
-// functions: no DOM, no three.js, no simulation. ILLUSTRATIVE (Class C): one cylinder of a generic
+// The mud pump cut open (ROADMAP 1d.8): content and motion. Structure and pure functions: no DOM,
+// no three.js, no simulation. Texts: src/i18n/locales/<lang>/pump.json. ILLUSTRATIVE (Class C): one cylinder of a generic
 // piston pump, proportions and lengths are chosen for the picture, the pace is slowed down.
 // Nothing here calculates displacement, pressure or efficiency.
 
-export const PUMP_NOTE = 'Схема (класс C): показан один цилиндр из трёх, размеры и скорость условные. Подача и давление здесь не рассчитываются.';
+import { bindText, onLang, t } from '../i18n/i18n.js';
+import { unspeakable } from './speakable.js';
+
+/** Live bindings: importers always see these two in the current language. */
+export let PUMP_NOTE = t('pump.note');
+export let TRIPLEX = t('pump.triplex');
+onLang(() => { PUMP_NOTE = t('pump.note'); TRIPLEX = t('pump.triplex'); });
 
 // drawing units, x towards the fluid end, origin at the crankshaft
 export const PUMP = { crank: 0.95, rod: 3.5, pistonOffset: 2.75, chamberX0: 7.55, chamberX1: 9.35, bore: 0.62, valveX: 8.55, suctionY: -1.25, dischargeY: 1.25, lift: 0.26, manifoldY: 2.75 };
 
-export const PUMP_PARTS = [
-  { id: 'crank', name: 'Коленчатый вал', text: 'Двигатель вращает вал. Кривошип превращает вращение в движение вперёд и назад.' },
-  { id: 'conrod', name: 'Шатун', text: 'Соединяет вал с крейцкопфом. Один его конец ходит по кругу, другой — по прямой.' },
-  { id: 'crosshead', name: 'Крейцкопф', text: 'Скользит по направляющим и держит шток ровно, чтобы поршень не перекашивало.' },
-  { id: 'piston', name: 'Поршень со штоком', text: 'Назад — засасывает раствор, вперёд — выталкивает. Резиновые манжеты прижимаются к втулке и не пускают раствор мимо.' },
-  { id: 'liner', name: 'Цилиндровая втулка', text: 'Сменная гильза, в которой ходит поршень. Чем она шире, тем больше раствора насос подаёт за один ход.' },
-  { id: 'suction', name: 'Всасывающий клапан', text: 'Открывается, когда поршень идёт назад, и впускает раствор снизу. Когда поршень давит, клапан закрыт.' },
-  { id: 'discharge', name: 'Нагнетательный клапан', text: 'Открывается, когда поршень давит, и выпускает раствор вверх, в нагнетательную линию. При всасывании закрыт.' },
-  { id: 'dampener', name: 'Компенсатор', text: 'За резиновой диафрагмой — сжатый газ. Он пружинит и сглаживает толчки давления.' },
-];
+export const PUMP_PARTS = ['crank', 'conrod', 'crosshead', 'piston', 'liner', 'suction', 'discharge', 'dampener']
+  .map((id) => bindText({ id }, 'pump.parts.' + id, ['name', 'text']));
 
 export const STAGES = {
-  suction: { title: 'Всасывание', text: 'Поршень идёт назад. Нижний клапан открыт, раствор входит в цилиндр. Верхний клапан закрыт.' },
-  discharge: { title: 'Нагнетание', text: 'Поршень идёт вперёд. Нижний клапан закрыт, верхний открыт, раствор уходит в линию.' },
+  suction: bindText({}, 'pump.stages.suction', ['title', 'text']),
+  discharge: bindText({}, 'pump.stages.discharge', ['title', 'text']),
 };
-export const WORN = {
-  title: 'Изношенный нагнетательный клапан',
-  text: 'Клапан закрывается неплотно. При всасывании часть раствора возвращается из линии в цилиндр. Насос делает столько же ходов, а подаёт меньше.',
-};
-export const TRIPLEX = 'На насосе три таких цилиндра. Они работают по очереди, поэтому поток получается почти ровным.';
+export const WORN = bindText({}, 'pump.worn', ['title', 'text']);
 
 /** Positions for a crank angle a (radians; 0 = piston at the fluid end). */
 export function pumpPose(a) {
@@ -72,14 +66,15 @@ export function pumpMud(a, seed, worn = false) {
   return { pos: along([rest, [P.valveX + (r1 > 0.5 ? 0.34 : -0.34), P.dischargeY, z], [P.valveX + 0.2, P.manifoldY, z], [P.valveX + 3.4, P.manifoldY + (r2 - 0.5) * 0.5, z]], t), kind: 'out' };
 }
 
+/** Checks the texts of the current language; returns a list of problems (empty = valid). */
 export function validatePumpSection() {
   const errors = [];
   const ids = new Set();
   for (const p of PUMP_PARTS) {
     if (ids.has(p.id)) errors.push(p.id + ': duplicate');
     ids.add(p.id);
-    if (!p.name || !p.text || /\d/.test(p.name + p.text)) errors.push(p.id + ': empty or has a digit');
   }
-  for (const t of [...Object.values(STAGES), WORN]) if (/\d/.test(t.title + t.text)) errors.push(t.title + ': digit');
+  const texts = [...PUMP_PARTS.map((p) => [p.id, p.name, p.text]), ...Object.entries(STAGES).map(([id, s]) => [id, s.title, s.text]), ['worn', WORN.title, WORN.text], ['triplex', TRIPLEX]];
+  for (const [id, ...list] of texts) for (const x of list) if (!x || unspeakable(x)) errors.push(id + ': empty or cannot be spoken as written');
   return errors;
 }

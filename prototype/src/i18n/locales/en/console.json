@@ -1,1 +1,46 @@
-{}
+{
+ "note": "This is an exercise on a training model (Class C), not a procedure for a real rig.",
+ "progress": "Step {n} of {count}",
+ "done": "Done",
+ "button": {
+  "start": "Start pumps",
+  "stop": "Stop pumps"
+ },
+ "steps": {
+  "steady": {
+   "title": "Wait for steady circulation",
+   "text": "Look at the right-hand screen. The blue line is flow in from the pumps, the orange line is the return flow from the well. Wait until they meet.",
+   "why": "When the two lines match, as much mud comes out of the well as is pumped into it."
+  },
+  "raise": {
+   "title": "Raise the pump rate",
+   "text": "Tap “+” twice and watch the left-hand screen: the pump rate rises gradually, and the standpipe pressure rises with it.",
+   "why": "The more mud moves through the same pipe, the greater the resistance. That is why pressure rises faster than flow."
+  },
+  "lag": {
+   "title": "Spot the lag",
+   "text": "Flow in has already gone up, but the return flow is behind. Wait until the orange line catches up with the blue one.",
+   "why": "The return flow does not respond at once. While it lags, there is slightly less mud in the tanks. This is normal after a change of pump rate, not a fault."
+  },
+  "stop": {
+   "title": "Stop the pumps",
+   "text": "Tap “Stop pumps” and see which disappears first: the pressure or the return flow.",
+   "why": "The pumps stopped, and the pressure was gone together with flow in. But mud is still coming out of the well."
+  },
+  "drain": {
+   "title": "Wait for the return flow to die away",
+   "text": "The pumps are off. Watch the orange line: it falls gradually.",
+   "why": "After the pumps stop, the return flow should die away. In this model it always does. On a real rig, return flow that does not stop is an immediate warning sign."
+  }
+ },
+ "help": {
+  "pumpsOff": "The pumps are stopped. Start them to continue.",
+  "zeroRate": "The pump rate is set to zero. Raise it.",
+  "noRoom": "The pump rate is already close to the maximum. Lower it: you will need room to raise it later.",
+  "raiseMore": "Raise it a little more.",
+  "speedingUp": "The pumps are speeding up…",
+  "pumpsOn": "The pumps are still running.",
+  "slowingDown": "The pumps are slowing down…",
+  "pumpsOnAgain": "The pumps are running again. Stop them to see the return flow die away."
+ }
+}
