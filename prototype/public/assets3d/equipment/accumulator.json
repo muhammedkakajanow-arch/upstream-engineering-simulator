@@ -1,0 +1,14 @@
+{
+ "schema": "use.equipment/1",
+ "class": "C (illustrative)",
+ "model": "Control unit of the preventers with accumulator bottles",
+ "bounds": [[9.87, 0.0, -10.85], [14.12, 1.95, -9.15]],
+ "moves": {},
+ "anchors": {
+  "bottles": [12.0, 2.05, -10.42],
+  "panel": [12.95, 1.967, -9.58],
+  "pumps": [10.75, 1.2, -9.58],
+  "tank": [13.45, 0.75, -9.22]
+ },
+ "view": {"az": -0.45, "el": 0.28, "dist": 5.4}
+}

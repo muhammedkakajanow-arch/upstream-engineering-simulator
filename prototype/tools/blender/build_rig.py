@@ -32,6 +32,7 @@ import math
 import os
 import re
 import sys
+from contextlib import contextmanager
 
 import bpy  # noqa: E402  (must precede bmesh)
 import bmesh
@@ -108,12 +109,22 @@ class Asset:
     def __init__(self):
         self.parts = {}
         self.tris_by_node = {}  # filled by export(), after vertex welding
+        self.group = 'static'  # node that receives 'static' geometry, see far()
 
     def bm(self, node, mat):
-        key = (node, mat)
+        key = (self.group if node == 'static' else node, mat)
         if key not in self.parts:
             self.parts[key] = bmesh.new()
         return self.parts[key]
+
+
+@contextmanager
+def far(a, node):
+    """Simple version of a machine in a node group of its own ('far_pump1', ...), so that the app
+    can hide it while the close-up model of build_equipment_a.py is shown (ROADMAP 1e.4)."""
+    a.group = node
+    yield
+    a.group = 'static'
 
 
 def _faces(verts):
@@ -335,9 +346,11 @@ def build_substructure(a):
     gate(a, (6.15, y, 1.3), (6.15, y, 0.0))
     rail(a, (6.15, y, -7.95), (6.15, y, -7.6))
     gate(a, (6.15, y, -7.6), (6.15, y, -6.0), swing=-math.pi / 2)  # stands open, inwards
-    build_drawworks(a)
+    with far(a, 'far_drawworks'):
+        build_drawworks(a)
     build_cabin(a)
-    build_bop(a)
+    with far(a, 'far_bop'):
+        build_bop(a)
     build_vdoor(a)
     build_stairs(a)
     build_doghouse(a)
@@ -354,7 +367,8 @@ def build_drawworks(a):
         for k in range(6):
             cyl(a, 'Paint_Grey', (-5.25, y + 1.0, s * (2.0 + 0.13 * k)), 0.5, 0.03, axis='z', seg=20)
     box(a, 'Paint_Blue', (-5.0, y + 1.95, 0), (1.4, 0.08, 2.5))
-    # fast line drum -> crown (static, illustrative)
+    # fast line drum -> crown (illustrative); stays visible with either version of the drawworks
+    a.group = 'static'
     rod(a, 'Wire', (-4.3, y + 1.6, 0.3), (-1.2, FLOOR_Y + MAST_H - 0.6, 0.35), 0.02, 5)
 
 
@@ -786,9 +800,11 @@ def build_site(a):
     for cx in (3.0, -8.75, -20.5):
         build_tank(a, cx, 14.0, agitators=((2.75,) if cx == 3.0 else (-2.75, 2.75)),
                    suction_x=None if cx == 3.0 else cx + 3.0)
-    build_shaker(a, 0.5, 14.1)
-    build_pump(a, 1, -14.0, 22.0)
-    build_pump(a, 2, -4.0, 22.0)
+    with far(a, 'far_shaker'):
+        build_shaker(a, 0.5, 14.1)
+    for n, px in ((1, -14.0), (2, -4.0)):
+        with far(a, f'far_pump{n}'):
+            build_pump(a, n, px, 22.0)
     # power area
     for i, (mat, kind) in enumerate((('Container_Yellow', 'gen'), ('Container_Yellow', 'gen'),
                                      ('Container_Yellow', 'gen'), ('Container_White', 'vfd'))):
@@ -798,11 +814,12 @@ def build_site(a):
         box(a, 'Paint_Dark', (-29.0 + dx, 0.45, 17.5), (0.4, 0.9, 2.2))
     # (0.4 flat cable channel VFD -> substructure replaced by instanced ladder trays, see build_power_lighting)
     # BOP control (accumulator) unit
-    box(a, 'Paint_Red', (12.0, 0.15, -10.0), (4.2, 0.3, 1.7))
-    for i in range(8):
-        for s in (-1, 1):
-            cyl(a, 'Paint_Red', (10.3 + i * 0.48, 1.0, -10.0 + s * 0.42), 0.17, 1.4, seg=14)
-    box(a, 'Paint_Grey', (12.0, 2.0, -10.0), (4.0, 0.15, 1.6))
+    with far(a, 'far_accumulator'):
+        box(a, 'Paint_Red', (12.0, 0.15, -10.0), (4.2, 0.3, 1.7))
+        for i in range(8):
+            for s in (-1, 1):
+                cyl(a, 'Paint_Red', (10.3 + i * 0.48, 1.0, -10.0 + s * 0.42), 0.17, 1.4, seg=14)
+        box(a, 'Paint_Grey', (12.0, 1.775, -10.0), (4.0, 0.15, 1.6))  # head frame rests on the bottles
     # light towers
     for (lx, lz) in ((15.0, 12.0), (-21.0, -13.0)):
         box(a, 'Paint_Yellow', (lx, 0.8, lz), (3.0, 1.0, 1.5), bevel=0.04)

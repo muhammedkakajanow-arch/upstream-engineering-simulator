@@ -1,0 +1,34 @@
+{
+ "schema": "use.equipment/1",
+ "class": "C (illustrative)",
+ "model": "Horizontal triplex mud pump with belt drive",
+ "bounds": [[-17.52, 0.0, 20.56], [-10.48, 3.572, 23.466]],
+ "moves": {
+  "rod1": {"kind": "slide", "axis": [1.0, 0.0, 0.0], "range": [-0.16, 0.16], "rest": 0.0, "nodes": ["move_rod1__Steel_Bare"]},
+  "rod2": {"kind": "slide", "axis": [1.0, 0.0, 0.0], "range": [-0.16, 0.16], "rest": 0.0, "nodes": ["move_rod2__Steel_Bare"]},
+  "rod3": {"kind": "slide", "axis": [1.0, 0.0, 0.0], "range": [-0.16, 0.16], "rest": 0.0, "nodes": ["move_rod3__Steel_Bare"]},
+  "suction_valve": {"kind": "lever", "axis": [1.0, 0.0, 0.0], "range": [-1.5708, 0.0], "rest": 0.0, "nodes": ["move_suction_valve__Paint_Red"]},
+  "discharge_valve": {"kind": "wheel", "axis": [1.0, 0.0, 0.0], "range": [-18.8496, 0.0], "rest": 0.0, "nodes": ["move_discharge_valve__Paint_Red", "move_discharge_valve__Steel_Bare"]},
+  "bleed_valve": {"kind": "lever", "axis": [0.0, 1.0, 0.0], "range": [0.0, 1.5708], "rest": 0.0, "nodes": ["move_bleed_valve__Paint_Red"]},
+  "needle": {"kind": "needle", "axis": [-1.0, 0.0, 0.0], "range": [0.0, 4.7124], "rest": 0.0, "nodes": ["move_needle__Rubber"]},
+  "sheave": {"kind": "spin", "axis": [0.0, 0.0, 1.0], "range": null, "rest": 0.0, "nodes": ["move_sheave__Steel_Bare"]}
+ },
+ "anchors": {
+  "power_end": [-14.3, 2.86, 22.0],
+  "belt_guard": [-15.55, 2.02, 23.4],
+  "motors": [-16.55, 2.55, 21.95],
+  "crossheads": [-13.15, 2.05, 22.0],
+  "liners": [-12.32, 1.5, 22.65],
+  "suction_valve": [-11.22, 0.72, 20.8],
+  "suction_manifold": [-11.38, 0.66, 22.33],
+  "valve_covers": [-11.86, 1.95, 22.0],
+  "discharge_manifold": [-11.45, 2.5, 22.1],
+  "discharge_valve": [-10.82, 2.56, 21.035],
+  "relief_valve": [-11.45, 2.72, 23.075],
+  "bleed_valve": [-11.14, 2.46, 22.325],
+  "dampener": [-11.45, 3.64, 22.75],
+  "gauge": [-11.32, 2.9, 21.67]
+ },
+ "view": {"az": 0.85, "el": 0.32, "dist": 7.6},
+ "copies": [[10.0, 0.0, 0.0]]
+}

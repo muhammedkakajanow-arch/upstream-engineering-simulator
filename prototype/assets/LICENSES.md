@@ -42,5 +42,11 @@ They contain no third-party geometry or textures, no brand names, logos or reada
 reproduce any manufacturer's product. All shapes, sizes, routes and positions are
 **ILLUSTRATIVE (Class C)** and carry no ratings.
 
+**Close-up equipment models, part A (project-generated, not third-party):** `equipment/mud_pump`,
+`equipment/shale_shaker`, `equipment/bop_stack`, `equipment/bop_cut` and `equipment/accumulator`
+(`.glb` and `.json`) are produced by `tools/blender/build_equipment_a.py` and
+`tools/blender/equip_solid.py`. Generic machines of their type: no third-party geometry, no names or
+logos, no manufacturer's design, no real dimension, rating or setting. **ILLUSTRATIVE (Class C)**.
+
 Downloaded on 2026-12-18 via the Poly Haven public API (`api.polyhaven.com`, `dl.polyhaven.org`).
 Licence reference: https://polyhaven.com/license
