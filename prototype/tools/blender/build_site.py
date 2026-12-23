@@ -6,7 +6,8 @@ Run with Blender's Python (bpy 4.x/5.x), headless:
 
 Outputs (glTF 2.0 binary, Y-up, metres):
     site_main.glb      one-off static geometry, nodes "<zone>__Site_VC" with the zones well,
-                       mud, camp, yard, pit, field (frustum culling), plus camp__Site_Window
+                       mud, camp, yard, pit, field (frustum culling), far_choke (simple choke
+                       manifold, hidden near its close-up model), plus camp__Site_Window
                        and camp__Lamp with the few window and lamp quads of all zones
     site_kit.glb       repeated parts, each once at the origin, nodes "<kit>__<material>"
     site_details.json  placements of the kit parts, schema use.rig-details/1 (same format and
@@ -260,6 +261,7 @@ def build_choke(a):
 
     # --- manifold skid, 4.0 x 2.2, x 9.5..13.5, z 4.1..6.3
     a.key = 'choke_manifold'
+    a.node = 'far_choke'  # hidden while the close-up model equipment/choke_manifold.glb is shown (1e.4)
     D = 'dgrey'
     for z in (4.18, 6.22):
         ibeam(a, D, (9.5, 0, z), (13.5, 0, z), 0.22, 0.16)
@@ -306,6 +308,7 @@ def build_choke(a):
         box(a, D, (x, y - 0.12, 5.2), (0.1, 0.08, 1.7))
 
     # --- outlet to the gas separator
+    a.node = 'well'
     a.key = 'separator_lines'
     tube(a, G, [(13.1, y, 6.2), (13.1, y, 7.45), (13.1, 3.7, 7.45), (11.75, 3.7, 7.45), (11.75, 3.7, 8.86)], R, 12, bend=0.25)
     flange(a, (13.1, y, 6.3), Z, R, 0.045, G, 8)

@@ -43,7 +43,7 @@ const tris = (g, node) => g.doc.accessors[meshOf(g, node).indices].count / 3;
 const total = (g) => g.doc.nodes.reduce((s, n) => s + tris(g, n), 0);
 
 const MATERIALS = ['Site_VC', 'Site_Window', 'Lamp'];
-const ZONES = ['well', 'mud', 'camp', 'yard', 'pit', 'field'];
+const ZONES = ['well', 'mud', 'camp', 'yard', 'pit', 'field', 'far_choke']; // far_choke: simple choke manifold, hidden near its close-up model
 const VEHICLES = ['pickup', 'crew_bus', 'dump_truck', 'tanker_truck', 'pipe_truck', 'telehandler'];
 const CREW = ['crew_torso', 'crew_armL', 'crew_armR', 'crew_legL', 'crew_legR'];
 // one footprint per row of the site plan
@@ -99,7 +99,7 @@ describe('site assets: files and materials', () => {
   it('stays inside the triangle, mesh and size budgets', () => {
     expect(total(main)).toBeLessThanOrEqual(60000);
     expect(total(crew)).toBeLessThanOrEqual(1500);
-    expect(main.doc.nodes.length).toBeLessThanOrEqual(8);
+    expect(main.doc.nodes.length).toBeLessThanOrEqual(9);
     const limit = (k) => (VEHICLES.includes(k) ? 4000 : k.startsWith('camp_wagon') ? 1200 : 620);
     let drawn = 0;
     for (const [id, def] of Object.entries(plan.kits)) {

@@ -1,0 +1,28 @@
+{
+ "schema": "use.equipment/1",
+ "class": "C (illustrative)",
+ "model": "Standpipe manifold",
+ "file": "standpipe_manifold.glb",
+ "units": "m",
+ "bounds": [[-6.016, 7.0, -4.218], [-3.05, 8.278, -2.949]],
+ "moves": {
+  "sp_valve_a": {"kind": "wheel", "axis": [0.0, 1.0, 0.0], "range": [-25.1327, 0.0], "rest": 0.0, "nodes": ["move_sp_valve_a__Paint_Red"]},
+  "sp_valve_b": {"kind": "wheel", "axis": [0.0, 1.0, 0.0], "range": [-25.1327, 0.0], "rest": 0.0, "nodes": ["move_sp_valve_b__Paint_Red"]},
+  "needle": {"kind": "needle", "axis": [0.0, 0.0, -1.0], "range": [0.0, -4.7124], "rest": 0.0, "nodes": ["move_needle__Paint_Red"]},
+  "sp_bleed": {"kind": "lever", "axis": [0.0, 1.0, 0.0], "range": [0.0, -1.5708], "rest": 0.0, "nodes": ["move_sp_bleed__Paint_Red"]}
+ },
+ "anchors": {
+  "sp_valve_a": [-4.95, 8.32, -4.0],
+  "sp_valve_b": [-3.42, 8.32, -4.0],
+  "needle": [-4.13, 8.32, -4.0],
+  "sp_bleed": [-4.13, 7.813, -3.5],
+  "standpipe": [-2.95, 8.55, -2.8],
+  "sensor": [-3.93, 8.02, -4.0]
+ },
+ "view": {
+  "az": 3.49,
+  "el": 0.45,
+  "dist": 3.6,
+  "target": [-4.53, 7.64, -3.58]
+ }
+}

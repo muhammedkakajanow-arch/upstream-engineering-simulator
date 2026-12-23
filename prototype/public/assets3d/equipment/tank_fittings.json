@@ -1,0 +1,55 @@
+{
+ "schema": "use.equipment/1",
+ "class": "C (illustrative)",
+ "model": "Mud tank fittings",
+ "file": "tank_fittings.glb",
+ "units": "m",
+ "bounds": [[-28.197, -0.001, 12.66], [7.7, 4.56, 17.12]],
+ "moves": {
+  "agitator1": {"kind": "spin", "axis": [0.0, 1.0, 0.0], "range": null, "rest": 0.0, "nodes": ["move_agitator1__Steel_Bare"]},
+  "agitator2a": {"kind": "spin", "axis": [0.0, 1.0, 0.0], "range": null, "rest": 0.0, "nodes": ["move_agitator2a__Steel_Bare"]},
+  "agitator2b": {"kind": "spin", "axis": [0.0, 1.0, 0.0], "range": null, "rest": 0.0, "nodes": ["move_agitator2b__Steel_Bare"]},
+  "agitator3a": {"kind": "spin", "axis": [0.0, 1.0, 0.0], "range": null, "rest": 0.0, "nodes": ["move_agitator3a__Steel_Bare"]},
+  "agitator3b": {"kind": "spin", "axis": [0.0, 1.0, 0.0], "range": null, "rest": 0.0, "nodes": ["move_agitator3b__Steel_Bare"]},
+  "tank2_suction": {"kind": "lever", "axis": [0.0, 1.0, 0.0], "range": [1.5708, 0.0], "rest": 0.0, "nodes": ["move_tank2_suction__Paint_Red", "move_tank2_suction__Rubber"]},
+  "tank3_suction": {"kind": "lever", "axis": [0.0, 1.0, 0.0], "range": [1.5708, 0.0], "rest": 0.0, "nodes": ["move_tank3_suction__Paint_Red", "move_tank3_suction__Rubber"]},
+  "tank1_suction": {"kind": "lever", "axis": [0.0, 1.0, 0.0], "range": [0.0, -1.5708], "rest": 0.0, "nodes": ["move_tank1_suction__Paint_Red", "move_tank1_suction__Rubber"]},
+  "equalizer12": {"kind": "lever", "axis": [0.0, 1.0, 0.0], "range": [1.5708, 0.0], "rest": 0.0, "nodes": ["move_equalizer12__Paint_Red", "move_equalizer12__Rubber"]},
+  "equalizer23": {"kind": "lever", "axis": [0.0, 1.0, 0.0], "range": [1.5708, 0.0], "rest": 0.0, "nodes": ["move_equalizer23__Paint_Red", "move_equalizer23__Rubber"]},
+  "level1": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [-0.42, 0.42], "rest": 0.0, "nodes": ["move_level1__Paint_Red", "move_level1__Steel_Bare"]},
+  "level2": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [-0.42, 0.42], "rest": 0.0, "nodes": ["move_level2__Paint_Red", "move_level2__Steel_Bare"]},
+  "level3": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [-0.42, 0.42], "rest": 0.0, "nodes": ["move_level3__Paint_Red", "move_level3__Steel_Bare"]}
+ },
+ "anchors": {
+  "agitator1": [5.75, 3.72, 14.0],
+  "agitator2a": [-11.5, 3.72, 14.0],
+  "agitator2b": [-6.0, 3.72, 14.0],
+  "agitator3a": [-23.25, 3.72, 14.0],
+  "agitator3b": [-17.75, 3.72, 14.0],
+  "tank2_suction": [-5.75, 1.172, 16.6],
+  "tank3_suction": [-17.5, 1.172, 16.6],
+  "tank1_suction": [-1.6, 1.172, 15.685],
+  "equalizer12": [-2.875, 1.395, 13.0],
+  "equalizer23": [-14.625, 1.395, 13.0],
+  "level1": [7.55, 4.32, 12.74],
+  "level2": [-9.55, 4.32, 12.74],
+  "level3": [-21.3, 4.32, 12.74],
+  "mud_gun": [-7.35, 3.49, 15.25],
+  "deck": [-8.75, 3.02, 13.3],
+  "hopper": [-27.6, 2.0, 13.6],
+  "charge_pump": [-26.92, 0.95, 13.19]
+ },
+ "view": {
+  "az": 0.35,
+  "el": 0.42,
+  "dist": 26.0,
+  "target": [-10.25, 2.28, 14.89]
+ },
+ "views": {
+  "hopper": {"az": -1.0, "el": 0.4, "dist": 4.2, "target": [-27.3, 0.9, 13.6]},
+  "agitators": {"az": 0.4, "el": 0.45, "dist": 3.2, "target": [-5.8, 3.15, 14.0]},
+  "suction": {"az": 0.8, "el": 0.5, "dist": 2.8, "target": [-5.75, 0.75, 16.5]},
+  "equalizer": {"az": 3.3, "el": 0.15, "dist": 2.6, "target": [-2.875, 1.1, 13.0]},
+  "level": {"az": 0.3, "el": 0.2, "dist": 2.4, "target": [-9.55, 3.5, 12.75]}
+ }
+}

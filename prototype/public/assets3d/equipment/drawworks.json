@@ -1,0 +1,27 @@
+{
+ "schema": "use.equipment/1",
+ "class": "C (illustrative)",
+ "model": "Drawworks",
+ "file": "drawworks.glb",
+ "units": "m",
+ "bounds": [[-6.0, 7.0, -2.81], [-3.4, 9.181, 2.81]],
+ "moves": {
+  "drum": {"kind": "spin", "axis": [0.0, 0.0, 1.0], "range": null, "rest": 0.0, "nodes": ["move_drum__Paint_Blue", "move_drum__Steel_Bare", "move_drum__Wire"]},
+  "brake": {"kind": "slide", "axis": [0.0, 0.0, -1.0], "range": [0.012, 0.0], "rest": 0.0, "nodes": ["move_brake__Rubber", "move_brake__Steel_Bare"]}
+ },
+ "anchors": {
+  "drum": [-4.5, 8.65, -0.3],
+  "brake": [-3.58, 7.95, 1.13],
+  "gearbox": [-4.25, 8.95, 1.67],
+  "motors": [-4.95, 8.62, -2.35],
+  "guard": [-4.85, 9.1, -0.6],
+  "line": [-3.92, 9.45, 0.31]
+ },
+ "view": {
+  "az": 1.25,
+  "el": 0.42,
+  "dist": 6.6,
+  "target": [-4.7, 8.09, 0.0]
+ },
+ "note": "bounds without the fast line, which runs up to the crown"
+}
