@@ -43,8 +43,10 @@ function scan(lang) {
     const wait = (ms = 450) => p.waitForTimeout(ms);
     const reset = () => x(() => { const e = window.__USE_APP.explore; if (e.state.view) document.getElementById('sheetClose').click(); });
     const items = await x(() => window.__USE_APP.hotspots.list.map((h) => h.id));
+    const modules = await x(() => { window.__USE_APP.explore.training.openMenu(); const ids = [...document.querySelectorAll('[data-module]')].map((b) => b.dataset.module); document.getElementById('xHome').click(); return ids; });
+    await wait();
     const screens = {
-      home: async () => {},
+      home: async () => { if (await x(() => document.body.dataset.step) !== 'home') throw new Error('not on the start page'); },
       briefing: () => x(() => document.getElementById('guidedModeBtn').click()),
       baseline: () => x(() => document.getElementById('beginBtn').click()),
       'guided step 2': () => x(() => { document.getElementById('guideAction').click(); document.getElementById('startPumpBtn').click(); }),
@@ -67,7 +69,7 @@ function scan(lang) {
       console: async () => { await x(() => { document.getElementById('xHome').click(); document.querySelector('[data-start="console"]').click(); }); await p.waitForFunction(() => window.__USE_APP.explore.training.running, null, { timeout: 60000 }); },
       walking: async () => { await reset(); await wait(300); },
       'training menu': () => x(() => window.__USE_APP.explore.training.openMenu()),
-      ...Object.fromEntries((await x(() => { const T = window.__USE_APP.explore.training; T.openMenu(); return [...document.querySelectorAll('[data-module]')].map((b) => b.dataset.module); })).flatMap((m) => [
+      ...Object.fromEntries(modules.flatMap((m) => [
         ['lessons ' + m, () => x((id) => window.__USE_APP.explore.training.openMenu(id), m)],
         ...['learn', 'guided', 'practice', 'assess'].map((mode) => ['training ' + m + ' ' + mode, async () => {
           const l = await x(([id, k]) => { window.__USE_APP.explore.training.openMenu(id); const b = [...document.querySelectorAll('[data-lesson]')].find((e) => e.querySelector('.' + k)); if (b) b.click(); return b ? b.dataset.lesson : null; }, [m, mode]);

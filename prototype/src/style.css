@@ -50,6 +50,7 @@ button:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); 
   width: 100%; min-height: var(--tap); border: 0; border-radius: 10px; padding: 8px 12px;
   background: var(--accent); color: #062431; font-size: 15px; font-weight: 700; cursor: pointer;
 }
+.overlay-home { margin-top: 10px; background: #22303e; color: var(--fg); }
 .primary.waiting { background: #3a4754; color: var(--muted); font-weight: 600; }
 .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
 .controls button {
@@ -74,8 +75,9 @@ button:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); 
 .log { list-style: none; padding: 0; margin: 10px 0 6px; font-size: 12px; color: var(--muted); min-height: 3em; }
 .panel footer { font-size: 11px; color: var(--muted); }
 .overlay {
-  position: fixed; inset: 0; z-index: 4; display: flex; align-items: center; justify-content: center;
-  padding: calc(var(--banner-h) + var(--safe-t) + 12px) calc(16px + var(--safe-r)) calc(16px + var(--safe-b)) calc(16px + var(--safe-l));
+  /* starts below the banner: a scrolling layer under the opaque banner made Chromium cut off the lowest strip of the 3D view */
+  position: fixed; inset: calc(var(--banner-h) + var(--safe-t)) 0 0; z-index: 4; display: flex; align-items: center; justify-content: center;
+  padding: 12px calc(16px + var(--safe-r)) calc(16px + var(--safe-b)) calc(16px + var(--safe-l));
   background: rgba(5,10,16,.55); overflow-y: auto; overscroll-behavior: contain;
 }
 .card {
@@ -277,7 +279,7 @@ body[data-step="home"] .card h2 { font-size: 34px; line-height: 1.1; margin-bott
 @media (max-width: 700px) {
   button.well-label:not(.on) { display: none; }
   body[data-step="home"] .overlay { background: linear-gradient(180deg, rgba(6,10,15,.38) 0, rgba(6,10,15,.8) 34%, rgba(6,10,15,.92) 100%); padding-left: 16px; align-items: flex-end; }
-  body[data-step="home"] .overlay { display: block; padding-top: 36vh; }
+  body[data-step="home"] .overlay { display: block; padding-top: calc(36vh - var(--banner-h)); }
   body[data-step="home"] .card { margin: 0; max-height: none; overflow: visible; max-width: none; } body[data-step="home"] .card h2 { font-size: 28px; }
   #home .mode-choices { grid-template-columns: 1fr; }
   /* phones: bottom sheet, so the marked equipment stays in view above it */
