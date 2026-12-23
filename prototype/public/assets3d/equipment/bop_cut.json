@@ -2,7 +2,12 @@
  "schema": "use.equipment/1",
  "class": "C (illustrative)",
  "model": "Preventers cut open: annular, pipe rams, blind rams",
+ "file": "bop_cut.glb",
+ "units": "m",
  "bounds": [[-2.355, -2.503, -1.3], [2.355, 2.503, 0.268]],
+ "places": [
+  {"offset": null, "replaces": [], "at": [0.0, 0.0, -0.52]}
+ ],
  "moves": {
   "annular_piston": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.277, 0.0], "rest": 0.0, "nodes": ["move_annular_piston__Paint_Blue"]},
   "annular_1": {"kind": "slide", "axis": [-0.9659, 0.0, 0.2588], "range": [0.285, 0.0], "rest": 0.0, "nodes": ["move_annular_1__Rubber"]},
@@ -17,6 +22,9 @@
   "ram_blind_r": {"kind": "slide", "axis": [-1.0, 0.0, 0.0], "range": [0.48, 0.0], "rest": 0.0, "nodes": ["move_ram_blind_r__Paint_Yellow", "move_ram_blind_r__Rubber", "move_ram_blind_r__Steel_Bare"]},
   "pipe": {"kind": "static", "axis": [0.0, 1.0, 0.0], "range": null, "rest": 0.0, "nodes": ["move_pipe__Steel_Bare"]}
  },
+ "groups": {
+  "annular": ["annular_piston", "annular_1", "annular_2", "annular_3", "annular_4", "annular_5", "annular_6"]
+ },
  "anchors": {
   "annular": [0.75, 1.62, 0.1],
   "annular_piston": [0.86, 1.1, 0.1],
@@ -25,6 +33,10 @@
   "bore": [0.0, -2.35, 0.2],
   "pipe": [0.0, 0.35, 0.2]
  },
- "view": {"az": 0.0, "el": 0.12, "dist": 7.4},
- "groups": {"annular": ["annular_piston", "annular_1", "annular_2", "annular_3", "annular_4", "annular_5", "annular_6"]}
+ "view": {
+  "az": 0.0,
+  "el": 0.12,
+  "dist": 7.4,
+  "target": [0.0, 0.0, -0.52]
+ }
 }

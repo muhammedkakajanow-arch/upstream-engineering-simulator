@@ -2,17 +2,24 @@
  "schema": "use.equipment/1",
  "class": "C (illustrative)",
  "model": "Horizontal triplex mud pump with belt drive",
+ "file": "mud_pump.glb",
+ "units": "m",
  "bounds": [[-17.52, 0.0, 20.56], [-10.48, 3.572, 23.466]],
+ "places": [
+  {"offset": [0.0, 0.0, 0.0], "replaces": ["far_pump1", "pump1_rod1", "pump1_rod2", "pump1_rod3"], "at": [-14.0, 1.79, 22.01]},
+  {"offset": [10.0, 0.0, 0.0], "replaces": ["far_pump2", "pump2_rod1", "pump2_rod2", "pump2_rod3"], "at": [-4.0, 1.79, 22.01]}
+ ],
  "moves": {
-  "rod1": {"kind": "slide", "axis": [1.0, 0.0, 0.0], "range": [-0.16, 0.16], "rest": 0.0, "nodes": ["move_rod1__Steel_Bare"]},
-  "rod2": {"kind": "slide", "axis": [1.0, 0.0, 0.0], "range": [-0.16, 0.16], "rest": 0.0, "nodes": ["move_rod2__Steel_Bare"]},
-  "rod3": {"kind": "slide", "axis": [1.0, 0.0, 0.0], "range": [-0.16, 0.16], "rest": 0.0, "nodes": ["move_rod3__Steel_Bare"]},
+  "rod1": {"kind": "slide", "axis": [1.0, 0.0, 0.0], "range": [-0.16, 0.16], "rest": 0.0, "nodes": ["move_rod1__Chrome"]},
+  "rod2": {"kind": "slide", "axis": [1.0, 0.0, 0.0], "range": [-0.16, 0.16], "rest": 0.0, "nodes": ["move_rod2__Chrome"]},
+  "rod3": {"kind": "slide", "axis": [1.0, 0.0, 0.0], "range": [-0.16, 0.16], "rest": 0.0, "nodes": ["move_rod3__Chrome"]},
   "suction_valve": {"kind": "lever", "axis": [1.0, 0.0, 0.0], "range": [-1.5708, 0.0], "rest": 0.0, "nodes": ["move_suction_valve__Paint_Red"]},
-  "discharge_valve": {"kind": "wheel", "axis": [1.0, 0.0, 0.0], "range": [-18.8496, 0.0], "rest": 0.0, "nodes": ["move_discharge_valve__Paint_Red", "move_discharge_valve__Steel_Bare"]},
+  "discharge_valve": {"kind": "wheel", "axis": [1.0, 0.0, 0.0], "range": [-18.8496, 0.0], "rest": 0.0, "nodes": ["move_discharge_valve__Paint_Red"]},
   "bleed_valve": {"kind": "lever", "axis": [0.0, 1.0, 0.0], "range": [0.0, 1.5708], "rest": 0.0, "nodes": ["move_bleed_valve__Paint_Red"]},
   "needle": {"kind": "needle", "axis": [-1.0, 0.0, 0.0], "range": [0.0, 4.7124], "rest": 0.0, "nodes": ["move_needle__Rubber"]},
   "sheave": {"kind": "spin", "axis": [0.0, 0.0, 1.0], "range": null, "rest": 0.0, "nodes": ["move_sheave__Steel_Bare"]}
  },
+ "groups": {},
  "anchors": {
   "power_end": [-14.3, 2.86, 22.0],
   "belt_guard": [-15.55, 2.02, 23.4],
@@ -29,6 +36,10 @@
   "dampener": [-11.45, 3.64, 22.75],
   "gauge": [-11.32, 2.9, 21.67]
  },
- "view": {"az": 0.85, "el": 0.32, "dist": 7.6},
- "copies": [[10.0, 0.0, 0.0]]
+ "view": {
+  "az": 0.85,
+  "el": 0.32,
+  "dist": 7.6,
+  "target": [-14.0, 1.79, 22.01]
+ }
 }

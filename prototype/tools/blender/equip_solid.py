@@ -13,6 +13,7 @@ Shapes are generic and ILLUSTRATIVE (Class C): no manufacturer's design, no real
 """
 import json
 import math
+import os
 import struct
 from contextlib import contextmanager
 
@@ -23,6 +24,7 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
 import build_rig as rig
+from equip_info import write_info
 from site_mesh import B, _rays, loft, tube
 
 X, Y, Z = Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1))
@@ -30,11 +32,12 @@ PI = math.pi
 
 
 class Prim:
-    __slots__ = ('node', 'mat', 'bm', 'ang', 'uv')
+    __slots__ = ('node', 'mat', 'bm', 'ang', 'uv', 'tint', 'nrm')
 
 
 class Equip:
-    """Collects solids. 'node', 'ang' (smoothing angle) and 'uv' (metres per tile) apply to what follows."""
+    """Collects solids. 'node', 'ang' (smoothing angle), 'uv' (metres per tile) and 'tint' (grey factor on the
+    baked shading) apply to what follows."""
 
     def __init__(self, origin=(0, 0, 0), floor=None):
         self.prims = []
@@ -43,6 +46,7 @@ class Equip:
         self.node = 'static'
         self.ang = 50.0
         self.uv = None
+        self.tint = 1.0
         self.moves, self.anchors = {}, {}
 
     def bm(self, node, mat):
@@ -50,7 +54,7 @@ class Equip:
             raise KeyError(mat)
         p = Prim()
         p.node = self.node if node == 'static' else node
-        p.mat, p.ang, p.uv, p.bm = mat, self.ang, self.uv, bmesh.new()
+        p.mat, p.ang, p.uv, p.tint, p.nrm, p.bm = mat, self.ang, self.uv, self.tint, None, bmesh.new()
         self.prims.append(p)
         return p.bm
 
@@ -66,11 +70,11 @@ class Equip:
         self.node = old
 
     @contextmanager
-    def look(self, ang=None, uv=None):
-        old = self.ang, self.uv
-        self.ang, self.uv = ang or self.ang, uv or self.uv
+    def look(self, ang=None, uv=None, tint=None):
+        old = self.ang, self.uv, self.tint
+        self.ang, self.uv, self.tint = ang or self.ang, uv or self.uv, tint or self.tint
         yield
-        self.ang, self.uv = old
+        self.ang, self.uv, self.tint = old
 
 
 # ------------------------------------------------------------------- shapes
@@ -99,6 +103,19 @@ def _cut(bm, step):
         for i in range(1, n):
             co = Vector([lo + (hi - lo) * i / n if k == ax else 0.0 for k in range(3)])
             bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], dist=1e-5, plane_co=co, plane_no=no)
+    # the cuts leave the faces in the order of memory addresses: same solid again, in a fixed order
+    faces = []
+    for f in bm.faces:
+        q = [tuple(round(c, 6) + 0.0 for c in lp.vert.co) for lp in f.loops]
+        k = q.index(min(q))
+        faces.append(q[k:] + q[:k])
+    bm.clear()
+    vs = {}
+    for q in sorted(faces):
+        for p in q:
+            if p not in vs:
+                vs[p] = bm.verts.new(p)
+        bm.faces.new([vs[p] for p in q])
 
 
 def block(a, mat, c, size, r=0.012, seg=1, cut=0.0, xd=X, yd=Y):
@@ -364,7 +381,7 @@ def handwheel(a, mat, c, axis, R, r=0.015, spokes=4, seg=24, dish=0.03, hub=0.03
     for p in circle(C, d, R, spokes):
         e = (p - C).normalized()
         member(a, mat, H + e * hub * 0.7, p - e * r * 0.4, r * 1.5, r * 0.9, 0, up=d)
-    bolt(a, H + d * hub * 0.6, d, hub * 0.42)
+    bolt(a, H + d * hub * 0.6, d, hub * 0.42, mat=mat)
 
 
 def strip(a, mat, p, q, n, w=0.014, t=0.006, edges=False):
@@ -379,6 +396,20 @@ def strip(a, mat, p, q, n, w=0.014, t=0.006, edges=False):
     for k in (1, -1):
         f = [bm.verts.new(B(v + n * k)) for v in (P - s, Q - s, Q + s, P + s)]
         bm.faces.new(f if k > 0 else f[::-1])
+
+
+def wires(a, mat, lines, n, w, lean=0.9):
+    """Woven wires seen from the side n: every line (p, q[, own normal]) is one flat strip of width w. Its normals
+    lean over the two edges, so that two triangles shade like a round wire."""
+    bm = a.bm('static', mat)
+    nrm = []
+    for ln in lines:
+        P, Q = Vector(ln[0]), Vector(ln[1])
+        up = Vector(ln[2] if len(ln) > 2 else n).normalized()
+        s = (Q - P).cross(up).normalized()
+        bm.faces.new([bm.verts.new(B(v)) for v in (P - s * w / 2, Q - s * w / 2, Q + s * w / 2, P + s * w / 2)][::-1])
+        nrm += [Vector(B((up + s * k * lean).normalized())) for k in (-1, -1, 1, 1)]
+    a.prims[-1].nrm = nrm
 
 
 def clip(poly, p, d):
@@ -442,7 +473,7 @@ def coil(a, mat, p, q, R, r=0.014, turns=5, per=10, sec=5):
     pipe(a, mat, pts, r, sec, bend=0.0, n=1, ang=80)
 
 
-def dial(a, c, face, R=0.075, body='Steel_Bare', plate='Paint_White', mark='Rubber', ticks=9, sweep=1.5 * PI, depth=0.05):
+def dial(a, c, face, R=0.075, body='Steel_Bare', plate='Steel_Bare', mark='Rubber', ticks=9, sweep=1.5 * PI, depth=0.05):
     """Pressure gauge without any figures: case, dial, marks. Returns (pivot, direction of the low mark)."""
     C, f = Vector(c), Vector(face).normalized()
     right, up = f.cross(Y) * -1, Y  # as seen by someone who looks at the dial
@@ -504,6 +535,8 @@ def bake(a, rays=56, dist=0.6, darkest=0.25, cull=True, groups=None):
                     if nrm[i].dot(nrm[j]) > lim:
                         s += nrm[j] * area[j]
                 corner[(i, v.index)] = s.normalized() if s.length > 1e-12 else nrm[i]
+                if p.nrm:
+                    corner[(i, v.index)] = p.nrm[v.index]
         us = p.uv or rig.UV_SCALE.get(p.mat, 2.0)
         grp = p.node if p.node == 'static' else groups.get(p.node[5:], p.node)
         for tri in bm.calc_loop_triangles():
@@ -596,7 +629,7 @@ def bake(a, rays=56, dist=0.6, darkest=0.25, cull=True, groups=None):
             if best is None:
                 best = rays * 0.5
             val[i] = max(darkest, 1 - best / rays)
-        ao[sel] = val[inv].reshape(-1, 3)
+        ao[sel] = np.clip(val[inv].reshape(-1, 3) * np.array([a.prims[tprim[i]].tint for i in sel])[:, None], darkest, 1)
     a.kept = [0] * len(a.prims)  # triangles left of every solid, to see where the budget goes
     for i in np.nonzero(keep)[0]:
         a.kept[tprim[i]] += 1
@@ -624,7 +657,7 @@ def bake(a, rays=56, dist=0.6, darkest=0.25, cull=True, groups=None):
 
 
 # --------------------------------------------------------------------- glTF
-def write(a, meshes, path, model, view, copies=None, groups=None):
+def write(a, meshes, path, model, view, groups=None):
     """Writes <path>.glb and <path>.json. Returns (triangles, bytes)."""
     pivots = {'move_' + k: np.array(m['pivot'], float) + a.origin for k, m in a.moves.items()}
     blob, views, accs, gm, nodes = bytearray(), [], [], [], []
@@ -688,26 +721,8 @@ def write(a, meshes, path, model, view, copies=None, groups=None):
         fh.write(struct.pack('<III', 0x46546C67, 2, 12 + 8 + len(js) + 8 + len(blob)))
         fh.write(struct.pack('<II', len(js), 0x4E4F534A) + js)
         fh.write(struct.pack('<II', len(blob), 0x004E4942) + bytes(blob))
-    r3 = lambda v: [round(float(x), 3) + 0.0 for x in v]  # noqa: E731
-    moves = {}
-    for k, m in a.moves.items():
-        moves[k] = {q: v for q, v in m.items() if q != 'pivot'}
-        moves[k]['nodes'] = [n['name'] for n in nodes if n['name'].startswith(f'move_{k}__')]
-    info = {'schema': 'use.equipment/1', 'class': 'C (illustrative)', 'model': model, 'bounds': [r3(lo), r3(hi)], 'moves': moves,
-            'anchors': {k: r3(np.array(v, float) + a.origin) for k, v in a.anchors.items()}, 'view': view}
-    if copies:
-        info['copies'] = copies  # further machines of the same type: offsets in metres
-    if groups:
-        info['groups'] = groups  # moves that are driven together
-    rows = ['{']
-    for i, (k, v) in enumerate(info.items()):
-        end = ',' if i < len(info) - 1 else ''
-        if k in ('moves', 'anchors') and v:
-            rows += [f' {json.dumps(k)}: {{'] + [f'  {json.dumps(q)}: {json.dumps(w)}' + (',' if j < len(v) - 1 else '') for j, (q, w) in enumerate(v.items())] + [' }' + end]
-        else:
-            rows.append(f' {json.dumps(k)}: {json.dumps(v)}{end}')
-    with open(path + '.json', 'w') as fh:
-        fh.write('\n'.join(rows + ['}']) + '\n')
+    moves = {k: {**m, 'nodes': [n['name'] for n in nodes if n['name'].startswith(f'move_{k}__')]} for k, m in a.moves.items()}
+    write_info(path + '.json', path.replace(os.sep, '/').split('/')[-1], model, lo, hi, moves, {k: np.array(v, float) + a.origin for k, v in a.anchors.items()}, view, groups)
     tris = sum(len(m['idx']) // 3 for m in meshes.values())
     size = 12 + 8 + len(js) + 8 + len(blob)
     print(f'{path.split("/")[-1]}.glb: {tris} triangles, {len(nodes)} nodes, {len(mats)} materials, {size / 1024:.0f} KB')

@@ -6,7 +6,7 @@ Run with Blender's Python (bpy 4.x/5.x), headless:
     python -I tools/blender/build_equipment_a.py [output_dir] [model ...]
     # default output: public/assets3d/equipment, default models: all
 
-Every model is written as <name>.glb and <name>.json (schema use.equipment/1). It stands exactly
+Every model is written as <name>.glb and <name>.json (schema use.equipment/1, equip_info.py). It stands exactly
 where build_rig.py puts the simple version of the machine (node group 'far_...'), which the app
 hides while the close-up model is shown. The simple models define the walking grid, so a close-up
 model stays inside the footprint of its simple version at the height of a person.
@@ -32,9 +32,9 @@ import bpy  # noqa: E402,F401
 from mathutils import Vector  # noqa: E402
 
 from equip_solid import (PI, X, Y, Z, Equip, bake, bar, block, bolt, bolts, circle, coil, cover, dial, disc, flange, frame, grip,  # noqa: E402
-                         handwheel, hose, hull, lattice, loft, lug, member, pipe, pointer, rib, side, slab, sleeve, strip, torus, turn, write)
+                         handwheel, hose, hull, lattice, loft, lug, member, pipe, pointer, rib, side, slab, sleeve, strip, torus, turn, wires, write)
 
-BLUE, GREY, RED, YELLOW, WHITE, STEEL, RUBBER = 'Paint_Blue', 'Paint_Grey', 'Paint_Red', 'Paint_Yellow', 'Paint_White', 'Steel_Bare', 'Rubber'
+BLUE, GREY, RED, YELLOW, WHITE, STEEL, CHROME, RUBBER = 'Paint_Blue', 'Paint_Grey', 'Paint_Red', 'Paint_Yellow', 'Paint_White', 'Steel_Bare', 'Chrome', 'Rubber'
 PLATE, GRATE = 'Floor_Plate', 'Grating'
 
 
@@ -114,7 +114,7 @@ def mud_pump():
     for s in (-1, 1):  # lifting pipes
         for z in (-0.95, 0.95):
             bar(a, GREY, (s * 3.28, 0.2, z), (s * 3.52, 0.2, z), 0.075, 0.006)
-    block(a, PLATE, (0, 0.37, 0), (7.0, 0.04, 2.7), 0.006, 1, 0.75)
+    block(a, PLATE, (0, 0.37, 0), (7.0, 0.04, 2.7), 0.006, 1, 1.0)
 
     # --- power end: welded frame with the hood over the bull gear
     hc, hr = (-0.3, 1.68), 1.02
@@ -206,14 +206,15 @@ def mud_pump():
         bar(a, GREY, (1.85, AY, z), (1.755, AY, z), 0.245, 0.008)
         bolts(a, (1.7, AY, z), -X, 0.2, 6, 0.018)
         with a.move(f'rod{i}', 'slide', X, (1.27, AY, z), (-0.16, 0.16)):
-            bar(a, STEEL, (0.72, AY, z), (1.27, AY, z), 0.055, 0.005)
-            bar(a, STEEL, (1.225, AY, z), (1.315, AY, z), 0.098, 0.01, both=True)  # clamp
+            # polished extension rod, clamp, piston rod and piston in one material
+            bar(a, CHROME, (0.72, AY, z), (1.27, AY, z), 0.055, seg=16)
+            bar(a, CHROME, (1.225, AY, z), (1.315, AY, z), 0.098, seg=16)  # clamp
             for s in (-1, 1):
-                block(a, STEEL, (1.27, AY + s * 0.098, z), (0.085, 0.035, 0.07), 0.005)
-                bolt(a, (1.27, AY + s * 0.115, z), Y * s, 0.015, 0.018)
-            bar(a, STEEL, (1.3, AY, z), (1.72, AY, z), 0.036)
-            bar(a, STEEL, (1.68, AY, z), (1.7, AY, z), 0.06, seg=6)
-            bar(a, STEEL, (1.7, AY, z), (1.78, AY, z), 0.127, 0.012)
+                block(a, CHROME, (1.27, AY + s * 0.098, z), (0.085, 0.035, 0.07), 0.005)
+                bolt(a, (1.27, AY + s * 0.115, z), Y * s, 0.015, 0.018, CHROME)
+            bar(a, CHROME, (1.3, AY, z), (1.72, AY, z), 0.036, seg=14)
+            bar(a, CHROME, (1.68, AY, z), (1.7, AY, z), 0.06, seg=6)
+            bar(a, CHROME, (1.7, AY, z), (1.78, AY, z), 0.127, 0.012)
     # rod washing line
     pipe(a, STEEL, [(1.38, 0.55, 0.9), (1.38, 1.62, 0.9), (1.38, 1.62, -0.75)], 0.014, None, 0.06, 2)
     for z in zs:
@@ -229,7 +230,7 @@ def mud_pump():
         bar(a, STEEL, (2.86, AY, z), (2.9, AY, z), 0.125, 0.008, 18)
         bolt(a, (2.9, AY, z), X, 0.05, 0.035)
         # valve cover on top
-        bar(a, STEEL, (2.14, 1.71, z), (2.14, 1.775, z), 0.185, 0.008)
+        bar(a, STEEL, (2.14, 1.71, z), (2.14, 1.775, z), 0.185, 0.008, 18)
         bolts(a, (2.14, 1.775, z), Y, 0.152, 6, 0.023, 0.026)
         bar(a, STEEL, (2.14, 1.77, z), (2.14, 1.81, z), 0.095, 0.008)
         bolt(a, (2.14, 1.81, z), Y, 0.04, 0.03)
@@ -239,7 +240,7 @@ def mud_pump():
         bar(a, GREY, (2.55, 1.89, z), (2.55, 2.3, z), 0.095)
         # inlet neck
         bar(a, GREY, (2.4, 0.62, z), (2.4, 0.84, z), 0.13)
-        bar(a, GREY, (2.4, 0.835, z), (2.4, 0.885, z), 0.19)
+        bar(a, GREY, (2.4, 0.835, z), (2.4, 0.885, z), 0.19, seg=20)
         for s in (-1, 1):  # nuts of the bolts that hold the module to the frame
             for y in (0.8, 1.62):
                 bolt(a, (1.84, y, z + s * 0.24), -X, 0.032, 0.035)
@@ -247,7 +248,7 @@ def mud_pump():
 
     # --- suction side
     sx, sy = 2.4, 0.62
-    bar(a, GREY, (sx, sy, -0.86), (sx, sy, 1.18), 0.17)
+    bar(a, GREY, (sx, sy, -0.86), (sx, sy, 1.18), 0.17, seg=20)
     bar(a, GREY, (sx, sy, 1.15), (sx, sy, 1.219), 0.255, 0.008, both=True)
     bolts(a, (sx, sy, 1.219), Z, 0.22, 8, 0.02)
     for z in (-0.32, 0.36):  # saddles
@@ -289,7 +290,7 @@ def mud_pump():
     grip(a, STEEL, (mx + 0.2, my, cz), X, Z, 0.09, 0.009, 0.05)
     # pulsation dampener
     for y0, y1 in ((2.47, 2.515), (2.52, 2.565)):
-        bar(a, GREY if y0 < 2.5 else RED, (mx, y0, cz), (mx, y1, cz), 0.165, 0.006)
+        bar(a, GREY if y0 < 2.5 else RED, (mx, y0, cz), (mx, y1, cz), 0.165, 0.006, 18)
     bolts(a, (mx, 2.565, cz), Y, 0.134, 6, 0.019)
     turn(a, RED, (mx, 2.56, cz), Y, [(0.1, 0), (0.1, 0.05), (0.2, 0.095), (0.32, 0.175), (0.395, 0.3), (0.415, 0.42), (0.395, 0.54), (0.36, 0.62), (0.3, 0.7), (0.262, 0.735), (0.262, 0.76)], 24)
     torus(a, RED, (mx, 2.98, cz), Y, 0.412, 0.011, 24, 3)
@@ -369,7 +370,7 @@ def mud_pump():
         bar(a, RUBBER, (-2.83, 2.1, z), (-2.87, 2.1, z), k * 0.75)
     plate_blank(a, (-2.295, 2.12, -0.45), X, 0.18, 0.1)
     block(a, GREY, (-2.52, 1.95, 0.4), (0.46, 0.18, 0.42), 0.01)
-    bar(a, GREY, (-2.68, 2.2, 0.4), (-2.38, 2.2, 0.4), 0.215, 0.012)
+    bar(a, GREY, (-2.68, 2.2, 0.4), (-2.38, 2.2, 0.4), 0.215, 0.012, 20)
     sleeve(a, GREY, (-2.39, 2.2, 0.4), (-2.35, 2.2, 0.4), 0.105, 0.15)
     for k in range(-2, 3):
         strip(a, GREY, (-2.36, 2.2 + 0.045 * k, 0.29), (-2.36, 2.2 + 0.045 * k, 0.51), X, 0.007, 0.007)
@@ -382,7 +383,7 @@ def mud_pump():
     # --- belt drive behind an expanded-metal guard
     c1, c2, r1, r2 = (-2.55, 1.35), (-0.72, 1.3), 0.3, 0.54
     bar(a, STEEL, (c1[0], c1[1], 0.85), (c1[0], c1[1], 1.41), 0.06, 0.004)
-    bar(a, GREY, (*c1, 1.18), (*c1, 1.4), r1, 0.008)
+    bar(a, GREY, (*c1, 1.18), (*c1, 1.4), r1, seg=16)  # behind the mesh of the guard
     loop = hull(c1, r1 + 0.012, c2, r2 + 0.012, 9)
     for k in range(3):
         z = 1.22 + 0.07 * k
@@ -395,7 +396,7 @@ def mud_pump():
             rings.append([(px, py, z - 0.02), (px, py, z + 0.02), (px + nx, py + ny, z + 0.028), (px + nx, py + ny, z - 0.028)])
         loft(a, RUBBER, rings + [rings[0]], caps=False)
     with a.move('sheave', 'spin', Z, (*c2, 1.29), None):
-        sleeve(a, STEEL, (*c2, 1.18), (*c2, 1.4), r2 - 0.075, r2, 0.008)
+        sleeve(a, STEEL, (*c2, 1.18), (*c2, 1.4), r2 - 0.075, r2, 0, 20)
         bar(a, STEEL, (*c2, 1.17), (*c2, 1.41), 0.115, 0.008)
         bolts(a, (*c2, 1.41), Z, 0.085, 5, 0.014)
         for p in circle((*c2, 1.29), Z, r2 - 0.06, 5):
@@ -422,7 +423,7 @@ def mud_pump():
         'discharge_manifold': (2.55, 2.5, 0.1), 'discharge_valve': (3.18, 2.56, -0.965), 'relief_valve': (2.55, 2.72, 1.075), 'bleed_valve': (2.86, 2.46, 0.325),
         'dampener': (2.55, 3.64, 0.75), 'gauge': (2.68, 2.9, -0.33),
     }
-    return a, {'az': 0.85, 'el': 0.32, 'dist': 7.6}, {'copies': [[10.0, 0.0, 0.0]]}, {}
+    return a, {'az': 0.85, 'el': 0.32, 'dist': 7.6}, {}, {}
 
 
 # =================================================================== 2. shale shaker
@@ -451,7 +452,10 @@ def shale_shaker():
         member(a, GREY, (s * 0.85, 0.5, 0.33), (s * 0.25, 0.12, 0.33), 2.16, 0.012, 0, cut=0.5)
     block(a, RUBBER, (0, 0.06, 0.33), (0.6, 0.04, 2.1), 0, 1, 0.5)
     for x, z in ((-0.985, 0.62), (0.985, 0.95)):  # steps for looking onto the screens
-        block(a, GRATE, (x, 0.27, z), (0.2, 0.035, 0.56), 0)
+        for k in range(4):  # bar grating
+            block(a, STEEL, (x - 0.093 + 0.062 * k, 0.27, z), (0.007, 0.035, 0.56), 0)
+        for k in range(15):
+            block(a, STEEL, (x, 0.272, z - 0.273 + 0.039 * k), (0.186, 0.031, 0.007), 0)
         for k in (-1, 1):
             member(a, GREY, (x * 0.89, 0.25, z + k * 0.26), (x * 1.09, 0.25, z + k * 0.26), 0.02, 0.05, 0)
             member(a, GREY, (x * 0.89, 0.06, z + k * 0.26), (x * 1.07, 0.24, z + k * 0.26), 0.02, 0.03, 0)
@@ -471,7 +475,7 @@ def shale_shaker():
         cover(a, GREY, (s * 0.45, 2.3, -1.15), Y, 0.86, 0.54, 0.014, (3, 2), 0.011, 0.03, True, Z)
         for k in (-1, 1):  # hinges of the lids
             bar(a, STEEL, (s * 0.45 + k * 0.28 - 0.05, 2.316, -1.43), (s * 0.45 + k * 0.28 + 0.05, 2.316, -1.43), 0.014)
-    bar(a, GREY, (0, 2.03, -1.43), (0, 2.03, -1.49), 0.175)
+    bar(a, GREY, (0, 2.03, -1.43), (0, 2.03, -1.49), 0.175, seg=20)
     bar(a, GREY, (0, 2.03, -1.5), (0, 2.03, -1.462), 0.25, 0.006)
     bolts(a, (0, 2.03, -1.462), Z, 0.215, 8, 0.018)
     cover(a, GREY, (0.9, 0.98, -1.16), X, 0.3, 0.3, 0.016, (2, 2), 0.013, 0.04, True)
@@ -493,13 +497,13 @@ def shale_shaker():
     hc = -0.42
     with a.move('tilt', 'tilt', -X, T(0, hc, -0.9), (0, 0.07)):
         for s in (-1, 1):
-            member(a, GREY, T(s * 0.9, hc, -0.98), T(s * 0.9, hc, 1.1), 0.07, 0.09, 0.008)
+            member(a, STEEL, T(s * 0.9, hc, -0.98), T(s * 0.9, hc, 1.1), 0.07, 0.09, 0.008)
             for l in (-0.72, 0.72):
                 P, Q = T(s * 0.9, hc + 0.045, l), T(s * 0.9, -0.14, l)
-                bar(a, GREY, P, P + n * 0.014, 0.075)
+                bar(a, STEEL, P, P + n * 0.014, 0.075)
                 coil(a, STEEL, P + n * 0.014, Q, 0.052, 0.0125, 4, 10, 5)
         for l in (-0.9, 0.98):
-            bar(a, GREY, T(-0.88, hc, l), T(0.88, hc, l), 0.04)
+            bar(a, STEEL, T(-0.88, hc, l), T(0.88, hc, l), 0.04)
         for s in (-1, 1):  # screws of the jacks
             J = T(s * 0.9, hc - 0.03, 0.98)
             bar(a, STEEL, (J.x, 0.36, J.z), tuple(J), 0.022)
@@ -543,7 +547,7 @@ def shale_shaker():
             member(a, STEEL, T(s * 0.735, 0.05, -1.0), T(s * 0.735, 0.05, 1.12), 0.05, 0.014, 0, up=n)
             for k in range(4):
                 for q in (-0.13, 0.13):
-                    block(a, RED, T(s * 0.75, 0.08, -0.76 + 0.53 * k + q), (0.05, 0.05, 0.09), 0.006, 1, 0, X, n)
+                    block(a, GREY, T(s * 0.75, 0.08, -0.76 + 0.53 * k + q), (0.05, 0.05, 0.09), 0.006, 1, 0, X, n)
         for l in (-0.05, 0.23):  # cross beam that carries the motors
             bar(a, BLUE, T(-0.78, 0.42, l), T(0.78, 0.42, l), 0.075)
         block(a, BLUE, T(0, 0.51, 0.09), (1.2, 0.025, 0.56), 0.007, 1, 0, X, n)
@@ -575,11 +579,21 @@ def shale_shaker():
         member(a, STEEL, T(0, 0.006, 1.12), Vector((0, 1.245, 1.61)), 1.52, 0.012, 0, up=n)
         for s in (-1, 1):
             rib(a, STEEL, T(s * 0.755, 0.0, 1.19), Vector((s * 0.755, 1.25, 1.59)), T(s * 0.755, 0.1, 1.19), 0.01)
-    with a.move('screens', 'static', n, T(0, 0, 0.05), None, parent='deck'), a.look(uv=0.22):
-        for k in range(4):  # corrugated panels
+    # panels of woven wire cloth, folded into waves: the wires along the flow follow the waves, the wires across
+    # are straight, so they disappear below the crests and lie open in the valleys like in a real cloth
+    with a.move('screens', 'static', n, T(0, 0, 0.05), None, parent='deck'):
+        for k in range(4):
             l0, l1 = -1.02 + 0.53 * k, -0.505 + 0.53 * k
-            loft(a, GRATE, [[tuple(T(-0.73 + 0.02281 * i, 0.01 if i % 2 else 0.0, l)) for i in range(65)] for l in (l0, l1)], orient=tuple(n))
-            block(a, GRATE, T(0, -0.008, (l0 + l1) / 2), (1.46, 0.006, l1 - l0), 0, xd=X, yd=n)
+            with a.look(tint=0.45):
+                block(a, STEEL, T(0, -0.008, (l0 + l1) / 2), (1.46, 0.006, l1 - l0), 0, xd=X, yd=n)
+            along = []
+            for i in range(128):
+                x, t = -0.7239 + 0.0114 * i, PI / 2 * i
+                e = X * -math.cos(t) * 0.55 + n
+                along.append((T(x, 0.004 + 0.005 * math.sin(t), l0), T(x, 0.004 + 0.005 * math.sin(t), l1), e))
+            with a.look(tint=1.3):
+                wires(a, STEEL, along, n, 0.0062)
+                wires(a, STEEL, [(T(-0.73, 0.003, l0 + 0.0117 * (i + 0.5)), T(0.73, 0.003, l0 + 0.0117 * (i + 0.5))) for i in range(44)], n, 0.0055)
 
     # --- control box, cables
     block(a, GREY, (1.215, 1.31, 0.2), (0.26, 0.44, 0.34), 0.012)
@@ -667,7 +681,7 @@ def bop_stack():
             bar(a, STEEL, (0.715, y, 0), (0.75, y, 0), 0.1)
             bar(a, STEEL, (0.75, y, 0), (0.79, y, 0), 0.026, seg=6)
             bar(a, STEEL, (0.77, y, 0), (0.77, y + 0.13, 0), 0.012)
-            dial(a, (0.77, y + 0.18, 0.035), Z, 0.055, STEEL, WHITE, RUBBER, 7)
+            dial(a, (0.77, y + 0.18, 0.035), Z, 0.055, ticks=7)
         else:
             bar(a, GREY, (-0.715, y, 0), (-0.75, y, 0), 0.105)
             bolts(a, (-0.75, y, 0), -X, 0.08, 6, 0.013)
@@ -904,8 +918,8 @@ def bop_cut():
             sleeve(a, STEEL, (0, y - 0.003, 0), (0, y + 0.003, 0), 0.1, DP - 0.004, 0, 24)
 
     a.anchors = {'annular': (0.75, 1.62, 0.1), 'annular_piston': (0.86, 1.1, 0.1), 'pipe_rams': (0.85, yp + 0.02, 0.1), 'blind_rams': (0.85, yb + 0.02, 0.1), 'bore': (0.0, -2.35, 0.2), 'pipe': (0.0, 0.35, 0.2)}
-    groups = {f'annular_{k + 1}': 'packing' for k in range(n)}
-    return a, {'az': 0.0, 'el': 0.12, 'dist': 7.4}, {'groups': {'annular': ['annular_piston'] + [f'annular_{k + 1}' for k in range(n)]}}, groups
+    shaded = {f'annular_{k + 1}': 'packing' for k in range(n)}
+    return a, {'az': 0.0, 'el': 0.12, 'dist': 7.4}, {'annular': ['annular_piston'] + [f'annular_{k + 1}' for k in range(n)]}, shaded
 
 
 def slab_plan(a, mat, outline, y0, y1):
@@ -1001,7 +1015,7 @@ def accumulator():
     for z in (-0.62, -0.23):
         for i in range(8):
             x = -1.68 + 0.48 * i
-            turn(a, RED, (x, top, z), Y, [(0.05, 0.2), (0.14, 0.222), (0.17, 0.28), (0.17, 1.16), (0.135, 1.265), (0.055, 1.31), (0.055, 1.35)], 14)
+            turn(a, RED, (x, top, z), Y, [(0.11, 0.205), (0.17, 0.27), (0.17, 1.16), (0.135, 1.265), (0.055, 1.31), (0.055, 1.35)], 16)
             bar(a, STEEL, (x, top + 1.34, z), (x, top + 1.39, z), 0.032, seg=6)
             bar(a, STEEL, (x, top + 0.09, z), (x, top + 0.21, z), 0.02, seg=6)
             block(a, STEEL, (x, top + 0.155, z), (0.06, 0.05, 0.05), 0)
@@ -1120,5 +1134,5 @@ if __name__ == '__main__':
     for name, (build, title) in MODELS.items():
         if ONLY and name not in ONLY:
             continue
-        model, view, extra, groups = build()
-        write(model, bake(model, groups=groups), os.path.join(OUT, name), title, view, **extra)
+        model, view, groups, shaded = build()  # groups: moves driven together; shaded: moves that darken each other
+        write(model, bake(model, groups=shaded), os.path.join(OUT, name), title, view, groups)
