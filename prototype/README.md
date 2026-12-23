@@ -12,6 +12,7 @@ Presentation and teaching models only; `src/sim/circulation.js` is unchanged. Ev
 - Texts are only in `src/i18n/locales/{en,ru}`; a missing key fails `npm test`. After a change of the glossary: `node tools/glossary_md.mjs`.
 - After a change in `public/assets3d`: `node tools/asset_sizes.mjs`; after a change of the site models: `node tools/build_nav.mjs`.
 - Browser checks on a running preview: `tools/check_startup.cjs`, `check_languages.cjs`, `check_explore.cjs`, `check_training.cjs`. On software graphics each takes from several minutes to more than half an hour.
+- Hosted web version (claude.ai artifact of the owner): `npm run build && node tools/build_web_page.mjs <folder>`; publish `page.html` with the other files of the folder. Models travel as Base64 text there, because the host refuses `.glb` for viewers outside its organisation.
 - Address options: `?quality=minimal|low|medium|high`, `?debug`.
 
 ---

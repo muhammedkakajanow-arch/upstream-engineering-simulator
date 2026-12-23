@@ -20,7 +20,8 @@ button:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); 
   position: fixed; top: 0; left: 0; right: 0; z-index: 5;
   min-height: calc(var(--banner-h) + var(--safe-t));
   padding: calc(6px + var(--safe-t)) calc(12px + var(--safe-r)) 6px calc(12px + var(--safe-l));
-  background: var(--warn); color: #1a1a1a; font-size: 12px; font-weight: 700; line-height: 18px; text-align: center;
+  /* not fully opaque on purpose: behind an opaque bar Chromium cut the same height off the lower edge of the 3D view */
+  background: rgba(244,197,66,.99); color: #1a1a1a; font-size: 12px; font-weight: 700; line-height: 18px; text-align: center;
 }
 .banner .short { display: none; }
 .panel {
@@ -75,7 +76,7 @@ button:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); 
 .log { list-style: none; padding: 0; margin: 10px 0 6px; font-size: 12px; color: var(--muted); min-height: 3em; }
 .panel footer { font-size: 11px; color: var(--muted); }
 .overlay {
-  /* starts below the banner: a scrolling layer under the opaque banner made Chromium cut off the lowest strip of the 3D view */
+  /* starts below the banner, so that nothing scrolls behind it */
   position: fixed; inset: calc(var(--banner-h) + var(--safe-t)) 0 0; z-index: 4; display: flex; align-items: center; justify-content: center;
   padding: 12px calc(16px + var(--safe-r)) calc(16px + var(--safe-b)) calc(16px + var(--safe-l));
   background: rgba(5,10,16,.55); overflow-y: auto; overscroll-behavior: contain;
