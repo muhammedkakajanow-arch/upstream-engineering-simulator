@@ -230,6 +230,17 @@
   "on": "On",
   "off": "Off",
   "about": "About the content",
-  "aboutText": "All texts, values and models are illustrative (Class C). Speech uses the engines of this device; without them everything stays readable on the screen."
+  "aboutText": "All texts, values and models are illustrative (Class C). Speech uses the engines of this device; without them everything stays readable on the screen.",
+  "quality": "Picture quality",
+  "q": {
+   "auto": "Auto",
+   "low": "Low",
+   "medium": "Medium",
+   "high": "High",
+   "minimal": "Minimal"
+  },
+  "qNow": "In use now: {tier}.",
+  "qNote": "Auto starts with a level that suits the device and lowers it step by step when the picture is not smooth.",
+  "qApply": "Apply and reload the site"
  }
 }

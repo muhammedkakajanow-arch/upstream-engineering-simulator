@@ -16,13 +16,14 @@ export function createLoadTracker(stages, tasks) {
   const emit = () => { for (const fn of listeners) fn(api.snapshot()); };
   const get = (id) => { const t = byId.get(id); if (!t) throw new Error('unknown load task ' + id); return t; };
   const weight = (t) => t.bytes || STEP_BYTES;
-  const share = (part) => {
+  const share = (tasksOf) => {
+    const part = tasksOf.filter((t) => t.state !== 'left-out');
     const all = part.reduce((s, t) => s + weight(t), 0);
     const got = part.reduce((s, t) => s + (t.state === 'done' ? weight(t) : t.state === 'failed' ? 0 : Math.min(t.got, weight(t))), 0);
     return all ? got / all : 1;
   };
   const stageState = (id) => {
-    const part = list.filter((t) => t.stage === id);
+    const part = list.filter((t) => t.stage === id && t.state !== 'left-out');
     if (part.some((t) => t.state === 'failed')) return part.some((t) => t.state === 'running') ? 'running' : 'failed';
     if (part.every((t) => t.state === 'done')) return 'done';
     return part.every((t) => t.state === 'waiting') ? 'waiting' : 'running';
@@ -32,6 +33,8 @@ export function createLoadTracker(stages, tasks) {
     start(id) { const t = get(id); Object.assign(t, { state: 'running', got: 0, error: null }); emit(); },
     bytes(id, n) { get(id).got = n; emit(); },
     retry(id) { const t = get(id); t.retries += 1; retrying = id; emit(); },
+    /** Leaves tasks out of the plan (a device that does not need them now); run() takes one back in. */
+    leaveOut(ids) { for (const id of ids) if (get(id).state === 'waiting') get(id).state = 'left-out'; emit(); },
     done(id) { const t = get(id); t.state = 'done'; if (retrying === id) retrying = null; emit(); },
     fail(id, error) { const t = get(id); t.state = 'failed'; t.error = String((error && error.message) || error); if (retrying === id) retrying = null; emit(); },
     /** Runs fn(onBytes) as task id; returns its result or throws after recording the failure. */
@@ -44,14 +47,14 @@ export function createLoadTracker(stages, tasks) {
     on(fn) { listeners.add(fn); return () => listeners.delete(fn); },
     share: (required) => share(list.filter((t) => stages.find((s) => s.id === t.stage).required === required)),
     snapshot() {
-      const files = list.filter((t) => t.bytes);
+      const files = list.filter((t) => t.bytes && t.state !== 'left-out');
       return {
         stages: stages.map((s) => ({ ...s, state: stageState(s.id), share: share(list.filter((t) => t.stage === s.id)) })),
         requiredShare: api.share(true), optionalShare: api.share(false), share: share(list),
         filesDone: files.filter((t) => t.state === 'done').length, files: files.length,
         bytes: files.reduce((s, t) => s + (t.state === 'done' ? t.bytes : Math.min(t.got, t.bytes)), 0), totalBytes: files.reduce((s, t) => s + t.bytes, 0),
         failed: list.filter((t) => t.state === 'failed').map((t) => ({ id: t.id, stage: t.stage, error: t.error, required: stages.find((s) => s.id === t.stage).required })),
-        retries: list.reduce((s, t) => s + t.retries, 0), retrying, complete: list.every((t) => t.state === 'done' || t.state === 'failed'),
+        retries: list.reduce((s, t) => s + t.retries, 0), retrying, complete: list.every((t) => t.state === 'done' || t.state === 'failed' || t.state === 'left-out'),
       };
     },
   };

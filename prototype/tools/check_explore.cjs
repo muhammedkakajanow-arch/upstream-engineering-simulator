@@ -169,6 +169,14 @@ const lang = process.argv[4] || 'en';
   await click('#freeModeBtn');
   await click('#startPumpBtn');
   ok('Free Play still runs the pump', await until(() => Number(document.querySelector('#spm').textContent) > 0));
+  // picture quality: the choice is kept and used after the reload that Settings announce
+  await click('#homeBtn');
+  await click('[data-start="explore"]');
+  await click('#xSettings');
+  await click('#sheet [data-value="low"]');
+  await Promise.all([p.waitForNavigation({ timeout: 30000 }), ev(() => [...document.querySelectorAll('#sheetBody .act.main')].pop().click())]);
+  ok('the chosen picture quality is used after the reload', await until(() => window.__USE_APP && window.__USE_APP.scene && window.__USE_APP.scene.quality.tier === 'low' && window.__USE_APP.scene.quality.choice === 'low', 60000), await ev(() => window.__USE_APP && window.__USE_APP.scene && window.__USE_APP.scene.quality));
+  ok('the rig stands again', await until(() => window.__USE_DIAG.interactiveMs, 60000));
   ok('no browser errors', errors.length === 0, errors);
   ok('no scene or layer error', await ev(() => !window.__USE_DIAG.sceneError && !window.__USE_DIAG.hotspotError));
   await browser.close();

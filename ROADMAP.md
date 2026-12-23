@@ -74,7 +74,7 @@ Reference analysis and gap table: `prototype/docs/REFERENCE-ANALYSIS-1d.md`. Rep
 - [x] 1d.5 Reading aloud and spoken questions through the engines of the device or browser; synthesised site sound. **Voice on a real Android phone is not tested yet** (part of 1b.6).
 - [ ] 1d.6 Comparison with DrillScope3D (**blocked**: the APK is in a repository this automation cannot access; the owner has to attach it or put the file into a release of this repository).
 - [x] 1d.7 Interiors: driller's cabin and doghouse can be entered; two screens in the cabin show the illustrative model; «За пультом» with a five-step exercise. `prototype/docs/LEARN-1c.md` §8.
-- [ ] 1d.10 Close-up detail outside: mud pumps, top drive, BOP, shaker (split off from 1d.7).
+- [x] 1d.10 Close-up detail outside: mud pumps, top drive, BOP, shaker (split off from 1d.7). Done as 1e.4.
 - [x] 1d.8 Component inspection, mud pump: «Насос в разрезе» with moving piston and valves, eight parts and a worn discharge valve. `prototype/docs/LEARN-1c.md` §7. Further equipment (BOP, shaker, top drive) as new items when needed.
 - [ ] 1d.9 Performance after the device test of 1b.6: levels of detail, fewer draw calls, texture sizes, as measured.
 
@@ -86,8 +86,8 @@ small deterministic prototype models beside the circulation PoC, Class C, to be 
 
 - [x] 1e.1 Start-up: cause of the hanging start found and removed, staged loading with real progress, retry, fallback, lost graphics context. `prototype/docs/STARTUP-1e.md`.
 - [x] 1e.2 English (default) and Russian for the whole application, glossary, tests for missing texts, voice in both languages. `prototype/docs/I18N-1e.md`. Real voices are not tested yet (1b.6).
-- [ ] 1e.3 Rendering quality: benchmark, materials, light, quality settings Auto / Low / Medium / High, levels of detail (takes over 1d.9 as far as possible without the owner's device).
-- [ ] 1e.4 Equipment close-up: mud pumps, top drive, drawworks, BOP, shaker, manifolds (takes over 1d.10).
+- [x] 1e.3 Rendering quality: benchmark, materials, light, quality settings Auto / Low / Medium / High, levels of detail (takes over 1d.9 as far as possible without the owner's device). `prototype/docs/REALISM-1e.md`.
+- [x] 1e.4 Equipment close-up: mud pumps, top drive, drawworks, BOP, shaker, manifolds (takes over 1d.10). `prototype/docs/REALISM-1e.md`.
 - [ ] 1e.5 Reusable equipment-operation framework: Learn, Guided, Practice, Assess on prototype models with state.
 - [ ] 1e.6 Modules: mud pump, circulation, tanks and manifold.
 - [ ] 1e.7 Modules: shaker, driller's cabin, drawworks and top drive, BOP recognition.

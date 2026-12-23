@@ -34,7 +34,7 @@ export function createSmoke(sources, puffs = 12) {
     vertexShader: `
       attribute vec3 src; attribute vec4 par; attribute float power;
       uniform float time; uniform vec3 wind;
-      varying vec2 vUv; varying float vA;
+      varying vec2 vUv; varying float vA; varying float vS;
       void main() {
         float t = fract(par.x + time * 0.13);
         float age = t * 7.7;
@@ -47,13 +47,17 @@ export function createSmoke(sources, puffs = 12) {
         mv.xy += q;
         gl_Position = projectionMatrix * mv;
         vUv = uv;
+        vS = par.w * 91.0;
         vA = power * smoothstep(0.0, 0.07, t) * pow(1.0 - t, 1.6);
       }`,
     fragmentShader: `
-      uniform vec3 color; uniform float opacity; varying vec2 vUv; varying float vA;
+      uniform vec3 color; uniform float opacity; varying vec2 vUv; varying float vA; varying float vS;
       void main() {
         vec2 p = vUv * 2.0 - 1.0;
-        float a = smoothstep(1.0, 0.1, length(p) + 0.16 * sin(atan(p.y, p.x) * 5.0));
+        // round puff with a cloudy edge, different for every puff
+        float n = sin(p.x * 5.1 + vS) * sin(p.y * 4.3 - vS * 1.7) + 0.5 * sin(p.x * 9.7 - vS * 2.3) * sin(p.y * 8.9 + vS);
+        float a = smoothstep(1.0, 0.0, length(p) * (1.08 + 0.16 * n));
+        a *= a;
         gl_FragColor = vec4(color, a * vA * opacity);
         if (gl_FragColor.a < 0.004) discard;
         #include <tonemapping_fragment>

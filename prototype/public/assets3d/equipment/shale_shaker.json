@@ -1,0 +1,35 @@
+{
+ "schema": "use.equipment/1",
+ "class": "C (illustrative)",
+ "model": "Linear-motion shale shaker with feeder box",
+ "file": "shale_shaker.glb",
+ "units": "m",
+ "bounds": [[-0.581, 2.77, 12.6], [1.87, 5.135, 15.71]],
+ "places": [
+  {"offset": [0.0, 0.0, 0.0], "replaces": ["far_shaker", "shaker_deck"], "at": [0.64, 3.95, 14.16]}
+ ],
+ "moves": {
+  "feed_gate": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 0.17], "rest": 0.0, "nodes": ["move_feed_gate__Paint_Yellow"]},
+  "tilt": {"kind": "tilt", "axis": [-1.0, 0.0, 0.0], "range": [0.0, 0.07], "rest": 0.0, "nodes": ["move_tilt__Steel_Bare"]},
+  "deck": {"kind": "shake", "axis": [0.0, 0.788, 0.6157], "range": [-0.004, 0.004], "rest": 0.0, "nodes": ["move_deck__Paint_Blue", "move_deck__Paint_Grey", "move_deck__Steel_Bare"], "parent": "tilt"},
+  "screens": {"kind": "static", "axis": [0.0, 0.9925, -0.1219], "range": null, "rest": 0.0, "nodes": ["move_screens__Steel_Bare"], "parent": "deck"}
+ },
+ "groups": {},
+ "anchors": {
+  "feeder": [0.5, 5.22, 12.95],
+  "gate": [0.5, 4.57, 13.38],
+  "screens": [0.5, 4.081, 15.08],
+  "basket": [1.34, 4.303, 15.002],
+  "motors": [0.5, 4.774, 14.33],
+  "springs": [1.48, 3.858, 15.077],
+  "angle": [1.53, 3.39, 15.4],
+  "discharge": [0.5, 4.17, 15.65],
+  "control_box": [1.715, 4.45, 14.35]
+ },
+ "view": {
+  "az": 0.75,
+  "el": 0.5,
+  "dist": 4.6,
+  "target": [0.64, 3.95, 14.16]
+ }
+}
