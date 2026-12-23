@@ -416,11 +416,9 @@ def build_cabin(a):
         beam(a, 'Rubber', (-3.66, y + 0.77, zc), (-3.66, y + 0.95, zc), 0.08)
         b('Rubber', -3.70, -3.65, 0.88, 1.36, zc - 0.385, zc + 0.385, bevel=0.01)
     b('Lamp', -4.95, -4.75, 2.59, 2.62, 3.5, 5.7)  # ceiling light
-    for zc, mat in ((4.45, 'Paint_Red'), (4.57, 'Paint_Yellow'), (4.69, 'Paint_White')):
-        rod(a, 'Steel_Bare', (-3.98, y + 0.77, zc), (-3.94, y + 0.93, zc), 0.012, 6)
-        sphere(a, mat, (-3.94, y + 0.945, zc), 0.028, 8)
-    for k in range(6):
-        cyl(a, ('Paint_Red', 'Paint_Yellow', 'Paint_White')[k % 3], (-4.05, y + 0.78, 3.5 + 0.09 * k), 0.022, 0.02, seg=8)
+    # the levers and the pump switch on the desk move with the lessons: src/scene/console.js
+    for k in range(5):
+        cyl(a, ('Paint_Red', 'Paint_Yellow', 'Paint_White')[k % 3], (-4.05, y + 0.78, 5.35 + 0.09 * k), 0.022, 0.02, seg=8)
     # chair
     cx, cz = -4.85, 3.62
     for k in range(5):

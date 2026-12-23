@@ -50,19 +50,20 @@ export function createConsoleTask(spmMax, spmStep, maxFlow) {
   return { index: 0, mem: null, spmMax, spmStep, maxFlow, solved: [], done: false };
 }
 
-// need: two steps up from where the step began; room: highest setting that leaves two steps
-const begin = (task, m) => ({ need: Math.min(task.spmMax, m.targetSpm + 2 * task.spmStep), room: task.spmMax - 2 * task.spmStep, max: task.maxFlow });
+// need: two steps up from where the step began; room: highest setting that leaves two steps.
+// Also used by the cabin module of src/ops, which runs the same steps.
+export const beginConsoleStep = (task, m) => ({ need: Math.min(task.spmMax, m.targetSpm + 2 * task.spmStep), room: task.spmMax - 2 * task.spmStep, max: task.maxFlow });
 
 /** Feed every snapshot. Returns the finished step once, otherwise null. */
 export function watchConsole(task, m) {
   if (task.done) return null;
   const step = CONSOLE_STEPS[task.index];
-  if (!task.mem) task.mem = begin(task, m);
+  if (!task.mem) task.mem = beginConsoleStep(task, m);
   if (!step.done(m, task.mem)) return null;
   task.solved.push(step.id);
   task.index += 1;
   task.done = task.index >= CONSOLE_STEPS.length;
-  task.mem = begin(task, m); // at once: a button pressed right after the change must count
+  task.mem = beginConsoleStep(task, m); // at once: a button pressed right after the change must count
   return step;
 }
 

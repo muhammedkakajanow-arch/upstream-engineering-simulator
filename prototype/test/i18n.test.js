@@ -33,9 +33,10 @@ describe('locale files', () => {
     for (const { id } of LANGS) for (const ns of Object.keys(LOCALES[DEFAULT_LANG])) expect(skeleton(LOCALES[id][ns]).sort(), id + '/' + ns).toEqual(skeleton(LOCALES[DEFAULT_LANG][ns]).sort());
   });
   it('contain no empty text and the same placeholders', () => {
+    const base = leaves(LOCALES[DEFAULT_LANG]);
     for (const { id } of LANGS) for (const [k, v] of leaves(LOCALES[id])) {
       expect(typeof v === 'string' && v.trim().length > 0, id + ':' + k).toBe(true);
-      const e = leaves(LOCALES[DEFAULT_LANG]).get(k);
+      const e = base.get(k);
       if (e !== undefined && !/synonyms|words/.test(k)) expect(marks(v), id + ':' + k).toBe(marks(e));
     }
   });

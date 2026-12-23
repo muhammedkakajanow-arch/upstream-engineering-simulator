@@ -241,7 +241,7 @@ function frame(now) {
   while (acc >= FIXED_DT) {
     if (modes.current === 'guided') tick(session);
     else if (modes.current === 'freePlay') tickFreePlay(freePlay);
-    else if (modes.current === 'explore') tickFreePlay(siteModel);
+    else if (modes.current === 'explore') { tickFreePlay(siteModel); if (explore) explore.tick(FIXED_DT); }
     else stepModel(homeModel);
     acc -= FIXED_DT;
   }
@@ -249,7 +249,9 @@ function frame(now) {
   if (scene) {
     try {
       const strokes = modes.current === 'guided' ? session.model.strokes : modes.current === 'freePlay' ? freePlay.model.strokes : modes.current === 'explore' ? siteModel.model.strokes : homeModel.strokes;
-      const drawn = scene.render({ ...v.model, strokesExact: strokes }, dt);
+      // a lesson with a mud loop of its own (circulation, driller's cabin) drives the site while it runs
+      const loop = modes.current === 'explore' && explore ? explore.loop() : null;
+      const drawn = scene.render(loop || { ...v.model, strokesExact: strokes }, dt);
       if (drawn && hotspotLayer) updateHotspots(v.model, strokes, dt);
     } catch (err) {
       diag.sceneOk = false;

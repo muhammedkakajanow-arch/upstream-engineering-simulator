@@ -1,0 +1,1973 @@
+{
+ "common": {
+  "modes": {
+   "learn": "See how it works",
+   "guided": "Step by step",
+   "practice": "Free practice",
+   "assess": "Self-check"
+  },
+  "note": "Training model (Class C). The numbers are illustrative.",
+  "selfCheck": "The result is a self-check for your own use. It is not an exam and does not confirm any qualification or permission to work.",
+  "passed": "Everything essential was right. The list shows what could still be better.",
+  "failed": "Something essential is missing. Look at the list, repeat the lesson that is named there and try again.",
+  "holding": "Good. Keep it like this for a moment.",
+  "verdict": {
+   "right": "Correct",
+   "wrong": "Not quite",
+   "cause": "The cause was different: {name}"
+  },
+  "reject": {
+   "unknown": "The machine does not know this command.",
+   "watchOnly": "In this lesson the machine is shown to you. Go on to the next step, or choose another lesson to work with it yourself.",
+   "finished": "This lesson is finished. Start it again if you want another try.",
+   "notHere": "This is not available here.",
+   "doIt": "This step is finished by the machine itself: do what is described and watch.",
+   "nameFirst": "First name the cause. Then finish the task.",
+   "answered": "You have already answered.",
+   "already": "It is already in this position."
+  },
+  "criteria": {
+   "cause": {
+    "name": "The cause is named correctly",
+    "why": "Compare the instruments with each other before you decide. One reading alone fits several causes."
+   },
+   "goodOrder": {
+    "name": "No unwise actions on the way",
+    "why": "The order matters because each action works on the state that the last one left behind."
+   },
+   "noSpare": {
+    "name": "Few unnecessary actions",
+    "why": "Look first, then act. Trying every control in turn is no way to work with a real machine."
+   }
+  }
+ },
+ "mudPump": {
+  "title": "Mud pump",
+  "purpose": "Bring a mud pump on line, stop it, take the pressure off and find out why it delivers too little.",
+  "note": "Training model (Class C): the numbers on the gauges are illustrative and the pump is simplified. A real pump is started, opened and repaired only by the approved procedures of the rig.",
+  "parts": {
+   "motor": {
+    "name": "Motor",
+    "text": "Drives the pump. Its speed sets the pump rate."
+   },
+   "power_end": {
+    "name": "Power end",
+    "text": "A crankshaft turns rotation into the back-and-forth motion of the pistons."
+   },
+   "fluid_end": {
+    "name": "Fluid end",
+    "text": "Here the pistons draw mud in and push it out. Valves inside let it pass in one direction only."
+   },
+   "suction_line": {
+    "name": "Suction line",
+    "text": "Brings mud from the tank to the pump. A leaking joint here lets air in."
+   },
+   "strainer": {
+    "name": "Suction strainer",
+    "text": "Catches lumps and scraps before they reach the valves. When it is blocked, the pump cannot fill."
+   },
+   "suction_valve": {
+    "name": "Suction line valve",
+    "text": "Connects the tank with the pump or shuts it off."
+   },
+   "discharge_valve": {
+    "name": "Discharge line valve",
+    "text": "Opens the way from the pump to the standpipe."
+   },
+   "dampener": {
+    "name": "Pulsation dampener",
+    "text": "A gas cushion that smooths out the pressure pulses of the pistons."
+   },
+   "gauge": {
+    "name": "Pressure gauge",
+    "text": "Shows the pressure in the discharge line."
+   },
+   "relief": {
+    "name": "Pressure relief valve",
+    "text": "Opens by itself when the pressure gets too high and sends the mud back to the tank."
+   },
+   "bleed_valve": {
+    "name": "Bleed valve",
+    "text": "Lets the pressure out of the discharge line, back to the tank."
+   }
+  },
+  "names": {
+   "suction": "Suction line valve",
+   "discharge": "Discharge line valve",
+   "bleed": "Bleed valve",
+   "pump": "Pump",
+   "rate": "Pump rate",
+   "resetRelief": "Relief valve",
+   "inspectValve": "Valves inside the pump",
+   "inspectStrainer": "Suction strainer",
+   "inspectJoint": "Joint of the suction line",
+   "repairValve": "Valves inside the pump",
+   "repairStrainer": "Suction strainer",
+   "repairJoint": "Joint of the suction line",
+   "condition": "Condition of the pump"
+  },
+  "controls": {
+   "openSuction": "Open the suction line valve",
+   "closeSuction": "Close the suction line valve",
+   "openDischarge": "Open the discharge line valve",
+   "closeDischarge": "Close the discharge line valve",
+   "openBleed": "Open the bleed valve",
+   "closeBleed": "Close the bleed valve",
+   "start": "Start the pump",
+   "stop": "Stop the pump",
+   "rateDown": "Slower",
+   "rateUp": "Faster",
+   "resetRelief": "Close the relief valve again",
+   "inspectValve": "Open and look at the valves",
+   "inspectStrainer": "Open and look at the strainer",
+   "inspectJoint": "Open and look at the joint",
+   "repairValve": "Replace the valves",
+   "repairStrainer": "Clean the strainer",
+   "repairJoint": "Replace the seal of the joint",
+   "setCondition": "Choose the condition"
+  },
+  "options": {
+   "condition": {
+    "healthy": "In order",
+    "wornDischargeValve": "Worn discharge valve",
+    "blockedSuction": "Blocked suction",
+    "airInSuction": "Air in the suction"
+   }
+  },
+  "readouts": {
+   "spm": {
+    "name": "Pump rate",
+    "unit": "SPM"
+   },
+   "strokesFlow": {
+    "name": "Flow by strokes",
+    "unit": "gpm"
+   },
+   "flow": {
+    "name": "Measured flow",
+    "unit": "gpm"
+   },
+   "psi": {
+    "name": "Discharge pressure",
+    "unit": "psi"
+   },
+   "pressureKind": {
+    "name": "Needle of the gauge"
+   },
+   "suctionKind": {
+    "name": "Suction gauge"
+   },
+   "sound": {
+    "name": "Sound of the pump"
+   }
+  },
+  "states": {
+   "motor": {
+    "on": "running",
+    "off": "stopped"
+   },
+   "relief": {
+    "on": "open",
+    "off": "closed"
+   },
+   "look": {
+    "closed": "not looked at yet",
+    "good": "in order",
+    "worn": "not in order"
+   },
+   "valve": {
+    "on": "open",
+    "off": "closed"
+   },
+   "pressure": {
+    "none": "at zero",
+    "steady": "steady",
+    "climbs": "climbs fast",
+    "beats": "swings with every turn",
+    "jumps": "jumps at random",
+    "locked": "stays above zero"
+   },
+   "suction": {
+    "shut": "shut off",
+    "rest": "at rest",
+    "normal": "normal",
+    "low": "too low",
+    "jumps": "jumps"
+   },
+   "sound": {
+    "silent": "silent",
+    "even": "even",
+    "knocks": "steady knocking",
+    "uneven": "rough and uneven"
+   }
+  },
+  "lessons": {
+   "works": {
+    "title": "How the pump works",
+    "intro": "Follow the mud from the tank through the pump into the discharge line, and see what each valve is for.",
+    "outro": "Now you know the way of the mud and the valves on it. Try to bring the pump on line yourself.",
+    "steps": {
+     "suction": {
+      "title": "Mud comes in",
+      "text": "Mud comes from the tank through the suction line. Watch the valve on this line open: now the pump can fill."
+     },
+     "way": {
+      "title": "A way out",
+      "text": "Before the pump runs, the mud needs a way out. The valve on the discharge line opens the way to the standpipe. The bleed valve closes, so that the mud cannot run back to the tank."
+     },
+     "drive": {
+      "title": "The power end",
+      "text": "The motor turns the crankshaft, and the crankshaft moves the pistons back and forth. One turn makes one full stroke of each piston. The number of strokes per minute is the pump rate."
+     },
+     "fluidEnd": {
+      "title": "The fluid end",
+      "text": "Moving back, a piston draws mud in through the lower valve. Moving forward, it pushes the mud out through the upper valve. The three pistons take turns."
+     },
+     "gauge": {
+      "title": "Flow makes pressure",
+      "text": "The rate goes up, and the pressure goes up with it. The pump does not make pressure by itself: pressure comes from the resistance of the pipes, the bit and the well to the flow."
+     },
+     "dampener": {
+      "title": "The dampener",
+      "text": "Each piston gives a push. The gas cushion in the dampener takes up these pushes, so the needle of the gauge stays almost still."
+     },
+     "relief": {
+      "title": "The relief valve",
+      "text": "Now the discharge valve closes while the pump runs. The mud has nowhere to go, and the pressure climbs at once. The relief valve opens and lets the mud out, back to the tank. It stays open until somebody closes it again."
+     },
+     "bleed": {
+      "title": "The bleed valve",
+      "text": "The pump is stopped. The relief valve is closed again, and then the bleed valve opens. It connects the line with the tank, so that no pressure can stay trapped. That alone does not make a pump safe to open: on a real rig it is also shut off from the lines, and its drive is locked out."
+     }
+    }
+   },
+   "bringOnLine": {
+    "title": "Bring the pump on line",
+    "intro": "The pump is stopped. Prepare the way for the mud, start slowly and raise the rate.",
+    "outro": "The pump delivers mud to the standpipe. You made the way first and moved the mud second.",
+    "steps": {
+     "fill": {
+      "title": "Let mud into the pump",
+      "text": "Open the valve on the suction line and watch it travel.",
+      "why": "The pump can push out only what it has drawn in. Without mud on the suction side it runs empty and knocks."
+     },
+     "way": {
+      "title": "Give the mud a way out",
+      "text": "Open the valve on the discharge line, towards the standpipe.",
+      "why": "This pump pushes out a full stroke of mud whether the line is open or not. Against a closed line the pressure climbs at once."
+     },
+     "noBleed": {
+      "title": "Close the way back",
+      "text": "Close the bleed valve.",
+      "why": "With the bleed valve open, the mud takes the easy way back to the tank, and nothing reaches the well."
+     },
+     "start": {
+      "title": "Start slowly",
+      "text": "Start the pump at a low rate. Compare the flow by strokes with the measured flow, and wait until the needle is steady.",
+      "why": "Both flows agree: the pump fills completely, and nothing leaks back. At a low rate there is time to notice if something is wrong."
+     },
+     "raise": {
+      "title": "Raise the rate",
+      "text": "Make the pump two steps faster and watch the gauge.",
+      "why": "The pressure rose faster than the flow. The faster the mud moves, the harder the pipes resist it."
+     }
+    }
+   },
+   "stopBleed": {
+    "title": "Stop and take the pressure off",
+    "intro": "The pump is on line. Stop it, shut it off from the lines and let the pressure out, so that it could be opened.",
+    "outro": "The pump is stopped, the section next to it has no pressure, and the tank is shut off. Behind the closed valve the standpipe may still hold pressure. The bleed valve stays open. On a real rig the drive is also locked out, so that nobody can start the pump.",
+    "steps": {
+     "slow": {
+      "title": "Slow down",
+      "text": "Bring the pump down to a low rate.",
+      "why": "The pressure fell with the rate. A stop from a low rate gives the line a smaller jolt."
+     },
+     "stop": {
+      "title": "Stop the pump",
+      "text": "Stop the pump and watch the needle of the gauge. Does it go all the way to zero?",
+      "why": "The pump has stopped, but some pressure is still trapped in the line. A silent pump is not yet a safe pump."
+     },
+     "isolate": {
+      "title": "Shut off the standpipe",
+      "text": "Close the valve on the discharge line.",
+      "why": "The valve now separates the pump from the standpipe and from the other pump on the same line. It may still leak a little. That is why the bleed valve is opened next and stays open."
+     },
+     "bleed": {
+      "title": "Let the pressure out",
+      "text": "Open the bleed valve and wait until the needle is at zero.",
+      "why": "The trapped pressure has gone to the tank. The needle at zero and the open bleed valve show it together. A gauge alone can be blocked, and a quiet pump shows nothing."
+     },
+     "shutSuction": {
+      "title": "Shut off the tank",
+      "text": "Close the valve on the suction line.",
+      "why": "If the pump were opened now, the mud from the tank could not run out through it."
+     }
+    }
+   },
+   "practice": {
+    "title": "Try everything",
+    "intro": "All controls are yours. Choose a condition of the pump, change one thing at a time and read what happens. Mistakes are welcome here.",
+    "outro": "You have found everything on the list."
+   },
+   "onLine": {
+    "title": "Pump on line",
+    "intro": "Somebody left the valves in a strange position. Put them right and bring the pump on line without help.",
+    "outro": "Compare your result with the list.",
+    "task": "Check the position of every valve. Bring the pump on line, so that all of its mud goes to the standpipe and the pressure is steady. Then hand in."
+   },
+   "whatIsWrong": {
+    "title": "What is wrong with the pump?",
+    "intro": "The pump runs, but it delivers less than its strokes promise. Find the cause and repair it.",
+    "outro": "Compare your result with the list.",
+    "task": "Read the instruments and listen to the pump. You may change the rate and watch what changes. Name the cause when you are sure: the first answer counts.",
+    "question": "Why does the pump deliver too little?",
+    "after": "Now repair it. Make the pump safe to open, open the right part, repair it and bring the pump back on line. Then hand in."
+   }
+  },
+  "discover": {
+   "reliefOpens": "What happens when the pump runs and the mud has no way out?",
+   "noFilling": "What does the pump do without mud on the suction side?",
+   "backToTank": "Where does the mud go when the bleed valve is open?",
+   "locked": "Is the line free of pressure as soon as the pump stops?",
+   "knockGone": "A pump with a blocked suction knocks. How can the knocking be stopped without a repair?",
+   "needleBeats": "Which fault makes the needle swing with every turn of the pump?"
+  },
+  "help": {
+   "suctionShut": "The suction line valve is closed. Open it.",
+   "dischargeShut": "The discharge line valve is closed. Open it.",
+   "bleedOpen": "The bleed valve is still open. Close it.",
+   "valveMoves": "The valve is moving. Wait a moment.",
+   "reliefRunning": "The relief valve is open. First stop the pump.",
+   "reliefTurning": "The relief valve is open. Wait until the pump has stopped.",
+   "reliefOpen": "The relief valve is still open. Close it again.",
+   "standing": "The pump is stopped. Start it.",
+   "speedingUp": "The pump is gaining speed. Watch the gauge.",
+   "tooFast": "That is too fast for a start. Choose a lower rate.",
+   "raiseRate": "Make the pump faster.",
+   "lowerRate": "The pump still runs fast. Make it slower.",
+   "slowingDown": "The pump is slowing down.",
+   "stillRunning": "The pump is running. Stop it.",
+   "runsDown": "The pump is coming to rest.",
+   "shutDischarge": "The discharge line valve is still open. Close it.",
+   "openBleed": "The bleed valve is closed, and pressure can stay trapped. Open it.",
+   "bleeds": "The pressure is leaving the line. Wait until the needle is at zero.",
+   "shutSuction": "The suction line valve is still open. Close it."
+  },
+  "reject": {
+   "running": "The pump is already running.",
+   "standing": "The pump is already stopped.",
+   "highest": "The control is at its highest position.",
+   "lowest": "The control is at its lowest position. To stop the mud, stop the pump.",
+   "reliefShut": "The relief valve is closed. There is nothing to do.",
+   "reliefRunning": "The pump still turns and pushes mud through the relief valve. Stop it and wait until it has stopped completely.",
+   "stopFirst": "A running pump is never opened. Stop it and wait until it has stopped completely.",
+   "bleedFirst": "There may be pressure behind the cover. Open the bleed valve, wait until the needle is at zero, and leave the valve open.",
+   "closeSuctionFirst": "The suction line valve is open. The mud from the tank would run out through the open pump. Close the valve first.",
+   "alreadyOpen": "You have already looked at this part.",
+   "lookFirst": "Open the part and look at it first.",
+   "alreadyNew": "This part is already in order.",
+   "closeDischargeFirst": "The discharge line valve is still open. The standpipe and the other pump are connected to this line. Close the valve first, then let the pressure out."
+  },
+  "wrong": {
+   "startNoSuction": "The suction line valve is closed, so the pump has nothing to draw in. It runs empty, knocks and delivers no mud. Open the valve before you start.",
+   "startNoWay": "The pump starts against a closed line and has nowhere to push the mud. Watch the gauge: the pressure climbs until the relief valve opens. Do not count on that. In a recorded accident a hose burst after such a start, and a man was killed. Open a way out before you start.",
+   "startReliefOpen": "The relief valve is still open. The mud runs straight back to the tank, and no pressure can build up. Close the relief valve before you start.",
+   "starve": "You shut off the mud from a running pump. It cannot fill any more and starts to knock. Stop the pump first, then close the suction side.",
+   "deadEnd": "You closed the last way out while the pump runs. The mud has nowhere to go, and the pressure climbs. Stop the pump before you close the line.",
+   "bleedRunning": "The mud takes the easy way back to the tank. The pressure is gone, and nothing reaches the well. Use the bleed valve when the pump is stopped."
+  },
+  "effects": {
+   "suctionOpens": "The suction line valve opens. Mud from the tank reaches the pump.",
+   "suctionCloses": "The suction line valve closes. The pump is cut off from the tank.",
+   "dischargeOpens": "The discharge line valve opens. The way to the standpipe is free.",
+   "dischargeCloses": "The discharge line valve closes. The way to the standpipe is shut.",
+   "bleedOpens": "The bleed valve opens. The line is connected with the tank and cannot hold pressure.",
+   "bleedCloses": "The bleed valve closes. From now on the line can hold pressure.",
+   "starts": "The pump starts and gains speed.",
+   "stops": "The drive is off. The pump comes to rest.",
+   "rateUp": "More strokes: more mud, and more resistance on its way.",
+   "rateDown": "Fewer strokes: less mud and less pressure.",
+   "rateSet": "The rate is set for the next start. The pump is still stopped.",
+   "noFilling": "The pump turns, but no mud comes in. It knocks and delivers nothing.",
+   "knocks": "The cylinders fill only in part. The pistons strike the mud instead of pushing it, and the pump knocks.",
+   "roughNoise": "Air passes through the pump together with the mud. The sound is rough, and the suction gauge jumps.",
+   "knockGone": "The knocking is gone: at this rate enough mud comes in to fill the cylinders. If something is blocked, it is still blocked.",
+   "climbs": "The mud has no way out. The pressure climbs quickly.",
+   "reliefOpens": "The relief valve has opened. The mud runs back to the tank, the pressure is gone, and the valve stays open.",
+   "reliefReset": "The relief valve is closed and ready again.",
+   "backToTank": "The mud runs through the bleed valve back to the tank. The line has no pressure.",
+   "delivers": "Mud flows to the standpipe. Now the line resists the flow, and the gauge shows pressure.",
+   "needleBeats": "The needle swings with every turn: one cylinder gives less than the others.",
+   "locked": "The pump has stopped, but the needle does not go to zero. Pressure is trapped in the line.",
+   "bledOff": "The needle is at zero: there is no pressure on the pump side. Behind a closed discharge valve the standpipe can still hold pressure.",
+   "partWorn": "Here it is: this part is not in order.",
+   "partGood": "This part is in order. The cause is somewhere else.",
+   "renewedWorn": "The faulty part is repaired. Close what you opened and test the pump.",
+   "renewedGood": "You replaced a good part. The fault is still there.",
+   "chosenHealthy": "The pump is now in order. Measured flow and flow by strokes should agree.",
+   "chosenWorn": "Now one discharge valve inside the pump leaks. Compare the two flows and watch the needle.",
+   "chosenBlocked": "Now the suction strainer is blocked. Listen to the pump at a high and at a low rate.",
+   "chosenAir": "Now the suction line draws in air. Watch the suction gauge and listen.",
+   "pressureBack": "The needle rises although the pump is stopped. The pressure that was trapped in the standpipe has come back through the open valve."
+  },
+  "faults": {
+   "wornDischargeValve": {
+    "name": "Worn discharge valve inside the pump",
+    "explain": "The valve does not close tightly, so part of the mud slips back into the cylinder. The suction side is normal, but the pump delivers less at every rate, and the needle swings with every turn. In this model the sound stays even. A real pump with a washed-out valve can knock as well."
+   },
+   "blockedSuction": {
+    "name": "Blocked suction strainer",
+    "explain": "Too little mud reaches the pump. The suction gauge reads too low and the pump knocks steadily. At a low rate the cylinders fill again, and the knocking stops, but the strainer is still blocked."
+   },
+   "airInSuction": {
+    "name": "Air in the suction line",
+    "explain": "Air comes in through a leaking joint and takes the place of mud. The suction gauge and the pressure jump at random, and the pump sounds rough at every rate."
+   }
+  },
+  "criteria": {
+   "online": {
+    "name": "The pump is on line",
+    "why": "At the end the pump should run steadily, with the way to the standpipe open and the bleed valve closed."
+   },
+   "noRelief": {
+    "name": "The relief valve was not needed",
+    "why": "The relief valve is the last protection. If it opens, the pump was running without a way out for the mud."
+   },
+   "alwaysFilled": {
+    "name": "The pump never ran without mud",
+    "why": "A pump that cannot fill knocks and wears out. The suction side is opened before the start."
+   },
+   "safeOpening": {
+    "name": "No attempt to open the pump before it was stopped, shut off and free of pressure",
+    "why": "Before a pump is opened, it must be stopped, shut off from the lines and free of pressure. On a real rig its drive is also locked out: otherwise somebody could start it while a person is working on it. This is what matters most in this exercise."
+   },
+   "repaired": {
+    "name": "The faulty part is repaired",
+    "why": "The cause must be removed. A good part that is replaced changes nothing."
+   },
+   "backOnLine": {
+    "name": "The pump is back on line and runs evenly",
+    "why": "A repair ends with a test: the measured flow agrees with the strokes, and the sound is even."
+   },
+   "oneOpened": {
+    "name": "Only the right part was opened",
+    "why": "The instruments already show where to look. Every part that is opened needlessly costs time and brings a new risk of leaks."
+   }
+  }
+ },
+ "circulation": {
+  "title": "Mud circulation",
+  "purpose": "Read the instruments of the whole mud loop and recognize what has changed in the well or in the pipe.",
+  "note": "Training model (Class C): the numbers are illustrative. This module teaches you to recognize a change and ends with stopping the pumps and reporting. It teaches no well control procedure: on a real rig the crew acts at once by its approved procedures.",
+  "parts": {
+   "tanks": {
+    "name": "Mud tanks",
+    "text": "The pumps take the mud from here, and it comes back here. The total volume tells whether mud is lost or gained."
+   },
+   "pump": {
+    "name": "Mud pumps",
+    "text": "Move the mud around the loop."
+   },
+   "relief": {
+    "name": "Pressure relief valve",
+    "text": "Opens when the pressure of the pumps gets too high."
+   },
+   "standpipe": {
+    "name": "Standpipe",
+    "text": "Takes the mud up the mast to the rotary hose and the top drive."
+   },
+   "standpipe_valve": {
+    "name": "Standpipe valve",
+    "text": "Opens or shuts the way from the pumps to the drill string."
+   },
+   "gauge": {
+    "name": "Standpipe pressure gauge",
+    "text": "Shows how strongly the whole way through the pipe, the bit and the well resists the flow."
+   },
+   "drill_string": {
+    "name": "Drill string",
+    "text": "The mud flows down inside it to the bit."
+   },
+   "annulus": {
+    "name": "Annulus",
+    "text": "The mud comes up here, between the pipe and the wall of the well, and brings the drilled rock with it."
+   },
+   "flowline": {
+    "name": "Flowline",
+    "text": "The mud from the well runs through it to the shaker. Here the flow out is measured."
+   },
+   "shaker": {
+    "name": "Shale shaker",
+    "text": "Takes the drilled rock out of the mud and lets the mud run into the tanks."
+   }
+  },
+  "names": {
+   "pumps": "Mud pumps",
+   "rate": "Pump rate",
+   "valve": "Standpipe valve",
+   "shaker": "Shale shaker",
+   "resetRelief": "Relief valve",
+   "report": "Report",
+   "anomaly": "What happens in the well"
+  },
+  "controls": {
+   "start": "Start pumps",
+   "stop": "Stop pumps",
+   "spmDown": "Slower",
+   "spmUp": "Faster",
+   "openValve": "Open the standpipe valve",
+   "closeValve": "Close the standpipe valve",
+   "shakerOn": "Start the shaker",
+   "shakerOff": "Stop the shaker",
+   "resetRelief": "Close the relief valve again",
+   "report": "Report the change to the toolpusher",
+   "setAnomaly": "Choose what happens"
+  },
+  "options": {
+   "anomaly": {
+    "none": "Nothing unusual",
+    "losses": "Mud losses",
+    "influx": "Influx",
+    "washout": "Washout in the string",
+    "restriction": "Restriction",
+    "pumpFault": "Weak pump"
+   }
+  },
+  "readouts": {
+   "spm": {
+    "name": "Pump rate",
+    "unit": "SPM"
+   },
+   "sppPsi": {
+    "name": "Standpipe pressure",
+    "unit": "psi"
+   },
+   "flowInGpm": {
+    "name": "Flow in",
+    "unit": "gpm"
+   },
+   "flowOutGpm": {
+    "name": "Flow out",
+    "unit": "gpm"
+   },
+   "pitBbl": {
+    "name": "Pit volume",
+    "unit": "bbl"
+   }
+  },
+  "states": {
+   "valve": {
+    "on": "open",
+    "off": "closed"
+   },
+   "motor": {
+    "on": "running",
+    "off": "stopped"
+   },
+   "motors": {
+    "on": "running",
+    "off": "stopped"
+   },
+   "relief": {
+    "on": "open",
+    "off": "closed"
+   },
+   "report": {
+    "on": "made",
+    "off": "not yet made"
+   }
+  },
+  "lessons": {
+   "reading": {
+    "title": "Reading the loop",
+    "intro": "Four instruments tell the story of the mud: flow in, flow out, pressure and the pit volume, which means the volume in the tanks. See how they belong together.",
+    "outro": "Always read the four instruments together. One of them alone never tells the whole story.",
+    "steps": {
+     "tanks": {
+      "title": "Start at the tanks",
+      "text": "The same mud goes around again and again. The crew knows how much of it there is, so every barrel that is missing or extra means something."
+     },
+     "pump": {
+      "title": "Flow in",
+      "text": "The pumps start. Flow in rises together with the pump rate. The mud goes up the standpipe and down inside the drill string."
+     },
+     "pressure": {
+      "title": "Pressure",
+      "text": "The pump rate goes up, and the pressure rises even faster. The gauge shows how hard the whole way resists the flow. When the way changes, the pressure changes."
+     },
+     "way": {
+      "title": "Down and up again",
+      "text": "At the bit the mud turns around. It cools the bit, picks up the drilled rock and carries it up through the annulus."
+     },
+     "return": {
+      "title": "Flow out",
+      "text": "Flow out follows flow in with a delay. When both are equal, the loop is steady, and the volume in the tanks stands still."
+     },
+     "losses": {
+      "title": "Less comes back",
+      "text": "Now less mud comes back than goes in, and the volume in the tanks falls. Part of the mud disappears into the rock. This is called lost circulation."
+     },
+     "influx": {
+      "title": "More comes back",
+      "text": "Now more comes back than goes in, and the volume in the tanks grows. The pumps stop, and the well still flows. Formation fluid is coming in. This is called a kick. On a real rig the driller shuts the well in at once by the approved procedure."
+     },
+     "pressureFalls": {
+      "title": "Only the pressure falls",
+      "text": "Both flows are equal again, but the pressure slides down at the same pump rate. Through a hole in the string the mud takes a shorter way and meets less resistance."
+     },
+     "pressureRises": {
+      "title": "Only the pressure rises",
+      "text": "Now it is the other way round. The flows are equal, and the pressure goes up at the same pump rate: something narrows the way of the mud."
+     }
+    }
+   },
+   "settle": {
+    "title": "Settle the loop",
+    "intro": "Everything is stopped. Get the mud moving and wait until the loop is steady.",
+    "outro": "The loop is steady. From such a picture every later change is easy to see.",
+    "steps": {
+     "shaker": {
+      "title": "Start the shaker",
+      "text": "The mud will come back to the shale shaker. Start it first.",
+      "why": "The machine at the end of the way must be ready before the mud arrives. A shaker that is not running lets the mud run over its end."
+     },
+     "valve": {
+      "title": "Open the way",
+      "text": "Open the standpipe valve.",
+      "why": "The pumps can only push the mud where a way is open."
+     },
+     "start": {
+      "title": "Start the pumps",
+      "text": "Start the pumps and let them reach their rate. Watch which instrument moves first.",
+      "why": "Flow in and pressure answered at once. Flow out is late, and the tanks give up some mud in the meantime."
+     },
+     "wait": {
+      "title": "Wait for the return",
+      "text": "Wait until flow out has caught up with flow in and stays there.",
+      "why": "What goes in comes out. Now the volume in the tanks stands still."
+     },
+     "raise": {
+      "title": "Raise the rate",
+      "text": "Make the pumps two steps faster. Look at the volume in the tanks as well.",
+      "why": "The volume fell a little although nothing is lost: more mud is on its way through the well."
+     },
+     "waitAgain": {
+      "title": "Steady again",
+      "text": "Wait until the loop is steady again.",
+      "why": "After every change of the pump rate the loop needs a while. Judge the well only when it is steady."
+     }
+    }
+   },
+   "practice": {
+    "title": "Try everything",
+    "intro": "Settle the loop, then choose what happens in the well and watch all the instruments. Stop the pumps too: that shows things that a running loop hides.",
+    "outro": "You have found everything on the list."
+   },
+   "whatChanged": {
+    "title": "What changed?",
+    "intro": "The loop is steady. Soon something will change. Compare before and after, name the cause and do the right thing.",
+    "outro": "Compare your result with the list.",
+    "task": "Watch the instruments. The values from the beginning are shown beside the present ones. When something changes, look at all of them and name the cause. The first answer counts.",
+    "question": "What has happened?",
+    "after": "Now do what this change calls for, and hand in. Here you can stop the pumps, report, or do both. This is where the model ends."
+   }
+  },
+  "discover": {
+   "lags": "Which instrument answers late when the pumps start?",
+   "settles": "When do flow in and flow out become equal?",
+   "runsOver": "What happens at a stopped shaker when mud arrives?",
+   "reliefOpens": "What happens when the standpipe valve is closed and the pumps run?",
+   "restFlow": "When does the well go on flowing although the pumps are off?",
+   "runsDry": "How does flow out behave after a normal stop of the pumps?"
+  },
+  "help": {
+   "shakerStands": "The shaker is stopped. Start it.",
+   "valveShut": "The standpipe valve is closed. Open it.",
+   "valveMoves": "The valve is moving. Wait a moment.",
+   "reliefRunning": "The relief valve is open. First stop the pumps.",
+   "reliefTurning": "The relief valve is open. Wait until the pumps have stopped.",
+   "reliefOpen": "The relief valve is still open. Close it again.",
+   "pumpsStand": "The pumps are stopped. Start them.",
+   "speedingUp": "The pumps are changing speed. Wait a moment.",
+   "waitReturn": "Flow out has not caught up yet. Keep watching.",
+   "raiseRate": "Make the pumps faster."
+  },
+  "reject": {
+   "running": "The pumps are already running.",
+   "standing": "The pumps are already stopped.",
+   "highest": "The control is at its highest position.",
+   "lowest": "The control is at its lowest position. To stop the mud, stop the pumps.",
+   "reliefShut": "The relief valve is closed. There is nothing to do.",
+   "reliefRunning": "The pumps still push mud through the relief valve. Stop them and wait until they have stopped completely.",
+   "reported": "The toolpusher already knows."
+  },
+  "wrong": {
+   "startNoWay": "The standpipe valve is closed, and the pumps have nowhere to push the mud. The pressure climbs until the relief valve opens. Do not count on that. In a recorded accident a hose burst after such a start, and a man was killed. Open the way before you start.",
+   "startReliefOpen": "The relief valve is still open. The mud runs straight back to the tanks and never reaches the well. Close the relief valve first.",
+   "startNoShaker": "The shaker is stopped. When the mud comes back, it floods the screens and runs over the end. Start the shaker before the mud arrives.",
+   "deadEnd": "You closed the way while the pumps run. The pressure climbs until the relief valve opens. Stop the pumps before you close the valve.",
+   "shakerNeeded": "Mud is still coming back from the well. Without shaking it floods the screens and runs over the end into the cuttings bin."
+  },
+  "effects": {
+   "starts": "The pumps start. Flow in and pressure answer at once.",
+   "stops": "The pumps come to rest. In this model flow in and pressure are gone, but the well still gives back mud for a while.",
+   "rateUp": "More mud goes in. Flow out will follow a little later.",
+   "rateDown": "Less mud goes in. For a while more comes out than goes in, and the tanks fill a little.",
+   "rateSet": "The rate is set for the next start. The pumps are still stopped.",
+   "valveOpens": "The standpipe valve opens. The way to the drill string is free.",
+   "valveCloses": "The standpipe valve closes. The way to the drill string is shut.",
+   "shakerStarts": "The shaker runs. The mud passes through the screens, and the rock moves to the end.",
+   "shakerStops": "The shaker is stopped. The screens no longer let enough mud through.",
+   "climbs": "The mud has no way out. The pressure climbs quickly.",
+   "reliefOpens": "The relief valve has opened. The mud runs back to the tanks, and nothing goes to the well.",
+   "reliefReset": "The relief valve is closed and ready again.",
+   "lags": "Flow out is late. Part of the mud is still on its way, and the tanks are a little lower.",
+   "settles": "Flow in and flow out are equal. The loop is steady.",
+   "runsOver": "The screens are flooded. Mud runs over the end of the shaker and is lost from the tanks.",
+   "runsDry": "The return has died away. The well is quiet, as it should be with the pumps stopped.",
+   "restFlow": "The pumps have been off for a while, but the well still flows. Something is pushing from below. On a real rig the well is shut in at once.",
+   "reported": "The toolpusher has the report. On a real rig the crew follows its approved procedure. With an influx the well is shut in before the report.",
+   "chosenNone": "Nothing unusual is going on. The instruments find their balance again.",
+   "chosenLosses": "The rock starts to swallow mud. Compare flow in with flow out, and watch the tanks.",
+   "chosenInflux": "Formation fluid, which means gas, oil or water, starts to enter the well. Compare flow out with flow in, and watch the tanks.",
+   "chosenWashout": "A hole is growing in the drill string. Watch the pressure while the flows stay equal.",
+   "chosenRestriction": "Something narrows the way of the mud. Watch the pressure while the flows stay equal.",
+   "chosenPumpFault": "The pump loses strength. The strokes stay the same: watch what happens to both flows."
+  },
+  "faults": {
+   "losses": {
+    "name": "The well is losing mud",
+    "explain": "Less comes back than goes in, and the volume in the tanks falls. The rock takes the difference."
+   },
+   "influx": {
+    "name": "Formation fluid is entering the well",
+    "explain": "More comes back than goes in, and the volume in the tanks grows. With the pumps stopped the well still flows. These are direct signs of a kick. On a real rig the driller shuts the well in at once by the approved procedure and then reports. This model ends with stopping the pumps and reporting."
+   },
+   "washout": {
+    "name": "A hole in the drill string",
+    "explain": "The pressure falls at the same pump rate, while both flows stay equal. The mud takes a short way through the hole and meets less resistance. On a real rig falling pressure is also a reason to check the well for flow, because a kick can begin the same way."
+   },
+   "restriction": {
+    "name": "Something narrows the way of the mud",
+    "explain": "The pressure rises at the same pump rate, while both flows stay equal. A plugged nozzle of the bit or packed rock in the annulus can do this."
+   },
+   "pumpFault": {
+    "name": "The pump delivers less",
+    "explain": "The strokes are the same, but both flows have fallen together, and the pressure with them. The well is quiet: the change is in the pump."
+   }
+  },
+  "criteria": {
+   "waited": {
+    "name": "The answer rests on a visible change",
+    "why": "Wait until the instruments really show something. An answer before that is a guess."
+   },
+   "stopReport": {
+    "name": "The change was reported, and an inflow was not pumped on",
+    "why": "Every change of this kind is reported. If fluid is entering the well, the pumps are stopped too. On a real rig the driller then shuts the well in at once by the approved procedure and reports after that."
+   },
+   "loopKept": {
+    "name": "Valve and shaker were left in order",
+    "why": "A change of the valve or the shaker hides the change that you are looking for."
+   }
+  }
+ },
+ "tanks": {
+  "title": "Tanks and suction manifold",
+  "purpose": "Choose the tank that the pumps draw from, keep the levels even and keep the mud stirred.",
+  "note": "Training model (Class C): the numbers are illustrative, and the levels change many times faster than on a rig. Real tank systems differ in number, piping and valves.",
+  "parts": {
+   "tank1": {
+    "name": "Tank 1",
+    "text": "The mud from the shaker falls into this tank."
+   },
+   "tank2": {
+    "name": "Tank 2",
+    "text": "Stands between the other two and passes the mud on."
+   },
+   "tank3": {
+    "name": "Tank 3",
+    "text": "Farthest from the shaker: the mud has had the longest way here."
+   },
+   "tank1_suction": {
+    "name": "Suction valve 1",
+    "text": "Connects the first tank with the suction line of the pumps."
+   },
+   "tank2_suction": {
+    "name": "Suction valve 2",
+    "text": "Connects the second tank with the suction line of the pumps."
+   },
+   "tank3_suction": {
+    "name": "Suction valve 3",
+    "text": "Connects the third tank with the suction line of the pumps."
+   },
+   "equalizer12": {
+    "name": "Equalizer 1–2",
+    "text": "A pipe with a valve low between the first and the second tank. When it is open, the mud finds the same level in both."
+   },
+   "equalizer23": {
+    "name": "Equalizer 2–3",
+    "text": "The same connection between the second and the third tank."
+   },
+   "agitator1": {
+    "name": "Agitator 1",
+    "text": "Turns blades in the first tank and keeps the solids from settling."
+   },
+   "agitator2": {
+    "name": "Agitator 2",
+    "text": "Turns blades in the second tank and keeps the solids from settling."
+   },
+   "agitator3": {
+    "name": "Agitator 3",
+    "text": "Turns blades in the third tank and keeps the solids from settling."
+   },
+   "return": {
+    "name": "Return from the shaker",
+    "text": "The cleaned mud always falls into the first tank."
+   },
+   "suction_line": {
+    "name": "Suction line",
+    "text": "Collects the mud from the open suction valves and leads it to the pumps."
+   }
+  },
+  "names": {
+   "suction1": "Suction, tank 1",
+   "agitator1": "Agitator, tank 1",
+   "suction2": "Suction, tank 2",
+   "agitator2": "Agitator, tank 2",
+   "suction3": "Suction, tank 3",
+   "agitator3": "Agitator, tank 3",
+   "equalizer12": "Equalizer 1–2",
+   "equalizer23": "Equalizer 2–3",
+   "pump": "Mud pump"
+  },
+  "controls": {
+   "openSuction1": "Open the suction valve of the first tank",
+   "closeSuction1": "Close the suction valve of the first tank",
+   "startAgitator1": "Start the agitator of the first tank",
+   "stopAgitator1": "Stop the agitator of the first tank",
+   "openSuction2": "Open the suction valve of the second tank",
+   "closeSuction2": "Close the suction valve of the second tank",
+   "startAgitator2": "Start the agitator of the second tank",
+   "stopAgitator2": "Stop the agitator of the second tank",
+   "openSuction3": "Open the suction valve of the third tank",
+   "closeSuction3": "Close the suction valve of the third tank",
+   "startAgitator3": "Start the agitator of the third tank",
+   "stopAgitator3": "Stop the agitator of the third tank",
+   "openEqualizer12": "Join the first and the second tank",
+   "closeEqualizer12": "Separate the first and the second tank",
+   "openEqualizer23": "Join the second and the third tank",
+   "closeEqualizer23": "Separate the second and the third tank",
+   "startPump": "Start the pump",
+   "stopPump": "Stop the pump"
+  },
+  "readouts": {
+   "level1": {
+    "name": "Level, tank 1",
+    "unit": "%"
+   },
+   "sediment1": {
+    "name": "Sediment, tank 1",
+    "unit": "%"
+   },
+   "level2": {
+    "name": "Level, tank 2",
+    "unit": "%"
+   },
+   "sediment2": {
+    "name": "Sediment, tank 2",
+    "unit": "%"
+   },
+   "level3": {
+    "name": "Level, tank 3",
+    "unit": "%"
+   },
+   "sediment3": {
+    "name": "Sediment, tank 3",
+    "unit": "%"
+   },
+   "total": {
+    "name": "Total volume",
+    "unit": "bbl"
+   },
+   "flow": {
+    "name": "Flow to the pump",
+    "unit": "gpm"
+   },
+   "mud": {
+    "name": "What the pump gets"
+   }
+  },
+  "states": {
+   "valve": {
+    "on": "open",
+    "off": "closed"
+   },
+   "motor": {
+    "on": "running",
+    "off": "stopped"
+   },
+   "mud": {
+    "none": "nothing",
+    "good": "well-mixed mud",
+    "thick": "mud with sediment",
+    "air": "mud with air"
+   }
+  },
+  "lessons": {
+   "works": {
+    "title": "How the tanks work together",
+    "intro": "Three tanks, one flow of mud. See where it comes in, where it leaves and why the tanks are connected.",
+    "outro": "The mud comes in on one side and leaves on the other. Open connections keep the levels even, and running agitators keep the mud well mixed.",
+    "steps": {
+     "row": {
+      "title": "Three tanks in a row",
+      "text": "The tanks hold the mud that is not in the well at the moment. Together they are the store from which the pumps live."
+     },
+     "return": {
+      "title": "Where the mud comes in",
+      "text": "The mud from the well passes the shaker and always falls into the first tank. The pump draws from the tanks whose suction valves are open. At the moment that is the first one."
+     },
+     "suction": {
+      "title": "Drawing from the far tank",
+      "text": "Now the pump draws from the third tank, and the mud still comes back into the first one. Watch the levels: one tank empties while the other one fills."
+     },
+     "equalizer": {
+      "title": "Connected tanks",
+      "text": "The connections between the tanks open. Mud flows from the high level to the low one all by itself, and the levels come together again."
+     },
+     "agitator": {
+      "title": "Why the mud is stirred",
+      "text": "One agitator stops. The heavy solids sink and form a layer on the bottom. When the agitator runs again, it slowly lifts them back into the mud."
+     },
+     "watch": {
+      "title": "Why the level matters",
+      "text": "The crew watches the levels all the time. A change that nobody has made on purpose can mean that the well is taking mud or giving something back."
+     }
+    }
+   },
+   "drawThree": {
+    "title": "Draw from the third tank",
+    "intro": "The pump is running and draws from the first tank. Move it to the third one without a break, and keep the levels even.",
+    "outro": "The pump draws from the third tank, the levels are even, and the mud is stirred everywhere.",
+    "steps": {
+     "stir": {
+      "title": "Stir first",
+      "text": "One agitator is stopped, and sediment has already gathered in that tank. Start the agitator.",
+      "why": "Solids that lie on the bottom are missing in the mud and get in the way of the suction."
+     },
+     "open": {
+      "title": "Open the new source",
+      "text": "Open the suction valve of the third tank. Leave the old one open for now.",
+      "why": "For a moment the pump draws from two tanks. That does no harm. No open tank at all would."
+     },
+     "close": {
+      "title": "Close the old source",
+      "text": "Close the other suction valves, so that the pump draws only from the third tank.",
+      "why": "First open, then close: the running pump always had mud."
+     },
+     "join": {
+      "title": "Connect the tanks",
+      "text": "The third tank is emptying and the first one is filling. Open both connections between the tanks.",
+      "why": "Now the returning mud can follow the pump from tank to tank."
+     },
+     "even": {
+      "title": "Watch the levels",
+      "text": "Wait until the levels have come together and the sediment is gone.",
+      "why": "A small difference remains, because the mud needs a slope to flow. It no longer grows, and that is what counts."
+     }
+    }
+   },
+   "practice": {
+    "title": "Try everything",
+    "intro": "Start the pump and open and close whatever you like. Watch the levels, the sediment and what the pump gets.",
+    "outro": "You have found everything on the list."
+   },
+   "lineUp": {
+    "title": "Put the tanks in order",
+    "intro": "The last crew left the valves and agitators out of order, and the pump is running. Put everything right without a break in the flow.",
+    "outro": "Compare your result with the list.",
+    "task": "Make the pump draw only from the third tank, keep the levels even and have all the agitators running. The pump must not lose its mud on the way. Hand in when the levels have settled."
+   }
+  },
+  "discover": {
+   "starved": "What happens when all the suction valves are closed while the pump runs?",
+   "levelsPart": "What do the levels do when the pump draws from a tank that is cut off from the others?",
+   "sucksAir": "What does the pump get from a tank that is nearly empty?",
+   "levelsMeet": "How do uneven levels come together again?",
+   "settles": "What happens in a tank whose agitator is stopped?",
+   "spills": "How can the first tank run over although no mud is added?"
+  },
+  "help": {
+   "pumpStands": "The pump is stopped. Start it.",
+   "agitator1": "The agitator of the first tank is stopped. Start it.",
+   "agitator2": "The agitator of the second tank is stopped. Start it.",
+   "agitator3": "The agitator of the third tank is stopped. Start it.",
+   "open3": "The suction valve of the third tank is closed. Open it.",
+   "close1": "The pump still draws from the first tank. Close its suction valve.",
+   "close2": "The pump still draws from the second tank. Close its suction valve.",
+   "valveMoves": "The valve is moving. Wait a moment.",
+   "equalizer12": "The first and the second tank are not connected. Open the connection.",
+   "equalizer23": "The second and the third tank are not connected. Open the connection.",
+   "waitLevels": "The levels are coming together. Keep watching.",
+   "waitSediment": "The levels are even. The agitator is still lifting the sediment."
+  },
+  "reject": {
+   "running": "It is already running.",
+   "standing": "The pump is already stopped."
+  },
+  "wrong": {
+   "startNoSuction": "No suction valve is open. The pump starts without mud and knocks. Open a tank first.",
+   "lastSuction": "That was the last open suction valve. The running pump has lost its mud. First open the new source, then close the old one.",
+   "cutOff": "You separated the tank that feeds the pump from the tank that gets the return. One of them empties, the other one fills until it runs over.",
+   "emptyTank": "This tank is almost empty. The pump would draw in air instead of mud.",
+   "stopAgitator": "Without stirring the heavy solids sink to the bottom. The mud on top gets lighter, and the sediment gets in the way of the suction."
+  },
+  "effects": {
+   "pumpStarts": "The pump runs. It takes mud from the open tanks, and the return falls into the first one.",
+   "pumpStops": "The pump is stopped. The well still gives back a little mud, and the first tank rises.",
+   "suctionOpens": "A suction valve opens. The pump can draw from this tank.",
+   "suctionCloses": "A suction valve closes. The pump no longer draws from this tank.",
+   "equalizerOpens": "Two tanks are connected. The mud flows towards the lower level.",
+   "equalizerCloses": "Two tanks are separated. Each level now goes its own way.",
+   "agitatorStarts": "The agitator runs and keeps the solids moving.",
+   "agitatorStops": "The agitator is stopped. The heavy solids begin to sink.",
+   "starved": "No open tank feeds the pump. The flow breaks off, and the pump runs without mud.",
+   "sucksAir": "An open tank is nearly empty. Air gets into the suction line, and the pump delivers less.",
+   "levelsPart": "The levels drift apart. The pump empties one tank while the return fills another.",
+   "levelsMeet": "The levels are even again.",
+   "spills": "A tank is full and runs over. This mud is lost.",
+   "settles": "A layer of sediment is growing on the bottom of a tank.",
+   "clears": "The sediment is stirred up, and the mud is well mixed again.",
+   "thick": "Sediment gets into the suction line. It narrows the way, and the pump gets less mud."
+  },
+  "criteria": {
+   "source": {
+    "name": "The pump draws only from the third tank",
+    "why": "Only the suction valve of the third tank should be open, and the pump should be running."
+   },
+   "even": {
+    "name": "The tanks are connected and the levels are even",
+    "why": "Without both connections the third tank runs empty and the first one runs over."
+   },
+   "stirred": {
+    "name": "All the agitators are running",
+    "why": "In a tank that is not stirred the solids settle, also when the pump does not draw from it."
+   },
+   "neverStarved": {
+    "name": "The pump always had mud",
+    "why": "Open the new source first and close the old one after that. Stopping the pump was not part of the task."
+   },
+   "noSpill": {
+    "name": "No mud was spilled and nothing was cut off",
+    "why": "A tank that receives mud and cannot pass it on runs over sooner or later."
+   }
+  }
+ },
+ "shaker": {
+  "title": "Shale shaker",
+  "purpose": "Set feed, deck angle and screen so that the mud goes through and the rock leaves dry.",
+  "note": "Training model (Class C): feed, angle and the condition of the screen are illustrative. Real shakers are set by the manual of the machine and by the mud engineer.",
+  "parts": {
+   "feed_gate": {
+    "name": "Feed gate",
+    "text": "Decides how much of the mud goes to this shaker. The rest goes to the next machine."
+   },
+   "header_box": {
+    "name": "Header box",
+    "text": "Slows the mud down and spreads it over the whole width of the screens."
+   },
+   "deck": {
+    "name": "Deck",
+    "text": "The frame that carries the screens and shakes with them."
+   },
+   "screen": {
+    "name": "Screen",
+    "text": "Mud goes through the openings, and rock stays on top. The finer the screen, the more rock it holds back and the less mud it lets through."
+   },
+   "pool": {
+    "name": "Pool of mud",
+    "text": "The part of the deck that is still under mud. It should end before the end of the deck."
+   },
+   "motor": {
+    "name": "Vibrator motors",
+    "text": "Turn off-center weights and shake the deck."
+   },
+   "tilt": {
+    "name": "Deck angle",
+    "text": "Raises or lowers the end where the rock leaves."
+   },
+   "chute": {
+    "name": "Cuttings chute",
+    "text": "Takes the rock from the deck to the cuttings bin."
+   },
+   "tank": {
+    "name": "Tank under the shaker",
+    "text": "Catches the cleaned mud."
+   }
+  },
+  "names": {
+   "motor": "Vibrators",
+   "feed": "Feed to this shaker",
+   "tilt": "Deck angle",
+   "fitFine": "Fine screen",
+   "fitCoarse": "Coarse screen"
+  },
+  "controls": {
+   "motorOn": "Start the shaker",
+   "motorOff": "Stop the shaker",
+   "feedDown": "Less feed",
+   "feedUp": "More feed",
+   "tiltDown": "Lower the end",
+   "tiltUp": "Raise the end",
+   "fitFine": "Install a new fine screen",
+   "fitCoarse": "Install a new coarse screen"
+  },
+  "readouts": {
+   "feed": {
+    "name": "Feed to this shaker",
+    "unit": "%"
+   },
+   "pool": {
+    "name": "Deck under mud",
+    "unit": "%"
+   },
+   "over": {
+    "name": "End of the deck"
+   },
+   "wetness": {
+    "name": "Cuttings"
+   },
+   "screen": {
+    "name": "Screen"
+   },
+   "look": {
+    "name": "Openings of the screen"
+   },
+   "through": {
+    "name": "Solids that pass into the tank"
+   }
+  },
+  "states": {
+   "motor": {
+    "on": "running",
+    "off": "stopped"
+   },
+   "tilt": {
+    "0": "end lowered",
+    "1": "level",
+    "2": "end raised"
+   },
+   "over": {
+    "true": "mud runs over",
+    "false": "no mud here"
+   },
+   "wetness": {
+    "none": "none",
+    "dry": "fairly dry",
+    "damp": "damp",
+    "soaked": "soaked with mud"
+   },
+   "screen": {
+    "coarse": "coarse",
+    "fine": "fine"
+   },
+   "look": {
+    "open": "free",
+    "partly": "partly plugged",
+    "covered": "mostly plugged"
+   },
+   "through": {
+    "none": "none",
+    "few": "few",
+    "many": "many"
+   }
+  },
+  "lessons": {
+   "works": {
+    "title": "How the shaker works",
+    "intro": "Watch the mud spread over the screens and see what decides where it ends.",
+    "outro": "Feed, screen, angle and vibration together decide where the pool ends. Look at the end of the deck, and you know how the shaker is doing.",
+    "steps": {
+     "feed": {
+      "title": "Mud from the well",
+      "text": "The shaker starts, and then the gate opens. Mud full of drilled rock spreads over the screens."
+     },
+     "vibration": {
+      "title": "What the shaking does",
+      "text": "The shaking pulls the mud through the openings and throws the rock forward, step by step, to the end of the deck."
+     },
+     "pool": {
+      "title": "The end of the pool",
+      "text": "More feed, and the pool gets longer. After it the rock should still travel a dry stretch and lose its mud there. If the pool reaches the end, mud leaves together with the rock."
+     },
+     "screens": {
+      "title": "Coarse and fine",
+      "text": "The feed is shut, the shaker is stopped, and a fine screen goes in. It holds back more rock, so the mud in the tanks stays cleaner. But it lets less mud through, and the pool gets longer at the same feed."
+     },
+     "angle": {
+      "title": "The angle of the deck",
+      "text": "With the end lowered the mud runs away and over the edge. With the end raised it is held back and has more time to go through. The rock now has to climb and travels more slowly."
+     },
+     "blinding": {
+      "title": "Plugged openings",
+      "text": "Over time small grains get stuck in the openings. The crew calls this blinding. The screen lets less and less mud through, although nobody has changed anything. Then it has to be cleaned or replaced."
+     }
+    }
+   },
+   "setUp": {
+    "title": "Set the shaker",
+    "intro": "The shaker is stopped and has a coarse screen. Install a fine one, start the shaker and set feed and angle.",
+    "outro": "The mud goes through a fine screen, and the rock crosses a dry stretch before it leaves.",
+    "steps": {
+     "screen": {
+      "title": "Install a fine screen",
+      "text": "The shaker is stopped, and no mud is coming. Now is the time to install the fine screen.",
+      "why": "A screen is changed only when the shaker is stopped and empty. On a real shaker the power is locked out as well."
+     },
+     "motor": {
+      "title": "Start the shaker",
+      "text": "Start the vibrators before any mud arrives.",
+      "why": "A screen that does not shake lets almost nothing through. The first mud would run straight over the end."
+     },
+     "feed": {
+      "title": "Open the feed",
+      "text": "Open the gate to about half and watch how far the pool reaches.",
+      "why": "The pool ends well before the end of the deck. The rest of the screen is there to dry the rock."
+     },
+     "more": {
+      "title": "More feed",
+      "text": "Open the gate one more step. Watch the end of the pool.",
+      "why": "The pool moved towards the end. There is not much dry stretch left, and the cuttings leave wetter."
+     },
+     "angle": {
+      "title": "Raise the end",
+      "text": "Raise the end of the deck and let the pool settle.",
+      "why": "The raised end holds the mud back. The pool is shorter again, although the feed is the same."
+     }
+    }
+   },
+   "practice": {
+    "title": "Try everything",
+    "intro": "Change feed, angle and screen, one at a time, and watch where the pool ends.",
+    "outro": "You have found everything on the list."
+   },
+   "runsOff": {
+    "title": "Mud runs off the end",
+    "intro": "Good mud is running into the cuttings bin. Find out why, and put it right without giving up the work of the shaker.",
+    "outro": "Compare your result with the list.",
+    "task": "Look at the vibrators, the feed, the angle and the openings of the screen. Which of them is the reason? Name it before you change anything: the first answer counts.",
+    "question": "Why does mud run over the end?",
+    "after": "Now correct it. At least half of the feed should still come to this shaker, and the fine screen should stay in use. Hand in when the pool has settled."
+   }
+  },
+  "discover": {
+   "runsOver": "How do you make mud run over the end while the shaker runs?",
+   "floods": "What happens when mud arrives and the shaker is stopped?",
+   "overStops": "How can the overflow be stopped without shutting the feed?",
+   "dries": "How do soaked cuttings become dry again?",
+   "blinds": "What happens to a fine screen after a while of full feed?",
+   "coarseFitted": "What changes with a coarse screen, for the pool and for the tank?"
+  },
+  "help": {
+   "plugged": "The openings of this screen are getting plugged. It needs a new one: shut the feed first.",
+   "shutFeed": "Mud is still coming. Shut the feed first.",
+   "motorRuns": "The shaker is running. Stop it before you change the screen.",
+   "motorSlows": "Wait until the deck is still and empty.",
+   "fitFine": "The deck is still and empty. Install the fine screen.",
+   "motorStands": "The shaker is stopped. Start it.",
+   "motorSpeeds": "The shaker is getting up to speed.",
+   "openFeed": "There is room on the deck. Open the feed further.",
+   "lessFeed": "That is more than this screen can take. Reduce the feed.",
+   "raiseEnd": "The pool comes close to the end. Raise the end of the deck.",
+   "poolMoves": "The pool is finding its new end. Keep watching.",
+   "feedMoves": "The gate is opening. Watch the mud spread."
+  },
+  "reject": {
+   "running": "The shaker is already running.",
+   "standing": "The shaker is already stopped.",
+   "feedFull": "The gate is fully open.",
+   "feedShut": "The gate is already shut.",
+   "tiltTop": "The end cannot go any higher.",
+   "tiltBottom": "The end cannot go any lower.",
+   "motorFirst": "Nobody reaches into a shaking machine. Stop the shaker, wait until the deck is still, and then change the screen.",
+   "feedFirst": "Mud is still running over the deck. Without a screen it would fall into the tank with all its rock. Shut the feed first.",
+   "sameScreen": "This screen is already in place, and its openings are free."
+  },
+  "wrong": {
+   "feedNoMotor": "The shaker is stopped. Mud floods the screens and soon runs over the end. Start the shaker before you open the feed.",
+   "feedOver": "Mud is already running over the end, and you send even more. Find the reason first, or reduce the feed.",
+   "stopLoaded": "You stopped the shaker with mud on the deck. The screens flood, and mud runs over the end. Shut the feed first.",
+   "lowerFull": "The pool already reaches almost to the end. With the end lowered the mud runs over."
+  },
+  "effects": {
+   "motorStarts": "The deck begins to shake. Now mud can go through the screens.",
+   "motorStops": "The deck comes to rest. The screens let almost nothing through.",
+   "feedMore": "More mud comes onto the deck. The pool gets longer.",
+   "feedLess": "Less mud comes onto the deck. The pool gets shorter.",
+   "feedCloses": "The feed is shut. The deck runs empty.",
+   "tiltsUp": "The end of the deck goes up and holds the mud back.",
+   "tiltsDown": "The end of the deck goes down. Rock and mud reach it sooner.",
+   "fineFitted": "A new fine screen is in place. It holds back more rock and lets less mud through.",
+   "coarseFitted": "A new coarse screen is in place. More mud goes through, and more small rock goes with it into the tank.",
+   "floods": "The deck is not moving, and it floods. Mud runs over the end into the cuttings bin.",
+   "runsOver": "The pool has reached the end. Good mud runs into the cuttings bin.",
+   "overStops": "The pool ends on the deck again. No more mud is lost.",
+   "blinds": "Small grains are plugging the openings. The same feed now needs more of the deck.",
+   "blinded": "Most of the openings are plugged. This screen has to be replaced.",
+   "dries": "The rock crosses a dry stretch again and leaves its mud behind."
+  },
+  "faults": {
+   "blinded": {
+    "name": "The openings of the screen are plugged",
+    "explain": "Feed, angle and shaking are fine, but the mud cannot get through the plugged openings. The screen needs to be replaced: feed shut, shaker stopped."
+   },
+   "feedTooHigh": {
+    "name": "Too much feed for this screen",
+    "explain": "The screen is clean, the end is raised and the shaker runs. There is simply more mud than a fine screen can let through. Send a part of it to the next shaker."
+   },
+   "endTooLow": {
+    "name": "The end of the deck is too low",
+    "explain": "The screen is clean and the feed is moderate, but the mud runs down the deck and over the edge before it can go through. Raise the end."
+   },
+   "motorOff": {
+    "name": "The shaker does not shake",
+    "explain": "Without shaking the mud stays on top of the screens. Everything else may be right, and still the deck floods."
+   }
+  },
+  "criteria": {
+   "noOverflow": {
+    "name": "The pool ends on the deck",
+    "why": "No mud should leave with the rock. Wait after a correction: the pool needs a moment to settle."
+   },
+   "safeWork": {
+    "name": "Nobody reached into a running machine, and nothing was flooded",
+    "why": "In this model the order is: shut the feed, stop the shaker, change the screen, start the shaker, open the feed. On a real shaker the power is also locked out before anybody reaches in."
+   },
+   "stillWorks": {
+    "name": "The shaker still does its work",
+    "why": "To shut the feed or to install a coarse screen stops the overflow too, but then the mud is no longer cleaned as it should be."
+   }
+  }
+ },
+ "hoist": {
+  "title": "Drawworks, slips and top drive",
+  "purpose": "Move the block smoothly, take the string out of the slips and rotate it.",
+  "note": "Training model (Class C): heights, speeds and loads are illustrative. The refusals belong to this model. A real rig has its own interlocks and approved procedures.",
+  "parts": {
+   "drum": {
+    "name": "Drum of the drawworks",
+    "text": "Winds the drilling line in and lets it out."
+   },
+   "brake": {
+    "name": "Brake",
+    "text": "Holds the drum still."
+   },
+   "lever": {
+    "name": "Hoisting lever",
+    "text": "Sets direction and speed of the block."
+   },
+   "line": {
+    "name": "Drilling line",
+    "text": "Runs from the drum over the crown block to the traveling block."
+   },
+   "crown": {
+    "name": "Crown block",
+    "text": "The fixed block at the top of the mast. The traveling block must never hit it."
+   },
+   "block": {
+    "name": "Traveling block",
+    "text": "Carries the top drive and the string up and down."
+   },
+   "top_drive": {
+    "name": "Top drive",
+    "text": "Hangs from the block and rotates the string."
+   },
+   "quill": {
+    "name": "Connection to the string",
+    "text": "Here the top drive is screwed to the pipe."
+   },
+   "slips": {
+    "name": "Slips",
+    "text": "Steel wedges with teeth. They grip the pipe and hang the string in the rotary table."
+   },
+   "string": {
+    "name": "Drill string",
+    "text": "All the pipe in the hole, down to the bit."
+   },
+   "weight": {
+    "name": "Weight indicator",
+    "text": "Shows how much of the string hangs on the hook."
+   }
+  },
+  "names": {
+   "lever": "Hoisting lever",
+   "brake": "Brake",
+   "slips": "Slips",
+   "connection": "Top drive and string",
+   "rotation": "Rotation",
+   "rpm": "Rotation speed"
+  },
+  "controls": {
+   "lever": "Move the lever",
+   "releaseBrake": "Release the brake",
+   "setBrake": "Set the brake",
+   "setSlips": "Set the slips",
+   "pullSlips": "Pull the slips",
+   "connect": "Connect the top drive",
+   "disconnect": "Disconnect the top drive",
+   "startRotation": "Start rotation",
+   "stopRotation": "Stop rotation",
+   "rpmDown": "Turn slower",
+   "rpmUp": "Turn faster"
+  },
+  "options": {
+   "lever": {
+    "downFast": "Down, fast",
+    "downSlow": "Down, slow",
+    "stop": "Stop",
+    "upSlow": "Up, slow",
+    "upFast": "Up, fast"
+   }
+  },
+  "readouts": {
+   "height": {
+    "name": "Height of the block",
+    "unit": "%"
+   },
+   "block": {
+    "name": "Block"
+   },
+   "load": {
+    "name": "String on the hook",
+    "unit": "%"
+   },
+   "rpm": {
+    "name": "Rotation",
+    "unit": "rpm"
+   },
+   "limit": {
+    "name": "End of travel"
+   }
+  },
+  "states": {
+   "brake": {
+    "on": "set",
+    "off": "released"
+   },
+   "slips": {
+    "on": "set",
+    "off": "out"
+   },
+   "connection": {
+    "on": "connected",
+    "off": "apart"
+   },
+   "rotation": {
+    "on": "running",
+    "off": "stopped"
+   },
+   "block": {
+    "up": "going up",
+    "down": "going down",
+    "still": "at rest"
+   },
+   "limit": {
+    "none": "free",
+    "crown": "stopped by the crown saver",
+    "floor": "automatic stop at the bottom",
+    "pipe": "at the pipe",
+    "slips": "string rests in the slips",
+    "cuttings": "bit stands on cuttings",
+    "bottom": "bit is on the bottom"
+   }
+  },
+  "lessons": {
+   "works": {
+    "title": "How the hoist works",
+    "intro": "Drum, brake, slips and top drive: see who carries the string at which moment.",
+    "outro": "The string always hangs on something: either in the slips or on the hook. Everything on the rig floor follows from this.",
+    "steps": {
+     "drum": {
+      "title": "Drum and line",
+      "text": "The drum of the drawworks winds in the drilling line. The line runs up over the crown block and lifts the traveling block."
+     },
+     "brake": {
+      "title": "The brake",
+      "text": "The lever is moved, but nothing happens: the brake holds the drum. As long as it is set, the lever has no effect."
+     },
+     "lever": {
+      "title": "The lever",
+      "text": "The brake is released. The lever sets the direction and the speed. A heavy block does not jump: it gathers speed and slows down gradually."
+     },
+     "crown": {
+      "title": "The crown saver",
+      "text": "The block goes on up toward the crown block. Before it gets there, the crown saver slows it down and stops it. This is a last protection, not a way to stop."
+     },
+     "slips": {
+      "title": "The string in the slips",
+      "text": "The string hangs in the slips all this time. Its own weight pulls the wedges tight. The block comes down until the top drive reaches the pipe, and the two are connected."
+     },
+     "weight": {
+      "title": "The weight changes hands",
+      "text": "The block lifts a little. Watch the weight indicator: the hook takes over the string, the wedges come loose, and only now can they be pulled."
+     },
+     "rotation": {
+      "title": "Rotation",
+      "text": "The string hangs free on the hook. The top drive can turn it."
+     }
+    }
+   },
+   "raiseLower": {
+    "title": "Raise and lower the block",
+    "intro": "The string hangs in the slips, and the top drive is free. Drive the empty block up and down.",
+    "outro": "Lever first, brake second: the block came to rest by itself, and the brake only had to hold it.",
+    "steps": {
+     "release": {
+      "title": "Release the brake",
+      "text": "See that the lever is at stop. Then release the brake.",
+      "why": "With the lever at stop nothing moves when the brake comes off. The drive holds the drum."
+     },
+     "up": {
+      "title": "Raise the block",
+      "text": "Move the lever up and bring the block to the middle of the mast or higher.",
+      "why": "The block gathers speed gradually. The heavier the load, the more time it needs, up and down."
+     },
+     "stop": {
+      "title": "Stop with the lever",
+      "text": "Put the lever to stop and watch: the block still travels a little way.",
+      "why": "A moving block needs room to stop. Whoever drives it thinks ahead."
+     },
+     "down": {
+      "title": "Lower the block",
+      "text": "Move the lever down and bring the block back into the lower part of the mast.",
+      "why": "Going down, the drive holds the block back. Without that it would simply fall."
+     },
+     "hold": {
+      "title": "Rest and hold",
+      "text": "Stop the block with the lever. When it has stopped, set the brake.",
+      "why": "The brake is set on a block that has stopped. That spares the brake, the line and everything that hangs on it."
+     }
+    }
+   },
+   "takeWeight": {
+    "title": "Take the weight, pull the slips, rotate",
+    "intro": "The string hangs in the slips. Take it over with the hook and turn it.",
+    "outro": "The string has changed from the slips to the hook, and at no moment did it hang on nothing.",
+    "steps": {
+     "connect": {
+      "title": "Connect the top drive",
+      "text": "Lower the block slowly until the top drive reaches the pipe, stop it and connect the top drive.",
+      "why": "Now the hook can carry the string. As yet it does not: the weight is still in the slips."
+     },
+     "weight": {
+      "title": "Take the weight",
+      "text": "Raise the block slowly and watch the weight indicator. A small lift is enough.",
+      "why": "The hook carries the whole string. The slips are no longer pulled tight."
+     },
+     "pull": {
+      "title": "Pull the slips",
+      "text": "Pull the slips out of the rotary table.",
+      "why": "The slips came out easily because the weight had gone. Under load nobody could pull them, and nobody should try."
+     },
+     "rotate": {
+      "title": "Rotate the string",
+      "text": "Bring the block to rest, then start the rotation.",
+      "why": "The string turns freely. With the slips in place the pipe and the slips would have been damaged."
+     }
+    }
+   },
+   "practice": {
+    "title": "Try everything",
+    "intro": "Lever, brake, slips, connection and rotation are yours. Try to do things in the wrong order and see what the machine says.",
+    "outro": "You have found everything on the list."
+   },
+   "hangOff": {
+    "title": "Set the string in the slips",
+    "intro": "This is the way back: from the hook into the slips. Nobody has shown it to you, but you know all the parts of it.",
+    "outro": "Compare your result with the list.",
+    "task": "The string turns on the hook. Set it in the slips, disconnect the top drive, raise the free block well clear of the pipe and leave it held by the brake. Then hand in."
+   }
+  },
+  "discover": {
+   "leverBraked": "What does the lever do while the brake is set?",
+   "hardStop": "What happens when the brake is set on a moving block?",
+   "limitCrown": "What stops the block before the crown block?",
+   "landsOnPipe": "How far down can the free block go while the string hangs in the slips?",
+   "takesWeight": "At what moment does the hook carry the whole string?",
+   "rides": "What happens when you lift the string far and forget the slips?"
+  },
+  "help": {
+   "brakeHolds": "The brake is set. Release it.",
+   "leverUp": "Move the lever up.",
+   "leverDown": "Move the lever down, slowly.",
+   "leverZero": "Put the lever to stop.",
+   "blockStops": "The block is coming to rest.",
+   "setBrake": "The block has stopped. Set the brake.",
+   "goingUp": "The block is going up. Keep an eye on its height.",
+   "goingDown": "The block is going down. Think of the way it needs to stop.",
+   "connect": "The top drive has reached the pipe. Connect it.",
+   "lifting": "The hook is taking the weight. Watch the indicator.",
+   "pullSlips": "The whole string hangs on the hook. Pull the slips.",
+   "startRotation": "The string hangs free. Start the rotation.",
+   "turning": "The top drive is getting up to speed."
+  },
+  "reject": {
+   "highest": "The control is at its highest position.",
+   "lowest": "The control is at its lowest position. To stop the string, stop the rotation.",
+   "connected": "The top drive is already connected.",
+   "notConnected": "The top drive is not connected.",
+   "blockMoves": "The block is still moving. Bring it to rest first.",
+   "tooHigh": "The top drive hangs above the pipe and cannot reach it. Lower the block until it does.",
+   "wouldDrop": "The string hangs on this connection alone. If it were opened now, the string would fall into the well. Set the slips first and let them take the weight.",
+   "turns": "The string is still turning. Stop the rotation and wait until it has stopped completely.",
+   "weightOnHook": "Part of the string still hangs on the hook. Lower the block until the slips carry everything.",
+   "slipsOut": "The slips are already out.",
+   "pullNotConnected": "The slips are all that holds the string. Connect the top drive and take the weight first.",
+   "weightInSlips": "The string hangs in the slips, and its weight pulls them tight. Raise the block a little, until the hook carries the string.",
+   "rotateNotConnected": "The top drive is not connected to the string. It would turn on its own.",
+   "rotateInSlips": "The slips hold the pipe. Turning it now would damage the pipe and the slips. Take the weight and pull the slips first."
+  },
+  "wrong": {
+   "releaseLever": "The lever was not at stop. The block starts moving the moment the brake comes off. Put the lever to stop before you release the brake.",
+   "brakeMoving": "You set the brake on a moving block. It stops with a jolt that goes through the line and the mast. Stop with the lever, then hold with the brake.",
+   "fastAtTop": "The block is already high in the mast, and you choose the fast speed. Near the end of its way it goes slowly."
+  },
+  "effects": {
+   "brakeOff": "The brake is released. Now the lever decides.",
+   "brakeOn": "The brake holds the drum.",
+   "leverBraked": "The lever is moved, but the brake holds the drum. The block stays where it is.",
+   "goesUp": "The drum winds in line, and the block goes up.",
+   "goesDown": "The drum lets out line, and the block goes down.",
+   "leverZero": "The lever is at stop. The block runs out and comes to rest.",
+   "hardStop": "The brake grips a moving drum. The block stops with a jolt.",
+   "limitCrown": "The crown saver slows the block and stops it before the crown block. The lever upward has no more effect.",
+   "limitFloor": "The automatic stop halts the block above the rig floor.",
+   "landsOnPipe": "The top drive has reached the pipe that sticks out of the slips. On a real rig the block is stopped before its weight comes onto the pipe.",
+   "restsInSlips": "The slips carry the string. The block cannot pull it any lower.",
+   "slipsSet": "The slips are around the pipe. They grip as soon as the string is lowered a little.",
+   "slipsPulled": "The slips are out. The string hangs on the hook alone and moves with the block.",
+   "connects": "The top drive is connected to the string. The weight is still in the slips.",
+   "disconnects": "The top drive is free. The string stays behind in the slips.",
+   "takesWeight": "The hook carries the whole string. The slips are loose.",
+   "givesWeight": "The slips carry the whole string. The hook is free of it.",
+   "rides": "The pipe is being drawn up through the slips. Their teeth scrape along it. Pull them as soon as the hook has the weight.",
+   "rotates": "The top drive turns the string.",
+   "rotationStops": "The rotation runs down.",
+   "rpmUp": "The string turns faster.",
+   "rpmDown": "The string turns slower.",
+   "rpmSet": "The speed is set for the next start of the rotation."
+  },
+  "criteria": {
+   "hung": {
+    "name": "The string hangs in the slips and the top drive is free",
+    "why": "In this model the order is: stop the rotation, stop the block, set the slips, lower a little, disconnect. With mud in the string the pumps are also stopped and the pressure is let out before the connection is opened."
+   },
+   "clearHeld": {
+    "name": "The free block hangs clear of the pipe, held by the brake",
+    "why": "The crew needs room above the pipe, and a block that is only waiting must be held by the brake."
+   },
+   "noForce": {
+    "name": "Never tried to let go of the string",
+    "why": "Before one support is taken away, the other one must carry the whole weight. Compare it on the weight indicator."
+   },
+   "smooth": {
+    "name": "Driven smoothly",
+    "why": "No jolts with the brake, no help from the crown saver, no pipe drawn through the slips."
+   },
+   "noRefusal": {
+    "name": "The machine never had to refuse",
+    "why": "Every refusal means that the state was not checked before the action."
+   }
+  }
+ },
+ "bop": {
+  "title": "Blowout preventers",
+  "purpose": "Recognize which element can seal around what is in the stack.",
+  "note": "Recognition on a cutaway training model (Class C). It shows no operating sequence, no pressures and no well control procedure. Real preventers are operated only by trained people and by approved procedures.",
+  "parts": {
+   "annular": {
+    "name": "Annular preventer",
+    "text": "A thick rubber ring at the top of the stack. When it is squeezed together, it closes around pipe of different sizes and shapes."
+   },
+   "ram_pipe": {
+    "name": "Pipe rams",
+    "text": "Two steel blocks with half-round cutouts. They seal around the body of drill pipe of the size that they are made for, but not around the thicker tool joints."
+   },
+   "ram_blind": {
+    "name": "Blind rams",
+    "text": "Two steel blocks without cutouts. They close the hole when there is nothing in the stack."
+   },
+   "hole": {
+    "name": "Hole through the stack",
+    "text": "The drill string runs through it, and the mud comes up around the string."
+   },
+   "side_outlets": {
+    "name": "Side outlets",
+    "text": "The kill line and the choke line are connected here."
+   },
+   "control_unit": {
+    "name": "Control unit",
+    "text": "Stores hydraulic energy, so that the preventers can be closed even without power."
+   }
+  },
+  "names": {
+   "hole": "In the stack",
+   "annular": "Annular preventer",
+   "pipeRams": "Pipe rams",
+   "blindRams": "Blind rams"
+  },
+  "controls": {
+   "setHole": "Choose what is in the stack",
+   "closeAnnular": "Close the annular preventer",
+   "openAnnular": "Open the annular preventer",
+   "closePipeRams": "Close the pipe rams",
+   "openPipeRams": "Open the pipe rams",
+   "closeBlindRams": "Close the blind rams",
+   "openBlindRams": "Open the blind rams"
+  },
+  "options": {
+   "hole": {
+    "pipe": "Drill pipe",
+    "collar": "Drill collar",
+    "empty": "Nothing"
+   }
+  },
+  "readouts": {
+   "hole": {
+    "name": "In the stack"
+   },
+   "well": {
+    "name": "The well"
+   }
+  },
+  "states": {
+   "element": {
+    "on": "closed",
+    "off": "open"
+   },
+   "hole": {
+    "pipe": "drill pipe",
+    "collar": "a thick drill collar",
+    "empty": "nothing"
+   },
+   "well": {
+    "open": "open",
+    "gap": "not sealed, a gap remains",
+    "tight": "sealed",
+    "around": "sealed around the pipe"
+   }
+  },
+  "lessons": {
+   "works": {
+    "title": "What closes around what",
+    "intro": "Look into a cutaway preventer stack. Each element fits a different situation.",
+    "outro": "First ask what is in the stack. Then you know which element fits.",
+    "steps": {
+     "stack": {
+      "title": "The stack",
+      "text": "The preventers stand on the wellhead, one above the other. If fluid from the rock pushes into the well, they can close it."
+     },
+     "annular": {
+      "title": "The annular preventer",
+      "text": "A rubber ring is squeezed inward until it lies around the pipe. Rubber adapts, so it can close around different shapes."
+     },
+     "pipeRams": {
+      "title": "Pipe rams",
+      "text": "Two steel rams move in from the sides. Their cutouts fit around the body of drill pipe of one size, and seals close the gap. The inside of the pipe stays open: another valve closes it."
+     },
+     "collar": {
+      "title": "A thicker pipe",
+      "text": "Now a thick drill collar is in the stack. It does not fit into the cutouts of the pipe rams. The annular preventer can still close around it."
+     },
+     "blindRams": {
+      "title": "Blind rams",
+      "text": "Now there is nothing in the stack. The blind rams have no cutouts: they meet in the middle and shut the whole opening. They are not made to close on pipe."
+     },
+     "control": {
+      "title": "Who gives the power",
+      "text": "The preventers are moved by hydraulic fluid. The control unit keeps it ready under pressure. The command comes from the panel of the driller."
+     }
+    }
+   },
+   "practice": {
+    "title": "Try everything",
+    "intro": "Choose what is in the stack, close the elements one by one and see whether they seal.",
+    "outro": "You have found everything on the list."
+   },
+   "whatCloses": {
+    "title": "What closes the well here?",
+    "intro": "Four situations. In each of them mark every element that can seal here.",
+    "outro": "Compare your result with the list.",
+    "question": "Mark everything that can seal the space around the pipe, or the whole hole if there is no pipe. The inside of the pipe is closed by another valve that is not shown here. If nothing fits, mark nothing."
+   }
+  },
+  "rounds": {
+   "pipe": {
+    "text": "Drill pipe is in the stack. Which elements can seal around it?",
+    "why": "Around the body of drill pipe both the annular preventer and the pipe rams fit. The blind rams have no room for the pipe."
+   },
+   "collar": {
+    "text": "A thick drill collar is in the stack. Which elements can seal around it?",
+    "why": "Only the annular preventer adapts to the thicker pipe. The cutouts of the pipe rams are made for drill pipe."
+   },
+   "empty": {
+    "text": "There is nothing in the stack. Which elements can seal the hole?",
+    "why": "The blind rams are made for the empty hole. In principle the annular preventer can close it too, but that strains its rubber hard and is kept for an emergency."
+   },
+   "pipeNoAnnular": {
+    "text": "Drill pipe is in the stack, and the annular preventer is out of service. Which elements can seal around it?",
+    "why": "The pipe rams remain: they fit around drill pipe."
+   },
+   "collarNoAnnular": {
+    "text": "A thick drill collar is in the stack, and the annular preventer is out of service. Which elements can seal around it?",
+    "why": "Nothing fits in this model: the pipe rams are too narrow, and the blind rams are not made to close on pipe. This is why it matters to know what is in the stack."
+   },
+   "emptyNoAnnular": {
+    "text": "There is nothing in the stack, and the annular preventer is out of service. Which elements can seal the hole?",
+    "why": "The blind rams close the empty hole. Between closed pipe rams an opening for the pipe would remain."
+   }
+  },
+  "discover": {
+   "annularSealsPipe": "Does the annular preventer seal around drill pipe?",
+   "annularSealsCollar": "What can still close around a thick drill collar?",
+   "pipeRamsSeal": "What do the pipe rams need in order to seal?",
+   "pipeRamsGap": "What do closed pipe rams leave behind when there is no pipe in the stack?",
+   "blindRamsSeal": "When can the blind rams close?",
+   "annularSealsEmpty": "Can a rubber ring close the hole when there is nothing in the stack?"
+  },
+  "reject": {
+   "blindOnPipe": "Pipe is in the stack. Blind rams have no cutouts: they would crush and damage the pipe, and they are not made to seal on it. Rams that are built to cut pipe are a different kind: shear rams.",
+   "ramsTooSmall": "The cutouts of these pipe rams are made for drill pipe. The drill collar is thicker and does not fit in.",
+   "closedNow": "A preventer is closed. Open it before anything is moved through it.",
+   "outOfService": "This element is out of service."
+  },
+  "effects": {
+   "annularCloses": "The rubber ring is squeezed towards the middle.",
+   "annularOpens": "The rubber ring relaxes and opens the way.",
+   "pipeRamsCloses": "The pipe rams move towards each other.",
+   "pipeRamsOpens": "The pipe rams move back into the body.",
+   "blindRamsCloses": "The blind rams move towards each other.",
+   "blindRamsOpens": "The blind rams move back into the body.",
+   "annularSealsPipe": "Sealed around the pipe: the rubber lies tight against it. The inside of the pipe stays open.",
+   "annularSealsCollar": "Sealed around the collar: the rubber has adapted to the thicker pipe. The inside of the pipe stays open.",
+   "annularSealsEmpty": "Sealed in principle: the ring has closed on itself. This strains the rubber hard, and on a rig it is kept for an emergency.",
+   "pipeRamsSeal": "Sealed around the pipe: the cutouts fit it. The inside of the pipe stays open.",
+   "pipeRamsGap": "Not sealed: where the pipe should be, an opening remains between the rams.",
+   "blindRamsSeal": "Sealed: the blind rams have met and shut the whole hole.",
+   "holePipe": "Drill pipe runs through the stack.",
+   "holeCollar": "A thick drill collar is in the stack.",
+   "holeEmpty": "There is nothing in the stack."
+  },
+  "faults": {
+   "annular": {
+    "name": "Annular preventer"
+   },
+   "pipeRams": {
+    "name": "Pipe rams"
+   },
+   "blindRams": {
+    "name": "Blind rams"
+   }
+  },
+  "criteria": {
+   "hole_pipe": {
+    "name": "Drill pipe in the stack",
+    "why": "Pipe rams are made for drill pipe, and the annular preventer adapts to it."
+   },
+   "hole_collar": {
+    "name": "Drill collar in the stack",
+    "why": "These rams fit one size. Around the thicker drill collar only the annular preventer closes."
+   },
+   "hole_empty": {
+    "name": "Nothing in the stack",
+    "why": "Blind rams are made for the empty hole. Pipe rams leave an opening there."
+   }
+  }
+ },
+ "cabin": {
+  "title": "Driller's console",
+  "purpose": "Run pumps, block and rotation from one place and see how they depend on each other.",
+  "note": "Training model (Class C): two simple models behind one console. Drilling itself is not simulated, and the order shown is a general principle, not a procedure for a real rig.",
+  "parts": {
+   "console": {
+    "name": "Console",
+    "text": "Buttons and levers for the machines of the rig."
+   },
+   "screen_left": {
+    "name": "Left-hand screen",
+    "text": "Pump rate and standpipe pressure."
+   },
+   "screen_right": {
+    "name": "Right-hand screen",
+    "text": "Flow in and flow out as two lines."
+   }
+  },
+  "names": {
+   "shaker": "Shale shaker"
+  },
+  "lessons": {
+   "console": {
+    "title": "Five steps at the console",
+    "intro": "Start the pumps, change their rate and stop them again. Watch how the return follows.",
+    "outro": "You have seen that the well answers late, both when the pumps start and when they stop."
+   },
+   "combine": {
+    "title": "Circulate, then rotate, then lower",
+    "intro": "The string hangs on the hook above the bottom of the hole. Bring it lower with everything running in the right order.",
+    "outro": "Mud first, then rotation, then the way down. The hole was being cleaned before the bit came near the bottom.",
+    "steps": {
+     "circulate": {
+      "title": "Circulate",
+      "text": "Start the pumps and wait until flow out has caught up with flow in.",
+      "why": "The flow cools the bit and carries rock out of the hole. Equal flows show that the well neither takes mud nor gives any extra."
+     },
+     "rotate": {
+      "title": "Rotate",
+      "text": "Start the rotation of the string.",
+      "why": "A turning string stirs up the cuttings, and the flow can carry them away more easily."
+     },
+     "lower": {
+      "title": "Lower slowly",
+      "text": "Release the brake and lower the block slowly into the lower part of the mast. Pumps and rotation keep running.",
+      "why": "Near the bottom there may be settled cuttings. Flow and rotation clear them out of the way of the bit."
+     },
+     "hold": {
+      "title": "Stop above the bottom",
+      "text": "Stop the block with the lever and set the brake. Keep the mud flowing.",
+      "why": "The string is at rest, but the hole is still being cleaned. Nothing settles around the bit."
+     }
+    }
+   },
+   "practice": {
+    "title": "Everything at the console",
+    "intro": "Pumps, valve, block, slips and rotation together. See what happens when you lower the string without circulation.",
+    "outro": "You have found everything on the list."
+   }
+  },
+  "discover": {
+   "cleaned": "What clears the settled cuttings from the bottom of the hole?",
+   "touchesCuttings": "What does the weight indicator show when the string comes down without circulation?",
+   "touchesBottom": "How far down does the string go after the hole has been cleaned?"
+  },
+  "help": {
+   "moreFlow": "The flow is too weak to carry cuttings. Raise the pump rate."
+  },
+  "reject": {
+   "openEnd": "The top drive is not connected. The mud would pour out over the rig floor. Connect it to the string first.",
+   "mudInString": "There is still flow or pressure in the string. Stop the pumps and wait until the pressure is gone."
+  },
+  "wrong": {
+   "lowerDry": "You lower the string without circulation. Settled cuttings stay in the way, and the bit can run into them. Circulate first.",
+   "lowerNoTurn": "The string goes down without rotation. The flow alone clears the cuttings more slowly. Start the rotation first.",
+   "lowerFast": "That is the fast speed. Near the bottom the string is lowered slowly, so that there is time to see the weight change.",
+   "turnDry": "You rotate the string without circulation. The mud that should cool the bit and carry the rock away is not flowing. Start the pumps first.",
+   "stopWhileLowering": "You stop the mud while the string is going down. The cuttings begin to settle around the bit. Stop the block first."
+  },
+  "effects": {
+   "touchesCuttings": "The weight on the hook drops, although the bottom is still some way off: the bit stands on settled cuttings.",
+   "touchesBottom": "The weight on the hook drops: the bit is on the bottom.",
+   "cleaned": "The flow has carried the settled cuttings away from the bottom."
+  }
+ }
+}

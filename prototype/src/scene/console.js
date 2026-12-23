@@ -89,7 +89,46 @@ function drawFlow(g, m, trend) {
   }
 }
 
-export function createConsole(screens) {
+// Levers and the pump switch on the desk: [z, colour, height of the travel in rad]. They follow the
+// state of the site or of a running lesson.
+export const DESK = { lever: { z: 4.57, color: 0xf2b21c }, brake: { z: 4.22, color: 0xb3261e }, rotation: { z: 4.92, color: 0xe4e4de }, pump: { z: 3.74, color: 0x2fae62 } };
+const DESK_X = -3.98;
+function createDesk(deskY) {
+  const group = new THREE.Group();
+  const steel = new THREE.MeshStandardMaterial({ color: 0x9a9ea3, metalness: 0.9, roughness: 0.35 }), dark = new THREE.MeshStandardMaterial({ color: 0x1b1d20, roughness: 0.75 });
+  const add = (parent, g, m, x, y, z) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = true; parent.add(o); return o; };
+  const arms = {};
+  for (const id of ['lever', 'brake', 'rotation']) {
+    const { z, color } = DESK[id];
+    add(group, new THREE.BoxGeometry(0.3, 0.02, 0.15), dark, DESK_X, deskY + 0.01, z);
+    const arm = new THREE.Group();
+    arm.position.set(DESK_X, deskY + 0.01, z);
+    add(arm, new THREE.CylinderGeometry(0.011, 0.014, 0.18, 10), steel, 0, 0.09, 0);
+    add(arm, new THREE.SphereGeometry(0.034, 16, 12), new THREE.MeshStandardMaterial({ color, roughness: 0.35 }), 0, 0.2, 0);
+    group.add(arm);
+    arms[id] = arm;
+  }
+  add(group, new THREE.BoxGeometry(0.17, 0.03, 0.17), dark, DESK_X, deskY + 0.015, DESK.pump.z);
+  const lamp = new THREE.MeshStandardMaterial({ color: DESK.pump.color, roughness: 0.4, emissive: DESK.pump.color, emissiveIntensity: 0 });
+  const button = add(group, new THREE.CylinderGeometry(0.045, 0.05, 0.035, 20), lamp, DESK_X, deskY + 0.045, DESK.pump.z);
+  const now = { lever: 0, brake: 0, rotation: 0, pump: 0 };
+  return {
+    group,
+    anchor: (id) => [DESK_X, deskY + (id === 'pump' ? 0.1 : 0.24), DESK[id].z],
+    /** lever -1 (down) .. 1 (up); brake, rotation, pump 0 .. 1 */
+    set(s, dt) {
+      const k = 1 - Math.exp(-12 * dt);
+      for (const id of Object.keys(now)) now[id] += ((s[id] || 0) - now[id]) * k;
+      arms.lever.rotation.z = now.lever * 0.55; // pulled towards the seat: the block goes up
+      arms.brake.rotation.z = 0.45 - now.brake * 0.9;
+      arms.rotation.rotation.z = -0.4 + now.rotation * 0.8;
+      lamp.emissiveIntensity = now.pump * 0.9;
+      button.position.y = deskY + 0.045 - now.pump * 0.012;
+    },
+  };
+}
+
+export function createConsole(screens, deskY = 7.77) {
   const group = new THREE.Group();
   group.name = 'console';
   const trend = [];
@@ -117,5 +156,7 @@ export function createConsole(screens) {
     drawn = key;
     for (const s of list) { s.draw(s.g, m, trend); s.map.needsUpdate = true; }
   }
-  return { group, update, trend };
+  const desk = createDesk(deskY);
+  group.add(desk.group);
+  return { group, update, trend, desk };
 }

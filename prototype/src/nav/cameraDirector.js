@@ -19,7 +19,7 @@ export function createCameraDirector(camera, canvas, { heightAt = () => 0 } = {}
   controls.enableDamping = true;
   controls.dampingFactor = 0.09;
   controls.maxPolarAngle = Math.PI * 0.488;
-  controls.minDistance = 3.5;
+  controls.minDistance = 2.2;
   controls.maxDistance = 260;
   controls.zoomSpeed = 0.9;
   controls.panSpeed = 0.9;
@@ -211,6 +211,19 @@ export function createCameraDirector(camera, canvas, { heightAt = () => 0 } = {}
       const pose = frameBox(bounds, { ...freeAngles(), azimuth, blockers, dist, target, hint, ...(elevations ? { elevations } : {}) });
       flyTo(pose, seconds);
       return pose;
+    },
+    /** A fixed camera, moved back as far as the free part of the screen needs. */
+    flyFit(pose, seconds = 1.5) {
+      const { vfov, hfov } = freeAngles();
+      const k = Math.min(2.2, Math.max(1, Math.tan(0.34) / Math.tan(vfov / 2), Math.tan(0.42) / Math.tan(hfov / 2)));
+      flyTo({ pos: pose.pos.map((p, i) => pose.target[i] + (p - pose.target[i]) * k), target: pose.target }, seconds);
+    },
+    /** Moves the whole view up or down, also during a flight (the view rides with the traveling block). */
+    lift(dy) {
+      if (!dy || mode === 'walk') return;
+      camera.position.y += dy;
+      controls.target.y += dy;
+      if (flight) { flight.from.y += dy; flight.to.pos.y += dy; flight.to.target.y += dy; }
     },
     zoom(f) {
       if (mode === 'walk') return;

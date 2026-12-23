@@ -37,6 +37,7 @@ import { STAGES, TASKS, filesOf } from '../core/loadPlan.js';
 import { QUALITY_TIERS, isSoftwareRenderer, pickTier, createGovernor, lowerTier, storedChoice, storedLearned, storeLearned } from '../core/quality.js';
 import { joinFarParts } from './farParts.js';
 import { createEquipment, moveValue, EQUIPMENT } from './equipment.js';
+import { createOpsView } from './opsView.js';
 
 export { QUALITY_TIERS, isSoftwareRenderer, pickTier };
 
@@ -178,6 +179,8 @@ export function createRigScene(canvas, { tracker = createLoadTracker(STAGES, TAS
   const rods = []; // { obj, baseX, phase }
   let topDrive = null;
   let equipment = null; // detailed machines near the camera (./equipment.js)
+  let ops = null; // a training lesson shown on them (./opsView.js)
+  let opsState = null; // { moves, effects } of that lesson
   let layout = null;
   const dynamic = { lines: [], pipe: null, hose: null };
   const wireMat = new THREE.MeshStandardMaterial({ color: 0x3a3b3d, metalness: 0.9, roughness: 0.45 });
@@ -278,9 +281,10 @@ export function createRigScene(canvas, { tracker = createLoadTracker(STAGES, TAS
       topDrive.add(tdGlb.scene);
       rig.add(topDrive);
       equipment = createEquipment({ files, parent: rig, far: site.far, getTopDrive: () => topDrive, compile, prepare: prepareEquipment, onShown: () => { renderer.shadowMap.needsUpdate = true; } });
+      ops = createOpsView({ parent: rig, equipment, floorY: layout.floorY, setStage, desk: () => site.console && site.console.desk });
       buildDynamic();
       buildFlow();
-      site.console = createConsole(layout.screens || []); // screens of the driller's cabin (1d.7)
+      site.console = createConsole(layout.screens || [], layout.floorY + 0.77); // screens of the driller's cabin (1d.7)
       rig.add(site.console.group);
       rig.traverse((o) => { if (o.isMesh && o.material.isMeshStandardMaterial) applyWorldFx(o.material); });
       surface.add(terrain.group);
@@ -474,7 +478,7 @@ export function createRigScene(canvas, { tracker = createLoadTracker(STAGES, TAS
   }
 
   // ------------------------------------------------------------- stages
-  // 'surface' is the site; 'well' and 'pump' are schematic views on their own dark stage
+  // 'surface' is the site; 'well', 'pump' and 'bop' are schematic views on their own dark stage
   let stage = 'surface';
   let underground = false; // true on both schematic stages
   const pumpRun = { angle: 0, speed: 1, worn: false, pose: null };
@@ -488,7 +492,9 @@ export function createRigScene(canvas, { tracker = createLoadTracker(STAGES, TAS
     sky.mesh.visible = !off;
     site.well.group.visible = name === 'well';
     site.pump.group.visible = name === 'pump';
-    scene.background = off ? new THREE.Color(name === 'pump' ? 0x34434f : 0x0d0a08) : null;
+    const cut = equipment && equipment.stage('bop_cut');
+    if (cut) { if (!cut.group.parent) scene.add(cut.group); cut.group.visible = name === 'bop'; }
+    scene.background = off ? new THREE.Color(name === 'pump' || name === 'bop' ? 0x34434f : 0x0d0a08) : null;
     director.setUnderground(off);
     applyTime(timeNow);
   }
@@ -559,6 +565,17 @@ export function createRigScene(canvas, { tracker = createLoadTracker(STAGES, TAS
     dynamic.pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.064, 0.064, 1, 10), pipeMat);
     dynamic.pipe.castShadow = true;
     rig.add(dynamic.pipe);
+    // thicker ends of the pipes; the white marks show that the string turns
+    dynamic.joints = Array.from({ length: 4 }, () => {
+      const j = new THREE.Group();
+      const body = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.088, 0.5, 14), pipeMat);
+      const mark = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.34, 0.012), new THREE.MeshStandardMaterial({ color: 0xe8e6de, roughness: 0.7 }));
+      mark.position.z = 0.088;
+      body.castShadow = true;
+      j.add(body, mark);
+      rig.add(j);
+      return j;
+    });
     for (let i = 0; i < 6; i++) {
       const l = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 1, 5), wireMat);
       l.userData.z = -0.5 + 0.2 * i;
@@ -567,8 +584,13 @@ export function createRigScene(canvas, { tracker = createLoadTracker(STAGES, TAS
     }
     const g = new THREE.Vector3(...layout.gooseneck);
     const h = new THREE.Vector3(...layout.topDrive.hoseEnd).add(new THREE.Vector3(0, layout.topDrive.nominalY, 0));
-    const curve = new THREE.CatmullRomCurve3([g, new THREE.Vector3(g.x + 0.3, g.y - 6, g.z + 0.8), new THREE.Vector3(h.x - 0.8, h.y - 4.5, h.z - 0.6), h]);
+    dynamic.hoseAt = (y) => {
+      const end = new THREE.Vector3(h.x, y + layout.topDrive.hoseEnd[1], h.z), low = Math.max(layout.floorY + 2.6, Math.min(g.y, end.y) - 5.2);
+      return new THREE.CatmullRomCurve3([g, new THREE.Vector3(g.x + 0.3, g.y - (g.y - low) * 0.8, g.z + 0.5), new THREE.Vector3((g.x + end.x) / 2, low, (g.z + end.z) / 2), new THREE.Vector3(end.x - 0.6, end.y - (end.y - low) * 0.75, end.z - 0.45), end]);
+    };
+    const curve = dynamic.hoseAt(layout.topDrive.nominalY);
     dynamic.hoseCurve = curve;
+    dynamic.hoseY = layout.topDrive.nominalY;
     dynamic.hose = new THREE.Mesh(new THREE.TubeGeometry(curve, 48, 0.07, 8), new THREE.MeshStandardMaterial({ color: 0x1e1f21, roughness: 0.8 }));
     dynamic.hose.castShadow = true;
     rig.add(dynamic.hose);
@@ -681,6 +703,7 @@ export function createRigScene(canvas, { tracker = createLoadTracker(STAGES, TAS
     spin.stir += dt * 3.2;
     const stroke = view.strokesExact || 0;
     for (const p of equipment.shown) {
+      if (ops && ops.owns(p.key) && !['drawworks', 'top_drive', 'crown_block'].includes(p.id)) continue; // a lesson moves this one
       const m = p.moves, put = (name, v) => equipment.set(m[name], v);
       switch (p.id) {
         case 'mud_pump':
@@ -690,7 +713,7 @@ export function createRigScene(canvas, { tracker = createLoadTracker(STAGES, TAS
           break;
         case 'shale_shaker': put('deck', flowFrac > 0.01 || view.flowOutGpm > 4 ? Math.sin(clock * 61) * 0.004 : 0); break;
         case 'drawworks': put('drum', spin.drum); break;
-        case 'top_drive': put('quill', spin.quill); put('sheaves', spin.drum * 1.5); break;
+        case 'top_drive': put('quill', hoisting ? hoisting.quill : spin.quill); put('sheaves', spin.drum * 1.5); break;
         case 'crown_block': put('sheaves', spin.drum * 1.5); put('fast_sheave', spin.drum * 2.2); break;
         case 'standpipe_manifold': put('needle', moveValue(m.needle, psi(view.sppPsi))); break;
         case 'tank_fittings':
@@ -703,6 +726,8 @@ export function createRigScene(canvas, { tracker = createLoadTracker(STAGES, TAS
   }
 
   let blockPhase = 0;
+  let hoisting = null; // block and string positions given by a lesson
+  let following = false; // the view rides with the block
   let skipped = 0;
   let clock = 0;
   let frameNo = 0;
@@ -747,11 +772,25 @@ export function createRigScene(canvas, { tracker = createLoadTracker(STAGES, TAS
 
     if (topDrive && layout) {
       blockPhase += frameDt * 0.05;
-      const y = layout.topDrive.nominalY + Math.sin(blockPhase) * 0.3;
+      const around = opsState && ops ? ops.update(opsState, frameDt, clock) : null;
+      const y = around ? around.block : layout.topDrive.nominalY + Math.sin(blockPhase) * 0.3;
+      if (around && following) director.lift(y - topDrive.position.y);
       topDrive.position.y = y;
+      const top = around ? around.string : y;
+      hoisting = around;
+      if (Math.abs(y - dynamic.hoseY) > 0.12) { // the hose follows the block
+        dynamic.hoseY = y;
+        dynamic.hose.geometry.dispose();
+        dynamic.hose.geometry = new THREE.TubeGeometry(dynamic.hoseAt(y), 48, 0.07, 8);
+      }
       const bottom = layout.floorY + 0.2;
-      dynamic.pipe.scale.y = Math.max(0.01, y - bottom);
-      dynamic.pipe.position.set(0, (y + bottom) / 2, 0);
+      dynamic.pipe.scale.y = Math.max(0.01, top - bottom);
+      dynamic.pipe.position.set(0, (top + bottom) / 2, 0);
+      dynamic.joints.forEach((j, i) => {
+        j.position.y = top - 0.26 - i * 9.4;
+        j.visible = j.position.y > bottom + 0.1;
+        j.rotation.y = around ? around.quill : spin.quill;
+      });
       const sheave = y + layout.topDrive.sheaveY;
       const crown = layout.crownY + 0.75;
       for (const l of dynamic.lines) {
@@ -761,7 +800,8 @@ export function createRigScene(canvas, { tracker = createLoadTracker(STAGES, TAS
     }
 
     // rotary table and shaker follow the illustrative circulation state
-    if (flowing) for (const o of moving.rotary) o.rotation.y -= frameDt * 1.9;
+    if (hoisting) for (const o of moving.rotary) o.rotation.y = hoisting.quill;
+    else if (flowing) for (const o of moving.rotary) o.rotation.y -= frameDt * 1.9;
     for (const o of moving.shaker) o.position.set(flowing || returning ? Math.sin(clock * 61) * 0.006 : 0, flowing || returning ? Math.cos(clock * 61) * 0.009 : 0, 0);
 
     if (timeT < 1) {
@@ -786,7 +826,10 @@ export function createRigScene(canvas, { tracker = createLoadTracker(STAGES, TAS
       site.water.update(clock);
       site.sock.update(clock);
     }
-    if (site.console && !underground) site.console.update(view, camera.position);
+    if (site.console && !underground) {
+      site.console.update(view, camera.position);
+      if (!ops || ops.running !== 'cabin') site.console.desk.set({ lever: 0, brake: 0, rotation: flowing ? 0.5 : 0, pump: view.pumpOn ? 1 : 0 }, frameDt);
+    }
     if (!underground) driveEquipment(view, frameDt, flowFrac);
     if (stage === 'well') site.well.update(frameDt, flowFrac);
     if (stage === 'pump') {
@@ -838,6 +881,17 @@ export function createRigScene(canvas, { tracker = createLoadTracker(STAGES, TAS
   return {
     render, tier: tierName, project, viewport, isReady: () => diag.interactiveMs !== undefined && !lost, load, tracker, onContext(fn) { onContext = fn; }, get lost() { return lost; },
     director, setTime, quality: { tier: tierName, choice, get level() { return governor.level; } }, get equipment() { return equipment; }, get time() { return timeName; }, setUnderground, get underground() { return underground; }, setStage, get stage() { return stage; },
+    /** Training on the detailed machines: load the models, start, feed { moves, effects }, stop. */
+    ops: {
+      load: (ids) => Promise.all(ids.map((id) => equipment.load(id))),
+      start(moduleId, itemId) { ops.start(moduleId, itemId); },
+      set(state) { opsState = state; },
+      follow(on) { following = Boolean(on); },
+      stop() { opsState = null; hoisting = null; following = false; if (ops) ops.stop(); renderer.shadowMap.needsUpdate = true; },
+      anchor: (moduleId, part) => (ops ? ops.anchor(moduleId, part, topDrive.position.y) : null),
+      view: (moduleId, part) => (ops ? ops.view(moduleId, part, topDrive.position.y) : null),
+      get running() { return ops ? ops.running : null; },
+    },
     /** Moving markers along the mud lines: shown where a lesson is about the way of the mud. */
     showFlow(on) { flow.on = Boolean(on); },
     pumpRun, markPumpPart: (id) => site.pump && site.pump.mark(id), PUMP_VIEW,

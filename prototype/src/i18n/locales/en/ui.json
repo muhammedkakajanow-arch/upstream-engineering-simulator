@@ -41,7 +41,9 @@
   "quiz": "Knowledge check",
   "quizText": "Questions with explanations. A self-check, not a certificate",
   "note": "Illustration only (Class C).",
-  "noteText": "A teaching model with placeholder values: not a validated engineering model, not operating instructions and not a permit to work."
+  "noteText": "A teaching model with placeholder values: not a validated engineering model, not operating instructions and not a permit to work.",
+  "ops": "Work with the equipment",
+  "opsText": "Operate pumps, valves, the shaker, the block and the cabin yourself"
  },
  "brief": {
   "kicker": "Guided lesson · Driller · about 2 minutes",
@@ -92,10 +94,10 @@
   "progress": "{n} of {total} explored",
   "show": "Show",
   "inside": "Cutaway",
-  "console": "At the console",
   "enter": "Go inside",
   "walk": "Walk there",
-  "say": "Read aloud"
+  "say": "Read aloud",
+  "train": "Operate"
  },
  "live": {
   "title": "The teaching model right now",
@@ -128,16 +130,6 @@
   "wear": "Worn valve",
   "noWear": "Good valve",
   "now": "Now: {stage}"
- },
- "console": {
-  "kicker": "Driller's cabin",
-  "title": "At the console",
-  "rate": "Pump rate",
-  "text": "The screens in front of you show the same teaching model. Change the pump rate and watch how pressure and returns respond.",
-  "exercise": "Exercise",
-  "restart": "Start over",
-  "leave": "Leave the console",
-  "done": "Exercise complete"
  },
  "tour": {
   "more": "More: {title}",
@@ -242,5 +234,32 @@
   "qNow": "In use now: {tier}.",
   "qNote": "Auto starts with a level that suits the device and lowers it step by step when the picture is not smooth.",
   "qApply": "Apply and reload the site"
+ },
+ "train": {
+  "kicker": "Training",
+  "title": "Work with the equipment",
+  "text": "Choose a machine. You operate it yourself, and the model reacts to what you do.",
+  "doneOf": "{n} of {total} lessons done",
+  "seen": "done",
+  "stars": "{n} of 3 stars",
+  "allMachines": "All machines",
+  "cutaway": "See the pump cut open",
+  "loading": "Getting the machine ready…",
+  "loadFailed": "The detailed model did not load. The lesson works all the same with the controls on this card.",
+  "leave": "Leave",
+  "back": "Back",
+  "next": "Next",
+  "finish": "Finish",
+  "replay": "Show again",
+  "handIn": "Finish and check",
+  "again": "Once more",
+  "lessons": "All lessons",
+  "nextLesson": "Next lesson",
+  "repeat": "Good to repeat",
+  "events": "What happened",
+  "findOut": "Find out",
+  "found": "{n} of {total}",
+  "round": "Situation {n} of {total}",
+  "before": "at the start: {v}"
  }
 }
