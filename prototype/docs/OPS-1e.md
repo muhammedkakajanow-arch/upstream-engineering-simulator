@@ -165,7 +165,7 @@ Changed against the proposal:
 | `src/scene/console.js` | the two screens and the moving levers of the cabin |
 
 - **Ways in:** start screen → "Work with the equipment", the button "Operate" on an equipment card, a request to the helper ("train on the mud pump").
-- **Operating:** the buttons of the card, the label of a part, or a tap on the part itself. The label shows the present state ("Suction line valve · closed").
+- **Operating:** the buttons of the card, the label of a part, or a tap on the part itself. The label shows the present state ("Suction line valve · closed"). Where dots stand close together (phone), the nearest dot counts and the one touched last keeps its text.
 - The site follows a lesson that has a mud loop of its own: gauges, cabin screens, flow markers and shaker show the values of the lesson.
 - The view rides with the traveling block. The blowout preventers are shown cut open on their own stage.
 - Detailed models that are not loaded yet are fetched when the lesson starts. If that fails, the lesson still works with the card.
@@ -175,7 +175,7 @@ Changed against the proposal:
 | Check | What it does |
 |---|---|
 | `test/opsView.test.js` | every part has a place on a model that exists, every move exists, the block stays between floor and crown, a label text covers no other marker |
-| `tools/check_training.cjs` | all 29 lessons in a browser with the buttons of the page: learn lessons to the end, guided lessons to three stars, every control pressed in practice, self-checks answered and handed in, a tap on a valve in the 3D view, leaving a lesson |
+| `tools/check_training.cjs` | all 29 lessons in a browser with the buttons of the page: learn lessons to the end, guided lessons to three stars, every control pressed in practice, self-checks answered and handed in, taps on three neighbouring valves in the 3D view, leaving a lesson |
 | `tools/check_languages.cjs` | menu, lesson lists and one lesson of each kind per machine in both languages at 360 px and desktop size |
 | Android smoke test | starts a pump lesson on the emulator and opens a valve |
 

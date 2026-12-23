@@ -343,7 +343,7 @@ body[data-step="explore"] .perf-hud { top: calc(var(--banner-h) + var(--safe-t) 
 .ctl-t { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; margin-bottom: 6px; } .ctl-t b { font-size: 14px; text-align: right; }
 .ctl .act { width: 100%; min-height: 44px; font-size: 14.5px; white-space: normal; line-height: 1.2; padding: 6px 10px; background: #22303e; }
 .ctl-s { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 4px; } .ctl-s .act { width: 62px; font-size: 22px; padding: 0; } .ctl-s b { font-size: 17px; font-variant-numeric: tabular-nums; }
-.ctl-p { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; } .ctl-p .act { width: auto; flex: 1 1 88px; font-size: 13.5px; } .ctl-p .act[aria-pressed="true"] { background: var(--accent); color: #052430; }
+.ctl-p { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; } .ctl-p .act { width: auto; flex: 1 1 88px; min-width: min-content; font-size: 13.5px; } .ctl-p .act[aria-pressed="true"] { background: var(--accent); color: #052430; }
 .ops-read { display: grid; grid-template-columns: repeat(auto-fill, minmax(138px, 1fr)); gap: 6px; margin: 12px 0 0; }
 .rd { border-radius: 10px; padding: 7px 10px 8px; background: rgba(255,255,255,.045); display: grid; gap: 2px; align-content: start; } .rd span { font-size: 12px; color: var(--muted); line-height: 1.25; } .rd b { font-size: 16px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; } .rd small { font-size: 12px; color: var(--muted); }
 .share { display: block; height: 4px; border-radius: 2px; background: rgba(255,255,255,.12); overflow: hidden; } .share i { display: block; height: 100%; width: 0; background: var(--accent); }

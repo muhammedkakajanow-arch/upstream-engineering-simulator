@@ -88,11 +88,16 @@ const ok = (name, cond, info) => { if (!cond) failed += 1; console.log((cond ? '
   await ev(() => window.__USE_APP.explore.training.start('mudPump', 'practice', 'hs-mud-pump-1', 3));
   await p.waitForFunction(() => { const t = window.__USE_APP.explore.training; return t.training && t.training.lesson === 'practice' && document.querySelector('.part[data-part="suction_valve"]'); }, null, { timeout: 60000 });
   await p.waitForTimeout(900);
-  const at = await ev(() => { const e = document.querySelector('.part[data-part="suction_valve"] i').getBoundingClientRect(); return [e.left + e.width / 2, e.top + e.height / 2, window.__USE_APP.explore.training.view.controls.find((c) => c.id === 'suction').valueText]; });
-  await p.mouse.click(at[0], at[1]);
-  await ev(() => { for (let i = 0; i < 40; i++) window.__USE_APP.explore.tick(0.1); });
-  await p.waitForTimeout(300);
-  ok('a tap on the valve in the 3D view turns it', await ev((was) => window.__USE_APP.explore.training.view.controls.find((c) => c.id === 'suction').valueText !== was, at[2]), at);
+  // on a phone the touch areas of neighbouring dots overlap: each tap must work its own valve
+  for (const id of ['suction_valve', 'discharge_valve', 'bleed_valve']) {
+    const read = () => ev((q) => window.__USE_APP.explore.training.view.controls.find((c) => c.part === q).valueText, id);
+    const at = await ev((q) => { const r = document.querySelector(`.part[data-part="${q}"] i`).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, id);
+    const was = await read();
+    await p.mouse.click(at[0], at[1]);
+    await ev(() => { for (let i = 0; i < 40; i++) window.__USE_APP.explore.tick(0.1); });
+    await p.waitForTimeout(500);
+    ok('a tap on the ' + id.replace('_', ' ') + ' in the 3D view turns it', (await read()) !== was, [at, was]);
+  }
   await ev(() => document.getElementById('sheetClose').click());
   await p.waitForTimeout(500);
   ok('leaving a lesson brings the site back', await ev(() => !window.__USE_APP.explore.training.running && window.__USE_APP.scene.stage === 'surface' && !window.__USE_APP.scene.ops.running && document.querySelectorAll('.part').length === 0));

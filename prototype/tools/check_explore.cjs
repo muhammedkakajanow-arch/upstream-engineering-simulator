@@ -154,7 +154,11 @@ const lang = process.argv[4] || 'en';
   ok('the console opens in the cabin', await until(() => { const e = window.__USE_APP.explore, w = window.__USE_APP.scene.director.walker; return e.training.running && e.training.training.lesson === 'console' && window.__USE_APP.scene.director.mode === 'walk' && w && w.y > 7 && w.x < -4 && w.z > 4 && w.z < 5.2; }, 60000), await st());
   // the whole exercise with the buttons of the page; model time is advanced in steps
   const act = (label) => ev((k) => { const t = window.__USE_APP.i18n.t(k); const b = [...document.querySelectorAll('.ctl .act')].find((x) => x.textContent.trim() === t || x.getAttribute('aria-label') === t); if (!b) throw new Error('no control ' + t); b.click(); }, label);
-  const run = (n) => ev((k) => { const e = window.__USE_APP.explore; for (let i = 0; i < 2400 && e.training.view.phase === 'run' && e.training.view.step.index < k; i++) e.tick(0.1); const v = e.training.view; return v.phase === 'run' ? v.step.index : 'done'; }, n);
+  const run = async (n) => { // ends at step n or with the lesson; the page draws the state a moment later
+    await ev((k) => { const e = window.__USE_APP.explore, T = e.training.training; for (let i = 0; i < 2400 && T.phase === 'run' && T.index < k; i++) e.tick(0.1); }, n);
+    await p.waitForTimeout(700);
+    return ev(() => { const v = window.__USE_APP.explore.training.view; return v.phase === 'run' ? v.step.index : 'done'; });
+  };
   await act('console.button.start');
   let step = await run(1);
   ok('exercise: flows settle', step === 1, step);
@@ -164,6 +168,7 @@ const lang = process.argv[4] || 'en';
   await act('console.button.stop');
   step = await run(5);
   ok('exercise: return dies away, exercise done', step === 'done' && await ev(() => window.__USE_APP.explore.training.view.result.passed), step);
+  await click('#sheetClose');
   ok('leaving the console keeps the player in the cabin', await ev(() => window.__USE_APP.scene.director.mode === 'walk' && !document.body.classList.contains('at-console')));
   await click('#xHome');
 

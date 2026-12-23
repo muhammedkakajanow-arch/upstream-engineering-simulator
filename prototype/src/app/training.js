@@ -3,7 +3,7 @@
 // it and hands `sceneOf()` to the 3D machines. Controls are updated in place, so that a button never
 // disappears under the finger. ILLUSTRATIVE (Class C); results are a self-check.
 import { h, icon } from '../ui/dom.js';
-import { t } from '../i18n/i18n.js';
+import { has, t } from '../i18n/i18n.js';
 import { MODULES, moduleById, moduleFor, moduleView } from '../ops/index.js';
 import { act, advance, answer, back, createTraining, handIn, replay, sceneOf, tickTraining, trainingView } from '../ops/training.js';
 import { createProgress } from '../ops/progress.js';
@@ -26,7 +26,7 @@ export function labelParts(v) {
 }
 /**
  * Side of the text of every label: 'right', 'left' or 'none' (only the dot). A text never covers a dot
- * or another text; the part of the step always keeps its text, and a side that still fits is kept, so
+ * or another text; the part of the step and the part touched last keep theirs, and a side that still fits is kept, so
  * that labels do not jump while the camera moves.
  */
 export function placeTexts(items, right) {
@@ -55,7 +55,7 @@ export function createTrainingUi({ scene, syncButtons, show, layout, btn, voice,
   const $ = (id) => document.getElementById(id);
   const director = scene.director;
   const progress = createProgress(storage);
-  const R = { run: null, module: null, item: null, lesson: null, view: null, els: null, since: 0, strokes: 0, camera: null, said: '', recorded: false, token: 0, labels: new Map(), points: [], out: [] };
+  const R = { run: null, module: null, item: null, lesson: null, view: null, els: null, since: 0, strokes: 0, camera: null, said: '', recorded: false, token: 0, touched: null, labels: new Map(), points: [], out: [] };
   const fly = (s) => (reducedMotion ? 0 : s);
   const stars = (n) => h('span', { class: 'mini-stars', 'aria-label': tr('stars', { n }) }, [1, 2, 3].map((k) => h('i', { class: k <= n ? 'on' : '' }, icon('star', true))));
 
@@ -89,7 +89,7 @@ export function createTrainingUi({ scene, syncButtons, show, layout, btn, voice,
     const module = moduleById(moduleId);
     const def = OPS_VIEWS[moduleId];
     const mine = ++R.token;
-    Object.assign(R, { module, lesson: lessonId, item: itemId || module.items[0], recorded: false, said: '', camera: null, strokes: 0, since: 0 });
+    Object.assign(R, { module, lesson: lessonId, item: itemId || module.items[0], recorded: false, said: '', camera: null, strokes: 0, since: 0, touched: null });
     show('ops', module && t('ops.' + moduleId + '.title'), [h('p', { class: 'reply', role: 'status' }, tr('loading'))], [btn(tr('leave'), leave, '', 'close')], () => {});
     syncButtons();
     let missing = false;
@@ -141,7 +141,7 @@ export function createTrainingUi({ scene, syncButtons, show, layout, btn, voice,
     const e = { bar: h('div', { class: 'bar-steps' }), main: h('div'), help: h('div', { role: 'status', 'aria-live': 'polite' }), ask: h('div'), controls: h('div', { class: 'ops-controls' }), readouts: h('div', { class: 'ops-read' }), events: h('div'), ctl: new Map(), read: new Map(), keys: {} };
     const parts = () => [e.bar, missing ? h('p', { class: 'note' }, tr('loadFailed')) : null, e.main, e.help, e.ask, e.controls, e.readouts, e.events, h('p', { class: 'note' }, R.view.note)];
     R.els = e;
-    show('ops', t('ops.' + R.module.id + '.title') + ' · ' + R.view.modeName, parts(), [h('span')], () => { e.keys = {}; e.ctl.clear(); e.read.clear(); e.controls.replaceChildren(); e.readouts.replaceChildren(); build(missing); draw(true); });
+    show('ops', t('ops.' + R.module.id + '.title') + ' · ' + R.view.modeName, parts(), [h('span')], () => { e.keys = {}; e.ctl.clear(); e.read.clear(); e.controls.replaceChildren(); e.readouts.replaceChildren(); R.view = trainingView(R.run); build(missing); draw(true); });
   }
   const section = (name, key, make) => { const e = R.els; const k = JSON.stringify(key); if (e.keys[name] === k) return false; e.keys[name] = k; e[name].replaceChildren(...make().flat(9).filter(Boolean)); return true; };
 
@@ -288,7 +288,7 @@ export function createTrainingUi({ scene, syncButtons, show, layout, btn, voice,
       const [id, c] = x, p = R.out[i];
       let el = R.labels.get(id);
       if (!el) {
-        el = h('button', { type: 'button', class: 'part', data: { part: id }, onclick: () => tapPart(id) }, h('i'), h('span'));
+        el = h('button', { type: 'button', class: 'part', data: { part: id }, onclick: (e) => tapLabel(e, id) }, h('i'), h('span'));
         R.labels.set(id, el);
         box.append(el);
       }
@@ -300,7 +300,7 @@ export function createTrainingUi({ scene, syncButtons, show, layout, btn, voice,
       el.style.visibility = off ? 'hidden' : '';
       return { id, c, el, x: px, y: py, off };
     }).filter((q) => !q.off);
-    const sides = placeTexts(items.map((q) => ({ x: q.x, y: q.y, w: q.el.w, focus: q.id === v.focus, was: q.el.side })), right);
+    const sides = placeTexts(items.map((q) => ({ x: q.x, y: q.y, w: q.el.w, focus: q.id === v.focus || q.id === R.touched, was: q.el.side })), right);
     items.forEach((q, i) => {
       const { el } = q;
       el.side = sides[i];
@@ -313,18 +313,21 @@ export function createTrainingUi({ scene, syncButtons, show, layout, btn, voice,
     box.hidden = false;
   }
   function partText(v, id, c) {
-    const key = ['ops.' + v.module + '.parts.' + id + '.name', ...(R.module.textFrom || []).map((m) => 'ops.' + m + '.parts.' + id + '.name')].find((k) => t(k) !== k && t(k));
+    const key = ['ops.' + v.module + '.parts.' + id + '.name', ...(R.module.textFrom || []).map((m) => 'ops.' + m + '.parts.' + id + '.name')].find((k) => has(k));
     const name = key ? t(key) : id;
     return c && c.kind === 'toggle' && c.valueText ? name + ' · ' + c.valueText : name;
   }
   function tapPart(id) {
     const v = R.view;
     if (!v) return;
+    R.touched = id; // its text stays readable where the dots are too close for all texts
     const c = v.can.act ? controlForPart(v.controls, id) : null;
     if (c && (c.kind === 'toggle' || c.kind === 'button')) { doAct(c.actions[0].cmd, c.actions[0].arg); return; }
     const entry = c && R.els.ctl.get(c.id);
     if (entry) { entry.el.scrollIntoView({ block: 'nearest', behavior: reducedMotion ? 'auto' : 'smooth' }); entry.el.classList.add('ping'); setTimeout(() => entry.el.classList.remove('ping'), 900); }
   }
+  /** Dots stand close together on a phone and their touch areas overlap: the nearest dot counts. */
+  function tapLabel(e, id) { if (e.detail === 0 || (e.target.closest && e.target.closest('span')) || !tapAt(e.clientX, e.clientY)) tapPart(id); }
   /** A tap on the machine itself: the nearest part within a finger's width. */
   function tapAt(x, y) {
     let best = null;

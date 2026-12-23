@@ -78,7 +78,7 @@ describe('lessons on the machines: screen', () => {
     expect(placeTexts([q(300, 100, 120), q(360, 104, 60)], 800)).toEqual(['left', 'right']);
     expect(placeTexts([q(760, 100, 120)], 800)).toEqual(['left']); // the panel begins at 800
     expect(placeTexts([q(300, 100, 120, { was: 'left' })], 800)).toEqual(['left']); // stays where it was
-    expect(placeTexts([q(300, 100, 40), q(330, 100, 400, { focus: true })], 700)[1]).not.toBe('none'); // the part of the step keeps its text
+    expect(placeTexts([q(300, 100, 40), q(330, 100, 400, { focus: true })], 700)[1]).not.toBe('none'); // the part of the step or touched last keeps its text
   });
   it('gives the site a complete snapshot from the loop of a lesson', () => {
     const m = MODULES.find((x) => x.id === 'circulation');
