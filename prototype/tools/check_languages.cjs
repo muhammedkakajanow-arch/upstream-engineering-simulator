@@ -23,7 +23,7 @@ function scan(lang) {
     const s = el.getAttribute(a);
     if (s && seen(el) && !el.closest('.lang') && (lang === 'en' ? /[А-Яа-яЁё]/ : /^[^А-Яа-яЁё]*[A-Za-z]{4,}[^А-Яа-яЁё]*$/).test(s) && s !== 'Upstream Engineering Simulator') wrong.push(a + '=' + s.slice(0, 60));
   }
-  for (const b of document.querySelectorAll('button, .well-label')) if (seen(b) && !b.matches('.hotspot') && b.scrollWidth > b.clientWidth + 2) cut.push(b.textContent.slice(0, 40) + ' ' + b.scrollWidth + '>' + b.clientWidth);
+  for (const b of document.querySelectorAll('button, .well-label')) if (seen(b) && !b.matches('.hotspot, .part') && b.scrollWidth > b.clientWidth + 2) cut.push(b.textContent.slice(0, 40) + ' ' + b.scrollWidth + '>' + b.clientWidth);
   const side = document.scrollingElement.scrollWidth > innerWidth + 1 ? ['page scrolls sideways'] : [];
   return { wrong, cut: [...cut, ...side], missing: [...window.__USE_APP.i18n.missing] };
 }
@@ -64,8 +64,17 @@ function scan(lang) {
       'game hint': () => x(() => document.querySelector('#taskHud button').click()),
       'game end': () => x(() => { const e = window.__USE_APP.explore; for (let i = 0; i < 14 && e.state.game; i++) e.markerTap(e.state.game.tasks[e.state.game.index].item); }),
       quiz: () => x(() => window.__USE_APP.explore.startQuiz()),
-      console: async () => { await x(() => { document.getElementById('xHome').click(); document.querySelector('[data-start="console"]').click(); }); await wait(700); await x(() => document.querySelector('#sheetActions .main').click()); },
+      console: async () => { await x(() => { document.getElementById('xHome').click(); document.querySelector('[data-start="console"]').click(); }); await p.waitForFunction(() => window.__USE_APP.explore.training.running, null, { timeout: 60000 }); },
       walking: async () => { await reset(); await wait(300); },
+      'training menu': () => x(() => window.__USE_APP.explore.training.openMenu()),
+      ...Object.fromEntries((await x(() => { const T = window.__USE_APP.explore.training; T.openMenu(); return [...document.querySelectorAll('[data-module]')].map((b) => b.dataset.module); })).flatMap((m) => [
+        ['lessons ' + m, () => x((id) => window.__USE_APP.explore.training.openMenu(id), m)],
+        ...['learn', 'guided', 'practice', 'assess'].map((mode) => ['training ' + m + ' ' + mode, async () => {
+          const l = await x(([id, k]) => { window.__USE_APP.explore.training.openMenu(id); const b = [...document.querySelectorAll('[data-lesson]')].find((e) => e.querySelector('.' + k)); if (b) b.click(); return b ? b.dataset.lesson : null; }, [m, mode]);
+          if (l) await p.waitForFunction((id) => { const t = window.__USE_APP.explore.training; return t.training && t.training.lesson === id; }, l, { timeout: 60000 });
+          await x(() => { for (let i = 0; i < 30; i++) window.__USE_APP.explore.tick(0.1); const b = document.querySelector('.ctl .act'); if (b) b.click(); });
+        }]),
+      ])),
     };
     const shoot = new Set(['home', 'settings', 'card hs-shaker', 'tour underground', 'console', 'free play', 'pump cutaway']);
     for (const [name, open] of Object.entries(screens)) {

@@ -118,6 +118,23 @@ public class AppSmokeTest {
       long reset = waitForLong(webView, resetJs, 1, 30000);
       assertEquals("model did not return to the stopped baseline after Reset | " + diagNow(webView), 1L, reset);
       screenshot(inst, "06-free-play-reset");
+
+      // 1e.5: a lesson on the mud pump. The detailed model comes out of the APK on demand, the
+      // button works the valve, and the valve arrives (state of the lesson, not only a text).
+      tapElement(inst, webView, "homeBtn");
+      expectStep(webView, "home", 30000);
+      eval(webView, "document.querySelector('[data-start=ops]').click()");
+      assertEquals("machines not listed | " + diagNow(webView), 7L, waitForLong(webView, "document.querySelectorAll('[data-module]').length", 7, 60000));
+      eval(webView, "document.querySelector('[data-module=mudPump]').click()");
+      waitForLong(webView, "document.querySelectorAll('[data-lesson]').length", 6, 30000);
+      eval(webView, "document.querySelector('[data-lesson=bringOnLine]').click()");
+      assertEquals("lesson did not start | " + diagNow(webView), 1L, waitForLong(webView, "document.querySelector('[data-control=suction] b') ? 1 : 0", 1, 120000));
+      assertEquals("\"closed\"", eval(webView, "document.querySelector('[data-control=suction] b').textContent"));
+      screenshot(inst, "07-lesson-pump");
+      eval(webView, "document.querySelector('[data-control=suction] .act').click()");
+      assertEquals("suction valve did not open | " + diagNow(webView), "\"open\"", waitForString(webView, "document.querySelector('[data-control=suction] b').textContent", "\"open\"", 90000));
+      screenshot(inst, "08-lesson-valve-open");
+      assertEquals("\"null\"", eval(webView, "String(window.__USE_DIAG.sceneError)"));
       // Stall diagnostics (maxFrameGapMs, stalls, warmupMs) into the instrumentation output / CI log.
       String end = diagNow(webView);
       Log.i(TAG, "diag at end: " + end);

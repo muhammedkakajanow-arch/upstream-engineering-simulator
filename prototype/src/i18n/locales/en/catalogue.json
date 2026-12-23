@@ -418,7 +418,7 @@
   "title": "Blowout preventer stack (BOP)",
   "say": "Blowout preventer stack",
   "what": "A set of ram preventers with an annular preventer above them, installed on the wellhead under the rig floor. This is the main part of the well control equipment.",
-  "purpose": "Makes it possible to seal the well quickly if formation fluid, which means gas, oil or water, starts to flow into it. The operation of the preventers is not simulated in this prototype.",
+  "purpose": "Makes it possible to seal the well quickly if formation fluid, which means gas, oil or water, starts to flow into it. A cutaway training model shows which element seals around what. It teaches no operating sequence.",
   "who": "The driller operates the preventers from the driller's console. The toolpusher and the company man, who represents the oil company, supervise their assembly and testing.",
   "parts": [
    { "name": "Annular preventer", "text": "Sits on top. A rubber ring squeezes around the pipe and closes the gap." },

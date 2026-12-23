@@ -20,8 +20,7 @@ import { fxUniforms } from '../scene/worldFx.js';
 import { WELL_LABELS } from '../scene/subsurface.js';
 import { PUMP_ANCHORS } from '../scene/pumpSection.js';
 import { PUMP_PARTS, STAGES, WORN, TRIPLEX, PUMP_NOTE } from '../learn/pumpSection.js';
-import { CONSOLE_NOTE, CONSOLE_STEPS, consoleView, createConsoleTask, watchConsole } from '../learn/consoleTask.js';
-import { PARAMS } from '../sim/circulation.js';
+import { createTrainingUi } from './training.js';
 import { nearestFloor, floorAt } from '../nav/navGrid.js';
 import { rayBox } from '../nav/picking.js';
 import { ROOMS, VIEW_HINTS } from '../nav/views.js';
@@ -55,11 +54,12 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
   const actions = $('sheetActions');
   const kicker = $('sheetKicker');
   const director = scene ? scene.director : null;
-  const S = { view: null, tour: null, game: null, quiz: null, order: null, crew: null, near: null, hint: '', lastReply: '', model: null, live: [], console: null, task: null, taskKey: '', redraw: null };
+  const S = { view: null, tour: null, game: null, quiz: null, order: null, crew: null, near: null, hint: '', lastReply: '', model: null, live: [], redraw: null };
   const fly = (s) => (reducedMotion ? 0 : s);
 
   const voice = createVoice({ onChange: () => { syncButtons(); if (S.view === 'settings') openSettings(); } });
   const ambience = createAmbience();
+  let training = null; // lessons on the machines (./training.js)
 
   // ------------------------------------------------------------ sheet
   // again: draws the same view once more, after a change of language
@@ -67,8 +67,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     S.view = view;
     S.redraw = again;
     if (view !== 'item') S.live = [];
-    if (view !== 'console') S.console = S.task = null;
-    document.body.classList.toggle('at-console', view === 'console');
+    if (training && !view.startsWith('ops')) training.halt();
     kicker.textContent = label || '';
     body.replaceChildren(...parts.flat(9).filter(Boolean));
     actions.replaceChildren(...buttons.filter(Boolean));
@@ -81,14 +80,14 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
   function hideSheet() {
     S.view = null;
     S.redraw = null;
-    S.console = S.task = null;
-    document.body.classList.remove('at-console');
+    if (training) training.halt();
     sheet.hidden = true;
     layout();
   }
   function closeSheet() {
     if (S.view === 'quiz' && S.quiz) return stopQuiz();
     if (S.view === 'tour' || S.view === 'order') return stopTour();
+    if (S.view === 'ops') return training.leave();
     voice.stop();
     closeHotspot(hotspots);
     S.crew = null;
@@ -149,7 +148,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
       h('h3', {}, ui('card.links')),
       h('div', { class: 'links' }, item.connects.map((c) => h('button', { type: 'button', class: 'link', onclick: () => openItem(c.to) }, icon('next'), h('span', {}, h('b', {}, byId.get(c.to).title), c.how)))),
       h('p', { class: 'note' }, CLASS_NOTE), h('p', { class: 'progress' }, ui('card.progress', { n: v.viewed, total: v.total })),
-    ], [btn(ui('card.show'), () => lookAt(item), 'main', 'target'), LIVE[id] && LIVE[id].pumps && getMode() === 'explore' ? btn(ui('card.inside'), () => openPump(), '', 'eye') : null, ROOMS[id] && getMode() === 'explore' ? (id === 'hs-driller-cabin' ? btn(ui('card.console'), () => openConsole(), '', 'person') : btn(ui('card.enter'), () => goInside(id), '', 'walk')) : null, listen, canWalkTo(item) && !ROOMS[id] ? btn(ui('card.walk'), () => walkTo(item), '', 'walk') : null], () => openItem(id, { fly: false, speak: false }));
+    ], [training && getMode() === 'explore' && training.canOperate(id) ? btn(ui('card.train'), () => training.openMenu(training.moduleFor(id).id, id), 'main', 'gear') : null, btn(ui('card.show'), () => lookAt(item), training && training.canOperate(id) ? '' : 'main', 'target'), LIVE[id] && LIVE[id].pumps && getMode() === 'explore' ? btn(ui('card.inside'), () => openPump(), '', 'eye') : null, ROOMS[id] && getMode() === 'explore' ? btn(ui('card.enter'), () => goInside(id), '', 'walk') : null, listen, canWalkTo(item) && !ROOMS[id] ? btn(ui('card.walk'), () => walkTo(item), '', 'walk') : null], () => openItem(id, { fly: false, speak: false }));
     if (S.live.length) updateLive();
     mark(item);
     layer.sync();
@@ -255,49 +254,6 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     setThird(false);
     fade(() => { director.enterWalk({ faceItem: true, ...p }); if (director.walker && p.pitch) director.look(0, p.pitch); afterWalk(); if (then) then(); });
   }
-  function openConsole(first = true) {
-    closeHotspot(hotspots);
-    mark(null);
-    if (first) goInside('hs-driller-cabin');
-    const running = first ? null : S.task;
-    const spm = h('b', {}, '—'), target = h('b', {}, '—');
-    const pump = h('button', { type: 'button', class: 'act', onclick: () => command(S.model.pumpOn ? 'stop' : 'start') }, h('span', {}, ''));
-    const keysBox = h('div', { class: 'live' },
-      h('div', { class: 'live-r' }, h('span', {}, ui('console.rate')), h('span', {}, spm, ' ' + ui('unit.spm'))),
-      h('div', { class: 'spm' }, h('button', { type: 'button', class: 'act', 'aria-label': ui('aria.slower'), data: { act: 'slower' }, onclick: () => command('spmDown') }, h('span', {}, '−')), h('p', {}, ui('panel.target') + ' ', target), h('button', { type: 'button', class: 'act', 'aria-label': ui('aria.faster'), data: { act: 'faster' }, onclick: () => command('spmUp') }, h('span', {}, '+'))),
-      pump);
-    const slot = h('div', { role: 'status' });
-    const start = btn(ui(running ? 'console.restart' : 'console.exercise'), () => { S.task = createConsoleTask(PARAMS.spmMax, PARAMS.spmStep, PARAMS.spmMax * PARAMS.displacementGalPerStroke); S.taskKey = ''; start.lastChild.textContent = ui('console.restart'); body.scrollTop = 0; drawConsole(); }, 'main', 'check');
-    show('console', ui('console.kicker'), [h('h2', {}, ui('console.title')), slot, keysBox, h('p', {}, ui('console.text')), h('p', { class: 'note' }, CONSOLE_NOTE)],
-      [start, btn(ui('console.leave'), closeSheet, '', 'close')], () => openConsole(false));
-    S.task = running;
-    S.console = { spm, target, pump, slot, box: keysBox };
-    S.taskKey = '';
-    drawConsole();
-    layer.sync();
-    if (first) voice.narrate(ui('console.title') + '. ' + ui('console.text'));
-  }
-  function drawConsole() {
-    const c = S.console, m = S.model;
-    if (!c || !m) return;
-    c.spm.textContent = String(Math.round(m.spm));
-    c.target.textContent = String(m.targetSpm);
-    c.pump.firstChild.textContent = t(m.pumpOn ? 'console.button.stop' : 'console.button.start');
-    if (!S.task) return;
-    c.box.classList.add('compact'); // the pump rate stands on the screen in front; the text needs the room
-    const finished = watchConsole(S.task, m);
-    const v = consoleView(S.task, m);
-    const key = [v.index, v.help].join('|');
-    if (key === S.taskKey) return;
-    S.taskKey = key;
-    c.slot.replaceChildren(...[
-      h('div', { class: 'bar-steps' }, CONSOLE_STEPS.map((_, i) => h('i', { class: i < v.index ? 'done' : i === v.index ? 'now' : '' }))),
-      v.learned ? h('p', { class: 'feedback ok' }, v.learned) : null,
-      v.done ? h('h3', {}, ui('console.done')) : h('h3', {}, v.progressText + '. ' + v.step.title),
-      v.done ? null : h('p', {}, v.step.text), v.help ? h('p', { class: 'then' }, h('span', {}, v.help)) : null].filter(Boolean));
-    if (finished) { body.scrollTop = 0; voice.narrate(v.learned + ' ' + (v.done ? ui('console.done') + '.' : v.step.title + '. ' + v.step.text)); }
-  }
-
   // ------------------------------------------------------------ tours
   function startTour(id) {
     leaveActivities();
@@ -530,7 +486,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     if (matchMedia('(pointer: fine)').matches) input.focus();
   }
   function run(text) {
-    const r = parseRequest(text, { openItem: hotspots.open, inTour: Boolean(S.tour), lastReply: S.lastReply, canOperate: () => false });
+    const r = parseRequest(text, { openItem: hotspots.open, inTour: Boolean(S.tour), lastReply: S.lastReply, canOperate: training.canOperate });
     S.lastReply = r.reply;
     toast(r.reply);
     const speak = () => voice.narrate(r.reply);
@@ -544,8 +500,8 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
       case 'quiz': startQuiz(); break;
       case 'walk': setWalk(true); break;
       case 'lang-en': case 'lang-ru': setLang(r.intent.slice(5)); break;
-      case 'operate': openItem(r.itemId, { speak: false }); speak(); break;
-      case 'console': leaveActivities(); openConsole(); break;
+      case 'console': training.start('cabin', 'console', 'hs-driller-cabin'); break;
+      case 'operate': if (r.value === 'none') openItem(r.itemId, { speak: false }); else training.openMenu(training.moduleFor(r.itemId).id, r.itemId); speak(); break;
       case 'overview': setWalk(false); director.overview(fly(1.8)); break;
       case 'night': case 'day': setTime(r.intent); break;
       case 'sound-on': case 'sound-off': ambience.setEnabled(r.intent === 'sound-on'); break;
@@ -668,6 +624,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     const double = lastTap && now - lastTap.t < 340 && Math.hypot(x - lastTap.x, y - lastTap.y) < 28;
     lastTap = { t: now, x, y };
     if (scene.stage === 'pump') return;
+    if (training.running) { training.tapAt(x, y); return; }
     const r = scene.pick(x, y, scene.underground ? DEEP : SURFACE);
     if (!r) return;
     if (S.game) { if (r.item) gameTap(r.item.id); return; }
@@ -791,7 +748,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
   });
   on('xMinus', () => director.zoom(1.45));
   on('xPlus', () => director.zoom(0.69));
-  on('xAll', () => { if (S.view === 'pump') { framePump(fly(0.8)); return; } if (S.tour || S.view) closeSheet(); if (scene.underground) surfaceAgain(); else director.overview(fly(1.8)); });
+  on('xAll', () => { if (training.running) { training.lookAgain(); return; } if (S.view === 'pump') { framePump(fly(0.8)); return; } if (S.tour || S.view) closeSheet(); if (scene.underground) surfaceAgain(); else director.overview(fly(1.8)); });
   on('xWalk', () => setWalk(director.mode !== 'walk'));
   on('xThird', () => setThird(!director.third));
   on('xNext', () => { if (S.tour) advance(); else startTour('site-tour'); });
@@ -802,7 +759,8 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     if (w === 'mud-path' || w === 'site-tour') startTour(w);
     if (w === 'game') startGame('easy');
     if (w === 'quiz') startQuiz();
-    if (w === 'console') { leaveActivities(); enter(); openConsole(); }
+    if (w === 'console') training.start('cabin', 'console', 'hs-driller-cabin');
+    if (w === 'ops') training.openMenu();
   });
 
   function enter() {
@@ -827,9 +785,9 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     $('xThird').hidden = !walk;
     $('xThird').lastChild.textContent = ui(director.third ? 'walk.first' : 'walk.third');
     for (const id of ['xMinus', 'xPlus']) $(id).hidden = walk;
-    $('xNext').hidden = walk || Boolean(S.game || S.quiz || S.order || S.view === 'pump');
+    $('xNext').hidden = walk || Boolean(S.game || S.quiz || S.order || S.view === 'pump' || String(S.view).startsWith('ops'));
     $('xNext').lastChild.textContent = S.tour && !S.tour.done ? ui('tour.nextShort', { progress: tourView(S.tour).progressText }) : ui('tour.start');
-    $('xWalk').hidden = Boolean(S.tour || S.game || S.quiz || S.order || S.view === 'pump');
+    $('xWalk').hidden = Boolean(S.tour || S.game || S.quiz || S.order || S.view === 'pump' || String(S.view).startsWith('ops'));
     const g = $('hotspotLayer');
     g.classList.toggle('anon', Boolean(S.game || S.quiz));
     document.body.classList.toggle('in-task', Boolean(S.game || S.quiz));
@@ -844,7 +802,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     if (S.quiz) return false;
     if (S.game) return S.game.level === 'easy' && item.priority < 3;
     if (S.tour) return item.id === hotspots.open;
-    if (S.view === 'console') return false;
+    if (S.view === 'ops') return false;
     if (director.mode === 'walk') return p.distance < (item.priority === 1 ? 38 : 26);
     return true;
   });
@@ -882,6 +840,13 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
   }
   window.addEventListener('resize', () => requestAnimationFrame(layout));
 
+  training = createTrainingUi({
+    scene, syncButtons, show, layout, btn, voice, fade, goInside, enter, reducedMotion, storage: localStore(),
+    prepare() { leaveActivities(); if (director.mode === 'walk') { director.leaveWalk(); afterWalk(); } },
+    onLeave(itemId) { hideSheet(); layer.sync(); syncButtons(); const it = byId.get(itemId); if (it && director.mode !== 'walk') lookAt(it, null, 0.9); },
+    openCutaway: () => openPump(),
+  });
+
   // static labels of the schematic well
   const wellEls = WELL_LABELS.map(([, , , key]) => { const el = h('span', { class: 'well-label' }, t('scene.well.' + key)); $('wellLabels').append(el); return el; });
   const wellPts = WELL_LABELS.map((l) => l.slice(0, 3));
@@ -892,7 +857,8 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
   function update(s, dt) {
     S.model = s.model;
     if (!scene) return;
-    scene.showFlow(getMode() !== 'explore' || Boolean(S.tour && S.tour.tourId === 'mud-path'));
+    scene.showFlow(getMode() !== 'explore' || training.flow || Boolean(S.tour && S.tour.tourId === 'mud-path'));
+    training.frame(dt);
     const ex = getMode() === 'explore';
     const f = (keys.has('f') ? 1 : 0) - (keys.has('b') ? 1 : 0) - stick.y;
     const r = (keys.has('r') ? 1 : 0) - (keys.has('l') ? 1 : 0) + stick.x;
@@ -907,7 +873,6 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     if (tick > 0.12) {
       tick = 0;
       if (S.live.length) updateLive();
-      if (S.console) drawConsole();
       if (director.mode === 'walk') {
         const n = findNear();
         if (n !== S.near) { S.near = n; $('xInspect').hidden = !n; if (n) $('xInspect').lastChild.textContent = n.label; }
@@ -931,7 +896,6 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     wellEls.forEach((el, i) => { el.textContent = t('scene.well.' + WELL_LABELS[i][3]); });
     pumpLabels.forEach((el, i) => { el.textContent = PUMP_PARTS[i].name; });
     S.pumpWas = '';
-    S.taskKey = '';
     if (S.near) $('xInspect').lastChild.textContent = S.near.label;
     const top = body.scrollTop, open = Boolean(body.querySelector('details[open]'));
     if (S.game) drawGame();
@@ -939,7 +903,6 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     else if (S.redraw) S.redraw();
     if (open && body.querySelector('details')) body.querySelector('details').open = true;
     body.scrollTop = top;
-    if (S.console) drawConsole();
     syncButtons();
   }
   function reset() {
@@ -952,5 +915,5 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
 
   for (const [id, name] of [['sheetClose', 'close'], ['xHome', 'menu'], ['xSearch', 'search'], ['xSettings', 'gear'], ['xMinus', 'minus'], ['xPlus', 'plus'], ['xAll', 'map'], ['xThird', 'person'], ['xNext', 'next'], ['xInspect', 'eye'], ['hotspotToggle', 'labels']]) setIcon(id, name);
   syncButtons();
-  return { update, reset, redraw, layout, markerTap, openItem, openCrew, openPump, openConsole, goInside, startTour, startGame, startQuiz, setWalk, run, enter, syncButtons, voice, ambience, state: S };
+  return { tick: (dt) => training.tick(dt), loop: () => training.loop(), update, reset, redraw, layout, markerTap, openItem, openCrew, openPump, training, goInside, startTour, startGame, startQuiz, setWalk, run, enter, syncButtons, voice, ambience, state: S };
 }

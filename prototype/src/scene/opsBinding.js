@@ -1,0 +1,74 @@
+// Which detailed machines a training module uses, where its parts are and how the camera looks at
+// them (ROADMAP 1e.5). Plain data: part ids are those of src/ops/modules, positions are label
+// anchors of the models ('model:anchor') or world coordinates in metres. ILLUSTRATIVE (Class C).
+
+// Travel of the block shown for the height 0..1 of the hoist model: tip of the saver sub, m.
+export const BLOCK_LOW = 8.35;
+export const BLOCK_HIGH = 38;
+export const blockY = (h) => BLOCK_LOW + (BLOCK_HIGH - BLOCK_LOW) * h;
+/** The other way round, for a lesson that begins where the block hangs. */
+export const blockHeight = (y) => Math.max(0, Math.min(1, (y - BLOCK_LOW) / (BLOCK_HIGH - BLOCK_LOW)));
+
+// view: { model } uses the camera direction of that model; { pos, target } is a fixed camera.
+// 'desk:<id>' is a lever on the desk of the driller's cabin (src/scene/console.js).
+// parts: position, and optionally its own camera (used when a step is about this part).
+export const OPS_VIEWS = {
+  mudPump: {
+    models: ['mud_pump'], view: { model: 'mud_pump', wide: 1.12 },
+    parts: {
+      motor: 'mud_pump:motors', power_end: 'mud_pump:power_end', fluid_end: 'mud_pump:valve_covers', suction_line: 'mud_pump:suction_manifold', strainer: [-11.28, 0.95, 20.25],
+      suction_valve: 'mud_pump:suction_valve', discharge_valve: 'mud_pump:discharge_valve', dampener: 'mud_pump:dampener', gauge: 'mud_pump:gauge', relief: 'mud_pump:relief_valve', bleed_valve: 'mud_pump:bleed_valve',
+    },
+  },
+  circulation: {
+    models: ['mud_pump', 'standpipe_manifold', 'shale_shaker'], view: { pos: [16, 15, 35], target: [-4.5, 4.2, 9] }, flow: true,
+    parts: {
+      tanks: { at: [4.5, 3.4, 13.4], view: { pos: [16, 9, 27], target: [2, 2.6, 13] } }, pump: { at: 'mud_pump:power_end', view: { model: 'mud_pump', wide: 1.2 } }, relief: 'mud_pump:relief_valve',
+      standpipe: { at: 'standpipe_manifold:standpipe', view: { model: 'standpipe_manifold', wide: 1.5 } }, standpipe_valve: { at: 'standpipe_manifold:sp_valve_a', view: { model: 'standpipe_manifold', wide: 1.2 } },
+      gauge: { at: 'standpipe_manifold:needle', view: { model: 'standpipe_manifold', wide: 1.05 } }, drill_string: { at: [0, 10.5, 0], view: { pos: [15, 13, 12], target: [0, 10, 0] } },
+      annulus: [0.4, 5.6, 0.5], flowline: { at: [0.3, 5.5, 5.5], view: { pos: [10.5, 8.6, 17.5], target: [0.4, 4.6, 8.5] } }, shaker: { at: 'shale_shaker:motors', view: { model: 'shale_shaker', wide: 1.3 } },
+    },
+  },
+  tanks: {
+    models: ['tank_fittings', 'mud_pump'], view: { pos: [2, 13, 34], target: [-9.5, 1.6, 14.6] },
+    parts: {
+      tank1: { at: 'tank_fittings:level1', view: { pos: [13.5, 7.5, 23.5], target: [3.5, 2.6, 14] } }, tank2: 'tank_fittings:level2', tank3: 'tank_fittings:level3',
+      tank1_suction: 'tank_fittings:tank1_suction', tank2_suction: { at: 'tank_fittings:tank2_suction', view: { pos: [-1.5, 4.2, 22.5], target: [-5.75, 1.4, 15.8] } }, tank3_suction: { at: 'tank_fittings:tank3_suction', view: { pos: [-12.5, 4.6, 22.8], target: [-17.5, 1.4, 15.8] } },
+      equalizer12: { at: 'tank_fittings:equalizer12', view: { pos: [-5.2, 2.7, 8.6], target: [-2.9, 1.2, 13] } }, equalizer23: { at: 'tank_fittings:equalizer23', view: { pos: [-12.2, 2.7, 8.6], target: [-14.6, 1.2, 13] } },
+      agitator1: 'tank_fittings:agitator1', agitator2: { at: 'tank_fittings:agitator2b', view: { pos: [-1.5, 6.6, 19.5], target: [-7.5, 3, 14] } }, agitator3: 'tank_fittings:agitator3b', return: [0.6, 4.0, 14.2], suction_line: [-11.6, 1.05, 18.2],
+    },
+  },
+  shaker: {
+    models: ['shale_shaker'], view: { model: 'shale_shaker', wide: 1.08 },
+    parts: { feed_gate: 'shale_shaker:gate', header_box: 'shale_shaker:feeder', deck: 'shale_shaker:basket', screen: 'shale_shaker:screens', pool: [0.05, 4.2, 14.2], motor: 'shale_shaker:motors', tilt: 'shale_shaker:angle', chute: 'shale_shaker:discharge', tank: [2.6, 2.95, 14.9] },
+  },
+  hoist: {
+    models: ['drawworks', 'top_drive', 'crown_block'], view: { pos: [18.5, 13.6, 1.6], target: [-1, 11, 0] }, follow: true,
+    parts: {
+      drum: { at: 'drawworks:drum', view: { model: 'drawworks', wide: 1.25 } }, brake: { at: 'drawworks:brake', view: { model: 'drawworks', wide: 1.25 } }, lever: 'desk:lever', line: 'drawworks:line', crown: 'crown_block:sheaves',
+      block: 'top_drive:block', top_drive: 'top_drive:motor', quill: 'top_drive:quill', slips: [0, 7.55, 0], string: [0, 9.6, 0], weight: 'top_drive:links',
+    },
+  },
+  bop: {
+    models: ['bop_cut'], stage: 'bop', view: { model: 'bop_cut', wide: 1.25 },
+    parts: { annular: 'bop_cut:annular', ram_pipe: 'bop_cut:pipe_rams', ram_blind: 'bop_cut:blind_rams', hole: 'bop_cut:pipe', side_outlets: [-0.75, -0.95, 0.2], control_unit: null },
+  },
+  cabin: {
+    models: ['drawworks', 'top_drive'], room: 'hs-driller-cabin', flow: true,
+    parts: { screen_left: [-3.72, 8.36, 4.17], screen_right: [-3.72, 8.36, 4.97], console: 'desk:pump', pump: 'desk:pump', lever: 'desk:lever', brake: 'desk:brake', top_drive: 'desk:rotation', block: 'top_drive:block', slips: [0, 7.55, 0] },
+  },
+};
+/** Every part of a module as { at, view }; at: 'model:anchor', [x, y, z] or null. */
+export function partOf(moduleId, part) {
+  const p = OPS_VIEWS[moduleId] && OPS_VIEWS[moduleId].parts[part];
+  if (!p) return null;
+  return Array.isArray(p) || typeof p === 'string' ? { at: p, view: null } : p;
+}
+
+// ways of the mud shown as moving rings: points in metres, r: ring radius
+export const FLOWS = {
+  suction: { r: 0.21, points: [[-11.6, 0.62, 18.4], [-11.6, 0.62, 20.0], [-11.38, 0.62, 20.7], [-11.38, 0.62, 23.1]] },
+  discharge: { r: 0.17, points: [[-11.45, 2.32, 23.0], [-11.45, 2.32, 21.0], [-10.95, 2.32, 21.0]] },
+  relief: { r: 0.12, points: [[-11.45, 2.62, 23.2], [-11.45, 1.9, 23.36], [-11.45, 0.35, 23.36]] },
+  bleed: { r: 0.09, points: [[-11.16, 2.4, 22.32], [-10.98, 2.35, 22.32], [-10.98, 0.35, 22.32]] },
+};

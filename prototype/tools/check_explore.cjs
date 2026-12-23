@@ -70,6 +70,8 @@ const lang = process.argv[4] || 'en';
     s = await st();
     ok('helper: ' + q, s.open === want, { r, s });
   }
+  await ev((l) => window.__USE_APP.explore.run(l === 'ru' ? 'потренироваться на насосе' : 'I want to operate the mud pump'), lang);
+  ok('helper: a wish to operate leads to the lessons', await ev(() => document.querySelectorAll('[data-lesson]').length > 2), await st());
   await ev((l) => window.__USE_APP.explore.run(l === 'ru' ? 'включи ночь' : 'make it night'), lang);
   ok('helper switches to night', (await st()).time === 'night');
   await click('#sheetClose');
@@ -149,17 +151,19 @@ const lang = process.argv[4] || 'en';
 
   // the driller's console: from the menu into the cabin, the whole exercise on the live model
   await click('[data-start="console"]');
-  ok('the console opens in the cabin', await until(() => { const w = window.__USE_APP.scene.director.walker; return window.__USE_APP.scene.director.mode === 'walk' && w && w.y > 7 && w.x < -4 && w.z > 4 && w.z < 5.2; }, 8000), await st());
-  await button('ui.console.exercise');
-  // the model needs about a minute; software rendering runs it several times slower
-  const step = (n, ms) => until((k) => { const t = window.__USE_APP.explore.state.task; return Boolean(t) && (k === 5 ? t.done : t.index === k); }, ms, n);
-  ok('exercise: flows settle', await step(1, 240000));
-  await click('[data-act=faster]');
-  await click('[data-act=faster]');
-  ok('exercise: rate raised, return catches up', await step(3, 240000));
-  await button('console.button.stop');
-  ok('exercise: return dies away, exercise done', await step(5, 240000) && (await ev(() => document.querySelector('#sheetBody').textContent.includes(window.__USE_APP.i18n.t('ui.console.done')))));
-  await click('#sheetClose');
+  ok('the console opens in the cabin', await until(() => { const e = window.__USE_APP.explore, w = window.__USE_APP.scene.director.walker; return e.training.running && e.training.training.lesson === 'console' && window.__USE_APP.scene.director.mode === 'walk' && w && w.y > 7 && w.x < -4 && w.z > 4 && w.z < 5.2; }, 60000), await st());
+  // the whole exercise with the buttons of the page; model time is advanced in steps
+  const act = (label) => ev((k) => { const t = window.__USE_APP.i18n.t(k); const b = [...document.querySelectorAll('.ctl .act')].find((x) => x.textContent.trim() === t || x.getAttribute('aria-label') === t); if (!b) throw new Error('no control ' + t); b.click(); }, label);
+  const run = (n) => ev((k) => { const e = window.__USE_APP.explore; for (let i = 0; i < 2400 && e.training.view.phase === 'run' && e.training.view.step.index < k; i++) e.tick(0.1); const v = e.training.view; return v.phase === 'run' ? v.step.index : 'done'; }, n);
+  await act('console.button.start');
+  let step = await run(1);
+  ok('exercise: flows settle', step === 1, step);
+  await ev(() => { for (let i = 0; i < 3; i++) document.querySelectorAll('[data-control="rate"] .act')[1].click(); });
+  step = await run(3);
+  ok('exercise: rate raised, return catches up', step === 3, step);
+  await act('console.button.stop');
+  step = await run(5);
+  ok('exercise: return dies away, exercise done', step === 'done' && await ev(() => window.__USE_APP.explore.training.view.result.passed), step);
   ok('leaving the console keeps the player in the cabin', await ev(() => window.__USE_APP.scene.director.mode === 'walk' && !document.body.classList.contains('at-console')));
   await click('#xHome');
 

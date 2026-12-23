@@ -88,9 +88,9 @@ small deterministic prototype models beside the circulation PoC, Class C, to be 
 - [x] 1e.2 English (default) and Russian for the whole application, glossary, tests for missing texts, voice in both languages. `prototype/docs/I18N-1e.md`. Real voices are not tested yet (1b.6).
 - [x] 1e.3 Rendering quality: benchmark, materials, light, quality settings Auto / Low / Medium / High, levels of detail (takes over 1d.9 as far as possible without the owner's device). `prototype/docs/REALISM-1e.md`.
 - [x] 1e.4 Equipment close-up: mud pumps, top drive, drawworks, BOP, shaker, manifolds (takes over 1d.10). `prototype/docs/REALISM-1e.md`.
-- [ ] 1e.5 Reusable equipment-operation framework: Learn, Guided, Practice, Assess on prototype models with state.
-- [ ] 1e.6 Modules: mud pump, circulation, tanks and manifold.
-- [ ] 1e.7 Modules: shaker, driller's cabin, drawworks and top drive, BOP recognition.
+- [x] 1e.5 Reusable equipment-operation framework: Learn, Guided, Practice, Assess on prototype models with state. `prototype/docs/OPS-1e.md`.
+- [x] 1e.6 Modules: mud pump, circulation, tanks and manifold.
+- [x] 1e.7 Modules: shaker, driller's cabin, drawworks and top drive, BOP recognition. Self-checks only; competence assessment and `SCN-DRL-MUD-001` stay in Stage 5.
 
 ## Stage 2 — Kernel foundation (needs Gate A: ADR-03, 06, 09, 13, 14, 15)
 

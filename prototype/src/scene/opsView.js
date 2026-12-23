@@ -1,0 +1,272 @@
+// Shows a running training lesson on the detailed machines (ROADMAP 1e.5): valves and levers turn,
+// the block travels, mud lies on the shaker. It only reads `sceneOf(training)`; what happens is
+// decided by the lesson model in src/ops. ILLUSTRATIVE (Class C).
+import * as THREE from 'three';
+import { FLOWS, OPS_VIEWS, blockY, partOf } from './opsBinding.js';
+import { moveValue } from './equipment.js';
+
+const ease = (from, to, dt, rate = 9) => from + (to - from) * (1 - Math.exp(-rate * dt));
+const MUD = 0x6b4a2f;
+const wetColor = new THREE.Color(0x6a5238);
+
+/** Rings that run along a line; `amount` 0..1 sets how many are seen and how fast they are. */
+function ringFlow({ points, r }) {
+  const path = new THREE.CurvePath();
+  const P = points.map((p) => new THREE.Vector3(...p));
+  for (let i = 1; i < P.length; i++) path.add(new THREE.LineCurve3(P[i - 1], P[i]));
+  const n = Math.max(3, Math.round(path.getLength() / 0.42));
+  const mesh = new THREE.InstancedMesh(new THREE.CylinderGeometry(r, r, 0.16, 18, 1, true), new THREE.MeshBasicMaterial({ color: 0x46c8ff, transparent: true, opacity: 0.6, side: THREE.DoubleSide, depthWrite: false }), n);
+  mesh.frustumCulled = false;
+  mesh.visible = false;
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), one = new THREE.Vector3(1, 1, 1);
+  let phase = 0, level = 0;
+  return {
+    mesh,
+    set(amount, dt) {
+      level = ease(level, amount, dt, 5);
+      mesh.visible = level > 0.02;
+      if (!mesh.visible) return;
+      phase = (phase + (dt * (0.35 + 1.6 * level)) / path.getLength()) % 1;
+      for (let i = 0; i < n; i++) {
+        const u = (i / n + phase) % 1;
+        mesh.setMatrixAt(i, m.compose(path.getPointAt(u), q.setFromUnitVectors(up, path.getTangentAt(u)), one));
+      }
+      mesh.instanceMatrix.needsUpdate = true;
+      mesh.material.opacity = 0.2 + 0.5 * Math.min(1, level * 1.6);
+    },
+  };
+}
+
+/** Mud, cuttings and the runaway over the end on the shaker deck; `deck` is the shaking node. */
+function shakerMud(deck) {
+  const g = new THREE.Group();
+  deck.updateWorldMatrix(true, false);
+  const base = new THREE.Matrix4().copy(deck.matrixWorld).invert();
+  g.applyMatrix4(base); // children are written in world coordinates
+  const mud = new THREE.MeshStandardMaterial({ color: MUD, roughness: 0.18, metalness: 0, transparent: true, opacity: 0.94 });
+  // the deck rises from the feed end (z 13.45) to the discharge end (z 15.62)
+  const Z0 = 13.45, Z1 = 15.62, Y0 = 3.905, Y1 = 4.165, X = 0.5, W = 1.46;
+  const slope = (Y1 - Y0) / (Z1 - Z0);
+  const pool = new THREE.Mesh(new THREE.PlaneGeometry(W, 1, 1, 8).rotateX(-Math.PI / 2).translate(0, 0, 0.5), mud);
+  pool.position.set(X, Y0 + 0.02, Z0);
+  pool.rotation.x = -Math.atan(slope);
+  const film = new THREE.Mesh(new THREE.PlaneGeometry(W, Math.hypot(Z1 - Z0, Y1 - Y0)).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x4a3a2a, roughness: 0.9, transparent: true, opacity: 0, depthWrite: false }));
+  film.position.set(X, (Y0 + Y1) / 2 + 0.012, (Z0 + Z1) / 2);
+  film.rotation.x = -Math.atan(slope);
+  const fall = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 0.62), mud.clone());
+  fall.material.side = THREE.DoubleSide;
+  fall.position.set(X, Y1 - 0.27, Z1 + 0.13);
+  const feed = new THREE.Mesh(new THREE.PlaneGeometry(1.36, 0.4), mud.clone());
+  feed.material.side = THREE.DoubleSide;
+  feed.position.set(X, 4.14, Z0 - 0.02);
+  const N = 70;
+  const chips = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(0.024, 0), new THREE.MeshStandardMaterial({ color: 0x8d8373, roughness: 0.95 }), N);
+  chips.frustumCulled = false;
+  g.add(pool, film, fall, feed, chips);
+  for (const m of [pool, film, feed]) m.receiveShadow = true;
+  deck.add(g);
+  const s = { pool: 0, over: 0, feed: 0, cut: 0, blind: 0, wet: 0, t: 0 };
+  const m4 = new THREE.Matrix4(), v = new THREE.Vector3(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), e = new THREE.Euler();
+  const rnd = Array.from({ length: N }, (_, i) => [(((i * 97) % N) / N - 0.5) * (W - 0.12), ((i * 41) % N) / N, 0.55 + (((i * 57) % N) / N) * 0.9]);
+  return {
+    group: g,
+    set(fx, shake, dt) {
+      s.pool = ease(s.pool, Math.min(1, fx.pool || 0), dt, 4);
+      s.over = ease(s.over, fx.overflow || 0, dt, 4);
+      s.feed = ease(s.feed, fx.feed || 0, dt, 6);
+      s.cut = ease(s.cut, fx.cuttings || 0, dt, 2);
+      s.blind = ease(s.blind, (fx.screen && fx.screen.blinded) || 0, dt, 3);
+      s.wet = ease(s.wet, fx.wet || 0, dt, 3);
+      s.t += dt * (0.05 + 0.3 * shake);
+      const len = Math.hypot(Z1 - Z0, Y1 - Y0);
+      pool.visible = s.pool > 0.02;
+      pool.scale.z = Math.max(0.02, s.pool * len);
+      film.material.opacity = Math.min(0.85, s.blind * 0.85);
+      fall.visible = s.over > 0.03;
+      fall.scale.x = 0.35 + 0.65 * Math.min(1, s.over);
+      fall.material.opacity = 0.35 + 0.6 * Math.min(1, s.over);
+      feed.visible = s.feed > 0.03;
+      feed.scale.x = 0.4 + 0.6 * s.feed;
+      feed.material.opacity = 0.3 + 0.6 * s.feed;
+      const n = Math.round(N * Math.min(1, s.cut));
+      chips.count = n;
+      chips.material.color.setHex(0xa2937c).lerp(wetColor, Math.min(1, s.wet));
+      for (let i = 0; i < n; i++) {
+        const [x, off, size] = rnd[i];
+        const u = Math.min(1, s.pool * 0.9) + ((off + s.t) % 1) * (1.12 - Math.min(1, s.pool * 0.9));
+        const z = Z0 + Math.min(u, 1.06) * (Z1 - Z0);
+        const y = Y0 + (z - Z0) * slope + 0.03 - Math.max(0, u - 1.03) * 5;
+        m4.compose(v.set(X + x, y, z), q.setFromEuler(e.set(off * 9, i, off * 5)), sc.setScalar(size));
+        chips.setMatrixAt(i, m4);
+      }
+      chips.instanceMatrix.needsUpdate = true;
+    },
+    dispose() { deck.remove(g); },
+  };
+}
+
+/** Three wedges with handles around the pipe in the rotary table; 1 = set, 0 = pulled and out of the way. */
+function slipsMesh(floorY) {
+  const g = new THREE.Group();
+  const steel = new THREE.MeshStandardMaterial({ color: 0x8b9097, metalness: 0.75, roughness: 0.42 }), red = new THREE.MeshStandardMaterial({ color: 0xa8231c, roughness: 0.55 });
+  const parts = [0, 1, 2].map((k) => {
+    const p = new THREE.Group();
+    const wedge = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.13, 0.34, 10, 1, false, -0.95, 1.9), steel);
+    const handle = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.014, 6, 14, Math.PI), red);
+    handle.position.set(0, 0.17, 0.17);
+    p.add(wedge, handle);
+    p.rotation.y = (k * Math.PI * 2) / 3;
+    p.traverse((o) => { if (o.isMesh) o.castShadow = true; });
+    g.add(p);
+    return p;
+  });
+  let at = 1;
+  g.position.y = floorY + 0.36;
+  return {
+    group: g,
+    set(v, dt) {
+      at = ease(at, v, dt, 6);
+      const out = 1 - at;
+      for (const p of parts) p.children.forEach((c, i) => { c.position.z = (i ? 0.17 : 0) + out * 0.85; });
+      g.position.y = floorY + 0.36 + Math.sin(Math.min(1, out) * Math.PI) * 0.3 - out * 0.12;
+    },
+    get value() { return at; },
+  };
+}
+
+export function createOpsView({ parent, equipment, floorY, setStage, desk = () => null }) {
+  let run = null; // the lesson on the screen: { module, place, ... }
+  const flows = {};
+  let slips = null;
+  let collar = null;
+  const spin = { drive: 0, sheave: 0, quill: 0, stir: [0, 0, 0] };
+
+  const place = (model) => equipment.place(model + '#' + (run && model === 'mud_pump' ? run.pump : 0)) || equipment.stage(model);
+  const put = (p, name, v) => { if (p && p.moves[name]) equipment.set(p.moves[name], v); };
+  const part = (p, name, v) => { if (p && p.moves[name]) equipment.set(p.moves[name], moveValue(p.moves[name], v)); };
+
+  /** World position of a part, or null when its model is not there. blockAt: height of the block now. */
+  function anchor(moduleId, id, blockAt = 0) {
+    const p = partOf(moduleId, id);
+    if (!p || !p.at) return null;
+    const shift = (v) => (run && run.module === 'mudPump' && run.pump ? [v[0] + 10, v[1], v[2]] : v);
+    if (Array.isArray(p.at)) return shift(p.at);
+    const [model, name] = p.at.split(':');
+    if (model === 'desk') return desk() ? desk().anchor(name) : null;
+    const info = equipment.info(model);
+    if (!info || !info.anchors[name]) return null;
+    const a = info.anchors[name];
+    if (model === 'top_drive') return [a[0], a[1] + blockAt, a[2]];
+    return model === 'mud_pump' ? shift(a) : a;
+  }
+  /** Camera for a module or one of its parts: { pos, target }, { bounds, hint } or null. */
+  function view(moduleId, id = null, blockAt = 0) {
+    const def = OPS_VIEWS[moduleId];
+    const p = id ? partOf(moduleId, id) : null;
+    const v = p ? p.view : def.view;
+    if (!v) return null;
+    if (v.pos) return def.follow && !p ? { pos: [v.pos[0], v.pos[1] + blockAt - blockY(0), v.pos[2]], target: [v.target[0], v.target[1] + blockAt - blockY(0), v.target[2]] } : v;
+    const info = equipment.info(v.model);
+    if (!info) return null;
+    const x = v.model === 'mud_pump' && run && run.pump ? 10 : 0;
+    return { bounds: info.bounds.map((b) => [b[0] + x, b[1], b[2]]), hint: { az: info.view.az, el: info.view.el, wide: v.wide || 1, near: true, floor: def.stage ? -50 : 1.2 } };
+  }
+
+  function start(moduleId, itemId) {
+    stop();
+    const def = OPS_VIEWS[moduleId];
+    run = { module: moduleId, def, pump: itemId === 'hs-mud-pump-2' ? 1 : 0, block: null, mud: null };
+    equipment.pin(def.models.map((m) => m + '#' + (m === 'mud_pump' ? run.pump : 0)));
+    if (def.stage) setStage(def.stage);
+    if (moduleId === 'mudPump') for (const id of Object.keys(FLOWS)) {
+      flows[id] = flows[id] || ringFlow(FLOWS[id]);
+      flows[id].mesh.position.x = run.pump * 10;
+      parent.add(flows[id].mesh);
+    }
+    if ((moduleId === 'hoist' || moduleId === 'cabin') && !slips) slips = slipsMesh(floorY);
+    if (moduleId === 'hoist' || moduleId === 'cabin') parent.add(slips.group);
+    const deck = place('shale_shaker');
+    if ((moduleId === 'shaker' || moduleId === 'circulation') && deck) run.mud = shakerMud(deck.moves.deck.objs[0].obj);
+  }
+  function stop() {
+    if (!run) return;
+    if (run.mud) run.mud.dispose();
+    for (const f of Object.values(flows)) f.mesh.removeFromParent();
+    if (slips) slips.group.removeFromParent();
+    if (run.def.stage) setStage('surface');
+    // valves and levers go back to the pose of the file; the normal picture drives the rest again
+    for (const m of run.def.models) { const p = place(m); if (p) for (const mv of Object.values(p.moves)) if (mv.kind !== 'static') equipment.set(mv, 0); }
+    equipment.pin([]);
+    run = null;
+  }
+
+  /**
+   * Every frame. s: { moves, effects } of the lesson. Returns what the site around it has to follow:
+   * { block, quill, string, connected } (heights in metres) or null.
+   */
+  function update(s, dt, clock) {
+    if (!run) return null;
+    const m = s.moves, fx = s.effects;
+    let around = null;
+    if (run.module === 'mudPump') {
+      const p = place('mud_pump');
+      spin.drive += (m.drive / 60) * dt;
+      for (const k of [1, 2, 3]) put(p, 'rod' + k, 0.16 * Math.sin((spin.drive + (k - 1) / 3) * Math.PI * 2));
+      put(p, 'sheave', spin.drive * Math.PI * 2 * 3.5);
+      for (const n of ['suction_valve', 'discharge_valve', 'bleed_valve']) part(p, n, m[n]);
+      part(p, 'needle', m.needle);
+      if (p) p.group.position.set(p.offset[0] + (fx.knock ? Math.sin(clock * 71) * 0.006 * fx.knock : 0), p.offset[1] + (fx.knock ? Math.abs(Math.sin(clock * 47)) * 0.006 * fx.knock : 0), p.offset[2]);
+      flows.suction.set(m.suction_valve > 0.05 ? fx.lineFlow + fx.bleedFlow + fx.reliefFlow : 0, dt);
+      flows.discharge.set(fx.lineFlow, dt);
+      flows.relief.set(fx.reliefFlow, dt);
+      flows.bleed.set(fx.bleedFlow, dt);
+    }
+    if (run.module === 'circulation' || run.module === 'cabin') {
+      const p = place('mud_pump'), sp = place('standpipe_manifold');
+      spin.drive += (m.drive / 60) * dt;
+      for (const k of [1, 2, 3]) put(p, 'rod' + k, 0.16 * Math.sin((spin.drive + (k - 1) / 3) * Math.PI * 2));
+      put(p, 'sheave', spin.drive * Math.PI * 2 * 3.5);
+      part(p, 'needle', m.needle);
+      part(sp, 'sp_valve_a', m.standpipe_valve);
+      part(sp, 'needle', m.needle);
+      const deck = place('shale_shaker');
+      put(deck, 'deck', m.shaker ? Math.sin(clock * 61) * 0.004 : 0);
+      if (run.mud) run.mud.set({ pool: 0.25 * Math.min(1, fx.flowOut * 1.5) + (m.shaker ? 0.2 * fx.flowOut : fx.overflow ? 1 : 0.4), overflow: fx.overflow, feed: fx.flowOut, cuttings: m.shaker ? 0.35 * fx.flowOut : 0.1, wet: 0.4 }, m.shaker ? 1 : 0, dt);
+    }
+    if (run.module === 'tanks') {
+      const p = place('tank_fittings');
+      for (const n of ['tank1_suction', 'tank2_suction', 'tank3_suction', 'equalizer12', 'equalizer23']) part(p, n, m[n]);
+      [['agitator1'], ['agitator2a', 'agitator2b'], ['agitator3a', 'agitator3b']].forEach((names, i) => { spin.stir[i] += dt * 5 * m['agitator' + (i + 1)]; for (const n of names) put(p, n, spin.stir[i]); });
+      for (const n of [1, 2, 3]) part(p, 'level' + n, fx['level' + n]);
+    }
+    if (run.module === 'shaker') {
+      const p = place('shale_shaker');
+      put(p, 'deck', Math.sin(clock * 61) * 0.004 * m.deck);
+      part(p, 'tilt', m.tilt);
+      part(p, 'feed_gate', m.feed_gate);
+      if (run.mud) run.mud.set({ ...fx, feed: m.feed_gate }, m.deck, dt);
+    }
+    if (run.module === 'hoist' || run.module === 'cabin') {
+      run.block = run.block === null ? blockY(m.block) : ease(run.block, blockY(m.block), dt, 14);
+      part(place('drawworks'), 'brake', m.brake);
+      slips.set(m.slips, dt);
+      if (run.module === 'cabin' && desk()) desk().set({ lever: m.drum, brake: m.brake, rotation: Math.min(1, m.quill / 120), pump: m.drive > 0.5 ? 1 : 0 }, dt);
+      spin.quill -= (m.quill / 60) * Math.PI * 2 * dt;
+      around = { block: run.block, quill: spin.quill, string: fx.connected ? run.block : blockY(fx.stringHeight), connected: Boolean(fx.connected) };
+    }
+    if (run.module === 'bop') {
+      const p = place('bop_cut');
+      if (p) {
+        for (const n of p.info.groups.annular || []) part(p, n, 1 - m.annular);
+        for (const side of ['_l', '_r']) { part(p, 'ram_pipe' + side, 1 - m.ram_pipe); part(p, 'ram_blind' + side, 1 - m.ram_blind); }
+        const pipe = p.moves.pipe.objs[0].obj;
+        if (!collar) { collar = pipe.clone(); collar.scale.set(1.62, 1, 1.62); pipe.parent.add(collar); }
+        pipe.visible = fx.hole === 'pipe';
+        collar.visible = fx.hole === 'collar';
+      }
+    }
+    return around;
+  }
+
+  return { start, stop, update, anchor, view, get running() { return run ? run.module : null; }, get block() { return run ? run.block : null; }, owns: (key) => Boolean(run && run.def.models.some((m) => m + '#' + (m === 'mud_pump' ? run.pump : 0) === key)) };
+}

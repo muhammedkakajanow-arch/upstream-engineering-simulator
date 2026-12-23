@@ -60,6 +60,7 @@
     <div id="hotspotLayer" class="hotspot-layer" role="group" data-t-label="ui.aria.markers" hidden></div>
     <div id="wellLabels" class="hotspot-layer" aria-hidden="true" hidden></div>
     <div id="pumpLabels" class="hotspot-layer" role="group" data-t-label="ui.aria.pumpParts" hidden></div>
+    <div id="opsLabels" class="hotspot-layer ops-labels" role="group" hidden></div>
 
     <!-- explorable site (src/app/explore.js): bars, sheet, walking controls -->
     <div id="topBar" class="topbar">
@@ -154,6 +155,7 @@
           </div>
           <h3 class="home-h" data-t="ui.home.practice"></h3>
           <div class="mode-choices">
+            <button class="mode-alt" type="button" data-start="ops"><b data-t="ui.home.ops"></b> <span data-t="ui.home.opsText"></span></button>
             <button class="mode-alt" type="button" data-start="console"><b data-t="ui.home.console"></b> <span data-t="ui.home.consoleText"></span></button>
             <button class="mode-alt" type="button" data-start="game"><b data-t="ui.home.game"></b> <span data-t="ui.home.gameText"></span></button>
             <button id="guidedModeBtn" class="mode-alt" type="button" data-mode="guided"><b data-t="ui.home.guided"></b> <span data-t="ui.home.guidedText"></span></button>

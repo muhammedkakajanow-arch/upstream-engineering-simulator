@@ -1,3 +1,21 @@
+# Stage 1e — Fast start, two languages, realistic equipment, working machines (Prototype 0.6)
+
+Presentation and teaching models only; `src/sim/circulation.js` is unchanged. Everything is ILLUSTRATIVE (Class C).
+
+| Part | Report |
+|---|---|
+| Start-up: staged loading with real progress, retry, fallback | [`docs/STARTUP-1e.md`](docs/STARTUP-1e.md) |
+| English (default) and Russian, glossary | [`docs/I18N-1e.md`](docs/I18N-1e.md), [`docs/GLOSSARY.md`](docs/GLOSSARY.md) |
+| Close-up equipment, light, picture quality Auto / Low / Medium / High | [`docs/REALISM-1e.md`](docs/REALISM-1e.md) |
+| Working with the equipment: 7 machines, 29 lessons (Learn, Step by step, Free practice, Self-check) | [`docs/OPS-1e.md`](docs/OPS-1e.md) |
+
+- Texts are only in `src/i18n/locales/{en,ru}`; a missing key fails `npm test`. After a change of the glossary: `node tools/glossary_md.mjs`.
+- After a change in `public/assets3d`: `node tools/asset_sizes.mjs`; after a change of the site models: `node tools/build_nav.mjs`.
+- Browser checks on a running preview: `tools/check_startup.cjs`, `check_languages.cjs`, `check_explore.cjs`, `check_training.cjs`. On software graphics each takes from several minutes to more than half an hour.
+- Address options: `?quality=minimal|low|medium|high`, `?debug`.
+
+---
+
 # Stage 1d — Explorable living site (Prototype 0.5)
 
 Report: [`docs/SITE-1d.md`](docs/SITE-1d.md) · reference and gap analysis: [`docs/REFERENCE-ANALYSIS-1d.md`](docs/REFERENCE-ANALYSIS-1d.md)
@@ -9,8 +27,6 @@ ILLUSTRATIVE (Class C).
 - **Практиковаться**: «Найди оборудование», «За пультом в кабине» (screens and a five-step exercise), the driller panel (Guided Lab, Free Play).
 - **Проверить себя**: «Проверка знаний», a self-check, not a certification.
 - Keys: W A S D move, Shift run, F on foot / fly, V first / third person, E inspect, N time of day, + / − zoom, Esc back.
-
-Start-up and loading: [`docs/STARTUP-1e.md`](docs/STARTUP-1e.md). After any change in `public/assets3d` run `node tools/asset_sizes.mjs`.
 
 After any change of `public/assets3d/models/*.glb` or `*_details.json` run `node tools/build_nav.mjs`: it rebuilds the walkable
 surfaces, and `npm test` fails if this was forgotten. Site models: `tools/blender/build_site.py`. End-to-end check of all flows in

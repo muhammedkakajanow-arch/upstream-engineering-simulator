@@ -107,7 +107,7 @@ export const shaker = {
    */
   scene: (v) => ({
     moves: { deck: v.amp, tilt: v.tilt, feed_gate: v.feed },
-    effects: { pool: v.pool, overflow: round(clamp(v.overflow * 2, 0, 1), 3), cuttings: clamp(v.cuttings, 0, 1), wet: v.wetness, screen: { type: v.screen, blinded: v.covered } },
+    effects: { pool: v.pool, overflow: round(clamp(v.overflow * 2, 0, 1), 3), cuttings: clamp(v.cuttings, 0, 1), wet: { none: 0, dry: 0.1, damp: 0.5, soaked: 1 }[v.wetness], screen: { type: v.screen, blinded: v.covered } },
   }),
   lessons: [
     {

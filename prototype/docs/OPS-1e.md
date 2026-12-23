@@ -1,8 +1,11 @@
 # Stage 1e.5–1e.7 — Working equipment: framework and seven modules
 
 The learner operates machines. Every action changes the state of a small deterministic model, the 3D model follows that state, and the
-lesson checks the state. This document covers the logic and the texts. The screen and the 3D binding are written on top of it
-(`trainingView()` and `sceneOf()`, documented with an example at the top of `src/ops/training.js`).
+lesson checks the state. Logic and texts are in sections 1 to 8, the screen and the 3D machines in section 9.
+
+**Кратко (RU):** семь машин, 29 уроков. Ученик сам открывает задвижки, пускает насос, поднимает талевый блок, ставит клинья, настраивает
+вибросито. Действие меняет состояние модели, и 3D-машина движется вслед за ним. Четыре вида уроков: показ, шаг за шагом, свободная практика,
+самопроверка. Ошибки объясняются. Это учебная модель класса C, а не инструкция и не аттестация.
 
 **Status and limits**
 
@@ -134,7 +137,6 @@ Several sources are secondary (training publishers, Wikipedia, patents as descri
 ## 7. Known limits and open points
 
 - For an influx the lesson accepts "stop the pumps and report", because the model ends there. On a real rig the driller shuts the well in at once by the approved procedure and then reports. The texts say this in one sentence and give no steps. **The owner should see this wording**, because it touches well control.
-- The equipment models of 1e.4 are not merged yet. Part ids and move names follow the specification; if the anchors get other names, map them in the 3D binding.
 - `hs-mixing-hopper` opens the module `tanks`, which does not simulate the hopper itself.
 - State changes in steps of a tenth of a second: the 3D parts should be eased towards the values.
 - The texts were checked by tests, by reading and by one domain review (agent, 23 Dec 2026), not yet with learners or a person of the trade in either language.
@@ -152,3 +154,37 @@ Changed against the proposal:
 | 1 | Beyond the proposal: an open suction valve counts as an unsafe attempt too, and trapped pressure behind the closed valve is now part of the model, so that the warning of finding 3 can be seen |
 | 5 | Beyond the proposal: the readout of the well says "sealed around the pipe" instead of "sealed" when pipe stands in the stack |
 | 28 | The stop at the lower end keeps its general name: no source for a common term was opened |
+
+## 9. Screen and 3D machines
+
+| File | Task |
+|---|---|
+| `src/app/training.js` | menu of machines and lessons, the lesson card (step, help, controls, instruments, events, result), labels on the machine, voice, progress |
+| `src/scene/opsBinding.js` | which models a module uses, where each part is, how the camera looks at it |
+| `src/scene/opsView.js` | moves valves, levers, rods, block, slips, rams from `sceneOf(training)`; mud, cuttings and overflow on the shaker; rings that show where mud moves |
+| `src/scene/console.js` | the two screens and the moving levers of the cabin |
+
+- **Ways in:** start screen → "Work with the equipment", the button "Operate" on an equipment card, a request to the helper ("train on the mud pump").
+- **Operating:** the buttons of the card, the label of a part, or a tap on the part itself. The label shows the present state ("Suction line valve · closed").
+- The site follows a lesson that has a mud loop of its own: gauges, cabin screens, flow markers and shaker show the values of the lesson.
+- The view rides with the traveling block. The blowout preventers are shown cut open on their own stage.
+- Detailed models that are not loaded yet are fetched when the lesson starts. If that fails, the lesson still works with the card.
+- The exercise "At the console" of 1d.7 is now the first lesson of the cabin module; its old screen is gone.
+
+### Checks
+| Check | What it does |
+|---|---|
+| `test/opsView.test.js` | every part has a place on a model that exists, every move exists, the block stays between floor and crown, a label text covers no other marker |
+| `tools/check_training.cjs` | all 29 lessons in a browser with the buttons of the page: learn lessons to the end, guided lessons to three stars, every control pressed in practice, self-checks answered and handed in, a tap on a valve in the 3D view, leaving a lesson |
+| `tools/check_languages.cjs` | menu, lesson lists and one lesson of each kind per machine in both languages at 360 px and desktop size |
+| Android smoke test | starts a pump lesson on the emulator and opens a valve |
+
+### Limits of the presentation
+- The second mud pump, the other valves of the manifolds and the choke manifold stand still. Tank 1 draws through a valve that ends in a blind flange on the model.
+- The sound of a knocking pump is a text and a small shaking of the machine, not a sound.
+- Moving through a lesson on foot is possible only in the cabin.
+
+![pump lesson](ops-1e/pump.jpg) ![shaker](ops-1e/shaker.jpg)
+![hoist](ops-1e/hoist.jpg) ![blowout preventers](ops-1e/bop.jpg)
+![tanks](ops-1e/tanks.jpg) ![cabin](ops-1e/cabin.jpg)
+
