@@ -1,0 +1,51 @@
+{
+ "schema": "use.equipment/1",
+ "class": "C (illustrative)",
+ "model": "Choke manifold",
+ "file": "choke_manifold.glb",
+ "units": "m",
+ "bounds": [[9.403, 0.0, 4.02], [13.7, 4.109, 9.6]],
+ "places": [
+  {"offset": [0.0, 0.0, 0.0], "replaces": ["far_choke"], "at": [11.55, 2.05, 6.81]}
+ ],
+ "moves": {
+  "needle1": {"kind": "needle", "axis": [0.0, 0.0, -1.0], "range": [0.0, -4.7124], "rest": 0.0, "nodes": ["move_needle1__Paint_Red"]},
+  "valve_1": {"kind": "wheel", "axis": [0.0, 0.0, -1.0], "range": [0.0, 25.1327], "rest": 0.0, "nodes": ["move_valve_1__Paint_Dark"]},
+  "valve_2": {"kind": "wheel", "axis": [0.0, 0.0, -1.0], "range": [0.0, 25.1327], "rest": 0.0, "nodes": ["move_valve_2__Paint_Dark"]},
+  "valve_3": {"kind": "wheel", "axis": [0.0, 0.0, -1.0], "range": [0.0, 25.1327], "rest": 0.0, "nodes": ["move_valve_3__Paint_Dark"]},
+  "choke_hand": {"kind": "wheel", "axis": [0.0, 0.0, -1.0], "range": [0.0, 25.1327], "rest": 0.0, "nodes": ["move_choke_hand__Paint_Yellow"]},
+  "valve_4": {"kind": "wheel", "axis": [0.0, 0.0, 1.0], "range": [0.0, 25.1327], "rest": 0.0, "nodes": ["move_valve_4__Paint_Dark"]},
+  "valve_5": {"kind": "wheel", "axis": [0.0, 0.0, 1.0], "range": [0.0, 25.1327], "rest": 0.0, "nodes": ["move_valve_5__Paint_Dark"]},
+  "valve_6": {"kind": "wheel", "axis": [0.0, 0.0, 1.0], "range": [0.0, 25.1327], "rest": 0.0, "nodes": ["move_valve_6__Paint_Dark"]},
+  "valve_7": {"kind": "wheel", "axis": [0.0, 1.0, 0.0], "range": [0.0, 25.1327], "rest": 0.0, "nodes": ["move_valve_7__Paint_Dark"]},
+  "valve_8": {"kind": "wheel", "axis": [0.0, 1.0, 0.0], "range": [0.0, 25.1327], "rest": 0.0, "nodes": ["move_valve_8__Paint_Dark"]},
+  "needle2": {"kind": "needle", "axis": [0.0, 0.0, -1.0], "range": [0.0, -4.7124], "rest": 0.0, "nodes": ["move_needle2__Paint_Red"]},
+  "valve_9": {"kind": "wheel", "axis": [0.0, 1.0, 0.0], "range": [0.0, 25.1327], "rest": 0.0, "nodes": ["move_valve_9__Paint_Dark"]}
+ },
+ "groups": {},
+ "anchors": {
+  "needle1": [9.6, 1.585, 5.2],
+  "valve_1": [10.02, 1.1, 4.11],
+  "valve_2": [10.48, 1.1, 4.11],
+  "valve_3": [11.89, 1.1, 4.42],
+  "choke_hand": [11.5, 1.1, 3.94],
+  "hand_choke": [11.5, 1.35, 4.62],
+  "valve_4": [10.02, 1.1, 6.29],
+  "valve_5": [10.48, 1.1, 6.29],
+  "valve_6": [11.89, 1.1, 5.98],
+  "remote_choke": [11.5, 1.42, 6.08],
+  "valve_7": [10.02, 1.61, 5.2],
+  "valve_8": [10.48, 1.61, 5.2],
+  "valves": [10.25, 1.72, 4.52],
+  "needle2": [13.1, 1.65, 4.72],
+  "buffer": [13.1, 1.45, 5.6],
+  "gauges": [9.6, 1.65, 5.2],
+  "valve_9": [13.52, 1.56, 6.035]
+ },
+ "view": {
+  "az": 3.69,
+  "el": 0.42,
+  "dist": 5.6,
+  "target": [11.5, 0.9, 5.2]
+ }
+}

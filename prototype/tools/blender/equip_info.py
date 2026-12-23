@@ -1,0 +1,77 @@
+"""Description files of the close-up equipment models (ROADMAP 1e.4): <name>.json beside <name>.glb.
+
+One format for all models, schema use.equipment/1:
+    bounds   [[min], [max]] of the model at its first place, metres, three.js axes
+    places   where the app draws it, one entry per machine:
+             offset    added to the whole model; null = has no place on the site (own stage)
+             replaces  node groups '<id>__<material>' that are hidden while the model is shown;
+                       'top_drive' stands for the whole of models/top_drive.glb
+             at        centre from which the distance to the camera is measured
+    moves    <name>: kind, axis, range [closed or low, open or high] (radians or metres, null = turns
+             freely), rest = the pose in the file, nodes, parent (a move whose nodes carry this one)
+    groups   <name>: moves that are driven together
+    anchors  <part>: label position
+    view     camera direction: az (0 = from the south, +z; PI/2 = from the east, +x), el, dist, target
+    views, reeving, note: only where a model needs them
+
+ILLUSTRATIVE (Class C): positions fit the drawing of the site, they are no real dimensions.
+"""
+import json
+
+HERE = (0.0, 0.0, 0.0)
+PLACES = {  # name: [(offset, replaced node groups)]
+    'mud_pump': [(HERE, ['far_pump1', 'pump1_rod1', 'pump1_rod2', 'pump1_rod3']), ((10.0, 0.0, 0.0), ['far_pump2', 'pump2_rod1', 'pump2_rod2', 'pump2_rod3'])],
+    'shale_shaker': [(HERE, ['far_shaker', 'shaker_deck'])],
+    'bop_stack': [(HERE, ['far_bop'])],
+    'bop_cut': [(None, [])],
+    'accumulator': [(HERE, ['far_accumulator'])],
+    'drawworks': [(HERE, ['far_drawworks', 'far_fast_line'])],
+    'top_drive': [(HERE, ['top_drive'])],
+    'crown_block': [(HERE, ['far_crown'])],
+    'standpipe_manifold': [(HERE, ['far_standpipe'])],
+    'tank_fittings': [(HERE, ['far_agitators', 'far_hopper', 'far_tank_valves'])],
+    'choke_manifold': [(HERE, ['far_choke'])],
+}
+
+
+def _num(v, digits=3):
+    return round(float(v), digits) + 0.0
+
+
+def _vec(p, digits=3):
+    return [_num(v, digits) for v in p]
+
+
+def write_info(path, name, title, lo, hi, moves, anchors, view, groups=None, extra=None):
+    """Writes <path>. moves: {name: {kind, axis, range, rest, nodes[, parent]}}, other keys are left out."""
+    mid = [(a + b) / 2 for a, b in zip(lo, hi)]
+    doc = {
+        'schema': 'use.equipment/1', 'class': 'C (illustrative)', 'model': title, 'file': name + '.glb', 'units': 'm',
+        'bounds': [_vec(lo), _vec(hi)],
+        'places': [{'offset': _vec(o) if o else None, 'replaces': ids, 'at': _vec([m + d for m, d in zip(mid, o or HERE)], 2)} for o, ids in PLACES[name]],
+        'moves': {},
+        'groups': groups or {},
+        'anchors': {k: _vec(p) for k, p in anchors.items()},
+        'view': {'az': view['az'], 'el': view['el'], 'dist': view['dist'], 'target': _vec(view.get('target') or mid, 2)},
+        **(extra or {}),
+    }
+    for k, m in moves.items():
+        doc['moves'][k] = {'kind': m['kind'], 'axis': _vec(m['axis'], 4), 'range': m['range'] and _vec(m['range'], 4), 'rest': _num(m['rest'], 4), 'nodes': sorted(m['nodes'])}
+        if m.get('parent'):
+            doc['moves'][k]['parent'] = m['parent']
+    with open(path, 'w') as fh:
+        fh.write(_lines(doc) + '\n')
+    return doc
+
+
+def _lines(doc):
+    """JSON with one line per entry of the second level."""
+    out = []
+    for k, v in doc.items():
+        if isinstance(v, dict) and any(isinstance(x, (dict, list)) for x in v.values()):
+            out.append(f' {json.dumps(k)}: {{\n' + ',\n'.join(f'  {json.dumps(a)}: {json.dumps(b)}' for a, b in v.items()) + '\n }')
+        elif isinstance(v, list) and v and isinstance(v[0], dict):
+            out.append(f' {json.dumps(k)}: [\n' + ',\n'.join(f'  {json.dumps(a)}' for a in v) + '\n ]')
+        else:
+            out.append(f' {json.dumps(k)}: {json.dumps(v)}')
+    return '{\n' + ',\n'.join(out) + '\n}'

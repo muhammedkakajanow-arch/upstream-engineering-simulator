@@ -18,6 +18,10 @@ Outputs (glTF 2.0 binary, Y-up, metres):
     rig_details.json instance placements of the kit parts; the runtime
                      draws each <kit>__<material> as ONE THREE.InstancedMesh
 
+Nodes 'far_<name>__<material>' of rig_main.glb are the simple versions of machines that have a
+close-up model in public/assets3d/equipment/ (1e.4). The walking grid is computed from them.
+Which close-up model hides which of them: 'places[].replaces' in equipment/<name>.json (equip_info.py).
+
 ENGINEERING STATUS: every dimension below is ILLUSTRATIVE (Class C).
 Proportions are chosen to look plausible for a generic modern land rig;
 they are NOT taken from any manufacturer, rating or standard and must not
@@ -32,10 +36,11 @@ import math
 import os
 import re
 import sys
+from contextlib import contextmanager
 
 import bpy  # noqa: E402  (must precede bmesh)
 import bmesh
-from mathutils import Matrix, Vector
+from mathutils import Matrix, Quaternion, Vector
 
 OUT = sys.argv[-1] if len(sys.argv) > 1 and not sys.argv[-1].endswith('.py') else 'out'
 os.makedirs(OUT, exist_ok=True)
@@ -108,12 +113,22 @@ class Asset:
     def __init__(self):
         self.parts = {}
         self.tris_by_node = {}  # filled by export(), after vertex welding
+        self.group = 'static'  # node that receives 'static' geometry, see far()
 
     def bm(self, node, mat):
-        key = (node, mat)
+        key = (self.group if node == 'static' else node, mat)
         if key not in self.parts:
             self.parts[key] = bmesh.new()
         return self.parts[key]
+
+
+@contextmanager
+def far(a, node):
+    """Simple version of a machine in a node group of its own ('far_pump1', ...), so that the app
+    can hide it while the close-up model of equipment/*.glb is shown (ROADMAP 1e.4)."""
+    a.group = node
+    yield
+    a.group = 'static'
 
 
 def _faces(verts):
@@ -335,9 +350,11 @@ def build_substructure(a):
     gate(a, (6.15, y, 1.3), (6.15, y, 0.0))
     rail(a, (6.15, y, -7.95), (6.15, y, -7.6))
     gate(a, (6.15, y, -7.6), (6.15, y, -6.0), swing=-math.pi / 2)  # stands open, inwards
-    build_drawworks(a)
+    with far(a, 'far_drawworks'):
+        build_drawworks(a)
     build_cabin(a)
-    build_bop(a)
+    with far(a, 'far_bop'):
+        build_bop(a)
     build_vdoor(a)
     build_stairs(a)
     build_doghouse(a)
@@ -354,8 +371,8 @@ def build_drawworks(a):
         for k in range(6):
             cyl(a, 'Paint_Grey', (-5.25, y + 1.0, s * (2.0 + 0.13 * k)), 0.5, 0.03, axis='z', seg=20)
     box(a, 'Paint_Blue', (-5.0, y + 1.95, 0), (1.4, 0.08, 2.5))
-    # fast line drum -> crown (static, illustrative)
-    rod(a, 'Wire', (-4.3, y + 1.6, 0.3), (-1.2, FLOOR_Y + MAST_H - 0.6, 0.35), 0.02, 5)
+    # fast line drum -> crown (illustrative), hidden together with the simple drawworks
+    rod(a, 'Wire', (-4.3, y + 1.6, 0.3), (-1.2, FLOOR_Y + MAST_H - 0.6, 0.35), 0.02, 5, node='far_fast_line')
 
 
 def build_cabin(a):
@@ -624,16 +641,17 @@ def build_mast(a):
                 x = 2.95 + ix * 0.42
                 z = side * (1.5 + iz * 0.32)
                 rod(a, 'Paint_Grey', (x, FLOOR_Y + 0.05, z), (x + 0.15, ry + 0.9, z * 1.02), 0.064, 6)
-    # crown
+    # crown ('far_' nodes: hidden while the close-up model of equipment/*.glb is shown, 1e.4)
     top = y1
-    box(a, 'Grating', (0, top + 0.05, 0), (3.6, 0.1, 3.6))
-    box(a, Y, (0, top - 0.25, 0), (2.4, 0.5, 2.4))
+    F = 'far_crown'
+    box(a, 'Grating', (0, top + 0.05, 0), (3.6, 0.1, 3.6), node=F)
+    box(a, Y, (0, top - 0.25, 0), (2.4, 0.5, 2.4), node=F)
     for zz in [-0.5 + 0.2 * k for k in range(6)]:
-        cyl(a, 'Paint_Yellow', (-0.1, top + 0.75, zz), 0.72, 0.1, axis='z', seg=24)
-    box(a, Y, (-0.1, top + 0.4, 0), (1.9, 0.6, 1.4))
+        cyl(a, 'Paint_Yellow', (-0.1, top + 0.75, zz), 0.72, 0.1, axis='z', seg=24, node=F)
+    box(a, Y, (-0.1, top + 0.4, 0), (1.9, 0.6, 1.4), node=F)
     for s in (-1, 1):
-        beam(a, Y, (-1.4, top + 0.1, s * 0.9), (-0.2, top + 3.0, s * 0.2), 0.14)
-    box(a, Y, (-0.25, top + 3.0, 0), (0.25, 0.25, 0.8))
+        beam(a, Y, (-1.4, top + 0.1, s * 0.9), (-0.2, top + 3.0, s * 0.2), 0.14, node=F)
+    box(a, Y, (-0.25, top + 3.0, 0), (0.25, 0.25, 0.8), node=F)
     for p, q in (((-1.8, top, -1.8), (1.8, top, -1.8)), ((-1.8, top, 1.8), (1.8, top, 1.8)),
                  ((-1.8, top, -1.8), (-1.8, top, 1.8)), ((1.8, top, -1.8), (1.8, top, 1.8))):
         rail(a, p, q, 1.0)
@@ -673,9 +691,10 @@ def build_tank(a, cx, cz, agitators=(-2.75, 2.75), suction_x=None):
         rail(a, (cx - L / 2, 2.77, cz + s * 1.42), (cx + L / 2, 2.77, cz + s * 1.42))
     for ax in agitators:
         x = cx + ax
-        box(a, 'Paint_Grey', (x, 3.0, cz), (0.6, 0.45, 0.6), bevel=0.03)
-        cyl(a, 'Paint_Blue', (x + 0.55, 3.02, cz), 0.22, 0.6, axis='x', seg=16)
-        cyl(a, 'Paint_Grey', (x + 0.88, 3.02, cz), 0.16, 0.08, axis='x', seg=16)
+        F = 'far_agitators'
+        box(a, 'Paint_Grey', (x, 3.0, cz), (0.6, 0.45, 0.6), bevel=0.03, node=F)
+        cyl(a, 'Paint_Blue', (x + 0.55, 3.02, cz), 0.22, 0.6, axis='x', seg=16, node=F)
+        cyl(a, 'Paint_Grey', (x + 0.88, 3.02, cz), 0.16, 0.08, axis='x', seg=16, node=F)
     # suction outlet stub on the pump side, aligned with the suction line
     # (0.4 placed it at cx - 3.0, 6 m away from the pipe it should feed)
     if suction_x is not None:
@@ -786,9 +805,11 @@ def build_site(a):
     for cx in (3.0, -8.75, -20.5):
         build_tank(a, cx, 14.0, agitators=((2.75,) if cx == 3.0 else (-2.75, 2.75)),
                    suction_x=None if cx == 3.0 else cx + 3.0)
-    build_shaker(a, 0.5, 14.1)
-    build_pump(a, 1, -14.0, 22.0)
-    build_pump(a, 2, -4.0, 22.0)
+    with far(a, 'far_shaker'):
+        build_shaker(a, 0.5, 14.1)
+    for n, px in ((1, -14.0), (2, -4.0)):
+        with far(a, f'far_pump{n}'):
+            build_pump(a, n, px, 22.0)
     # power area
     for i, (mat, kind) in enumerate((('Container_Yellow', 'gen'), ('Container_Yellow', 'gen'),
                                      ('Container_Yellow', 'gen'), ('Container_White', 'vfd'))):
@@ -798,11 +819,12 @@ def build_site(a):
         box(a, 'Paint_Dark', (-29.0 + dx, 0.45, 17.5), (0.4, 0.9, 2.2))
     # (0.4 flat cable channel VFD -> substructure replaced by instanced ladder trays, see build_power_lighting)
     # BOP control (accumulator) unit
-    box(a, 'Paint_Red', (12.0, 0.15, -10.0), (4.2, 0.3, 1.7))
-    for i in range(8):
-        for s in (-1, 1):
-            cyl(a, 'Paint_Red', (10.3 + i * 0.48, 1.0, -10.0 + s * 0.42), 0.17, 1.4, seg=14)
-    box(a, 'Paint_Grey', (12.0, 2.0, -10.0), (4.0, 0.15, 1.6))
+    with far(a, 'far_accumulator'):
+        box(a, 'Paint_Red', (12.0, 0.15, -10.0), (4.2, 0.3, 1.7))
+        for i in range(8):
+            for s in (-1, 1):
+                cyl(a, 'Paint_Red', (10.3 + i * 0.48, 1.0, -10.0 + s * 0.42), 0.17, 1.4, seg=14)
+        box(a, 'Paint_Grey', (12.0, 1.775, -10.0), (4.0, 0.15, 1.6))  # head frame rests on the bottles
     # light towers
     for (lx, lz) in ((15.0, 12.0), (-21.0, -13.0)):
         box(a, 'Paint_Yellow', (lx, 0.8, lz), (3.0, 1.0, 1.5), bevel=0.04)
@@ -1230,8 +1252,8 @@ def build_clutter():
 DETAILS = {}
 
 
-def place(kit, pos, axis=(1, 0, 0), up=(0, 1, 0), r=None, s=None):
-    """Record one kit instance. pos/axis/up are THREE.JS coords; r = line radius."""
+def _placement(kit, pos, axis=(1, 0, 0), up=(0, 1, 0), r=None, s=None):
+    """[x, y, z, qx, qy, qz, qw, scale] of a kit part. pos/axis/up are THREE.JS coords; r = line radius."""
     X = Vector(axis).normalized()
     U = Vector(up).normalized()
     if abs(X.dot(U)) > 0.99:
@@ -1243,7 +1265,31 @@ def place(kit, pos, axis=(1, 0, 0), up=(0, 1, 0), r=None, s=None):
         if r is not None and KIT_INFO[kit]['nominal_r'] is None:
             raise ValueError(f'{kit} is not a pipe fitting; pass s=, not r=')
         s = 1.0 if r is None else r / KIT_INFO[kit]['nominal_r']
-    DETAILS.setdefault(kit, []).append([round(v, 4) for v in (pos[0], pos[1], pos[2], q.x, q.y, q.z, q.w, s)])
+    return [round(v, 4) for v in (pos[0], pos[1], pos[2], q.x, q.y, q.z, q.w, s)]
+
+
+def place(kit, pos, axis=(1, 0, 0), up=(0, 1, 0), r=None, s=None):
+    """Record one kit instance (drawn instanced)."""
+    DETAILS.setdefault(kit, []).append(_placement(kit, pos, axis, up, r, s))
+
+
+def merge_kit(a, node, kit, pos, axis=(1, 0, 0), up=(0, 1, 0), r=None, s=None):
+    """A kit part as merged geometry in its own node instead of an instance, so that it can be hidden
+    while a close-up model stands in its place (1e.4). Same shape, same position as place()."""
+    p = _placement(kit, pos, axis, up, r, s)
+    q = Quaternion((p[6], p[3], p[4], p[5])).normalized()
+    src = Asset()
+    build_kit(src)
+    for (n, mat), bm in src.parts.items():
+        if n == kit:
+            dst = a.bm(node, mat)
+            new = {}
+            for v in bm.verts:
+                w = q @ (Vector((v.co.x, v.co.z, -v.co.y)) * p[7]) + Vector(p[:3])
+                new[v] = dst.verts.new(V(*w))
+            for f in bm.faces:
+                dst.faces.new([new[v] for v in f.verts]).smooth = f.smooth
+        bm.free()
 
 
 AX_X, AX_Y, AX_Z = (1, 0, 0), (0, 1, 0), (0, 0, 1)
@@ -1258,7 +1304,7 @@ def build_pipework_detail(a):
     # --- suction side (tanks -> pumps), line r = 0.18 / 0.16 -------------------
     for x in (-17.5, -5.75):  # tank 3 and tank 2 outlets
         place('flange_bolted', (x, 0.62, 15.8), AX_Z, r=0.17)
-        place('valve_butterfly', (x, 0.62, 16.6), AX_Z, r=0.18)
+        merge_kit(a, 'far_tank_valves', 'valve_butterfly', (x, 0.62, 16.6), AX_Z, r=0.18)
     for px in (-14.0, -4.0):  # pump suction branches
         place('valve_butterfly', (px + 2.4, 0.62, 19.12), AX_Z, r=0.16)
         place('flange_bolted', (px + 2.4, 0.62, 20.45), AX_Z, r=0.16)
@@ -1285,14 +1331,14 @@ def build_pipework_detail(a):
     place('union_hammer', (-6.8, 0.3, -1.4), AX_Z)
     place('union_hammer', (-6.8, 3.2, -4.0), AX_Y, up=AX_X)
     place('gauge', (-6.8, 1.6, -3.9), AX_X)
-    place('valve_gate', (-5.0, 7.6, -4.0), AX_X)  # standpipe valve at floor level, stem up
+    merge_kit(a, 'far_standpipe', 'valve_gate', (-5.0, 7.6, -4.0), AX_X)  # standpipe valve at floor level, stem up
     place('gauge', (-2.95, 8.9, -2.85), AX_X)  # standpipe gauge facing the driller's cabin (+z)
     place('flange_bolted', (0.0, 5.8, 0.42), AX_Z, r=0.16)  # flowline at bell nipple
 
     # --- equalizer lines between adjacent tanks (static pipe + instanced valve) --
     for x0, x1 in ((-3.3, -2.45), (-15.05, -14.2)):
         rod(a, 'Paint_Grey', (x0, 1.0, 13.0), (x1, 1.0, 13.0), 0.12, 12)
-        place('valve_butterfly', ((x0 + x1) / 2, 1.0, 13.0), AX_X, r=0.12)
+        merge_kit(a, 'far_tank_valves', 'valve_butterfly', ((x0 + x1) / 2, 1.0, 13.0), AX_X, r=0.12)
 
     # --- mud-gun lines on tanks 2 and 3 (static) + ball valves (instanced) -----
     for cx in (-8.75, -20.5):
@@ -1311,19 +1357,20 @@ def build_pipework_detail(a):
 
     # --- mixing hopper at the west end of tank 3 (static) ----------------------
     hx, hz = -27.6, 13.6
+    F = 'far_hopper'
     for sx in (-1, 1):
         for sz in (-1, 1):
-            beam(a, 'Paint_Grey', (hx + sx * 0.38, 0.0, hz + sz * 0.38), (hx + sx * 0.3, 1.2, hz + sz * 0.3), 0.06)
-    box(a, 'Paint_Grey', (hx, 1.2, hz), (0.72, 0.06, 0.72))
-    cyl(a, 'Paint_Grey', (hx, 1.5, hz), 0.12, 0.6, seg=20, r2=0.56, caps=False)  # hopper cone (open)
-    cyl(a, 'Paint_Grey', (hx, 1.82, hz), 0.57, 0.05, seg=20, caps=False)  # rim band
-    cyl(a, 'Grating', (hx, 1.8, hz), 0.55, 0.02, seg=20)  # bag-breaker grid over the opening
-    box(a, 'Paint_Grey', (hx + 0.9, 0.98, hz), (0.6, 0.05, 0.9))  # sack table
+            beam(a, 'Paint_Grey', (hx + sx * 0.38, 0.0, hz + sz * 0.38), (hx + sx * 0.3, 1.2, hz + sz * 0.3), 0.06, node=F)
+    box(a, 'Paint_Grey', (hx, 1.2, hz), (0.72, 0.06, 0.72), node=F)
+    cyl(a, 'Paint_Grey', (hx, 1.5, hz), 0.12, 0.6, seg=20, r2=0.56, caps=False, node=F)  # hopper cone (open)
+    cyl(a, 'Paint_Grey', (hx, 1.82, hz), 0.57, 0.05, seg=20, caps=False, node=F)  # rim band
+    cyl(a, 'Grating', (hx, 1.8, hz), 0.55, 0.02, seg=20, node=F)  # bag-breaker grid over the opening
+    box(a, 'Paint_Grey', (hx + 0.9, 0.98, hz), (0.6, 0.05, 0.9), node=F)  # sack table
     for sx in (-1, 1):
         for sz in (-1, 1):
-            beam(a, 'Paint_Grey', (hx + 0.9 + sx * 0.25, 0.0, hz + sz * 0.4), (hx + 0.9 + sx * 0.25, 0.96, hz + sz * 0.4), 0.04)
-    pipe(a, 'Paint_Grey', [(hx, 1.2, hz), (hx, 0.75, hz), (-26.05, 0.75, hz)], 0.08, 12)
-    place('valve_butterfly', (hx + 0.52, 0.75, hz), (-1, 0, 0), r=0.08)  # lever points back under the hopper frame
+            beam(a, 'Paint_Grey', (hx + 0.9 + sx * 0.25, 0.0, hz + sz * 0.4), (hx + 0.9 + sx * 0.25, 0.96, hz + sz * 0.4), 0.04, node=F)
+    pipe(a, 'Paint_Grey', [(hx, 1.2, hz), (hx, 0.75, hz), (-26.05, 0.75, hz)], 0.08, 12, node=F)
+    merge_kit(a, F, 'valve_butterfly', (hx + 0.52, 0.75, hz), (-1, 0, 0), r=0.08)  # lever points back under the hopper frame
 
 
 # ------------------------------------------------ power and lighting (1b.1b)
