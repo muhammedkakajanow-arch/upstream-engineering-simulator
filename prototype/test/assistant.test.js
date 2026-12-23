@@ -4,7 +4,7 @@ import { TOURS } from '../src/learn/tours.js';
 import { CLUES } from '../src/learn/findGame.js';
 import { parseRequest, INTENTS, REPLIES } from '../src/learn/assistant.js';
 import { unspeakable } from '../src/learn/speakable.js';
-import { DEFAULT_LANG, LANGS, setLang } from '../src/i18n/i18n.js';
+import { DEFAULT_LANG, LANGS, missing, setLang } from '../src/i18n/i18n.js';
 
 const byId = (id) => HOTSPOTS.find((h) => h.id === id);
 const got = (text, context) => {
@@ -201,6 +201,8 @@ const PHRASES_EN = [
   ['where do they burn the gas', 'show hs-flare'],
   ['where do the workers sleep', 'show hs-camp'],
   ['where does the crew eat', 'show hs-camp'],
+  ["I can't find the choke manifold", 'show hs-choke-manifold'],
+  ['which way to the camp', 'show hs-camp'],
   ['where do they store the pipe', 'show hs-pipe-rack'],
   ['where is the company man', 'show hs-camp'],
   ['show me the guard house', 'show hs-gate'],
@@ -237,6 +239,7 @@ const PHRASES_EN = [
   ["what's the point of a flare", 'explain hs-flare purpose'],
   ['why do you need drilling mud', 'explain hs-mud-tanks purpose'],
   ['what are the parts of the drawworks', 'explain hs-drawworks parts'],
+  ['what are the main parts of a BOP', 'explain hs-bop parts'],
   ['what is it made of', 'explain hs-mud-pump-1 parts', open('hs-mud-pump-1')],
   ["what's inside the pump", 'explain hs-mud-pump-1 parts'],
   ['what is it connected to', 'explain hs-shaker connects', open('hs-shaker')],
@@ -249,6 +252,7 @@ const PHRASES_EN = [
   ['who controls the drawworks', 'who hs-drawworks'],
   ['what does a roughneck do', 'who hs-drill-floor'],
   ['who checks the mud', 'who hs-mud-tanks'],
+  ['how does the driller control the pump', 'who hs-mud-pump-1'],
   ['tell me about the mud engineer', 'who hs-chem-store'],
   ["what is the driller's job", 'who hs-driller-cabin'],
   ["who's responsible for it", 'who hs-shaker', open('hs-shaker')],
@@ -258,6 +262,7 @@ const PHRASES_EN = [
   ['next stop please', 'next'],
   ['go on', 'next'],
   ['continue', 'next'],
+  ['skip this stop', 'next'],
   ["ok let's keep going", 'next'],
   ['back', 'prev'],
   ['go back to the previous stop', 'prev'],
@@ -302,6 +307,8 @@ const PHRASES_EN = [
   ['start training', 'operate hs-mud-pump-1', open('hs-mud-pump-1')],
   ['can I control the drawworks', 'operate hs-drawworks'],
   ['let me drive', 'console'],
+  ['how can I practice on the pump', 'operate hs-mud-pump-1'],
+  ['let me have a go at the pump', 'operate hs-mud-pump-1'],
   ['let me try it', 'unknown no-item'],
   ['practice on the helicopter', 'unknown no-item'],
   ['stop the pump training', 'stop'],
@@ -339,6 +346,7 @@ const PHRASES_EN = [
   ['repeat that', 'repeat'],
   ['say that again please', 'repeat'],
   ['once more', 'repeat'],
+  ["I didn't understand", 'repeat'],
   ['help', 'help'],
   ['what can you do', 'help'],
   ['what can I ask', 'help'],
@@ -436,6 +444,7 @@ describe.each(LANGS.map((l) => l.id))('assistant: requests, %s', (lang) => {
       if (r.itemId) expect(byId(r.itemId), text).toBeTruthy();
       if (r.intent === 'tour') expect(TOURS[r.value], text).toBeTruthy();
     }
+    expect([...missing]).toEqual([]);
   });
 
   it('offers phrases that work, for every item too', () => {

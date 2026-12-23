@@ -20,11 +20,11 @@ const COMMANDS = new Set(words(`
   train training trains trained practice practise practicing practising exercise exercises operate operates operating operated mode handson hands simulate simulation simulator handle
   after before next back previous last again still down up over under behind near beside between above below through out off away around across along other
   big small little large tall short long high low heavy huge red blue green yellow white black gray orange
-  help hi hello hey stored keep keeps kept english russian language languages app application program assistant helper actual actually
+  main help hi hello hey stored keep keeps kept english russian language languages app application program assistant helper actual actually
   responsible charge care job jobs person check checks checked inspect inspects watch watches monitor monitors maintain maintains`));
 
 // Words that are too general to name something by themselves ("the control ROOM" does, "the room" does not).
-const VAGUE = new Set(words(`rig rigs drilling site location area place wellsite man men guy guys people crew worker workers hand room rooms number line lines end ends head side top bottom
+const VAGUE = new Set(words(`rig rigs drilling site location area place wellsite man men guy guys people crew worker workers way hand room rooms number line lines end ends head side top bottom
   system systems level volume light lights speed fast weight safety machine machines equipment device unit units building company book day night time control table chair truck work center first second one two`));
 
 const RIG = new Set(['rig', 'rigs', 'drilling', 'site', 'location', 'wellsite', 'area', 'whole', 'entire', 'complete']);
@@ -41,6 +41,7 @@ const CLEAN = [
   [/\b(this|that|which|the|another|other) one\b/g, '$1'],
   [/\b(next|previous|last|first|this|tour) stop\b/g, '$1'],
   [/\b(who|what) (controls|drives|powers|handles|operates|runs|checks|watches|inspects|maintains|repairs|fixes|services)\b/g, '$1'],
+  [/\bhow (?:do|does|can) (?:the |a )?(?:driller|crew|floorhands?|derrickhand|mechanic) \w+/g, 'who'],
   [/^(where do(?:es)? .*) stand$/, '$1'],
   [/^exit\b/, 'quit'],
   [/\b(i|you|we|they|me|to) (drive|control)\b|^(drive|control)(?= the\b)/g, '$1 operate'],
@@ -90,9 +91,9 @@ export default {
     return {
       asks,
       language: named || is(/\brigs?\b/) ? null : english !== russian ? (english !== notHere ? 'en' : 'ru') : is(/\b(change|switch|other|another|different)\b.*\blanguages?\b/) ? 'other' : null,
-      repeats: !tour && !game && !quiz && is(/\b(repeat|pardon)\b|\bsay (it |that |this )?again\b|\b(one more time|once more|once again)\b|^again$|\b(did not|didnt) (hear|catch|get) (you|that|it)\b|\bwhat did you say\b|\bcome again\b/),
+      repeats: !tour && !game && !quiz && is(/\b(repeat|pardon)\b|\bsay (it |that |this )?again\b|\b(one more time|once more|once again)\b|^again$|\b(did not|didnt) (hear|catch|get) (you|that|it)\b|\b(dont|didnt|do not|did not) understand( that| you)?$|\bwhat did you say\b|\bcome again\b/),
       off: is(/\b(off|mute|stop|disable|without|no|dont|shut|quiet|silence|end|cancel)\b/),
-      voice: is(/\b(voice|narrat\w+|aloud|out loud|(stop|start) (talking|speaking|reading)|(dont|do not) (talk|speak|read)|shut up|be quiet|read (it|this|that|to me|the card|the text))\b|^speak( to me)?$/),
+      voice: is(/\b(voice|narrat\w+|aloud|out loud|(stop|start) (talking|speaking|reading)|(dont|do not) (talk|speak|read)|shut up|be quiet|read (it|this|that|to me|the card|the text))\b|^(speak|talk)( to me)?$/),
       sound: !is(/\b(what|whats|why|where)\b/) && is(/\b(sounds?|audio|music|noise|mute|unmute|quiet|quieter|silence|louder)\b|\b(turn it|volume) (up|down)\b|\b(turn|lower|raise)( up| down)? the volume\b/),
       quieter: muffles,
       quits: is(/\b(stop|quit|cancel|enough|finish|finished|abort|never mind|nevermind)\b|\b(im|i am|were|we are) done\b|^(end|close|leave|done)( it| this| that| now| please)*$|\b(end|close|leave|exit) (the |this |my )?(\w+ ){0,3}(tour|game|walk|card|page|window|quiz|exercise|training)\b/),
@@ -111,7 +112,7 @@ export default {
       numbers: is(NUMBERS),
       procedure: is(PROCEDURE) && !learns && !aboutApp,
       training,
-      trains: (training && !asks) || (learns && training) || (wishes && !aboutApp && (Boolean(named) || is(/\b(it|this|that|them)\b/))),
+      trains: (training && !asks) || is(/\bhow (do|can) i (train|practi[cs]e)\b|\bhave a go (at|with|on)\b/) || (learns && training) || (wishes && !aboutApp && (Boolean(named) || is(/\b(it|this|that|them)\b/))),
       pointsAt: is(/\b(it|this|that|them)\b(?! (training|exercise|practice|mode))/),
       controls: !asks && is(/^((please|can you|could you|will you|would you|just|go ahead and) )*(start|stop|turn|switch(?! to)|shut|close|raise|lower|lift|activate|engage|run|rotate|spin|kill)\b/),
       opens: !asks && is(/\bopen\b/),
@@ -119,10 +120,10 @@ export default {
       inside: !asks && is(/\b(inside|into|enter|step in|go in)\b/),
       whole: !named && is(/\boverview\b|\b(whole|entire|complete) (drilling )?(rig|site|location|place|thing)\b|\bbig picture\b|\bfrom (above|the top|the air|afar|far away)\b|\bbirds eye\b|\b(top|general|aerial) view\b|\bzoom (all the way )?out\b|\b(show|see) (me )?everything\b|^explore\b|\bwhere am i\b|\bwhat(s| is) this place\b/),
       shows: is(/\b(show|see|view|look at)\b/),
-      next: is(/\b(next(?! to)|continue|forward|onwards?|proceed)\b|\b(go|move|moving|carry|keep) (on|going|moving)\b|^(lets go|go|ready|im ready)( now| please)?$/),
+      next: is(/\b(next(?! to)|skip|continue|forward|onwards?|proceed)\b|\b(go|move|moving|carry|keep) (on|going|moving)\b|^(lets go|go|ready|im ready)( now| please)?$/),
       back: is(/\b(back|previous|return|backwards?)\b/),
-      help: is(/\bhelp\b|\bwhat can (i|you|we) (do|ask|say|tell|show|practi[cs]e|operate|train|learn)\b|\bwhat should i (say|ask)\b|\bwhat (should|do|can) i do( now| next| first| here)*$|\bwhat do you (do|know)\b|\bwho are you\b|\bwhats your name\b|\bwhat are you\b|\bcommands\b/) || (aboutApp && asks),
-      wantsShow: is(/\b(show|find|where|wheres|locate|take|bring|lead|open|point (to|out|at)|navigate|visit|look (at|for|like)|looking (at|for)|go to|get to|walk me to|walk to|guide me|jump to|display|view|zoom in)\b|\bsee (the|a|it|that|this|where|how)\b/),
+      help: is(/\bhelp\b|\bwhat can (i|you|we) (do|ask|say|tell|show|practi[cs]e|operate|train|learn)\b|\bwhat should i (say|ask)\b|\bwhat (should|do|can) i do( now| next| first| here)*$|\bwhat do you (do|know)\b|\bwho are you\b|\b(whats|what is) your name\b|\bwho made you\b|\bwhat are you\b|\bcommands\b/) || (aboutApp && asks),
+      wantsShow: is(/\bwhich way\b|\b(show|find|where|wheres|locate|take|bring|lead|open|point (to|out|at)|navigate|visit|look (at|for|like)|looking (at|for)|go to|get to|walk me to|walk to|guide me|jump to|display|view|zoom in)\b|\bsee (the|a|it|that|this|where|how)\b/),
       wantsStory,
       who: is(/\b(who|whos|whose|whom)\b/),
       connects: is(/\b(connected|connects?|attached|linked|joined|hooked up|leads? to|feeds?)\b/) || (is(/\bwhere\b/) && is(/\b(go|goes|going|come|comes|flow|flows|lead|leads|run|runs|end up)\b/)) || (is(/\bwhats?\b/) && is(/\b(after|before)\b/)),
