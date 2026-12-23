@@ -14,8 +14,6 @@
 // (../nav/cameraDirector.js).
 // The scene only VISUALISES the simulation snapshot; it never computes engineering values.
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js';
 import { buildInstancedDetails } from './details.js';
 import { PROP_PLACEMENTS } from './props.js';
 import { applyWeathering, createWeatherTexture } from './weathering.js';
@@ -33,9 +31,9 @@ import { CREW } from '../learn/crewCatalogue.js';
 import { decodeNavGrid, floorAt } from '../nav/navGrid.js';
 import { createCameraDirector, OVERVIEW, START_WALK } from '../nav/cameraDirector.js';
 import { pickItem, rayBox } from '../nav/picking.js';
-
-const BASE = (import.meta.env && import.meta.env.BASE_URL) || './';
-const A = (p) => BASE + 'assets3d/' + p;
+import { createAssets, plainEnvironment, yieldNow } from './assets.js';
+import { createLoadTracker } from '../core/loadTracker.js';
+import { STAGES, TASKS, filesOf } from '../core/loadPlan.js';
 
 // ------------------------------------------------------------ quality tiers
 // scenery: 0 bare ground, 1 fewer shrubs and stones, 2 full; puffs: smoke particles per exhaust;
@@ -78,7 +76,7 @@ function polyPath(points) {
   return path;
 }
 
-export function createRigScene(canvas) {
+export function createRigScene(canvas, { tracker = createLoadTracker(STAGES, TASKS) } = {}) {
   const diag = (typeof window !== 'undefined' && window.__USE_DIAG) || {};
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   const gl = renderer.getContext();
@@ -144,20 +142,8 @@ export function createRigScene(canvas) {
   }
 
   // ------------------------------------------------------------- textures
-  const texLoader = new THREE.TextureLoader();
-  const texCache = new Map();
-  function tex(name, srgb, repeat = 1) {
-    const key = name + repeat;
-    if (!texCache.has(key)) {
-      const t = texLoader.load(A('textures/' + name + '.jpg'));
-      t.wrapS = t.wrapT = THREE.RepeatWrapping;
-      t.repeat.set(repeat, repeat);
-      t.anisotropy = anisotropy;
-      if (srgb) t.colorSpace = THREE.SRGBColorSpace;
-      texCache.set(key, t);
-    }
-    return texCache.get(key);
-  }
+  const files = createAssets({ renderer, tracker, anisotropy, textureScale: tier.textureScale || 1 });
+  const tex = files.tex;
   function applySet(material, set, { tint, normalScale }, repeat = 1) {
     material.map = tex(set + '_diff', true, repeat);
     if (!tint) material.color.set(0xffffff);
@@ -178,18 +164,21 @@ export function createRigScene(canvas) {
   const sky = createSky();
   scene.add(sky.mesh);
   scene.background = null;
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  const skyDone = new Promise((resolve) => {
-    new RGBELoader().load(A('env/sky_1k.hdr'), (hdr) => {
-      hdr.mapping = THREE.EquirectangularReflectionMapping;
-      scene.environment = pmrem.fromEquirectangular(hdr).texture;
-      hdr.wrapS = THREE.RepeatWrapping;
-      sky.uniforms.map.value = hdr;
-      sky.uniforms.hasMap.value = 1;
-      diag.sky = 'ready';
-      resolve();
-    }, undefined, (e) => { diag.sky = 'error: ' + (e && e.message ? e.message : e); resolve(); });
-  });
+  let pmrem = new THREE.PMREMGenerator(renderer);
+  let skyMap = null;
+  function updateEnvironment() {
+    scene.environment = skyMap ? pmrem.fromEquirectangular(skyMap).texture : plainEnvironment(pmrem);
+  }
+  updateEnvironment();
+  async function loadSky() {
+    skyMap = await files.sky('env/sky_1k.hdr');
+    updateEnvironment();
+    skyMap.wrapS = THREE.RepeatWrapping;
+    skyMap.needsUpdate = true;
+    sky.uniforms.map.value = skyMap;
+    sky.uniforms.hasMap.value = 1;
+    diag.sky = 'ready';
+  }
 
   // ------------------------------------------------------------ rig assets
   const rig = new THREE.Group();
@@ -233,73 +222,147 @@ export function createRigScene(canvas) {
     });
   }
 
-  const gltf = new GLTFLoader();
-  const load = (url) => new Promise((res, rej) => gltf.load(url, res, undefined, rej));
+  // ------------------------------------------------------------ loading (1e.1)
+  // 1. the rig itself; as soon as it stands, the scene is usable. 2. in the background: the site,
+  // the pictures of the surfaces, the props. Every download has a watchdog and retries, every
+  // optional part may fail on its own, and nothing here waits without an end.
   diag.assets = 'loading';
-  const json = (url) => fetch(url).then((r) => { if (!r.ok) throw new Error(url + ': HTTP ' + r.status); return r.json(); });
-  Promise.all([
-    load(A('models/rig_main.glb')),
-    load(A('models/top_drive.glb')),
-    json(A('models/rig_layout.json')),
-    load(A('models/detail_kit.glb')),
-    json(A('models/rig_details.json')),
-    load(A('models/site_main.glb')),
-    load(A('models/site_kit.glb')),
-    json(A('models/site_details.json')),
-    json(A('models/site_layout.json')),
-    load(A('models/crew.glb')),
-    fetch(A('models/site_nav.bin')).then((r) => { if (!r.ok) throw new Error('site_nav.bin: HTTP ' + r.status); return r.arrayBuffer(); }),
-  ]).then(([main, td, lay, kit, detailPlan, siteMain, siteKit, sitePlan, siteLay, crewGlb, navBuf]) => {
-    layout = lay;
-    site.layout = siteLay;
-    site.nav = decodeNavGrid(navBuf);
-    director.setGrid(site.nav);
-    director.clearAt = (x, y, z) => floorAt(site.nav, x, z, y - 1.4, 1.6, 9) !== null;
-    terrain = createTerrain({ applySet, scenery: tier.scenery, hole: siteLay.holes.water_pit });
-    terrain.setGrid(site.nav, wheelTracks());
-    terrain.group.traverse((o) => { if (o.isMesh) applyWorldFx(o.material); });
-    surface.add(terrain.group);
-    upgradeMaterials(main.scene);
-    upgradeMaterials(td.scene, { moving: true }); // travelling block: pattern moves with it
-    upgradeMaterials(kit.scene);
-    rig.add(main.scene);
-    // repeated parts (fittings, trays, stands, junction boxes, floodlights, posts, cages, clutter): one InstancedMesh per kit mesh
-    const details = buildInstancedDetails(kit.scene, detailPlan);
-    rig.add(details.group);
-    diag.details = details.stats;
-    diag.weathering = { materials: weathered };
-    const markings = createMarkings({ anisotropy });
-    markings.group.traverse((o) => { if (o.isMesh) applyWorldFx(o.material); });
-    rig.add(markings.group);
-    diag.markings = markings.stats;
-    buildSite(siteMain.scene, siteKit.scene, sitePlan, crewGlb.scene, detailPlan);
-    main.scene.traverse((o) => {
-      const m = /^pump(\d)_rod(\d)/.exec(o.name);
-      if (m && o.isMesh) rods.push({ obj: o, baseX: o.position.x, phase: (Number(m[2]) - 1) / 3 });
-      if (o.isMesh && /^rotary__/.test(o.name)) moving.rotary.push(o);
-      if (o.isMesh && /^shaker_deck__/.test(o.name)) moving.shaker.push(o);
+  const got = new Map(); // files that arrived, kept for a retry of the rest
+  const need = async (file) => { if (!got.has(file)) got.set(file, await files.bytes(file)); return got.get(file); };
+  const text = (buf) => JSON.parse(new TextDecoder().decode(buf));
+  const all = async (jobs) => { const r = await Promise.allSettled(jobs); const bad = r.find((x) => x.status === 'rejected'); if (bad) throw bad.reason; return r.map((x) => x.value); };
+  let revealed = false;
+  let rigBuilt = null;
+  let run = 0;
+
+  async function loadRig() {
+    const [main, td, lay, siteLay, nav] = await all(filesOf('rig').map(need));
+    rigBuilt = rigBuilt || tracker.run('build-rig', async () => {
+      const mainGlb = await files.model('models/rig_main.glb', main), tdGlb = await files.model('models/top_drive.glb', td);
+      layout = text(lay);
+      site.layout = text(siteLay);
+      site.nav = decodeNavGrid(nav);
+      director.setGrid(site.nav);
+      director.clearAt = (x, y, z) => floorAt(site.nav, x, z, y - 1.4, 1.6, 9) !== null;
+      await yieldNow();
+      terrain = createTerrain({ applySet, scenery: tier.scenery, hole: site.layout.holes.water_pit });
+      terrain.setGrid(site.nav, wheelTracks());
+      terrain.group.traverse((o) => { if (o.isMesh) applyWorldFx(o.material); });
+      await yieldNow();
+      upgradeMaterials(mainGlb.scene);
+      upgradeMaterials(tdGlb.scene, { moving: true }); // traveling block: pattern moves with it
+      rig.add(mainGlb.scene);
+      const markings = createMarkings({ anisotropy });
+      markings.group.traverse((o) => { if (o.isMesh) applyWorldFx(o.material); });
+      rig.add(markings.group);
+      diag.markings = markings.stats;
+      mainGlb.scene.traverse((o) => {
+        const m = /^pump(\d)_rod(\d)/.exec(o.name);
+        if (m && o.isMesh) rods.push({ obj: o, baseX: o.position.x, phase: (Number(m[2]) - 1) / 3 });
+        if (o.isMesh && /^rotary__/.test(o.name)) moving.rotary.push(o);
+        if (o.isMesh && /^shaker_deck__/.test(o.name)) moving.shaker.push(o);
+      });
+      topDrive = tdGlb.scene;
+      rig.add(topDrive);
+      buildDynamic();
+      buildFlow();
+      site.console = createConsole(layout.screens || []); // screens of the driller's cabin (1d.7)
+      rig.add(site.console.group);
+      rig.traverse((o) => { if (o.isMesh && o.material.isMeshStandardMaterial) applyWorldFx(o.material); });
+      surface.add(terrain.group);
+      terrain.group.visible = false;
+      setTime(timeName, 0);
     });
-    topDrive = td.scene;
-    rig.add(topDrive);
-    buildDynamic();
-    buildFlow();
-    rig.traverse((o) => { if (o.isMesh && o.material.isMeshStandardMaterial) applyWorldFx(o.material); });
-    setTime(timeName, 0);
-    return Promise.all([loadProps(), skyDone]);
-  }).then(warmUp).then(() => {
+    try { await rigBuilt; } catch (e) { rigBuilt = null; throw e; }
+    if (revealed) return;
+    await tracker.run('compile-rig', async () => { await compile(rig); await compile(terrain.group); });
+    await tracker.run('first-picture', async () => {
+      await reveal([rig, terrain.group], true);
+      revealed = true;
+    });
+    diag.interactiveMs = Math.round(performance.now());
+    tracker.mark('interactive', performance.now());
+  }
+
+  async function loadSite() {
+    if (site.crew) return;
+    const [kit, plan, siteMain, siteKit, sitePlan, crewBuf] = await all(filesOf('site').map(need));
+    await tracker.run('build-site', async () => {
+      const kitGlb = await files.model('models/detail_kit.glb', kit), mainGlb = await files.model('models/site_main.glb', siteMain);
+      const siteKitGlb = await files.model('models/site_kit.glb', siteKit), crewGlb = await files.model('models/crew.glb', crewBuf);
+      const detailPlan = text(plan);
+      const part = new THREE.Group();
+      upgradeMaterials(kitGlb.scene);
+      // repeated parts (fittings, trays, stands, junction boxes, floodlights, posts, cages, clutter): one InstancedMesh per kit mesh
+      const details = buildInstancedDetails(kitGlb.scene, detailPlan);
+      part.add(details.group);
+      diag.details = details.stats;
+      await yieldNow();
+      buildSite(part, mainGlb.scene, siteKitGlb.scene, text(sitePlan), crewGlb.scene, detailPlan);
+      part.traverse((o) => { if (o.isMesh && o.material.isMeshStandardMaterial) applyWorldFx(o.material); });
+      part.visible = false;
+      rig.add(part);
+      diag.weathering = { materials: weathered };
+      setTime(timeName, 0);
+      await compile(part);
+      await reveal([part]);
+      site.ready = true;
+    });
+  }
+
+  /** Loads everything that is still missing. Resolves when no work is left; never rejects. */
+  async function load({ onInteractive = () => {} } = {}) {
+    const mine = ++run;
+    diag.assets = 'loading';
+    diag.loadError = null;
+    try { await loadRig(); } catch (e) {
+      diag.loadError = String((e && e.message) || e);
+      diag.assets = 'error: ' + diag.loadError;
+      return false;
+    }
+    onInteractive();
+    if (mine !== run) return false;
+    const soft = (p) => p.catch((e) => { diag.optionalErrors = [...(diag.optionalErrors || []), String((e && e.message) || e)].slice(-8); });
+    const open = new Set(tracker.snapshot().failed.map((f) => f.id));
+    const pending = (id) => !loaded.has(id) || open.has(id);
+    const one = async (id, job) => { if (pending(id)) await soft(job().then(() => loaded.add(id))); };
+    await soft(loadSite());
+    await Promise.all([
+      one('env/sky_1k.hdr', loadSky),
+      ...filesOf('textures').filter((f) => f.startsWith('textures/')).map((f) => one(f, () => files.picture(f.slice(9, -4)))),
+    ]);
+    if (!diag.sky) diag.sky = 'missing';
+    await Promise.all(filesOf('extras').map((f) => one(f, () => loadProp(f))));
+    ensureStages();
+    tracker.mark('complete', performance.now());
+    diag.completeMs = Math.round(performance.now());
     diag.assets = 'ready';
-  }).catch((e) => { diag.assets = 'error: ' + (e && e.message ? e.message : e); });
+    renderer.shadowMap.needsUpdate = true;
+    return true;
+  }
+  const loaded = new Set();
+
+  // The two schematic views are built when first needed, at the latest after loading.
+  function ensureStages() {
+    if (site.well) return;
+    site.well = createSubsurface(applySet);
+    site.pump = createPumpSection();
+    site.well.group.visible = site.pump.group.visible = false;
+    scene.add(site.well.group, site.pump.group);
+    compile(site.well.group);
+    compile(site.pump.group);
+  }
 
   // the site around the rig, people, vehicles and effects
-  function buildSite(mainScene, kitScene, plan, crewScene, rigPlan) {
+  function buildSite(part, mainScene, kitScene, plan, crewScene, rigPlan) {
     const L = site.layout;
     upgradeMaterials(mainScene);
     upgradeMaterials(kitScene);
-    rig.add(mainScene);
+    part.add(mainScene);
     const kits = new Map();
     kitScene.traverse((o) => { if (o.isMesh) { const k = o.name.split('__')[0]; if (!kits.has(k)) kits.set(k, []); kits.get(k).push({ geometry: o.geometry, material: o.material }); } });
     const inst = buildInstancedDetails(kitScene, plan);
-    rig.add(inst.group);
+    part.add(inst.group);
     diag.site = inst.stats;
 
     // lamps: floodlights of the rig (aim = local +X), area and door lamps of the site
@@ -324,7 +387,7 @@ export function createRigScene(canvas) {
     site.headAt = glow.length;
     for (let i = 0; i < 4; i++) glow.push({ pos: [0, -50, 0], size: 1.1, color: [1, 0.88, 0.66] });
     site.glow = createGlow(glow);
-    rig.add(site.glow.mesh);
+    part.add(site.glow.mesh);
 
     if (tier.puffs > 0) {
       const src = L.rigExhausts.map((p, i) => ({ pos: p, size: 0.85, rise: 1.15 + (i % 3) * 0.12 }));
@@ -332,26 +395,19 @@ export function createRigScene(canvas) {
       site.smoke = createSmoke(src, tier.puffs);
       site.dust = createSmoke([{ pos: [0, -20, 0], size: 1.25, rise: 0.22 }, { pos: [0, -20, 0], size: 2.1, rise: 0.3 }], tier.puffs);
       site.dust.mesh.name = 'dust';
-      rig.add(site.smoke.mesh, site.dust.mesh);
+      part.add(site.smoke.mesh, site.dust.mesh);
     }
     site.water = createWater(L.waterPlane, tier.scenery ? tex('concrete_nor', false, 1) : null);
     applyWorldFx(site.water.mesh.material);
     site.sock = createWindsock(L.windsock);
     applyWorldFx(site.sock.mesh.material);
-    rig.add(site.water.mesh, site.sock.mesh);
+    part.add(site.water.mesh, site.sock.mesh);
 
     const shadows = tier.shadows !== 'off';
     site.crew = createCrew(crewScene, L.crewPivots, CREW, { shadows });
     applyWorldFx(site.crew.material);
     site.vehicles = createVehicles(kits, L, { shadows, groundAt: (x, z) => floorAt(site.nav, x, z, 0.25, 0.4, 0.4) || 0 });
-    rig.add(site.crew.group, site.vehicles.group);
-    site.well = createSubsurface(applySet);
-    site.well.group.visible = false;
-    site.pump = createPumpSection();
-    site.pump.group.visible = false;
-    scene.add(site.well.group, site.pump.group);
-    site.console = createConsole(layout.screens || []); // screens of the driller's cabin (1d.7)
-    rig.add(site.console.group);
+    part.add(site.crew.group, site.vehicles.group);
     diag.crew = CREW.length;
   }
 
@@ -405,7 +461,8 @@ export function createRigScene(canvas) {
   let underground = false; // true on both schematic stages
   const pumpRun = { angle: 0, speed: 1, worn: false, pose: null };
   function setStage(name) {
-    if (!site.well || name === stage) return;
+    if (!revealed || name === stage) return;
+    ensureStages();
     stage = name;
     const off = name !== 'surface';
     underground = off;
@@ -419,41 +476,64 @@ export function createRigScene(canvas) {
   }
   const setUnderground = (on) => setStage(on ? 'well' : 'surface');
 
-  // First use of a shader program or texture is synchronous in WebGL and, on software
-  // renderers (Android emulator), can block the UI thread for many seconds. Upload the
-  // textures one per frame and compile every program while the rig is still hidden, then
-  // reveal it and render two frames before reporting 'ready', so later interaction does
-  // not hit a first-use stall (Stage 1b.1a CI finding).
-  const TEXTURE_SLOTS = ['map', 'normalMap', 'aoMap', 'roughnessMap', 'metalnessMap', 'emissiveMap'];
-  const nextFrame = () => new Promise((resolve) => requestAnimationFrame(() => resolve()));
-  let warming = false; // the canvas keeps its last picture while programs compile
-  async function warmUp() {
-    const t0 = performance.now();
-    try {
-      const textures = new Set();
-      scene.traverse((o) => {
-        const mats = !o.material ? [] : Array.isArray(o.material) ? o.material : [o.material];
-        for (const m of mats) for (const k of TEXTURE_SLOTS) if (m[k] && m[k].isTexture) textures.add(m[k]);
-      });
-      for (const t of textures) {
-        renderer.initTexture(t);
-        await nextFrame();
-      }
-      rig.visible = true; // compile() walks visible objects only; nothing is drawn meanwhile
-      if (site.well) site.well.group.visible = site.pump.group.visible = true;
-      warming = true;
-      if (typeof renderer.compileAsync === 'function') await renderer.compileAsync(scene, camera);
-      else renderer.compile(scene, camera);
-    } catch (e) {
-      diag.warmupError = String(e && e.message ? e.message : e);
+  // First use of a shader program is synchronous in WebGL and can block the page for a long time.
+  // compile() starts all programs of a hidden group and waits until the driver has them ready, but
+  // at most COMPILE_MS: three's own compileAsync() waits for ever if one program never reports back
+  // (lost context). reveal() then shows the group material by material on drivers that cannot
+  // compile in parallel, so that one long freeze becomes many short pauses.
+  const COMPILE_MS = 15000;
+  async function compile(group) {
+    const waitFor = renderer.compile(group, camera, scene);
+    const end = performance.now() + COMPILE_MS;
+    while (waitFor.size && performance.now() < end && !lost) {
+      for (const m of [...waitFor]) { const p = renderer.properties.get(m).currentProgram; if (!p || p.isReady()) waitFor.delete(m); }
+      if (waitFor.size) await new Promise((resolve) => setTimeout(resolve, 12));
     }
-    if (site.well) { site.well.group.visible = stage === 'well'; site.pump.group.visible = stage === 'pump'; }
-    warming = false;
-    rig.visible = true;
-    await nextFrame();
-    await nextFrame();
-    diag.warmupMs = Math.round(performance.now() - t0);
+    if (waitFor.size) diag.compileTimeouts = (diag.compileTimeouts || 0) + 1;
   }
+  const parallel = gl.getExtension('KHR_parallel_shader_compile') !== null && !tier.maxFps;
+  let drawn = () => {}; // called by render() after every picture
+  async function reveal(groups, covered = false) {
+    if (parallel) for (const g of groups) g.visible = true;
+    else {
+      const byMaterial = new Map();
+      for (const g of groups) g.traverse((o) => { if (o.isMesh && o.visible) { byMaterial.set(o.material, [...(byMaterial.get(o.material) || []), o]); o.visible = false; } });
+      for (const g of groups) g.visible = true;
+      for (const list of byMaterial.values()) { for (const o of list) o.visible = true; if (covered) await drawSmall(); else await nextPicture(); }
+    }
+    renderer.shadowMap.needsUpdate = true;
+    if (covered) { if (!lost && !document.hidden) { resize(); renderer.render(scene, camera); } await yieldNow(); } else await nextPicture();
+  }
+  // Behind the loading screen a corner of the canvas is enough to make the driver build a program.
+  async function drawSmall() {
+    if (!lost && !document.hidden) {
+      resize();
+      renderer.setScissorTest(true);
+      renderer.setScissor(0, 0, 8, 8);
+      renderer.setViewport(0, 0, 8, 8);
+      renderer.render(scene, camera);
+      renderer.setScissorTest(false);
+      renderer.setViewport(0, 0, viewport.width, viewport.height);
+    }
+    await yieldNow();
+  }
+  /** The next picture of the normal render loop, or half a second when nothing is drawn. */
+  const nextPicture = () => new Promise((resolve) => { const end = setTimeout(resolve, 500); drawn = () => { clearTimeout(end); drawn = () => {}; resolve(); }; });
+
+  // ------------------------------------------------------------ lost graphics context
+  // Phones take the graphics memory away from a page (other apps, low memory). three.js uploads
+  // models and pictures again by itself; what lived only on the graphics card is rebuilt here.
+  let lost = false;
+  let onContext = () => {};
+  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); lost = true; diag.contextLost = (diag.contextLost || 0) + 1; onContext('lost'); });
+  canvas.addEventListener('webglcontextrestored', () => {
+    lost = false;
+    pmrem = new THREE.PMREMGenerator(renderer);
+    updateEnvironment();
+    renderer.shadowMap.needsUpdate = true;
+    diag.contextRestored = (diag.contextRestored || 0) + 1;
+    onContext('restored');
+  });
 
   // drill pipe, drill lines and rotary hose follow the top drive
   function buildDynamic() {
@@ -495,20 +575,22 @@ export function createRigScene(canvas) {
     rig.add(flow.mesh);
   }
 
-  // CC0 props dressing (positions illustrative). Resolves when every prop has loaded or failed.
-  function loadProps() {
-    return Promise.all(Object.entries(PROP_PLACEMENTS).map(([id, spots]) => new Promise((resolve) => {
-      gltf.load(A('props/' + id + '.glb'), (g) => {
-        g.scene.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-        for (const [x, z, yaw] of spots) {
-          const c = g.scene.clone();
-          c.position.set(x, 0, z);
-          c.rotation.y = yaw;
-          rig.add(c);
-        }
-        resolve();
-      }, undefined, () => { diag.propsError = (diag.propsError || '') + id + ' '; resolve(); });
-    })));
+  // CC0 props dressing (positions illustrative)
+  async function loadProp(file) {
+    const id = file.slice(6, -4);
+    const g = await files.model(file);
+    const group = new THREE.Group();
+    g.scene.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; if (o.material.isMeshStandardMaterial) applyWorldFx(o.material); } });
+    for (const [x, z, yaw] of PROP_PLACEMENTS[id]) {
+      const c = g.scene.clone();
+      c.position.set(x, 0, z);
+      c.rotation.y = yaw;
+      group.add(c);
+    }
+    group.visible = false;
+    rig.add(group);
+    await compile(group);
+    group.visible = true;
   }
 
   // ------------------------------------------------------------- perf HUD
@@ -576,11 +658,12 @@ export function createRigScene(canvas) {
     if (tier.maxFps) {
       // frame cap for software rendering; animation time accumulates across skipped frames
       skipped += frameDt;
-      if (skipped < 1 / tier.maxFps) return false;
+      // while files are still being unpacked, that work goes before a smooth picture
+      if (skipped < 1 / (diag.assets === 'loading' && document.body.dataset.step === 'home' ? 2 : tier.maxFps)) return false;
       frameDt = skipped;
       skipped = 0;
     }
-    if (warming) return false;
+    if (!revealed || lost) return false;
     resize();
     clock += frameDt;
     frameNo += 1;
@@ -634,7 +717,7 @@ export function createRigScene(canvas) {
     director.update(frameDt);
     placeSun(false);
     if (fxUniforms.fxSelAmt.value > 0) fxUniforms.fxSelAmt.value = selAmount * (0.8 + 0.2 * Math.sin(clock * 3.4));
-    if (site.crew && !underground) {
+    if (site.ready && !underground) {
       const w = director.mode === 'walk' && director.third ? director.walker : null;
       site.crew.update(clock, frameDt, w ? { x: w.x, y: w.eyeY - 1.68, z: w.z, yaw: w.yaw + Math.PI, stride: w.stride, moving: w.moving } : null);
       site.vehicles.update(frameDt);
@@ -647,8 +730,8 @@ export function createRigScene(canvas) {
       if (site.smoke) { site.smoke.uniforms.time.value = clock; site.dust.uniforms.time.value = clock; }
       site.water.update(clock);
       site.sock.update(clock);
-      site.console.update(view, camera.position);
     }
+    if (site.console && !underground) site.console.update(view, camera.position);
     if (stage === 'well') site.well.update(frameDt, flowFrac);
     if (stage === 'pump') {
       pumpRun.angle += frameDt * 1.5 * pumpRun.speed;
@@ -657,6 +740,7 @@ export function createRigScene(canvas) {
     if (tier.shadowEvery > 1 && frameNo % tier.shadowEvery === 0 && !underground) renderer.shadowMap.needsUpdate = true;
     renderer.render(scene, camera);
     updatePerf(frameDt);
+    drawn();
     return true;
   }
 
@@ -693,7 +777,7 @@ export function createRigScene(canvas) {
   const project = (anchors, out) => projectAnchors(camera, anchors, out);
 
   return {
-    render, tier: tierName, project, viewport, isReady: () => rig.visible && !warming,
+    render, tier: tierName, project, viewport, isReady: () => diag.interactiveMs !== undefined && !lost, load, tracker, onContext(fn) { onContext = fn; }, get lost() { return lost; },
     director, setTime, get time() { return timeName; }, setUnderground, get underground() { return underground; }, setStage, get stage() { return stage; },
     pumpRun, markPumpPart: (id) => site.pump && site.pump.mark(id), PUMP_VIEW,
     highlight, pick, crewAt, get nav() { return site.nav; }, WELL_VIEW, START_WALK,
