@@ -89,13 +89,13 @@ describe('modules', () => {
 
 describe('every reason to refuse', () => {
   const standing = { ...LINE, target: 60 };
-  const open = { suction: 0, suctionCmd: 0, bleed: 1, bleedCmd: 1 }; // the state in which a pump may be opened
+  const open = { suction: 0, suctionCmd: 0, discharge: 0, dischargeCmd: 0, bleed: 1, bleedCmd: 1 }; // the state in which a pump may be opened
   const hook = { height: 0.5, seat: 0.5, connected: true, slips: false, slipsPos: 0, load: 1 };
   const table = {
     mudPump: {
       already: [{}, 'closeSuction'], running: [ON_LINE, 'start'], standing: [{}, 'stop'], highest: [{ target: PARAMS.spmMax }, 'rateUp'], lowest: [{ target: PARAMS.spmStep }, 'rateDown'],
-      reliefShut: [{}, 'resetRelief'], reliefRunning: [{ ...ON_LINE, relief: true }, 'resetRelief'], stopFirst: [ON_LINE, 'inspectValve'], bleedFirst: [{ ...standing, psi: 300 }, 'inspectValve'],
-      closeSuctionFirst: [{ ...standing, bleed: 1, bleedCmd: 1 }, 'inspectStrainer'], alreadyOpen: [{ ...open, inspected: { valve: 'good' } }, 'inspectValve'], lookFirst: [open, 'repairJoint'],
+      reliefShut: [{}, 'resetRelief'], reliefRunning: [{ ...ON_LINE, relief: true }, 'resetRelief'], stopFirst: [ON_LINE, 'inspectValve'], closeDischargeFirst: [{ ...standing, bleed: 1, bleedCmd: 1 }, 'inspectValve'], bleedFirst: [{ ...standing, discharge: 0, dischargeCmd: 0, psi: 300 }, 'inspectValve'],
+      closeSuctionFirst: [{ ...standing, discharge: 0, dischargeCmd: 0, bleed: 1, bleedCmd: 1 }, 'inspectStrainer'], alreadyOpen: [{ ...open, inspected: { valve: 'good' } }, 'inspectValve'], lookFirst: [open, 'repairJoint'],
       alreadyNew: [{ ...open, inspected: { valve: 'good' }, renewed: { valve: true } }, 'repairValve'], unknown: [{}, 'setCondition', 'broken'],
     },
     circulation: {
@@ -167,12 +167,33 @@ describe('mud pump', () => {
     play(m, 'openBleed', 5);
     expect(v(m).psi).toBe(0);
   });
-  it('is opened only when it stands, is bled off and shut off from the tank; repair removes the fault', () => {
+  it('keeps pressure in the standpipe behind a closed valve, and gets it back when the valve opens', () => {
+    const m = play(ready(), 'stop', 10, 'closeDischarge', 3, 'openBleed', 5);
+    expect(v(m)).toMatchObject({ psi: 0, locked: false });
+    play(m, 'closeBleed', 3);
+    expect(v(m).psi).toBe(0);
+    play(m, 'openDischarge', 6);
+    expect(v(m).psi).toBeGreaterThan(50); expect(v(m).locked).toBe(true);
+    play(m, 'openBleed', 5, 'closeBleed', 5); // bled with the valve open: nothing is left behind
+    expect(v(m).psi).toBe(0);
+  });
+  it('is opened only when it is stopped, shut off on both sides and bled off, whatever the order', () => {
+    const steps = { stop: ['stop', 8], closeDischarge: ['closeDischarge', 3], openBleed: ['openBleed', 5], closeSuction: ['closeSuction', 3] };
+    const first = { stop: 'stopFirst', closeDischarge: 'closeDischargeFirst', openBleed: 'bleedFirst', closeSuction: 'closeSuctionFirst' };
+    for (const missing of Object.keys(steps)) {
+      const m = play(ready(), ...Object.entries(steps).filter(([k]) => k !== missing).flatMap((x) => x[1]));
+      for (const id of ['inspectValve', 'inspectStrainer', 'inspectJoint', 'repairValve']) expect(dispatch(m, id), missing).toEqual({ ok: false, key: first[missing] });
+    }
+    const m = play(ready(), ...steps.stop, ...steps.closeSuction, ...steps.openBleed, ...steps.closeDischarge);
+    play(m, 'inspectValve', 'openDischarge', 3);
+    expect(dispatch(m, 'repairValve')).toEqual({ ok: false, key: 'closeDischargeFirst' }); // the line-up counts until the end
+  });
+  it('is cured by the repair of the faulty part only', () => {
     const m = ready({ fault: 'blockedSuction' });
     expect(v(m).flow).toBeLessThan(180);
-    play(m, 'stop', 8, 'openBleed', 5, 'closeSuction', 3, 'inspectValve', 'inspectStrainer');
+    play(m, 'stop', 8, 'closeDischarge', 3, 'openBleed', 5, 'closeSuction', 3, 'inspectValve', 'inspectStrainer');
     expect(v(m).inspected).toEqual({ valve: 'good', strainer: 'worn' });
-    play(m, 'repairValve', 'repairStrainer', 'openSuction', 'closeBleed', 3, 'start', 15);
+    play(m, 'repairValve', 'repairStrainer', 'openSuction', 'openDischarge', 'closeBleed', 3, 'start', 15);
     expect(v(m)).toMatchObject({ onLine: true, sound: 'even', flow: 240 });
   });
   it('fills again at a low rate when only the suction is blocked', () => {
@@ -322,6 +343,8 @@ describe('preventers', () => {
     expect(['pipe', 'collar', 'empty'].map((h) => tight(h, 'closePipeRams'))).toEqual([true, false, false]);
     expect(['pipe', 'collar', 'empty'].map((h) => tight(h, 'closeBlindRams'))).toEqual([false, false, true]);
     expect(v(play(make('bop', { hole: 'empty' }), 'closePipeRams', 5)).well).toBe('gap');
+    expect(v(play(make('bop'), 'closePipeRams', 5)).well).toBe('around'); // the inside of the pipe is another matter
+    expect(v(play(make('bop', { hole: 'empty' }), 'closeBlindRams', 5)).well).toBe('tight');
     const half = play(make('bop'), 'closeAnnular', 1);
     expect(v(half).tight).toBe(false); // not before it has closed
   });

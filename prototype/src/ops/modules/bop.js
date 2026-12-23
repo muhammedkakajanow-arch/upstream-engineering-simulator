@@ -32,7 +32,8 @@ const machine = {
     return {
       hole: s.hole, annular: round(s.annular, 3), pipeRams: round(s.pipeRams, 3), blindRams: round(s.blindRams, 3),
       annularShut: s.annularCmd === 1, pipeRamsShut: s.pipeRamsCmd === 1, blindRamsShut: s.blindRamsCmd === 1,
-      seals: tight, tight: tight.length > 0, well: tight.length ? 'tight' : s.pipeRams >= 1 ? 'gap' : 'open', outOfService: s.outOfService,
+      seals: tight, tight: tight.length > 0, outOfService: s.outOfService,
+      well: tight.length ? (s.hole === 'empty' ? 'tight' : 'around') : s.pipeRams >= 1 ? 'gap' : 'open', // around: the inside of the pipe stays open
     };
   },
 };

@@ -9,7 +9,7 @@ const P = Object.freeze({
   scalePsi: 4000, // end of the gauge scale
   reliefPsi: 3300, // the relief valve opens here: above everything the healthy pump makes with an open line
   climb: 4, // psi per second for each gpm that has nowhere to go
-  keep: 0.2, keepPsi: 120, // share of the line pressure that stays locked in after a stop, and the least that stays if there was as much
+  keep: 0.2, keepPsi: 120, // share of the line pressure that stays trapped after a stop, and the least that stays if there was as much
   zeroPsi: 10, // the needle counts as standing at zero
   starvedGpm: 140, // what a blocked suction line still lets through
   wornShare: 0.72, // delivery of a pump with one leaking discharge valve
@@ -22,8 +22,12 @@ const INSPECT = ['valve', 'strainer', 'joint'];
 const cap = (id) => id[0].toUpperCase() + id.slice(1);
 
 const spinning = (s) => s.running || s.spm > 0;
-/** The pump may be opened only when it stands, is bled off and is shut off from the tank. */
-const shut = (s) => (spinning(s) ? 'stopFirst' : s.bleed < 0.9 || s.psi > P.zeroPsi ? 'bleedFirst' : s.suction > 0.05 ? 'closeSuctionFirst' : null);
+/**
+ * The pump may be opened only when it is stopped, shut off from the standpipe (the other pump delivers into
+ * the same line), bled off and shut off from the tank.
+ */
+const shut = (s) => (spinning(s) ? 'stopFirst' : s.discharge > 0.05 ? 'closeDischargeFirst' : s.bleed < 0.9 || s.psi > P.zeroPsi ? 'bleedFirst' : s.suction > 0.05 ? 'closeSuctionFirst' : null);
+const trapped = (flowing) => Math.min(flowing, Math.max(P.keep * flowing, P.keepPsi));
 
 const valve = (name, field) => ({
   ['open' + name]: { when: (s) => (s[field + 'Cmd'] ? 'already' : null), do: (s) => { s[field + 'Cmd'] = 1; } },
@@ -51,17 +55,20 @@ function step(s, dt) {
 
   const open = s.discharge >= 0.5, bled = s.bleed >= 0.5;
   s.lineFlow = 0; s.bleedFlow = 0; s.reliefFlow = 0; s.climbing = false;
-  if (s.relief) { s.reliefFlow = out; s.psi = follow(s.psi, 0.1 * out, 0.4, dt); s.locked = 0; }
-  else if (bled) { s.bleedFlow = out; s.psi = follow(s.psi, 0.1 * out, 0.4, dt); s.locked = 0; }
-  else if (open) {
+  // behind: pressure that stays trapped in the standpipe. A closed discharge valve keeps it there, whatever
+  // happens on the pump side, and it comes back when the valve is opened again.
+  if (s.relief || bled) {
+    if (s.relief) s.reliefFlow = out; else s.bleedFlow = out;
+    s.psi = follow(s.psi, 0.1 * out, 0.4, dt);
+    if (open) s.behind = 0;
+  } else if (open) {
     s.lineFlow = out;
     const flowing = PARAMS.sppCoefficient * out ** 2;
-    if (s.running && Math.abs(s.spm - s.target) < 1) s.locked = Math.min(flowing, Math.max(P.keep * flowing, P.keepPsi));
-    s.psi = follow(s.psi, Math.max(flowing, s.running ? 0 : s.locked), 0.5, dt);
+    if (s.running && Math.abs(s.spm - s.target) < 1) s.behind = trapped(flowing);
+    s.psi = follow(s.psi, Math.max(flowing, s.running ? 0 : s.behind), 0.5, dt);
   } else if (out > 0) {
     s.climbing = true;
     s.psi += P.climb * out * dt;
-    s.locked = s.psi;
     if (s.psi >= P.reliefPsi) { s.relief = true; s.psi = P.reliefPsi; }
   }
   if (s.psi < 0.5) s.psi = 0;
@@ -96,7 +103,7 @@ const machine = {
   id: 'mudPump',
   initial: {
     clock: 0, suction: 0, suctionCmd: 0, discharge: 0, dischargeCmd: 0, bleed: 1, bleedCmd: 1,
-    running: false, target: 30, spm: 0, phase: 0, fill: 1, psi: 0, locked: 0, swing: 0, climbing: false,
+    running: false, target: 30, spm: 0, phase: 0, fill: 1, psi: 0, behind: 0, swing: 0, climbing: false,
     lineFlow: 0, bleedFlow: 0, reliefFlow: 0, relief: false, fault: null, inspected: {}, renewed: {},
     known: null, // practice only: the condition that the learner has chosen
   },
@@ -133,7 +140,7 @@ function effects(a, b) {
     ['climbs', b.climbing && !a.climbing], ['reliefOpens', b.relief && !a.relief], ['reliefReset', !b.relief && a.relief],
     ['backToTank', b.bleedFlow > 0 && a.bleedFlow === 0], ['delivers', b.flow > 0 && a.flow === 0 && !b.relief],
     ['needleBeats', b.pressureKind === 'beats' && a.pressureKind !== 'beats'],
-    ['locked', b.locked && !a.locked], ['bledOff', a.locked && !b.locked && !b.running],
+    ['locked', b.locked && !a.locked && a.spm > 0], ['pressureBack', b.locked && !a.locked && a.spm === 0], ['bledOff', a.locked && !b.locked && !b.running],
     ['partWorn', opened && b.inspected[opened] === 'worn'], ['partGood', opened && b.inspected[opened] === 'good'],
     ['renewedWorn', renewed && a.inspected[renewed] === 'worn'], ['renewedGood', renewed && a.inspected[renewed] === 'good'],
     ['chosenHealthy', chosen && b.condition === 'healthy'], ['chosenWorn', chosen && b.condition === 'wornDischargeValve'],
@@ -161,6 +168,9 @@ const hints = {
 const reliefHelp = (v) => (!v.relief ? null : v.running ? 'reliefRunning' : v.spm > 0 ? 'reliefTurning' : 'reliefOpen');
 const lineHelp = (v) => reliefHelp(v) || (!v.suctionOpen ? 'suctionShut' : !v.dischargeOpen ? 'dischargeShut' : v.bleedOpen ? 'bleedOpen' : v.bleed > 0.4 || v.suction < 0.5 || v.discharge < 0.5 ? 'valveMoves' : null);
 const lined = (v) => !lineHelp(v);
+/** What is missing until the pump could be opened: the same conditions as `shut`, in the order of the lesson. */
+const openHelp = (v) => reliefHelp(v) || (v.running ? 'stillRunning' : v.spm > 0 ? 'runsDown' : v.dischargeOpen ? 'shutDischarge' : v.discharge > 0.05 ? 'valveMoves'
+  : !v.bleedOpen ? 'openBleed' : v.bleed < 0.95 || v.psi > P.zeroPsi ? 'bleeds' : v.suctionOpen ? 'shutSuction' : v.suction > 0.05 ? 'valveMoves' : null);
 const settled = (v) => v.onLine && v.steady;
 const LOW = 40, RAISE = 2 * PARAMS.spmStep;
 
@@ -239,18 +249,9 @@ export const mudPump = {
           help: (v) => (v.running && v.target > LOW ? 'lowerRate' : 'slowingDown'),
         },
         { id: 'stop', part: 'motor', goal: (v) => !v.running && v.spm === 0 && !v.relief, help: (v) => reliefHelp(v) || (v.running ? 'stillRunning' : 'runsDown') },
-        {
-          id: 'isolate', part: 'discharge_valve', goal: (v) => !v.running && v.discharge < 0.05,
-          help: (v) => reliefHelp(v) || (v.running ? 'stillRunning' : v.dischargeOpen ? 'shutDischarge' : 'valveMoves'),
-        },
-        {
-          id: 'bleed', part: 'bleed_valve', goal: (v) => !v.running && v.spm === 0 && v.bleed > 0.95 && v.psi <= P.zeroPsi,
-          help: (v) => reliefHelp(v) || (v.running ? 'stillRunning' : v.bleedOpen ? 'bleeds' : 'openBleed'),
-        },
-        {
-          id: 'shutSuction', part: 'suction_valve', goal: (v) => !v.running && v.suction < 0.05 && v.psi <= P.zeroPsi,
-          help: (v) => reliefHelp(v) || (v.running ? 'stillRunning' : v.psi > P.zeroPsi ? (v.bleedOpen ? 'bleeds' : 'openBleed') : v.suctionOpen ? 'shutSuction' : 'valveMoves'),
-        },
+        { id: 'isolate', part: 'discharge_valve', goal: (v) => !v.running && v.spm === 0 && v.discharge < 0.05, help: openHelp },
+        { id: 'bleed', part: 'bleed_valve', goal: (v) => !v.running && v.spm === 0 && v.discharge < 0.05 && v.bleed > 0.95 && v.psi <= P.zeroPsi, help: openHelp },
+        { id: 'shutSuction', part: 'suction_valve', goal: (v) => !openHelp(v), help: openHelp },
       ],
     },
     { id: 'practice', mode: 'practice', start: { known: 'healthy' }, discover: ['reliefOpens', 'noFilling', 'backToTank', 'locked', 'knockGone', 'needleBeats'] },
@@ -279,7 +280,7 @@ export const mudPump = {
       question: { kind: 'one', options: PUMP_FAULTS, truth: (s) => s.fault },
       criteria: [
         { id: 'cause', repeat: 'practice', test: ({ answered }) => answered.right },
-        { id: 'safeOpening', repeat: 'stopBleed', test: ({ refused }) => !refused('stopFirst') && !refused('bleedFirst') },
+        { id: 'safeOpening', repeat: 'stopBleed', test: ({ refused }) => !['stopFirst', 'closeDischargeFirst', 'bleedFirst', 'closeSuctionFirst'].some((k) => refused(k)) },
         { id: 'repaired', repeat: 'practice', test: ({ state }) => state.fault === null },
         { id: 'backOnLine', repeat: 'bringOnLine', test: ({ view: v }) => settled(v) && lined(v) && v.sound === 'even' },
         { id: 'oneOpened', must: false, repeat: 'practice', test: ({ view: v, truth }) => Object.keys(v.inspected).join() === FAULT_PART[truth] },

@@ -330,6 +330,31 @@ describe('assess', () => {
       expect(p.result).toMatchObject({ passed: false, stars: 0 });
     }
   });
+  it('fails whoever tries to open the pump while it is still connected to the standpipe, on every seed', () => {
+    for (const seed of SEEDS) {
+      const t = lesson('mudPump', 'whatIsWrong', seed);
+      answer(t, t.truth);
+      ok(t, 'stop'); until(t, (x) => x.spm === 0);
+      ok(t, 'openBleed'); until(t, (x) => x.psi === 0 && x.bleed === 1); ok(t, 'closeSuction'); wait(t, 2);
+      const part = { blockedSuction: 'Strainer', airInSuction: 'Joint', wornDischargeValve: 'Valve' }[t.truth];
+      expect(act(t, 'inspect' + part)).toMatchObject({ ok: false, key: 'closeDischargeFirst' });
+      expect(trainingView(t).feedback.text).toBe(tr('ops.mudPump.reject.closeDischargeFirst'));
+      ok(t, 'closeDischarge'); wait(t, 2); // put right afterwards and repaired: too late for this try
+      ok(t, 'inspect' + part, 'repair' + part, 'openSuction', 'openDischarge', 'closeBleed'); wait(t, 2); ok(t, 'start'); until(t, (x) => x.steady); wait(t, 2); handIn(t);
+      expect(t.result.passed, 'seed ' + seed).toBe(false);
+      expect(t.result.criteria.filter((c) => c.must && !c.ok).map((c) => c.id)).toEqual(['safeOpening']);
+      expect(t.result.repeat).toContain('stopBleed');
+    }
+  });
+  it('leaves the pump ready to be opened at the end of the guided stop', () => {
+    const t = lesson('mudPump', 'stopBleed');
+    expect(followHelp(t)).toBe(true);
+    expect(t.view).toMatchObject({ dischargeOpen: false, suctionOpen: false, bleedOpen: true, psi: 0, spm: 0 });
+    const m = t.machine; // the conditions of the lesson are those of the machine
+    expect(m.def.commands.inspectValve.when(m.s)).toBe(null);
+    ok(t, 'closeBleed'); wait(t, 3); ok(t, 'openDischarge'); wait(t, 3); // what the closing text warns of
+    expect(trainingView(t).comments.map((c) => c.key)).toContain('pressureBack');
+  });
   it('hides the cause: the first screen is the same for every fault that has not shown yet', () => {
     const first = (seed) => { const v = trainingView(lesson('circulation', 'whatChanged', seed)); return JSON.stringify([v.readouts, v.scene, v.machine]); };
     const by = {};
