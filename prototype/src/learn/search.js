@@ -59,6 +59,8 @@ export function stem(word) {
   return word;
 }
 
+const isLatin = (word) => /[a-z]/.test(word);
+
 /** Edit distance with neighbour swaps, cut off above `max` (returns max + 1). */
 export function editDistance(a, b, max = 2) {
   if (Math.abs(a.length - b.length) > max) return max + 1;
@@ -76,16 +78,27 @@ export function editDistance(a, b, max = 2) {
   return Math.min(prev[b.length], max + 1);
 }
 
+// Every search compares each query word with the whole vocabulary, so the stems are kept.
+const stems = new Map();
+function keptStem(word) {
+  let s = stems.get(word);
+  if (s === undefined) {
+    if (stems.size > 5000) stems.clear();
+    stems.set(word, s = stem(word));
+  }
+  return s;
+}
+
 /**
  * How well one query word fits one catalogue word: 0 (no) … 1 (the same word).
  * typing: the word may be unfinished; false for whole sentences, where "win" is not a "winch".
  */
 export function wordScore(q, w, typing = true) {
   if (q === w) return 1;
-  const latin = /[a-z]/.test(q);
-  if (latin !== /[a-z]/.test(w)) return 0;
-  const qs = stem(q);
-  const ws = stem(w);
+  const latin = isLatin(q);
+  if (latin !== isLatin(w)) return 0;
+  const qs = keptStem(q);
+  const ws = keptStem(w);
   if (qs === ws) return 0.95;
   if (q.length >= (typing || !latin ? 3 : 5) && w.startsWith(q)) return 0.6 + 0.3 * (q.length / w.length);
   if (qs.length >= (latin ? 5 : 4) && ws.startsWith(qs)) return 0.6 + 0.2 * (qs.length / ws.length);

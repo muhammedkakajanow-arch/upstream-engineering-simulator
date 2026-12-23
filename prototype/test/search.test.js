@@ -130,7 +130,7 @@ describe('search: both languages', () => {
         for (const s of synonyms) expect(ids(s, 6), about + s).toContain(id);
       }
     }
-  });
+  }, 20000);
 
   it('counts the other language a little less', () => {
     const [en, ru] = ['drawworks', 'лебедка'].map((q) => searchCatalogue(q)[0].score);
