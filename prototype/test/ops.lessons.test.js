@@ -1,0 +1,413 @@
+import { describe, it, expect, afterEach, vi } from 'vitest';
+import { MODULES, moduleById } from '../src/ops/index.js';
+import { back, replay, sceneOf } from '../src/ops/training.js';
+import { PROGRESS_KEY, createProgress } from '../src/ops/progress.js';
+import { CONSOLE_STEPS } from '../src/learn/consoleTask.js';
+import { fitting } from '../src/ops/modules/bop.js';
+import { seededRng } from '../src/learn/rng.js';
+import { LOCALES } from '../src/i18n/locales/index.js';
+import { setLang, t as tr } from '../src/i18n/i18n.js';
+import { act, advance, answer, createTraining, followHelp, handIn, offered, tickTraining, trainingView, until, wait } from './opsPlayer.js';
+
+vi.setConfig({ testTimeout: 60000 }); // hundreds of seeded runs; slow machines need time
+afterEach(() => setLang('en', { persist: false }));
+const lesson = (id, l, seed = 1) => createTraining(moduleById(id), l, { seed });
+const ok = (t, ...cmds) => { for (const c of cmds) { const [cmd, arg] = [].concat(c); expect(act(t, cmd, arg), `${t.lesson} ${cmd}`).toMatchObject({ ok: true }); } };
+const read = (t) => Object.fromEntries(trainingView(t).readouts.map((r) => [r.id, r]));
+const allLessons = (mode) => MODULES.flatMap((m) => m.lessons.filter((l) => l.mode === mode).map((l) => [m.id, l.id]));
+const SEEDS = Array.from({ length: 200 }, (_, i) => i + 1);
+
+describe('learn', () => {
+  it.each(allLessons('learn'))('%s / %s runs through with every demonstration', (id, l) => {
+    const t = lesson(id, l);
+    while (t.phase === 'run') {
+      const v = trainingView(t);
+      expect(v.step.text.length).toBeGreaterThan(20);
+      expect(v.can).toMatchObject({ next: true, act: false, handIn: false });
+      const from = t.n;
+      while (t.demo && t.n - from < 600) tickTraining(t); // a demonstration is over within a minute
+      expect(t.demo, v.step.id).toBe(null);
+      expect(advance(t).ok).toBe(true);
+    }
+    expect(t.demoRejected).toEqual([]);
+    expect(trainingView(t)).toMatchObject({ phase: 'done', step: null, result: { passed: true, stars: null } });
+    expect(advance(t)).toMatchObject({ ok: false, key: 'finished' });
+  });
+  it('gives the same machine whether the learner waits for a demonstration or hurries on', () => {
+    for (const [id, l] of allLessons('learn')) {
+      const slow = lesson(id, l), fast = lesson(id, l);
+      for (let k = 0; k < 3; k++) { while (slow.demo) tickTraining(slow); advance(slow); advance(fast); }
+      expect(sceneOf(fast), id).toEqual(sceneOf(slow));
+    }
+  });
+  it('goes back and repeats, and the machine goes back with it', () => {
+    const t = lesson('mudPump', 'works');
+    expect(back(t).ok).toBe(false);
+    advance(t); advance(t);
+    const scene = sceneOf(t);
+    wait(t, 10); advance(t); wait(t, 5);
+    expect(back(t).ok).toBe(true);
+    expect(trainingView(t).step.id).toBe('drive');
+    expect(sceneOf(t)).toEqual(scene);
+    wait(t, 8);
+    expect(replay(t).ok).toBe(true);
+    expect(sceneOf(t)).toEqual(scene);
+  });
+  it('shows and does not let anybody interfere', () => {
+    const t = lesson('mudPump', 'works');
+    expect(act(t, 'stop')).toMatchObject({ ok: false, key: 'watchOnly' });
+    expect(trainingView(t).feedback.text).toBe(tr('ops.common.reject.watchOnly'));
+    expect(trainingView(t).controls.every((c) => !c.enabled)).toBe(true);
+  });
+});
+
+describe('guided', () => {
+  it.each(allLessons('guided'))('%s / %s is finished by doing what the help says', (id, l) => {
+    const t = lesson(id, l);
+    expect(followHelp(t)).toBe(true);
+    const v = trainingView(t);
+    expect(v).toMatchObject({ mistakes: 0, step: null, help: null, result: { passed: true, stars: 3 } });
+    expect(v.steps.every((s) => s.state === 'done' && s.why)).toBe(true);
+  });
+  it.each(allLessons('guided'))('%s / %s can still be finished from any state a learner gets into', (id, l) => {
+    for (let seed = 1; seed <= 12; seed++) {
+      const rng = seededRng(seed * 131), t = lesson(id, l, seed);
+      for (let k = 0; k < 25 && t.phase === 'run'; k++) { const o = offered(t), a = o[Math.floor(rng() * o.length)]; act(t, a.cmd, a.arg); wait(t, rng() * 5); }
+      expect(followHelp(t), 'seed ' + seed + ' step ' + t.index + ' ' + t.helpKey).toBe(true);
+    }
+  });
+  it('accepts the steps in another order', () => {
+    const t = lesson('mudPump', 'bringOnLine');
+    ok(t, 'openDischarge', 'closeBleed'); wait(t, 3);
+    expect(trainingView(t).step.id).toBe('fill'); // still missing, and the help says so
+    expect(trainingView(t).help).toBe(tr('ops.mudPump.help.suctionShut'));
+    ok(t, 'openSuction'); wait(t, 3);
+    const v = trainingView(t);
+    expect(v.step.id).toBe('start');
+    expect(v.learned.map((s) => s.id)).toEqual(['fill', 'way', 'noBleed']); // each of them is explained
+    expect(v.mistakes).toBe(0);
+  });
+  it('carries out a mistake, shows the consequence, explains it and leads out of it', () => {
+    const t = lesson('mudPump', 'bringOnLine');
+    ok(t, 'openSuction', 'closeBleed'); wait(t, 2);
+    expect(act(t, 'start')).toEqual({ ok: true, key: 'startNoWay', mistake: true });
+    expect(trainingView(t).feedback).toMatchObject({ kind: 'mistake', text: tr('ops.mudPump.wrong.startNoWay') });
+    wait(t, 12);
+    const v = trainingView(t);
+    expect(v.comments.map((c) => c.key)).toEqual(expect.arrayContaining(['climbs', 'reliefOpens']));
+    expect(v.scene.moves.relief).toBe(1);
+    expect(v.help).toBe(tr('ops.mudPump.help.reliefRunning'));
+    expect(followHelp(t)).toBe(true);
+    expect(trainingView(t).result.stars).toBe(2);
+  });
+  it('explains the unwise actions of every module', () => {
+    const cases = [
+      ['mudPump', 'bringOnLine', [], 'start', 'startNoSuction'], ['mudPump', 'bringOnLine', ['openSuction', 'closeBleed', 3], 'start', 'startNoWay'], ['mudPump', 'stopBleed', [], 'closeSuction', 'starve'], ['mudPump', 'stopBleed', [], 'closeDischarge', 'deadEnd'], ['mudPump', 'stopBleed', [], 'openBleed', 'bleedRunning'],
+      ['mudPump', 'stopBleed', ['closeDischarge', 8, 'stop', 8, 'openDischarge', 3], 'start', 'startReliefOpen'],
+      ['circulation', 'settle', [], 'start', 'startNoWay'], ['circulation', 'settle', ['openValve', 3], 'start', 'startNoShaker'], ['circulation', 'settle', ['openValve', 'shakerOn', 'start', 15], 'closeValve', 'deadEnd'],
+      ['circulation', 'settle', ['openValve', 'shakerOn', 'start', 15], 'shakerOff', 'shakerNeeded'], ['circulation', 'settle', ['openValve', 'shakerOn', 'start', 9, 'closeValve', 12, 'stop', 9, 'openValve', 3], 'start', 'startReliefOpen'],
+      ['tanks', 'drawThree', [], 'closeSuction1', 'lastSuction'], ['tanks', 'drawThree', ['openSuction3', 'openEqualizer12', 3], 'closeEqualizer12', 'cutOff'], ['tanks', 'drawThree', [], 'stopAgitator1', 'stopAgitator'],
+      ['tanks', 'drawThree', ['openSuction3', 'closeSuction1', 75, 'openSuction1', 'closeSuction3', 1], 'openSuction3', 'emptyTank'], ['tanks', 'drawThree', ['stopPump', 'closeSuction1', 3], 'startPump', 'startNoSuction'],
+      ['shaker', 'setUp', [], 'feedUp', 'feedNoMotor'], ['shaker', 'setUp', ['fitFine', 'motorOn', 'feedUp', 'feedUp', 5], 'motorOff', 'stopLoaded'],
+      ['shaker', 'setUp', ['fitFine', 'motorOn', 'feedUp', 'feedUp', 'feedUp', 20], 'tiltDown', 'lowerFull'], ['shaker', 'setUp', ['fitFine', 'motorOn', 'tiltDown', 'feedUp', 'feedUp', 'feedUp', 20], 'feedUp', 'feedOver'],
+      ['hoist', 'raiseLower', [['lever', 1]], 'releaseBrake', 'releaseLever'], ['hoist', 'raiseLower', ['releaseBrake', ['lever', 1], 2], 'setBrake', 'brakeMoving'], ['hoist', 'raiseLower', ['releaseBrake', ['lever', 1], 18], ['lever', 2], 'fastAtTop'],
+      ['cabin', 'combine', [], ['lever', -1], 'lowerDry'], ['cabin', 'combine', ['start', 15], ['lever', -1], 'lowerNoTurn'], ['cabin', 'combine', [], 'startRotation', 'turnDry'],
+      ['cabin', 'combine', ['start', 15, 'startRotation', 4], ['lever', -2], 'lowerFast'], ['cabin', 'combine', ['start', 25, 'startRotation', 4, 'releaseBrake', ['lever', -1], 2], 'stop', 'stopWhileLowering'],
+    ];
+    const got = {};
+    for (const [id, l, before, cmd, key] of cases) {
+      const t = lesson(id, l);
+      for (const x of before) if (typeof x === 'number') wait(t, x); else act(t, ...[].concat(x));
+      const n = t.mistakes, r = act(t, ...[].concat(cmd));
+      expect(r, `${id} ${key}`).toMatchObject({ ok: true, key, mistake: true });
+      expect(t.mistakes, `${id} ${key}`).toBe(n + 1);
+      expect(trainingView(t).feedback.text).toBe(tr(`ops.${id}.wrong.${key}`));
+      (got[id] = got[id] || new Set()).add(key);
+    }
+    for (const m of MODULES) expect([...(got[m.id] || [])].sort(), m.id).toEqual(Object.keys(LOCALES.en.ops[m.id].wrong || {}).sort());
+  });
+  it('gets clearer when nothing goes on', () => {
+    const t = lesson('mudPump', 'bringOnLine');
+    wait(t, 1); expect(trainingView(t).hint).toEqual({ level: 0, part: null, control: null });
+    wait(t, 16); expect(trainingView(t).hint).toEqual({ level: 1, part: 'suction_valve', control: null });
+    wait(t, 16);
+    const v = trainingView(t);
+    expect(v.hint).toEqual({ level: 2, part: 'suction_valve', control: 'suction' });
+    expect(v.controls.filter((c) => c.highlight).map((c) => c.id)).toEqual(['suction']);
+  });
+  it('runs the older console exercise with the same steps', () => {
+    const t = lesson('cabin', 'console');
+    expect(trainingView(t).steps.map((s) => s.title)).toEqual(CONSOLE_STEPS.map((s) => s.title));
+    expect(trainingView(t).step.text).toBe(CONSOLE_STEPS[0].text);
+    expect(trainingView(t).help).toBe(tr('console.help.pumpsOff'));
+    expect(trainingView(t).controls.find((c) => c.id === 'pumps').actions[0].label).toBe(tr('console.button.start'));
+    ok(t, 'start');
+    expect(trainingView(t).controls.find((c) => c.id === 'pumps').actions[0].label).toBe(tr('console.button.stop')); // as the text calls it
+    expect(until(t, () => t.index === 1)).toBe(true);
+    ok(t, 'spmUp', 'spmUp'); expect(until(t, () => t.index === 3)).toBe(true);
+    ok(t, 'stop'); expect(until(t, () => t.phase === 'done')).toBe(true);
+    expect(trainingView(t).steps.map((s) => s.why)).toEqual(CONSOLE_STEPS.map((s) => s.why));
+  });
+});
+
+describe('practice', () => {
+  // what a curious learner does to find everything on the list
+  const curious = {
+    mudPump: [['setCondition', 'blockedSuction'], 'openSuction', 'openDischarge', 'rateUp', 'rateUp', 'rateUp', 'rateUp', 3, 'start', 8, 'rateDown', 'rateDown', 'rateDown', 'rateDown', 5, 'closeBleed', 5, 'closeSuction', 4, 'openSuction', ['setCondition', 'wornDischargeValve'], 6, 'stop', 5, 'start', 5, 'closeDischarge', 12],
+    circulation: ['start', 25, 'stop', 25, 'start', 'shakerOff', 25, 'shakerOn', ['setAnomaly', 'influx'], 20, 'stop', 20, 'start', 'closeValve', 12],
+    tanks: ['startPump', 5, 'openSuction3', 2, 'closeSuction1', 'stopAgitator2', 40, 'openEqualizer12', 'openEqualizer23', 30, 'closeEqualizer12', 'closeEqualizer23', 110, 'closeSuction3', 3],
+    shaker: ['fitFine', 'feedUp', 15, 'motorOn', 10, 'feedDown', 'tiltDown', 'feedUp', 'feedUp', 'feedUp', 20, 'tiltUp', 'tiltUp', 20, 180, 'motorOff', 8, 'feedDown', 'feedDown', 'feedDown', 8, 'fitCoarse'],
+    hoist: [['lever', 1], 1, ['lever', 0], 'releaseBrake', 1, ['lever', 1], 4, 'setBrake', 1, ['lever', 0], 'releaseBrake', 1, ['lever', 2], 14, ['lever', -2], 14, ['lever', 0], 1, 'connect', ['lever', 1], 5, ['lever', 0]],
+    bop: ['closeAnnular', 3, 'openAnnular', 3, 'closePipeRams', 3, 'openPipeRams', 3, ['setHole', 'collar'], 'closeAnnular', 3, 'openAnnular', 3, ['setHole', 'empty'], 'closePipeRams', 3, 'openPipeRams', 3, 'closeBlindRams', 3, 'openBlindRams', 3, 'closeAnnular', 3],
+    cabin: ['releaseBrake', 1, ['lever', -1], 15, ['lever', 1], 3, ['lever', 0], 'start', 40, ['lever', -1], 14, ['lever', 2], 20],
+  };
+  it.each(MODULES.map((m) => [m.id]))('%s: everything on the list can be found', (id) => {
+    const t = lesson(id, 'practice');
+    for (const x of curious[id]) if (typeof x === 'number') wait(t, x); else ok(t, [x].flat().length > 1 ? x : [x].flat()[0]);
+    const v = trainingView(t);
+    expect(v.discover.items.filter((x) => !x.found).map((x) => x.id)).toEqual([]);
+    expect(v.result).toMatchObject({ passed: true, stars: null });
+    expect(v.phase).toBe('run'); // and practice goes on
+  });
+  it('answers every accepted action with a comment', () => {
+    for (const m of MODULES) {
+      const rng = seededRng(21), t = lesson(m.id, 'practice');
+      for (let k = 0; k < 250; k++) {
+        const o = offered(t), a = o[Math.floor(rng() * o.length)], n = t.commentId, r = act(t, a.cmd, a.arg);
+        if (r.ok) expect(t.commentId, `${m.id} ${a.cmd}`).toBeGreaterThan(n);
+        else expect(trainingView(t).feedback.text.length, `${m.id} ${r.key}`).toBeGreaterThan(10);
+        wait(t, rng() * 4);
+      }
+    }
+  });
+});
+
+// ------------------------------------------------------------------------------------- assessments
+// The players below read only what the screen shows: trainingView().
+const solve = {
+  'mudPump/onLine'(t) {
+    const v = t.view;
+    if (v.relief) ok(t, 'resetRelief');
+    if (!v.suctionOpen) ok(t, 'openSuction');
+    if (!v.dischargeOpen) ok(t, 'openDischarge');
+    if (v.bleedOpen) ok(t, 'closeBleed');
+    wait(t, 2); ok(t, 'start'); until(t, (x) => x.steady && x.psi > 0); wait(t, 2); handIn(t);
+  },
+  'mudPump/whatIsWrong'(t) {
+    const r = read(t);
+    const id = r.suctionKind.value === 'low' ? 'blockedSuction' : r.suctionKind.value === 'jumps' ? 'airInSuction' : 'wornDischargeValve';
+    expect(r.flow.value).toBeLessThan(0.93 * r.strokesFlow.value);
+    answer(t, id);
+    ok(t, 'stop'); until(t, (x) => x.spm === 0);
+    ok(t, 'closeDischarge', 'openBleed'); until(t, (x) => x.psi === 0 && x.bleed === 1); ok(t, 'closeSuction'); wait(t, 2);
+    const part = { blockedSuction: 'Strainer', airInSuction: 'Joint', wornDischargeValve: 'Valve' }[id];
+    ok(t, 'inspect' + part, 'repair' + part, 'openSuction', 'openDischarge', 'closeBleed'); wait(t, 2);
+    ok(t, 'start'); until(t, (x) => x.steady); wait(t, 2); handIn(t);
+  },
+  'circulation/whatChanged'(t) {
+    const num = (s) => Number(s.replace(/[^\d.]/g, ''));
+    let id = null;
+    for (let s = 0; s < 80 && !id; s++) {
+      wait(t, 1);
+      const r = read(t), d = (k) => (r[k].value - num(r[k].before)) / num(r[k].before);
+      if (Math.abs(d('sppPsi')) < 0.15 && Math.abs(d('flowOutGpm')) < 0.12 && Math.abs(d('flowInGpm')) < 0.12) continue;
+      wait(t, 9);
+      const q = read(t), e = (k) => (q[k].value - num(q[k].before)) / num(q[k].before);
+      if (e('flowInGpm') < -0.05) id = 'pumpFault';
+      else if (q.pitBbl.trend !== 0 && Math.abs(e('flowOutGpm')) > 0.05) id = e('flowOutGpm') > 0 ? 'influx' : 'losses';
+      else id = e('sppPsi') > 0 ? 'restriction' : 'washout';
+    }
+    answer(t, id);
+    if (id === 'influx') ok(t, 'stop');
+    ok(t, 'report'); wait(t, 1); handIn(t);
+  },
+  'tanks/lineUp'(t) {
+    const v = t.view;
+    if (!v.suctionOpen3) { ok(t, 'openSuction3'); wait(t, 2); }
+    for (const n of [1, 2]) if (v['suctionOpen' + n]) ok(t, 'closeSuction' + n);
+    for (const k of ['12', '23']) if (!v['eqOpen' + k]) ok(t, 'openEqualizer' + k);
+    for (const n of [1, 2, 3]) if (!v['agitator' + n]) ok(t, 'startAgitator' + n);
+    until(t, (x) => x.even); wait(t, 10); handIn(t);
+  },
+  'shaker/runsOff'(t) {
+    const r = read(t), c = Object.fromEntries(trainingView(t).controls.map((x) => [x.id, x.value]));
+    const id = !c.motor ? 'motorOff' : r.look.value === 'covered' ? 'blinded' : c.tilt === 0 ? 'endTooLow' : 'feedTooHigh';
+    answer(t, id);
+    if (id === 'motorOff') ok(t, 'motorOn');
+    if (id === 'endTooLow') ok(t, 'tiltUp');
+    if (id === 'feedTooHigh') ok(t, 'feedDown');
+    if (id === 'blinded') { ok(t, 'feedDown', 'feedDown'); until(t, (x) => x.feed === 0); ok(t, 'motorOff'); until(t, (x) => x.amp === 0); ok(t, 'fitFine', 'motorOn', 'feedUp', 'feedUp'); }
+    until(t, (x) => !x.over && x.pool > 0.4 && x.calm > 6); handIn(t);
+  },
+  'hoist/hangOff'(t) {
+    if (t.view.lever !== 0) ok(t, ['lever', 0]);
+    ok(t, 'stopRotation'); until(t, (x) => x.rpm === 0 && x.block === 'still' && Math.abs(x.v) < 0.001);
+    ok(t, 'setSlips'); if (t.view.brake) ok(t, 'releaseBrake'); wait(t, 1);
+    ok(t, ['lever', -1]); until(t, (x) => x.load === 0); ok(t, ['lever', 0], 'disconnect', ['lever', 1]); until(t, (x) => x.clear > 0.1); ok(t, ['lever', 0]); until(t, (x) => x.block === 'still'); wait(t, 0.5); ok(t, 'setBrake'); handIn(t);
+  },
+  'bop/whatCloses'(t) {
+    while (t.phase === 'run') {
+      for (const id of fitting({ hole: read(t).hole.value, outOfService: trainingView(t).scene.effects.outOfService })) answer(t, id);
+      handIn(t); expect(trainingView(t).verdict.right).toBe(true); wait(t, 4); advance(t);
+    }
+  },
+};
+
+describe('assess', () => {
+  it.each(allLessons('assess'))('%s / %s can be solved with three stars for 200 seeds', (id, l) => {
+    const truths = new Set();
+    for (const seed of SEEDS) {
+      const t = lesson(id, l, seed);
+      expect(trainingView(t)).toMatchObject({ result: null, help: null, comments: [], hint: { level: 0 } });
+      solve[id + '/' + l](t);
+      expect(t.result, id + ' ' + seed + ' ' + JSON.stringify(t.result && t.result.criteria.filter((c) => !c.ok))).toMatchObject({ passed: true, stars: 3 });
+      truths.add(t.truth || (t.rounds ? t.rounds.map((r) => r.id).join() : JSON.stringify(t.start)));
+    }
+    expect(truths.size).toBeGreaterThan(2); // the seeds really differ
+  });
+  it.each(allLessons('assess'))('%s / %s cannot be passed by clicking everything', (id, l) => {
+    const m = moduleById(id), q = m.lessons.find((x) => x.id === l).question;
+    for (const seed of SEEDS) {
+      const t = lesson(id, l, seed), rng = seededRng(seed);
+      // every control in turn, twice, with a pause that depends on the seed; then the first options and hand in
+      for (let round = 0; round < 2; round++) for (const c of trainingView(t).controls) for (const a of trainingView(t).controls.find((x) => x.id === c.id).actions) { act(t, a.cmd, a.arg); wait(t, 0.5 + rng() * 2.5); }
+      if (t.rounds) while (t.phase === 'run') { for (const o of q.options) answer(t, o); handIn(t); advance(t); }
+      else { if (q) for (const o of q.options) answer(t, o); wait(t, 10); handIn(t); }
+      expect(t.phase, 'seed ' + seed).toBe('done');
+      expect(t.result.passed, `${id} seed ${seed}`).toBe(false);
+      expect(t.result.stars).toBe(0);
+      expect(trainingView(t).result.repeat.length).toBeGreaterThan(0);
+    }
+  });
+  it('is passed by a random player only by rare luck', () => {
+    let passed = 0, runs = 0;
+    for (const [id, l] of allLessons('assess')) for (let seed = 1; seed <= 25; seed++) {
+      const t = lesson(id, l, seed), rng = seededRng(seed * 977), any = (list) => list[Math.floor(rng() * list.length)], q = t.def.lesson.question;
+      for (let k = 0; k < 20; k++) { const o = offered(t); if (o.length) { const a = any(o); act(t, a.cmd, a.arg); } wait(t, rng() * 4); }
+      if (t.rounds) while (t.phase === 'run') { for (const o of q.options) if (rng() < 0.5) answer(t, o); handIn(t); advance(t); }
+      else { if (q) answer(t, any(q.options)); wait(t, 5); handIn(t); }
+      runs++; if (t.result.passed) passed++;
+    }
+    expect(passed / runs).toBeLessThan(0.04);
+  });
+  it('counts only the first answer, and only then asks for the repair', () => {
+    const t = lesson('mudPump', 'whatIsWrong', 4);
+    expect(handIn(t)).toMatchObject({ ok: false, key: 'nameFirst' });
+    expect(trainingView(t).can.handIn).toBe(false);
+    const wrong = t.def.lesson.question.options.find((o) => o !== t.truth);
+    expect(answer(t, wrong).ok).toBe(true);
+    expect(answer(t, t.truth)).toMatchObject({ ok: false, key: 'answered' });
+    const v = trainingView(t);
+    expect(v.question).toMatchObject({ open: false });
+    expect(v.verdict.right).toBe(false);
+    expect(v.verdict.text).toBe(tr(`ops.mudPump.faults.${t.truth}.explain`));
+    expect(v.task).toBe(tr('ops.mudPump.lessons.whatIsWrong.after'));
+    handIn(t);
+    expect(act(t, 'stop')).toMatchObject({ ok: false, key: 'finished' });
+    const r = trainingView(t).result;
+    expect(r).toMatchObject({ passed: false, stars: 0 });
+    expect(r.criteria.find((c) => c.id === 'cause')).toMatchObject({ ok: false, must: true });
+    expect(r.repeat.map((x) => x.lesson)).toContain('practice');
+  });
+  it('does not accept a guess before anything has changed', () => {
+    for (let seed = 1; seed <= 10; seed++) {
+      const t = lesson('circulation', 'whatChanged', seed);
+      answer(t, t.truth); act(t, 'stop'); act(t, 'report'); handIn(t);
+      expect(t.result.passed).toBe(false);
+      expect(t.result.criteria.filter((c) => !c.ok).map((c) => c.id)).toEqual(['waited']);
+    }
+  });
+  it('does not accept a cure that gives up the work, and no attempt to open a pump under pressure', () => {
+    for (let seed = 1; seed <= 20; seed++) {
+      const s = lesson('shaker', 'runsOff', seed);
+      answer(s, s.truth);
+      while (s.view.feedStep > 0) act(s, 'feedDown');
+      wait(s, 20); handIn(s);
+      expect(s.result.criteria.find((c) => c.id === 'stillWorks').ok).toBe(false);
+      const p = lesson('mudPump', 'whatIsWrong', seed);
+      act(p, 'inspectValve');
+      solve['mudPump/whatIsWrong'](p);
+      expect(p.result).toMatchObject({ passed: false, stars: 0 });
+    }
+  });
+  it('hides the cause: the first screen is the same for every fault that has not shown yet', () => {
+    const first = (seed) => { const v = trainingView(lesson('circulation', 'whatChanged', seed)); return JSON.stringify([v.readouts, v.scene, v.machine]); };
+    const by = {};
+    for (const seed of SEEDS) { const t = lesson('circulation', 'whatChanged', seed); const k = t.start.targetSpm; (by[k] = by[k] || new Set()).add(first(seed)); }
+    for (const set of Object.values(by)) expect(set.size).toBe(1);
+  });
+});
+
+describe('faults on the instruments', () => {
+  // every pair differs clearly in at least one readout, at every rate of the control that is used
+  const signature = (t) => { const out = {}; for (let k = 0; k < 40; k++) { tickTraining(t); for (const r of trainingView(t).readouts) { const o = out[r.id] = out[r.id] || { min: Infinity, max: -Infinity, words: new Set(), max0: 0 }; if (r.kind === 'number') { o.min = Math.min(o.min, r.value); o.max = Math.max(o.max, r.value); } else o.words.add(r.value); } } return out; };
+  const differ = (a, b) => Object.keys(a).filter((k) => (a[k].words.size ? [...a[k].words].join() !== [...b[k].words].join() : a[k].min > 1.12 * b[k].max || b[k].min > 1.12 * a[k].max));
+  it('separates the faults of the pump', () => {
+    const at = (condition) => { const t = lesson('mudPump', 'practice'); act(t, 'setCondition', condition); ok(t, 'openSuction', 'openDischarge', 'closeBleed', 'rateUp', 'rateUp', 'rateUp'); wait(t, 2); ok(t, 'start'); wait(t, 12); return signature(t); };
+    const all = Object.fromEntries(['healthy', 'wornDischargeValve', 'blockedSuction', 'airInSuction'].map((c) => [c, at(c)]));
+    for (const a of Object.keys(all)) for (const b of Object.keys(all)) if (a !== b) expect(differ(all[a], all[b]).length, a + ' ' + b).toBeGreaterThan(a === 'healthy' || b === 'healthy' ? 1 : 2);
+  });
+  it('separates the anomalies of the loop', () => {
+    const at = (x) => { const t = lesson('circulation', 'practice'); ok(t, 'start'); wait(t, 25); if (x !== 'none') ok(t, ['setAnomaly', x]); wait(t, 40); const v = trainingView(t); return { ...signature(t), trend: { words: new Set([String(v.readouts.find((r) => r.id === 'pitBbl').trend)]) } }; };
+    const all = Object.fromEntries(['none', 'losses', 'influx', 'washout', 'restriction', 'pumpFault'].map((c) => [c, at(c)]));
+    for (const a of Object.keys(all)) for (const b of Object.keys(all)) if (a !== b) expect(differ(all[a], all[b]).length, a + ' ' + b).toBeGreaterThan(0);
+  });
+});
+
+describe('training in general', () => {
+  it('is deterministic for a seed and holds ids only', () => {
+    for (const [id, l] of [['mudPump', 'whatIsWrong'], ['tanks', 'lineUp'], ['bop', 'whatCloses']]) {
+      const go = () => { const t = lesson(id, l, 17); solve[id + '/' + l](t); return JSON.stringify(t); };
+      const a = go();
+      setLang('ru', { persist: false });
+      expect(go()).toBe(a); // the language is not part of the state
+      expect(a).not.toMatch(/[А-Яа-яЁё]/);
+      setLang('en', { persist: false });
+    }
+  });
+  it('changes all texts with the language in the middle of a lesson', () => {
+    const t = lesson('mudPump', 'bringOnLine');
+    act(t, 'start'); wait(t, 6);
+    const texts = () => { const v = trainingView(t); return [v.title, v.intro, v.note, v.modeName, v.step.title, v.step.text, v.help, v.feedback.text, v.say.text, ...v.comments.map((c) => c.text), ...v.controls.flatMap((c) => [c.name, ...c.actions.map((a) => a.label)]), ...v.readouts.map((r) => r.name)]; };
+    for (const x of texts()) expect(x).toMatch(/^[^А-Яа-яЁё]+$/);
+    setLang('ru', { persist: false });
+    for (const x of texts()) expect(x).toMatch(/[А-Яа-яЁё]/);
+  });
+  it('refuses what does not belong to the lesson', () => {
+    const t = lesson('mudPump', 'bringOnLine');
+    expect(act(t, 'setCondition', 'airInSuction')).toMatchObject({ ok: false, key: 'notHere' });
+    expect(act(t, 'nonsense')).toMatchObject({ ok: false, key: 'notHere' });
+    expect(advance(t)).toMatchObject({ ok: false, key: 'doIt' });
+    expect(answer(t, 'x')).toMatchObject({ ok: false, key: 'notHere' });
+    expect(handIn(t)).toMatchObject({ ok: false, key: 'notHere' });
+    expect(() => lesson('mudPump', 'nope')).toThrow(/nope/);
+  });
+});
+
+describe('progress', () => {
+  const box = (start = {}) => ({ data: start, getItem(k) { return this.data[k] ?? null; }, setItem(k, v) { this.data[k] = v; } });
+  it('keeps the best result and counts the tries', () => {
+    const s = box(), p = createProgress(s);
+    expect(p.get('mudPump', 'onLine')).toEqual({ done: false, stars: 0, tries: 0 });
+    p.record('mudPump', 'onLine', { passed: true, stars: 2 });
+    p.record('mudPump', 'onLine', { passed: false, stars: 0 });
+    p.record('mudPump', 'works', { passed: true, stars: null });
+    p.record('mudPump', 'practice', null);
+    const again = createProgress(s);
+    expect(again.get('mudPump', 'onLine')).toEqual({ done: true, stars: 2, tries: 2 });
+    expect(again.get('mudPump', 'works')).toEqual({ done: true, stars: 0, tries: 1 });
+    expect(again.get('mudPump', 'practice')).toEqual({ done: false, stars: 0, tries: 1 });
+    expect(again.summary(moduleById('mudPump'))).toEqual({ done: 2, count: moduleById('mudPump').lessons.length, stars: 2 });
+    again.clear();
+    expect(createProgress(s).get('mudPump', 'onLine').tries).toBe(0);
+  });
+  it('works without storage and with damaged data', () => {
+    const broken = { getItem() { throw new Error('blocked'); }, setItem() { throw new Error('blocked'); } };
+    for (const s of [null, broken, box({ [PROGRESS_KEY]: '{oops' }), box({ [PROGRESS_KEY]: '{"version":99,"lessons":{"a/b":{"stars":3}}}' })]) {
+      const p = createProgress(s);
+      expect(p.get('a', 'b')).toEqual({ done: false, stars: 0, tries: 0 });
+      expect(p.record('a', 'b', { passed: true, stars: 3 })).toEqual({ done: true, stars: 3, tries: 1 });
+    }
+    expect(createProgress(box({ [PROGRESS_KEY]: '{"version":1,"lessons":{"a/b":{"stars":99,"done":"yes","tries":-4},"c/d":null}}' })).get('a', 'b')).toEqual({ done: false, stars: 3, tries: 0 });
+  });
+});
