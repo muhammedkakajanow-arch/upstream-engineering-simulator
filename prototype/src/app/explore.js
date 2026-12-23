@@ -14,6 +14,7 @@ import { parseRequest } from '../learn/assistant.js';
 import { crewCard } from '../learn/crewCatalogue.js';
 import { t, setLang, getLang, LANGS } from '../i18n/i18n.js';
 import { statusText } from '../voice/voice.js';
+import { CHOICES, storeChoice } from '../core/quality.js';
 import { nextTime } from '../scene/timeOfDay.js';
 import { fxUniforms } from '../scene/worldFx.js';
 import { WELL_LABELS } from '../scene/subsurface.js';
@@ -28,6 +29,7 @@ import { createVoice } from '../voice/voice.js';
 import { createAmbience } from '../audio/ambience.js';
 
 const $ = (id) => document.getElementById(id);
+const localStore = () => { try { return window.localStorage; } catch (e) { return null; } };
 const byId = new Map(HOTSPOTS.map((x) => [x.id, x]));
 const SURFACE = HOTSPOTS.filter((x) => !x.underground);
 const DEEP = HOTSPOTS.filter((x) => x.underground);
@@ -566,6 +568,9 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
       choice(ui('set.voice'), [['on', ui('set.on')], ['off', ui('set.off')]], voice.enabled ? 'on' : 'off', (v) => voice.setEnabled(v === 'on')),
       h('p', { class: 'note' }, st.speak + ' ' + st.listen),
       choice(ui('set.voiceLang'), [['auto', ui('set.auto')], ...LANGS.map((l) => [l.id, l.name])], voice.voiceLang, (v) => voice.setVoiceLang(v)),
+      choice(ui('set.quality'), CHOICES.map((id) => [id, ui('set.q.' + id)]), S.quality || scene.quality.choice, (v) => { S.quality = v; }),
+      h('p', { class: 'note' }, ui('set.qNow', { tier: ui('set.q.' + scene.quality.tier) }) + ' ' + ui('set.qNote')),
+      S.quality && S.quality !== scene.quality.choice ? btn(ui('set.qApply'), () => { storeChoice(localStore(), S.quality); location.reload(); }, 'main', 'check') : null,
       choice(ui('set.sound'), [['on', ui('set.on')], ['off', ui('set.off')]], ambience.enabled ? 'on' : 'off', (v) => ambience.setEnabled(v === 'on')),
       h('h3', {}, ui('set.about')), h('p', { class: 'note' }, ui('set.aboutText')),
     ], [btn(ui('close'), closeSheet, 'main', 'check')], openSettings);
@@ -887,6 +892,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
   function update(s, dt) {
     S.model = s.model;
     if (!scene) return;
+    scene.showFlow(getMode() !== 'explore' || Boolean(S.tour && S.tour.tourId === 'mud-path'));
     const ex = getMode() === 'explore';
     const f = (keys.has('f') ? 1 : 0) - (keys.has('b') ? 1 : 0) - stick.y;
     const r = (keys.has('r') ? 1 : 0) - (keys.has('l') ? 1 : 0) + stick.x;

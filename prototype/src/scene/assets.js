@@ -56,12 +56,9 @@ export function createAssets({ renderer, tracker, anisotropy = 1, textureScale =
   async function picture(name) {
     const buf = await bytes('textures/' + name + '.jpg');
     const opts = { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' };
-    let img = await createImageBitmap(new Blob([buf], { type: 'image/jpeg' }), opts);
-    if (textureScale < 1) {
-      const small = await createImageBitmap(img, { resizeWidth: Math.round(img.width * textureScale), resizeHeight: Math.round(img.height * textureScale), resizeQuality: 'medium' });
-      img.close();
-      img = small;
-    }
+    // the surface pictures are 1024 px wide; weaker devices decode them smaller (a quarter of the memory)
+    if (textureScale < 1) Object.assign(opts, { resizeWidth: Math.round(1024 * textureScale), resizeHeight: Math.round(1024 * textureScale), resizeQuality: 'medium' });
+    const img = await createImageBitmap(new Blob([buf], { type: 'image/jpeg' }), opts);
     for (const t of textures.get(name) || []) {
       t.dispose(); // the size changes; WebGL texture storage is fixed
       t.image = img;

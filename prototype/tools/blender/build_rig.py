@@ -1550,6 +1550,7 @@ def build_power_lighting(a):
         h = mast_half(yl) - 0.42
         for sx, sz in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
             flood((sx * h, yl, sz * h), rotary, up=(-sx, 0, -sz))
+            beam(a, 'Paint_Dark', (sx * (h + 0.17), yl, sz * (h + 0.17)), (sx * (h + 0.34), yl, sz * (h + 0.34)), 0.16)  # bracket to the leg
     rb = mast_half(34.0) + 1.0  # under the racking board, aimed at the setback
     for sz in (-1, 1):
         flood((rb, 33.6, sz * 1.6), (2.8, 7.2, sz * 1.8), up=(1, 0, 0))

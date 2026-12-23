@@ -34,30 +34,11 @@ import { pickItem, rayBox } from '../nav/picking.js';
 import { createAssets, plainEnvironment, yieldNow } from './assets.js';
 import { createLoadTracker } from '../core/loadTracker.js';
 import { STAGES, TASKS, filesOf } from '../core/loadPlan.js';
+import { QUALITY_TIERS, isSoftwareRenderer, pickTier, createGovernor, lowerTier, storedChoice, storedLearned, storeLearned } from '../core/quality.js';
+import { joinFarParts } from './farParts.js';
+import { createEquipment, moveValue, EQUIPMENT } from './equipment.js';
 
-// ------------------------------------------------------------ quality tiers
-// scenery: 0 bare ground, 1 fewer shrubs and stones, 2 full; puffs: smoke particles per exhaust;
-// shadowEvery: the shadow map is redrawn every n-th frame (slow movers only, so it does not show)
-export const QUALITY_TIERS = {
-  high: { pixelRatio: 2, shadowMap: 4096, shadows: 'soft', anisotropy: 8, particles: 160, weathering: true, scenery: 2, puffs: 16, shadowEvery: 1 },
-  medium: { pixelRatio: 1.5, shadowMap: 2048, shadows: 'soft', anisotropy: 4, particles: 120, weathering: true, scenery: 1, puffs: 12, shadowEvery: 3 },
-  low: { pixelRatio: 1, shadowMap: 1024, shadows: 'basic', anisotropy: 2, particles: 80, weathering: false, scenery: 1, puffs: 7, shadowEvery: 4 },
-  // software WebGL (no GPU, e.g. SwiftShader in emulators): keep the UI thread responsive
-  minimal: { pixelRatio: 1, shadowMap: 0, shadows: 'off', anisotropy: 1, particles: 40, maxFps: 8, weathering: false, scenery: 0, puffs: 0, shadowEvery: 1 },
-};
-
-export function isSoftwareRenderer(name) {
-  return /SwiftShader|llvmpipe|softpipe|Software Rasterizer|Microsoft Basic Render/i.test(name || '');
-}
-
-export function pickTier(env = {}) {
-  const forced = env.search && /[?&]quality=(high|medium|low|minimal)\b/.exec(env.search);
-  if (forced) return forced[1];
-  if (env.softwareGL) return 'minimal';
-  const ua = env.userAgent || '';
-  const mobile = /Android|iPhone|iPad|Mobile/i.test(ua) || Math.min(env.screenW || 1920, env.screenH || 1080) < 700;
-  return mobile ? 'medium' : 'high';
-}
+export { QUALITY_TIERS, isSoftwareRenderer, pickTier };
 
 // material-name prefix -> texture set produced by tools/prepare_textures.py
 const TEX_RULES = [
@@ -82,12 +63,15 @@ export function createRigScene(canvas, { tracker = createLoadTracker(STAGES, TAS
   const gl = renderer.getContext();
   const dbg = gl.getExtension('WEBGL_debug_renderer_info');
   const glRenderer = String(dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
+  const store = (() => { try { return window.localStorage; } catch (e) { return null; } })();
+  const choice = storedChoice(store);
   const tierName = pickTier({
     search: location.search, userAgent: navigator.userAgent, screenW: screen.width, screenH: screen.height,
-    softwareGL: isSoftwareRenderer(glRenderer),
+    softwareGL: isSoftwareRenderer(glRenderer), choice, learned: storedLearned(store),
   });
   const tier = QUALITY_TIERS[tierName];
   diag.glRenderer = glRenderer;
+  const governor = createGovernor(tier, { enabled: choice === 'auto' && !tier.maxFps && !/[?&]quality=/.test(location.search) });
   let pixelRatio = Math.min(window.devicePixelRatio || 1, tier.pixelRatio);
   renderer.setPixelRatio(pixelRatio);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -122,16 +106,21 @@ export function createRigScene(canvas, { tracker = createLoadTracker(STAGES, TAS
   sun.shadow.bias = -0.0003;
   sun.shadow.normalBias = 0.04;
   sun.shadow.radius = 3;
-  renderer.shadowMap.autoUpdate = tier.shadowEvery === 1;
+  renderer.shadowMap.autoUpdate = false;
+  renderer.info.autoReset = false; // one frame can take several passes; render() starts the count
   scene.add(sun, sun.target);
   const sunDir = new THREE.Vector3(...TIMES.day.sunDir);
   const shadowBox = { half: 0, x: NaN, z: NaN };
+  const SHADOW_BOXES = [20, 34, 50]; // half width, m; 70 = the whole pad
   // whole pad from above; a tighter, sharper box around the player on foot
   function placeSun(force) {
     const w = director.mode === 'walk' ? director.walker : null;
-    const half = w ? 30 : 70;
+    // near views get a smaller box, so the same map draws sharper shadows
+    const reach = camera.position.distanceTo(controls.target);
+    const half = w ? 30 : SHADOW_BOXES.find((h) => reach < h * (h === shadowBox.half ? 1.0 : 0.9)) || 70;
     const texel = (half * 2) / (tier.shadowMap || 512);
-    const x = w ? Math.round(w.x / (texel * 24)) * texel * 24 : 0, z = w ? Math.round(w.z / (texel * 24)) * texel * 24 : 4;
+    const at = w || (half < 70 ? controls.target : null);
+    const x = at ? Math.round(at.x / (texel * 24)) * texel * 24 : 0, z = at ? Math.round(at.z / (texel * 24)) * texel * 24 : 4;
     if (!force && half === shadowBox.half && x === shadowBox.x && z === shadowBox.z) return;
     Object.assign(shadowBox, { half, x, z });
     sun.target.position.set(x, 0, z);
@@ -142,6 +131,7 @@ export function createRigScene(canvas, { tracker = createLoadTracker(STAGES, TAS
   }
 
   // ------------------------------------------------------------- textures
+  if (!tier.closeups.count) tracker.leaveOut(filesOf('equipment'));
   const files = createAssets({ renderer, tracker, anisotropy, textureScale: tier.textureScale || 1 });
   const tex = files.tex;
   function applySet(material, set, { tint, normalScale }, repeat = 1) {
@@ -187,6 +177,7 @@ export function createRigScene(canvas, { tracker = createLoadTracker(STAGES, TAS
   const lineMats = {};
   const rods = []; // { obj, baseX, phase }
   let topDrive = null;
+  let equipment = null; // detailed machines near the camera (./equipment.js)
   let layout = null;
   const dynamic = { lines: [], pipe: null, hose: null };
   const wireMat = new THREE.MeshStandardMaterial({ color: 0x3a3b3d, metalness: 0.9, roughness: 0.45 });
@@ -196,7 +187,7 @@ export function createRigScene(canvas, { tracker = createLoadTracker(STAGES, TAS
   let weathered = 0;
   const glowMats = { lamps: [], windows: [] }; // materials that light up in the evening
   const moving = { rotary: [], shaker: [] };
-  const site = { layout: null, nav: null, smoke: null, glow: null, water: null, sock: null, crew: null, vehicles: null, well: null, pump: null, dust: null, console: null };
+  const site = { layout: null, nav: null, smoke: null, glow: null, water: null, sock: null, crew: null, vehicles: null, well: null, pump: null, dust: null, console: null, far: null, farLoose: null };
   function upgradeMaterials(root, { moving = false } = {}) {
     const seen = new Set();
     root.traverse((o) => {
@@ -220,6 +211,24 @@ export function createRigScene(canvas, { tracker = createLoadTracker(STAGES, TAS
       applyWorldFx(m);
       if (m.name === 'Chrome') m.envMapIntensity = 1.4;
     });
+  }
+
+  // Materials of the detailed machines are shared between the files: same name, same surface. Their
+  // baked contact shading sits in the vertex colours; moving parts carry their dirt with them.
+  const sharedMats = new Map();
+  function prepareEquipment(root) {
+    const fixed = new THREE.Group(), moved = new THREE.Group();
+    root.traverse((o) => {
+      if (!o.isMesh) return;
+      const key = o.material.name + (/^move_/.test(o.name) ? '|move' : '|fixed');
+      if (!sharedMats.has(key)) {
+        sharedMats.set(key, o.material);
+        (/^move_/.test(o.name) ? moved : fixed).add(new THREE.Mesh(o.geometry, o.material)); // stand-ins, only to set the materials up
+      } else o.material = sharedMats.get(key);
+      o.castShadow = o.receiveShadow = true;
+    });
+    upgradeMaterials(fixed);
+    upgradeMaterials(moved, { moving: true });
   }
 
   // ------------------------------------------------------------ loading (1e.1)
@@ -252,6 +261,9 @@ export function createRigScene(canvas, { tracker = createLoadTracker(STAGES, TAS
       upgradeMaterials(mainGlb.scene);
       upgradeMaterials(tdGlb.scene, { moving: true }); // traveling block: pattern moves with it
       rig.add(mainGlb.scene);
+      const far = joinFarParts(mainGlb.scene);
+      diag.farParts = far.stats;
+      site.far = { hide(names) { far.hide(names); for (const o of site.farLoose || []) o.visible = !names.includes(o.userData.far); } };
       const markings = createMarkings({ anisotropy });
       markings.group.traverse((o) => { if (o.isMesh) applyWorldFx(o.material); });
       rig.add(markings.group);
@@ -262,8 +274,10 @@ export function createRigScene(canvas, { tracker = createLoadTracker(STAGES, TAS
         if (o.isMesh && /^rotary__/.test(o.name)) moving.rotary.push(o);
         if (o.isMesh && /^shaker_deck__/.test(o.name)) moving.shaker.push(o);
       });
-      topDrive = tdGlb.scene;
+      topDrive = new THREE.Group();
+      topDrive.add(tdGlb.scene);
       rig.add(topDrive);
+      equipment = createEquipment({ files, parent: rig, far: site.far, getTopDrive: () => topDrive, compile, prepare: prepareEquipment, onShown: () => { renderer.shadowMap.needsUpdate = true; } });
       buildDynamic();
       buildFlow();
       site.console = createConsole(layout.screens || []); // screens of the driller's cabin (1d.7)
@@ -333,6 +347,8 @@ export function createRigScene(canvas, { tracker = createLoadTracker(STAGES, TAS
     ]);
     if (!diag.sky) diag.sky = 'missing';
     await Promise.all(filesOf('extras').map((f) => one(f, () => loadProp(f))));
+    // detailed machines last, one after the other; on software graphics only when a lesson needs one
+    if (tier.closeups.count > 0) for (const id of EQUIPMENT) await soft(equipment.load(id));
     ensureStages();
     tracker.mark('complete', performance.now());
     diag.completeMs = Math.round(performance.now());
@@ -359,6 +375,8 @@ export function createRigScene(canvas, { tracker = createLoadTracker(STAGES, TAS
     upgradeMaterials(mainScene);
     upgradeMaterials(kitScene);
     part.add(mainScene);
+    site.farLoose = [];
+    mainScene.traverse((o) => { if (o.isMesh && /^far_/.test(o.name)) { o.userData.far = o.name.split('__')[0]; site.farLoose.push(o); } });
     const kits = new Map();
     kitScene.traverse((o) => { if (o.isMesh) { const k = o.name.split('__')[0]; if (!kits.has(k)) kits.set(k, []); kits.get(k).push({ geometry: o.geometry, material: o.material }); } });
     const inst = buildInstancedDetails(kitScene, plan);
@@ -557,7 +575,7 @@ export function createRigScene(canvas, { tracker = createLoadTracker(STAGES, TAS
   }
 
   // visual-only circulation markers along the modelled pipework
-  const flow = { path: null, length: 1, mesh: null, phase: 0 };
+  const flow = { path: null, length: 1, mesh: null, phase: 0, on: true };
   function buildFlow() {
     const P = (a) => new THREE.Vector3(...a);
     const tdY = layout.topDrive.nominalY;
@@ -601,14 +619,18 @@ export function createRigScene(canvas, { tracker = createLoadTracker(STAGES, TAS
   const perf = { ema: 60, acc: 0, frames: 0, low: 0, lastHud: 0 };
   // three.js resets renderer.info AFTER the shadow-map pass, so info.render covers the main
   // pass only. Count the shadow pass separately for the benchmark (diag only, Stage 1b.1b).
-  const shadowInfo = { calls: 0, triangles: 0 };
+  const shadowInfo = { calls: 0, triangles: 0, now: 0, nowTriangles: 0 };
+  // contact shading on the screen: high tier with a real graphics card only
+  let post = null;
+  if (tier.ao && (!isSoftwareRenderer(glRenderer) || /[?&]ao=1\b/.test(location.search)) && !/[?&]ao=0\b/.test(location.search)) {
+    import('./post.js').then((m) => { post = m.createPost(renderer, scene, camera); diag.ao = 'on'; }).catch((e) => { diag.ao = 'error: ' + ((e && e.message) || e); });
+  }
   const shadowRender = renderer.shadowMap.render;
   renderer.shadowMap.render = function (...args) {
     const r = renderer.info.render;
     const c0 = r.calls, t0 = r.triangles;
     shadowRender.apply(this, args);
-    shadowInfo.calls = r.calls - c0;
-    shadowInfo.triangles = r.triangles - t0;
+    if (r.calls > c0) Object.assign(shadowInfo, { calls: r.calls - c0, triangles: r.triangles - t0, now: r.calls - c0, nowTriangles: r.triangles - t0 }); // frames without a redraw keep the last count
   };
 
   const viewport = { width: 1, height: 1 }; // canvas size in CSS pixels at the last drawn frame
@@ -627,23 +649,56 @@ export function createRigScene(canvas, { tracker = createLoadTracker(STAGES, TAS
   function updatePerf(frameDt) {
     if (frameDt > 0 && frameDt < 1) perf.ema += (1 / frameDt - perf.ema) * 0.05;
     perf.acc += frameDt;
-    // adaptive resolution: drop pixel ratio if sustained < 28 FPS
-    if (perf.ema < 28 && pixelRatio > 1) {
-      perf.low += frameDt;
-      if (perf.low > 4) {
-        pixelRatio = Math.max(1, pixelRatio - 0.25);
+    // quality "Auto": step by step less when the device cannot keep up, remembered for the next start
+    if (diag.assets === 'ready' && !document.hidden) {
+      if (governor.step(perf.ema, frameDt)) {
+        pixelRatio = Math.min(window.devicePixelRatio || 1, governor.now.pixelRatio);
         renderer.setPixelRatio(pixelRatio);
-        perf.low = 0;
-      }
-    } else perf.low = 0;
+      } else if (governor.exhausted && lowerTier(tierName)) storeLearned(store, lowerTier(tierName));
+    }
     if (perf.acc - perf.lastHud > 0.5) {
       perf.lastHud = perf.acc;
       const info = renderer.info.render;
       hud.textContent = Math.round(perf.ema) + ' FPS' + (document.body.dataset.step === 'explore' ? '' : ' · ' + tierName + ' · ' + pixelRatio.toFixed(2) + 'x');
       diag.perf = {
-        fps: Math.round(perf.ema), tier: tierName, pixelRatio, calls: info.calls, triangles: info.triangles,
+        fps: Math.round(perf.ema), tier: tierName, choice, level: governor.level, pixelRatio, closeups: equipment ? equipment.shown.map((p) => p.key) : [], calls: info.calls - shadowInfo.now, triangles: info.triangles - shadowInfo.nowTriangles,
         shadowCalls: shadowInfo.calls, shadowTriangles: shadowInfo.triangles,
       };
+    }
+  }
+
+  // Detailed machines follow the same illustrative state as the simple ones.
+  const spin = { drum: 0, quill: 0, stir: 0, lastY: null };
+  const psi = (v) => Math.min(1, v / 3000);
+  function driveEquipment(view, dt, flowFrac) {
+    if (!equipment) return;
+    const g = governor.now, c = tier.closeups;
+    equipment.select(camera.position, { count: Math.ceil(c.count * g.closeups), dist: c.dist }, dt);
+    const y = topDrive.position.y, dy = spin.lastY === null ? 0 : y - spin.lastY;
+    spin.lastY = y;
+    spin.drum += dy * 2.4;
+    spin.quill -= flowFrac > 0.01 ? dt * 1.9 : 0;
+    spin.stir += dt * 3.2;
+    const stroke = view.strokesExact || 0;
+    for (const p of equipment.shown) {
+      const m = p.moves, put = (name, v) => equipment.set(m[name], v);
+      switch (p.id) {
+        case 'mud_pump':
+          for (const k of [1, 2, 3]) put('rod' + k, 0.16 * Math.sin((stroke + (k - 1) / 3) * Math.PI * 2));
+          put('sheave', stroke * Math.PI * 2 * 3.5);
+          put('needle', moveValue(m.needle, psi(view.sppPsi)));
+          break;
+        case 'shale_shaker': put('deck', flowFrac > 0.01 || view.flowOutGpm > 4 ? Math.sin(clock * 61) * 0.004 : 0); break;
+        case 'drawworks': put('drum', spin.drum); break;
+        case 'top_drive': put('quill', spin.quill); put('sheaves', spin.drum * 1.5); break;
+        case 'crown_block': put('sheaves', spin.drum * 1.5); put('fast_sheave', spin.drum * 2.2); break;
+        case 'standpipe_manifold': put('needle', moveValue(m.needle, psi(view.sppPsi))); break;
+        case 'tank_fittings':
+          for (const n of ['agitator1', 'agitator2a', 'agitator2b', 'agitator3a', 'agitator3b']) put(n, spin.stir);
+          for (const n of ['level1', 'level2', 'level3']) put(n, moveValue(m[n], 0.5 + ((view.pitBbl || 400) - 400) / 12));
+          break;
+        default:
+      }
     }
   }
 
@@ -677,7 +732,7 @@ export function createRigScene(canvas, { tracker = createLoadTracker(STAGES, TAS
 
     if (flow.mesh) {
       flow.phase = (flow.phase + (frameDt * 7 * flowFrac) / flow.length) % 1;
-      const n = flowing ? flow.mesh.instanceMatrix.count : 0;
+      const n = flowing && flow.on ? flow.mesh.instanceMatrix.count : 0;
       flow.mesh.count = n;
       const m4 = new THREE.Matrix4();
       for (let i = 0; i < n; i++) {
@@ -732,13 +787,17 @@ export function createRigScene(canvas, { tracker = createLoadTracker(STAGES, TAS
       site.sock.update(clock);
     }
     if (site.console && !underground) site.console.update(view, camera.position);
+    if (!underground) driveEquipment(view, frameDt, flowFrac);
     if (stage === 'well') site.well.update(frameDt, flowFrac);
     if (stage === 'pump') {
       pumpRun.angle += frameDt * 1.5 * pumpRun.speed;
       pumpRun.pose = site.pump.update(pumpRun.angle, pumpRun.worn, clock);
     }
-    if (tier.shadowEvery > 1 && frameNo % tier.shadowEvery === 0 && !underground) renderer.shadowMap.needsUpdate = true;
-    renderer.render(scene, camera);
+    const every = tier.shadowEvery * governor.now.shadow;
+    if (!underground && (every === 1 || frameNo % every === 0)) renderer.shadowMap.needsUpdate = true;
+    renderer.info.reset();
+    shadowInfo.now = shadowInfo.nowTriangles = 0;
+    if (post && !underground) post.render(); else renderer.render(scene, camera);
     updatePerf(frameDt);
     drawn();
     return true;
@@ -778,7 +837,9 @@ export function createRigScene(canvas, { tracker = createLoadTracker(STAGES, TAS
 
   return {
     render, tier: tierName, project, viewport, isReady: () => diag.interactiveMs !== undefined && !lost, load, tracker, onContext(fn) { onContext = fn; }, get lost() { return lost; },
-    director, setTime, get time() { return timeName; }, setUnderground, get underground() { return underground; }, setStage, get stage() { return stage; },
+    director, setTime, quality: { tier: tierName, choice, get level() { return governor.level; } }, get equipment() { return equipment; }, get time() { return timeName; }, setUnderground, get underground() { return underground; }, setStage, get stage() { return stage; },
+    /** Moving markers along the mud lines: shown where a lesson is about the way of the mud. */
+    showFlow(on) { flow.on = Boolean(on); },
     pumpRun, markPumpPart: (id) => site.pump && site.pump.mark(id), PUMP_VIEW,
     highlight, pick, crewAt, get nav() { return site.nav; }, WELL_VIEW, START_WALK,
   };
