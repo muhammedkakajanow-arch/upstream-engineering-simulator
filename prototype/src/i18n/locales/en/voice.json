@@ -1,1 +1,31 @@
-{}
+{
+ "prompt": "Ask about the equipment",
+ "number": "number",
+ "language": {
+  "en": "English",
+  "ru": "Russian"
+ },
+ "speak": {
+  "yes": "{language}: texts can be read aloud on this device.",
+  "no": "{language}: this device has no voice for reading aloud. All text stays on the screen.",
+  "unknown": "{language}: the device has not reported its voices yet."
+ },
+ "listen": {
+  "yes": "{language}: spoken questions work on this device.",
+  "no": "{language}: spoken questions are not available on this device. Type the question instead.",
+  "unknown": "{language}: whether spoken questions work is known only after the first try."
+ },
+ "words": [
+  ["BOP", "B O P"],
+  ["VFD", "V F D"],
+  ["TDS", "T D S"],
+  ["MGS", "M G S"],
+  ["SPP", "S P P"],
+  ["SPM", "strokes per minute"],
+  ["ROP", "R O P"],
+  ["WOB", "weight on bit"],
+  ["BHA", "B H A"],
+  ["PRV", "P R V"],
+  ["3D", "three D"]
+ ]
+}

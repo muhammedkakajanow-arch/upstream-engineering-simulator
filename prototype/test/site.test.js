@@ -133,20 +133,20 @@ describe('voice', () => {
       SpeechSynthesisUtterance: class { constructor(t) { this.text = t; } },
     });
     const none = webProvider(win([{ lang: 'en-US' }]));
-    expect(none.canSpeak()).toBe(false);
-    expect(await none.speak('Привет.')).toBe(false);
+    expect(none.canSpeak('ru')).toBe(false);
+    expect(await none.speak('Привет.', 'ru')).toBe(false);
     const ru = webProvider(win([{ lang: 'ru-RU', localService: true }]));
-    expect(ru.canSpeak()).toBe(true);
-    expect(await ru.speak('Привет. Это буровая.')).toBe(true);
+    expect(ru.canSpeak('ru')).toBe(true);
+    expect(await ru.speak('Привет. Это буровая.', 'ru')).toBe(true);
     expect(said.join(' ')).toBe('Привет. Это буровая.');
     expect(ru.canListen()).toBe(false);
   });
   it('uses the Android plugin according to what the device reports', async () => {
     const calls = [];
-    const p = await androidProvider({ available: async () => ({ tts: true, stt: false }), speak: async (o) => calls.push(o.text), stop: async () => {}, listen: async () => ({ text: 'насос' }) });
-    expect(p.canSpeak()).toBe(true);
-    expect(p.canListen()).toBe(false);
-    await p.speak('Насос № 2');
+    const p = await androidProvider({ available: async () => ({ tts: { en: false, ru: true }, stt: false }), speak: async (o) => calls.push(o.text), stop: async () => {}, listen: async () => ({ text: 'насос' }) });
+    expect(p.canSpeak('ru')).toBe(true);
+    expect(p.canListen('ru')).toBe(false);
+    await p.speak('Насос № 2', 'ru');
     expect(calls).toEqual(['Насос номер 2']);
   });
 });
