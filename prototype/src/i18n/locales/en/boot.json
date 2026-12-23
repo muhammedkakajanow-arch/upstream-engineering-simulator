@@ -1,0 +1,38 @@
+{
+ "title": "Upstream Engineering Simulator",
+ "subtitle": "Land drilling rig",
+ "language": "Language",
+ "starting": "Starting the application",
+ "stage": {
+  "app": "Application",
+  "rig": "Drilling rig",
+  "site": "Rig site and equipment",
+  "textures": "Surfaces and sky",
+  "extras": "Small details",
+  "graphics": "Preparing graphics"
+ },
+ "stageState": {
+  "waiting": "waiting",
+  "running": "loading",
+  "done": "ready",
+  "failed": "not loaded"
+ },
+ "progress": "{done} of {total} files · {mb} of {totalMb} MB",
+ "retrying": "The connection is slow. Trying again: {name}",
+ "slow": "This is taking longer than usual. Loading continues.",
+ "retry": "Try again",
+ "reload": "Reload",
+ "withoutScene": "Continue without 3D",
+ "failedTitle": "The rig could not be loaded",
+ "failedText": "These files are needed and did not arrive: {files}. Check the connection and try again.",
+ "noGlTitle": "3D graphics are not available",
+ "noGlText": "This device or browser did not provide 3D graphics (WebGL). The driller's panel works without them.",
+ "appFailedTitle": "The application did not start",
+ "appFailedText": "A program file did not arrive. Check the connection and reload the page.",
+ "lostTitle": "3D graphics were interrupted",
+ "lostText": "The device took the graphics memory back. The picture is being restored.",
+ "lostStuck": "The picture could not be restored. Reload the application; your language stays selected.",
+ "background": "Loading details: {pct} %",
+ "partial": "Some decorations could not be loaded. Everything else works.",
+ "ready": "Ready"
+}

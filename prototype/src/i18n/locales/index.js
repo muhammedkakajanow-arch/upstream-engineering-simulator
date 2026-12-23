@@ -1,0 +1,36 @@
+// All texts of the application, one JSON file per namespace and language.
+import enBoot from './en/boot.json';
+import enUi from './en/ui.json';
+import enCatalogue from './en/catalogue.json';
+import enCrew from './en/crew.json';
+import enTours from './en/tours.json';
+import enGame from './en/game.json';
+import enQuiz from './en/quiz.json';
+import enPump from './en/pump.json';
+import enConsole from './en/console.json';
+import enAssistant from './en/assistant.json';
+import enVoice from './en/voice.json';
+import enLab from './en/lab.json';
+import enScene from './en/scene.json';
+import ruBoot from './ru/boot.json';
+import ruUi from './ru/ui.json';
+import ruCatalogue from './ru/catalogue.json';
+import ruCrew from './ru/crew.json';
+import ruTours from './ru/tours.json';
+import ruGame from './ru/game.json';
+import ruQuiz from './ru/quiz.json';
+import ruPump from './ru/pump.json';
+import ruConsole from './ru/console.json';
+import ruAssistant from './ru/assistant.json';
+import ruVoice from './ru/voice.json';
+import ruLab from './ru/lab.json';
+import ruScene from './ru/scene.json';
+
+export const LOCALES = {
+  en: {
+    boot: enBoot, ui: enUi, catalogue: enCatalogue, crew: enCrew, tours: enTours, game: enGame, quiz: enQuiz, pump: enPump, console: enConsole, assistant: enAssistant, voice: enVoice, lab: enLab, scene: enScene,
+  },
+  ru: {
+    boot: ruBoot, ui: ruUi, catalogue: ruCatalogue, crew: ruCrew, tours: ruTours, game: ruGame, quiz: ruQuiz, pump: ruPump, console: ruConsole, assistant: ruAssistant, voice: ruVoice, lab: ruLab, scene: ruScene,
+  },
+};
