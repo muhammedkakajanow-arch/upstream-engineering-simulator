@@ -2,7 +2,7 @@
 // of the places and how the views treat them. Lessons, tours and questions name places by their id,
 // so an id belongs to exactly one environment.
 import { HOTSPOTS, AREAS } from './equipmentCatalogue.js';
-import { PLATFORM_HOTSPOTS, OFFSHORE_AREAS } from './offshoreCatalogue.js';
+import { OFFSHORE_HOTSPOTS, PLATFORM_HOTSPOTS, RIG_HOTSPOTS, OFFSHORE_AREAS } from './offshoreCatalogue.js';
 import { SEA_LEVEL, PLATFORM_AT } from '../scene/offshore/layout.js';
 import { SOURCES } from '../audio/ambience.js';
 
@@ -22,16 +22,31 @@ export const CONTENT = {
     floorOf: (y) => (y > 5 ? 7 : 0), // the walking level for a height
     walkBelow: 9, // m; a view focus higher than this starts the walk at the entrance
   },
-  // the catalogue began with the lifting exercise (1g.5b); the rest of it, and the search, follow in 1g.6
+  // hotspots, areas and the sets are those of the drilling rig; on the platform the entries of `stations` take their place
   offshore: {
     dive: true, // the view under water
+    decks: true, // several decks above each other: a walker is shown what stands on the same one
     sea: SEA_LEVEL, machines: { gens: [50, 2, 14.6], pumps: [39.5, -5.5, 0] },
-    hotspots: [], areas: OFFSHORE_AREAS, tours: [], wells: false, see: list([]), flat: list([]), noWalk: list([]), around: list([]),
+    all: OFFSHORE_HOTSPOTS, hotspots: RIG_HOTSPOTS, areas: OFFSHORE_AREAS, search: true,
+    tours: [], offers: [], // tours, the game, the self-check at sea: 1g.6b; the ground below the sea: 1g.7
+    wells: false, flat: list([]),
+    see: list(['hs-ju-derrick', 'hs-ju-hull', 'hs-ju-cantilever', 'hs-ju-legs', 'hs-ju-drill-floor', 'hs-ju-helideck', 'hs-pf-flare', 'hs-pf-helideck', 'hs-pf-firewall']),
+    noWalk: list(['hs-ju-derrick', 'hs-ju-crown', 'hs-ju-top-drive', 'hs-ju-burner', 'hs-ju-control', 'hs-pf-flare', 'hs-supply-vessel']),
+    around: list(['hs-ju-derrick', 'hs-ju-hull', 'hs-ju-drill-floor', 'hs-ju-cantilever', 'hs-ju-helideck', 'hs-landing-area', 'hs-pf-helideck']),
     floorOf: (y) => (y > 5.6 ? 7 : y > 3 ? 4.4 : y < -3 ? -7 : 0), walkBelow: 9,
-    // on the production platform (1g.4) these take the place of the lines above
     stations: {
-      platform: { hotspots: PLATFORM_HOTSPOTS, flat: list(['hs-landing-area']), around: list(['hs-landing-area']), noWalk: list(['hs-supply-vessel']), machines: { gens: [PLATFORM_AT[0] + 9.7, 8.5, PLATFORM_AT[2] + 5.4], pumps: null }, floorOf: (y) => (y > 12.5 ? 14 : y > 5.5 ? 7 : 0), walkBelow: 18 },
+      platform: { hotspots: PLATFORM_HOTSPOTS, machines: { gens: [PLATFORM_AT[0] + 9.7, 8.5, PLATFORM_AT[2] + 5.4], pumps: null }, floorOf: (y) => (y > 12.5 ? 14 : y > 5.5 ? 7 : 0), walkBelow: 18 },
     },
   },
 };
+/** Every place of an environment, on all its installations. */
+export const allPlaces = (content) => content.all || content.hotspots;
+/** The deck or the ground from which a place is looked at on foot. */
+export const levelOf = (content, item) => (item.floor === undefined ? content.floorOf(item.bounds[0][1]) : item.floor);
+/** Can a walker whose feet are at height y see the place without a deck between them? */
+export function onLevel(content, item, y) {
+  if (!content.decks) return true;
+  if (content.noWalk.has(item.id)) return y > -3; // out of reach but in the open; not from the rooms in the hull
+  return Math.abs(levelOf(content, item) - y) < 1.6 || (item.bounds[0][1] - 0.7 < y + 2.2 && item.bounds[1][1] + 0.7 > y);
+}
 export const contentOf = (environment) => CONTENT[environment];

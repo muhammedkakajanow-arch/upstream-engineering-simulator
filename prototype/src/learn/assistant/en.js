@@ -61,6 +61,10 @@ const NUMBERS = new RegExp('\\bhow (much|many|heavy|tall|high|deep|long|big|fast
   + '|\\b(specs?|specifications?|characteristics|ratings?|rated|horsepower|psi|gpm|dimensions)\\b'
   + `|\\bwhat(s| is| are)? (the|its|their) (\\w+ ){0,3}${QUANTITY}\\b(?! (gauges?|lines?|relief|sensors?|valves?|end|plant|supply|drives?|control))|\\b(what|which) ${QUANTITY}\\b`);
 
+// At sea: the names of the two installations, and what may stand in a wish to dive or to come up.
+const AT_SEA = /^(rigs?|jack|jackups?|up|drilling|production|platforms?|oil|gas|whole|entire|complete|offshore|other|installation)$/;
+const UNDER = new Set(['water', 'underwater', 'under', 'below', 'beneath', 'sea', 'surface', 'dive', 'diving', 'waves', 'above', 'up', 'back', 'down', 'out', 'come']);
+
 export default {
   clean: (line) => CLEAN.reduce((s, [from, to]) => s.replace(from, to), line).trim(),
   /** Greetings and thanks, wherever they stand. */
@@ -69,6 +73,8 @@ export default {
   isRig: (t) => RIG.has(t),
   isVague: (t) => VAGUE.has(t) || RIG.has(t),
   isMud: (t) => t === 'mud' || t === 'fluid' || t === 'drilling' || t === 'circulation',
+  stationWords: (t) => AT_SEA.test(t),
+  stationOf: (tokens) => (tokens.some((t) => /^platform/.test(t)) && !tokens.includes('drilling') ? 'platform' : tokens.some((t) => /^(rigs?|jack|jackups?|platforms?)$/.test(t)) ? 'rig' : null),
   isPerson: (subject) => ROLE.test(subject[subject.length - 1]),
 
   signs({ line, subject, named }) {
@@ -80,7 +86,7 @@ export default {
     const russian = is(/\brussian\b|русск/);
     const tour = is(/\btours?\b|\bexcursion\b|\bwalk me through\b|\bshow me around\b|\bfollow the (mud|fluid)\b|\bget to know the (rig|site)\b/);
     const game = is(/\bgames?\b/) || (!asks && is(/\b(play|playing)\b/)) || (is(/\b(find|search)\b/) && subject.length > 0 && subject.every((t) => t === 'equipment'));
-    const quiz = is(/\bquiz(zes)?\b|\bexam(s|ination)?\b|\b(test|check|ask|quiz|examine|assess) (me|my|myself)\b|\b(a|the) test\b|^tests?$|\bknowledge (check|test)\b|\bself (check|test|assessment)\b/);
+    const quiz = is(/\bquiz(zes)?\b|\bexam(s|ination)?\b|\b(test|check|ask|quiz|examine|assess) (me|my|myself)\b|\b(a|the) test\b(?! separator)|^tests?$|\bknowledge (check|test)\b|\bself (check|test|assessment)\b/);
     const wantsStory = is(/\b(what|whats|tell|explain|describe|about|teach|learn|understand|more|details?|information|info|remind)\b|\bhow (does|do|is|are)\b.*\b(work|works|used|function|operate|do)\b/);
     const mud = is(/\b(mud|fluid|circulat\w+)\b/);
     const moves = is(/\b(path|route|way|flows?|flowing|circulat\w+|moves?|moving|travels?|loop|cycle|circuit|journey|gets?|go|goes|going|comes?|returns?)\b/);
@@ -108,6 +114,7 @@ export default {
       game,
       level: is(/\b(easy|easier|simple|beginner)\b/) ? 'easy' : is(/\b(normal|hard|harder|difficult|medium)\b/) ? 'normal' : undefined,
       walk: !named && is(/\b(walk|walking|stroll|wander|first person|on foot)\b/) && !is(/\bwalk me (to|through)\b/),
+      dive: subject.every((t) => UNDER.has(t)) ? (is(/\b(surface|above( the)? (water|waves)|come up|go up|back up|out of the water)\b/) ? 'up' : is(/\b(dive|diving|under ?water|(under|below|beneath) the (water|sea|surface|waves))\b/) ? 'down' : null) : null,
       sets: is(/\b(switch|turn|change|set|make)\b/),
       night: is(/\b(night|nighttime|dark|darker)\b/) && !is(/\b(too dark|good night)\b/),
       day: is(/\b(day|daytime|daylight|morning|sunlight|too dark)\b/),

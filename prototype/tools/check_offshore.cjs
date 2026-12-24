@@ -1,9 +1,9 @@
 // Browser check of what can be done in the offshore environment (ROADMAP 1g.2 onwards).
 //   npm run build && node tools/check_offshore.cjs [phone|desktop] [shots-dir]
-// The parts can run side by side: PART=dive, PART=back, PART=walk, PART=platform, PART=vessel, PART=lift,
-// PART=repair, PART=low, PART=medium, PART=high (default: all).
+// The parts can run side by side: PART=dive, PART=back, PART=walk, PART=platform, PART=vessel, PART=places,
+// PART=search, PART=lift, PART=repair, PART=low, PART=medium, PART=high (default: all).
 const { start, ok, parts: chosen, failed } = require('./check_kit.cjs');
-const parts = chosen('dive,back,walk,platform,vessel,lift,repair,low,medium,high');
+const parts = chosen('dive,back,walk,platform,vessel,places,search,lift,repair,low,medium,high');
 
 (async () => {
   const { open, close } = await start();
@@ -188,6 +188,91 @@ const parts = chosen('dive,back,walk,platform,vessel,lift,repair,low,medium,high
     ok('everything fits, no errors', (await sea()).dock && lost.length === 0, lost);
     await t.end();
   }
+  const card = () => t.p.evaluate(() => {
+    const vis = (el) => Boolean(el && el.getClientRects().length), s = window.__USE_APP.scene, sheet = document.getElementById('sheet'), d = s.director, c = d.controls;
+    const shown = [...document.querySelectorAll('#hotspotLayer .hotspot')].filter((e) => e.style.display !== 'none' && vis(e)).map((e) => e.id);
+    return { open: vis(sheet), title: vis(sheet) ? (sheet.querySelector('h2') || {}).textContent : null, where: vis(sheet) ? sheet.innerText.split('\n')[0] : null, station: s.station, diving: s.diving, walk: d.mode === 'walk',
+      at: d.mode === 'walk' ? [d.walker.x, d.walker.y, d.walker.z].map((n) => Math.round(n * 10) / 10) : null, target: c.target.toArray().map(Math.round), eye: c.object.position.toArray().map(Math.round), markers: shown, wide: document.documentElement.scrollWidth - innerWidth };
+  });
+  const button = (text) => t.p.evaluate((x) => { const b = [...document.querySelectorAll('#sheet button')].find((e) => e.getClientRects().length && new RegExp(x).test(e.textContent)); if (b) b.click(); return Boolean(b); }, text);
+  if (parts.includes('places')) {
+    t = await open({}, { 'use.environment': 'offshore', 'use.lang': 'ru' });
+    await enter();
+    await t.until(() => window.__USE_APP.scene.stations.platform, 40000);
+    await t.p.waitForTimeout(1200);
+    let v = await card();
+    ok('markers name the places of the drilling rig, none under water', v.markers.length > 5 && v.markers.every((id) => id.startsWith('hs-ju-')) && !v.markers.some((id) => /spudcans|seabed|conductor/.test(id)), v);
+    await t.shot('places');
+    await t.p.evaluate(() => window.__USE_APP.explore.openItem('hs-ju-jacking'));
+    ok('a card opens, in Russian, and says where it is', await t.until(() => /буров/i.test(document.getElementById('sheet').innerText.split('\n')[0])), await card());
+    await t.p.waitForTimeout(2500);
+    await t.shot('place-card');
+    // a place on the other installation, then one under water, then one on foot
+    await t.p.evaluate(() => window.__USE_APP.explore.openItem('hs-pf-separators'));
+    ok('a place on the platform takes the visitor there', await t.until(() => window.__USE_APP.scene.station === 'platform' && window.__USE_APP.explore.state.view === 'item'), await card());
+    await t.p.waitForTimeout(2500);
+    v = await card();
+    ok('and the camera looks at it', Math.hypot(v.target[0] - 104, v.target[2] + 125) < 8 && v.target[1] > 6 && /платформ/i.test(v.where) && v.wide <= 0, v);
+    await t.shot('place-platform');
+    await t.p.evaluate(() => window.__USE_APP.explore.openItem('hs-pf-piles'));
+    ok('a place at the seabed is shown under water', await t.until(() => window.__USE_APP.scene.diving), await card());
+    await t.p.waitForTimeout(2500);
+    v = await card();
+    ok('with the markers that are there', v.eye[1] < -21 && v.eye[1] > -70 && v.markers.length > 0 && v.markers.every((id) => /jacket|piles|conductors|pipeline/.test(id)), v);
+    await t.shot('place-under');
+    await t.p.evaluate(() => window.__USE_APP.explore.openItem('hs-pf-compressors'));
+    ok('a place above the water brings the visitor up again', await t.until(() => !window.__USE_APP.scene.diving), await card());
+    await t.p.waitForTimeout(1500);
+    ok('there is a way on foot', await button('Подойти|Пойти|пешком'), await card());
+    ok('it leads to the deck of the place', await t.until(() => { const d = window.__USE_APP.scene.director; return d.mode === 'walk' && Math.abs(d.walker.y - 7) < 0.6; }), await card());
+    await t.p.waitForTimeout(1200);
+    await t.shot('place-walk');
+    // with the card closed, looking all around
+    await t.p.click('#sheetClose');
+    const seen = new Set();
+    for (let k = 0; k < 6; k++) { await t.p.evaluate(() => window.__USE_APP.scene.director.look(Math.PI / 3, 0)); await t.p.waitForTimeout(700); for (const id of (await card()).markers) seen.add(id); }
+    ok('where only the places of this deck have markers', seen.size > 3 && ![...seen].some((id) => /wells|manifold|metering|coolers|gas-drying|fire-pump/.test(id)), [...seen]);
+    await t.p.evaluate(() => window.__USE_APP.explore.openItem('hs-pf-control'));
+    await t.p.waitForTimeout(500);
+    ok('the control room can be entered', await button('Войти|Зайти|внутрь'), await card());
+    ok('and one stands in it', await t.until(() => { const d = window.__USE_APP.scene.director; return d.mode === 'walk' && d.walker.x > 126.8 && d.walker.z < -134.5 && Math.abs(d.walker.y - 7) < 0.3; }), await card());
+    await t.p.waitForTimeout(1500);
+    await t.shot('place-room');
+    ok('no errors at the places', errorsOf().length === 0, errorsOf());
+    await t.end();
+  }
+  if (parts.includes('search')) {
+    t = await open({}, { 'use.environment': 'offshore' });
+    await enter();
+    await t.until(() => window.__USE_APP.scene.stations.platform, 40000);
+    const results = () => t.p.evaluate(() => [...document.querySelectorAll('#sheet .link')].filter((e) => e.getClientRects().length).map((e) => e.textContent));
+    await t.p.click('#xSearch');
+    await t.p.waitForTimeout(500);
+    let r = await results();
+    ok('the search offers places at sea', r.length > 5 && r.every((x) => /Drilling rig|Production platform/.test(x)), r);
+    await t.p.fill('#sheet input', 'helideck');
+    await t.p.waitForTimeout(400);
+    r = await results();
+    ok('both helidecks are found, the near one first', /Drilling rig/.test(r[0]) && r.some((x) => /Production platform/.test(x)), r);
+    await t.shot('search');
+    const ask = (text) => t.p.evaluate((x) => { const q = window.__USE_APP.explore.run(x); return [q.intent, q.itemId, q.reply]; }, text);
+    let a = await ask('show me the gas drying column');
+    ok('the helper shows a place on the other installation', a[0] === 'show' && await t.until(() => window.__USE_APP.scene.station === 'platform' && window.__USE_APP.explore.state.view === 'item'), a);
+    a = await ask('take me under water');
+    ok('goes under water', a[0] === 'dive' && await t.until(() => window.__USE_APP.scene.diving), a);
+    a = await ask('back to the surface');
+    ok('and up again', a[0] === 'dive' && await t.until(() => !window.__USE_APP.scene.diving), a);
+    a = await ask('go to the drilling rig');
+    ok('goes to the drilling rig', a[0] === 'station' && await t.until(() => window.__USE_APP.scene.station === 'rig'), a);
+    a = await ask('start the tour');
+    ok('and says so when something is not there yet', a[0] === 'unknown' && a[2].length > 20, a);
+    await t.p.evaluate(() => window.__USE_APP.environment.set('onshore'));
+    ok('on land again', await t.ready('onshore'), await t.state());
+    a = await ask('show me the shale shakers');
+    ok('the helper knows the land rig there', a[0] === 'show' && !/-ju-|-pf-/.test(a[1]), a);
+    ok('no errors in the search', errorsOf().length === 0, errorsOf());
+    await t.end();
+  }
   if (parts.includes('lift')) { // the lifting exercise beside the platform (1g.5b)
     let broken = true;
     t = await open({ 'vessel_main': () => (broken ? '404' : null) }, { 'use.environment': 'offshore', 'use.lang': 'ru' });
@@ -252,7 +337,7 @@ const parts = chosen('dive,back,walk,platform,vessel,lift,repair,low,medium,high
     await ev(() => window.__USE_APP.explore.training.leave());
     await t.p.waitForTimeout(500);
     ok('leaving gives the crane back to its film', await ev(() => !window.__USE_APP.scene.ops.running && !window.__USE_APP.explore.training.running && document.querySelectorAll('#opsLabels .part').length === 0 && !document.getElementById('sheet').getClientRects().length), await T());
-    ok('the platform has its markers and the switch for them', (await t.state()).markers === 3 && await ev(() => window.__USE_APP.hotspots.list.length === 3 && !document.getElementById('hotspotToggle').hidden), await t.state());
+    ok('the platform has its markers and the switch for them', (await t.state()).markers === 33 && await ev(() => window.__USE_APP.hotspots.list.every((h) => h.station === 'platform') && !document.getElementById('hotspotToggle').hidden), await t.state());
     await ev(() => window.__USE_APP.explore.openItem('hs-supply-vessel', { speak: false }));
     await t.p.waitForTimeout(600);
     ok('and the card of the vessel offers the lift', await ev(() => { const x = document.getElementById('sheet').innerText; return /Platform supply vessel/.test(x) && /Beside the platform/i.test(x) && /Operate/.test(x); }), await T());

@@ -149,6 +149,27 @@
   {"id": "hoist-winch", "en": "hoist winch", "ru": "грузовая лебёдка", "note": "Winch of a crane; the drawworks of a rig is «буровая лебёдка»."},
   {"id": "sling", "en": "sling", "ru": "строп", "note": "Plural «стропы»."},
   {"id": "slinger", "en": "slinger", "ru": "стропальщик", "note": "Attaches and detaches loads; on the lever «deck crew»."},
-  {"id": "tag-line", "en": "tag line", "ru": "оттяжка", "note": "Rope with which a hanging load is turned from a distance."}
+  {"id": "tag-line", "en": "tag line", "ru": "оттяжка", "note": "Rope with which a hanging load is turned from a distance."},
+  {"id": "conductor-pipe", "en": "conductor pipe", "ru": "водоотделяющая колонна", "note": "Wide pipe from the rig or platform through the water into the seabed."},
+  {"id": "christmas-tree", "en": "christmas tree", "ru": "фонтанная арматура", "note": "Valves on top of a producing well."},
+  {"id": "production-manifold", "en": "production manifold", "ru": "манифольд скважин"},
+  {"id": "test-separator", "en": "test separator", "ru": "замерный сепаратор"},
+  {"id": "separator", "en": "separator", "ru": "сепаратор", "note": "At sea: oil, gas and water. Not the mud-gas separator of the drilling rig."},
+  {"id": "produced-water", "en": "produced water", "ru": "пластовая вода"},
+  {"id": "oil-metering", "en": "oil metering", "ru": "узел учёта нефти"},
+  {"id": "pig", "en": "pig", "ru": "очистное устройство", "note": "Cleaning tool that is pushed through a pipeline."},
+  {"id": "pig-launcher", "en": "pig launcher", "ru": "камера пуска очистных устройств"},
+  {"id": "gas-drying", "en": "gas drying", "ru": "осушка газа"},
+  {"id": "flare-boom", "en": "flare boom", "ru": "факельная стрела"},
+  {"id": "flare-drum", "en": "flare drum", "ru": "факельный отбойник"},
+  {"id": "jacket", "en": "jacket", "ru": "опорный блок", "note": "Lattice that carries a fixed platform."},
+  {"id": "pile", "en": "pile", "ru": "свая"},
+  {"id": "anode", "en": "anode", "ru": "анод"},
+  {"id": "riser", "en": "riser", "ru": "стояк", "note": "Pipe along a leg of the platform. Not the standpipe of the drilling rig."},
+  {"id": "boat-landing", "en": "boat landing", "ru": "причал для лодок"},
+  {"id": "fire-wall", "en": "fire wall", "ru": "противопожарная стена"},
+  {"id": "burner-boom", "en": "burner boom", "ru": "стрела с горелкой"},
+  {"id": "barge-engineer", "en": "barge engineer", "ru": "инженер по остойчивости"},
+  {"id": "control-room", "en": "control room", "ru": "операторная", "note": "On the jack-up rig: «центральный пост управления»."}
  ]
 }

@@ -21,6 +21,8 @@
 //
 // synonyms: words of one language that people type or say when they look for the entry, including
 //   rig slang. The Russian lists also hold the English names.
+// ask (only at sea; on land it is taken from the clues of the find game): how the thing is called
+//   after "Show me …" and "Find …", in Russian the accusative.
 // anchor: marker position in scene coordinates (three.js, metres, y up), on or just above the
 //   object. bounds: [[minx, miny, minz], [maxx, maxy, maxz]] world box of the object, used for
 //   tapping on the model, highlighting and camera framing. Boxes can be nested (the mast box
@@ -28,13 +30,14 @@
 //   Sources: tools/blender/build_rig.py (rig, mud system, power, water tank) and the site plan
 //   of 22 Dec 2026 with the footprints of the new site models. All positions are illustrative.
 // underground: true = drawn only in the schematic subsurface view, which is not to scale.
+// like, station, wet: only at sea, see offshoreCatalogue.js.
 // priority: 1 = on the mud-circulation path of the MVP, 2 = other main equipment, 3 = minor,
 //   shown only when zoomed in. When markers overlap, the lower number stays visible.
 // registerCandidate: the matching CANDIDATE record in USC-RIG-EQP-REG-001 (Land Rig Equipment
 //   Configuration & System Interface Register, Draft; all its IDs are "proposed pending
 //   approval"), or null where that register has no one-to-one candidate record. This is a
 //   traceability pointer only, not an approved equipment tag.
-import { bindText, onLang, raw, t } from '../i18n/i18n.js';
+import { bindText, has, onLang, raw, t } from '../i18n/i18n.js';
 
 export const HOTSPOT_SCHEMA = 'use.hotspots/2';
 export const CONTENT_CLASS = 'C';
@@ -253,14 +256,23 @@ export const HOTSPOTS = [
   },
 ];
 
-const TEXTS = ['label', 'title', 'say', 'what', 'purpose', 'who', 'parts', 'synonyms'];
+const TEXTS = ['label', 'title', 'say', 'ask', 'what', 'purpose', 'who', 'parts', 'synonyms'];
 const spaces = new Map(); // list of places -> namespace of its texts
+/**
+ * A text of an entry. like: the same kind of machine elsewhere (in the same list or on land), whose
+ * card texts are used where the entry has none; what it is connected to is always its own.
+ */
+function textOf(h, space, field, lang) {
+  const own = raw(space + '.' + h.id, lang) || {};
+  if (own[field] !== undefined || !h.like || (field === 'say' && own.title !== undefined)) return own[field];
+  return (raw((has(space + '.' + h.like, lang) ? space : 'catalogue') + '.' + h.like, lang) || {})[field];
+}
 /** Gives the entries of a list their live texts from src/i18n/locales/<lang>/<space>.json. */
 export function bindCatalogue(list, space) {
   spaces.set(list, space);
   for (const h of list) {
     const key = space + '.' + h.id;
-    bindText(h, key, TEXTS);
+    for (const f of TEXTS) Object.defineProperty(h, f, { enumerable: true, configurable: true, get: () => textOf(h, space, f) });
     for (const c of h.connects) Object.defineProperty(c, 'how', { enumerable: true, configurable: true, get: () => raw(key + '.connects.' + c.to) });
   }
   return list;
@@ -270,10 +282,11 @@ export const isBound = (list) => spaces.has(list);
 
 /** Plain copy of a catalogue with the texts of one language, whatever language is selected. */
 export function catalogueIn(lang, list = HOTSPOTS) {
+  const space = spaces.get(list);
   return list.map((h) => {
-    const texts = raw(spaces.get(list) + '.' + h.id, lang) || {};
-    const copy = { ...h, connects: h.connects.map((c) => ({ to: c.to, how: texts.connects && texts.connects[c.to] })) };
-    for (const f of TEXTS) copy[f] = texts[f];
+    const links = (raw(space + '.' + h.id, lang) || {}).connects || {};
+    const copy = { ...h, connects: h.connects.map((c) => ({ to: c.to, how: links[c.to] })) };
+    for (const f of TEXTS) copy[f] = textOf(h, space, f, lang);
     return copy;
   });
 }

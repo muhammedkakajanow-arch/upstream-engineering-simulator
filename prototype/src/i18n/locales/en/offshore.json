@@ -1,15 +1,1725 @@
 {
  "systems": {
+  "structure": "Structure and foundation",
+  "process": "Oil and gas process",
+  "safety": "Safety and rescue",
+  "living": "Life on board",
   "lifting": "Lifting",
   "supply": "Supply by sea"
  },
  "areas": {
+  "drillfloor": "Drill floor and derrick",
+  "cantilever": "Cantilever",
+  "rigdeck": "Main deck of the rig",
+  "hull": "Inside the hull",
+  "living": "Living area",
+  "lowerdeck": "Lower deck",
+  "processdeck": "Process deck",
   "topdeck": "Upper deck",
-  "sea": "Beside the platform"
+  "sea": "Beside the platform",
+  "seabed": "Under water"
+ },
+ "hs-ju-derrick": {
+  "label": "Derrick",
+  "title": "Derrick",
+  "ask": "the derrick",
+  "what": "A tower of steel lattice above the well. The crown block sits at its top, and the top drive travels up and down inside it.",
+  "purpose": "Carries the weight of the drill string. It is tall so that long stands of pipe can be pulled out of the well.",
+  "who": "The derrickhand works high up in the derrick while pipe is moved. The rig mechanic inspects the steel.",
+  "parts": [
+   {
+    "name": "Legs",
+    "text": "Four corner columns that pass the load down to the drill floor."
+   },
+   {
+    "name": "Braces",
+    "text": "Slanting bars that keep the tower stiff in the wind."
+   },
+   {
+    "name": "Floodlights",
+    "text": "Light the work at night."
+   }
+  ],
+  "connects": {
+   "hs-ju-crown": "Carries the crown block at its top",
+   "hs-ju-drill-floor": "Stands on the drill floor",
+   "hs-ju-cantilever": "Moves together with the cantilever"
+  },
+  "synonyms": [
+   "derrick",
+   "tower",
+   "mast",
+   "drilling tower",
+   "lattice tower",
+   "rig tower"
+  ]
+ },
+ "hs-ju-crown": {
+  "ask": "the crown block",
+  "what": "A fixed block with sheaves at the very top of the derrick.",
+  "parts": [
+   {
+    "name": "Sheaves",
+    "text": "Grooved wheels that the line runs over."
+   },
+   {
+    "name": "Frame",
+    "text": "Passes the weight of the drill string to the legs of the derrick."
+   }
+  ],
+  "connects": {
+   "hs-ju-drawworks": "Receives the drilling line from the drawworks",
+   "hs-ju-top-drive": "Holds the traveling block with the top drive on the line",
+   "hs-ju-derrick": "Rests on the top of the derrick"
+  }
+ },
+ "hs-ju-drawworks": {
+  "ask": "the drawworks",
+  "connects": {
+   "hs-ju-crown": "Pulls the line over the crown block",
+   "hs-ju-top-drive": "Raises and lowers the top drive",
+   "hs-ju-engines": "Gets power for its motors from the power plant"
+  }
+ },
+ "hs-ju-top-drive": {
+  "ask": "the top drive",
+  "what": "A motor with a gearbox that hangs from the traveling block. It travels up and down on guide rails inside the derrick.",
+  "connects": {
+   "hs-ju-standpipe": "Receives mud from the standpipe through the hose",
+   "hs-ju-drawworks": "Is raised and lowered on the drilling line by the drawworks",
+   "hs-ju-cabin": "The driller controls it from the cabin"
+  }
+ },
+ "hs-ju-cabin": {
+  "ask": "the driller's cabin",
+  "connects": {
+   "hs-ju-drawworks": "Controls the drawworks",
+   "hs-ju-top-drive": "Controls the top drive",
+   "hs-ju-mud-pumps": "Controls the output of the mud pumps"
+  }
+ },
+ "hs-ju-standpipe": {
+  "ask": "the standpipe",
+  "what": "A vertical high-pressure pipe that runs up the derrick. The flexible rotary hose is connected at its top and leads to the top drive.",
+  "parts": [
+   {
+    "name": "Standpipe",
+    "text": "A steel pipe fastened along a leg of the derrick."
+   },
+   {
+    "name": "Gate valve",
+    "text": "Shuts off the line at the level of the drill floor."
+   },
+   {
+    "name": "Pressure gauge",
+    "text": "Shows the pressure at which mud enters the drill string."
+   },
+   {
+    "name": "Rotary hose",
+    "text": "A flexible high-pressure hose. It bends as the top drive travels up and down."
+   }
+  ],
+  "connects": {
+   "hs-ju-top-drive": "Sends mud through the hose to the top drive",
+   "hs-ju-mud-pumps": "Receives mud from the mud pumps"
+  }
+ },
+ "hs-ju-drill-floor": {
+  "label": "Drill floor",
+  "title": "Drill floor",
+  "ask": "the drill floor",
+  "what": "The crew's work platform at the outer end of the cantilever. In its center is the rotary table with an opening through which the drill string goes down into the well.",
+  "parts": [
+   {
+    "name": "Rotary table",
+    "text": "The round table in the center of the floor, directly above the well."
+   },
+   {
+    "name": "Slips",
+    "text": "Grip the pipe and hold the drill string suspended. They are not shown in the model."
+   },
+   {
+    "name": "Tongs",
+    "text": "Used to tighten and loosen the threaded joints. They are not shown in the model."
+   }
+  ],
+  "connects": {
+   "hs-ju-pipe-deck": "Receives pipe from the pipe deck",
+   "hs-ju-cabin": "The driller directs the work on the floor from the cabin",
+   "hs-ju-bop": "The blowout preventers stand directly below it"
+  }
+ },
+ "hs-ju-bop": {
+  "ask": "the blowout preventer",
+  "what": "A set of ram preventers with an annular preventer above them. On this rig it stands on its own deck below the drill floor, high above the water.",
+  "purpose": "Makes it possible to seal the well quickly if formation fluid, which means gas, oil or water, starts to flow into it. Because it stands above the sea, the crew can reach it without diving.",
+  "connects": {
+   "hs-ju-conductor": "Sits on top of the pipe that goes down to the seabed",
+   "hs-ju-choke": "When the preventers are closed, the flow goes to the choke manifold",
+   "hs-ju-accumulator": "Is closed by the pressure of hydraulic fluid from the control unit"
+  }
+ },
+ "hs-ju-cantilever": {
+  "label": "Cantilever",
+  "title": "Cantilever",
+  "ask": "the cantilever",
+  "what": "Two long steel beams that slide out over the edge of the hull. The drill floor and the derrick stand on their outer end.",
+  "purpose": "Brings the derrick over the well while the hull stays to one side. When it is moved a little, the rig can drill the next well without changing its place.",
+  "who": "The toolpusher and the barge engineer supervise the move. The rig mechanic looks after the jacks.",
+  "parts": [
+   {
+    "name": "Beams",
+    "text": "Carry the drill floor, the derrick and the pipe deck."
+   },
+   {
+    "name": "Skid rails",
+    "text": "The beams slide along them on the main deck."
+   },
+   {
+    "name": "Jacks",
+    "text": "Hydraulic cylinders that push the beams out and pull them in."
+   }
+  ],
+  "connects": {
+   "hs-ju-drill-floor": "Carries the drill floor at its outer end",
+   "hs-ju-pipe-deck": "Carries the pipe deck between its beams",
+   "hs-ju-hull": "Slides on rails on the hull"
+  },
+  "synonyms": [
+   "cantilever",
+   "cantilever beam",
+   "beams",
+   "skid rails",
+   "skidding",
+   "slide",
+   "overhang"
+  ]
+ },
+ "hs-ju-pipe-deck": {
+  "label": "Pipe deck",
+  "title": "Pipe deck",
+  "ask": "the pipe deck",
+  "what": "A flat deck on the cantilever where drill pipe and casing lie on racks. A long table in the middle, the catwalk, leads to the drill floor.",
+  "purpose": "Keeps the pipe close to the well, so that the next joint is always at hand.",
+  "who": "The deck crew sorts the pipe, and the floorhands take it over at the drill floor.",
+  "parts": [
+   {
+    "name": "Racks",
+    "text": "Beams with side posts, so that the pipe cannot roll away."
+   },
+   {
+    "name": "Catwalk",
+    "text": "The long table on which a joint of pipe is moved to the drill floor."
+   }
+  ],
+  "connects": {
+   "hs-ju-drill-floor": "Pipe goes from here to the drill floor",
+   "hs-ju-crane": "The deck cranes set the pipe down here"
+  },
+  "synonyms": [
+   "pipe deck",
+   "pipe rack",
+   "racks",
+   "catwalk",
+   "drill pipe",
+   "casing",
+   "joints",
+   "pipe"
+  ]
+ },
+ "hs-ju-shaker": {
+  "label": "Shale shakers",
+  "title": "Shale shakers",
+  "ask": "the shale shakers",
+  "what": "Two machines with vibrating screens beside the drill floor. The mud that returns from the well passes through them.",
+  "connects": {
+   "hs-ju-mud-pits": "Return cleaned mud to the pits in the hull",
+   "hs-ju-bop": "Receive the mud that comes up from the well"
+  }
+ },
+ "hs-ju-mud-pits": {
+  "label": "Mud pits",
+  "title": "Mud pits",
+  "ask": "the mud pits",
+  "what": "Open steel tanks inside the hull where the drilling mud is stored and prepared. Walkways lead over them.",
+  "purpose": "The pumps take mud from here, and it returns here after cleaning. The crew watches the level, because it shows how much mud there is in the whole circuit.",
+  "who": "The derrickhand watches the pits. The mud engineer checks the properties of the mud.",
+  "parts": [
+   {
+    "name": "Tanks",
+    "text": "Three tanks side by side. The mud in one can be cleaned while the pumps draw from another."
+   },
+   {
+    "name": "Agitators",
+    "text": "Motors on top turn blades in the mud, so that solids do not settle."
+   },
+   {
+    "name": "Walkway",
+    "text": "The crew crosses the tanks on it and looks at the mud."
+   }
+  ],
+  "connects": {
+   "hs-ju-mud-pumps": "Feed mud to the mud pumps",
+   "hs-ju-shaker": "Receive cleaned mud from the shale shakers",
+   "hs-ju-bulk-tanks": "Powder from the bulk tanks is mixed into the mud"
+  },
+  "synonyms": [
+   "mud pits",
+   "pits",
+   "mud tanks",
+   "mud pit room",
+   "active pit",
+   "agitators",
+   "mud storage"
+  ]
+ },
+ "hs-ju-mud-pumps": {
+  "label": "Mud pumps",
+  "title": "Mud pumps",
+  "ask": "the mud pumps",
+  "what": "Three high-pressure piston pumps in the pump room inside the hull. Electric motors drive them.",
+  "purpose": "Take mud from the pits and send it under pressure through the standpipe into the drill string. They work one at a time or together.",
+  "who": "The driller controls the pumps from the cabin. The derrickhand and the rig mechanic look after their condition.",
+  "connects": {
+   "hs-ju-standpipe": "Send mud to the standpipe",
+   "hs-ju-mud-pits": "Take mud from the pits",
+   "hs-ju-engines": "Get power for their motors from the power plant"
+  },
+  "synonyms": [
+   "mud pumps",
+   "mud pump",
+   "pump room",
+   "pumps",
+   "triplex pump",
+   "piston pump",
+   "high-pressure pump"
+  ]
+ },
+ "hs-ju-bulk-tanks": {
+  "label": "Bulk tanks",
+  "title": "Bulk tanks",
+  "ask": "the bulk tanks",
+  "what": "Tall closed tanks for dry powder: barite and bentonite for the mud, and cement for the well.",
+  "purpose": "Keep the powder dry until it is needed. Compressed air moves it through pipes to the place where it is mixed.",
+  "who": "The deck crew connects the hoses when the tanks are filled. The mud engineer says what is needed for the mud.",
+  "parts": [
+   {
+    "name": "Tanks",
+    "text": "Closed on all sides, so that no water gets in."
+   },
+   {
+    "name": "Air line",
+    "text": "Compressed air loosens the powder and carries it along."
+   }
+  ],
+  "connects": {
+   "hs-ju-mud-pits": "Barite and bentonite from here go into the mud"
+  },
+  "synonyms": [
+   "bulk tanks",
+   "silos",
+   "bulk storage",
+   "barite",
+   "bentonite",
+   "cement",
+   "dry powder"
+  ]
+ },
+ "hs-ju-choke": {
+  "ask": "the choke manifold",
+  "connects": {
+   "hs-ju-separator": "Sends the flow to the mud-gas separator",
+   "hs-ju-bop": "Receives the flow from the blowout preventer stack"
+  }
+ },
+ "hs-ju-accumulator": {
+  "ask": "the control unit of the preventers",
+  "connects": {
+   "hs-ju-bop": "Supplies hydraulic fluid under pressure to the blowout preventers"
+  }
+ },
+ "hs-ju-separator": {
+  "ask": "the gas separator",
+  "purpose": "Separates gas from the mud that comes from the choke manifold. The gas is led away high above the deck, and the mud returns to the pits. The operation of the separator is not simulated in this prototype.",
+  "parts": [
+   {
+    "name": "Baffles",
+    "text": "Mud spreads over them in a thin layer and gives up its gas faster."
+   },
+   {
+    "name": "Gas line",
+    "text": "Leaves from the top and leads the gas away from the people."
+   },
+   {
+    "name": "Mud line",
+    "text": "Leaves from the bottom and returns mud to the pits."
+   }
+  ],
+  "connects": {
+   "hs-ju-mud-pits": "Returns mud to the pits",
+   "hs-ju-choke": "Receives the flow from the choke manifold"
+  }
+ },
+ "hs-ju-burner": {
+  "label": "Burner boom",
+  "title": "Burner boom",
+  "ask": "the burner boom",
+  "what": "A long lattice boom that is folded out over the side, with a burner at its end.",
+  "purpose": "When a new well is tested, the oil and gas that come up are burned here, far from the people.",
+  "who": "The well test crew works with it. For most of the time it is not in use.",
+  "parts": [
+   {
+    "name": "Boom",
+    "text": "Holds the burner far out over the sea."
+   },
+   {
+    "name": "Burner head",
+    "text": "Mixes the oil and gas with air so that they burn well."
+   },
+   {
+    "name": "Lines",
+    "text": "Bring oil, gas, air and water to the burner."
+   }
+  ],
+  "connects": {
+   "hs-ju-hull": "Is fixed to the edge of the hull",
+   "hs-ju-quarters": "Stands at the other end of the rig, away from the living quarters"
+  },
+  "synonyms": [
+   "burner boom",
+   "burner",
+   "flare boom",
+   "flare",
+   "well test",
+   "test burner"
+  ]
+ },
+ "hs-ju-engines": {
+  "label": "Power plant",
+  "title": "Power plant",
+  "ask": "the power plant",
+  "what": "Diesel engines with generators stand in the hull below this place. On deck one sees their coolers and exhaust stacks.",
+  "purpose": "Produces the electricity for the whole rig: for drilling, for jacking and for the living quarters.",
+  "who": "The motorman looks after the engines. The rig electrician is responsible for the electrical part.",
+  "parts": [
+   {
+    "name": "Engines",
+    "text": "Burn diesel fuel and turn the generators. They stand below deck and are not shown in the model."
+   },
+   {
+    "name": "Coolers",
+    "text": "Fans blow air through them and carry the heat away."
+   },
+   {
+    "name": "Exhaust stacks",
+    "text": "Carry the exhaust gases up above the deck."
+   }
+  ],
+  "connects": {
+   "hs-ju-drawworks": "Sends power to the drawworks",
+   "hs-ju-mud-pumps": "Sends power to the mud pumps",
+   "hs-ju-jacking": "Sends power to the motors of the jacking system"
+  },
+  "synonyms": [
+   "power plant",
+   "engines",
+   "generators",
+   "diesel engines",
+   "engine room",
+   "exhaust",
+   "coolers",
+   "electricity"
+  ]
+ },
+ "hs-ju-hull": {
+  "label": "Hull",
+  "title": "Hull",
+  "ask": "the hull",
+  "what": "The floating body of the rig. Inside are the pump room, the mud pits, tanks and stores.",
+  "purpose": "Carries the whole rig while tugs tow it to a new place. On location it climbs up the legs and stands clear of the waves.",
+  "who": "The barge engineer is responsible for the hull, its tanks and its balance.",
+  "parts": [
+   {
+    "name": "Main deck",
+    "text": "The large upper surface with cranes, stores and the cantilever."
+   },
+   {
+    "name": "Rooms below deck",
+    "text": "The pumps, the mud pits and the engines are down here."
+   },
+   {
+    "name": "Preload tanks",
+    "text": "Before the work starts they are filled with sea water. The extra weight presses the legs firmly into the seabed."
+   }
+  ],
+  "connects": {
+   "hs-ju-legs": "Stands on the three legs",
+   "hs-ju-jacking": "Climbs up and down with the jacking system",
+   "hs-ju-cantilever": "Carries the cantilever on rails"
+  },
+  "synonyms": [
+   "hull",
+   "barge",
+   "pontoon",
+   "body",
+   "main deck",
+   "jack-up",
+   "jackup",
+   "preload tanks"
+  ]
+ },
+ "hs-ju-legs": {
+  "label": "Legs",
+  "title": "Legs of the rig",
+  "ask": "the legs of the rig",
+  "what": "Three tall lattice legs. They pass through the hull and the water and stand on the seabed.",
+  "purpose": "Hold the hull above the waves. When the rig is towed to another place, the legs are pulled up and rise high above the deck.",
+  "who": "The barge engineer watches how much load each leg carries.",
+  "parts": [
+   {
+    "name": "Chords",
+    "text": "The three strong corner tubes of each leg."
+   },
+   {
+    "name": "Braces",
+    "text": "Thinner tubes that join the chords into a stiff lattice. Waves pass through between them."
+   },
+   {
+    "name": "Racks",
+    "text": "Rows of teeth along the chords. The gear wheels of the jacking system climb on them."
+   }
+  ],
+  "connects": {
+   "hs-ju-jacking": "The jacking system grips their teeth",
+   "hs-ju-spudcans": "End in wide feet in the seabed",
+   "hs-ju-hull": "Carry the hull"
+  },
+  "synonyms": [
+   "legs",
+   "leg",
+   "jack-up legs",
+   "lattice legs",
+   "truss legs",
+   "chords",
+   "rack",
+   "supports"
+  ]
+ },
+ "hs-ju-jacking": {
+  "label": "Jacking system",
+  "title": "Jacking system",
+  "ask": "the jacking system",
+  "what": "Cases with electric motors and gear wheels around each leg. The wheels grip the teeth along the leg.",
+  "purpose": "Lifts the hull out of the water along the legs, or pulls the legs up when the rig is going to move.",
+  "who": "The barge engineer runs the jacking from the control room. The mechanic and the electrician look after the motors and the gears.",
+  "parts": [
+   {
+    "name": "Motors with gearboxes",
+    "text": "Turn slowly and with great force."
+   },
+   {
+    "name": "Pinions",
+    "text": "Gear wheels that climb along the teeth of the leg."
+   },
+   {
+    "name": "Case",
+    "text": "Holds the wheels and passes their force to the hull."
+   }
+  ],
+  "connects": {
+   "hs-ju-legs": "Climbs along the teeth of the legs",
+   "hs-ju-engines": "Gets electricity from the power plant",
+   "hs-ju-control": "Is controlled from the control room"
+  },
+  "synonyms": [
+   "jacking system",
+   "jacks",
+   "jacking",
+   "pinions",
+   "rack and pinion",
+   "jack case",
+   "jack house",
+   "elevating system"
+  ]
+ },
+ "hs-ju-crane": {
+  "label": "Deck crane",
+  "title": "Deck crane",
+  "ask": "the deck crane",
+  "what": "A crane on a fixed column at the edge of the deck. There is one on each side, and together they reach most of the rig.",
+  "purpose": "Lifts pipe, containers and machines from a supply vessel and moves them about the deck.",
+  "who": "The crane operator sits in the cab. A signaller on the deck guides each lift.",
+  "parts": [
+   {
+    "name": "Pedestal",
+    "text": "The fixed column that carries the crane."
+   },
+   {
+    "name": "Crane house",
+    "text": "Turns on the pedestal, with the cab and the winches."
+   },
+   {
+    "name": "Boom",
+    "text": "A long lattice arm that is raised and lowered."
+   }
+  ],
+  "connects": {
+   "hs-ju-pipe-deck": "Sets pipe down on the pipe deck",
+   "hs-ju-hull": "Its column is built into the hull"
+  },
+  "synonyms": [
+   "deck crane",
+   "crane",
+   "pedestal crane",
+   "boom",
+   "crane operator",
+   "lifting"
+  ]
+ },
+ "hs-ju-quarters": {
+  "label": "Living quarters",
+  "title": "Living quarters",
+  "ask": "the living quarters",
+  "what": "A block of several floors with cabins, a dining room, a sick bay and offices.",
+  "purpose": "The crew lives here for weeks at a time. Work goes on day and night, so one shift sleeps while the other one drills.",
+  "who": "Cooks and stewards look after everybody. A medic is always aboard.",
+  "parts": [
+   {
+    "name": "Cabins",
+    "text": "Small rooms where people sleep between their shifts."
+   },
+   {
+    "name": "Dining room",
+    "text": "The whole crew eats here. It is called the galley."
+   },
+   {
+    "name": "Offices",
+    "text": "The work is planned here together with the people on shore."
+   }
+  ],
+  "connects": {
+   "hs-ju-helideck": "People arrive on the helideck beside it",
+   "hs-ju-lifeboats": "The lifeboats are close to its doors",
+   "hs-ju-control": "The control room is on its top floor"
+  },
+  "synonyms": [
+   "living quarters",
+   "accommodation",
+   "quarters",
+   "cabins",
+   "galley",
+   "dining room",
+   "sick bay",
+   "offices"
+  ]
+ },
+ "hs-ju-control": {
+  "label": "Control room",
+  "title": "Barge control room",
+  "ask": "the barge control room",
+  "what": "A room with a wide window over the main deck, high up on the living quarters.",
+  "purpose": "From here the crew watches the legs, the level of the hull, the tanks and the alarms, and talks by radio with vessels and helicopters.",
+  "who": "The barge engineer and the control room operator on duty work here.",
+  "parts": [
+   {
+    "name": "Wide window",
+    "text": "Shows the main deck, the cranes and the derrick."
+   },
+   {
+    "name": "Panels",
+    "text": "Show the state of the legs, the tanks and the alarms."
+   },
+   {
+    "name": "Radio",
+    "text": "Connects the rig with vessels, helicopters and the shore."
+   }
+  ],
+  "connects": {
+   "hs-ju-jacking": "Controls the jacking system",
+   "hs-ju-quarters": "Is on the top floor of the living quarters",
+   "hs-ju-helideck": "Speaks with helicopters by radio"
+  },
+  "synonyms": [
+   "control room",
+   "barge control room",
+   "bridge",
+   "ballast control",
+   "radio room",
+   "wheelhouse"
+  ]
+ },
+ "hs-ju-helideck": {
+  "label": "Helideck",
+  "title": "Helideck",
+  "ask": "the helideck",
+  "what": "A landing deck for helicopters that reaches out over the bow, higher than the main deck.",
+  "purpose": "Helicopters bring the crew and urgent parts. If someone falls ill, a helicopter takes them to a hospital.",
+  "who": "A landing officer and trained helpers receive every flight.",
+  "parts": [
+   {
+    "name": "Markings",
+    "text": "The circle and the letter show the pilot where to land."
+   },
+   {
+    "name": "Safety net",
+    "text": "Lies around the edge and catches a person who falls."
+   },
+   {
+    "name": "Edge lights",
+    "text": "Show the outline of the deck at night."
+   },
+   {
+    "name": "Windsock",
+    "text": "Shows the pilot where the wind comes from."
+   }
+  ],
+  "connects": {
+   "hs-ju-quarters": "Stairs lead down to the living quarters"
+  },
+  "synonyms": [
+   "helideck",
+   "helicopter deck",
+   "helipad",
+   "landing deck",
+   "helicopter",
+   "heliport"
+  ]
+ },
+ "hs-ju-lifeboats": {
+  "label": "Lifeboats",
+  "title": "Lifeboats",
+  "ask": "the lifeboats",
+  "what": "Closed boats that hang from davits at the edge of the deck, on both sides of the rig.",
+  "purpose": "Let everybody leave the rig if it becomes too dangerous to stay. The closed cabin protects people from waves and heat.",
+  "who": "Everybody aboard has a place in a boat and takes part in drills. Trained crew members steer the boats.",
+  "parts": [
+   {
+    "name": "Closed cabin",
+    "text": "People sit inside, strapped into their seats."
+   },
+   {
+    "name": "Davit",
+    "text": "The frame that lowers the boat to the water."
+   },
+   {
+    "name": "Life rafts",
+    "text": "Lie folded in white canisters and inflate in the water."
+   }
+  ],
+  "connects": {
+   "hs-ju-quarters": "Hang close to the living quarters"
+  },
+  "synonyms": [
+   "lifeboats",
+   "lifeboat",
+   "life boat",
+   "rescue boat",
+   "davit",
+   "evacuation",
+   "life raft"
+  ]
+ },
+ "hs-ju-conductor": {
+  "label": "Conductor",
+  "title": "Conductor pipe",
+  "ask": "the conductor pipe",
+  "what": "A wide steel pipe that goes from the rig through the water into the seabed. The well is drilled through it.",
+  "purpose": "Keeps the well apart from the sea: the mud comes back up inside it and does not get into the water.",
+  "who": "The drilling crew sets it at the start of a well. Under water it is inspected with a remotely operated vehicle.",
+  "parts": [
+   {
+    "name": "Pipe wall",
+    "text": "Thick steel that withstands waves and currents."
+   },
+   {
+    "name": "Space inside",
+    "text": "The drill string turns here, and the mud rises around it."
+   }
+  ],
+  "connects": {
+   "hs-ju-bop": "Carries the blowout preventers at its upper end",
+   "hs-ju-seabed": "Is fixed in the seabed"
+  },
+  "synonyms": [
+   "conductor",
+   "conductor pipe",
+   "drive pipe",
+   "riser",
+   "well pipe",
+   "marine conductor"
+  ]
+ },
+ "hs-ju-spudcans": {
+  "label": "Spud cans",
+  "title": "Spud cans",
+  "ask": "the spud cans",
+  "what": "Wide pointed feet at the lower ends of the legs. They have sunk into the seabed, so only the leg above them can be seen.",
+  "purpose": "Spread the weight of the rig over a large area, so that the legs stand firmly.",
+  "who": "Before a rig comes, engineers study the seabed to find out how deep the feet will sink.",
+  "parts": [
+   {
+    "name": "Point",
+    "text": "Goes into the ground first and keeps the foot from sliding."
+   },
+   {
+    "name": "Wide body",
+    "text": "Rests on the soil and carries the load."
+   }
+  ],
+  "connects": {
+   "hs-ju-legs": "Carry the legs of the rig",
+   "hs-ju-seabed": "Rest in the soil of the seabed"
+  },
+  "synonyms": [
+   "spud cans",
+   "spudcan",
+   "spudcans",
+   "footing",
+   "feet",
+   "foot",
+   "leg footing"
+  ]
+ },
+ "hs-ju-seabed": {
+  "label": "Seabed",
+  "title": "Seabed",
+  "ask": "the seabed",
+  "what": "The bottom of the sea. Sand and soft mud lie on top, and older layers of rock lie below them.",
+  "purpose": "The legs of the rig and the piles of the platform stand in it. The well begins here and goes down into the rock.",
+  "who": "Survey vessels map the seabed before a rig comes or a platform is built.",
+  "parts": [
+   {
+    "name": "Soft layer",
+    "text": "Sand and mud that currents move about."
+   },
+   {
+    "name": "Rock below",
+    "text": "Layers that were laid down long ago. The oil and gas are in them."
+   }
+  ],
+  "connects": {
+   "hs-ju-spudcans": "Holds the feet of the rig",
+   "hs-ju-conductor": "The well goes into the ground here"
+  },
+  "synonyms": [
+   "seabed",
+   "sea floor",
+   "seafloor",
+   "sea bottom",
+   "bottom",
+   "mudline",
+   "soil"
+  ]
+ },
+ "hs-pf-wells": {
+  "label": "Wells",
+  "title": "Wellheads with christmas trees",
+  "ask": "the wellheads",
+  "what": "Six wells end here. On each of them stands a christmas tree, an assembly of valves.",
+  "purpose": "Lets oil and gas out of the well in a controlled way and can shut the well completely.",
+  "who": "The production operators check the pressure and open and close the valves. Most of the time the control room does it from a distance.",
+  "parts": [
+   {
+    "name": "Main valves",
+    "text": "Shut off the whole well. They sit one above the other."
+   },
+   {
+    "name": "Wing valve",
+    "text": "Opens the way to the side, into the flow line."
+   },
+   {
+    "name": "Choke",
+    "text": "Narrows the path and so sets how much flows out of the well."
+   }
+  ],
+  "connects": {
+   "hs-pf-manifold": "Send oil and gas to the manifold",
+   "hs-pf-well-panel": "Their safety valves are held open from the panel",
+   "hs-pf-conductors": "Stand on the pipes that come up from the seabed"
+  },
+  "synonyms": [
+   "wells",
+   "wellhead",
+   "wellheads",
+   "christmas tree",
+   "christmas trees",
+   "xmas tree",
+   "well bay",
+   "production wells"
+  ]
+ },
+ "hs-pf-well-panel": {
+  "label": "Well panel",
+  "title": "Wellhead control panel",
+  "ask": "the wellhead control panel",
+  "what": "A cabinet with gauges and buttons for every well. Thin pipes with hydraulic fluid lead from it to the safety valves.",
+  "purpose": "Its pressure holds the safety valves of the wells open. If the pressure is lost, the valves close by themselves.",
+  "who": "The production operators watch it. An instrument technician maintains it.",
+  "parts": [
+   {
+    "name": "Gauges",
+    "text": "Show the pressure that holds the valves open."
+   },
+   {
+    "name": "Buttons",
+    "text": "Shut one well or all of them."
+   },
+   {
+    "name": "Hydraulic lines",
+    "text": "Thin pipes to the valves."
+   }
+  ],
+  "connects": {
+   "hs-pf-wells": "Holds the safety valves of the wells open",
+   "hs-pf-control": "Reports to the control room"
+  },
+  "synonyms": [
+   "well panel",
+   "wellhead control panel",
+   "hydraulic panel",
+   "control panel",
+   "safety valves",
+   "shutdown"
+  ]
+ },
+ "hs-pf-manifold": {
+  "label": "Manifold",
+  "title": "Production manifold",
+  "ask": "the production manifold",
+  "what": "Two large pipes that the flow lines of all wells lead into. Valves choose the pipe for each well.",
+  "purpose": "Collects oil and gas from the wells and sends them to the separators. One well at a time can be sent to the test separator.",
+  "who": "The production operators choose which well goes where.",
+  "parts": [
+   {
+    "name": "Production header",
+    "text": "The larger pipe. It takes the flow of most wells."
+   },
+   {
+    "name": "Test header",
+    "text": "The smaller pipe. It leads to the test separator."
+   },
+   {
+    "name": "Valves",
+    "text": "Two for each well, one towards each pipe."
+   }
+  ],
+  "connects": {
+   "hs-pf-wells": "Receives oil and gas from the wells",
+   "hs-pf-separators": "Sends the flow up to the separators",
+   "hs-pf-test-separator": "Sends one well to the test separator"
+  },
+  "synonyms": [
+   "manifold",
+   "production manifold",
+   "header",
+   "headers",
+   "flow lines",
+   "flowlines",
+   "valves"
+  ]
+ },
+ "hs-pf-test-separator": {
+  "label": "Test separator",
+  "title": "Test separator",
+  "ask": "the test separator",
+  "what": "A smaller separator that receives the flow of only one well.",
+  "purpose": "Shows how much oil, gas and water a single well gives. The wells are tested one after another.",
+  "who": "The production operators run the tests. Engineers on shore use the results.",
+  "parts": [
+   {
+    "name": "Vessel",
+    "text": "Oil, gas and water part from each other inside."
+   },
+   {
+    "name": "Meters",
+    "text": "Measure each of the three flows."
+   }
+  ],
+  "connects": {
+   "hs-pf-manifold": "Receives one well from the manifold",
+   "hs-pf-separators": "Works like the large separators above it"
+  },
+  "synonyms": [
+   "test separator",
+   "well test",
+   "well testing",
+   "small separator",
+   "measuring separator"
+  ]
+ },
+ "hs-pf-water": {
+  "label": "Water treatment",
+  "title": "Produced water treatment",
+  "ask": "the produced water treatment",
+  "what": "Water comes up from the wells together with the oil. Here the last drops of oil are taken out of it.",
+  "purpose": "Cleans the water before it goes into the sea or back into the rock. The oil that is caught returns to the process.",
+  "who": "The production operators look after it. A laboratory checks samples of the water.",
+  "parts": [
+   {
+    "name": "Cyclones",
+    "text": "Narrow green tubes. The water spins inside, and the lighter oil gathers in the middle."
+   },
+   {
+    "name": "Flotation tank",
+    "text": "Small gas bubbles lift the oil drops to the surface."
+   }
+  ],
+  "connects": {
+   "hs-pf-separators": "Receives water from the separators"
+  },
+  "synonyms": [
+   "water treatment",
+   "produced water",
+   "cyclones",
+   "hydrocyclone",
+   "flotation",
+   "oily water",
+   "clean water"
+  ]
+ },
+ "hs-pf-export-pumps": {
+  "label": "Export pumps",
+  "title": "Export pumps",
+  "ask": "the export pumps",
+  "what": "Three electric pumps side by side. A wide pipe brings them the oil from the separators.",
+  "purpose": "Push the oil through the long pipeline to the shore or to another platform. One of them can rest while the others work.",
+  "who": "The control room starts and stops them. The platform mechanic maintains them.",
+  "parts": [
+   {
+    "name": "Electric motor",
+    "text": "Turns the shaft of the pump."
+   },
+   {
+    "name": "Pump",
+    "text": "A wheel with blades throws the oil outward and so raises its pressure."
+   },
+   {
+    "name": "Frame",
+    "text": "Holds pump and motor exactly in line."
+   }
+  ],
+  "connects": {
+   "hs-pf-separators": "Take oil from the separators",
+   "hs-pf-metering": "Send oil through the meters",
+   "hs-pf-pipeline": "Push oil through the pipeline"
+  },
+  "synonyms": [
+   "export pumps",
+   "oil pumps",
+   "pumps",
+   "centrifugal pump",
+   "shipping pumps",
+   "transfer pumps"
+  ]
+ },
+ "hs-pf-metering": {
+  "label": "Metering",
+  "title": "Oil metering",
+  "ask": "the oil metering",
+  "what": "Several pipes side by side with a meter in each of them.",
+  "purpose": "Measures how much oil leaves the platform. The seller and the buyer must be able to trust this figure.",
+  "who": "An instrument technician checks the meters.",
+  "parts": [
+   {
+    "name": "Meters",
+    "text": "The blue boxes. The oil flows through them."
+   },
+   {
+    "name": "Valves",
+    "text": "Shut off one line while its meter is checked."
+   }
+  ],
+  "connects": {
+   "hs-pf-export-pumps": "Receives oil from the export pumps",
+   "hs-pf-launcher": "From here the oil goes to the start of the pipeline"
+  },
+  "synonyms": [
+   "metering",
+   "meters",
+   "flow meter",
+   "oil metering",
+   "fiscal metering",
+   "measuring skid"
+  ]
+ },
+ "hs-pf-launcher": {
+  "label": "Pig launcher",
+  "title": "Pig launcher",
+  "ask": "the pig launcher",
+  "what": "A wide piece of pipe with a door at its end. A cleaning tool, called a pig, is put in through the door.",
+  "purpose": "The oil pushes the pig through the whole pipeline. On its way it scrapes wax and dirt off the wall.",
+  "who": "The production operators load the pig. People on the other end take it out.",
+  "parts": [
+   {
+    "name": "Door",
+    "text": "Closes the end of the pipe tightly."
+   },
+   {
+    "name": "Wide barrel",
+    "text": "Gives room for the pig."
+   },
+   {
+    "name": "Main valve",
+    "text": "Opens the way into the pipeline."
+   }
+  ],
+  "connects": {
+   "hs-pf-pipeline": "Sends the pig into the pipeline",
+   "hs-pf-metering": "Receives oil from the meters"
+  },
+  "synonyms": [
+   "pig launcher",
+   "pig",
+   "pigging",
+   "scraper launcher",
+   "pipeline cleaning",
+   "launcher"
+  ]
+ },
+ "hs-pf-sea-pumps": {
+  "label": "Sea water pumps",
+  "title": "Sea water lift pumps",
+  "ask": "the sea water pumps",
+  "what": "Motors on long pipes that reach down into the sea. The filters stand next to them.",
+  "purpose": "Bring sea water up to the platform. It cools the equipment, washes the decks and fills the fire water lines.",
+  "who": "The platform mechanic maintains the pumps and cleans the filters.",
+  "parts": [
+   {
+    "name": "Motor",
+    "text": "Sits on deck and turns the long shaft of the pump."
+   },
+   {
+    "name": "Filters",
+    "text": "Hold back sand and small sea life."
+   }
+  ],
+  "connects": {
+   "hs-pf-exchangers": "Send cold water to the heat exchangers",
+   "hs-pf-fire-pump": "Keep the fire water lines full"
+  },
+  "synonyms": [
+   "sea water pumps",
+   "seawater pumps",
+   "lift pumps",
+   "sea water",
+   "cooling water",
+   "filters"
+  ]
+ },
+ "hs-pf-switch-room": {
+  "label": "Switch room",
+  "title": "Electrical switch room",
+  "ask": "the electrical switch room",
+  "what": "A closed room with rows of electrical cabinets.",
+  "purpose": "Takes the electricity from the generators and shares it out to motors, lights and cabins. Each cabinet can switch off its own part.",
+  "who": "Only the electricians work in here.",
+  "parts": [
+   {
+    "name": "Cabinets",
+    "text": "Hold switches and fuses for the machines of the platform."
+   },
+   {
+    "name": "Lamps on the doors",
+    "text": "Show what is switched on."
+   },
+   {
+    "name": "Cable trays",
+    "text": "Carry the cables below the ceiling."
+   }
+  ],
+  "connects": {
+   "hs-pf-generators": "Receives electricity from the generators",
+   "hs-pf-control": "The control room sees what is switched on"
+  },
+  "synonyms": [
+   "switch room",
+   "switchgear",
+   "electrical room",
+   "cabinets",
+   "switchboard",
+   "fuses"
+  ]
+ },
+ "hs-pf-fire-pump": {
+  "label": "Fire pump",
+  "title": "Fire water pump",
+  "ask": "the fire water pump",
+  "what": "A red pump with its own diesel engine.",
+  "purpose": "Presses sea water into the red ring of pipes around the decks. It has its own engine so that it works even when the electricity fails.",
+  "who": "The crew runs it at regular tests. In a fire it starts by itself.",
+  "parts": [
+   {
+    "name": "Diesel engine",
+    "text": "Turns the pump without electricity."
+   },
+   {
+    "name": "Red ring of pipes",
+    "text": "Leads water to every part of the platform."
+   },
+   {
+    "name": "Hose cabinets",
+    "text": "The red boxes on the decks. The hoses are inside."
+   }
+  ],
+  "connects": {
+   "hs-pf-sea-pumps": "The sea water pumps keep its lines full",
+   "hs-pf-firewall": "Protects the platform together with the fire wall"
+  },
+  "synonyms": [
+   "fire pump",
+   "fire water pump",
+   "firewater",
+   "fire fighting",
+   "fire hose",
+   "fire protection"
+  ]
+ },
+ "hs-pf-lifeboats": {
+  "ask": "the lifeboats of the platform",
+  "what": "Closed boats that hang at the edge of the lower deck, near the living quarters. Next to them is the green muster area, where everybody gathers in an alarm.",
+  "connects": {
+   "hs-pf-quarters": "Hang close to the living quarters"
+  }
+ },
+ "hs-pf-separators": {
+  "label": "Separators",
+  "title": "Separators",
+  "ask": "the separators",
+  "what": "Large steel vessels, one after the other. The mixture from the wells flows slowly through them.",
+  "purpose": "Separate oil, gas and water. The gas gathers at the top, the heavier water at the bottom, and the oil stays between them.",
+  "who": "The control room watches the levels inside. The production operators walk past and check them on the spot.",
+  "parts": [
+   {
+    "name": "First separator",
+    "text": "Receives the whole flow and takes out most of the gas and water."
+   },
+   {
+    "name": "Second separator",
+    "text": "Takes the rest of the gas out of the oil at a lower pressure."
+   },
+   {
+    "name": "Level gauges",
+    "text": "Show how high the oil and the water stand inside."
+   }
+  ],
+  "connects": {
+   "hs-pf-manifold": "Receive the flow from the manifold",
+   "hs-pf-compressors": "Give the gas to the compressors",
+   "hs-pf-export-pumps": "Give the oil to the export pumps"
+  },
+  "synonyms": [
+   "separators",
+   "separator",
+   "first separator",
+   "production separator",
+   "vessels",
+   "oil and gas separation",
+   "three-phase separator"
+  ]
+ },
+ "hs-pf-exchangers": {
+  "label": "Heat exchangers",
+  "title": "Heat exchangers",
+  "ask": "the heat exchangers",
+  "what": "Two long blue vessels, one above the other, with many thin tubes inside.",
+  "purpose": "Pass heat from one liquid to another without mixing them. Sea water, for example, takes away heat here.",
+  "who": "The platform mechanic opens and cleans them.",
+  "parts": [
+   {
+    "name": "Shell",
+    "text": "The outer vessel. One liquid flows here."
+   },
+   {
+    "name": "Tubes",
+    "text": "The other liquid flows inside them."
+   },
+   {
+    "name": "End covers",
+    "text": "Are taken off to clean the tubes."
+   }
+  ],
+  "connects": {
+   "hs-pf-sea-pumps": "Receive cold sea water",
+   "hs-pf-separators": "Stand beside the separators and belong to the same process"
+  },
+  "synonyms": [
+   "heat exchangers",
+   "heat exchanger",
+   "cooler",
+   "heater",
+   "tubes",
+   "shell and tube"
+  ]
+ },
+ "hs-pf-compressors": {
+  "label": "Compressors",
+  "title": "Gas compressors",
+  "ask": "the gas compressors",
+  "what": "Large machines with electric motors. In front of each stands a tall vessel that catches drops of liquid.",
+  "purpose": "Raise the pressure of the gas, so that it can flow through the pipeline or be sent back into the rock.",
+  "who": "The control room runs them. The platform mechanic watches for leaks, heat and vibration.",
+  "parts": [
+   {
+    "name": "Electric motor",
+    "text": "Drives the compressor."
+   },
+   {
+    "name": "Compressor",
+    "text": "Squeezes the gas together."
+   },
+   {
+    "name": "Scrubber",
+    "text": "The tall vessel. It takes drops out of the gas, because liquid would damage the machine."
+   }
+  ],
+  "connects": {
+   "hs-pf-separators": "Receive gas from the separators",
+   "hs-pf-coolers": "Send the hot gas to the coolers"
+  },
+  "synonyms": [
+   "compressors",
+   "compressor",
+   "gas compressor",
+   "gas compression",
+   "scrubber",
+   "suction drum"
+  ]
+ },
+ "hs-pf-chemicals": {
+  "label": "Chemicals",
+  "title": "Chemical tanks",
+  "ask": "the chemical tanks",
+  "what": "White tanks in steel frames. They come by ship and are exchanged when they are empty.",
+  "purpose": "Small amounts of the chemicals are pumped into the pipes. They protect the steel from rust and keep wax and foam away.",
+  "who": "The production operators change the tanks and wear protective clothing for it.",
+  "parts": [
+   {
+    "name": "Tank",
+    "text": "Made of plastic, so that the chemical does not attack it."
+   },
+   {
+    "name": "Frame",
+    "text": "Protects the tank while it is lifted and carried."
+   }
+  ],
+  "connects": {
+   "hs-pf-separators": "Help the separators to work well",
+   "hs-landing-area": "New tanks arrive by crane on the landing area"
+  },
+  "synonyms": [
+   "chemicals",
+   "chemical tanks",
+   "chemical injection",
+   "inhibitor",
+   "corrosion inhibitor",
+   "tote tanks"
+  ]
+ },
+ "hs-pf-firewall": {
+  "label": "Fire wall",
+  "title": "Fire wall",
+  "ask": "the fire wall",
+  "what": "A strong wall across the whole platform.",
+  "purpose": "Divides the platform. On one side are the wells and the oil and gas equipment, on the other side the control room and the living quarters. In a fire it gives people time to leave.",
+  "who": "Nobody operates it, but everybody keeps the passages in it clear.",
+  "parts": [
+   {
+    "name": "Steel plates",
+    "text": "Hold back flames and heat."
+   },
+   {
+    "name": "Passages",
+    "text": "The marked lanes lead through them."
+   }
+  ],
+  "connects": {
+   "hs-pf-control": "Protects the control room",
+   "hs-pf-quarters": "Protects the living quarters",
+   "hs-pf-fire-pump": "Works together with the fire water"
+  },
+  "synonyms": [
+   "fire wall",
+   "firewall",
+   "blast wall",
+   "safety wall",
+   "protection wall",
+   "barrier"
+  ]
+ },
+ "hs-pf-control": {
+  "label": "Control room",
+  "title": "Control room",
+  "ask": "the control room",
+  "what": "A quiet room with screens on the desks and on the wall. One can go in.",
+  "purpose": "The whole platform is watched from here day and night. If something goes wrong, the wells and the machines can be shut down from this room.",
+  "who": "At least one control room operator is always here. They talk by radio with the operators on the decks.",
+  "parts": [
+   {
+    "name": "Screens",
+    "text": "Show pressures, levels and alarms."
+   },
+   {
+    "name": "Desks",
+    "text": "Each operator watches a part of the platform."
+   },
+   {
+    "name": "Windows",
+    "text": "Look out over the process deck."
+   }
+  ],
+  "connects": {
+   "hs-pf-well-panel": "Can close the wells from a distance",
+   "hs-pf-separators": "Watches the levels in the separators",
+   "hs-pf-switch-room": "Sees which machines have electricity"
+  },
+  "synonyms": [
+   "control room",
+   "central control room",
+   "operators room",
+   "screens",
+   "monitoring",
+   "control desk"
+  ]
+ },
+ "hs-pf-generators": {
+  "label": "Generators",
+  "title": "Generators",
+  "ask": "the generators",
+  "what": "Two generator sets in closed boxes. Their air intakes and exhaust stacks rise above the upper deck.",
+  "purpose": "Produce the electricity for the whole platform. They can burn gas from the platform itself or diesel fuel.",
+  "who": "The platform mechanic looks after the engines, and the electrician looks after the generators.",
+  "parts": [
+   {
+    "name": "Engine",
+    "text": "Burns the fuel and turns the generator."
+   },
+   {
+    "name": "Generator",
+    "text": "Converts rotation into electric current."
+   },
+   {
+    "name": "Closed box",
+    "text": "Keeps the noise inside."
+   },
+   {
+    "name": "Exhaust stacks",
+    "text": "Carry the hot gases up above the deck."
+   }
+  ],
+  "connects": {
+   "hs-pf-switch-room": "Send electricity to the switch room"
+  },
+  "synonyms": [
+   "generators",
+   "generator",
+   "power generation",
+   "turbine",
+   "electricity",
+   "exhaust stacks"
+  ]
+ },
+ "hs-pf-coolers": {
+  "label": "Gas coolers",
+  "title": "Air coolers for gas",
+  "ask": "the gas coolers",
+  "what": "Large flat boxes on legs with fans inside. The gas flows through thin tubes with ribs.",
+  "purpose": "Cool the gas, because it becomes hot when a compressor squeezes it. The fans blow sea air past the tubes.",
+  "who": "The control room switches the fans on and off. The mechanic looks after their bearings and belts.",
+  "parts": [
+   {
+    "name": "Fans",
+    "text": "Move the air. There are two in every cooler."
+   },
+   {
+    "name": "Tubes with ribs",
+    "text": "The ribs give the heat to the air faster."
+   }
+  ],
+  "connects": {
+   "hs-pf-compressors": "Receive hot gas from the compressors",
+   "hs-pf-gas-drying": "Send cooled gas to the drying column"
+  },
+  "synonyms": [
+   "gas coolers",
+   "air coolers",
+   "coolers",
+   "cooler",
+   "fans",
+   "fin fan",
+   "fin-fan cooler"
+  ]
+ },
+ "hs-pf-gas-drying": {
+  "label": "Gas drying",
+  "title": "Gas drying column",
+  "ask": "the gas drying column",
+  "what": "The tallest column on the upper deck. Gas rises inside, and a liquid called glycol runs down against it.",
+  "purpose": "Takes the moisture out of the gas. Wet gas would cause rust and ice in the pipeline.",
+  "who": "The control room watches the process. The production operators check the glycol.",
+  "parts": [
+   {
+    "name": "Column",
+    "text": "Gas and glycol meet inside on many trays."
+   },
+   {
+    "name": "Heater",
+    "text": "Boils the water out of the glycol, so that it can be used again."
+   }
+  ],
+  "connects": {
+   "hs-pf-coolers": "Receives cooled gas",
+   "hs-pf-pipeline": "Dry gas goes into the pipeline"
+  },
+  "synonyms": [
+   "gas drying",
+   "gas dehydration",
+   "dehydration",
+   "glycol",
+   "glycol column",
+   "contactor",
+   "tower"
+  ]
+ },
+ "hs-pf-flare": {
+  "label": "Flare",
+  "title": "Flare boom",
+  "ask": "the flare boom",
+  "what": "A long lattice boom that reaches out over the sea, with a flame at its tip.",
+  "purpose": "Burns gas that cannot be used, for example when a part of the plant has to be emptied quickly. The flame is kept far from people and equipment.",
+  "who": "The control room watches the flame. Nobody works on the boom while it burns.",
+  "parts": [
+   {
+    "name": "Boom",
+    "text": "Holds the flame away from the platform."
+   },
+   {
+    "name": "Tip",
+    "text": "Mixes the gas with air so that it burns well."
+   },
+   {
+    "name": "Pilot flame",
+    "text": "A small flame that always burns and lights the gas."
+   }
+  ],
+  "connects": {
+   "hs-pf-flare-drum": "Receives gas without drops from the drum"
+  },
+  "synonyms": [
+   "flare",
+   "flare boom",
+   "flare stack",
+   "flame",
+   "burner",
+   "torch"
+  ]
+ },
+ "hs-pf-flare-drum": {
+  "label": "Flare drum",
+  "title": "Flare drum",
+  "ask": "the flare drum",
+  "what": "A large white vessel at the foot of the flare boom.",
+  "purpose": "Catches drops of oil and water before the gas goes to the flame. Without it, burning drops could fall into the sea.",
+  "who": "The control room watches the level in it. The liquid is pumped back into the process.",
+  "parts": [
+   {
+    "name": "Vessel",
+    "text": "The gas slows down inside, and the drops fall to the bottom."
+   },
+   {
+    "name": "Gas line",
+    "text": "Leads the clean gas to the boom."
+   }
+  ],
+  "connects": {
+   "hs-pf-flare": "Sends gas to the flare",
+   "hs-pf-separators": "Liquid from here goes back to the separators"
+  },
+  "synonyms": [
+   "flare drum",
+   "knockout drum",
+   "knock-out drum",
+   "flare vessel",
+   "liquid catcher",
+   "drum"
+  ]
+ },
+ "hs-pf-quarters": {
+  "ask": "the living quarters of the platform",
+  "what": "A block of several floors at the end of the platform, as far as possible from the wells. A fire wall stands between them.",
+  "connects": {
+   "hs-pf-helideck": "The helideck is above its roof",
+   "hs-pf-lifeboats": "The lifeboats hang below it",
+   "hs-pf-firewall": "Is protected by the fire wall"
+  }
+ },
+ "hs-pf-helideck": {
+  "ask": "the helideck of the platform",
+  "what": "A landing deck for helicopters above the living quarters, the highest open deck of the platform.",
+  "connects": {
+   "hs-pf-quarters": "Stairs lead down to the living quarters"
+  }
+ },
+ "hs-pf-boat-landing": {
+  "label": "Boat landing",
+  "title": "Boat landing",
+  "ask": "the boat landing",
+  "what": "A low platform between the legs, just above the water. Stairs lead from it up to the decks.",
+  "purpose": "People can step over here from a small boat in calm weather.",
+  "who": "A deck crew member helps people to step over. In high waves nobody uses it.",
+  "parts": [
+   {
+    "name": "Fenders",
+    "text": "Rubber tubes that take the push of the boat."
+   },
+   {
+    "name": "Swing ropes",
+    "text": "People hold on to them while they step over."
+   }
+  ],
+  "connects": {
+   "hs-pf-jacket": "Is fixed to the legs of the jacket"
+  },
+  "synonyms": [
+   "boat landing",
+   "landing stage",
+   "jetty",
+   "pier",
+   "fenders",
+   "crew boat"
+  ]
+ },
+ "hs-pf-jacket": {
+  "label": "Jacket",
+  "title": "Jacket",
+  "ask": "the jacket",
+  "what": "The steel lattice that carries the platform. It was built on land, brought here by barge and set down on the seabed.",
+  "purpose": "Holds the decks high above the waves and passes the whole load down to the piles.",
+  "who": "It is inspected under water with a remotely operated vehicle, which looks for cracks and worn anodes.",
+  "parts": [
+   {
+    "name": "Legs",
+    "text": "Large tubes that spread out towards the seabed, so that the platform stands wide."
+   },
+   {
+    "name": "Braces",
+    "text": "Join the legs into one stiff frame."
+   },
+   {
+    "name": "Anodes",
+    "text": "Blocks of light metal. Sea water eats them instead of the steel."
+   }
+  ],
+  "connects": {
+   "hs-pf-piles": "Is fastened to the seabed with piles",
+   "hs-pf-boat-landing": "Carries the boat landing just above the water",
+   "hs-pf-conductors": "Holds the pipes of the wells"
+  },
+  "synonyms": [
+   "jacket",
+   "steel jacket",
+   "platform legs",
+   "substructure",
+   "lattice",
+   "legs",
+   "anodes"
+  ]
+ },
+ "hs-pf-piles": {
+  "label": "Piles",
+  "title": "Piles",
+  "ask": "the piles",
+  "what": "Long steel tubes at the feet of the jacket, driven deep into the seabed.",
+  "purpose": "Nail the platform to the ground, so that wind and waves cannot push it over.",
+  "who": "They were driven in with an underwater hammer when the platform was built.",
+  "parts": [
+   {
+    "name": "Pile",
+    "text": "Goes much deeper than one can see."
+   },
+   {
+    "name": "Sleeve",
+    "text": "The short wide tube at the leg. The gap around the pile is filled with cement."
+   }
+  ],
+  "connects": {
+   "hs-pf-jacket": "Hold the jacket in its place"
+  },
+  "synonyms": [
+   "piles",
+   "pile",
+   "foundation",
+   "skirt piles",
+   "pile sleeve",
+   "anchoring"
+  ]
+ },
+ "hs-pf-conductors": {
+  "label": "Conductors",
+  "title": "Conductor pipes",
+  "ask": "the conductor pipes",
+  "what": "Six wide pipes, one for each well. They run from the lower deck through the water into the seabed.",
+  "purpose": "Protect the wells from waves and currents and keep the oil and gas apart from the sea.",
+  "who": "They are inspected together with the jacket.",
+  "parts": [
+   {
+    "name": "Pipe wall",
+    "text": "Thick steel, coated against rust."
+   },
+   {
+    "name": "Casing inside",
+    "text": "Narrower pipes in which the oil and gas come up."
+   }
+  ],
+  "connects": {
+   "hs-pf-wells": "Carry the wellheads on the lower deck",
+   "hs-pf-jacket": "Are held by the frames of the jacket"
+  },
+  "synonyms": [
+   "conductors",
+   "conductor pipes",
+   "well pipes",
+   "conductor",
+   "casing",
+   "well casing"
+  ]
+ },
+ "hs-pf-pipeline": {
+  "label": "Export pipeline",
+  "title": "Export pipelines",
+  "ask": "the export pipelines",
+  "what": "Two pipes that go down a leg of the jacket and away along the seabed: one for oil and one for gas.",
+  "purpose": "Carry the oil and the gas to the shore without a ship.",
+  "who": "The control room compares what goes in with what comes out. Survey vessels check the route from time to time.",
+  "parts": [
+   {
+    "name": "Riser",
+    "text": "The part that goes down along the leg."
+   },
+   {
+    "name": "Pipe on the seabed",
+    "text": "Lies on the ground or in a trench. A coat of concrete often keeps it down."
+   }
+  ],
+  "connects": {
+   "hs-pf-launcher": "The oil line begins at the pig launcher",
+   "hs-pf-gas-drying": "The gas line receives dry gas",
+   "hs-pf-jacket": "Go down along a leg of the jacket"
+  },
+  "synonyms": [
+   "pipeline",
+   "pipelines",
+   "export pipeline",
+   "export line",
+   "riser",
+   "subsea pipeline",
+   "oil line",
+   "gas line"
+  ]
  },
  "hs-pedestal-crane": {
   "label": "Platform crane",
   "title": "Pedestal crane",
+  "ask": "the platform crane",
   "what": "A crane on a fixed column at the edge of the platform. Its house turns, and its long boom reaches out over the sea.",
   "purpose": "Lifts cargo from the supply vessel onto the platform and sends empty containers and waste back.",
   "who": "The crane operator sits in the cab. A signaller on the deck guides each lift.",
@@ -50,6 +1760,7 @@
  "hs-landing-area": {
   "label": "Landing area",
   "title": "Cargo landing area",
+  "ask": "the cargo landing area",
   "what": "A marked free place on the upper deck. Nothing is stored here for long.",
   "purpose": "The crane sets its loads down here, away from the process equipment.",
   "who": "The deck crew keeps it clear and takes the slings off.",
@@ -79,6 +1790,7 @@
  "hs-supply-vessel": {
   "label": "Supply vessel",
   "title": "Platform supply vessel",
+  "ask": "the supply vessel",
   "what": "A ship with a long open cargo deck behind the bridge. It holds its place beside the platform with its own thrusters.",
   "purpose": "Brings containers, pipe, water, fuel and mud to the platform and takes waste and empty containers back.",
   "who": "The master and the officers keep the vessel in place. The deck crew attaches the loads.",

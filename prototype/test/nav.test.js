@@ -5,6 +5,7 @@ import { buildNavGrid, encodeNavGrid, decodeNavGrid, floorAt, nearestFloor, open
 import { createWalker, stepWalker, look, freeRun, openHeading, WALK } from '../src/nav/walker.js';
 import { rayBox, pickItem, frameBox, overlapShare } from '../src/nav/picking.js';
 import { VIEW_HINTS } from '../src/nav/views.js';
+import { OFFSHORE_HOTSPOTS } from '../src/learn/offshoreCatalogue.js';
 import { HOTSPOTS } from '../src/learn/equipmentCatalogue.js';
 import { CREW, CREW_OFFSHORE, CREW_PLATFORM, CREW_VESSEL, ROLES, crewCard, validateCrew } from '../src/learn/crewCatalogue.js';
 import { LANGS, DEFAULT_LANG, setLang } from '../src/i18n/i18n.js';
@@ -161,7 +162,7 @@ describe('picking and framing', () => {
       expect(d, h.id).toBeGreaterThan(4);
       expect(d, h.id).toBeLessThan(135);
     }
-    for (const id of Object.keys(VIEW_HINTS)) expect(by(id), id).toBeTruthy();
+    for (const id of Object.keys(VIEW_HINTS)) expect(by(id) || OFFSHORE_HOTSPOTS.find((h) => h.id === id), id).toBeTruthy();
   });
   it('looks from a side that nothing blocks', () => {
     const target = [[-1, 0, -1], [1, 2, 1]];

@@ -31,6 +31,8 @@ export default {
   /** Greetings and thanks, wherever they stand. */
   politeness: { greets: /(^| )(привет|приветствую|здравствуй|здравствуйте|добрый день|добрый вечер|доброе утро)(?= |$)/g, thanks: /(^| )(спасибо|благодарю)(?= |$)/g },
   isCommand: (t) => COMMAND_WORDS.has(t) || starts(COMMAND_STEMS)(t),
+  stationWords: starts(['буров', 'платформ', 'добыва', 'самоподъ', 'установк', 'морск', 'друг', 'весь', 'всю', 'вся', 'всей']),
+  stationOf: (tokens) => (tokens.some(starts(['платформ'])) && !tokens.some(starts(['буров', 'самоподъ'])) ? 'platform' : tokens.some(starts(['буров', 'самоподъ', 'установк', 'платформ'])) ? 'rig' : null),
   /** «буровая» alone is the whole rig, not one of the many things called «буровой» */
   isRig: starts(['буров']),
   isVague: starts(['буров']),
@@ -77,6 +79,7 @@ export default {
       game: has('игра', 'игру', 'игры', 'поигра', 'сыгра') || (has('найди', 'поиск', 'искать') && subject.length > 0 && subject.every(starts(['оборудован']))),
       level: has('легк', 'прост') ? 'easy' : has('обычн', 'сложн', 'трудн') ? 'normal' : undefined,
       walk: has('прогул', 'погуля', 'гуля', 'пешком', 'пройтись', 'походить', 'побродить') || phrase('от первого лица'),
+      dive: phrase('под воду', 'под водой', 'под море') || has('нырн', 'ныря', 'погруз') ? 'down' : phrase('на поверхность', 'над водой', 'из воды') || has('всплы', 'вынырн') ? 'up' : null,
       sets: has('включить', 'сделать', 'переключ'),
       night: has('ноч', 'стемн') || word('темно'),
       day: word('день', 'дня', 'днем', 'утро', 'светло') || has('дневн'),
@@ -102,7 +105,8 @@ export default {
       who: word('кто', 'кем', 'кого') || has('професси', 'должност'),
       connects: has('связан', 'соедин', 'подключ') || (word('куда', 'откуда') && (has('уход', 'поступа', 'попада', 'подает', 'переда') || word('идет', 'идут', 'течет'))),
       purpose: word('зачем', 'почему') || phrase('для чего') || has('назначен'),
-      parts: phrase('из чего', 'из каких') || has('устро', 'состо'),
+      // «устройство насоса» asks how it is built, «подъёмное устройство» is a name
+      parts: phrase('из чего', 'из каких') || has('состо') || tokens.some((t) => t.startsWith('устро') && !t.startsWith('устройств')) || (has('устройств') && !/(ное|ного|ному|ным|ных|ные) устройств/.test(line)),
       partWord: word('части', 'частей'),
     };
   },

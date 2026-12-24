@@ -38,7 +38,7 @@ const parts = chosen('switch,quick,failures');
   await t.p.waitForTimeout(2600);
   v = await t.state();
   ok('the loading notice is gone', await t.p.evaluate(() => document.getElementById('loadChip').hidden && window.__USE_DIAG.load().complete), await t.p.evaluate(() => window.__USE_DIAG.load()));
-  ok('exploring offshore: no onshore markers or search, but one can walk', v.step === 'explore' && v.markers === 0 && !v.search && v.walk && v.nav && v.chip.toLowerCase() === 'море', v);
+  ok('exploring offshore: its own markers and none of the land, search, and one can walk', v.step === 'explore' && v.markers === 30 && await t.p.evaluate(() => window.__USE_APP.hotspots.list.every((h) => /^hs-ju-/.test(h.id))) && v.search && v.walk && v.nav && v.chip.toLowerCase() === 'море', v);
   await t.shot('explore-offshore');
   await t.p.click('#xEnv');
   await t.p.waitForTimeout(300);

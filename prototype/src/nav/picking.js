@@ -45,17 +45,18 @@ export function pickItem(items, o, d, pad = 0.15) {
  * vfov, hfov: visible angles of the free screen area (radians). azimuth: current camera
  * azimuth around the target (0 = from +z). blockers: boxes that may hide the target; the
  * least hidden of several directions close to the current one is taken. hint: a fixed direction
- * { az, el, dist?, wide? } from views.js; wide < 1 moves closer to flat, wide objects.
+ * { az, el, dist?, wide?, max? } from views.js; wide < 1 moves closer to flat, wide objects, max is
+ * the farthest place from which nothing stands in between (m). low: height of ground or sea.
  */
-export function frameBox(bounds, { vfov, hfov, azimuth = 0.7, blockers = [], minDist = 7, maxDist = 130, dist = null, target = null, elevations = [0.42, 0.62, 0.3], hint = null }) {
+export function frameBox(bounds, { vfov, hfov, azimuth = 0.7, blockers = [], minDist = 7, maxDist = 130, dist = null, target = null, elevations = [0.42, 0.62, 0.3], hint = null, low = 0 }) {
   const c = target || bounds[0].map((v, i) => (v + bounds[1][i]) / 2);
   const r = Math.hypot(...bounds[0].map((v, i) => bounds[1][i] - v)) / 2;
   if (hint && hint.near) minDist = 2.4; // detailed machines may fill the picture
   const D = dist || Math.min(maxDist, Math.max(minDist, (r / Math.sin(Math.min(vfov, hfov) / 2)) * 0.95));
   if (hint) {
-    const L = dist || hint.dist || D * (hint.wide || 1);
+    const L = Math.min(dist || hint.dist || D * (hint.wide || 1), hint.max || Infinity);
     const pos = [c[0] + Math.sin(hint.az) * Math.cos(hint.el) * L, c[1] + Math.sin(hint.el) * L, c[2] + Math.cos(hint.az) * Math.cos(hint.el) * L];
-    return { cost: 0, pos: [pos[0], Math.max(hint.floor === undefined ? 1.5 : hint.floor, pos[1]), pos[2]], target: [...c], dist: L };
+    return { cost: 0, pos: [pos[0], Math.max(hint.floor === undefined ? low + 1.5 : hint.floor, pos[1]), pos[2]], target: [...c], dist: L };
   }
   let best = null;
   for (const el of elevations) {
@@ -63,7 +64,7 @@ export function frameBox(bounds, { vfov, hfov, azimuth = 0.7, blockers = [], min
       const az = azimuth + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * (Math.PI / 8);
       const dir = [Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)];
       const pos = c.map((v, i) => v + dir[i] * D);
-      if (pos[1] < 1.6) pos[1] = 1.6;
+      if (pos[1] < low + 1.6) pos[1] = low + 1.6;
       let cost = Math.ceil(k / 2) * 0.11 + elevations.indexOf(el) * 0.22;
       const toC = c.map((v, i) => v - pos[i]);
       const len = Math.hypot(...toC);

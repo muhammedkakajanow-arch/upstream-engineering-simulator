@@ -37,10 +37,16 @@ textbook knowledge without an extract; "picture" means it is visible in the refe
 | O12 | Quarters are parted from the drilling and process areas by a solid wall against fire and explosion; the helideck lies so that helicopters do not fly over the process area; lifeboats hang near the quarters, others at the far end | extract | Norwegian Industrial Museum, pages on the design of platforms [14] [15]; layout guideline shown by the search [16] |
 | O13 | Skirt piles stand in guides at the foot of the jacket and are driven deep into the sea floor; mudmats keep the jacket from sinking in before that | extract | patent texts [17]; design-data summary [18] |
 | O14 | Sacrificial anodes on the steel under water; the jacket holds the conductors of the wells and the risers at its side | extract | design-data summary [18]; patent text [19] |
-| O15 | Gas that cannot be used is burnt at the end of a boom away from the people; sea water is lifted through caissons for cooling and fire fighting; deluge pipes, pig launcher, metering | general, picture | – (the search gave no text on these) |
+| O15 | Gas that cannot be used is burnt at the end of a boom away from the people; a drum before it catches drops; sea water is lifted through caissons for cooling and fire fighting; a fire pump with its own diesel engine; deluge pipes; metering | general, picture | – (the searches gave no text on these) |
 | O16 | Supply vessels are held beside an installation by their own thrusters under automatic control (dynamic positioning); a mooring is the other way | extract | US Coast Guard / MTS guidance [20]; Guidelines for Offshore Marine Operations [21] |
 | O17 | A pedestal crane: a round pedestal, on it an upper part that turns on a swing bearing, with housing, drives and winches; a lattice boom raised and lowered by wire; the hoist rope runs over sheaves at the head of the boom to the hook block | extract | patent texts [22] [23]; PETEX, Offshore Crane Operations [24]; Liebherr, offshore crane [25] |
 | O18 | Loads are not held over places where people are, where this can be avoided; signals between crane operator and deck are agreed and tried before the lift; tag lines are free and people clear before the load goes up | extract | UK HSE, planning and organising lifting operations [26]; BSEE Safety Alert 461 [27] |
+| O19 | On a jack-up the blowout preventers stand on the rig, below the drill floor, and a conductor pipe goes from there down to the seabed | extract | patent text [28]; Hart Energy, Conductors [29] |
+| O20 | Gas is dried in a column in which glycol runs down against it; water in the gas corrodes pipes and forms solid hydrates; the glycol is heated and used again | extract | Endress+Hauser, gas dehydration [30]; MDPI Processes 7/43 [31] |
+| O21 | Hydraulic pressure holds the safety valves of a well open; when it is lost they close; a wellhead control panel supplies it and can shut the wells | extract | patent text [32]; SLB, Wellhead control panels [33] |
+| O22 | A pig is put into a wider barrel with a door and cleans wax and debris off the wall of the pipeline; a receiver catches it at the other end | extract | PetroWiki, Pipeline pigging [34]; Wikipedia, Pigging [35] |
+| O23 | Produced water is cleaned of oil with hydrocyclones, then by flotation with gas bubbles | extract | SPE JPT, produced water management [36] |
+| O24 | The barge engineer looks after stability, ballast and towing; how deep the feet of a jack-up will go into the soil is predicted beforehand and watched while the legs are lowered | extract | apprenticeship standard, jack-up barge master [37]; ABS, jackup safety [38] |
 
 Sources: [1] https://www.bsee.gov/sites/bsee.gov/files/fact-sheet/bsee/select-glossery.pdf · [2] https://glossary.slb.com/en/terms/j/jackup ·
 [3] https://petrowiki.spe.org/Jackups · [4] https://www.rigzone.com/insights/how-it-works-3/how-do-jackups-work-1145 ·
@@ -55,7 +61,13 @@ Sources: [1] https://www.bsee.gov/sites/bsee.gov/files/fact-sheet/bsee/select-gl
 [21] https://infrastructure.planninginspectorate.gov.uk/wp-content/ipc/uploads/projects/EN010080/EN010080-001266-Marine%205%20-%20Guidelines%20for%20Offshore%20Marine%20Operations%20(Rev%200611-1401)%20GOMO%20Development%20Group%2006_11_2013%20updated%2008_2018.pdf ·
 [22] https://patents.google.com/patent/US4635803 · [23] https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/10221051 · [24] https://www.petex.utexas.edu/images/book_previews/Offshore-Crane-Operations_previewwtrmrk.pdf ·
 [25] https://www.liebherr.com/en/are/products/maritime-cranes/offshore-cranes/onboard-offshore-cranes/details/bos7500.html · [26] https://hse.gov.uk/work-equipment-machinery/planning-organising-lifting-operations.htm ·
-[27] https://bsee.gov/sites/bsee.gov/files/2023-05/BSEE%20Safety%20Alert%20461%20-%20Recent%20Tagline%20Entanglements%20Result%20in%20Several%20high%20Potential%20Near%20Misses.pdf
+[27] https://bsee.gov/sites/bsee.gov/files/2023-05/BSEE%20Safety%20Alert%20461%20-%20Recent%20Tagline%20Entanglements%20Result%20in%20Several%20high%20Potential%20Near%20Misses.pdf ·
+[28] https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/9416600 · [29] https://hartenergy.com/exclusives/conductors-revamped-deep-water-22735 ·
+[30] https://www.ie.endress.com/en/industry-expertise/oil-gas-marine/gas-dehydration · [31] https://www.mdpi.com/2227-9717/7/1/43/htm · [32] https://patents.google.com/patent/US11624259 ·
+[33] https://www.slb.com/well-production/production-systems/safety-systems/wellhead-control-panels · [34] https://petrowiki.spe.org/Pipeline_pigging · [35] https://en.wikipedia.org/wiki/Pigging ·
+[36] https://jpt.spe.org/mastering-produced-water-management-in-deepwater-gom-25-years-of-insights-part-2 ·
+[37] https://instituteforapprenticeships.org/media/fvlcrv0r/st1336-jack-up-barge-master-non-propelled-unit-l4-standard.pdf ·
+[38] https://cloudstage.eagle.org/content/dam/eagle/publications/whitepapers/ABS_Jackup_Safety_White_Paper.pdf
 
 The search also showed web articles with limits for waves, motion and loads in crane work. They contradict each other and are not used: no such number appears in the application.
 
@@ -100,9 +112,16 @@ The search also showed web articles with limits for waves, motion and loads in c
 - Belongs to the model only and is called so in the texts: every refusal, the automatic stop in line with the load, the stop above places without room, the lowest height near the platform.
 - Left out on purpose: weights, capacity, radius, load chart, wind, waves, heave compensation, pre-use checks, lift plan, permit, radio words and hand signals. A learner cannot take a lifting procedure from it.
 
+### Cards of the places (1g.6a)
+- Supported by a statement of section 2: what the parts of the jack-up do (O1, O2, O4, O5, O19, O24), the way of the product from the trees to the pipeline (O8, O10, O11, O21 to O23), gas drying (O20), jacket,
+  piles, anodes, conductors, risers and boat landing (O6, O7, O13, O14), wall, quarters, lifeboats and helideck (O12). Equipment that the rig shares with the land rig keeps the texts of the land catalogue.
+- General knowledge without an opened source (O15 and the parts named on the cards): who works at which machine, heat exchangers, chemicals, air coolers, generators, switch room, burner boom, helideck markings.
+- No number, rating, pressure, limit or procedure stands on a card. A test refuses digits in these texts.
+
 ## 4. Open points for a specialist
 - Review the vessel beside the platform and the way of the load (1g.5a), above all the side on which a vessel would lie and where a load may pass.
-- Confirm the passages in [1] to [27] in the full documents before anything is raised to Class B.
+- Confirm the passages in [1] to [38] in the full documents before anything is raised to Class B.
 - Review the arrangement of the jack-up rig (1g.3), above all the way of the mud from the pits in the hull to the derrick and back.
 - Review the arrangement of the platform decks (1g.4): the order wells, manifold, separators, compressors, and what stands on the side of the quarters.
 - Review the lifting exercise (1g.5b): order of the steps, words, and whether an automatic stop in line with the load teaches a wrong expectation.
+- Review the 63 cards of 1g.6a, above all who works where (barge engineer or barge master at the jacking controls) and the general statements without a source (O15).
