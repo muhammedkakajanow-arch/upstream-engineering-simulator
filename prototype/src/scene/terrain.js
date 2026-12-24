@@ -55,10 +55,17 @@ export function roadDistance(x, z) {
  * Hides the repetition of a ground picture: from some distance the same picture is mixed with a
  * turned, larger copy of itself, and a slow change of brightness runs over it. Two more reads per
  * pixel; the weakest tiers leave it out.
+ * mask (1f.2): the weathering mask at three scales lays dark stony crust, pale drifted sand and, on
+ * the pad, wet and oily stains over it, so that open ground never looks like one flat colour.
  */
-export function patchGroundShader(shader) {
+export function patchGroundShader(shader, mask = null, pad = false) {
   const tag = '#include <map_fragment>';
   if (!shader.fragmentShader.includes(tag)) throw new Error('terrain: shader chunk not found');
+  if (mask) {
+    shader.uniforms.gdMask = { value: mask };
+    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D gdMask;\nfloat gdStain = 0.0;');
+    if (pad) shader.fragmentShader = shader.fragmentShader.replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n  roughnessFactor = mix(roughnessFactor, 0.32, gdStain * 0.8);');
+  }
   shader.fragmentShader = shader.fragmentShader.replace(tag, `
   #ifdef USE_MAP
     vec4 gdA = texture2D(map, vMapUv);
@@ -68,6 +75,19 @@ export function patchGroundShader(shader) {
     vec4 gdMix = mix(gdA, gdB, 0.25 + 0.45 * gdFar);
     float gdSlow = texture2D(map, gdUv * 0.031).g;
     gdMix.rgb *= 0.78 + 0.62 * gdSlow;
+    ${mask ? `
+    vec4 gdM1 = texture2D(gdMask, gdUv * 0.0135), gdM2 = texture2D(gdMask, vMapUv.yx * 0.071 + 0.31), gdM3 = texture2D(gdMask, gdUv * 0.43);
+    float gdN = gdM1.r * 0.5 + gdM2.g * 0.3 + gdM3.b * 0.2;
+    ${pad ? `
+    float gdWear = smoothstep(0.44, 0.60, gdN);
+    gdMix.rgb *= mix(vec3(0.80, 0.77, 0.73), vec3(1.10, 1.08, 1.04), gdWear);
+    gdStain = smoothstep(0.60, 0.68, gdM2.r * 0.62 + gdM3.g * 0.36 + (gdM3.a - 0.5) * 0.2);
+    gdMix.rgb *= 1.0 - 0.45 * gdStain;` : `
+    float gdCrust = smoothstep(0.45, 0.62, gdN + (gdM3.a - 0.5) * 0.22);
+    float gdSand = smoothstep(0.52, 0.36, gdN + (gdM3.g - 0.5) * 0.2);
+    gdMix.rgb = mix(gdMix.rgb, vec3(dot(gdMix.rgb, vec3(0.4, 0.4, 0.2))) * vec3(0.78, 0.72, 0.68), gdCrust * 0.6);
+    gdMix.rgb = mix(gdMix.rgb, gdMix.rgb * 0.45 + vec3(0.235, 0.185, 0.125), gdSand * 0.45);
+    gdMix.rgb *= 0.86 + 0.28 * gdM3.a;`}` : ''}
     diffuseColor *= gdMix;
   #endif`);
 }
@@ -326,10 +346,11 @@ export function createSky() {
 }
 
 /**
- * tier.scenery: 0 none, 1 low, 2 full. applySet(material, name, opts, repeat) adds the CC0 texture set.
+ * scenery: 0 none, 1 low, 2 full; mask: weathering mask of the tiers that use it. applySet(material, name, opts, repeat) adds the CC0 texture set.
  * Returns { group, setGrid(grid, tracks) }.
  */
-export function createTerrain({ applySet, scenery = 2, hole = null }) {
+export function createTerrain({ applySet, scenery = 2, hole = null, mask = null }) {
+  const natural = (sh) => patchGroundShader(sh, mask), worked = (sh) => patchGroundShader(sh, mask, true);
   const group = new THREE.Group();
   group.name = 'terrain';
   const std = (extra) => new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0, ...extra });
@@ -338,7 +359,7 @@ export function createTerrain({ applySet, scenery = 2, hole = null }) {
   applySet(groundMat, 'ground', { tint: false, normalScale: 0.9 }, 1);
   groundMat.metalnessMap = null;
   groundMat.color.set(0xd6cbb9);
-  if (scenery > 0) { groundMat.onBeforeCompile = patchGroundShader; groundMat.userData.fxKey = 'ground'; }
+  if (scenery > 0) { groundMat.onBeforeCompile = natural; groundMat.userData.fxKey = 'ground'; }
   const ground = new THREE.Mesh(groundGeometry(scenery > 1 ? 120 : scenery > 0 ? 88 : 56), groundMat);
   ground.name = 'ground';
   const apron = new THREE.Mesh(apronGeometry(), groundMat);
@@ -358,7 +379,7 @@ export function createTerrain({ applySet, scenery = 2, hole = null }) {
       .replace('#include <begin_vertex>', `#include <begin_vertex>\nvPadUv = vec2((position.x - ${(PAD.minX - e).toFixed(1)}) / ${(PAD.maxX - PAD.minX).toFixed(1)}, (position.z - ${(PAD.minZ - e).toFixed(1)}) / ${(PAD.maxZ - PAD.minZ).toFixed(1)});`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vPadUv;\nuniform sampler2D padShade;')
       .replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb *= texture2D(padShade, vPadUv).r * 1.275;');
-    if (scenery > 0) patchGroundShader(sh);
+    if (scenery > 0) worked(sh);
   };
   padMat.userData.fxKey = 'pad' + Math.min(1, scenery);
   const pad = new THREE.Mesh(padGeometry(hole), padMat);
@@ -371,7 +392,7 @@ export function createTerrain({ applySet, scenery = 2, hole = null }) {
   applySet(roadMat, 'pad', { tint: false, normalScale: 1 }, 1);
   roadMat.metalnessMap = null;
   roadMat.color.set(0xcabfae);
-  if (scenery > 0) { roadMat.onBeforeCompile = patchGroundShader; roadMat.userData.fxKey = 'ground'; }
+  if (scenery > 0) { roadMat.onBeforeCompile = worked; roadMat.userData.fxKey = 'road'; }
   for (const [pts, w, n] of [[ACCESS_ROAD, 8.5, 60], [FIELD_ROAD, 9.5, 180]]) {
     const m = new THREE.Mesh(roadGeometry(pts, w, n), roadMat);
     m.receiveShadow = true;

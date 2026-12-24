@@ -1,6 +1,9 @@
 // Shared shader additions for every lit material of the site (ROADMAP 1b.3 / 1d):
 //  - light pools: one top-down map of all floodlights, added at night as diffuse light. It
 //    stands in for dozens of real light sources at the cost of one texture read;
+//  - near lamps (1f.2): the few floodlights around the viewer shine as real directed lights with
+//    highlights, so that steel, wet plates and rivets show their shape at night. They are plain
+//    uniforms, so choosing other lamps never compiles a shader again;
 //  - selection glow: fragments inside one world box light up, so the selected equipment is
 //    highlighted on its real shape without extra meshes.
 // Works together with the weathering patch (./weathering.js). Presentation only: the light map
@@ -13,12 +16,56 @@ export const fxUniforms = {
   fxPool: { value: null },
   fxPoolRect: { value: new THREE.Vector4(POOL_AREA.minX, POOL_AREA.minZ, 1 / (POOL_AREA.maxX - POOL_AREA.minX), 1 / (POOL_AREA.maxZ - POOL_AREA.minZ)) },
   fxNight: { value: 0 },
-  fxPoolColor: { value: new THREE.Color(1.0, 0.78, 0.5) },
+  fxPoolColor: { value: new THREE.Color(1.0, 0.84, 0.62) },
   fxSelMin: { value: new THREE.Vector3(1, 1, 1) },
   fxSelMax: { value: new THREE.Vector3(-1, -1, -1) },
   fxSelColor: { value: new THREE.Color(0.1, 0.62, 0.95) },
   fxSelAmt: { value: 0 },
+  fxPoolMix: { value: 1 }, // how much of the light map is used where near lamps take over
+  fxLampPos: { value: [] }, // xyz world, w intensity (0 = off)
+  fxLampAim: { value: [] }, // xyz direction, w 1 = drill floor lamp (does not shine through the floor)
 };
+
+let lampSlots = 0;
+let lampList = [];
+const slots = [];
+/** Number of near lamps for this quality tier; must be set before the first material is patched. */
+export function setLampSlots(n) {
+  lampSlots = n;
+  slots.length = 0;
+  for (let i = 0; i < n; i++) slots.push({ lamp: -1, w: 0 });
+  fxUniforms.fxLampPos.value = Array.from({ length: n }, () => new THREE.Vector4(0, -999, 0, 0));
+  fxUniforms.fxLampAim.value = Array.from({ length: n }, () => new THREE.Vector4(0, -1, 0, 0));
+}
+/** Index of the lamps that matter most around a point (pure; exported for tests). */
+export function nearestLamps(lamps, at, n, reach = 34) {
+  return lamps.map((l, i) => {
+    const d = Math.hypot(l.pos[0] - at[0], (l.pos[1] - at[1]) * 0.8, l.pos[2] - at[2]);
+    return { i, d: d / Math.sqrt(l.gain || 1) + (l.level === 'high' && at[1] < 6 ? 14 : 0) };
+  }).filter((x) => x.d < reach).sort((a, b) => a.d - b.d).slice(0, n).map((x) => x.i);
+}
+/**
+ * Moves the lamp slots to the lamps around `focus`. far 0..1: 1 = the camera looks from far away,
+ * where the light map alone is enough. A lamp fades out before its slot is given to another one.
+ */
+export function updateLamps(focus, far, dt) {
+  fxUniforms.fxPoolMix.value = lampSlots ? 0.45 + 0.55 * far : 1;
+  if (!lampSlots) return;
+  const want = fxUniforms.fxNight.value > 0 && far < 1 ? nearestLamps(lampList, focus, lampSlots) : [];
+  const free = want.filter((i) => !slots.some((s) => s.lamp === i));
+  const step = Math.min(1, dt * 2.5);
+  slots.forEach((s, k) => {
+    const keep = want.includes(s.lamp);
+    if (!keep && s.w <= 0.01 && free.length) { s.lamp = free.shift(); s.w = 0; }
+    s.w += ((want.includes(s.lamp) ? 1 : 0) - s.w) * step;
+    const l = lampList[s.lamp];
+    if (!l) { fxUniforms.fxLampPos.value[k].w = 0; return; }
+    const h = Math.max(1.2, l.pos[1] - (l.level === 'high' ? 7 : 0));
+    fxUniforms.fxLampPos.value[k].set(l.pos[0], l.pos[1], l.pos[2], (l.gain || 1) * h * h * 1.7 * s.w * (1 - far));
+    const a = l.aim || [0, -1, 0], n = Math.hypot(...a) || 1;
+    fxUniforms.fxLampAim.value[k].set(a[0] / n, a[1] / n, a[2] / n, l.level === 'high' ? 1 : 0);
+  });
+}
 
 const VERT_DECL = 'varying vec3 vFxPos;\nvarying vec3 vFxNrm;\n';
 const VERT_MAIN = `
@@ -40,6 +87,11 @@ uniform vec3 fxSelMin;
 uniform vec3 fxSelMax;
 uniform vec3 fxSelColor;
 uniform float fxSelAmt;
+uniform float fxPoolMix;
+#if FX_LAMPS > 0
+uniform vec4 fxLampPos[FX_LAMPS];
+uniform vec4 fxLampAim[FX_LAMPS];
+#endif
 `;
 const FRAG_SELECT = `
   if (fxSelAmt > 0.0) {
@@ -61,7 +113,26 @@ const FRAG_POOL = `
     float fxR = dot(vFxPos.xz, vFxPos.xz);
     float fxMast = exp(-fxR / 16.0) * smoothstep(7.0, 13.0, fxH) * (1.0 - smoothstep(38.0, 52.0, fxH)) * 0.85;
     float fxWrap = 0.42 + 0.58 * max(fxNn.y, 0.0);
-    reflectedLight.indirectDiffuse += fxPoolColor * (fxNight * ((fxLow + fxHigh) * fxWrap + fxMast * 0.6)) * BRDF_Lambert(material.diffuseColor);
+    reflectedLight.indirectDiffuse += fxPoolColor * (fxNight * fxPoolMix * ((fxLow + fxHigh) * fxWrap + fxMast * 0.6)) * BRDF_Lambert(material.diffuseColor);
+    #if FX_LAMPS > 0
+    for (int i = 0; i < FX_LAMPS; i++) {
+      vec4 lp = fxLampPos[i];
+      if (lp.w <= 0.0) continue;
+      vec3 toL = lp.xyz - vFxPos;
+      float d2 = max(dot(toL, toL), 0.6);
+      vec3 ld = toL * inversesqrt(d2);
+      vec4 la = fxLampAim[i];
+      float cone = smoothstep(0.12, 0.72, -dot(ld, la.xyz)) + 0.04;
+      float win = clamp(1.0 - d2 * d2 / 2.6e6, 0.0, 1.0);
+      float gate = mix(1.0, smoothstep(6.5, 6.95, vFxPos.y), la.w);
+      vec3 lv = normalize((viewMatrix * vec4(ld, 0.0)).xyz);
+      float nl = clamp(dot(normal, lv), 0.0, 1.0);
+      float e = lp.w * cone * win * gate / d2;
+      vec3 irr = fxPoolColor * (fxNight * nl * e / (1.0 + e * 0.42)); // eyes and cameras adapt close to a lamp
+      reflectedLight.directDiffuse += irr * BRDF_Lambert(material.diffuseColor);
+      reflectedLight.directSpecular += irr * BRDF_GGX(lv, normalize(vViewPosition), normal, material);
+    }
+    #endif
   }
 `;
 
@@ -74,7 +145,7 @@ function after(source, chunk, code) {
 /** Add the light-pool and selection code to a MeshStandardMaterial shader (exported for tests). */
 export function patchWorldFxShader(shader) {
   shader.vertexShader = after(after(shader.vertexShader, 'common', VERT_DECL), 'fog_vertex', VERT_MAIN);
-  let f = after(shader.fragmentShader, 'common', FRAG_DECL);
+  let f = after(shader.fragmentShader, 'common', `#define FX_LAMPS ${lampSlots}\n${FRAG_DECL}`);
   f = after(f, 'emissivemap_fragment', FRAG_SELECT);
   shader.fragmentShader = after(f, 'lights_fragment_end', FRAG_POOL);
 }
@@ -150,6 +221,7 @@ export function bakeLightPools(lamps, width = 192, area = POOL_AREA) {
 }
 
 export function createPoolTexture(lamps) {
+  lampList = lamps;
   const m = bakeLightPools(lamps);
   const t = new THREE.DataTexture(m.data, m.width, m.height, THREE.RGBAFormat);
   t.magFilter = THREE.LinearFilter;

@@ -1,6 +1,8 @@
 // Crew figures (ROADMAP 1b.4): one worker model in five rigid parts, drawn for everybody with
 // five instanced draw calls. poseWorker() is pure and tested; nothing here touches the
 // simulation. One extra instance is the player's own figure in third-person view.
+// 1f.2: the people next to the camera are drawn with a detailed figure (crew_hero.glb, same parts
+// and pivots) whose elbows and knees bend; everybody else keeps the simple one.
 import * as THREE from 'three';
 
 export const PARTS = ['crew_torso', 'crew_armL', 'crew_armR', 'crew_legL', 'crew_legR'];
@@ -28,6 +30,28 @@ export function poseWorker(anim, t, phase = 0, stride = 0) {
   }
   const look = s(k * 0.31) * 0.04;
   return { lean: breathe, bob: 0, armL: [look + breathe, 0.07], armR: [-look + breathe, -0.07], legL: 0, legR: 0 };
+}
+
+/**
+ * How far the lower half of each part bends, in radians: [torso, arm L, arm R, leg L, leg R].
+ * Elbows bend forwards (negative), knees backwards (positive); taken from the same pose.
+ */
+export function bendOf(p, walking = false) {
+  if (walking) {
+    // the knee gives way while the leg swings forwards, and stays nearly straight under the body
+    const knee = (leg) => 0.12 + 0.75 * Math.max(0, 0.45 - Math.abs(leg - 0.12)) * (leg < 0.4 ? 1 : 0.4);
+    return [0, -0.42 + p.armL[0] * 0.45, -0.42 + p.armR[0] * 0.45, knee(p.legL), knee(p.legR)];
+  }
+  const elbow = (a) => (a < -1.8 ? -0.5 : a < -0.5 ? -0.55 : -0.2);
+  return [0, elbow(p.armL[0]), elbow(p.armR[0]), 0.05 + Math.max(0, -p.legL) * 1.6, 0.05 + Math.max(0, -p.legR) * 1.6];
+}
+// where the lower half begins, measured from the pivot of the part: height and depth, m
+const JOINT = [[-9, 0], [-0.29, 0.002], [-0.29, 0.002], [-0.44, 0.005], [-0.44, 0.005]];
+
+/** The people nearest to the camera, at most n of them (indices; pure, exported for tests). */
+export function nearestPeople(list, eye, n, reach = 16) {
+  return list.map((c, i) => ({ i, d: Math.hypot(c.pos.x - eye.x, (c.pos.y + 1 - eye.y) * 1.2, c.pos.z - eye.z) }))
+    .filter((x) => x.d < reach).sort((a, b) => a.d - b.d).slice(0, n).map((x) => x.i);
 }
 
 /** Position on a closed way-point route after `dist` metres: { x, z, yaw, length }. */
@@ -97,10 +121,73 @@ export function createCrew(root, pivots, list, { shadows = true } = {}) {
     });
   };
   const speed = 1.15;
+
+  // ---- detailed figures near the camera
+  let hero = null; // { meshes, bend, cloth, count, busy }
+  const bendCode = (sh) => {
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nattribute vec3 joint;\nmat3 bendX(float a) { float c = cos(a), s = sin(a); return mat3(1.0, 0.0, 0.0, 0.0, c, s, 0.0, -s, c); }')
+      .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n float bendA = joint.z * smoothstep(joint.x + 0.055, joint.x - 0.055, position.y);\n objectNormal = bendX(bendA) * objectNormal;')
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+        { float ba = joint.z * smoothstep(joint.x + 0.055, joint.x - 0.055, position.y); vec3 jo = vec3(0.0, joint.x, joint.y); transformed = bendX(ba) * (transformed - jo) + jo; }`);
+  };
+  /** root: crew_hero.glb; n: how many detailed figures at once. */
+  function addHero(root, n) {
+    if (hero || n < 1) return null;
+    const mat = material.clone();
+    mat.name = 'CrewHero';
+    mat.roughness = 0.86;
+    const tint = material.onBeforeCompile; // tint of the cloth and, once applied, the light effects of the site
+    mat.onBeforeCompile = (sh, r) => { tint.call(material, sh, r); bendCode(sh); };
+    mat.userData = { fx: true };
+    mat.customProgramCacheKey = () => 'crew-hero';
+    const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
+    depth.onBeforeCompile = bendCode;
+    const colour = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3);
+    const set = PARTS.map((name, k) => {
+      let src = null;
+      root.traverse((o) => { if (!src && o.isMesh && (o.name === name || (o.parent && o.parent.name === name))) src = o; });
+      if (!src) throw new Error('crew hero: part missing: ' + name);
+      const geo = src.geometry.clone();
+      const joint = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3).setUsage(THREE.DynamicDrawUsage);
+      for (let i = 0; i < n; i++) joint.setXYZ(i, JOINT[k][0], JOINT[k][1], 0);
+      geo.setAttribute('cloth', colour);
+      geo.setAttribute('joint', joint);
+      const im = new THREE.InstancedMesh(geo, mat, n);
+      im.name = 'hero_' + name;
+      im.customDepthMaterial = depth;
+      im.castShadow = shadows;
+      im.receiveShadow = true;
+      im.frustumCulled = false;
+      im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      im.count = 0;
+      group.add(im);
+      return { im, joint };
+    });
+    hero = { set, colour, n, material: mat };
+    return mat;
+  }
+  /** Gives the detailed figures to `who` (people indices; people.length = the player). */
+  function drawHeroes(who, poses) {
+    who.forEach((i, slot) => {
+      hero.colour.setXYZ(slot, cloth[i * 3], cloth[i * 3 + 1], cloth[i * 3 + 2]);
+      hero.set.forEach(({ im, joint }, k) => {
+        meshes[k].getMatrixAt(i, m);
+        im.setMatrixAt(slot, m);
+        joint.setZ(slot, poses[i][k]);
+        meshes[k].setMatrixAt(i, hidden);
+      });
+    });
+    hero.colour.needsUpdate = true;
+    for (const { im, joint } of hero.set) { im.count = who.length; im.instanceMatrix.needsUpdate = true; joint.needsUpdate = true; }
+  }
+
   return {
-    group, people, material,
+    group, people, material, addHero,
+    get heroes() { return hero ? hero.set[0].im.count : 0; },
     /** player: null, or { x, y, z, yaw, stride, moving } to draw the player's own figure. */
-    update(t, dt, player = null) {
+    update(t, dt, player = null, eye = null) {
+      const poses = [];
       people.forEach((c, i) => {
         if (c.route) {
           c.dist += dt * speed;
@@ -109,10 +196,16 @@ export function createCrew(root, pivots, list, { shadows = true } = {}) {
           const d = Math.atan2(Math.sin(r.yaw - c.yaw), Math.cos(r.yaw - c.yaw));
           c.yaw += d * Math.min(1, dt * 5);
         }
-        write(i, c.pos.x, c.pos.y, c.pos.z, c.yaw, poseWorker(c.anim, t, c.phase, c.dist));
+        const p = poseWorker(c.anim, t, c.phase, c.dist);
+        poses[i] = bendOf(p, c.anim === 'walk');
+        write(i, c.pos.x, c.pos.y, c.pos.z, c.yaw, p);
       });
-      if (player) write(people.length, player.x, player.y, player.z, player.yaw, poseWorker(player.moving ? 'walk' : 'idle', t, 0.3, player.stride * 0.72));
-      else meshes.forEach((im) => im.setMatrixAt(people.length, hidden));
+      if (player) {
+        const p = poseWorker(player.moving ? 'walk' : 'idle', t, 0.3, player.stride * 0.72);
+        poses[people.length] = bendOf(p, player.moving);
+        write(people.length, player.x, player.y, player.z, player.yaw, p);
+      } else meshes.forEach((im) => im.setMatrixAt(people.length, hidden));
+      if (hero && eye) drawHeroes([...(player ? [people.length] : []), ...nearestPeople(people, eye, hero.n - (player ? 1 : 0))], poses);
       for (const im of meshes) im.instanceMatrix.needsUpdate = true;
     },
   };

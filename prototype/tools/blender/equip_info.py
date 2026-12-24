@@ -31,6 +31,7 @@ PLACES = {  # name: [(offset, replaced node groups)]
     'standpipe_manifold': [(HERE, ['far_standpipe'])],
     'tank_fittings': [(HERE, ['far_agitators', 'far_hopper', 'far_tank_valves'])],
     'choke_manifold': [(HERE, ['far_choke'])],
+    'drill_floor': [(HERE, [])],
 }
 
 

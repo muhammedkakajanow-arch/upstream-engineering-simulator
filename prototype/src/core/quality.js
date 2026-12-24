@@ -5,14 +5,15 @@
 // scenery: 0 bare ground, 1 fewer shrubs and stones, 2 full; puffs: smoke particles per exhaust;
 // shadowEvery: the shadow map is redrawn every n-th frame (slow movers only, so it does not show);
 // closeups: how many detailed machines may be shown at once and from which distance (m);
+// people: detailed figures next to the camera; lamps: floodlights near the viewer that shine as real lights at night; beams: light in dusty air;
 // ao: contact shading computed on the screen; textureScale: size of the surface pictures
 export const QUALITY_TIERS = {
-  high: { pixelRatio: 2, shadowMap: 4096, shadows: 'soft', anisotropy: 8, particles: 160, weathering: true, scenery: 2, puffs: 16, shadowEvery: 1, closeups: { count: 6, dist: 36 }, ao: true, textureScale: 1 },
-  medium: { pixelRatio: 1.5, shadowMap: 2048, shadows: 'soft', anisotropy: 4, particles: 120, weathering: true, scenery: 1, puffs: 12, shadowEvery: 3, closeups: { count: 2, dist: 22 }, ao: false, textureScale: 1 },
-  low: { pixelRatio: 1, shadowMap: 1024, shadows: 'basic', anisotropy: 2, particles: 80, weathering: false, scenery: 1, puffs: 7, shadowEvery: 4, closeups: { count: 1, dist: 13 }, ao: false, textureScale: 0.5 },
+  high: { pixelRatio: 2, shadowMap: 4096, shadows: 'soft', anisotropy: 8, particles: 160, weathering: true, scenery: 2, puffs: 16, shadowEvery: 1, closeups: { count: 6, dist: 36 }, ao: true, people: 4, lamps: 6, beams: true, textureScale: 1 },
+  medium: { pixelRatio: 1.5, shadowMap: 2048, shadows: 'soft', anisotropy: 4, particles: 120, weathering: true, scenery: 1, puffs: 12, shadowEvery: 3, closeups: { count: 2, dist: 22 }, ao: false, people: 2, lamps: 4, beams: true, textureScale: 1 },
+  low: { pixelRatio: 1, shadowMap: 1024, shadows: 'basic', anisotropy: 2, particles: 80, weathering: false, scenery: 1, puffs: 7, shadowEvery: 4, closeups: { count: 1, dist: 13 }, ao: false, people: 1, lamps: 2, beams: false, textureScale: 0.5 },
   // software WebGL (no GPU, e.g. SwiftShader in emulators): keep the UI thread responsive; detailed
   // machines are fetched only when the learner works with one
-  minimal: { pixelRatio: 1, shadowMap: 0, shadows: 'off', anisotropy: 1, particles: 40, maxFps: 8, weathering: false, scenery: 0, puffs: 0, shadowEvery: 1, closeups: { count: 0, dist: 0 }, ao: false, textureScale: 1 },
+  minimal: { pixelRatio: 1, shadowMap: 0, shadows: 'off', anisotropy: 1, particles: 40, maxFps: 8, weathering: false, scenery: 0, puffs: 0, shadowEvery: 1, closeups: { count: 0, dist: 0 }, ao: false, people: 0, lamps: 0, beams: false, textureScale: 1 },
 };
 export const CHOICES = ['auto', 'low', 'medium', 'high'];
 

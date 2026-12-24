@@ -129,6 +129,49 @@ export function createGlow(points) {
   return { mesh, uniforms: u, setPoint(i, p) { posA.setXYZ(i, p[0], p[1], p[2]); posA.needsUpdate = true; } };
 }
 
+/**
+ * Light in the dusty air under the floodlights (1f.2): soft cones, one instanced draw call.
+ * beams: [{ pos, aim: [x, y, z], length, radius, gain }]. Night only; purely visual.
+ */
+export function createBeams(beams, color = [1, 0.86, 0.66]) {
+  const cone = new THREE.CylinderGeometry(0.05, 1, 1, 28, 6, true).translate(0, -0.5, 0); // tip at the lamp, along -y
+  const mat = new THREE.ShaderMaterial({
+    uniforms: { night: { value: 0 }, color: { value: new THREE.Color(...color) } },
+    transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
+    vertexShader: `
+      attribute float gain; varying vec3 vN; varying vec3 vV; varying float vT; varying float vG;
+      void main() {
+        vec4 w = modelMatrix * instanceMatrix * vec4(position, 1.0);
+        vN = mat3(viewMatrix) * normalize(mat3(instanceMatrix) * vec3(normal.x, 0.0, normal.z));
+        vec4 mv = viewMatrix * w;
+        vV = -mv.xyz; vT = -position.y; vG = gain;
+        gl_Position = projectionMatrix * mv;
+      }`,
+    fragmentShader: `
+      uniform float night; uniform vec3 color; varying vec3 vN; varying vec3 vV; varying float vT; varying float vG;
+      void main() {
+        float edge = abs(dot(normalize(vN), normalize(vV)));
+        float near = smoothstep(0.6, 3.5, length(vV)); // no wall of light in front of the eyes
+        float a = edge * edge * edge * pow(1.0 - vT, 1.7) * smoothstep(0.0, 0.03, vT) * vG * night * near;
+        gl_FragColor = vec4(color * a * 0.16, 1.0);
+        #include <colorspace_fragment>
+      }`,
+  });
+  const mesh = new THREE.InstancedMesh(cone, mat, beams.length);
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), down = new THREE.Vector3(0, -1, 0), d = new THREE.Vector3();
+  const gain = new Float32Array(beams.length);
+  beams.forEach((b, i) => {
+    q.setFromUnitVectors(down, d.fromArray(b.aim).normalize());
+    mesh.setMatrixAt(i, m.compose(new THREE.Vector3(...b.pos), q, new THREE.Vector3(b.radius, b.length, b.radius)));
+    gain[i] = b.gain || 1;
+  });
+  cone.setAttribute('gain', new THREE.InstancedBufferAttribute(gain, 1));
+  mesh.frustumCulled = false;
+  mesh.renderOrder = 6;
+  mesh.name = 'beams';
+  return { mesh, night(v) { mat.uniforms.night.value = v; mesh.visible = v > 0.02; } };
+}
+
 export function createWater(plane, normalMap) {
   const mat = new THREE.MeshStandardMaterial({ color: 0x1b3a3a, roughness: 0.09, metalness: 0.15, envMapIntensity: 1.6 });
   if (normalMap) {

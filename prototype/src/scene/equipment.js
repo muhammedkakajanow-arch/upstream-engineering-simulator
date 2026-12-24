@@ -6,7 +6,7 @@
 // ILLUSTRATIVE (Class C).
 import * as THREE from 'three';
 
-export const EQUIPMENT = ['mud_pump', 'shale_shaker', 'drawworks', 'top_drive', 'bop_stack', 'standpipe_manifold', 'tank_fittings', 'choke_manifold', 'accumulator', 'crown_block', 'bop_cut'];
+export const EQUIPMENT = ['drill_floor', 'mud_pump', 'shale_shaker', 'drawworks', 'top_drive', 'bop_stack', 'standpipe_manifold', 'tank_fittings', 'choke_manifold', 'accumulator', 'crown_block', 'bop_cut'];
 
 /** Distance (m) from a point to a box [[x, y, z], [x, y, z]]; 0 inside. */
 export function boxDistance(p, b, lift = 0) {
@@ -16,12 +16,14 @@ export function boxDistance(p, b, lift = 0) {
 
 /**
  * Which detailed machines to show. list: [{ key, dist, shown, pinned }]. A machine that is already
- * shown stays a little longer (15 %), so that nothing flickers at the border.
+ * shown stays a little longer (15 %), so that nothing flickers at the border. free: a set that has
+ * no simple twin (the tools on the drill floor); it is shown when near and takes no one's place.
  */
 export function chooseCloseups(list, { count, dist }) {
   const want = list.filter((x) => x.pinned || x.dist < dist * (x.shown ? 1.15 : 1));
   want.sort((a, b) => Number(b.pinned || false) - Number(a.pinned || false) || a.dist * (a.shown ? 0.87 : 1) - b.dist * (b.shown ? 0.87 : 1));
-  return want.filter((x, i) => x.pinned || i < count).map((x) => x.key);
+  let used = 0;
+  return want.filter((x) => x.free || (used += 1) <= count || x.pinned).map((x) => x.key);
 }
 
 /** Angle or offset of a move for a value of 0..1 (closed / low first); without a range the value itself. */
@@ -86,7 +88,7 @@ export function createEquipment({ files, parent, prepare, compile, far, getTopDr
     if (since < 0.2) return;
     since = 0;
     const lift = (p) => (p.moving ? getTopDrive().position.y : 0);
-    const keys = new Set(chooseCloseups(places.map((p) => ({ key: p.key, dist: boxDistance([eye.x, eye.y, eye.z], p.bounds, lift(p)), shown: active.has(p.key), pinned: pinned.has(p.key) })), budget));
+    const keys = new Set(chooseCloseups(places.map((p) => ({ key: p.key, dist: boxDistance([eye.x, eye.y, eye.z], p.bounds, lift(p)), shown: active.has(p.key), pinned: pinned.has(p.key), free: p.replaces.length === 0 })), budget));
     if (keys.size === active.size && [...keys].every((k) => active.has(k))) return;
     active = keys;
     const gone = [];

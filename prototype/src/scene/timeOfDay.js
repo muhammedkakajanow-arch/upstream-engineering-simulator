@@ -4,19 +4,19 @@
 // colours are linear RGB; sunDir points from the site towards the sun (or the moon)
 export const TIMES = {
   day: {
-    sunDir: [-0.42, 0.76, 0.5], sun: [1.0, 0.93, 0.82], sunI: 2.7, hemiSky: [0.76, 0.86, 1.0], hemiGround: [0.42, 0.33, 0.22], hemiI: 0.35,
-    env: 0.82, skyGain: 0.9, skyTint: [1, 1, 1], zenith: [0.12, 0.27, 0.56], haze: [0.6, 0.64, 0.68], hazeAmt: 0.8, stars: 0, fogNear: 170, fogFar: 1150,
-    exposure: 0.95, lamps: 0, windows: 0, smoke: [0.3, 0.29, 0.28],
+    sunDir: [-0.52, 0.66, 0.54], sun: [1.0, 0.92, 0.79], sunI: 3.5, hemiSky: [0.66, 0.79, 1.0], hemiGround: [0.36, 0.28, 0.19], hemiI: 0.22,
+    env: 0.58, skyGain: 0.82, skyTint: [1, 1, 1], zenith: [0.1, 0.23, 0.5], haze: [0.55, 0.6, 0.655], hazeAmt: 0.62, stars: 0, fogNear: 120, fogFar: 1500,
+    exposure: 0.92, lamps: 0, windows: 0, smoke: [0.3, 0.29, 0.28],
   },
   sunset: {
-    sunDir: [-0.86, 0.23, 0.46], sun: [1.0, 0.56, 0.27], sunI: 2.5, hemiSky: [0.62, 0.6, 0.85], hemiGround: [0.45, 0.27, 0.16], hemiI: 0.3,
-    env: 0.42, skyGain: 0.5, skyTint: [1.15, 0.78, 0.62], zenith: [0.07, 0.11, 0.27], haze: [0.78, 0.4, 0.2], hazeAmt: 1, stars: 0, fogNear: 130, fogFar: 950,
-    exposure: 1.0, lamps: 0.45, windows: 0.6, smoke: [0.36, 0.26, 0.21],
+    sunDir: [-0.88, 0.17, 0.42], sun: [1.0, 0.5, 0.21], sunI: 3.1, hemiSky: [0.42, 0.45, 0.74], hemiGround: [0.3, 0.18, 0.11], hemiI: 0.26,
+    env: 0.27, skyGain: 0.42, skyTint: [1.12, 0.8, 0.68], zenith: [0.05, 0.085, 0.22], haze: [0.62, 0.33, 0.18], hazeAmt: 0.85, stars: 0, fogNear: 110, fogFar: 1300,
+    exposure: 1.02, lamps: 0.5, windows: 0.65, smoke: [0.36, 0.26, 0.21],
   },
   night: {
-    sunDir: [0.46, 0.66, -0.4], sun: [0.5, 0.64, 1.0], sunI: 0.62, hemiSky: [0.2, 0.32, 0.72], hemiGround: [0.1, 0.11, 0.17], hemiI: 0.5,
-    env: 0.07, skyGain: 0.035, skyTint: [0.5, 0.7, 1.25], zenith: [0.004, 0.008, 0.022], haze: [0.03, 0.045, 0.085], hazeAmt: 0.9, stars: 1, fogNear: 110, fogFar: 800,
-    exposure: 1.12, lamps: 1, windows: 1, smoke: [0.17, 0.15, 0.14],
+    sunDir: [0.46, 0.66, -0.4], sun: [0.46, 0.6, 1.0], sunI: 0.2, hemiSky: [0.13, 0.2, 0.42], hemiGround: [0.07, 0.07, 0.09], hemiI: 0.26,
+    env: 0.035, skyGain: 0.016, skyTint: [0.55, 0.7, 1.15], zenith: [0.0015, 0.0028, 0.008], haze: [0.003, 0.0042, 0.0085], hazeAmt: 0.9, stars: 1, fogNear: 60, fogFar: 620,
+    exposure: 1.2, lamps: 1, windows: 1, smoke: [0.1, 0.09, 0.085],
   },
 };
 export const TIME_ORDER = ['day', 'sunset', 'night'];

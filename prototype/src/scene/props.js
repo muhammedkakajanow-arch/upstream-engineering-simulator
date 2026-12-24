@@ -11,3 +11,9 @@ export const PROP_PLACEMENTS = {
   industrial_pastic_container: [[9.6, 18.2, 0.3], [-8.0, 26.0, 0]],
   metal_jerrycan: [[-9.2, -17.0, 0.5], [12.6, 18.4, 2]],
 };
+
+// Tools of equipment/drill_floor.glb that nobody can walk through (1f.2), for the navigation grid:
+// [x, z, width along x, depth along z, height above the drill floor (7 m)]
+export const FLOOR_TOOLS = [
+  [-1.86, -2.0, 0.9, 0.9, 2.2], [-1.0, -1.08, 0.9, 0.9, 2.2], [2.2, 4.35, 1.1, 1.1, 1.0], [-0.55, 4.75, 1.5, 0.5, 0.9], [2.1, 2.05, 0.6, 0.6, 0.3],
+];
