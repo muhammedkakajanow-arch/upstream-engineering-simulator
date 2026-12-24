@@ -8,7 +8,7 @@
 import * as THREE from 'three';
 
 // channel use: R = rust blotches, G = dirt, B = streaks, A = chips / roughness variation
-const LATTICE = { r: [8, 16, 32], g: [4, 8, 24], b: [16, 32, 64], a: [32, 64, 128] };
+const LATTICE = { r: [8, 16, 32, 128], g: [4, 8, 24, 96], b: [16, 32, 64, 128], a: [32, 64, 128, 256] };
 
 function mulberry32(seed) {
   let a = seed >>> 0;
@@ -48,9 +48,9 @@ export function generateWeatherData(size = 256, seed = 20261222) {
   const rand = mulberry32(seed);
   const data = new Uint8Array(size * size * 4);
   ['r', 'g', 'b', 'a'].forEach((ch, c) => {
-    const [o1, o2, o3] = LATTICE[ch].map((cells) => valueNoise(size, cells, rand));
+    const [o1, o2, o3, o4] = LATTICE[ch].map((cells) => valueNoise(size, cells, rand));
     for (let i = 0; i < size * size; i++) {
-      const v = o1[i] * 0.55 + o2[i] * 0.3 + o3[i] * 0.15;
+      const v = o1[i] * 0.5 + o2[i] * 0.28 + o3[i] * 0.14 + o4[i] * 0.08;
       data[i * 4 + c] = Math.max(0, Math.min(255, Math.round(v * 255)));
     }
   });
@@ -91,29 +91,58 @@ const VERT_MAIN = `
   vWxNrm = normalize(wxN);
 `;
 const FRAG_DECL = `${VERT_DECL}uniform sampler2D wxMap;\nuniform vec4 wxAmt;\n`;
+// 1f.2: a second, eight times finer read breaks up the edges of every patch, so that rust, chips and
+// dirt have crisp, flaky borders at arm's length instead of soft clouds. Dust settles on faces that
+// look up; paint is a little bleached by the sun; the drill floor has wet, dark, mirror-like places.
 const FRAG_COLOR = `
-  vec3 wxAn = abs(normalize(vWxNrm));
+  vec3 wxNn = normalize(vWxNrm);
+  vec3 wxAn = abs(wxNn);
   vec2 wxUv = wxAn.y > max(wxAn.x, wxAn.z) ? vWxPos.xz : (wxAn.x > wxAn.z ? vWxPos.zy : vWxPos.xy);
   vec4 wxA = texture2D(wxMap, wxUv * 0.19);
+  vec4 wxF = texture2D(wxMap, wxUv.yx * 1.53 + 0.37);
   // streaks: narrow across, long downwards, on upright faces only
-  vec4 wxB = texture2D(wxMap, vec2((vWxPos.x + vWxPos.z) * 0.55, vWxPos.y * 0.07));
-  float wxRust = smoothstep(0.62, 0.77, wxA.r) * wxAmt.x;
-  float wxChip = smoothstep(0.73, 0.79, wxA.a) * wxAmt.x;
+  vec4 wxB = texture2D(wxMap, vec2((vWxPos.x + vWxPos.z) * 1.35, vWxPos.y * 0.09));
+  float wxR0 = wxA.r + (wxF.r - 0.5) * 0.5 + (wxF.a - 0.5) * 0.22;
+  float wxRust = smoothstep(0.715, 0.755, wxR0) * wxAmt.x;
+  float wxHalo = smoothstep(0.64, 0.715, wxR0) * wxAmt.x * (1.0 - wxRust);
+  float wxChip = smoothstep(0.80, 0.82, wxF.a * 0.62 + wxA.a * 0.48) * wxAmt.x;
   // dirt is strongest close to the ground and to the drill floor (7 m)
   float wxH = min(abs(vWxPos.y), abs(vWxPos.y - 7.0));
-  float wxDirt = smoothstep(0.30, 0.70, wxA.g) * wxAmt.y * (0.3 + 0.7 * (1.0 - smoothstep(0.0, 2.2, wxH)));
-  float wxStreak = smoothstep(0.55, 0.78, wxB.b) * wxAmt.z * (1.0 - wxAn.y);
-  diffuseColor.rgb *= 1.0 + (wxA.a - 0.5) * 0.3;
-  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.045, 0.040, 0.036), wxChip * 0.55);
-  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.150, 0.048, 0.014), wxRust * 0.85);
-  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.150, 0.105, 0.062), wxDirt * 0.75);
-  diffuseColor.rgb *= 1.0 - 0.45 * wxStreak;
+  float wxLow = 1.0 - smoothstep(0.0, 1.5 + wxA.g, wxH + wxF.g * 0.5);
+  float wxDirt = clamp(smoothstep(0.36, 0.74, wxA.g + (wxF.g - 0.5) * 0.45) * (0.25 + 0.55 * wxLow) + 0.35 * wxLow * wxF.b, 0.0, 1.0) * wxAmt.y;
+  float wxStreak = smoothstep(0.58, 0.72, wxB.b + (wxF.b - 0.5) * 0.18) * wxAmt.z * (1.0 - wxAn.y);
+  float wxDust = max(wxNn.y, 0.0) * smoothstep(0.32, 0.78, wxA.b * 0.6 + wxF.g * 0.5) * wxAmt.y * 0.5;
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.30, 0.59, 0.11))), 0.05 + 0.13 * wxA.b * wxAmt.y);
+  diffuseColor.rgb *= 1.0 + (wxA.a - 0.5) * 0.16 + (wxF.a - 0.5) * 0.14;
+  diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.72, 0.56, 0.42) + vec3(0.020, 0.010, 0.004), wxHalo * 0.75);
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.040, 0.037, 0.034), wxChip * 0.7);
+  diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(0.052, 0.022, 0.011), vec3(0.185, 0.064, 0.020), wxF.g * 1.25 - 0.12), wxRust * 0.93);
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.118, 0.088, 0.058), wxDirt * 0.72);
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.34, 0.27, 0.19), wxDust * 0.6);
+  diffuseColor.rgb *= 1.0 - 0.5 * wxStreak * (1.0 - wxRust);
+  float wxWet = 0.0;
+  #ifdef WX_WET
+    // the working area around the well is washed down again and again
+    float wxZone = (1.0 - smoothstep(3.0, 7.5, length(vWxPos.xz * vec2(1.0, 0.8)))) * step(6.5, vWxPos.y) * step(vWxPos.y, 8.0) * wxAn.y;
+    float wxW0 = wxA.r * 0.6 + wxA.g * 0.4 + wxZone * 0.12 + (wxF.b - 0.5) * 0.10;
+    wxWet = smoothstep(0.585, 0.625, wxW0) * smoothstep(0.02, 0.4, wxZone);
+    diffuseColor.rgb *= 1.0 - 0.42 * smoothstep(0.50, 0.61, wxW0) * smoothstep(0.02, 0.4, wxZone); // damp around it
+  #endif
 `;
 const FRAG_ROUGH = `
-  roughnessFactor = clamp(roughnessFactor + (wxA.a - 0.5) * wxAmt.w + wxRust * 0.35 + wxDirt * 0.3 - wxStreak * 0.2, 0.05, 1.0);
+  roughnessFactor = clamp(roughnessFactor + (wxA.a - 0.5) * wxAmt.w + (wxF.a - 0.5) * wxAmt.w * 0.7 + wxRust * 0.45 + wxHalo * 0.15 + wxDirt * 0.3 + wxDust * 0.45 - wxStreak * 0.12, 0.05, 1.0);
+  roughnessFactor = mix(roughnessFactor, 0.07, wxWet * 0.93);
 `;
 const FRAG_METAL = `
-  metalnessFactor *= 1.0 - max(wxRust, wxDirt) * 0.9;
+  metalnessFactor *= 1.0 - max(wxRust, max(wxDirt, wxDust)) * 0.92;
+  metalnessFactor *= 1.0 - 0.6 * wxWet;
+`;
+// flaked paint and rust are uneven; standing water is flat
+const FRAG_NORMAL = `
+  normal = normalize(normal + (wxF.rgb - 0.5) * (0.85 * wxRust + 0.3 * wxChip + 0.05));
+  #ifdef WX_WET
+    normal = normalize(mix(normal, nonPerturbedNormal, wxWet * 0.88));
+  #endif
 `;
 
 function after(source, chunk, code) {
@@ -128,7 +157,8 @@ export function patchWeatherShader(shader) {
   let f = after(shader.fragmentShader, 'common', FRAG_DECL);
   f = after(f, 'map_fragment', FRAG_COLOR);
   f = after(f, 'roughnessmap_fragment', FRAG_ROUGH);
-  shader.fragmentShader = after(f, 'metalnessmap_fragment', FRAG_METAL);
+  f = after(f, 'metalnessmap_fragment', FRAG_METAL);
+  shader.fragmentShader = after(f, 'normal_fragment_maps', FRAG_NORMAL);
 }
 
 export function createWeatherTexture(size) {
@@ -153,8 +183,9 @@ export function applyWeathering(material, texture, { local = false } = {}) {
     shader.uniforms.wxAmt = { value: new THREE.Vector4(...amt) };
     patchWeatherShader(shader);
   };
-  if (local) material.defines = { ...(material.defines || {}), WX_LOCAL: '' };
-  material.customProgramCacheKey = () => (local ? 'wx-local' : 'wx-world');
+  const wet = /^Floor_Plate/.test(material.name) && !local;
+  if (local || wet) material.defines = { ...(material.defines || {}), [local ? 'WX_LOCAL' : 'WX_WET']: '' };
+  material.customProgramCacheKey = () => (local ? 'wx-local' : wet ? 'wx-wet' : 'wx-world');
   material.needsUpdate = true;
   return true;
 }

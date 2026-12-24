@@ -18,10 +18,10 @@ import { buildInstancedDetails } from './details.js';
 import { PROP_PLACEMENTS } from './props.js';
 import { applyWeathering, createWeatherTexture } from './weathering.js';
 import { createMarkings } from './markings.js';
-import { applyWorldFx, createPoolTexture, fxUniforms, setSelection } from './worldFx.js';
+import { applyWorldFx, createPoolTexture, fxUniforms, setLampSlots, setSelection, updateLamps } from './worldFx.js';
 import { TIMES, mixTime } from './timeOfDay.js';
 import { createTerrain, createSky, terrainHeight } from './terrain.js';
-import { createSmoke, createGlow, createWater, createWindsock } from './effects.js';
+import { createSmoke, createGlow, createBeams, createWater, createWindsock } from './effects.js';
 import { createCrew } from './crew.js';
 import { createVehicles, wheelTracks } from './vehicles.js';
 import { createSubsurface, WELL_VIEW } from './subsurface.js';
@@ -45,7 +45,7 @@ export { QUALITY_TIERS, isSoftwareRenderer, pickTier };
 const TEX_RULES = [
   { test: /^(Paint_|Line_)/, set: 'paint', tint: true, normalScale: 0.55 },
   { test: /^Container_/, set: 'container', tint: true, normalScale: 0.9 },
-  { test: /^Floor_Plate/, set: 'floor', tint: false, normalScale: 1.0 },
+  { test: /^Floor_Plate/, set: 'floor', tint: false, normalScale: 1.0, repeat: 3 }, // tread plate: a raised mark every 3-4 cm
   { test: /^Grating/, set: 'grating', tint: false, normalScale: 1.0 },
   { test: /^Concrete/, set: 'concrete', tint: false, normalScale: 0.8 },
 ];
@@ -71,6 +71,7 @@ export function createRigScene(canvas, { tracker = createLoadTracker(STAGES, TAS
     softwareGL: isSoftwareRenderer(glRenderer), choice, learned: storedLearned(store),
   });
   const tier = QUALITY_TIERS[tierName];
+  setLampSlots(tier.lamps);
   diag.glRenderer = glRenderer;
   const governor = createGovernor(tier, { enabled: choice === 'auto' && !tier.maxFps && !/[?&]quality=/.test(location.search) });
   let pixelRatio = Math.min(window.devicePixelRatio || 1, tier.pixelRatio);
@@ -133,6 +134,7 @@ export function createRigScene(canvas, { tracker = createLoadTracker(STAGES, TAS
 
   // ------------------------------------------------------------- textures
   if (!tier.closeups.count) tracker.leaveOut(filesOf('equipment'));
+  if (!tier.people) tracker.leaveOut(['models/crew_hero.glb']);
   const files = createAssets({ renderer, tracker, anisotropy, textureScale: tier.textureScale || 1 });
   const tex = files.tex;
   function applySet(material, set, { tint, normalScale }, repeat = 1) {
@@ -186,7 +188,7 @@ export function createRigScene(canvas, { tracker = createLoadTracker(STAGES, TAS
   const wireMat = new THREE.MeshStandardMaterial({ color: 0x3a3b3d, metalness: 0.9, roughness: 0.45 });
 
   // 1b.2 weathering mask: GPU tiers high and medium only (two extra texture reads per pixel)
-  const weatherMap = tier.weathering ? createWeatherTexture(256) : null;
+  const weatherMap = tier.weathering ? createWeatherTexture(512) : null;
   let weathered = 0;
   const glowMats = { lamps: [], windows: [] }; // materials that light up in the evening
   const moving = { rotary: [], shaker: [] };
@@ -203,7 +205,7 @@ export function createRigScene(canvas, { tracker = createLoadTracker(STAGES, TAS
         if (applyWeathering(m, weatherMap, { local: moving })) weathered += 1;
       }
       const rule = TEX_RULES.find((r) => r.test.test(m.name));
-      if (rule) applySet(m, rule.set, rule);
+      if (rule) applySet(m, rule.set, rule, rule.repeat);
       if (/^Line_/.test(m.name)) lineMats[m.name] = m;
       if (m.name === 'Glass') Object.assign(m, { transparent: true, opacity: 0.55, roughness: 0.05, metalness: 0, envMapIntensity: 1.6 });
       if (m.name === 'Glass_Clear') Object.assign(m, { transparent: true, opacity: 0.16, roughness: 0.04, metalness: 0, envMapIntensity: 1.2, depthWrite: false });
@@ -257,7 +259,7 @@ export function createRigScene(canvas, { tracker = createLoadTracker(STAGES, TAS
       director.setGrid(site.nav);
       director.clearAt = (x, y, z) => floorAt(site.nav, x, z, y - 1.4, 1.6, 9) !== null;
       await yieldNow();
-      terrain = createTerrain({ applySet, scenery: tier.scenery, hole: site.layout.holes.water_pit });
+      terrain = createTerrain({ applySet, scenery: tier.scenery, hole: site.layout.holes.water_pit, mask: weatherMap });
       terrain.setGrid(site.nav, wheelTracks());
       terrain.group.traverse((o) => { if (o.isMesh) applyWorldFx(o.material); });
       await yieldNow();
@@ -350,7 +352,7 @@ export function createRigScene(canvas, { tracker = createLoadTracker(STAGES, TAS
       ...filesOf('textures').filter((f) => f.startsWith('textures/')).map((f) => one(f, () => files.picture(f.slice(9, -4)))),
     ]);
     if (!diag.sky) diag.sky = 'missing';
-    await Promise.all(filesOf('extras').map((f) => one(f, () => loadProp(f))));
+    await Promise.all(filesOf('extras').map((f) => one(f, () => (f.startsWith('props/') ? loadProp(f) : loadHero(f)))));
     // detailed machines last, one after the other; on software graphics only when a lesson needs one
     if (tier.closeups.count > 0) for (const id of EQUIPMENT) await soft(equipment.load(id));
     ensureStages();
@@ -390,18 +392,21 @@ export function createRigScene(canvas, { tracker = createLoadTracker(STAGES, TAS
     // lamps: floodlights of the rig (aim = local +X), area and door lamps of the site
     const lamps = [];
     const glow = [];
+    const beams = [];
     const qv = new THREE.Quaternion(), aim = new THREE.Vector3();
     for (const p of rigPlan.kits.floodlight.instances) {
       aim.set(1, 0, 0).applyQuaternion(qv.set(p[3], p[4], p[5], p[6]));
       const onFloor = p[1] > 7 && Math.abs(p[0]) < 7 && p[2] > -10 && p[2] < 8.5;
+      if (p[1] < 14) beams.push({ pos: [p[0], p[1], p[2]], aim: aim.toArray(), length: onFloor ? 6 : 9, radius: onFloor ? 2.6 : 4, gain: onFloor ? 0.8 : 1 });
       if (p[1] < 14) lamps.push({ pos: [p[0], p[1], p[2]], aim: aim.toArray(), level: onFloor ? 'high' : 'low', gain: 1.15 });
       glow.push({ pos: [p[0] + aim.x * 0.3, p[1] + aim.y * 0.3, p[2] + aim.z * 0.3], size: 1.7, color: [1, 0.82, 0.55] });
     }
-    for (const p of L.lamps) { lamps.push({ pos: p, level: 'low', gain: p[1] > 5 ? 1.05 : 0.8 }); glow.push({ pos: [p[0], p[1] - 0.12, p[2]], size: p[1] > 5 ? 1.7 : 0.9, color: [1, 0.8, 0.52] }); }
+    for (const p of L.lamps) { if (p[1] > 5) beams.push({ pos: p, aim: [0, -1, 0], length: p[1], radius: 4.4, gain: 1 }); lamps.push({ pos: p, level: 'low', gain: p[1] > 5 ? 1.05 : 0.8 }); glow.push({ pos: [p[0], p[1] - 0.12, p[2]], size: p[1] > 5 ? 1.7 : 0.9, color: [1, 0.8, 0.52] }); }
     for (const p of L.doorLamps) { lamps.push({ pos: p, level: 'low', gain: 0.55 }); glow.push({ pos: p, size: 0.7, color: [1, 0.74, 0.42] }); }
-    for (const [x, z] of [[15.8, 12], [-20.2, -13]]) { lamps.push({ pos: [x + 0.95, 9.75, z], aim: [0.8, -1, 0], level: 'low', gain: 1.3 }); glow.push({ pos: [x + 1.1, 9.75, z], size: 2.4, color: [1, 0.86, 0.62] }); }
+    for (const [x, z] of [[15.8, 12], [-20.2, -13]]) { beams.push({ pos: [x + 0.95, 9.75, z], aim: [0.8, -1, 0], length: 12, radius: 6, gain: 1.3 }); lamps.push({ pos: [x + 0.95, 9.75, z], aim: [0.8, -1, 0], level: 'low', gain: 1.3 }); glow.push({ pos: [x + 1.1, 9.75, z], size: 2.4, color: [1, 0.86, 0.62] }); }
     for (const p of [[-3, 9, 4.6], [0, 9.3, -8.4]]) lamps.push({ pos: [p[0], p[1] + 1.4, p[2]], level: 'high', gain: 0.6 });
     createPoolTexture(lamps);
+    if (tier.beams) { site.beams = createBeams(beams); part.add(site.beams.mesh); }
     // obstruction lights
     const crown = layout.crownY;
     glow.push({ pos: [0, crown + 3.6, 0], size: 3.2, color: [1, 0.06, 0.03], kind: 1 }, { pos: [L.mastLight[0], L.mastLight[1] + 0.2, L.mastLight[2]], size: 2.0, color: [1, 0.06, 0.03], kind: 1 });
@@ -463,6 +468,7 @@ export function createRigScene(canvas, { tracker = createLoadTracker(STAGES, TAS
     for (const m of glowMats.lamps) m.emissiveIntensity = 0.45 + s.lamps * 2.6;
     for (const m of glowMats.windows) m.emissiveIntensity = s.windows * 0.95;
     if (site.glow) site.glow.uniforms.night.value = s.lamps;
+    if (site.beams) site.beams.night(under ? 0 : s.lamps);
     if (site.vehicles) site.vehicles.beam.night.value = s.lamps;
     if (site.smoke) { site.smoke.uniforms.color.value.setRGB(...s.smoke); site.dust.uniforms.color.value.setRGB(s.smoke[0] * 1.25, s.smoke[1] * 1.08, s.smoke[2] * 0.86); site.dust.uniforms.opacity.value = 0.16; }
     placeSun(true);
@@ -615,6 +621,13 @@ export function createRigScene(canvas, { tracker = createLoadTracker(STAGES, TAS
     rig.add(flow.mesh);
   }
 
+  // detailed figure for the people next to the camera
+  async function loadHero(file) {
+    if (!tier.people || !site.crew) return;
+    const mat = site.crew.addHero((await files.model(file)).scene, tier.people);
+    if (mat) await compile(site.crew.group); // the light effects come with the material of the simple figure
+  }
+
   // CC0 props dressing (positions illustrative)
   async function loadProp(file) {
     const id = file.slice(6, -4);
@@ -732,6 +745,7 @@ export function createRigScene(canvas, { tracker = createLoadTracker(STAGES, TAS
   let clock = 0;
   let frameNo = 0;
   const dustAt = new THREE.Vector3();
+  const lampFocus = new THREE.Vector3(), lampAt = [0, 0, 0];
   // view: snapshot from the sim; frameDt: real seconds (visual animation only).
   // Returns true when a frame was drawn, false when the frame cap skipped it.
   function render(view, frameDt) {
@@ -811,10 +825,16 @@ export function createRigScene(canvas, { tracker = createLoadTracker(STAGES, TAS
     }
     director.update(frameDt);
     placeSun(false);
+    if (!underground) {
+      const walker = director.mode === 'walk' ? director.walker : null;
+      const away = walker ? 0 : camera.position.distanceTo(controls.target);
+      if (walker) lampFocus.set(walker.x, walker.eyeY, walker.z); else lampFocus.copy(controls.target).lerp(camera.position, 0.35);
+      updateLamps(lampFocus.toArray(lampAt), THREE.MathUtils.smoothstep(away, 26, 62), frameDt);
+    }
     if (fxUniforms.fxSelAmt.value > 0) fxUniforms.fxSelAmt.value = selAmount * (0.8 + 0.2 * Math.sin(clock * 3.4));
     if (site.ready && !underground) {
       const w = director.mode === 'walk' && director.third ? director.walker : null;
-      site.crew.update(clock, frameDt, w ? { x: w.x, y: w.eyeY - 1.68, z: w.z, yaw: w.yaw + Math.PI, stride: w.stride, moving: w.moving } : null);
+      site.crew.update(clock, frameDt, w ? { x: w.x, y: w.eyeY - 1.68, z: w.z, yaw: w.yaw + Math.PI, stride: w.stride, moving: w.moving } : null, camera.position);
       site.vehicles.update(frameDt);
       site.vehicles.list.forEach((v, i) => {
         const c = Math.cos(v.yaw), sn = Math.sin(v.yaw);

@@ -1,0 +1,26 @@
+{
+ "schema": "use.equipment/1",
+ "class": "C (illustrative)",
+ "model": "Tools on the drill floor",
+ "file": "drill_floor.glb",
+ "units": "m",
+ "bounds": [[-3.37, 7.0, -6.303], [4.222, 9.356, 5.294]],
+ "places": [
+  {"offset": [0.0, 0.0, 0.0], "replaces": [], "at": [0.43, 8.18, -0.5]}
+ ],
+ "moves": {},
+ "groups": {},
+ "anchors": {
+  "roughneck": [-0.961, 9.35, -1.033],
+  "slips": [0.35, 7.65, 1.62],
+  "winch": [2.2, 8.25, 4.35],
+  "subs": [-0.55, 8.05, 4.75]
+ },
+ "view": {
+  "az": 0.9,
+  "el": 0.32,
+  "dist": 6.2,
+  "target": [-0.6, 8.0, -0.6]
+ },
+ "note": "bounds without the lines that run up into the mast; replaces nothing"
+}

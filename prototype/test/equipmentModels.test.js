@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-// Close-up models of tools/blender/build_equipment_a.py and build_equipment_b.py (ROADMAP 1e.4).
+// Close-up models of tools/blender/build_equipment_a.py, _b.py (ROADMAP 1e.4) and _c.py (1f.2).
 // ILLUSTRATIVE (Class C): these tests check the file contract (equip_info.py) and the fit into the
 // site, not engineering.
 const ASSETS = fileURLToPath(new URL('../public/assets3d/', import.meta.url));
@@ -75,6 +75,8 @@ const MODELS = {
   // the skid, and the outlet to the flare beside the present separator line
   choke_manifold: { tris: 18000, kb: 870, draws: 20, floor: 0, areas: [farArea(/^far_choke$/), [13.4, 13.75, 5, 9.65]], joins: [[9.6, 1.17, 4.5], [13.1, 1.17, 6.2], [13.6, 0.44, 9.5]], gap: 0.2,
     moves: ['choke_hand', ...seq(9, (k) => 'valve_' + k), 'needle1', 'needle2'], anchors: ['buffer', 'hand_choke', 'remote_choke', 'valves', 'gauges'] },
+  // tools standing on the floor beside the well: between the drawworks, the doghouse and the V-door (1f.2)
+  drill_floor: { tris: 36000, kb: 1200, draws: 8, floor: 7, areas: [[-3.4, 4.3, -6.35, 5.35]], joins: [], moves: [], anchors: ['roughneck', 'slips', 'winch', 'subs'] },
 };
 const NAMES = Object.keys(MODELS);
 const RIG_MATERIALS = [...readFileSync(fileURLToPath(new URL('../tools/blender/build_rig.py', import.meta.url)), 'utf8').matchAll(/^ {4}'([A-Z]\w+)': \(0x/gm)].map((m) => m[1]);
@@ -185,7 +187,7 @@ describe.each(Object.entries(MODELS))('close-up model %s', (name, want) => {
     for (const pl of info.places) {
       expect(Object.keys(pl)).toEqual(['offset', 'replaces', 'at']);
       pl.at.forEach((v, k) => expect(Math.abs(v - (all[0][k] + all[1][k]) / 2 - (pl.offset ? pl.offset[k] : 0))).toBeLessThan(0.02));
-      expect(pl.replaces.length > 0).toBe(pl.offset !== null);
+      expect(pl.replaces.length > 0).toBe(pl.offset !== null && name !== 'drill_floor'); // the floor tools have no simple twin
     }
     expect(info.places[0].offset).toEqual(name === 'bop_cut' ? null : [0, 0, 0]);
     if (want.areas) {

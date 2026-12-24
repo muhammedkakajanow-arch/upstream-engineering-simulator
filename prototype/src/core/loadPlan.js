@@ -12,9 +12,9 @@ const FILES = {
   rig: ['models/rig_main.glb', 'models/top_drive.glb', 'models/rig_layout.json', 'models/site_layout.json', 'models/site_nav.bin'],
   site: ['models/detail_kit.glb', 'models/rig_details.json', 'models/site_main.glb', 'models/site_kit.glb', 'models/site_details.json', 'models/crew.glb'],
   textures: ['env/sky_1k.hdr', ...['paint', 'floor', 'grating', 'pad', 'ground', 'container', 'concrete'].flatMap((s) => ['diff', 'nor', 'arm'].map((k) => 'textures/' + s + '_' + k + '.jpg'))],
-  extras: ['korean_fire_extinguisher_01', 'metal_jerrycan', 'industrial_pastic_container', 'wooden_crate_01', 'propane_tank', 'utility_box_01', 'barrel_03'].map((p) => 'props/' + p + '.glb'),
+  extras: ['models/crew_hero.glb', ...['korean_fire_extinguisher_01', 'metal_jerrycan', 'industrial_pastic_container', 'wooden_crate_01', 'propane_tank', 'utility_box_01', 'barrel_03'].map((p) => 'props/' + p + '.glb')],
   // close-up models (1e.4), shown instead of the simple 'far_...' machines of rig_main.glb and site_main.glb
-  equipment: ['mud_pump', 'shale_shaker', 'bop_stack', 'bop_cut', 'accumulator', 'drawworks', 'top_drive', 'crown_block', 'standpipe_manifold', 'tank_fittings', 'choke_manifold']
+  equipment: ['drill_floor', 'mud_pump', 'shale_shaker', 'bop_stack', 'bop_cut', 'accumulator', 'drawworks', 'top_drive', 'crown_block', 'standpipe_manifold', 'tank_fittings', 'choke_manifold']
     .flatMap((n) => ['.glb', '.json'].map((e) => 'equipment/' + n + e)),
 };
 export const filesOf = (stage) => FILES[stage];

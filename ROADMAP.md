@@ -92,6 +92,20 @@ small deterministic prototype models beside the circulation PoC, Class C, to be 
 - [x] 1e.6 Modules: mud pump, circulation, tanks and manifold.
 - [x] 1e.7 Modules: shaker, driller's cabin, drawworks and top drive, BOP recognition. Self-checks only; competence assessment and `SCN-DRL-MUD-001` stay in Stage 5.
 
+## Stage 1f — Visual fidelity and geology (presentation and isolated prototype models; Gate A not required)
+
+Owner authorization: 24 Dec 2026, «MISSION: TRANSFORM THE UPSTREAM ENGINEERING SIMULATOR INTO A HIGH-FIDELITY INDUSTRIAL 3D ENVIRONMENT
+AND GEOLOGICAL DRILLING SIMULATOR» (Project Owner in Claude chat). It keeps Gate A: no kernel, no ADR decision, no rock mechanics.
+The geological block is an invented teaching model, Class C, kept apart from the circulation PoC and to be reviewed when Stage 2 opens.
+
+- [x] 1f.1 Reference video and pictures analysed, quality audit, measurable requirements. `prototype/docs/REFERENCE-VIDEO-VISUAL-ANALYSIS.md`.
+- [x] 1f.2 Materials, light, tools on the drill floor, people. `prototype/docs/VISUAL-FIDELITY-UPGRADE.md`.
+- [ ] 1f.3 Geology: architecture, sources, deterministic model of formations, folds, fault, unconformity and well.
+- [ ] 1f.4 Geological block below the rig: rocks to select, cross-section with depth scale, structures with explanation.
+- [ ] 1f.5 Bit in the rock: prototype with PDC and roller-cone bit, growing borehole, cuttings, change of formation.
+- [ ] 1f.6 Cores, cuttings and simplified logs side by side with the formation.
+- [ ] 1f.7 Measurement, phone sizes, Android build with the geology.
+
 ## Stage 2 — Kernel foundation (needs Gate A: ADR-03, 06, 09, 13, 14, 15)
 
 - [ ] Kernel state store, command gateway, fixed-step scheduler, event log, units dictionary.

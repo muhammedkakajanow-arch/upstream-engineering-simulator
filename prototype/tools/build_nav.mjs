@@ -7,7 +7,7 @@ import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import * as THREE from 'three';
 import { buildNavGrid, encodeNavGrid } from '../src/nav/navGrid.js';
-import { PROP_PLACEMENTS } from '../src/scene/props.js';
+import { PROP_PLACEMENTS, FLOOR_TOOLS } from '../src/scene/props.js';
 
 export const MODELS = fileURLToPath(new URL('../public/assets3d/models/', import.meta.url));
 export const SOURCES = ['rig_main.glb', 'detail_kit.glb', 'rig_details.json', 'site_main.glb', 'site_kit.glb', 'site_details.json'];
@@ -16,7 +16,7 @@ export const START = [4, 44]; // inside the gate
 export function sourceDigest(dir = MODELS) {
   const h = createHash('sha256');
   for (const f of SOURCES) h.update(f).update(readFileSync(dir + f));
-  h.update(JSON.stringify(PROP_PLACEMENTS));
+  h.update(JSON.stringify([PROP_PLACEMENTS, FLOOR_TOOLS]));
   return h.digest('hex');
 }
 
@@ -83,6 +83,11 @@ export function collectTriangles(dir = MODELS) {
       g.translate(x, 0.46, z);
       parts.push(g.attributes.position.array);
     }
+  }
+  for (const [x, z, w, d, h] of FLOOR_TOOLS) {
+    const g = new THREE.BoxGeometry(w, h, d).toNonIndexed();
+    g.translate(x, 7.02 + h / 2, z);
+    parts.push(g.attributes.position.array);
   }
   const all = new Float32Array(parts.reduce((s, p) => s + p.length, 0));
   let o = 0;

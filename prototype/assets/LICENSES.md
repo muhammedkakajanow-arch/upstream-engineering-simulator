@@ -46,7 +46,8 @@ reproduce any manufacturer's product. All shapes, sizes, routes and positions ar
 `mud_pump`, `shale_shaker`, `bop_stack`, `bop_cut` and `accumulator` (`.glb` and `.json`) are produced by
 `tools/blender/build_equipment_a.py` and `tools/blender/equip_solid.py`; `drawworks`, `top_drive`,
 `crown_block`, `standpipe_manifold`, `tank_fittings` and `choke_manifold` by
-`tools/blender/build_equipment_b.py` and `tools/blender/hero_mesh.py`. Generic machines of their type: no
+`tools/blender/build_equipment_b.py` and `tools/blender/hero_mesh.py`; `drill_floor` by
+`tools/blender/build_equipment_c.py`; the detailed crew figure `models/crew_hero.glb` by `tools/blender/build_crew_hero.py`. Generic machines of their type: no
 third-party geometry, no names or logos, no manufacturer's design, no real dimension, rating or setting.
 **ILLUSTRATIVE (Class C)**.
 
