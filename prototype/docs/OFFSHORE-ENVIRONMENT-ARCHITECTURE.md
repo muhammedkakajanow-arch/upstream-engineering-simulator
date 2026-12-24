@@ -103,7 +103,7 @@ Measured in the work environment (4 cores, software rendering); comparisons are 
 Onshore starts a little later than before but does not freeze right after the start: programs for the graphics card are now built behind the loading screen in
 groups of 24 materials. Two faults were found by measuring and fixed: each preparation step drew everything again, and the name plates kept the old world in memory.
 
-Checks: `test/environments.test.js` (13), `tools/check_environments.cjs` (29 on phone and on desktop size: first start, switching, language, restart, quick changes,
+Checks: `test/environments.test.js` (13), `tools/check_environments.cjs` (30 on phone and on desktop size: first start, switching, language, restart, quick changes,
 failures), all earlier browser checks (explore, training, geology, start-up), smoke test on the Android emulator goes Offshore and back.
 
 ![Phone size: start page Onshore and Offshore, open sea, settings, failure](offshore-1g/1g1-phone.jpg)
