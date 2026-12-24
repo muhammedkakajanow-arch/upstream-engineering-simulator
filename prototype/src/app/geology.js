@@ -2,7 +2,7 @@
 // and cuttings. Everything shown comes from src/geo (rocks, structures, well, bit); this module draws
 // the panel, sends the choices to the scene and moves the camera. ILLUSTRATIVE (Class C).
 import { h, icon } from '../ui/dom.js';
-import { t } from '../i18n/i18n.js';
+import { t, getLang } from '../i18n/i18n.js';
 import { BLOCK, INTERVALS, TRACKS, UNITS, WELL_LENGTH, intervalAt, logAt, wellAt } from '../geo/model.js';
 import { DRILL, advanceDrill, beforeNext, createDrill, drillView, jumpTo, setBit, setLifted, setRunning, windowAt } from '../geo/drill.js';
 import { shuffle } from '../learn/rng.js';
@@ -366,7 +366,7 @@ export function createGeologyUi({ scene, show, btn, voice, fade, enter, prepare,
   }
   function bitLabels() {
     const w = windowAt(drill.md, 0.8, 0.5), dy = geo().bit.offset(), x = tall() ? -2.6 : -4.4;
-    const key = w.layers.join();
+    const key = getLang() + w.layers.join();
     if (key !== R.bitKey || !words.length) { R.bitKey = key; labels(w.layers.map((i) => ({ text: unitText(i, 'short'), pos: [x, 0, 1.6], cls: 'strong' + (tall() ? ' edge' : '') }))); }
     w.layers.forEach((i, n) => {
       const top = n ? w.limits[n - 1] : -0.62, base = n < w.limits.length ? w.limits[n] : 0.36;

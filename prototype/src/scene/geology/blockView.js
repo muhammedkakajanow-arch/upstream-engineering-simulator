@@ -358,7 +358,7 @@ export function createBlockView({ rocks, rich = true, cells = [128, 32] }) {
       const k = S.structure, y = S.cut;
       if (!k || S.level > 0) return [];
       const spots = {
-        anticline: [['tag', FOLD.anticline.x, 480]], syncline: [['tag', FOLD.syncline.x, 480]],
+        anticline: [['tag', FOLD.anticline.x, 560]], syncline: [['tag', FOLD.syncline.x, 780]],
         fault: [['tag', faultX(y, 560), 560], ['down', faultX(y, 900) + 260, 860], ['up', faultX(y, 1400) - 330, 1500]],
         unconformity: [['tag', -900, unconformity(-900, y) + 4]],
         trap: [['seal', FOLD.anticline.x - 20, 950], ['gas', FOLD.anticline.x - 75, 1036], ['liquid', FOLD.anticline.x + 110, 1104], ['water', FOLD.anticline.x + 330, 1190]],

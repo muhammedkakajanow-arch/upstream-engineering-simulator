@@ -51,5 +51,10 @@ reproduce any manufacturer's product. All shapes, sizes, routes and positions ar
 third-party geometry, no names or logos, no manufacturer's design, no real dimension, rating or setting.
 **ILLUSTRATIVE (Class C)**.
 
+**Geology (project-generated, not third-party):** all files in `geology/`. The twelve rock pictures and their relief
+(`rocks_color.jpg`, `rocks_height.jpg`) are computed by `tools/build_rocks.py` without any photograph; `bit_pdc` and `bit_cone` by
+`tools/blender/build_bits.py`. Generic bits of their type: no manufacturer's design, no names, no real dimension or rating. The place, its rocks
+and all numbers are invented: **ILLUSTRATIVE (Class C)**.
+
 Downloaded on 2026-12-18 via the Poly Haven public API (`api.polyhaven.com`, `dl.polyhaven.org`).
 Licence reference: https://polyhaven.com/license

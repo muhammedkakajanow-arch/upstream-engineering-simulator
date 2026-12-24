@@ -1,10 +1,13 @@
 // Language check in a real browser (ROADMAP 1e.2): opens every screen in both languages at phone
 // and desktop size and looks for texts of the other language, missing keys and cut-off buttons.
 //   npm run build && npx vite preview --port 4173 &   node tools/check_languages.cjs [url] [shots-dir]
+// The whole check takes some minutes. ONLY=phone:site, phone:geology, phone:training, desktop:site … runs one part, so that parts can run side by side.
 const { chromium } = require('playwright');
 const path = require('path');
 const base = process.argv[2] || 'http://localhost:4173/';
 const shots = process.argv[3];
+const [onlySize, onlyPart] = (process.env.ONLY || '').split(':');
+const partOf = (name) => (/^(training|lessons)/.test(name) ? 'training' : /^geology/.test(name) ? 'geology' : 'site');
 let failed = 0;
 const ok = (name, cond, info) => { if (!cond) failed += 1; console.log((cond ? 'ok   ' : 'FAIL ') + name + (cond ? '' : '  ' + JSON.stringify(info))); };
 
@@ -31,6 +34,7 @@ function scan(lang) {
 (async () => {
   const browser = await chromium.launch({ args: ['--ignore-gpu-blocklist', '--enable-unsafe-swiftshader'] });
   for (const [size, viewport] of [['phone', { width: 360, height: 780 }], ['desktop', { width: 1100, height: 700 }]]) {
+    if (onlySize && onlySize !== size) continue;
     const ctx = await browser.newContext({ viewport, reducedMotion: 'reduce', locale: 'ru-RU' });
     const p = await ctx.newPage();
     const errors = [];
@@ -78,8 +82,20 @@ function scan(lang) {
         }]),
       ])),
     };
+    const geo = (f, a) => async () => { await x(f, a); await p.waitForFunction(() => window.__USE_APP.explore.geology.running, null, { timeout: 60000 }); await wait(700); };
+    Object.assign(screens, {
+      'geology rocks': geo(() => window.__USE_APP.explore.geology.openBlock('rocks')),
+      ...Object.fromEntries([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((i) => ['geology rock ' + i, geo((unit) => window.__USE_APP.explore.geology.openBlock('rocks', { unit }), i)])),
+      'geology list': geo(() => window.__USE_APP.explore.geology.openBlock('shapes')),
+      ...Object.fromEntries(['anticline', 'syncline', 'fault', 'unconformity', 'trap'].map((s) => ['geology ' + s, geo((id) => window.__USE_APP.explore.geology.openShape(id), s)])),
+      'geology well': geo(() => window.__USE_APP.explore.geology.openBlock('well')),
+      'geology bit': geo(() => { window.__USE_APP.explore.geology.openDrill(409.7); document.querySelector('#sheetBody details').open = true; for (let i = 0; i < 90; i++) window.__USE_APP.explore.geology.frame(0.05); }),
+      'geology core': geo(() => window.__USE_APP.explore.geology.openCore(8)),
+      'geology question': geo(() => document.querySelectorAll('#sheetBody .links .link')[0].click()),
+    });
     const shoot = new Set(['home', 'settings', 'card hs-shaker', 'tour underground', 'console', 'free play', 'pump cutaway']);
     for (const [name, open] of Object.entries(screens)) {
+      if (onlyPart && partOf(name) !== onlyPart) continue;
       await open();
       await wait(name.startsWith('card') ? 120 : 500);
       const res = {};

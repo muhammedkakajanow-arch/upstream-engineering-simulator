@@ -502,7 +502,7 @@ export function createRigScene(canvas, { tracker = createLoadTracker(STAGES, TAS
     const cut = equipment && equipment.stage('bop_cut');
     if (cut) { if (!cut.group.parent) scene.add(cut.group); cut.group.visible = name === 'bop'; }
     scene.background = off ? new THREE.Color(name === 'pump' || name === 'bop' ? 0x34434f : 0x0d0a08) : null;
-    director.setUnderground(off, geoReach && geoReach[name]);
+    director.setUnderground(off, (geoReach && geoReach[name]) || undefined);
     applyTime(timeNow);
   }
   const setUnderground = (on) => setStage(on ? 'well' : 'surface');
