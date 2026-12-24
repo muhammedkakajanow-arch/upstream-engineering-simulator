@@ -9,15 +9,15 @@ import { chipGeometry, chipMaterial } from './bitView.js';
 
 const R = 0.52, LONG = 6.6, ROWS = 3, STEP = 1.24; // radius and length of a row, rows, distance between them
 export const CORE_VIEWS = {
-  wide: { pos: [1.4, 8.6, 6.6], target: [1.85, 0.3, 0.1], w: 11.6, h: 5.4 },
-  tall: { pos: [0, 10.6, 8.0], target: [0, 0.3, 1.35], w: 7.6, h: 7.6 },
+  wide: { pos: [1.1, 7.2, 7.6], target: [1.85, 0.3, 0.1], w: 12.8, h: 5.6 },
+  tall: { pos: [0, 9.6, 9.0], target: [0, 0.3, 1.5], w: 7.7, h: 7.8 },
   core: { pos: [-1.6, 3.9, 3.7], target: [-1.6, 0.5, 0], w: 3.6, h: 3.4 },
 };
 // how often the core is broken: thinly bedded and loose rock falls apart, massive rock stays whole
 const BREAKS = { alluvium: 8, claystone: 3, conglomerate: 3, greyshale: 7, dunesand: 2, redmud: 3, limestone: 1, dolomite: 2, anhydrite: 1, reservoir: 2, blackshale: 8, basement: 1 };
 const hash = (n) => { const s = Math.sin(n * 12.9898) * 43758.5453; return s - Math.floor(s); };
 
-/** Half cylinders, flat side up, broken into pieces. */
+/** Two rows of sawn halves, flat side up, and a front row of whole cores, all broken into pieces. */
 function corePieces(unit) {
   const pos = [], nor = [], idx = [];
   const put = (x, y, z, nx, ny, nz) => { pos.push(x, y, z); nor.push(nx, ny, nz); return pos.length / 3 - 1; };
@@ -37,15 +37,20 @@ function corePieces(unit) {
       const X = (u, z) => { const l = x0 + slant0 * z * (1 - u) + (x1 - x0) * u + slant1 * z * u; return l; };
       const place = (x, y, z, n) => put(x, 0.62 + sink + y + z * turn, cz + z, ...n);
       let a = pos.length / 3; // sawn face
-      for (let j = 0; j <= M; j++) for (const z of [-R, R]) place(X(j / M, z), 0, z, [0, 1, 0]);
-      for (let j = 0; j < M; j++) { const q = a + j * 2; idx.push(q, q + 1, q + 2, q + 2, q + 1, q + 3); }
-      a = pos.length / 3; // round side
-      for (let j = 0; j <= M; j++) for (let i = 0; i <= N; i++) { const w = Math.PI * (i / N), z = -Math.cos(w) * R, y = -Math.sin(w) * R; place(X(j / M, z), y, z, [0, y / R, z / R]); }
-      for (let j = 0; j < M; j++) for (let i = 0; i < N; i++) { const q = a + j * (N + 1) + i; idx.push(q, q + N + 1, q + 1, q + 1, q + N + 1, q + N + 2); }
+      if (row < ROWS - 1) {
+        for (let j = 0; j <= M; j++) for (const z of [-R, R]) place(X(j / M, z), 0, z, [0, 1, 0]);
+        for (let j = 0; j < M; j++) { const q = a + j * 2; idx.push(q, q + 1, q + 2, q + 2, q + 1, q + 3); }
+      }
+      for (const s of row < ROWS - 1 ? [-1] : [-1, 1]) { // round side, below and above
+        a = pos.length / 3;
+        for (let j = 0; j <= M; j++) for (let i = 0; i <= N; i++) { const w = Math.PI * (i / N), z = -Math.cos(w) * R, y = s * Math.sin(w) * R; place(X(j / M, z), y, z, [0, y / R, z / R]); }
+        for (let j = 0; j < M; j++) for (let i = 0; i < N; i++) { const q = a + j * (N + 1) + i; idx.push(q, q + N + 1, q + 1, q + 1, q + N + 1, q + N + 2); }
+      }
       for (const [u, s] of [[0, -1], [1, 1]]) { // broken ends
         a = pos.length / 3;
-        for (let i = 0; i <= N; i++) { const w = Math.PI * (i / N), z = -Math.cos(w) * R; place(X(u, z), -Math.sin(w) * R, z, [s, 0, 0]); }
-        for (let i = 1; i < N; i++) idx.push(a, a + i, a + i + 1);
+        const E = row < ROWS - 1 ? N : 2 * N;
+        for (let i = 0; i <= E; i++) { const w = Math.PI * (i / N), z = -Math.cos(w) * R; place(X(u, z), -Math.sin(w) * R, z, [s, 0, 0]); }
+        for (let i = 1; i < E; i++) idx.push(a, a + i, a + i + 1);
       }
     }
   }
@@ -70,7 +75,8 @@ function coreMaterial(rocks, rich) {
         vec3 n = normalize(vN);
         float row = floor(vP.z / ${STEP.toFixed(2)} + 0.5), across = vP.z - row * ${STEP.toFixed(2)};
         float s = vP.x + ${(LONG / 2).toFixed(2)} + (row + 1.0) * ${LONG.toFixed(2)} + from, c = cos(tilt), t = sin(tilt);
-        vec2 q = abs(n.x) > 0.6 ? vec2(across, vP.y + from) : n.y > 0.5 ? vec2(c * across + t * s, c * s - t * across) : vec2(vP.y * 1.3 + 0.9, c * s - t * across);
+        float up = max(vP.y - 0.63, 0.0), A = up > 0.0 ? ${R.toFixed(2)} * atan(across, up) : across; // around a whole core
+        vec2 q = abs(n.x) > 0.6 ? vec2(across, vP.y + from) : n.y > 0.5 || up > 0.0 ? vec2(c * A + t * s, c * s - t * A) : vec2(vP.y * 1.3 + 0.9, c * s - t * across);
         vec4 a = rockAt(q);
         vec3 col = a.rgb;
         #ifdef RICH
@@ -78,8 +84,9 @@ function coreMaterial(rocks, rich) {
           n = geoTilt(vP, n, rockAt(q + e1).a - a.a, rockAt(q + e2).a - a.a, n.y > 0.5 ? 0.05 : 0.10);
           col *= 0.78 + 0.36 * texture(rocks, vec3(q / 15.0 + 0.37, layer)).a;
         #endif
-        float ao = vN.y > 0.5 ? mix(0.7, 1.0, a.a) : 0.45 + 0.4 * smoothstep(-0.5, 0.0, vP.y - 0.62);
-        gl_FragColor = vec4(geoLight(col, n, normalize(cameraPosition - vP), ao, vN.y > 0.5 ? 0.28 : 0.06), 1.0);
+        bool open = vN.y > 0.5 || up > 0.0;
+        float ao = open ? mix(0.62, 1.0, a.a) * (1.0 - 0.5 * smoothstep(0.38, 0.55, abs(across)) * (1.0 - smoothstep(0.0, 0.25, up))) : 0.45 + 0.4 * smoothstep(-0.5, 0.0, vP.y - 0.62);
+        gl_FragColor = vec4(geoLight(col, n, normalize(cameraPosition - vP), ao, open ? 0.24 : 0.06), 1.0);
         ${TAIL_GLSL}
       }`,
   });
@@ -129,7 +136,7 @@ export function createCoreView({ rocks, rich = true, chips = 260 }) {
     fragmentShader: `uniform vec2 dishAt; varying vec2 q; void main() {
       vec2 e = max(abs(q) - vec2(${(L / 2 - 0.3).toFixed(2)}, ${(W / 2 - 0.3).toFixed(2)}), 0.0); float a = 1.0 - 0.72 * exp(-length(e) * 1.9);
       a *= 1.0 - 0.7 * (1.0 - smoothstep(1.2, 2.1, length(q - dishAt)));
-      vec3 c = mix(vec3(0.115, 0.135, 0.155), vec3(0.016, 0.022, 0.029), smoothstep(2.0, 17.0, length(q))) * a; gl_FragColor = vec4(c, 1.0);\n#include <colorspace_fragment>\n}`,
+      vec3 c = mix(vec3(0.052, 0.062, 0.073), vec3(0.008, 0.011, 0.015), smoothstep(2.0, 15.0, length(q))) * a; gl_FragColor = vec4(c, 1.0);\n#include <colorspace_fragment>\n}`,
   }));
   group.add(core, box, ruler, dish, table, createBackdrop(60, 0x10161c, 0x080c10));
   const S = { unit: -1 };

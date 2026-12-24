@@ -506,6 +506,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
       case 'walk': setWalk(true); break;
       case 'lang-en': case 'lang-ru': setLang(r.intent.slice(5)); break;
       case 'console': training.start('cabin', 'console', 'hs-driller-cabin'); break;
+      case 'geology': if (r.value === 'bit') geology.openDrill(); else if (r.value === 'core') geology.openCore(); else if (r.value === 'block' || r.value === 'well') geology.openBlock(r.value === 'well' ? 'well' : 'rocks'); else geology.openShape(r.value); break;
       case 'operate': if (r.value === 'none') openItem(r.itemId, { speak: false }); else training.openMenu(training.moduleFor(r.itemId).id, r.itemId); speak(); break;
       case 'overview': setWalk(false); director.overview(fly(1.8)); break;
       case 'night': case 'day': setTime(r.intent); break;
@@ -796,7 +797,10 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     $('xNext').hidden = walk || Boolean(S.game || S.quiz || S.order || /^(pump|ops|geo)/.test(S.view));
     $('xNext').lastChild.textContent = S.tour && !S.tour.done ? ui('tour.nextShort', { progress: tourView(S.tour).progressText }) : ui('tour.start');
     $('xWalk').hidden = Boolean(S.tour || S.game || S.quiz || S.order || /^(pump|ops|geo)/.test(S.view));
-    $('xTime').disabled = Boolean(geology && geology.running);
+    const under = Boolean(geology && geology.running);
+    $('xTime').disabled = under;
+    $('xAll').lastChild.textContent = under ? t('geology.again') : ui('wholeSite');
+    $('xAll').setAttribute('aria-label', $('xAll').lastChild.textContent);
     const g = $('hotspotLayer');
     g.classList.toggle('anon', Boolean(S.game || S.quiz));
     document.body.classList.toggle('in-task', Boolean(S.game || S.quiz));

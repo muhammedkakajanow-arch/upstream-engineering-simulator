@@ -10,7 +10,7 @@ import { LIGHT_GLSL, TAIL_GLSL, createBackdrop } from './rocks.js';
 export const HOLE = 1.55;          // radius of the hole in scene units
 export const OPEN = (64 * Math.PI) / 180; // half of the angle that is cut out in front
 export const BIT_VIEWS = {
-  front: { pos: [3.6, 2.6, 13.4], target: [0, 1.3, 0], w: 9, h: 9.5 },
+  front: { pos: [3.6, 2.6, 13.4], target: [0, 1.2, 0], w: 7, h: 8.2 },
   close: { pos: [3.0, 0.6, 7.2], target: [0, 0.5, 0], w: 4.6, h: 5.2 },
   bottom: { pos: [2.6, 6.4, 8.2], target: [0, 0.7, -0.4], w: 6.4, h: 6 },
 };
@@ -117,6 +117,7 @@ function rockMaterial(rocks, rich) {
         }
         float fade = smoothstep(${WIDE.toFixed(1)}, ${(WIDE - 6).toFixed(1)}, r) * smoothstep(${UP.toFixed(1)}, ${(UP - 4).toFixed(1)}, p.y) * smoothstep(${DOWN.toFixed(1)}, ${(DOWN + 3.5).toFixed(1)}, p.y);
         vec3 nl = vPart > 1.5 && vPart < 2.5 ? normalize(vec3(n.x * 0.7, n.y, n.z)) : n;
+        col *= mix(1.9, 1.0, smoothstep(0.01, 0.11, dot(col, vec3(0.333)))); // a lamp for very dark rock
         vec3 lit = geoLight(col, nl, normalize(cameraPosition - vP), ao, gloss) * mix(0.16, 1.0, fade);
         gl_FragColor = vec4(lit, 1.0);
         ${TAIL_GLSL}
@@ -261,7 +262,7 @@ export function createBitView({ rocks, bits, rich = true, chips = 150 }) {
       U.mdT.value = view.md % (TILE * 64);
       S.power += ((view.running ? 1 : 0) - S.power) * Math.min(1, dt * 4);
       const spin = -s.turns * Math.PI * 2;
-      string.rotation.y = spin;
+      string.rotation.y = spin + (view.bit === 'cone' ? 1.25 : 0); // begins with the cones in sight, not with the back of a leg
       U.turn.value = s.turns * 6.2832;
       const l = view.lift * view.lift * (3 - 2 * view.lift);
       string.position.y = l * LIFT;

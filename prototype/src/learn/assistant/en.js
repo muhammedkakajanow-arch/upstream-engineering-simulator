@@ -98,6 +98,11 @@ export default {
       quieter: muffles,
       quits: is(/\b(stop|quit|cancel|enough|finish|finished|abort|never mind|nevermind)\b|\b(im|i am|were|we are) done\b|^(end|close|leave|done)( it| this| that| now| please)*$|\b(end|close|leave|exit) (the |this |my )?(\w+ ){0,3}(tour|game|walk|card|page|window|quiz|exercise|training)\b/),
       card: is(/\b(card|page|window)\b/),
+      // the geological views; which one is named first in the list wins
+      rocks: ([['bit', /\b(bit|drill|drilling|cut|cuts|cutting)\b.*\b(rocks?|formations?)\b/], ['anticline', /\banticlines?\b/], ['syncline', /\bsynclines?\b/], ['fault', /\b(normal|geological) faults?\b|\bfault plane\b/],
+        ['unconformity', /\bunconformit(y|ies)\b/], ['trap', /\b(oil|gas|petroleum) (and gas )?traps?\b|\breservoirs?\b/], ['core', /\bcores?\b(?! business)|\brock samples?\b/], ['well', /\b(well (path|trajectory|logs?)|logs|trajectory)\b/],
+        ['block', /\b(geolog(y|ical)|formations?|rocks?|rock layers|strata|subsurface|underground|cross section|sandstone|limestone|shale|granite)\b/]].find(([, re]) => is(re)) || [null])[0],
+      geology: is(/\bgeolog(y|ical)\b|\bunconformit(y|ies)\b|\b(anti|syn)clines?\b|\b(oil|gas) (and gas )?traps?\b|\bformations?\b|\bstrata\b|\bwell (path|trajectory|logs?)\b|\brocks? (under|below|beneath)\b|\brocks?\b.*\b(under|below|beneath) the (rig|surface|ground)\b/),
       tour,
       introduces: false,
       game,

@@ -935,7 +935,8 @@ export function createRigScene(canvas, { tracker = createLoadTracker(STAGES, TAS
     /** Moving markers along the mud lines: shown where a lesson is about the way of the mud. */
     showFlow(on) { flow.on = Boolean(on); },
     /** Geology (1f): load() resolves to { block, bit, core, views, atlas, setDrill }; pick() names the rock under a screen point. */
-    geo: { load: loadGeology, get now() { return geology; }, pick: (px, py) => (geology && stage === 'geo' ? geology.pick(camera, (px / viewport.width) * 2 - 1, 1 - (py / viewport.height) * 2) : null) },
+    geo: { load: loadGeology, get now() { return geology; }, draw() { renderer.render(scene, camera); }, // draw: at once, for tools/check_geology.cjs
+      pick: (px, py) => (geology && stage === 'geo' ? geology.pick(camera, (px / viewport.width) * 2 - 1, 1 - (py / viewport.height) * 2) : null) },
     pumpRun, markPumpPart: (id) => site.pump && site.pump.mark(id), PUMP_VIEW,
     highlight, pick, crewAt, get nav() { return site.nav; }, WELL_VIEW, START_WALK,
   };

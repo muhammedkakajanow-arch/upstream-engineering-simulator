@@ -30,7 +30,13 @@ export async function createGeologyScene({ tier = 'medium', anisotropy = 4 } = {
   const gltf = new GLTFLoader();
   const model = async (n) => (await gltf.parseAsync(await fetchAsset(assetUrl(`geology/bit_${n}.glb`)), '')).scene;
   const [pictures, pdc, cone] = await Promise.all([loadRocks(T.tile, anisotropy), model('pdc'), model('cone')]);
-  for (const s of [pdc, cone]) s.traverse((o) => { if (o.isMesh) o.material.vertexColors = true; });
+  for (const s of [pdc, cone]) s.traverse((o) => {
+    if (!o.isMesh) return;
+    o.material.vertexColors = true;
+    // worn by the rock: no mirror that throws the light of the sky back from flat faces
+    if (o.material.name === 'Bit_Steel') { o.material.roughness = 0.56; o.material.metalness = 0.72; o.material.color.multiplyScalar(0.72); }
+    if (o.material.name === 'Carbide') o.material.roughness = 0.42;
+  });
   const rocks = pictures.texture;
   const block = createBlockView({ rocks, rich: T.rich, cells: T.cells });
   const bit = createBitView({ rocks, bits: { pdc, cone }, rich: T.rich, chips: T.chips });

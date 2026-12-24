@@ -9,6 +9,7 @@ import { shuffle } from '../learn/rng.js';
 
 const tr = (key, p) => t('geology.' + key, p);
 const unitText = (i, field) => t(`geology.units.${UNITS[i].id}.${field}`);
+const lower = (i) => unitText(i, 'short').toLowerCase();
 const metres = (n, digits = 0) => tr('metres', { n: n.toFixed(digits) });
 export const SHAPES = ['anticline', 'syncline', 'fault', 'unconformity', 'trap'];
 const TABS = ['rocks', 'shapes', 'well'];
@@ -34,13 +35,14 @@ export function quizOptions(k, rng = Math.random) {
 export function createGeologyUi({ scene, show, btn, voice, fade, enter, prepare, syncButtons, layout, onLeave, reducedMotion, rng = Math.random }) {
   const $ = (id) => document.getElementById(id);
   const director = scene.director;
-  const R = { on: false, token: 0, tab: 'rocks', unit: -1, tapped: null, shape: null, md: INTERVALS[0].from, view: 'whole', level: 0, cut: 0, k: 0, quiz: null, since: 0, waiting: null, els: null, spin: 0 };
+  const R = { on: false, token: 0, tab: 'rocks', unit: -1, tapped: null, shape: null, md: INTERVALS[3].to - DRILL.before, view: 'whole', level: 0, cut: 0, k: 0, quiz: null, since: 0, waiting: null, els: null, spin: 0 };
   const drill = createDrill();
   const box = $('geoLabels');
   const fly = (s) => (reducedMotion ? 0 : s);
   const geo = () => scene.geo.now;
   const tall = () => innerWidth < innerHeight;
-  const pic = (i, cls = '') => h('i', { class: 'rock-pic ' + cls, style: `background-position:${(((i % 4) / 3) * 100).toFixed(2)}% ${((Math.floor(i / 4) / 2) * 100).toFixed(2)}%`, 'aria-hidden': 'true' });
+  // a square of the picture of rock i, or (wide, 16 : 5) a band out of its middle
+  const pic = (i, wide = false) => { const row = Math.floor(i / 4); return h('i', { class: 'rock-pic' + (wide ? ' wide' : ''), style: `background-position:${(((i % 4) / 3) * 100).toFixed(2)}% ${((wide ? (row + 0.34375) / 2.6875 : row / 2) * 100).toFixed(2)}%`, 'aria-hidden': 'true' }); };
 
   // ------------------------------------------------------------ coming and going
   /** Loads the geological stages when needed, then draws `first` on `stage`. */
@@ -147,7 +149,7 @@ export function createGeologyUi({ scene, show, btn, voice, fade, enter, prepare,
     const k = kOf(i), u = UNITS[i];
     const sec = (key, field) => [h('h3', {}, tr('card.' + key)), h('p', {}, unitText(i, field))];
     return [[
-      pic(i, 'wide'), h('h2', {}, unitText(i, 'name')), h('p', { class: 'lead' }, where(k)), R.tapped ? h('p', { class: 'lead' }, tr('card.tapped', { d: Math.round(R.tapped / 10) * 10 })) : null,
+      pic(i, true), h('h2', {}, unitText(i, 'name')), h('p', { class: 'lead' }, where(k)), R.tapped ? h('p', { class: 'lead' }, tr('card.tapped', { d: Math.round(R.tapped / 10) * 10 })) : null,
       sec('what', 'what'), sec('see', 'see'), sec('role', 'role'), sec('fluid', 'fluid'),
       h('div', { class: 'meters' }, meter(tr('card.porosity'), u.flow.por), meter(tr('card.permeability'), u.flow.perm)), h('p', { class: 'live-n' }, tr('card.scaleNote')), sec('bit', 'bit'),
       h('div', { class: 'links' }, h('button', { type: 'button', class: 'link', onclick: () => openDrill(startOf(k)) }, icon('next'), h('span', {}, h('b', {}, tr('card.drill'))))),
@@ -162,7 +164,7 @@ export function createGeologyUi({ scene, show, btn, voice, fade, enter, prepare,
   function shapeCard(id) {
     const n = SHAPES.indexOf(id);
     return [[h('h2', {}, tr(`shapes.${id}.name`)), ...['what', 'see', 'oil'].flatMap((k) => [h('h3', {}, tr('shapes.' + k)), h('p', {}, tr(`shapes.${id}.${k}`))])],
-      [btn(tr('shapes.all'), () => setTab('shapes'), '', 'prev'), n + 1 < SHAPES.length ? btn(tr(`shapes.${SHAPES[n + 1]}.name`), () => openShape(SHAPES[n + 1]), 'main', 'next') : btn(tr('tabs.well'), () => setTab('well'), 'main', 'next')]];
+      [btn(tr('shapes.all'), () => setTab('shapes'), '', 'prev'), n + 1 < SHAPES.length ? btn(tr('shapes.next'), () => openShape(SHAPES[n + 1]), 'main', 'next') : btn(tr('tabs.well'), () => setTab('well'), 'main', 'next')]];
   }
 
   // ------------------------------------------------------------ the well and its logs
@@ -249,7 +251,7 @@ export function createGeologyUi({ scene, show, btn, voice, fade, enter, prepare,
     const e = { rock: rd('rock'), depth: rd('depth'), ahead: rd('ahead'), shaker: rd('shaker'), bar: h('i'), say: h('p', { class: 'event', role: 'status', hidden: true }), about: h('p') };
     e.run = btn('', () => { if (drill.lifted) { setLifted(drill, false); aim(); } setRunning(drill, !drill.running) || drill.lift > 0; if (!drill.running && drill.lift > 0) R.runAfter = true; update(); }, 'main');
     e.lift = btn('', () => { R.runAfter = false; setLifted(drill, !drill.lifted); aim(); say(drill.lifted ? tr('drill.lifted') + ' ' + tr(`drill.${drill.bit}Mark`) : ''); update(); });
-    e.next = btn(tr('drill.next'), () => { const md = beforeNext(drill.md); if (md === null) return; jumpTo(drill, md); drill.lift = 0; geo().bit.reset(); R.waiting = null; say(''); aim(); setRunning(drill, true); update(); }, '', 'next');
+    e.next = btn(tr('drill.next'), () => { const md = beforeNext(drill.md); if (md === null) return; jumpTo(drill, md); drill.lift = 0; geo().bit.reset(); R.waiting = null; say(''); aim(); setRunning(drill, true); update(); });
     R.els = e;
     e.bits = seg(tr('drill.bitLabel'), ['pdc', 'cone'].map((id) => [id, tr('drill.' + id)]), drill.bit, (id) => { setBit(drill, id); drawDrill(); if (drill.lifted) say(tr('drill.lifted') + ' ' + tr(`drill.${id}Mark`)); });
     show('geobit', tr('drill.kicker'), [e.say, h('div', { class: 'ops-read' }, e.rock.el, e.ahead.el, e.depth.el, e.shaker.el),
@@ -277,7 +279,7 @@ export function createGeologyUi({ scene, show, btn, voice, fade, enter, prepare,
     if (!e) return;
     const v = drillView(drill), set = (r, b, small = '') => { if (r.b.textContent !== b) r.b.textContent = b; if (r.small.textContent !== small) r.small.textContent = small; };
     const two = v.face.above !== v.face.below;
-    set(e.rock, unitText(v.unit, 'short'), two ? tr('drill.both', { a: unitText(v.face.above, 'short'), b: unitText(v.face.below, 'short') }) : '');
+    set(e.rock, unitText(v.unit, 'short'), two ? tr('drill.both', { a: lower(v.face.above), b: lower(v.face.below) }) : '');
     set(e.depth, metres(v.md, 1));
     set(e.ahead, v.next ? unitText(v.next.i, 'short') : tr('drill.aheadNone'), v.next ? tr('drill.aheadIn', { n: v.next.togo.toFixed(v.next.togo < 10 ? 1 : 0) }) : '');
     set(e.shaker, unitText(v.shaker.unit, 'short'), tr('drill.fromDepth', { n: v.shaker.md.toFixed(1) }));
@@ -294,10 +296,10 @@ export function createGeologyUi({ scene, show, btn, voice, fade, enter, prepare,
     for (const ev of drill.events.splice(0)) {
       R.waiting = ev.i;
       const old = drillView(drill).shaker.unit;
-      message(() => tr('drill.entered', { name: unitText(ev.i, 'name') }) + ' ' + tr('drill.late', { old: unitText(old, 'short').toLowerCase() }));
+      message(() => tr('drill.entered', { name: unitText(ev.i, 'name') }) + ' ' + tr('drill.late', { old: lower(old) }));
     }
     const v = drillView(drill);
-    if (R.waiting !== null && v.shaker.unit === R.waiting) { const i = R.waiting; R.waiting = null; message(() => tr('drill.caught', { name: unitText(i, 'short').toLowerCase() })); }
+    if (R.waiting !== null && v.shaker.unit === R.waiting) { const i = R.waiting; R.waiting = null; message(() => tr('drill.caught', { name: lower(i) })); }
     if (v.done && !R.ended) { R.ended = true; message(() => tr('drill.end')); } else if (!v.done) R.ended = false;
   }
 
@@ -311,7 +313,7 @@ export function createGeologyUi({ scene, show, btn, voice, fade, enter, prepare,
   function drawCore() {
     const q = R.quiz, i = INTERVALS[R.k].i;
     if (q) return drawQuiz();
-    show('geocore', tr('core.kicker'), [pic(i, 'wide low'), h('h2', {}, unitText(i, 'name')), h('p', { class: 'lead' }, where(R.k)), h('p', {}, unitText(i, 'see')),
+    show('geocore', tr('core.kicker'), [pic(i, true), h('h2', {}, unitText(i, 'name')), h('p', { class: 'lead' }, where(R.k)), h('p', {}, unitText(i, 'see')),
       h('h3', {}, tr('core.coreTitle')), h('p', {}, tr('core.coreText')), h('h3', {}, tr('core.cutTitle')), h('p', {}, unitText(i, 'cuttings') + ' ' + tr('core.cutText')),
       h('h3', {}, tr('core.logTitle')), h('p', {}, unitText(i, 'log')), curves(),
       h('div', { class: 'links' }, h('button', { type: 'button', class: 'link', onclick: startQuiz }, icon('hint'), h('span', {}, h('b', {}, tr('core.quiz')))), h('button', { type: 'button', class: 'link', onclick: () => openDrill(startOf(R.k)) }, icon('next'), h('span', {}, h('b', {}, tr('card.drill')))), h('button', { type: 'button', class: 'link', onclick: () => openBlock('rocks', { unit: i }) }, icon('map'), h('span', {}, h('b', {}, tr('drill.map'))))),
@@ -363,9 +365,9 @@ export function createGeologyUi({ scene, show, btn, voice, fade, enter, prepare,
     labels(list);
   }
   function bitLabels() {
-    const w = windowAt(drill.md, 0.8, 0.5), dy = geo().bit.offset(), x = tall() ? -2.3 : -4.4;
+    const w = windowAt(drill.md, 0.8, 0.5), dy = geo().bit.offset(), x = tall() ? -2.6 : -4.4;
     const key = w.layers.join();
-    if (key !== R.bitKey || !words.length) { R.bitKey = key; labels(w.layers.map((i) => ({ text: unitText(i, 'short'), pos: [x, 0, 1.6], cls: 'strong' }))); }
+    if (key !== R.bitKey || !words.length) { R.bitKey = key; labels(w.layers.map((i) => ({ text: unitText(i, 'short'), pos: [x, 0, 1.6], cls: 'strong' + (tall() ? ' edge' : '') }))); }
     w.layers.forEach((i, n) => {
       const top = n ? w.limits[n - 1] : -0.62, base = n < w.limits.length ? w.limits[n] : 0.36;
       const mid = Math.max(-0.62, Math.min(0.36, (Math.max(top, -0.72) + Math.min(base, 0.46)) / 2));
@@ -373,14 +375,17 @@ export function createGeologyUi({ scene, show, btn, voice, fade, enter, prepare,
     });
   }
   function coreLabels() {
-    const dish = tall() ? [0, 0.5, 5.75] : [5.55, 0.5, 1.95];
+    const dish = tall() ? [0, 0.4, 2.2] : [5.55, 0.4, -1.75];
     labels([{ text: tr('core.coreTitle'), pos: [0, 0.8, -2.05], cls: 'mid strong' }, { text: tr('core.cutTitle'), pos: dish, cls: 'mid strong' }]);
   }
   function placeLabels() {
     if (!words.length) return;
     scene.project(words.map((w) => w.pos), out);
-    const { width, height } = scene.viewport, top = $('topBar').getBoundingClientRect().bottom + 4;
-    const items = words.map((w, i) => { const p = out[i], x = ((p.x + 1) / 2) * width, y = ((1 - p.y) / 2) * height, mid = /mid/.test(w.cls || ''), scale = w.cls === 'scale'; return { x: mid ? x - w.w / 2 : scale ? x - w.w : x, y, w: w.w, ok: !p.behind && y > top && y < height && x > -20 && x < width + 20 }; });
+    const { width, height } = scene.viewport, top = $('topBar').getBoundingClientRect().bottom + 4, sh = $('sheet').getBoundingClientRect(), below = sh.width > width * 0.7;
+    const right = below ? width : sh.left, bottom = below ? sh.top : height; // the panel covers the rest
+    const items = words.map((w, i) => { const p = out[i], at = ((p.x + 1) / 2) * width, y = ((1 - p.y) / 2) * height, c = w.cls || '';
+      const x = /edge/.test(c) ? 8 : /mid/.test(c) ? Math.max(4, Math.min(right - w.w - 4, at - w.w / 2)) : c === 'scale' ? at - w.w : at;
+      return { x, y, w: w.w, ok: !p.behind && y > top && y < bottom - 8 && at > -20 && at < right + 20 }; });
     const free = keepApart(items);
     items.forEach((q, i) => { words[i].el.style.transform = `translate(${q.x.toFixed(1)}px,${(q.y - 11).toFixed(1)}px)`; words[i].el.style.visibility = free[i] ? '' : 'hidden'; });
   }

@@ -12,14 +12,14 @@ export const at = (x, y, d, out = new THREE.Vector3()) => out.set(x / M, -d / M,
 export const CUT_MAX = 640;
 // w, h: what has to fit into the free part of the screen, in scene units
 export const BLOCK_VIEWS = {
-  whole: { pos: [-31, 15, 57], target: [0, -21, -5], w: 70, h: 57 },
-  section: { pos: [0, -22, 74], target: [-1, -22, 0], w: 69, h: 49 },
+  whole: { pos: [-33, 14, 57], target: [-3, -22, -5], w: 80, h: 63 },
+  section: { pos: [-4, -22, 74], target: [-5, -22, 0], w: 76, h: 50 },
   anticline: { pos: [-15, -13, 41], target: [-9, -20, -1], w: 37, h: 31 },
   syncline: { pos: [4, -15, 40], target: [9.6, -22, -1], w: 34, h: 31 },
   fault: { pos: [27, -14, 40], target: [20, -22, -1], w: 27, h: 30 },
   unconformity: { pos: [-14, 0, 32], target: [-5, -8, -1], w: 36, h: 20 },
   trap: { pos: [-12, -15, 27], target: [-9, -21, 0], w: 24, h: 13 },
-  dome: { pos: [-34, 14, 34], target: [-3, -22, -8], w: 62, h: 44 },
+  dome: { pos: [-34, 14, 34], target: [-4, -23, -8], w: 72, h: 50 },
   well: { pos: [-20, -8, 48], target: [-6, -16, 0], w: 24, h: 38 },
 };
 const BEDDED = { alluvium: 0.12, claystone: 0.14, conglomerate: 0.16, greyshale: 0.3, dunesand: 0.24, redmud: 0.26, limestone: 0.26, dolomite: 0.2, anhydrite: 0.12, reservoir: 0.24, blackshale: 0.3, basement: 0 };
@@ -358,8 +358,8 @@ export function createBlockView({ rocks, rich = true, cells = [128, 32] }) {
       const k = S.structure, y = S.cut;
       if (!k || S.level > 0) return [];
       const spots = {
-        anticline: [['tag', FOLD.anticline.x, 95]], syncline: [['tag', FOLD.syncline.x, 95]],
-        fault: [['tag', faultX(y, 640), 640], ['down', faultX(y, 1180) + 330, 1200], ['up', faultX(y, 1180) - 330, 1080]],
+        anticline: [['tag', FOLD.anticline.x, 480]], syncline: [['tag', FOLD.syncline.x, 480]],
+        fault: [['tag', faultX(y, 560), 560], ['down', faultX(y, 900) + 260, 860], ['up', faultX(y, 1400) - 330, 1500]],
         unconformity: [['tag', -900, unconformity(-900, y) + 4]],
         trap: [['seal', FOLD.anticline.x - 20, 950], ['gas', FOLD.anticline.x - 75, 1036], ['liquid', FOLD.anticline.x + 110, 1104], ['water', FOLD.anticline.x + 330, 1190]],
       }[k];
