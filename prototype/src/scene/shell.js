@@ -568,17 +568,17 @@ export function createScene(canvas) {
     ray.setFromCamera(ndc, camera);
     const o = ray.ray.origin.toArray(), d = ray.ray.direction.toArray();
     const hit = pickItem(items, o, d);
+    const deck = world && world.place.deckAt ? world.place.deckAt(o, d) : null, deckT = deck ? Math.hypot(...deck.map((v, i) => v - o[i])) : Infinity;
     let who = null;
     if (world && world.people && !underground) for (const c of world.people) {
       const b = [[c.pos.x - 0.42, c.pos.y, c.pos.z - 0.42], [c.pos.x + 0.42, c.pos.y + 1.85, c.pos.z + 0.42]];
       const t = rayBox(o, d, b);
-      if (t !== null && t < 70 && (!who || t < who.t)) who = { id: c.id, t };
+      if (t !== null && t < 70 && t < deckT + 0.5 && (!who || t < who.t)) who = { id: c.id, t }; // nobody is touched through a deck
     }
     const big = hit && (hit.item.bounds[1][1] - hit.item.bounds[0][1] < 1 || (world.areas || []).includes(hit.item.id)); // decks and areas people stand in
     if (who && (!hit || big || who.t < hit.distance + 0.4)) return { crew: who.id };
     const level = (world && world.place.floor) || 0; // ground or sea
-    const deck = world && world.place.deckAt ? world.place.deckAt(o, d) : null;
-    if (deck && !(hit && hit.distance < Math.hypot(...deck.map((v, i) => v - o[i])) + 2)) return { ground: deck };
+    if (deck && !(hit && hit.distance < deckT + 2)) return { ground: deck };
     const g = d[1] < -0.02 ? (level - o[1]) / d[1] : Infinity;
     if (hit && hit.distance < g + 2) return { item: hit.item };
     return g < 400 ? { ground: [o[0] + d[0] * g, level, o[2] + d[2] * g] } : null;
@@ -609,7 +609,7 @@ export function createScene(canvas) {
     highlight, pick,
     // what only some worlds have
     /** Offshore (1g.2): puts the camera under water or back above it. */
-    dive(on) { return world && world.dive ? world.dive(on) : false; }, get diving() { return Boolean(world && world.diving); }, get marks() { return (world && world.marks) || []; },
+    dive(on) { return world && world.dive ? world.dive(on) : false; }, get diving() { return Boolean(world && world.diving); }, get lift() { return (world && world.lift) || null; }, get marks() { return (world && world.marks) || []; },
     /** Offshore (1g.4): the installation where the visitor is, which ones are ready, and the way to another one. */
     get station() { return (world && world.station) || null; }, get stations() { return (world && world.stations) || {}; }, goTo: (id) => (world && world.goTo ? world.goTo(id) : false),
     get nav() { return world ? world.nav : null; }, crewAt: (id) => (world && world.crewAt ? world.crewAt(id) : null),

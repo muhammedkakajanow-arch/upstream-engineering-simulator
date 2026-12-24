@@ -38,6 +38,9 @@ textbook knowledge without an extract; "picture" means it is visible in the refe
 | O13 | Skirt piles stand in guides at the foot of the jacket and are driven deep into the sea floor; mudmats keep the jacket from sinking in before that | extract | patent texts [17]; design-data summary [18] |
 | O14 | Sacrificial anodes on the steel under water; the jacket holds the conductors of the wells and the risers at its side | extract | design-data summary [18]; patent text [19] |
 | O15 | Gas that cannot be used is burnt at the end of a boom away from the people; sea water is lifted through caissons for cooling and fire fighting; deluge pipes, pig launcher, metering | general, picture | – (the search gave no text on these) |
+| O16 | Supply vessels are held beside an installation by their own thrusters under automatic control (dynamic positioning); a mooring is the other way | extract | US Coast Guard / MTS guidance [20]; Guidelines for Offshore Marine Operations [21] |
+| O17 | A pedestal crane: a round pedestal, on it an upper part that turns on a swing bearing, with housing, drives and winches; a lattice boom raised and lowered by wire; the hoist rope runs over sheaves at the head of the boom to the hook block | extract | patent texts [22] [23]; PETEX, Offshore Crane Operations [24]; Liebherr, offshore crane [25] |
+| O18 | Loads are not held over places where people are, where this can be avoided; signals between crane operator and deck are agreed and tried before the lift; tag lines are free and people clear before the load goes up | extract | UK HSE, planning and organising lifting operations [26]; BSEE Safety Alert 461 [27] |
 
 Sources: [1] https://www.bsee.gov/sites/bsee.gov/files/fact-sheet/bsee/select-glossery.pdf · [2] https://glossary.slb.com/en/terms/j/jackup ·
 [3] https://petrowiki.spe.org/Jackups · [4] https://www.rigzone.com/insights/how-it-works-3/how-do-jackups-work-1145 ·
@@ -47,7 +50,14 @@ Sources: [1] https://www.bsee.gov/sites/bsee.gov/files/fact-sheet/bsee/select-gl
 [11] https://www.dco.uscg.mil/Portals/9/OCSNCOE/101-Information/2020Oct22-Intro-to-OSVs.pdf ·
 [12] https://www.rigzone.com/insights/how-it-works-3/how-is-production-testing-conducted-in-fpso-facilities-568 · [13] https://en.wikipedia.com/wiki/Process_plant ·
 [14] https://draugen.industriminne.no/en/2018/10/09/the-architects-role/ · [15] https://gullfaks.industriminne.no/en/where-is-what-on-gullfaks-a/ · [16] https://www.scribd.com/document/466416658/s-dp-001r1-pdf ·
-[17] https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/6004075 · [18] https://www.scribd.com/document/238079726/Offshore-General-Introduction-Analysis · [19] https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/4629366
+[17] https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/6004075 · [18] https://www.scribd.com/document/238079726/Offshore-General-Introduction-Analysis · [19] https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/4629366 ·
+[20] https://www.dco.uscg.mil/Portals/9/OCSNCOE/References/DP-Guidance/MTS/MTS-DP-Ops-Guidance-Part2-Appx3.pdf ·
+[21] https://infrastructure.planninginspectorate.gov.uk/wp-content/ipc/uploads/projects/EN010080/EN010080-001266-Marine%205%20-%20Guidelines%20for%20Offshore%20Marine%20Operations%20(Rev%200611-1401)%20GOMO%20Development%20Group%2006_11_2013%20updated%2008_2018.pdf ·
+[22] https://patents.google.com/patent/US4635803 · [23] https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/10221051 · [24] https://www.petex.utexas.edu/images/book_previews/Offshore-Crane-Operations_previewwtrmrk.pdf ·
+[25] https://www.liebherr.com/en/are/products/maritime-cranes/offshore-cranes/onboard-offshore-cranes/details/bos7500.html · [26] https://hse.gov.uk/work-equipment-machinery/planning-organising-lifting-operations.htm ·
+[27] https://bsee.gov/sites/bsee.gov/files/2023-05/BSEE%20Safety%20Alert%20461%20-%20Recent%20Tagline%20Entanglements%20Result%20in%20Several%20high%20Potential%20Near%20Misses.pdf
+
+The search also showed web articles with limits for waves, motion and loads in crane work. They contradict each other and are not used: no such number appears in the application.
 
 ## 3. Invented for the picture (Class C)
 - Water depth of about 50 m, 20 m between sea and main deck, all dimensions of rig, platform and vessel, names of places, colours of pipes.
@@ -74,8 +84,18 @@ Sources: [1] https://www.bsee.gov/sites/bsee.gov/files/fact-sheet/bsee/select-gl
   calculation of the structure. The flame is a picture and has no heat. A platform that drills has a derrick; this one only produces.
 - P9 to P11 served as pictures only. The company logo in them does not appear, and the arrangement is not that of the platform in them.
 
+### Supply vessel and cranes (1g.5a)
+- Supported by a statement of section 2 or a picture: bridge and accommodation forward, open cargo deck aft (O9, P8), thrusters that hold the vessel in its place (O16), fenders along the side (P8), parts of the
+  crane and how they move together (O17), people away from the load while it hangs (O18).
+- Chosen for the picture: every dimension; the shape of the hull; cargo and its colours; the distance to the platform; how far the vessel moves; the lengths and speeds of the crane; the way of the load; the time
+  between two lifts. No capacity, load chart, radius, weather limit or motion limit was used or is implied.
+- Simplified: the motion follows the drawn waves by a rule of thumb, it is not computed from the mass and shape of the vessel; no station-keeping system; the crane has no force, no brake and no heave compensation; the
+  load does not swing by a law of motion; no lashing, no paperwork, no second hook. The crane lifts one load again and again, which nobody does.
+- P1 to P8 served as pictures only. The vessel and the cranes are not copies of a unit in them, and no name, number, flag or company colour scheme was taken over.
+
 ## 4. Open points for a specialist
-- Confirm the passages in [1] to [19] in the full documents before anything is raised to Class B.
+- Review the vessel beside the platform and the way of the load (1g.5a), above all the side on which a vessel would lie and where a load may pass.
+- Confirm the passages in [1] to [27] in the full documents before anything is raised to Class B.
 - Review the arrangement of the jack-up rig (1g.3), above all the way of the mud from the pits in the hull to the derrick and back.
 - Review the arrangement of the platform decks (1g.4): the order wells, manifold, separators, compressors, and what stands on the side of the quarters.
 - Review the wording of the crane exercise (1g.5).

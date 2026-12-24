@@ -9,6 +9,8 @@ import { buildInstancedDetails } from '../details.js';
 import { applyWorldFx } from '../worldFx.js';
 import { createSmoke, createGlow, createBeams, createWindsock } from '../effects.js';
 import { createCrew } from '../crew.js';
+import { createCranes } from './cranes.js';
+import { restCranes } from './lifting.js';
 import { createConsole } from '../console.js';
 import { joinFarParts } from '../farParts.js';
 import { createEquipment } from '../equipment.js';
@@ -29,7 +31,7 @@ export function createJackup(shell, { files }) {
   dry.add(near); // what only counts when one is there
   surface.add(rig);
   const text = (buf) => JSON.parse(new TextDecoder().decode(buf));
-  let layout = null, nav = null, topDrive = null, equipment = null, hoist = null, machines = null, flow = null, console_ = null;
+  let layout = null, nav = null, topDrive = null, equipment = null, hoist = null, cranes = null, machines = null, flow = null, console_ = null;
   const kits = { offshore: null, detail: null, crew: null }; // for the platform, which uses the same parts
   let lamps = [], here = true;
   let glow = null, beams = null, smoke = null, sock = null, crew = null, clock = 0, phase = 0;
@@ -60,6 +62,9 @@ export function createJackup(shell, { files }) {
     await yieldNow();
     const parts = buildInstancedDetails(kitGlb.scene, text(plan));
     dry.add(parts.group);
+    cranes = createCranes(parts.group, layout.cranes);
+    dry.add(cranes.ropes);
+    restCranes(cranes, layout.cranes, 0);
     legs = parts.group.children.filter((o) => o.name.includes('leg_bay'));
     wet.add(...legs, ...parts.group.children.filter((o) => o.name.includes('spudcan')));
     // from the platform nobody sees the rooms in the hull or the pipe on the racks
@@ -168,6 +173,7 @@ export function createJackup(shell, { files }) {
         if (smoke) smoke.uniforms.time.value = clock;
       }
       glow.uniforms.time.value = clock;
+      if (here) restCranes(cranes, layout.cranes, clock);
       if (here) console_.update(view, camera.position);
       console_.desk.set({ lever: 0, brake: 0, rotation: share > 0.01 ? 0.5 : 0, pump: view.pumpOn ? 1 : 0 }, dt);
       equipment.select(camera.position, { count: Math.ceil(tier.closeups.count * governor.now.closeups), dist: tier.closeups.dist }, dt);

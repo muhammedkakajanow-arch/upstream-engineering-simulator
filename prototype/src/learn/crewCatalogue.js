@@ -16,7 +16,7 @@ const GREY = [0.3, 0.32, 0.35];
 const GREEN = [0.07, 0.24, 0.13];
 
 const ROLE_TEXTS = ['title', 'what', 'task'];
-const ROLE_IDS = ['driller', 'assistant', 'derrickman', 'mudwatch', 'mudengineer', 'mechanic', 'electrician', 'slinger', 'welder', 'toolpusher', 'guard', 'offshift', 'operator', 'controlroom', 'platmechanic', 'instrument'];
+const ROLE_IDS = ['driller', 'assistant', 'derrickman', 'mudwatch', 'mudengineer', 'mechanic', 'electrician', 'slinger', 'welder', 'toolpusher', 'guard', 'offshift', 'operator', 'controlroom', 'platmechanic', 'instrument', 'shipmate'];
 const roleTexts = (role, obj = {}) => bindText(obj, 'crew.' + role, ROLE_TEXTS);
 
 /** Role texts (locales/<lang>/crew.json), always in the selected language. */
@@ -70,9 +70,16 @@ export const CREW_PLATFORM = [
   { id: 'pf-crew-boats', role: 'instrument', place: [23.9, 0, 12.6], yaw: 0.3, anim: 'idle', cloth: GREEN },
 ];
 
+/** On the supply vessel (1g.5), counted from amidships on its water line; the figures move with it. */
+export const CREW_VESSEL = [
+  { id: 'sv-crew-deck-1', role: 'slinger', place: [-12.4, 2.89, -4.8], yaw: 1.2, anim: 'signal', cloth: ORANGE },
+  { id: 'sv-crew-deck-2', role: 'slinger', place: [-12.2, 2.89, 5.2], yaw: 1.7, anim: 'idle', cloth: ORANGE },
+  { id: 'sv-crew-mate', role: 'shipmate', place: [13.1, 14.1, 4.6], yaw: -1.57, anim: 'note', cloth: BLUE },
+];
+
 /** Card of one person: { id, title, what, task }, always in the selected language. */
 export function crewCard(id) {
-  const c = [...CREW, ...CREW_OFFSHORE, ...CREW_PLATFORM].find((k) => k.id === id);
+  const c = [...CREW, ...CREW_OFFSHORE, ...CREW_PLATFORM, ...CREW_VESSEL].find((k) => k.id === id);
   return c ? roleTexts(c.role, { id }) : null;
 }
 

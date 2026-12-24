@@ -78,5 +78,10 @@
   "title": "Instrument technician",
   "what": "Maintains the measuring instruments and the automatic valves.",
   "task": "Checks that the readings on the screens agree with what the instruments on the equipment show."
+ },
+ "shipmate": {
+  "title": "Officer on watch",
+  "what": "Keeps the supply vessel in its place beside the platform.",
+  "task": "Watches the distance, the weather and the cargo deck, and talks to the crane operator by radio."
  }
 }

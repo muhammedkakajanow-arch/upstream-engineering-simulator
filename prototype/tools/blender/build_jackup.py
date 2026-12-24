@@ -923,6 +923,7 @@ KIT = {
     'lifeboat': 'enclosed lifeboat 8 m long (X) on its davit, water side = +Z; origin = deck level below the boat',
     'crane_house': 'machinery house, cab and gantry of a pedestal crane; origin = slewing centre, boom towards +X',
     'crane_boom': 'lattice boom 34 m along +X; origin = boom foot',
+    'crane_hook': 'hook block; origin = where the slings lie in the hook',
 }
 BOOM_FOOT = (1.7, 1.5)
 BOOM_L = 34.0
@@ -1069,26 +1070,31 @@ def kit_crane(a):
 LAYOUT = {'units': 'm', 'class': 'C (illustrative)', 'floorY': FLOOR, 'crownY': FLOOR + 40.0, 'seaLevel': SEA, 'seabed': SEABED, 'lamps': [], 'roomLamps': [], 'smoke': [], 'floorLamps': [], 'wallLamps': [], 'deckLights': [], 'mastLamps': []}
 
 
-def rig_lines(a):
-    """Boom ropes and hook in the rest position; the moving crane of 1g.5 replaces them."""
-    a.node = 'crane_ropes'
-    for x, z, yaw, lift in CRANES:
-        c, s = math.cos(yaw), math.sin(yaw)
-        def W(p, q):
-            return (x + c * p, 10.3 + q, z - s * p)
-        tip = (BOOM_FOOT[0] + BOOM_L * math.cos(lift), BOOM_FOOT[1] + BOOM_L * math.sin(lift))
-        rod(a, 'dark', W(-1.6, 8.6), W(*tip), 0.045, 5)
-        rod(a, 'dark', W(-1.6, 8.6), W(tip[0] - 1.0, tip[1] - 0.2), 0.03, 5)
-        rod(a, 'dark', W(tip[0] + 0.3, tip[1]), W(tip[0] + 0.3, tip[1] - 6.0), 0.03, 5)
-        p = W(tip[0] + 0.3, tip[1] - 6.4)
-        box(a, 'yellow', p, (0.5, 0.8, 0.3), yaw=yaw)
+def kit_hook(a):
+    """Hook block of a crane: cheeks, two sheaves, swivel, hook. The origin is where the slings lie in the hook."""
+    a.node = 'crane_hook'
+    a.smooth = 40
+    for z in (-0.16, 0.16):
+        prism(a, 'yellow*', [(-0.42, 1.2), (-0.2, 0.82), (0.2, 0.82), (0.42, 1.2), (0.42, 1.75), (0.22, 2.0), (-0.22, 2.0), (-0.42, 1.75)], 'z', z - 0.03, z + 0.03)
+    lathe(a, 'dgrey', (0, 1.55, -0.1), (0, 0, 1), [(0.05, 0), (0.38, 0.0), (0.38, 0.05), (0.31, 0.1), (0.38, 0.15), (0.38, 0.2), (0.05, 0.2)], 20)
+    cyl(a, 'steel', (0, 1.55, 0), 0.08, 0.5, axis='z', seg=10)
+    for s in (-1, 1):  # black stripes, so that the block is seen from the cab
+        quad(a, 'black', [(-0.36, 1.3, s * 0.19), (-0.12, 1.3, s * 0.19), (0.12, 1.75, s * 0.19), (-0.12, 1.75, s * 0.19)], (0, 0, s), 0.004)
+        quad(a, 'black', [(0.06, 1.3, s * 0.19), (0.3, 1.3, s * 0.19), (0.36, 1.42, s * 0.19), (0.36, 1.75, s * 0.19)], (0, 0, s), 0.004)
+    cyl(a, 'dgrey', (0, 0.7, 0), 0.16, 0.26, seg=14)
+    cyl(a, 'steel', (0, 0.5, 0), 0.075, 0.24, seg=12)
+    pts = [(0.0, 0.42, 0.0)] + [(0.05 + 0.2 * math.cos(t), 0.16 + 0.2 * math.sin(t), 0.0) for t in np.linspace(PI * 0.62, PI * 2.02, 10)]
+    tube(a, 'orange', pts, 0.06, 8, bend=0.02, n=1)
+    sphere(a, 'orange', pts[-1], 0.06, 8)
+    rod(a, 'steel', (-0.06, 0.36, 0.0), (0.24, 0.2, 0.0), 0.022, 6)  # latch
+    a.smooth = None
 
 
 def main():
     rig.DETAILS.clear()
     rig._POSTS.clear()
     m = Asset(ground=False, seed=21)
-    for fn in (build_hull, build_jackhouses, build_rooms, build_cantilever, build_floor, build_shakers, build_derrick, build_deck, build_quarters, rig_lines):
+    for fn in (build_hull, build_jackhouses, build_rooms, build_cantilever, build_floor, build_shakers, build_derrick, build_deck, build_quarters):
         fn(m)
     for x, z, yaw in LEGS:
         put('spudcan', x, LEG_LOW, z, yaw)
@@ -1099,6 +1105,8 @@ def main():
         put('crane_house', x, 10.3, z, yaw)
         c, s = math.cos(yaw), math.sin(yaw)
         put('crane_boom', x + c * BOOM_FOOT[0], 10.3 + BOOM_FOOT[1], z - s * BOOM_FOOT[0], yaw, lift)
+        r = BOOM_FOOT[0] + BOOM_L * math.cos(lift)  # rest position; the program moves crane, ropes and hook
+        put('crane_hook', x + c * r, 10.3 + BOOM_FOOT[1] + BOOM_L * math.sin(lift) - 6.0, z - s * r, yaw)
     for p in m.prims:  # few quads: one node each
         if p.mat in ('Site_Window', 'Lamp') and not p.node.startswith('far_'):
             p.node = 'static'
@@ -1107,7 +1115,7 @@ def main():
     main_out = bake(m, ao_dist=2.4, ao_strength=0.8, dust=0.0, top_dust=0.05, rays=rays)
     kit_out, tris = {}, {}
     k = Asset(ground=False, seed=5)
-    for fn in (kit_leg, kit_jack, kit_small, kit_crane):
+    for fn in (kit_leg, kit_jack, kit_small, kit_crane, kit_hook):
         fn(k)
     for name in KIT:
         sub = Asset(ground=False)

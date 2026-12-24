@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { noise2, SKY_GLSL } from '../terrain.js';
 import { WAVE_GLSL, phasesAt } from './waves.js';
+import { VESSEL_HULL } from './layout.js';
 
 const RADIUS = 2100; // m; from there on the haze of the horizon hides everything
 
@@ -94,7 +95,8 @@ void main() {
   #include <shadowmap_vertex>
 }`;
 
-const FRAG = (posts) => `
+const f1 = (v) => v.toFixed(2);
+const FRAG = (posts, detail) => `
 ${WAVE_GLSL}
 ${SKY_GLSL}
 uniform sampler2D uRipple; uniform vec4 uDrift; uniform vec3 uLight; uniform vec3 uFogColor; uniform vec2 uFog; uniform float uUnder; uniform float uTime; uniform float uMoon;
@@ -105,6 +107,18 @@ varying vec2 vRest; varying vec3 vPos; varying float vCrest; varying float vDept
 #include <shadowmap_pars_fragment>
 #include <shadowmask_pars_fragment>
 #define POSTS ${posts.length}
+#define MIRROR ${detail > 0 ? 1 : 0}
+uniform vec4 uHull; // vessel: x, z, cos and sin of its heading; far away when there is none
+uniform float uHullLight;
+vec2 aboard(vec2 p) { return vec2(p.x * uHull.z - p.y * uHull.w, p.x * uHull.w + p.y * uHull.z); }
+#if MIRROR
+// what a mirrored ray meets of the vessel: distance to a box (middle and half size, heights above the sea), or none
+float meets(vec3 o, vec3 d, vec3 c, vec3 s) {
+  vec3 a = (c - s - o) / d, b = (c + s - o) / d, lo = min(a, b), hi = max(a, b);
+  float n = max(max(lo.x, lo.y), lo.z), e = min(min(hi.x, hi.y), hi.z);
+  return e > max(n, 0.0) ? max(n, 0.0) : 1.0e5;
+}
+#endif
 #if POSTS > 0
 uniform vec3 post[POSTS];
 #endif
@@ -132,18 +146,41 @@ void main() {
     foam = max(foam, wash * smoothstep(0.10, 0.75, web + wash * 0.45));
   }
   #endif
+  vec2 q = aboard(vPos.xz - uHull.xy);
+  float bow = clamp((q.x - ${f1(VESSEL_HULL.taper)}) / ${f1(VESSEL_HULL.half - VESSEL_HULL.taper)}, 0.0, 1.0);
+  float gap = max(abs(q.y) - ${f1(VESSEL_HULL.beam)} * (1.0 - bow * bow * 0.96), abs(q.x) - ${f1(VESSEL_HULL.half)});
+  float churn = 0.0;
+  if (gap < 24.0) {
+    float wash = 1.0 - smoothstep(-0.2, 0.75 + 0.45 * sin(uTime * 0.8 + vPos.x * 0.35), gap);
+    foam = max(foam, wash * smoothstep(0.2, 0.9, web + wash * 0.4) * 0.85);
+    // water stirred up by the thrusters that hold the vessel in its place
+    vec2 w1 = (q - vec2(${f1(-VESSEL_HULL.half - 5)}, 0.0)) / vec2(15.0, 7.0), w2 = (q - vec2(${f1(VESSEL_HULL.half - 11)}, 8.5)) / vec2(6.0, 5.0);
+    churn = max(1.0 - smoothstep(0.05, 1.0, length(w1 + (gust - 0.5) * 0.7)), 0.55 - 0.55 * smoothstep(0.0, 1.0, length(w2 + (gust - 0.5)))) * step(0.0, gap);
+    churn *= 0.75 + 0.25 * sin(uTime * 0.5);
+    foam = max(foam, churn * smoothstep(0.42, 0.95, web + churn * 0.3) * 0.7);
+  }
   vec3 c;
   if (uUnder < 0.5) {
     float nv = max(dot(N, V), 0.02);
     float F = 0.02 + 0.98 * pow(1.0 - nv, 5.0) * mix(1.0, 0.62, smoothstep(60.0, 900.0, dist));
     vec3 R = reflect(-V, N); R.y = abs(R.y) + 0.02; R = normalize(R);
     vec3 mirror = skyColor(R);
+    #if MIRROR
+    if (gap < 70.0) { // the vessel in the water: hull, house and bridge as plain boxes, broken up by the ripples
+      vec3 o = vec3(q.x, 0.0, q.y), d = vec3(aboard(R.xz), R.y).xzy;
+      float hull = meets(o, d, vec3(-1.0, 1.4, 0.0), vec3(33.0, 1.4, 8.0)), house = min(meets(o, d, vec3(22.0, 7.5, 0.0), vec3(10.0, 5.0, 7.0)), meets(o, d, vec3(19.7, 14.0, 0.0), vec3(5.7, 3.0, 5.9)));
+      float bowed = meets(o, d, vec3(22.0, 4.2, 0.0), vec3(12.0, 1.5, 7.2));
+      float near = min(min(hull, bowed), house);
+      if (near < 9.0e4) mirror = mix(mirror, (house < min(hull, bowed) ? vec3(0.52, 0.53, 0.50) : vec3(0.016, 0.042, 0.060)) * uLight * 0.75 + uHullLight * vec3(0.10, 0.085, 0.06), 0.85);
+    }
+    #endif
     float low = smoothstep(80.0, 700.0, dist);
     mirror += sunColor * pow(max(dot(R, sunDir), 0.0), mix(420.0, 90.0, low)) * mix(5.0, 1.3, low) * (1.0 + uMoon * 4.0) * shade; // glitter
     mirror += haze * uMoon * 1.6;
     // light that comes back out of the water: bluish green, brighter where a crest is thin
     float thin = clamp(crest * 0.55 + 0.35, 0.0, 1.0);
     vec3 body = mix(vec3(0.0050, 0.0215, 0.0310), vec3(0.0165, 0.0640, 0.0690), thin * thin * 0.55 + (1.0 - nv) * 0.12 + gust * 0.12);
+    body = mix(body, vec3(0.030, 0.150, 0.150), churn * 0.7); // full of bubbles
     body *= uLight * mix(0.62, 1.0, shade);
     c = mix(body, mirror * mix(0.75, 1.0, shade), F);
     c = mix(c, vec3(0.62, 0.68, 0.69) * uLight * mix(0.45, 1.0, shade), clamp(foam, 0.0, 0.92));
@@ -171,9 +208,10 @@ export function createSea({ level, detail, sky, posts = [] }) {
   const own = {
     uRipple: { value: ripple }, uPhase: { value: phasesAt(0) }, uDrift: { value: new THREE.Vector4() }, uTime: { value: 0 }, uLight: { value: new THREE.Color(1, 1, 1) },
     map: { value: null }, post: { value: [] }, uFogColor: { value: new THREE.Color() }, uFog: { value: new THREE.Vector2(120, 1500) }, uUnder: { value: 0 }, uMoon: { value: 0 },
+    uHull: { value: new THREE.Vector4(1e4, 1e4, 1, 0) }, uHullLight: { value: 0 },
   };
   const material = new THREE.ShaderMaterial({
-    name: 'Sea', vertexShader: VERT, fragmentShader: FRAG(posts), lights: true, side: THREE.DoubleSide,
+    name: 'Sea', vertexShader: VERT, fragmentShader: FRAG(posts, detail), lights: true, side: THREE.DoubleSide,
     uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.lights), ...sky, ...own },
   });
   const [rings, spokes] = [[34, 72], [62, 128], [96, 200]][detail];
@@ -191,6 +229,8 @@ export function createSea({ level, detail, sky, posts = [] }) {
   group.add(mesh);
   return {
     group, setSky, setPosts,
+    /** The supply vessel: { x, z, yaw }, or null. */
+    setHull(p) { if (p) own.uHull.value.set(p.x, p.z, Math.cos(p.yaw), Math.sin(p.yaw)); else own.uHull.value.set(1e4, 1e4, 1, 0); },
     update(t) {
       phasesAt(t, own.uPhase.value);
       own.uTime.value = t % 1000;
@@ -201,6 +241,7 @@ export function createSea({ level, detail, sky, posts = [] }) {
       const sun = Math.max(0, s.sunDir[1]) * s.sunI * 0.62 * (1 - 0.9 * s.stars);
       own.uLight.value.setRGB(...[0, 1, 2].map((i) => s.hemiSky[i] * (0.32 + s.skyGain * 0.85 + s.stars * 1.1) + s.sun[i] * sun));
       own.uMoon.value = s.stars;
+      own.uHullLight.value = s.lamps;
       own.uUnder.value = under ? 1 : 0;
       if (!under) own.uFog.value.set(s.fogNear, s.fogFar);
     },

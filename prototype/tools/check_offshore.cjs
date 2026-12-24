@@ -1,9 +1,9 @@
 // Browser check of what can be done in the offshore environment (ROADMAP 1g.2 onwards).
 //   npm run build && node tools/check_offshore.cjs [phone|desktop] [shots-dir]
-// The parts can run side by side: PART=dive, PART=back, PART=walk, PART=platform, PART=repair,
+// The parts can run side by side: PART=dive, PART=back, PART=walk, PART=platform, PART=vessel, PART=repair,
 // PART=low, PART=medium, PART=high (default: all).
 const { start, ok, parts: chosen, failed } = require('./check_kit.cjs');
-const parts = chosen('dive,back,walk,platform,repair,low,medium,high');
+const parts = chosen('dive,back,walk,platform,vessel,repair,low,medium,high');
 
 (async () => {
   const { open, close } = await start();
@@ -150,6 +150,42 @@ const parts = chosen('dive,back,walk,platform,repair,low,medium,high');
     ok('and back to the rig', await to('rig') && Math.hypot(...(await camera())) < 160, await camera());
     v = await sea();
     ok('everything fits, no errors', v.dock && v.wide <= 0 && errorsOf().length === 0, [v, errorsOf()]);
+    await t.end();
+  }
+  if (parts.includes('vessel')) {
+    let broken = true;
+    t = await open({ 'vessel_main.glb': () => (broken ? '404' : 'ok') }, { 'use.environment': 'offshore', 'use.lang': 'ru' });
+    await enter();
+    ok('without the vessel both installations can be visited', await t.until(() => window.__USE_DIAG.assets === 'ready' && window.__USE_APP.scene.stations.platform) && await to('platform') && await t.p.evaluate(() => window.__USE_APP.scene.lift === null), await t.state());
+    broken = false;
+    await t.p.click('#loadChip button');
+    ok('one more try brings the vessel', await t.until(() => window.__USE_APP.scene.lift), await t.state());
+    const lift = () => t.p.evaluate(() => { const l = window.__USE_APP.scene.lift; return { ...l.now, length: l.film.length }; });
+    const seen = [];
+    for (const [second, where] of [[2, 'from'], [40, 'hook'], [100, 'to'], [150, 'hook'], [240, 'from']]) {
+      await t.p.evaluate((u) => window.__USE_APP.scene.lift.jump(u), second);
+      await t.p.waitForTimeout(500);
+      const v = await lift();
+      seen.push([second, where, v.load, v.at.map(Math.round)]);
+      if (second === 40) await t.shot('vessel-lift');
+    }
+    ok('the crane takes a load from the vessel to the platform and back', seen.every(([, want, is]) => want === is) && seen[2][3][1] === 14 && seen[0][3][1] < -15, seen);
+    const a = await lift();
+    await t.p.waitForTimeout(2500);
+    const b = await lift();
+    ok('vessel and crane move by themselves', Math.hypot(...a.at.map((v, i) => v - b.at[i])) > 0.001 && a.hook.join() !== b.hook.join(), [a, b]);
+    const man = await t.p.evaluate(() => { const s = window.__USE_APP.scene, at = s.crewAt('sv-crew-mate'); s.director.flyTo({ pos: [at[0] - 9, at[1] + 1, at[2] - 2], target: [at[0], at[1] - 1, at[2]] }, 0); return at; });
+    await t.p.waitForTimeout(1500);
+    const found = await t.p.evaluate(() => { const s = window.__USE_APP.scene, [x, y, z] = s.crewAt('sv-crew-mate'), q = s.project([[x, y - 1, z]])[0]; return { q, hit: s.pick((q.x + 1) / 2 * s.viewport.width, (1 - q.y) / 2 * s.viewport.height, []) }; });
+    ok('the officer on the bridge deck can be touched', JSON.stringify(found.hit || {}).includes('sv-crew-mate'), [man, found]);
+    await t.shot('vessel-officer');
+    await t.p.click('#xDive');
+    ok('its hull is seen from below', await t.until(() => window.__USE_APP.scene.diving), await sea());
+    await t.p.waitForTimeout(800);
+    await t.p.click('#xDive');
+    await t.until(() => !window.__USE_APP.scene.diving);
+    const lost = errorsOf().filter((e) => !/404/.test(e));
+    ok('everything fits, no errors', (await sea()).dock && lost.length === 0, lost);
     await t.end();
   }
   if (parts.includes('repair')) {

@@ -8,6 +8,8 @@ import { buildInstancedDetails } from '../details.js';
 import { applyWorldFx } from '../worldFx.js';
 import { createSmoke, createGlow, createBeams, createWindsock } from '../effects.js';
 import { createCrew } from '../crew.js';
+import { createCranes } from './cranes.js';
+import { restCranes } from './lifting.js';
 import { CREW_PLATFORM } from '../../learn/crewCatalogue.js';
 import { decodeNavGrid, floorAt } from '../../nav/navGrid.js';
 import { PLATFORM_AT, PLATFORM_AREA } from './layout.js';
@@ -57,7 +59,7 @@ export function createPlatform(shell, { files, kits }) {
   surface.add(group);
   dry.add(near); // what only counts when one is there
   const text = (buf) => JSON.parse(new TextDecoder().decode(buf));
-  let layout = null, nav = null, crew = null, sock = null, smoke = null, glow = null, beams = null, flame = null, lamps = [], here = false, under = false, built = false, ready = false;
+  let layout = null, nav = null, crew = null, cranes = null, sock = null, smoke = null, glow = null, beams = null, flame = null, lamps = [], here = false, under = false, built = false, ready = false;
 
   /** here: the visitor is on this installation; under: the camera is in the water. */
   function show(isHere, isUnder) {
@@ -94,6 +96,9 @@ export function createPlatform(shell, { files, kits }) {
     await yieldNow();
     const own = buildInstancedDetails(kitGlb.scene, text(plan)), shared = buildInstancedDetails(offshore, text(lent)), fittings = buildInstancedDetails(detail, text(fit));
     dry.add(own.group, shared.group);
+    cranes = createCranes(shared.group, layout.cranes);
+    dry.add(cranes.ropes);
+    restCranes(cranes, layout.cranes, 0);
     near.add(fittings.group);
     // seen from the rig only the coolers on the top deck count
     for (const o of own.group.children.filter((k) => !/^(anode|cooler_bay)/.test(k.name))) near.add(o);
@@ -143,6 +148,9 @@ export function createPlatform(shell, { files, kits }) {
 
   return {
     group, build, show,
+    get cranes() { return cranes; }, get craneList() { return layout.cranes; },
+    /** The cranes stand still until something else moves them. */
+    rest(clock) { if (built && !under) restCranes(cranes, layout.cranes, clock); },
     get ready() { return ready; }, get nav() { return nav; }, get lamps() { return { lamps, area: PLATFORM_AREA }; },
     clearAt: (x, y, z) => floorAt(nav, x, z, y - 1.4, 1.6, 9) !== null,
     /** Where the people stand in the world. */

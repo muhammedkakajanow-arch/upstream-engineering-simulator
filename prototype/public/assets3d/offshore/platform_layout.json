@@ -179,11 +179,12 @@
    "boom": 34.0
   }
  ],
+ "landing": [-16.1, -12.1, 3.9, 11.1],
  "triangles": {
-  "platform_main": 100404,
+  "platform_main": 100359,
   "platform_kit": 10340,
   "kit_drawn": 48200,
-  "shared_drawn": 8208,
+  "shared_drawn": 9962,
   "fittings_drawn": 59260
  }
 }

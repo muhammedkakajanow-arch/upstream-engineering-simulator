@@ -23,6 +23,7 @@ export const fxUniforms = {
   fxSelAmt: { value: 0 },
   fxPoolMix: { value: 1 }, // how much of the light map is used where near lamps take over
   fxSea: { value: new THREE.Vector2(0, 0) }, // height of the sea; 1 = the camera is under water
+  fxShip: { value: new THREE.Vector4(0, -999, 0, 0) }, // floodlights of the supply vessel, xyz world; it lies outside the light map
   fxLampPos: { value: [] }, // xyz world, w intensity (0 = off)
   fxLampAim: { value: [] }, // xyz direction, w 1 = drill floor lamp (does not shine through the floor)
 };
@@ -129,7 +130,7 @@ const FRAG_POOL = `
     vec3 fxNn = normalize(vFxNrm);
     float fxH = vFxPos.y;
     // R: lamps over the ground or the main deck and in the rooms below it; G: lamps over the drill floor (7 m)
-    float fxLow = fxT.r * fxT.r * 4.0 * (1.0 - smoothstep(3.0, 11.0, fxH)) * smoothstep(-9.0, -7.5, fxH);
+    float fxLow = fxT.r * fxT.r * 4.0 * (1.0 - smoothstep(3.0, 11.0, fxH)) * smoothstep(-19.0, -6.5, fxH);
     float fxHigh = fxT.g * fxT.g * 4.0 * smoothstep(6.2, 6.9, fxH) * (1.0 - smoothstep(9.0, 20.0, fxH));
     // mast floodlights: a soft column of light around the well axis
     float fxR = dot(vFxPos.xz, vFxPos.xz);
@@ -158,6 +159,16 @@ const FRAG_POOL = `
   }
 `;
 
+// one wide light over the cargo deck, and a little light on the walls of the house from its own lamps
+const FRAG_SHIP = `
+  if (fxNight > 0.0) {
+    vec3 fxL = fxShip.xyz - vFxPos;
+    float fxD = dot(fxL, fxL), fxN1 = max(dot(normalize(vFxNrm), fxL * inversesqrt(fxD)), 0.0);
+    float fxE = 2600.0 * fxN1 / (fxD + 60.0);
+    reflectedLight.indirectDiffuse += fxPoolColor * (fxNight * fxShip.w * (2.4 * fxE / (1.0 + fxE * 0.42) + 0.22)) * BRDF_Lambert(material.diffuseColor);
+  }
+`;
+
 function after(source, chunk, code) {
   const tag = `#include <${chunk}>`;
   if (!source.includes(tag)) throw new Error('worldFx: shader chunk not found: ' + chunk);
@@ -165,11 +176,12 @@ function after(source, chunk, code) {
 }
 
 /** Add the light-pool and selection code to a MeshStandardMaterial shader (exported for tests). */
-export function patchWorldFxShader(shader, { growth = true } = {}) {
+export function patchWorldFxShader(shader, { growth = true, ship = false } = {}) {
   shader.vertexShader = after(after(shader.vertexShader, 'common', VERT_DECL), 'fog_vertex', VERT_MAIN);
   let f = after(shader.fragmentShader, 'common', `#define FX_LAMPS ${lampSlots}\n${FRAG_DECL}`);
   f = after(f, 'emissivemap_fragment', FRAG_SELECT);
-  f = after(f, 'lights_fragment_end', FRAG_POOL);
+  f = after(f, 'lights_fragment_end', ship ? FRAG_SHIP + FRAG_POOL : FRAG_POOL);
+  if (ship) f = after(f, 'common', 'uniform vec4 fxShip;');
   if (sea) {
     f = after(f, 'common', 'uniform vec2 fxSea;');
     if (growth) f = after(f, 'color_fragment', FRAG_GROWTH);
@@ -188,9 +200,9 @@ export function applyWorldFx(material) {
   material.onBeforeCompile = (shader, renderer) => {
     if (prev) prev.call(material, shader, renderer);
     Object.assign(shader.uniforms, fxUniforms);
-    patchWorldFxShader(shader, { growth: !material.userData.noGrowth });
+    patchWorldFxShader(shader, { growth: !material.userData.noGrowth, ship: Boolean(material.userData.ship) });
   };
-  const kind = sea ? (material.userData.noGrowth ? 'sea|bare|' : 'sea|') : '';
+  const kind = (sea ? (material.userData.noGrowth ? 'sea|bare|' : 'sea|') : '') + (material.userData.ship ? 'ship|' : '');
   material.customProgramCacheKey = () => 'fx|' + kind + (own ? prevKey() : material.userData.fxKey || '');
   material.needsUpdate = true;
   return true;
