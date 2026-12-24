@@ -402,7 +402,7 @@ The block of rock from 1f now opens at sea too, and it is the same block: one mo
 | `src/learn/content.js`, helper | what the helper and the cards may open at sea |
 
 Checks: `test/geology.test.js` (texts, water follows the cut and goes with the first bed, installations stand on the block and reach above the water), `test/geoDrill.test.js` (lag), `test/offshoreHelper.test.js`;
-`tools/check_geology.cjs` with `ENV=offshore` (the drawn picture and the model name the same rock at about 9400 points, on land and at sea), `tools/check_environments.cjs` part `rock` (geology opened in five
+`tools/check_geology.cjs` with `ENV=offshore` (the drawn picture and the model name the same rock at about 9000 points, on land and at sea), `tools/check_environments.cjs` part `rock` (geology opened in five
 environments one after the other), `tools/check_languages.cjs` with `ENV=offshore` (all cards, lessons and geology panels at sea in both languages; before, this check knew only the land).
 
 Found by the checks and put right: the camera of the block hid the rig behind the buttons of an upright phone; a cut or taken-off bed stayed set after a change of the environment; at 390 points width a button at the bottom
