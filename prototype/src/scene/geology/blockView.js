@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { BLOCK, DATUM, FAULT, FLUIDS, FOLD, INTERVALS, UNITS, UNIT_INDEX, WELL, WELL_LENGTH, faultX, inHangingWall, surfaceOf, topOf, unconformity, unitIndexAt, wellAt } from '../../geo/model.js';
 import { GEOLOGY_GLSL } from './glsl.js';
 import { LIGHT_GLSL, TAIL_GLSL, createBackdrop } from './rocks.js';
+import { miniRig } from './mini.js';
 
 export const M = 50; // metres per scene unit
 export const at = (x, y, d, out = new THREE.Vector3()) => out.set(x / M, -d / M, -y / M);
@@ -24,9 +25,9 @@ export const BLOCK_VIEWS = {
 };
 const BEDDED = { alluvium: 0.12, claystone: 0.14, conglomerate: 0.16, greyshale: 0.3, dunesand: 0.24, redmud: 0.26, limestone: 0.26, dolomite: 0.2, anhydrite: 0.12, reservoir: 0.24, blackshale: 0.3, basement: 0 };
 
-function rockMaterial(rocks, rich) {
+function rockMaterial(rocks, rich, ground) {
   return new THREE.ShaderMaterial({
-    defines: rich ? { RICH: 1 } : {},
+    defines: { ...(rich && { RICH: 1 }), ...(ground === 'sea' && { SEA_FLOOR: 1 }) },
     uniforms: {
       rocks: { value: rocks }, sel: { value: -1 }, dim: { value: 0 }, fluids: { value: 0 }, clock: { value: 0 }, codes: { value: 0 }, least: { value: 0 },
       bed: { value: UNITS.map((u) => BEDDED[u.id]) },
@@ -65,14 +66,18 @@ function rockMaterial(rocks, rich) {
           float slow = texture(rocks, vec3(g.xy / 2300.0 + g.z / 3100.0, 0.0)).a + texture(rocks, vec3(g.yz / 1700.0 + g.x / 1500.0, 1.0)).a;
           c *= 0.80 + 0.36 * slow * 0.5 + 0.1 * a.a;
         #endif
-        if (unit == 0 && top > 0.5) { // the ground: sand, tracks, the levelled pad below the rig
+        if (unit == 0 && top > 0.5) { // the ground: sand, tracks, the levelled pad below the rig; or the sea floor
           vec2 w = g.xy - vec2(${WELL.x.toFixed(1)}, 26.0);
           float wind = texture(rocks, vec3(g.xy / vec2(900.0, 390.0), 4.0)).a;
+          #ifdef SEA_FLOOR
+          c = mix(c, vec3(0.42, 0.37, 0.27) * (0.75 + 0.5 * a.a), 0.6) * (0.7 + 0.4 * wind + 0.09 * sin(g.x * 0.11 + 2.5 * sin(g.y * 0.021)));
+          #else
           c = mix(c, vec3(0.47, 0.35, 0.23) * (0.75 + 0.5 * a.a), 0.55) * (0.72 + 0.5 * wind);
           vec2 e = abs(w - vec2(-45.0, 0.0)) - vec2(225.0, 120.0);
           float pad = 1.0 - smoothstep(-6.0, 6.0, max(e.x, e.y));
           float road = 1.0 - smoothstep(9.0, 16.0, abs(w.y - 60.0 - 40.0 * sin((g.x + 200.0) * 0.004) * step(0.0, w.x)));
           c = mix(c, vec3(0.50, 0.45, 0.38) * (0.7 + 0.5 * a.a), max(pad, road * step(0.0, w.x)) * 0.8);
+          #endif
           line = 0.0;
         }
         // single beds inside a unit: harder and softer, lighter and darker
@@ -157,39 +162,6 @@ function blockGeometry(nx, ny) {
   return g;
 }
 
-/** A small rig, drawn about six times too large so that it can be seen. */
-function miniRig() {
-  const boxes = [];
-  const v = (x, y, z) => new THREE.Vector3(x, y, z);
-  const bar = (p, q, w, color) => { const d = q.clone().sub(p); boxes.push({ p: p.clone().add(q).multiplyScalar(0.5), q: new THREE.Quaternion().setFromUnitVectors(v(0, 1, 0), d.clone().normalize()), s: v(w, d.length(), w), color }); };
-  const box = (x, y, z, sx, sy, sz, color) => boxes.push({ p: v(x, y, z), q: new THREE.Quaternion(), s: v(sx, sy, sz), color });
-  const Y = 0xe0a21c, S = 0x51606e, G = 0x5f7350, W = 0xd9d8d2, B = 0x2f62a0;
-  const f = 0.62, foot = 0.42, head = 0.12, h = 4.4;
-  for (const x of [-1, 1]) for (const z of [-1, 1]) { bar(v(x * 0.62, 0, z * 0.55), v(x * 0.62, f, z * 0.55), 0.07, S); bar(v(x * foot, f, z * foot), v(x * head, h, z * head), 0.05, Y); }
-  const k = (y) => foot + ((head - foot) * (y - f)) / (h - f);
-  for (let i = 0; i < 6; i++) {
-    const y0 = f + ((h - f) * i) / 6, y1 = f + ((h - f) * (i + 1)) / 6, a = k(y0), b = k(y1);
-    for (const [p, q] of [[[-1, -1], [1, -1]], [[1, -1], [1, 1]], [[1, 1], [-1, 1]], [[-1, 1], [-1, -1]]]) { bar(v(p[0] * a, y0, p[1] * a), v(q[0] * b, y1, q[1] * b), 0.022, Y); bar(v(p[0] * b, y1, p[1] * b), v(q[0] * b, y1, q[1] * b), 0.022, Y); }
-  }
-  for (const x of [-0.62, 0.62]) { bar(v(x, 0, -0.55), v(x, f, 0.55), 0.035, S); bar(v(x, 0, 0.55), v(x, f, -0.55), 0.035, S); }
-  box(0, f, 0, 1.6, 0.06, 1.35, S);
-  box(0, h + 0.05, 0, 0.34, 0.1, 0.3, Y);
-  box(-0.62, f + 0.2, 0.3, 0.3, 0.34, 0.4, W);
-  box(0.66, f + 0.2, -0.3, 0.3, 0.34, 0.5, W);
-  bar(v(0, 0.02, 0), v(0, 3.0, 0), 0.035, 0x39414a);
-  box(0, 2.95, 0, 0.16, 0.4, 0.16, B);
-  for (let i = 0; i < 3; i++) box(-2.1 - i * 1.15, 0.17, 0.8, 1.05, 0.3, 0.42, G);
-  for (let i = 0; i < 2; i++) { box(-2.2 - i * 1.2, 0.14, 1.6, 0.7, 0.24, 0.3, B); box(-1.8 - i * 1.2, 0.16, 1.6, 0.16, 0.3, 0.2, 0xa52a20); }
-  for (let i = 0; i < 4; i++) box(-2.0 - i * 0.7, 0.2, -1.0, 0.55, 0.36, 0.3, i ? Y : W);
-  for (let i = 0; i < 8; i++) bar(v(1.6 + i * 0.07, 0.12, 0.4), v(1.6 + i * 0.07, 0.12, 2.0), 0.035, 0x454d57);
-  bar(v(0.9, f, 0.9), v(1.8, 0.1, 1.0), 0.09, Y);
-  const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ roughness: 0.55, metalness: 0.15 }), boxes.length);
-  const m = new THREE.Matrix4(), c = new THREE.Color();
-  boxes.forEach((b, i) => { mesh.setMatrixAt(i, m.compose(b.p, b.q, b.s)); mesh.setColorAt(i, c.setHex(b.color)); });
-  mesh.frustumCulled = false;
-  return mesh;
-}
-
 class WellCurve extends THREE.Curve {
   constructor(a, b) { super(); this.a = a; this.b = b; }
 
@@ -198,10 +170,14 @@ class WellCurve extends THREE.Curve {
 const flatMat = (color, extra = {}) => new THREE.MeshBasicMaterial({ color, toneMapped: false, ...extra });
 class Line3 extends THREE.Curve { constructor(pts) { super(); this.pts = pts; } getPoint(t, out = new THREE.Vector3()) { const k = t * (this.pts.length - 1), i = Math.min(this.pts.length - 2, Math.floor(k)); return out.lerpVectors(this.pts[i], this.pts[i + 1], k - i); } }
 
-export function createBlockView({ rocks, rich = true, cells = [128, 32] }) {
+const dune = (x, y) => { const r = Math.hypot((x - WELL.x + 45) / 2, y - 26); return -Math.min(1, Math.max(0, (r - 150) / 260)) * (7 + 5 * Math.sin(x * 0.011 + y * 0.004) + 4 * Math.sin(x * 0.027 - y * 0.013)); };
+/** What stands on the block and what its ground looks like; ./sea.js makes the one for the sea. */
+const landPlace = () => ({ top: miniRig(), at: [WELL.x, 26], ground: 'land', extras: [], relief: dune, shape() {}, update() {} });
+
+export function createBlockView({ rocks, rich = true, cells = [128, 32], place = landPlace() }) {
   const group = new THREE.Group();
   group.name = 'geoBlock';
-  const material = rockMaterial(rocks, rich);
+  const material = rockMaterial(rocks, rich, place.ground);
   const U = material.uniforms;
   const geometry = blockGeometry(...cells);
   const mesh = new THREE.Mesh(geometry, material);
@@ -217,9 +193,9 @@ export function createBlockView({ rocks, rich = true, cells = [128, 32] }) {
   plinth.position.set(0, -BLOCK.depth / M - 0.02, -9);
   group.add(plinth);
 
-  const rig = miniRig();
-  rig.position.copy(at(WELL.x, 26, 0));
-  group.add(rig);
+  const rig = place.top;
+  rig.position.copy(at(...place.at, 0));
+  group.add(rig, ...place.extras);
 
   // ------------------------------------------------------------ depth scale
   const ruler = new THREE.Group();
@@ -325,14 +301,14 @@ export function createBlockView({ rocks, rich = true, cells = [128, 32] }) {
   }
 
   // ------------------------------------------------------------ state
-  const dune = (x, y) => { const r = Math.hypot((x - WELL.x + 45) / 2, y - 26); return -Math.min(1, Math.max(0, (r - 150) / 260)) * (7 + 5 * Math.sin(x * 0.011 + y * 0.004) + 4 * Math.sin(x * 0.027 - y * 0.013)); };
-  const upper = (i, x, y) => (i === 0 ? dune(x, y) : surfaceOf(i, x, y));
+  const upper = (i, x, y) => (i === 0 ? place.relief(x, y) : surfaceOf(i, x, y));
   let shownLevel = 0; // follows S.level, may lie between two beds during the change
   function shape() {
     U.least.value = Math.floor(shownLevel + 1e-6);
     const a = Math.floor(shownLevel), k = shownLevel - a, e = k * k * (3 - 2 * k);
     geometry.userData.shape(e > 0 ? (x, y) => upper(a, x, y) * (1 - e) + upper(a + 1, x, y) * e : (x, y) => upper(a, x, y), S.cut);
     rig.visible = shownLevel < 0.02 && S.cut < 30;
+    place.shape(S.cut, shownLevel);
   }
   function setMd(md) {
     S.md = Math.max(0, Math.min(WELL_LENGTH, md));
@@ -392,6 +368,7 @@ export function createBlockView({ rocks, rich = true, cells = [128, 32] }) {
     /** For the check against the model: draws unit numbers instead of rock. */
     codes(on) { U.codes.value = on ? 1 : 0; group.children.forEach((o) => { if (o !== mesh) o.visible = !on; }); },
     update(dt) {
+      place.update(dt);
       S.clock += dt;
       U.clock.value = S.clock;
       if (shownLevel !== S.level) {

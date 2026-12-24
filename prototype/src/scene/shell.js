@@ -360,7 +360,7 @@ export function createScene(canvas) {
       const t0 = performance.now();
       const at = entry;
       const m = await import('./geology/index.js');
-      const g = await m.createGeologyScene({ tier: tierName, anisotropy: tier.anisotropy });
+      const g = await m.createGeologyScene({ tier: tierName, anisotropy: tier.anisotropy, sea: worldId === 'offshore' });
       if (at !== entry) throw new Error('environment changed');
       const built = performance.now();
       for (const part of Object.values(g.groups)) { scene.add(part); await compile(part); }

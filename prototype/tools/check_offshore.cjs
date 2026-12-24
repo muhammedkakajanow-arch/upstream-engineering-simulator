@@ -264,8 +264,8 @@ const parts = chosen('dive,back,walk,platform,vessel,places,search,learn,lift,re
     ok('and up again', a[0] === 'dive' && await t.until(() => !window.__USE_APP.scene.diving), a);
     a = await ask('go to the drilling rig');
     ok('goes to the drilling rig', a[0] === 'station' && await t.until(() => window.__USE_APP.scene.station === 'rig'), a);
-    a = await ask('show me the geology');
-    ok('and says so when something is not there yet', a[0] === 'unknown' && a[2].length > 20, a);
+    a = await ask('sit at the console');
+    ok('and says so when something is only on land', a[0] === 'unknown' && a[2].length > 20, a);
     await t.p.evaluate(() => window.__USE_APP.environment.set('onshore'));
     ok('on land again', await t.ready('onshore'), await t.state());
     a = await ask('show me the shale shakers');
@@ -296,7 +296,7 @@ const parts = chosen('dive,back,walk,platform,vessel,places,search,learn,lift,re
     });
     await t.ready('offshore');
     let v = await t.state();
-    ok('the start page offers lessons, practice and the self-check', v.starts.join() === 'explore,sea-tour,sea-mud,oil-path,lift,game,quiz' && v.wide <= 0, v);
+    ok('the start page offers lessons, practice and the self-check', v.starts.join() === 'explore,sea-tour,sea-mud,oil-path,geology,bit,lift,game,quiz' && v.wide <= 0, v);
     await t.shot('learn-home');
     await t.p.click('[data-start="oil-path"]');
     await t.p.waitForTimeout(600);

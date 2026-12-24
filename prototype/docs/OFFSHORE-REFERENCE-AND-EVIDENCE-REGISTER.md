@@ -47,6 +47,8 @@ textbook knowledge without an extract; "picture" means it is visible in the refe
 | O22 | A pig is put into a wider barrel with a door and cleans wax and debris off the wall of the pipeline; a receiver catches it at the other end | extract | PetroWiki, Pipeline pigging [34]; Wikipedia, Pigging [35] |
 | O23 | Produced water is cleaned of oil with hydrocyclones, then by flotation with gas bubbles | extract | SPE JPT, produced water management [36] |
 | O24 | The barge engineer looks after stability, ballast and towing; how deep the feet of a jack-up will go into the soil is predicted beforehand and watched while the legs are lowered | extract | apprenticeship standard, jack-up barge master [37]; ABS, jackup safety [38] |
+| O25 | Depths of a well are counted from the drill floor (rotary table, kelly bushing); height of the floor and depth of the water are recorded beside them | extract | course text on floating drilling shown by the search [39]; US Federal Register 68/34 [40] |
+| O26 | The conductor pipe is set first; it keeps loose ground from falling into the hole and leads the mud back to the rig | extract | SLB Energy Glossary [41]; IADC Lexicon [42] |
 
 Sources: [1] https://www.bsee.gov/sites/bsee.gov/files/fact-sheet/bsee/select-glossery.pdf · [2] https://glossary.slb.com/en/terms/j/jackup ·
 [3] https://petrowiki.spe.org/Jackups · [4] https://www.rigzone.com/insights/how-it-works-3/how-do-jackups-work-1145 ·
@@ -67,7 +69,9 @@ Sources: [1] https://www.bsee.gov/sites/bsee.gov/files/fact-sheet/bsee/select-gl
 [33] https://www.slb.com/well-production/production-systems/safety-systems/wellhead-control-panels · [34] https://petrowiki.spe.org/Pipeline_pigging · [35] https://en.wikipedia.org/wiki/Pigging ·
 [36] https://jpt.spe.org/mastering-produced-water-management-in-deepwater-gom-25-years-of-insights-part-2 ·
 [37] https://instituteforapprenticeships.org/media/fvlcrv0r/st1336-jack-up-barge-master-non-propelled-unit-l4-standard.pdf ·
-[38] https://cloudstage.eagle.org/content/dam/eagle/publications/whitepapers/ABS_Jackup_Safety_White_Paper.pdf
+[38] https://cloudstage.eagle.org/content/dam/eagle/publications/whitepapers/ABS_Jackup_Safety_White_Paper.pdf ·
+[39] https://www.scribd.com/document/392117150/78499430-Well-Design-pdf · [40] https://www.govinfo.gov/content/pkg/FR-2003-02-20/html/03-3425.htm ·
+[41] https://glossary.slb.com/en/terms/c/conductor_pipe · [42] https://iadclexicon.org/conductor-casing-or-conductor-pipe-onshore-and-bottom-supported-offshore-installations/
 
 The search also showed web articles with limits for waves, motion and loads in crane work. They contradict each other and are not used: no such number appears in the application.
 
@@ -126,9 +130,16 @@ The search also showed web articles with limits for waves, motion and loads in c
 - The six reasoning questions are marked as training scenarios. They ask what something means or which equipment helps, never what a crew has to do. No number, limit or procedure stands in any text; a test refuses digits.
 - The self-check is not an exam and says so. It certifies nothing.
 
+### Geology below the seabed (1g.7)
+- The rock is the invented block of `GEOLOGY-REFERENCE-AND-EVIDENCE-REGISTER.md`; its sources and limits apply unchanged.
+- Supported by a statement of section 2: where depths are counted from (O25), the wide pipe through the loose sand (O26), what stands on the seabed (O1, O6).
+- General knowledge without an opened source: waves and currents move the sand of the seabed, its pores hold sea water, old beds below a sea may have been laid down on land.
+- Invented: that such a block lies below a sea 50 m deep, the ripples of the seabed, the place of the installations on the block.
+
 ## 4. Open points for a specialist
 - Review the vessel beside the platform and the way of the load (1g.5a), above all the side on which a vessel would lie and where a load may pass.
-- Confirm the passages in [1] to [38] in the full documents before anything is raised to Class B.
+- Review the texts of the seabed and of the depth reference (1g.7).
+- Confirm the passages in [1] to [42] in the full documents before anything is raised to Class B.
 - Review the arrangement of the jack-up rig (1g.3), above all the way of the mud from the pits in the hull to the derrick and back.
 - Review the arrangement of the platform decks (1g.4): the order wells, manifold, separators, compressors, and what stands on the side of the quarters.
 - Review the lifting exercise (1g.5b): order of the steps, words, and whether an automatic stop in line with the load teaches a wrong expectation.

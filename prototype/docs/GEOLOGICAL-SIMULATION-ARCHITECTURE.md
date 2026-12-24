@@ -47,6 +47,7 @@ else (block, bit view, samples, logs, texts with depths) asks this function or v
 |---|---|---|
 | Rocks | twelve pictures made by `tools/build_rocks.py`, each from its own process (cross-bedding, pebbles, laminae, stylolites, mud cracks, crystals …) with a relief map | rocks differ by structure, not only by colour |
 | Block | one box; the fragment shader contains the formulas of the model | sharp boundaries at any zoom, no mesh per bed, cut and removed beds without new geometry |
+| What stands on the block | a *place*: land with a small rig (`mini.js`) or sea with water and installations (`sea.js`), chosen by the environment (1g.7) | the rock below is the same in both |
 | Bit | two models from `tools/blender/build_bits.py`; the cones turn | 29 and 40 thousand triangles, 5 materials |
 | Chips, samples | instanced meshes | one draw call each |
 

@@ -1,12 +1,14 @@
 // Language check in a real browser (ROADMAP 1e.2): opens every screen in both languages at phone
 // and desktop size and looks for texts of the other language, missing keys and cut-off buttons.
 //   npm run build && npx vite preview --port 4173 &   node tools/check_languages.cjs [url] [shots-dir]
+// ENV=offshore opens the screens of the offshore environment instead: cards, tours, game, self-check, lifting, geology.
 // The whole check takes some minutes. ONLY=phone:site, phone:geology, phone:training, desktop:site … runs one part, so that parts can run side by side.
 const { chromium } = require('playwright');
 const path = require('path');
 const base = process.argv[2] || 'http://localhost:4173/';
 const shots = process.argv[3];
 const [onlySize, onlyPart] = (process.env.ONLY || '').split(':');
+const sea = process.env.ENV === 'offshore';
 const partOf = (name) => (/^(training|lessons)/.test(name) ? 'training' : /^geology/.test(name) ? 'geology' : 'site');
 let failed = 0;
 const ok = (name, cond, info) => { if (!cond) failed += 1; console.log((cond ? 'ok   ' : 'FAIL ') + name + (cond ? '' : '  ' + JSON.stringify(info))); };
@@ -36,20 +38,23 @@ function scan(lang) {
   for (const [size, viewport] of [['phone', { width: 360, height: 780 }], ['desktop', { width: 1100, height: 700 }]]) {
     if (onlySize && onlySize !== size) continue;
     const ctx = await browser.newContext({ viewport, reducedMotion: 'reduce', locale: 'ru-RU' });
+    if (sea) await ctx.addInitScript(() => localStorage.setItem('use.environment', 'offshore'));
     const p = await ctx.newPage();
     const errors = [];
     p.on('pageerror', (e) => errors.push(String(e)));
     await p.goto(base + '?debug&quality=minimal');
     await p.waitForFunction(() => window.__USE_DIAG && window.__USE_DIAG.assets === 'ready', null, { timeout: 240000 });
     await p.waitForTimeout(600);
-    if (size === 'phone') ok('a new installation starts in English, whatever the device speaks', await p.evaluate(() => document.documentElement.lang === 'en' && document.getElementById('homeTitle').textContent === 'Drilling site'));
+    if (size === 'phone') ok('a new installation starts in English, whatever the device speaks', await p.evaluate((s) => document.documentElement.lang === 'en' && [...document.querySelectorAll('#homeTitle, #homeTitleOffshore')].find((e) => e.offsetHeight).textContent === (s ? 'Offshore field' : 'Drilling site'), sea));
     const x = (f, a) => p.evaluate(f, a);
     const wait = (ms = 450) => p.waitForTimeout(ms);
     const reset = () => x(() => { const e = window.__USE_APP.explore; if (e.state.view) document.getElementById('sheetClose').click(); });
-    const items = await x(() => window.__USE_APP.hotspots.list.map((h) => h.id));
+    const goTo = async (id) => { await x((s) => window.__USE_APP.scene.goTo ? window.__USE_APP.explore.run(s) : 0, id === 'rig' ? 'go to the drilling rig' : 'go to the platform'); await p.waitForFunction((s) => window.__USE_APP.scene.station === s, id, { timeout: 60000 }); await wait(); };
+    if (sea) await p.waitForFunction(() => window.__USE_APP.scene.stations.platform, null, { timeout: 120000 });
+    const items = await x(() => [...window.__USE_APP.hotspots.byId.keys()]);
     const modules = await x(() => { window.__USE_APP.explore.training.openMenu(); const ids = [...document.querySelectorAll('[data-module]')].map((b) => b.dataset.module); document.getElementById('xHome').click(); return ids; });
     await wait();
-    const screens = {
+    const land = {
       home: async () => { if (await x(() => document.body.dataset.step) !== 'home') throw new Error('not on the start page'); },
       briefing: () => x(() => document.getElementById('guidedModeBtn').click()),
       baseline: () => x(() => document.getElementById('beginBtn').click()),
@@ -82,6 +87,28 @@ function scan(lang) {
         }]),
       ])),
     };
+    const explore = (f, a) => async () => { await reset(); await x(f, a); };
+    const water = !sea ? null : {
+      home: land.home,
+      site: () => x(() => document.getElementById('exploreModeBtn').click()),
+      settings: land.settings, search: land.search,
+      'platform from above': async () => { await reset(); await goTo('platform'); },
+      'under the platform': async () => { await x(() => document.getElementById('xDive').click()); await p.waitForFunction(() => window.__USE_APP.scene.diving); },
+      'back on the rig': async () => { await x(() => document.getElementById('xDive').click()); await wait(); await goTo('rig'); },
+      'under the rig': async () => { await x(() => document.getElementById('xDive').click()); await p.waitForFunction(() => window.__USE_APP.scene.diving); },
+      ...Object.fromEntries(items.map((id) => ['card ' + id, async () => { await x((i) => window.__USE_APP.explore.openItem(i, { fly: false }), id); await p.waitForFunction((i) => window.__USE_APP.hotspots.open === i, id); await x(() => { document.querySelector('#sheetBody details').open = true; }); }])),
+      'crew card': () => x(() => window.__USE_APP.explore.openCrew('crew-driller')),
+      ...Object.fromEntries(['sea-tour', 'sea-mud', 'oil-path'].flatMap((id) => [
+        ['tour ' + id, explore((k) => window.__USE_APP.explore.startTour(k), id)],
+        ['tour end ' + id, async () => { for (let i = 0; i < 16; i++) { if (await x(() => { const t = window.__USE_APP.explore.state.tour; if (!t || t.done) return true; [...document.querySelectorAll('#sheetActions .main')].pop().click(); return false; })) break; await wait(350); } }],
+        ...(id === 'sea-tour' ? [] : [['order ' + id, () => x(() => document.querySelector('#sheetActions .main').click())]]),
+      ])),
+      game: explore(() => window.__USE_APP.explore.startGame('normal')), 'game hint': land['game hint'], 'game end': land['game end'],
+      quiz: explore(() => window.__USE_APP.explore.startQuiz()),
+      walking: land.walking,
+      ...Object.fromEntries(Object.entries(land).filter(([k]) => /^(training|lessons)/.test(k))),
+    };
+    const screens = water || land;
     const geo = (f, a) => async () => { await x(f, a); await p.waitForFunction(() => window.__USE_APP.explore.geology.running, null, { timeout: 60000 }); await wait(700); };
     Object.assign(screens, {
       'geology rocks': geo(() => window.__USE_APP.explore.geology.openBlock('rocks')),
@@ -113,7 +140,7 @@ function scan(lang) {
     await x(() => window.__USE_APP.i18n.setLang('ru'));
     await p.reload();
     await p.waitForFunction(() => window.__USE_DIAG && window.__USE_DIAG.interactiveMs, null, { timeout: 120000 });
-    ok(size + ' · the choice survives a restart', await x(() => document.documentElement.lang === 'ru' && document.getElementById('homeTitle').textContent === 'Буровая'));
+    ok(size + ' · the choice survives a restart', await x((s) => document.documentElement.lang === 'ru' && [...document.querySelectorAll('#homeTitle, #homeTitleOffshore')].find((e) => e.offsetHeight).textContent === (s ? 'Морской промысел' : 'Буровая'), sea));
     ok(size + ' · no page errors', errors.length === 0, errors);
     await ctx.close();
   }

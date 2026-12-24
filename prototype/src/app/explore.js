@@ -189,7 +189,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
       h('div', { class: 'links' }, item.connects.map((c) => h('button', { type: 'button', class: 'link', onclick: () => openItem(c.to) }, icon('next'), h('span', {}, h('b', {}, byId.get(c.to).title), c.how)))),
       onTours(id),
       h('p', { class: 'note' }, CLASS_NOTE), h('p', { class: 'progress' }, ui('card.progress', { n: v.viewed, total: v.total })),
-    ], [training && getMode() === 'explore' && training.canOperate(id) ? btn(ui('card.train'), () => training.openMenu(training.moduleFor(id).id, id), 'main', 'gear') : null, btn(ui('card.show'), () => lookAt(item), training && training.canOperate(id) ? '' : 'main', 'target'), LIVE[id] && LIVE[id].pumps && getMode() === 'explore' ? btn(ui('card.inside'), () => openPump(), '', 'eye') : null, ROOMS[id] && getMode() === 'explore' ? btn(ui('card.enter'), () => goInside(id), '', 'walk') : null, listen, id === 'hs-bit' && getMode() === 'explore' ? btn(ui('card.rock'), () => geology.openDrill(), 'main', 'eye') : null, canWalkTo(item) && !ROOMS[id] ? btn(ui('card.walk'), () => walkTo(item), '', 'walk') : null], () => openItem(id, { fly: false, speak: false }));
+    ], [training && getMode() === 'explore' && training.canOperate(id) ? btn(ui('card.train'), () => training.openMenu(training.moduleFor(id).id, id), 'main', 'gear') : null, btn(ui('card.show'), () => lookAt(item), training && training.canOperate(id) ? '' : 'main', 'target'), LIVE[id] && LIVE[id].pumps && getMode() === 'explore' ? btn(ui('card.inside'), () => openPump(), '', 'eye') : null, ROOMS[id] && getMode() === 'explore' ? btn(ui('card.enter'), () => goInside(id), '', 'walk') : null, listen, getMode() !== 'explore' || !content.rock[id] ? null : content.rock[id] === 'bit' ? btn(ui('card.rock'), () => geology.openDrill(), 'main', 'eye') : btn(ui('card.below'), () => geology.openBlock(content.rock[id]), '', 'eye'), canWalkTo(item) && !ROOMS[id] ? btn(ui('card.walk'), () => walkTo(item), '', 'walk') : null], () => openItem(id, { fly: false, speak: false }));
     if (S.live.length) updateLive();
     mark(item);
     layer.sync();
@@ -966,6 +966,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     scene, syncButtons, show, layout, btn, voice, fade, enter, reducedMotion,
     prepare() { leaveActivities(); if (director.mode === 'walk') { director.leaveWalk(); afterWalk(); } },
     onLeave() { hideSheet(); surfaceAgain(); layer.sync(); syncButtons(); },
+    atSea: () => getEnvironment() === 'offshore',
   });
 
   // static labels of the schematic well

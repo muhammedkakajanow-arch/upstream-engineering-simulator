@@ -1,8 +1,8 @@
 // Browser check of the two environments (ROADMAP 1g.1): the choice, the separate loading, the way
 // there and back, failures and memory.   npm run build && node tools/check_environments.cjs [phone|desktop] [shots-dir]
-// The three parts can run side by side: PART=switch, PART=quick, PART=failures (default: all).
+// The parts can run side by side: PART=switch, PART=quick, PART=failures, PART=rock (default: all).
 const { start, ok, parts: chosen, failed } = require('./check_kit.cjs');
-const parts = chosen('switch,quick,failures');
+const parts = chosen('switch,quick,failures,rock');
 
 (async () => {
   const { open, close } = await start();
@@ -28,7 +28,7 @@ const parts = chosen('switch,quick,failures');
   v = await t.state();
   ok('Offshore is marked, remembered and shown', v.pressed === 'offshore' && v.stored === 'offshore' && v.title === 'Морской промысел', v);
   ok('language and quality are untouched', v.lang === 'ru' && await t.p.evaluate(() => localStorage.getItem('use.lang') === 'ru' && localStorage.getItem('use.quality') === 'low'), v);
-  ok('only activities that exist offshore are offered', v.starts.join() === 'explore,sea-tour,sea-mud,oil-path,lift,game,quiz', v.starts);
+  ok('only activities that exist offshore are offered', v.starts.join() === 'explore,sea-tour,sea-mud,oil-path,geology,bit,lift,game,quiz', v.starts);
   const landOnly = (list) => list.filter((f) => /props\/|models\/(rig_|site_)/.test(f)); // people, small parts and drilling machines serve both
   ok('no further model of the land rig was fetched', landOnly(t.models().slice(got)).length === 0, t.models().slice(got));
   const switched = v.memory.geometries;
@@ -103,6 +103,30 @@ const parts = chosen('switch,quick,failures');
   ok('Onshore is always reachable', await t.ready('onshore'), [t.errors, await t.state()]);
   await t.end();
 
+  }
+  // --- the ground of both environments (1g.7): built anew after every change, nothing piles up
+  if (parts.includes('rock')) {
+  t = await open({}, { 'use.environment': 'offshore' });
+  await t.ready('offshore');
+  const cdp = await t.p.context().newCDPSession(t.p); // the memory a page can read itself is a rounded value that hardly moves
+  const mb = async () => { await t.p.evaluate(async () => { for (let i = 0; i < 6; i++) { window.gc(); await new Promise((r) => setTimeout(r, 60)); } }); return Math.round((await cdp.send('Runtime.getHeapUsage')).usedSize / 1e5) / 10; };
+  const seen = [];
+  for (const env of ['offshore', 'onshore', 'offshore', 'onshore', 'offshore']) {
+    if ((await t.state()).env !== env) { await t.p.evaluate((e) => window.__USE_APP.environment.set(e), env); await t.ready(env); }
+    await t.p.evaluate(() => window.__USE_APP.explore.geology.openBlock());
+    const there = await t.until(() => window.__USE_APP.scene.stage === 'geo', 60000);
+    await t.p.waitForTimeout(900);
+    const water = await t.p.evaluate(() => Boolean(window.__USE_APP.scene.geo.now.groups.geo.getObjectByName('water')));
+    await t.until(() => window.__USE_DIAG.load().complete, 60000);
+    seen.push({ env, there, water, ...(await t.state()).memory, mb: await mb() });
+    await t.p.evaluate(() => window.__USE_APP.explore.geology.leave());
+    await t.until(() => window.__USE_APP.scene.stage === 'surface');
+  }
+  console.log('     ' + seen.map((m) => `${m.env} ${m.geometries} geometries, ${m.textures} textures, ${m.mb} MB`).join(' | '));
+  ok('the ground opens in both environments, with the sea only offshore', seen.every((m) => m.there && m.water === (m.env === 'offshore')), seen);
+  ok('nothing of it piles up over five changes', seen[4].geometries <= seen[2].geometries + 3 && seen[3].geometries <= seen[1].geometries + 3 && seen[4].textures <= seen[2].textures + 2 && seen[4].mb < seen[2].mb + 3, seen);
+  ok('no errors', t.errors.length === 0, t.errors);
+  await t.end();
   }
   await close();
   console.log(failed() ? failed() + ' check(s) failed' : 'all checks passed');

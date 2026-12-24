@@ -1,16 +1,14 @@
 // The ground below the rig (ROADMAP 1f): the block of rocks, the bit at the bottom of the hole, core
 // and cuttings. Everything shown comes from src/geo (rocks, structures, well, bit); this module draws
 // the panel, sends the choices to the scene and moves the camera. ILLUSTRATIVE (Class C).
+// At sea (1g.7) it is the same block with water on top; texts under `geology.sea` take the place of those they replace.
 import { h, icon } from '../ui/dom.js';
-import { t, getLang } from '../i18n/i18n.js';
+import { t, has, getLang } from '../i18n/i18n.js';
 import { BLOCK, INTERVALS, TRACKS, UNITS, WELL_LENGTH, intervalAt, logAt, wellAt } from '../geo/model.js';
 import { DRILL, advanceDrill, beforeNext, createDrill, drillView, jumpTo, setBit, setLifted, setRunning, windowAt } from '../geo/drill.js';
 import { shuffle } from '../learn/rng.js';
+import { WATER_DEPTH } from '../scene/offshore/layout.js';
 
-const tr = (key, p) => t('geology.' + key, p);
-const unitText = (i, field) => t(`geology.units.${UNITS[i].id}.${field}`);
-const lower = (i) => unitText(i, 'short').toLowerCase();
-const metres = (n, digits = 0) => tr('metres', { n: n.toFixed(digits) });
 export const SHAPES = ['anticline', 'syncline', 'fault', 'unconformity', 'trap'];
 const TABS = ['rocks', 'shapes', 'well'];
 const DRAW_EVERY = 0.15; // s between two updates of the numbers
@@ -32,7 +30,11 @@ export function quizOptions(k, rng = Math.random) {
   return shuffle([k, ...others], rng);
 }
 
-export function createGeologyUi({ scene, show, btn, voice, fade, enter, prepare, syncButtons, layout, onLeave, reducedMotion, rng = Math.random }) {
+export function createGeologyUi({ scene, show, btn, voice, fade, enter, prepare, syncButtons, layout, onLeave, reducedMotion, atSea = () => false, rng = Math.random }) {
+  const tr = (key, p) => t('geology.' + (atSea() && has('geology.sea.' + key) ? 'sea.' : '') + key, p);
+  const unitText = (i, field) => tr(`units.${UNITS[i].id}.${field}`);
+  const lower = (i) => unitText(i, 'short').toLowerCase();
+  const metres = (n, digits = 0) => tr('metres', { n: n.toFixed(digits) });
   const $ = (id) => document.getElementById(id);
   const director = scene.director;
   const R = { on: false, token: 0, tab: 'rocks', unit: -1, tapped: null, shape: null, md: INTERVALS[3].to - DRILL.before, view: 'whole', level: 0, cut: 0, k: 0, quiz: null, since: 0, waiting: null, els: null, spin: 0 };
@@ -57,6 +59,8 @@ export function createGeologyUi({ scene, show, btn, voice, fade, enter, prepare,
         const g = await scene.geo.load();
         document.documentElement.style.setProperty('--rocks', `url(${g.atlas.toDataURL('image/jpeg', 0.85)})`);
         g.setDrill(drill);
+        Object.assign(R, { level: 0, cut: 0, unit: -1, shape: null }); // a new block, also after a change of the environment
+        drill.water = atSea() ? WATER_DEPTH : 0;
       } catch (e) {
         if (mine === R.token) show('geo', tr('kicker'), [h('p', { class: 'feedback bad', role: 'alert' }, tr('failed'))], [btn(tr('surface'), leave, '', 'prev'), btn(tr('retry'), () => open(stage, first), 'main')], () => {});
         return;
@@ -88,7 +92,8 @@ export function createGeologyUi({ scene, show, btn, voice, fade, enter, prepare,
     voice.stop();
   }
   function leave() { halt(); onLeave(); }
-  const look = (pose, s = 1.4) => { layout(); director.flyFit(pose, fly(s)); };
+  const raised = ([x, y, z], by) => [x, y + by, z];
+  const look = (v, s = 1.4) => { layout(); director.flyFit(v.tall && tall() ? { ...v, pos: raised(v.pos, v.tall), target: raised(v.target, v.tall) } : v, fly(s)); };
 
   const seg = (label, options, value, pick) => h('div', { class: 'seg tight', role: 'group', 'aria-label': label }, options.map(([id, text]) => h('button', { type: 'button', 'aria-pressed': String(id === value), data: { value: id }, onclick: () => pick(id) }, text)));
   function slider(label, { min, max, step, value, text }, input) {
@@ -222,7 +227,7 @@ export function createGeologyUi({ scene, show, btn, voice, fade, enter, prepare,
     canvas.addEventListener('click', (e) => { const r = canvas.getBoundingClientRect(); move(((e.clientY - r.top) / r.height) * WELL_LENGTH); s.el.value = R.md; s.out.textContent = metres(R.md); });
     move(R.md);
     requestAnimationFrame(() => { if (canvas.isConnected) drawLogs(canvas); });
-    return [[h('h2', {}, tr('tabs.well')), h('p', { class: 'lead' }, tr('well.lead')), s.box, h('div', { class: 'ops-read' }, cells.map((c) => c.el)),
+    return [[h('h2', {}, tr('tabs.well')), h('p', { class: 'lead' }, tr('well.lead')), atSea() ? h('p', { class: 'live-n' }, tr('well.datum')) : null, s.box, h('div', { class: 'ops-read' }, cells.map((c) => c.el)),
       h('h3', {}, tr('well.logs')), h('div', { class: 'log-names' }, TRACKS.map((id) => h('span', { style: `color:${INK[id]}` }, tr(`tracks.${id}.name`)))), h('div', { class: 'log-box' }, canvas, mark), h('p', { class: 'live-n' }, tr('well.logsNote')),
       h('details', {}, h('summary', {}, tr('well.logs') + ': ' + tr('well.low') + ' – ' + tr('well.high')), h('dl', {}, TRACKS.map((id) => [h('dt', {}, tr(`tracks.${id}.name`)), h('dd', {}, tr(`tracks.${id}.text`))]))),
       h('h3', {}, tr('well.table')), h('table', { class: 'tops' }, INTERVALS.map((v) => h('tr', {}, h('td', {}, pic(v.i)), h('td', {}, unitText(v.i, 'short')), h('td', {}, metres(v.top)))))],
@@ -359,6 +364,7 @@ export function createGeologyUi({ scene, show, btn, voice, fade, enter, prepare,
     const M = 50, b = geo().block, list = [];
     for (const { key, pos } of b.tags()) list.push({ text: tr(`shapes.${R.shape}.${key}`), pos, cls: 'mid ' + (key === 'tag' ? 'strong' : '') });
     if (!R.shape || R.shape === 'unconformity') {
+      if (!R.shape && atSea() && R.level === 0) list.push({ text: tr('water', { n: WATER_DEPTH }), pos: [-1480 / M, geo().water / 2, -(R.cut - 6) / M] });
       if (!R.shape) for (const c of b.column(-1480).sort((p, q) => (q.i === R.unit) - (p.i === R.unit) || q.to - q.from - (p.to - p.from))) list.push({ text: unitText(c.i, 'short'), pos: [-1480 / M, -c.d / M, -(R.cut - 6) / M], cls: c.i === R.unit ? 'strong' : '', tap: () => setTab('rocks', c.i) });
       for (let d = 0; d <= BLOCK.depth; d += 500) list.push({ text: metres(d), pos: [BLOCK.x0 / M - 1.9, -d / M, 0], cls: 'scale' });
     }

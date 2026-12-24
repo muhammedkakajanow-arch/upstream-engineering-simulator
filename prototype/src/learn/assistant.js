@@ -48,7 +48,7 @@ export const INTENTS = ['show', 'explain', 'who', 'operate', 'next', 'prev', 'st
 /** Fixed replies, always in the selected language. */
 export const REPLIES = bindText({}, 'assistant.replies', ['next', 'prev', 'noTour', 'stop', 'mud-path', 'site-tour', 'find-game', 'quiz', 'walk', 'console', 'noTraining', 'overview', 'sea-tour', 'sea-mud', 'oil-path', 'geology', 'geology-bit', 'geology-core',
   'night', 'day', 'sound-on', 'sound-off', 'voice-on', 'voice-off', 'lang-en', 'lang-ru', 'nothingToRepeat', 'help', 'hello', 'thanks', 'empty', 'noItem', 'noSuchItem', 'numbers', 'procedure',
-  'control', 'notUnderstood', 'station-rig', 'station-platform', 'about-rig', 'about-platform', 'dive-down', 'dive-up', 'notHere', 'sea-hello', 'sea-help', 'sea-overview', 'sea-control', 'sea-notUnderstood']);
+  'control', 'notUnderstood', 'station-rig', 'station-platform', 'about-rig', 'about-platform', 'dive-down', 'dive-up', 'notHere', 'sea-hello', 'sea-help', 'sea-geology', 'sea-overview', 'sea-control', 'sea-notUnderstood']);
 
 const CABIN = 'hs-driller-cabin';
 const lowerFirst = (s) => s.charAt(0).toLowerCase() + s.slice(1);
@@ -199,7 +199,7 @@ export function parseRequest(text, context) {
   const tryIt = named && canOperate(named.id) ? [suggest('operate', named), suggest('tell', named)] : null;
   if (s.procedure) return unknown('procedure', REPLIES.procedure, named, tryIt);
   // ---- the ground below the rig
-  if (s.rocks && (!named || s.geology || (s.rocks === 'bit' && named.id === 'hs-bit'))) return !offers('geology') ? notHere() : simple('geology', REPLIES['geology-' + s.rocks] || REPLIES.geology, s.rocks);
+  if (s.rocks && (!named || s.geology || (s.rocks === 'bit' && (station || named.id === 'hs-bit')) || named.id === 'hs-ju-seabed')) return !offers('geology') ? notHere() : simple('geology', REPLIES['geology-' + s.rocks] || say('geology'), s.rocks);
   if (s.trains) {
     if (item && (named || s.pointsAt || item.id !== CABIN)) return operate(item, canOperate);
     if (s.pointsAt || (subject.length && !subject.every((w) => rules.isMud(w) || rules.isRig(w)))) return noItem();
