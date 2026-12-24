@@ -40,9 +40,25 @@ export const CREW = [
   { id: 'crew-patrol', role: 'electrician', yaw: 0, anim: 'walk', cloth: ORANGE, route: [[-20.4, -9.5], [-20.4, 4.0], [-19.0, -3], [-17, -12]] },
 ];
 
+/** The people on the jack-up rig (1g.3). Deck level y = 0; the same roles, so the same cards. */
+export const CREW_OFFSHORE = [
+  { id: 'of-crew-driller', role: 'driller', place: [-5.35, 7.07, 5.72], yaw: 1.75, anim: 'idle', cloth: RED },
+  { id: 'of-crew-floor-1', role: 'assistant', place: [1.55, 7, 1.45], yaw: -2.32, anim: 'work', cloth: ORANGE },
+  { id: 'of-crew-floor-2', role: 'assistant', place: [-1.5, 7, 1.5], yaw: 2.35, anim: 'work', cloth: ORANGE },
+  { id: 'of-crew-shaker', role: 'mudwatch', place: [2.9, 2.77, 13.9], yaw: -1.75, anim: 'idle', cloth: ORANGE },
+  { id: 'of-crew-mud-engineer', role: 'mudengineer', place: [28.6, -7, -8.4], yaw: -0.5, anim: 'note', cloth: BLUE },
+  { id: 'of-crew-mechanic', role: 'mechanic', place: [43.6, -7, 2.7], yaw: -1.6, anim: 'work', cloth: BLUE },
+  { id: 'of-crew-electrician', role: 'electrician', place: [52.0, 0, 11.6], yaw: 0, anim: 'note', cloth: BLUE },
+  { id: 'of-crew-slinger', role: 'slinger', place: [36.4, 0, -22.6], yaw: 2.6, anim: 'signal', cloth: ORANGE },
+  { id: 'of-crew-deck-1', role: 'slinger', place: [33.6, 0, -23.0], yaw: 2.9, anim: 'work', cloth: ORANGE },
+  { id: 'of-crew-deck-2', role: 'slinger', place: [36.9, 0, 22.3], yaw: 1.5, anim: 'idle', cloth: ORANGE },
+  { id: 'of-crew-welder', role: 'welder', place: [33.5, 0, 18.3], yaw: 0, anim: 'work', cloth: GREY },
+  { id: 'of-crew-toolpusher', role: 'toolpusher', yaw: 0, anim: 'walk', cloth: RED, route: [[58, -14.8], [48.6, -23.4], [44.3, -23.6], [44.2, -26.8], [49.4, -25.6], [60.5, -17]] },
+];
+
 /** Card of one person: { id, title, what, task }, always in the selected language. */
 export function crewCard(id) {
-  const c = CREW.find((k) => k.id === id);
+  const c = CREW.find((k) => k.id === id) || CREW_OFFSHORE.find((k) => k.id === id);
   return c ? roleTexts(c.role, { id }) : null;
 }
 

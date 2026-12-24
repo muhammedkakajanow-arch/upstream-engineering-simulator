@@ -18,6 +18,7 @@ export const NAV_DEFAULTS = {
   headroom: 1.75,
   maxSlopeCos: 0.64, // about 50 degrees: steeper faces are obstacles, not floors
   mergeGap: 0.03,
+  minFloor: -0.5, // floors below this height are left out (rooms in the hull of a rig lie lower)
 };
 
 const NAV_MAGIC = 0x4e415631; // 'NAV1'
@@ -43,7 +44,7 @@ function clipPoly(poly, axis, value, keepGreater) {
 /**
  * triangles: Float32Array / array, 9 numbers per triangle (world coordinates, m).
  * opts.ground: (x, z) => boolean, true where the flat pad (y = 0) exists.
- * opts.start: [x, z] on the ground, seed of the reachable region.
+ * opts.start: [x, z] on the ground or main deck (y = 0), seed of the reachable region.
  */
 export function buildNavGrid(triangles, opts = {}) {
   const o = { ...NAV_DEFAULTS, ...opts };
@@ -104,7 +105,7 @@ export function buildNavGrid(triangles, opts = {}) {
       const f = [];
       merged.forEach((m, k) => {
         const next = merged[k + 1];
-        if (m[2] && m[1] > -0.5 && (!next || next[0] - m[1] >= o.headroom)) f.push(m[1]);
+        if (m[2] && m[1] > o.minFloor && (!next || next[0] - m[1] >= o.headroom)) f.push(m[1]);
       });
       if (f.length) floors[c] = f;
     }
@@ -129,7 +130,7 @@ export function buildNavGrid(triangles, opts = {}) {
       const c = j * nx + i;
       if (!floors[c]) continue;
       // more room on the ground, less on narrow stairs and walkways
-      const keep = floors[c].filter((y) => [...N8, ...(y < 0.6 ? RING2 : [])].every(([dx, dz]) => linked(y, floors[c + dz * nx + dx]) >= 0));
+      const keep = floors[c].filter((y) => [...N8, ...(Math.abs(y) < 0.6 ? RING2 : [])].every(([dx, dz]) => linked(y, floors[c + dz * nx + dx]) >= 0));
       if (keep.length) safe[c] = keep;
     }
   }
@@ -146,7 +147,7 @@ export function buildNavGrid(triangles, opts = {}) {
   };
   const s0 = sj * nx + si;
   if (!safe[s0]) throw new Error('nav: the start point is not walkable');
-  visit(s0, 0);
+  visit(s0, safe[s0].reduce((best, y, k) => (Math.abs(y) < Math.abs(safe[s0][best]) ? k : best), 0));
   for (let q = 0; q < queue.length; q += 2) {
     const c = queue[q];
     const y = safe[c][queue[q + 1]];

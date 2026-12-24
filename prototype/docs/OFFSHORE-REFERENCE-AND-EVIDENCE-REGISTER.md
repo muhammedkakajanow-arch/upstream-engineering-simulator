@@ -46,6 +46,16 @@ Sources: [1] https://www.bsee.gov/sites/bsee.gov/files/fact-sheet/bsee/select-gl
   textbook relation for deep water (general), only because it looks right. The buoys follow no buoyage system.
 - No load chart, capacity, crane limit, motion limit, weather limit or safety procedure appears anywhere. None may be added without an opened source.
 
+### Jack-up rig (1g.3)
+- Supported by a statement of section 2 or a picture: three open-truss legs with separate feet (O1, O3), hull raised above the waves (O2), racks and driven pinions at the legs (O5), derrick on a
+  cantilever over the well (O4), arrangement of cranes, quarters, lifeboats and helideck (P6 to P8).
+- Chosen for the picture: every dimension; four pinions per case; length and position of the cantilever; one pump room with pits in the hull; the way of the mud lines; number of tanks, people
+  and lamps; the size of the feet. No rating, capacity or design value of a real unit was used or is implied.
+- Simplified: no preload tanks, no rig-move equipment, no moving cantilever, no fixation of the legs, no safety study behind escape ways or the place of the lifeboats. The pressure control
+  equipment is the same generic model as on land.
+- P6 to P8 served as pictures only. The rig is not a copy of a unit in them; no name, number or company colour scheme was taken over.
+
 ## 4. Open points for a specialist
 - Confirm the passages in [1] to [11] in the full documents before anything is raised to Class B.
+- Review the arrangement of the jack-up rig (1g.3), above all the way of the mud from the pits in the hull to the derrick and back.
 - Review the arrangement of the platform decks (1g.4) and the wording of the crane exercise (1g.5).

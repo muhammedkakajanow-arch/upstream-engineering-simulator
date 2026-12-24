@@ -88,13 +88,13 @@ export function createAmbience(win = window) {
       }
       return on;
     },
-    /** s: { pos: [x, y, z], strokes, stride, walking, underground (or under water), sea: height of the sea or null, machines: the diesels and pumps of the rig run here } */
+    /** s: { pos: [x, y, z], strokes, stride, walking, underground (or under water), sea: height of the sea or null, machines: { gens, pumps }, where the diesels and pumps of the rig stand } */
     update(s) {
       if (!on || !ctx) return;
       const t = ctx.currentTime;
       const dist = (p) => Math.hypot(s.pos[0] - p[0], s.pos[1] - p[1], s.pos[2] - p[2]);
       const k = s.underground ? 0.12 : 1;
-      nodes.diesel.gain.setTargetAtTime((s.machines === false ? 0 : 0.36 * loudness(dist(SOURCES.gens), 11)) * k, t, 0.3);
+      nodes.diesel.gain.setTargetAtTime(0.36 * loudness(dist((s.machines || SOURCES).gens), 11) * k, t, 0.3);
       nodes.wind.g.gain.setTargetAtTime((0.05 + Math.min(0.12, s.pos[1] * 0.0022)) * (1 + 0.4 * Math.sin(t * 0.37)) * k, t, 0.5);
       nodes.wind.f.frequency.setTargetAtTime(380 + 140 * Math.sin(t * 0.23), t, 0.5);
       // waves: two slow swells against each other; quieter from high up, dull under water
@@ -102,7 +102,7 @@ export function createAmbience(win = window) {
       nodes.surf.g.gain.setTargetAtTime(sea * (s.underground ? 0.45 : 1), t, 0.4);
       nodes.surf.f.frequency.setTargetAtTime(s.underground ? 130 : 520, t, 0.4);
       const beat = Math.floor((s.strokes || 0) * 3); // three pistons
-      if (beat !== lastStroke) { lastStroke = beat; burst(150, 0.16, (s.machines === false ? 0 : 0.5 * loudness(dist(SOURCES.pumps), 9)) * k); }
+      if (beat !== lastStroke) { lastStroke = beat; burst(150, 0.16, 0.5 * loudness(dist((s.machines || SOURCES).pumps), 9) * k); }
       const step = Math.floor((s.stride || 0) / 0.78);
       if (s.walking && step !== lastStep) { lastStep = step; burst(900, 0.09, 0.1, 'bandpass'); }
     },

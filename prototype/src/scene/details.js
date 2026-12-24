@@ -33,6 +33,7 @@ export function validateDetailsManifest(m) {
     errors.push('kits must be an object');
     return { ok: false, errors, instances: 0 };
   }
+  const lowest = isFiniteNumber(m.lowest) ? m.lowest : -1; // legs of an offshore rig stand on the seabed
   let instances = 0;
   for (const [name, kit] of Object.entries(m.kits)) {
     if (!NAME_RE.test(name)) errors.push(`kit name "${name}" is not a stable id (a-z, 0-9, _)`);
@@ -49,7 +50,7 @@ export function validateDetailsManifest(m) {
       const qLen = Math.hypot(p[3], p[4], p[5], p[6]);
       if (Math.abs(qLen - 1) > 1e-3) errors.push(`${where}: quaternion is not unit length (${qLen.toFixed(4)})`);
       if (!(p[7] > 0)) errors.push(`${where}: scale must be > 0`);
-      if (Math.abs(p[0]) > SITE_HALF_EXTENT || Math.abs(p[2]) > SITE_HALF_EXTENT || p[1] < -1 || p[1] > MAX_Y) {
+      if (Math.abs(p[0]) > SITE_HALF_EXTENT || Math.abs(p[2]) > SITE_HALF_EXTENT || p[1] < lowest || p[1] > MAX_Y) {
         errors.push(`${where}: position outside the site bounds`);
       }
     });

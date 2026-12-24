@@ -1,0 +1,12 @@
+{
+ "schema": "use.site-nav/1",
+ "class": "C (illustrative)",
+ "sources": [
+  "offshore/jackup_main.glb",
+  "offshore/offshore_kit.glb",
+  "offshore/jackup_details.json",
+  "models/detail_kit.glb",
+  "offshore/jackup_fittings.json"
+ ],
+ "digest": "e048cba49b464c4331bdd00a7af878403effd5596ea6c0d7ab212c26de697994"
+}

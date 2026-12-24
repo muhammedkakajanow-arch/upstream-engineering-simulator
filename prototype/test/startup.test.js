@@ -86,8 +86,8 @@ describe('loading plan', () => {
     expect(SIZES).toEqual(assetSizes()); // node tools/asset_sizes.mjs
     const plans = ['onshore', 'offshore'].map(planOf);
     for (const { files } of plans) expect(new Set(files).size).toBe(files.length);
-    // not planned: site_nav.json and the bit_*.json files only hold numbers for the tests; ON_DEMAND is fetched later
-    const unused = ['models/site_nav.json', 'geology/bit_pdc.json', 'geology/bit_cone.json'];
+    // not planned: the *_nav.json and bit_*.json files only hold numbers for the tests; ON_DEMAND is fetched later
+    const unused = ['models/site_nav.json', 'offshore/jackup_nav.json', 'geology/bit_pdc.json', 'geology/bit_cone.json'];
     expect([...new Set(plans.flatMap((p) => p.files)), ...ON_DEMAND, ...unused].sort()).toEqual(Object.keys(SIZES).sort());
     for (const { tasks, stages } of plans) for (const t of tasks) expect(stages.some((s) => s.id === t.stage), t.id).toBe(true);
   });

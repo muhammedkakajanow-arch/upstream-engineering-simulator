@@ -115,7 +115,7 @@ One item per PR; a green PR may be merged into `develop` and the next item start
 
 - [x] 1g.1 Assessment and architecture, choice ONSHORE / OFFSHORE, separate loading, way there and back. `prototype/docs/OFFSHORE-ENVIRONMENT-ARCHITECTURE.md`, `prototype/docs/OFFSHORE-REFERENCE-AND-EVIDENCE-REGISTER.md`.
 - [x] 1g.2 Marine foundation: sea, horizon, depth, sea floor, underwater view, light, scale.
-- [ ] 1g.3 Jack-up drilling rig with walking areas and collision.
+- [x] 1g.3 Jack-up drilling rig with walking areas and collision.
 - [ ] 1g.4 Fixed production platform: jacket, piles, decks, process areas, walking areas.
 - [ ] 1g.5 Supply vessel, pedestal cranes, illustrative lifting exercise.
 - [ ] 1g.6 Offshore exploration and learning: catalogue, search, cards, voice, Learn / Guided / Practice / Assess, both languages.

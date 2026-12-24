@@ -30,7 +30,8 @@ export function chooseCloseups(list, { count, dist }) {
 export const moveValue = (move, v) => (move.range ? move.range[0] + (move.range[1] - move.range[0]) * Math.max(0, Math.min(1, v)) : v);
 const SLIDES = new Set(['slide', 'shake']);
 
-export function createEquipment({ files, parent, prepare, compile, far, getTopDrive, deferred = false, onShown = () => {} }) {
+/** places: { id: [{ offset, replaces }] } where the machines stand on another rig than the one in their files. */
+export function createEquipment({ files, parent, prepare, compile, far, getTopDrive, places: elsewhere = {}, deferred = false, onShown = () => {} }) {
   const kinds = new Map(); // id -> { info, scene, promise }
   const places = []; // { key, id, info, group, moves, bounds, replaces, drive }
   const stageOnly = new Map(); // models with their own stage (cutaway blowout preventer)
@@ -59,7 +60,7 @@ export function createEquipment({ files, parent, prepare, compile, far, getTopDr
     const info = JSON.parse(new TextDecoder().decode(json));
     const scene = (await files.model('equipment/' + id + '.glb', glb)).scene;
     prepare(scene);
-    info.places.forEach((p, i) => {
+    (elsewhere[id] || info.places).forEach((p, i) => {
       const group = new THREE.Group();
       group.name = 'close_' + id + (i ? '_' + (i + 1) : '');
       group.add(i ? scene.clone(true) : scene);
