@@ -1,8 +1,9 @@
 // Browser check of what can be done in the offshore environment (ROADMAP 1g.2 onwards).
 //   npm run build && node tools/check_offshore.cjs [phone|desktop] [shots-dir]
-// The parts can run side by side: PART=dive, PART=back, PART=walk, PART=low, PART=medium, PART=high (default: all).
+// The parts can run side by side: PART=dive, PART=back, PART=walk, PART=platform, PART=repair,
+// PART=low, PART=medium, PART=high (default: all).
 const { start, ok, parts: chosen, failed } = require('./check_kit.cjs');
-const parts = chosen('dive,back,walk,low,medium,high');
+const parts = chosen('dive,back,walk,platform,repair,low,medium,high');
 
 (async () => {
   const { open, close } = await start();
@@ -13,7 +14,7 @@ const parts = chosen('dive,back,walk,low,medium,high');
     return {
       diving: s.diving, button: vis(b) ? b.innerText.trim() : null, name: b.getAttribute('aria-label') || b.textContent, wide: document.documentElement.scrollWidth - innerWidth,
       marks: [...document.querySelectorAll('#seaLabels .well-label')].map((e) => e.textContent), shown: vis(document.getElementById('seaLabels')),
-      dock: (() => { const r = [...document.querySelectorAll('#dock button')].filter(vis).map((e) => e.getBoundingClientRect()); return Math.min(...r.map((q) => q.width)) >= 40 && r.every((q) => q.left >= 0 && q.right <= innerWidth); })(),
+      dock: (() => { const b = [...document.querySelectorAll('#dock button')].filter(vis), r = b.map((e) => e.getBoundingClientRect()); return b.every((e) => e.scrollWidth <= e.clientWidth + 1) && Math.min(...r.map((q) => q.width)) >= 40 && r.every((q) => q.left >= 0 && q.right <= innerWidth); })(),
     };
   });
   const enter = async () => { await t.ready('offshore'); await t.p.click('[data-start="explore"]'); await t.p.waitForTimeout(700); };
@@ -104,6 +105,68 @@ const parts = chosen('dive,back,walk,low,medium,high');
     await t.p.click('#xWalk');
     ok('and back to the view from outside', await t.until(() => window.__USE_APP.scene.director.mode !== 'walk'), await on());
     ok('no errors while walking', errorsOf().length === 0, errorsOf());
+    await t.end();
+  }
+  const stations = () => t.p.evaluate(() => { const b = [...document.querySelectorAll('#stationBar button')], s = window.__USE_APP.scene; return { at: s.station, there: s.stations, shown: b.length > 0 && b.every((x) => x.getClientRects().length), names: b.map((x) => x.textContent.trim()), on: b.filter((x) => x.getAttribute('aria-pressed') === 'true').map((x) => x.dataset.station).join(), off: b.filter((x) => x.disabled).length, fits: b.every((x) => { const r = x.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.height >= 36; }) }; });
+  const to = async (id) => { await t.p.click(`#stationBar [data-station="${id}"]`); return t.until((e) => window.__USE_APP.scene.station === e, 20000, id); };
+  if (parts.includes('platform')) {
+    t = await open({}, { 'use.environment': 'offshore', 'use.lang': 'ru' });
+    await enter();
+    let v = await stations();
+    ok('the two installations can be chosen, in Russian', v.shown && v.fits && v.on === 'rig' && v.off === 0 && v.names.length === 2 && v.names.every((n) => /[а-я]/.test(n)), v);
+    ok('the platform is chosen with a touch', await to('platform'), await stations());
+    await t.p.waitForTimeout(1200);
+    const far = await camera();
+    ok('and the camera is there', Math.hypot(far[0] - 120, far[2] + 130) < 160 && far[1] > -19, far);
+    await t.shot('platform');
+    await t.p.click('#xDive');
+    ok('its jacket is seen under water', await t.until(() => window.__USE_APP.scene.diving), await sea());
+    await t.p.waitForTimeout(1200);
+    v = await sea();
+    ok('with the depths beside it, and buttons that hold their words', v.shown && v.dock && v.marks.length === 6 && (await camera())[1] < -21, v);
+    await t.shot('platform-under');
+    await t.p.click('#xWalk');
+    const at = () => t.p.evaluate(() => { const w = window.__USE_APP.scene.director.walker; return w ? [w.x - 120, w.y, w.z + 130].map((n) => Math.round(n * 10) / 10) : null; });
+    ok('a walk begins on its deck', await t.until(() => { const s = window.__USE_APP.scene; return !s.diving && s.director.mode === 'walk' && s.director.walker.y > -0.5; }), await at());
+    await t.p.waitForTimeout(900);
+    await t.shot('platform-walk');
+    const map = await t.p.evaluate(() => { const m = document.getElementById('miniMap'), d = m.getContext('2d').getImageData(0, 0, m.width, m.height).data, c = new Set(); for (let i = 0; i < d.length; i += 4000) c.add(d.slice(i, i + 3).join()); return { shown: m.getClientRects().length > 0, colours: c.size }; });
+    ok('the map shows the platform', map.shown && map.colours > 2, map);
+    const press = (type) => t.p.evaluate((k) => window.dispatchEvent(new KeyboardEvent(k, { code: 'KeyW', key: 'w' })), type);
+    const walkOn = (x, y, z, yaw) => t.p.evaluate((a) => window.__USE_APP.scene.director.enterWalk({ x: a[0] + 120, y: a[1], z: a[2] - 130, yaw: a[3] }), [x, y, z, yaw]);
+    await walkOn(-20, 0, -12.6, 0);
+    await press('keydown');
+    await t.p.waitForTimeout(3500);
+    await press('keyup');
+    let a = await at();
+    ok('the rail stops the walk', a[2] < -13 && a[2] > -15 && a[1] === 0, a);
+    await walkOn(16.1, 19.4, -2, -Math.PI / 2);
+    await press('keydown');
+    ok('a stair leads to the helideck', await t.until(() => window.__USE_APP.scene.director.walker.y > 21.8, 20000), await at());
+    await press('keyup');
+    await t.shot('platform-helideck');
+    await t.p.click('#xWalk');
+    await t.until(() => window.__USE_APP.scene.director.mode !== 'walk');
+    ok('and back to the rig', await to('rig') && Math.hypot(...(await camera())) < 160, await camera());
+    v = await sea();
+    ok('everything fits, no errors', v.dock && v.wide <= 0 && errorsOf().length === 0, [v, errorsOf()]);
+    await t.end();
+  }
+  if (parts.includes('repair')) {
+    let broken = true;
+    t = await open({ 'platform_main.glb': () => (broken ? '404' : 'ok') }, { 'use.environment': 'offshore' });
+    ok('without the platform the rig still starts', await t.until(() => window.__USE_APP && window.__USE_APP.scene.isReady() && window.__USE_DIAG.assets === 'ready'), await t.state());
+    await t.p.click('[data-start="explore"]');
+    await t.p.waitForTimeout(700);
+    let v = await stations();
+    ok('and the platform cannot be chosen', v.at === 'rig' && v.there.platform === false && v.off === 1, v);
+    broken = false;
+    await t.shot('repair');
+    await t.p.click('#loadChip button');
+    ok('one more try brings it', await t.until(() => window.__USE_APP.scene.stations.platform), await stations());
+    await t.p.waitForTimeout(400);
+    v = await stations();
+    ok('now it can be visited', v.off === 0 && await to('platform') && errorsOf().length === 0, [v, errorsOf()]);
     await t.end();
   }
   for (const q of ['low', 'medium', 'high'].filter((x) => parts.includes(x))) {

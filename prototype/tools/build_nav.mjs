@@ -1,8 +1,9 @@
 // Builds the walkable surfaces from the committed GLB files and placement manifests (ROADMAP 1d.1):
 // public/assets3d/models/site_nav.bin for the land rig, public/assets3d/offshore/jackup_nav.bin for the
-// jack-up rig (1g.3). Run after any geometry change:
-//     node tools/build_nav.mjs            or, for one of them:  node tools/build_nav.mjs site|jackup
-// test/nav.test.js and test/jackup.test.js fail when a nav file no longer matches the models.
+// jack-up rig (1g.3), platform_nav.bin beside it for the production platform (1g.4). Run after any
+// geometry change:
+//     node tools/build_nav.mjs            or, for one of them:  node tools/build_nav.mjs site|jackup|platform
+// test/nav.test.js, test/jackup.test.js and test/platform.test.js fail when a nav file no longer matches the models.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
@@ -16,6 +17,8 @@ export const START = [4, 44]; // inside the gate
 export const OFFSHORE = fileURLToPath(new URL('../public/assets3d/offshore/', import.meta.url));
 export const JACKUP_SOURCES = ['offshore/jackup_main.glb', 'offshore/offshore_kit.glb', 'offshore/jackup_details.json', 'models/detail_kit.glb', 'offshore/jackup_fittings.json'];
 export const JACKUP_START = [48, -26]; // main deck beside the forward leg
+export const PLATFORM_SOURCES = ['offshore/platform_main.glb', 'offshore/platform_kit.glb', 'offshore/platform_details.json', 'offshore/offshore_kit.glb', 'offshore/platform_shared.json', 'models/detail_kit.glb', 'offshore/platform_fittings.json'];
+export const PLATFORM_START = [5.2, -13.9]; // lane along the edge of the lower deck
 
 export function sourceDigest(dir = MODELS) {
   const h = createHash('sha256');
@@ -28,6 +31,12 @@ export function jackupDigest(root = MODELS + '../') {
   const h = createHash('sha256');
   for (const f of JACKUP_SOURCES) h.update(f).update(readFileSync(root + f));
   h.update(JSON.stringify(FLOOR_TOOLS));
+  return h.digest('hex');
+}
+
+export function platformDigest(root = MODELS + '../') {
+  const h = createHash('sha256');
+  for (const f of PLATFORM_SOURCES) h.update(f).update(readFileSync(root + f));
   return h.digest('hex');
 }
 
@@ -126,9 +135,16 @@ export function buildJackupNav(root = MODELS + '../') {
   return buildNavGrid(join(parts), { start: JACKUP_START, ground: () => false, minFloor: -7.4, minX: -12, maxX: 96, minZ: -36, maxZ: 36 });
 }
 
+/** The production platform, counted from the middle of its lower deck: from the boat landing to the helideck. */
+export function buildPlatformNav(root = MODELS + '../') {
+  const parts = modelTriangles(root, ['offshore/platform_main.glb'], [['offshore/platform_kit.glb', 'offshore/platform_details.json'], ['offshore/offshore_kit.glb', 'offshore/platform_shared.json'], ['models/detail_kit.glb', 'offshore/platform_fittings.json']]);
+  return buildNavGrid(join(parts), { start: PLATFORM_START, ground: () => false, minFloor: -18, minX: -31.5, maxX: 39, minZ: -20, maxZ: 20 });
+}
+
 const PLACES = {
   site: { build: buildSiteNav, bin: MODELS + 'site_nav.bin', info: () => ({ schema: 'use.site-nav/1', class: 'C (illustrative)', sources: SOURCES, digest: sourceDigest() }) },
   jackup: { build: buildJackupNav, bin: OFFSHORE + 'jackup_nav.bin', info: () => ({ schema: 'use.site-nav/1', class: 'C (illustrative)', sources: JACKUP_SOURCES, digest: jackupDigest() }) },
+  platform: { build: buildPlatformNav, bin: OFFSHORE + 'platform_nav.bin', info: () => ({ schema: 'use.site-nav/1', class: 'C (illustrative)', sources: PLATFORM_SOURCES, digest: platformDigest() }) },
 };
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   for (const [name, p] of Object.entries(PLACES)) {

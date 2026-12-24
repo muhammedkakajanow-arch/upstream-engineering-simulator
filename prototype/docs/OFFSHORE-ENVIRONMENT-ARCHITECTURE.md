@@ -36,9 +36,10 @@ src/scene/shell.js            the stage: renderer, camera, light, time of day, s
 src/scene/rig.js              onshore world  (in the main program file)
 src/scene/offshore/index.js   offshore world (own program file, fetched on demand)
 src/scene/offshore/jackup.js  the drilling rig: machines, light, people, motion
+src/scene/offshore/platform.js the production platform: light, people, flame
 src/scene/hoist.js, mudFlow.js, machineDrive.js   ropes, mud markers, moving machines: used by both rigs
 public/assets3d/offshore/     offshore models
-tools/blender/build_jackup.py generator of the jack-up rig
+tools/blender/build_jackup.py, build_platform.py  generators of the two installations
 tools/check_environments.cjs  browser check of everything in sections 3 and 4
 ```
 
@@ -175,7 +176,53 @@ Checks: `test/jackup.test.js` (21), `tools/check_offshore.cjs` (now with a walk:
 
 ![On the phone: overview, walk past the driller's cabin, pump room in the hull](offshore-1g/1g3-phone.jpg)
 
+### 1g.4 Fixed production platform
+Both installations stand in one sea, about 180 m apart. The visitor is at one of them, the *station*; a pair of buttons at the top (*Drilling rig* / *Production platform*) leads to the other.
+A station has its own overview, walking grid, lamps, mini-map, sounds and depth marks. Of the other installation only the outside is drawn.
+
+| Part | File | How |
+|---|---|---|
+| Model | `tools/blender/build_platform.py` → `platform_main.glb`, `platform_kit.glb`, `platform_details.json`, `platform_shared.json`, `platform_fittings.json`, `platform_layout.json` | original geometry from a script. Own kit (trees, valves, pumps, compressors, generators, coolers, anodes); cranes and lifeboats come from the kit of the rig, valves, rails and lamps from the kit of the land rig, so they are stored once |
+| Below the water | same | jacket with eight spreading legs, four rows of braces, skirt piles driven into the seabed, mudmats, anodes, conductors, risers, caissons; boat landing with stairs |
+| Lower deck | same | six wells with trees, manifold, test separator, export pumps, metering, pig launcher, water treatment, sea water pumps and filters, switch room (open), fire pump, tanks, two lifeboats |
+| Main deck | same | two separators, two compressors with scrubbers, heat exchangers, pipe rack, fuel gas skid, control room (open), generators |
+| Upper deck | same | air coolers, gas drying, pipe rack, flare drum and boom, laydown area, two pedestal cranes |
+| Quarters | same | behind the fire wall, four storeys, roof, helideck, two lifeboats below |
+| Program | `src/scene/offshore/platform.js`, `index.js` (`PLACES`, `goTo`) | the world keeps the two stations; `goTo` moves camera limits, grid, light map, foam and seabed. Nothing is loaded twice |
+| Walking | `tools/build_nav.mjs platform` → `platform_nav.bin` | one grid for all levels, from the boat landing (−17.6 m) over three decks to the helideck (21.9 m) |
+| People | `CREW_PLATFORM` | ten, with four new role cards in both languages: operator, control room operator, platform mechanic, instrument technician |
+| Loading | `src/core/loadPlan.js` stage `platform` | optional and after the rig: the rig can be used while the platform arrives; until then its button is off |
+
+Relations that a test protects (`test/platform.test.js`): the jacket stands on the seabed and its piles go into it, steel surrounds the place of every leg at three depths, conductors below every tree,
+decks clear of the waves, flame far from the quarters, places in the program equal to those in the model, every deck and room reachable, no step into the sea, people on a floor.
+
+Two older faults were found by the new checks and fixed for both environments:
+- When a decoration file failed, the notice *Loading details* stayed for ever and offered no second try, because a build step waited for the missing file. Now it ends and *Try again* appears (test).
+- On phones the words of the *Under water* button were wider than the button. The words are shorter, and a check compares them with the buttons. The depth marks are now written along a leg of the
+  installation, and the view under water starts closer to it, because on a tall screen the legs were lost in the haze.
+
+| Measure (software rendering, **not phone performance**) | 1g.3, rig | 1g.4, rig | 1g.4, platform |
+|---|---|---|---|
+| Overview, high: draw calls / triangles | 104 / 260 k (+85 calls for shadows) | 148 / 367 k (+93) | 82 / 318 k (+86) |
+| Overview, minimal | 102 / 226 k | 142 / 308 k | 80 / 284 k |
+| On deck on foot, high | 97 / 338 k (+140) | 99 / 338 k (+140) | – |
+| On deck on foot, minimal | 59 / 179 k | 61 / 179 k | 104 / 314 k |
+| Under water, high | 14 / 202 k | 14 / 202 k | 13 / 126 k |
+| Direct start in Offshore until usable, minimal / high | 2.8 to 3.6 s / 5.9 s | 3.6 s / 4.7 s | the platform follows behind the rig |
+| Memory of the page offshore, minimal / high | 29 MB / 42 MB | 28 MB / 45 MB | 40 MB / 45 MB |
+| Files fetched before Offshore can be used | 3.5 MB | 3.5 MB | the platform's own files, 4.8 MB, come after that |
+| Application files (web) | 32.46 MB | 37.28 MB (+4.8 MB) | |
+
+The overview of the rig became heavier because the platform is seen behind it. On deck nothing changed: parts of the other installation that cannot be made out from there are not drawn.
+The numbers of the APK come from the build in CI and stand in the pull request.
+
+Checks: `test/platform.test.js` (17), `tools/check_offshore.cjs` with two new parts (`platform`: station, dive, walk, rail, helideck, way back; `repair`: missing file and second try), all earlier browser checks.
+
+![Before (1g.3, same view) and after: overview, wells, separators and compressors, control room, upper deck, night, jacket under water](offshore-1g/1g4-platform.jpg)
+
+![On the phone: overview, under water, walk, helideck](offshore-1g/1g4-phone.jpg)
+
 ## 9. Limits
-- The jack-up rig has no markers, search or lessons yet (1g.6). Platform, vessel and moving cranes follow in 1g.4 and 1g.5; the start page says so.
+- Rig and platform have no markers, search or lessons yet (1g.6). The vessel and moving cranes follow in 1g.5; the start page says so.
 - The water is far clearer than real sea water, so that the whole height from the surface to the seabed can be seen; the application says this.
 - Frame rates come from software rendering in the work environment and say nothing about phones. A phone test is item 1b.6.

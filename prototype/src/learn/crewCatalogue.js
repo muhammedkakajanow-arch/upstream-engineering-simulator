@@ -16,7 +16,7 @@ const GREY = [0.3, 0.32, 0.35];
 const GREEN = [0.07, 0.24, 0.13];
 
 const ROLE_TEXTS = ['title', 'what', 'task'];
-const ROLE_IDS = ['driller', 'assistant', 'derrickman', 'mudwatch', 'mudengineer', 'mechanic', 'electrician', 'slinger', 'welder', 'toolpusher', 'guard', 'offshift'];
+const ROLE_IDS = ['driller', 'assistant', 'derrickman', 'mudwatch', 'mudengineer', 'mechanic', 'electrician', 'slinger', 'welder', 'toolpusher', 'guard', 'offshift', 'operator', 'controlroom', 'platmechanic', 'instrument'];
 const roleTexts = (role, obj = {}) => bindText(obj, 'crew.' + role, ROLE_TEXTS);
 
 /** Role texts (locales/<lang>/crew.json), always in the selected language. */
@@ -56,9 +56,23 @@ export const CREW_OFFSHORE = [
   { id: 'of-crew-toolpusher', role: 'toolpusher', yaw: 0, anim: 'walk', cloth: RED, route: [[58, -14.8], [48.6, -23.4], [44.3, -23.6], [44.2, -26.8], [49.4, -25.6], [60.5, -17]] },
 ];
 
+/** The people on the production platform (1g.4), counted from the middle of its lower deck. */
+export const CREW_PLATFORM = [
+  { id: 'pf-crew-wells', role: 'operator', place: [-19.3, 0, 0.5], yaw: -1.57, anim: 'work', cloth: ORANGE },
+  { id: 'pf-crew-separator', role: 'operator', place: [-13.2, 7, 8.95], yaw: 3.14, anim: 'note', cloth: ORANGE },
+  { id: 'pf-crew-round', role: 'operator', yaw: 0, anim: 'walk', cloth: ORANGE, route: [[-24, -13.6], [-10, -13.9], [2, -13.9], [2, -13.3], [-10, -13.4], [-24, -13.2]] },
+  { id: 'pf-crew-control-1', role: 'controlroom', place: [9.95, 7.03, -8.2], yaw: 3.14, anim: 'work', cloth: BLUE },
+  { id: 'pf-crew-control-2', role: 'controlroom', place: [11.25, 7.03, -10.6], yaw: 3.14, anim: 'idle', cloth: BLUE },
+  { id: 'pf-crew-mechanic', role: 'platmechanic', place: [-8.3, 7.3, -4.7], yaw: 2.5, anim: 'work', cloth: BLUE },
+  { id: 'pf-crew-instrument', role: 'instrument', place: [-9.9, 0, -10.2], yaw: 3.14, anim: 'note', cloth: GREY },
+  { id: 'pf-crew-rigger-1', role: 'slinger', place: [-1.4, 14, 8.9], yaw: 1.9, anim: 'signal', cloth: ORANGE },
+  { id: 'pf-crew-rigger-2', role: 'slinger', place: [-4.4, 14, 7.4], yaw: 0.9, anim: 'work', cloth: ORANGE },
+  { id: 'pf-crew-boats', role: 'instrument', place: [23.9, 0, 12.6], yaw: 0.3, anim: 'idle', cloth: GREEN },
+];
+
 /** Card of one person: { id, title, what, task }, always in the selected language. */
 export function crewCard(id) {
-  const c = CREW.find((k) => k.id === id) || CREW_OFFSHORE.find((k) => k.id === id);
+  const c = [...CREW, ...CREW_OFFSHORE, ...CREW_PLATFORM].find((k) => k.id === id);
   return c ? roleTexts(c.role, { id }) : null;
 }
 

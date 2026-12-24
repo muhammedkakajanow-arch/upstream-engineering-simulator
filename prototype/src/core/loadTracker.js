@@ -28,6 +28,9 @@ export function createLoadTracker(stages, tasks) {
     if (part.every((t) => t.state === 'done')) return 'done';
     return part.every((t) => t.state === 'waiting') ? 'waiting' : 'running';
   };
+  // nothing more to come from a task: it ended, or it is a step that waits for a file which failed
+  const settled = (t) => t.state === 'done' || t.state === 'failed' || t.state === 'left-out'
+    || (t.state === 'waiting' && !t.bytes && list.some((o) => o.stage === t.stage && o.state === 'failed'));
   const api = {
     times,
     start(id) { const t = get(id); Object.assign(t, { state: 'running', got: 0, error: null }); emit(); },
@@ -54,7 +57,7 @@ export function createLoadTracker(stages, tasks) {
         filesDone: files.filter((t) => t.state === 'done').length, files: files.length,
         bytes: files.reduce((s, t) => s + (t.state === 'done' ? t.bytes : Math.min(t.got, t.bytes)), 0), totalBytes: files.reduce((s, t) => s + t.bytes, 0),
         failed: list.filter((t) => t.state === 'failed').map((t) => ({ id: t.id, stage: t.stage, error: t.error, required: stages.find((s) => s.id === t.stage).required })),
-        retries: list.reduce((s, t) => s + t.retries, 0), retrying, complete: list.every((t) => t.state === 'done' || t.state === 'failed' || t.state === 'left-out'),
+        retries: list.reduce((s, t) => s + t.retries, 0), retrying, complete: list.every(settled),
       };
     },
   };

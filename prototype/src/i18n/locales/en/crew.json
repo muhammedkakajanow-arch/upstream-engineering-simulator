@@ -58,5 +58,25 @@
   "title": "Off-duty crew member",
   "what": "Lives in a trailer in the rig camp for the length of the work rotation.",
   "task": "Is resting now and will soon relieve a crewmate on the rig."
+ },
+ "operator": {
+  "title": "Production operator",
+  "what": "Looks after the wells, the separators and the pumps on the decks.",
+  "task": "Walks around the process equipment, reads the instruments, opens and closes valves and reports to the control room."
+ },
+ "controlroom": {
+  "title": "Control room operator",
+  "what": "Watches the whole platform on the screens of the control room.",
+  "task": "Follows the flow, the pressures and the alarms, and keeps in touch with the operators on the decks."
+ },
+ "platmechanic": {
+  "title": "Platform mechanic",
+  "what": "Maintains the compressors, the pumps and the generators.",
+  "task": "Listens to how the machines run, inspects them and replaces worn parts."
+ },
+ "instrument": {
+  "title": "Instrument technician",
+  "what": "Maintains the measuring instruments and the automatic valves.",
+  "task": "Checks that the readings on the screens agree with what the instruments on the equipment show."
  }
 }

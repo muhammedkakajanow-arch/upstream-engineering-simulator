@@ -90,8 +90,6 @@ export function createSurroundings({ detail }) {
   }
   return {
     group, below,
-    /** Text marks of the underwater view: [x, y, z] and the depth in metres. */
-    marks: DEPTH_MARKS.map((d, i) => ({ at: [BUOYS[0][0], (i === DEPTH_MARKS.length - 1 ? SEABED + 1.6 : SEA_LEVEL - d), BUOYS[0][1]], depth: d, end: i === 0 ? 'top' : i === DEPTH_MARKS.length - 1 ? 'bed' : null })),
     applyTime(s) { dark = s.lamps; },
     update(t) {
       for (const f of floats) {

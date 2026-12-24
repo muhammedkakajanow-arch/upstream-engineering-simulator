@@ -56,7 +56,8 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
   // the places of the present environment (src/learn/content.js); useEnvironment() changes them
   let content, byId, surface, deep, solid;
   function useContent() {
-    content = contentOf(getEnvironment());
+    const all = contentOf(getEnvironment());
+    content = { ...all, ...((all.stations || {})[scene && scene.station] || {}) }; // offshore: rig or platform
     byId = new Map(content.hotspots.map((x) => [x.id, x]));
     surface = content.hotspots.filter((x) => !x.underground);
     deep = content.hotspots.filter((x) => x.underground);
@@ -745,7 +746,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     const r = map.getBoundingClientRect();
     const g = scene.nav;
     const x = g.minX + ((e.clientX - r.left) / r.width) * g.nx * g.cell, z = g.minZ + ((e.clientY - r.top) / r.height) * g.nz * g.cell;
-    const n = nearestFloor(g, x, z, 0, 8);
+    const n = nearestFloor(g, x, z, scene.place.mapHeight ? director.walker.eyeY - 1.68 : 0, 8);
     if (n) fade(() => director.enterWalk({ x: n[0], y: n[1], z: n[2], yaw: director.walker.yaw }));
   });
 
@@ -772,6 +773,28 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
   on('xAll', () => { if (geology.running) { geology.lookAgain(); return; } if (training.running) { training.lookAgain(); return; } if (S.view === 'pump') { framePump(fly(0.8)); return; } if (S.tour || S.view) closeSheet(); if (scene.underground) surfaceAgain(); else director.overview(fly(1.8)); });
   on('xDive', () => { const down = !scene.diving; leaveActivities(); fade(() => { scene.dive(down); syncButtons(); toast(ui(down ? 'dive.note' : 'dive.up')); }); });
   on('xWalk', () => setWalk(director.mode !== 'walk'));
+  // offshore there are two installations; the second one arrives a little later
+  const stationBar = $('stationBar');
+  function goTo(id) {
+    if (!scene || id === scene.station || !scene.stations[id]) return;
+    leaveActivities();
+    fade(() => { if (!scene.goTo(id)) return; useContent(); mapBase = null; syncButtons(); toast(ui('station.' + id)); });
+  }
+  let stationsWere = '';
+  function syncStations() {
+    const list = Object.entries(scene.stations), hide = list.length < 2 || Boolean(S.game || S.quiz || S.order || /^(ops|geo)/.test(S.view));
+    stationsWere = JSON.stringify([scene.station, scene.stations]);
+    stationBar.hidden = hide;
+    document.body.classList.toggle('has-stations', !hide);
+    if (stationBar.children.length !== list.length) stationBar.replaceChildren(...list.map(([id]) => h('button', { type: 'button', data: { station: id }, onclick: () => goTo(id) }, icon(id === 'rig' ? 'jackup' : 'platform'), h('span'))));
+    list.forEach(([id, ready], i) => {
+      const b = stationBar.children[i];
+      b.lastChild.textContent = ui('station.' + id);
+      b.disabled = !ready;
+      b.title = ready ? '' : ui('station.wait');
+      b.setAttribute('aria-pressed', String(id === scene.station));
+    });
+  }
   on('xThird', () => setThird(!director.third));
   on('xNext', () => { if (S.tour) advance(); else if (content.tours.length) startTour(content.tours[0]); });
   on('xInspect', () => { if (S.near) openItem(S.near.id); });
@@ -818,8 +841,9 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     $('xNext').lastChild.textContent = S.tour && !S.tour.done ? ui('tour.nextShort', { progress: tourView(S.tour).progressText }) : ui('tour.start');
     $('xWalk').hidden = !(scene.nav || walk) || Boolean(S.tour || S.game || S.quiz || S.order || /^(pump|ops|geo)/.test(S.view));
     $('xDive').hidden = !content.dive || walk || Boolean(S.game || S.quiz || S.order || /^(ops|geo)/.test(S.view));
-    $('xDive').lastChild.textContent = ui(scene.diving ? 'dive.up' : 'dive.down');
+    $('xDive').lastChild.textContent = ui(scene.diving ? 'dive.back' : 'dive.down');
     setIcon('xDive', scene.diving ? 'surface' : 'dive');
+    syncStations();
     const under = Boolean(geology && geology.running);
     $('xTime').disabled = under;
     $('xAll').lastChild.textContent = under ? t('geology.again') : ui('wholeSite');
@@ -894,10 +918,11 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
   const wellPts = WELL_LABELS.map((l) => l.slice(0, 3));
   const wellOut = [];
 
-  // depths beside the chain of the marker buoy (underwater view)
-  let seaEls = [], seaPts = [];
+  // depths beside the chain of the marker buoy or a leg of the platform (underwater view)
+  let seaEls = [], seaPts = [], marksOf = null;
   const seaOut = [];
   function drawMarks() {
+    marksOf = scene.station;
     seaPts = scene.marks.map((m) => m.at);
     seaEls = scene.marks.map((m) => h('span', { class: 'well-label' + (m.end ? ' end' : '') }, t('scene.sea.' + (m.end || 'depth'), { n: m.depth })));
     $('seaLabels').replaceChildren(...seaEls);
@@ -924,6 +949,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     tick += dt;
     if (tick > 0.12) {
       tick = 0;
+      if (JSON.stringify([scene.station, scene.stations]) !== stationsWere) syncStations();
       if (S.live.length) updateLive();
       if (director.mode === 'walk') {
         const n = findNear();
@@ -934,7 +960,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
       ambience.update({ pos: c.toArray(), strokes: s.strokes, stride: director.walker ? director.walker.stride : 0, walking: director.mode === 'walk' && director.walker.moving, underground: scene.underground || scene.diving, sea: content.sea === undefined ? null : content.sea, machines: content.machines });
     }
     for (const [box, name] of [['wellLabels', 'well'], ['pumpLabels', 'pump']]) if ($(box).hidden === (scene.stage === name)) $(box).hidden = scene.stage !== name;
-    if ($('seaLabels').hidden === scene.diving) { $('seaLabels').hidden = !scene.diving; drawMarks(); }
+    if ($('seaLabels').hidden === scene.diving || (scene.diving && marksOf !== scene.station)) { $('seaLabels').hidden = !scene.diving; drawMarks(); }
     if (scene.diving) placeText(seaEls, seaPts, seaOut);
     if (scene.stage === 'well') placeText(wellEls, wellPts, wellOut);
     if (scene.stage === 'pump') {

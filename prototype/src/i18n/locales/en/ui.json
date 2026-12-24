@@ -52,7 +52,7 @@
   "offshoreTitle": "Offshore field",
   "offshoreEnter": "Go out to sea",
   "offshoreEnterText": "Walk the jack-up drilling rig from the pump room to the helideck, look under water",
-  "offshoreSoon": "This environment is being built. The sea and the drilling rig are there; the platform, the supply vessel and the lessons follow step by step. Onshore is complete."
+  "offshoreSoon": "This environment is being built. The sea, the drilling rig and the production platform are there; the supply vessel and the lessons follow step by step. Onshore is complete."
  },
  "brief": {
   "kicker": "Guided lesson · Driller · about 2 minutes",
@@ -282,6 +282,13 @@
  "dive": {
   "down": "Under water",
   "up": "To the surface",
+  "back": "Surface",
   "note": "Clearer than real water. The depths are illustrative."
+ },
+ "station": {
+  "label": "Installation",
+  "rig": "Drilling rig",
+  "platform": "Production platform",
+  "wait": "Still loading"
  }
 }

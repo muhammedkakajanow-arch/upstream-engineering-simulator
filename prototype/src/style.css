@@ -324,7 +324,7 @@ body:not([data-step="home"]) .load-chip { bottom: auto; top: calc(var(--banner-h
 .sheet-actions { flex-wrap: wrap; }
 body[data-step="explore"] .perf-hud { top: calc(var(--banner-h) + var(--safe-t) + 60px); }
 @media (max-width: 480px) { #xSound, #xVoice { display: none; } }
-@media (max-width: 385px) { .dock .act { padding: 0 9px; font-size: 13px; gap: 5px; } .dock { gap: 5px; } #xNext .ico { display: none; } }
+@media (max-width: 420px) { .dock .act { padding: 0 9px; font-size: 13px; gap: 5px; } .dock { gap: 5px; } #xNext .ico, #xDive .ico { display: none; } }
 
 /* ONSHORE | OFFSHORE (1g.1) */
 .env { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 12px 0 16px; padding: 5px; border-radius: 15px; background: rgba(8,13,19,.72); border: 1px solid rgba(255,255,255,.12); }
@@ -387,3 +387,13 @@ button.geo-label { pointer-events: auto; cursor: pointer; } button.geo-label:hov
 .tops { width: 100%; border-collapse: collapse; font-size: 14px; } .tops td { padding: 4px 0; border-top: 1px solid rgba(255,255,255,.07); vertical-align: middle; } .tops td:first-child { width: 40px; } .tops td:last-child { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; } .tops .rock-pic { display: block; width: 28px; height: 28px; border-radius: 6px; }
 .rd.late { background: rgba(255,194,74,.16); }
 @media (max-width: 700px) { .geo-label { height: 19px; line-height: 19px; font-size: 11px; padding: 0 6px; } .sheet[data-view="geobit"] .ops-read { grid-template-columns: 1fr 1fr; } .sheet[data-view^="geo"] { max-height: 50%; } .sheet[data-view="geobit"] .sheet-actions .act, .sheet[data-view="geocore"] .sheet-actions .act { font-size: 13px; padding: 0 8px; } }
+
+/* ---- offshore: drilling rig or production platform (1g.4) */
+.station-bar { position: fixed; z-index: 3; left: calc(10px + var(--safe-l)); top: calc(var(--banner-h) + var(--safe-t) + 62px); display: none; gap: 3px; padding: 3px; border-radius: 13px; background: rgba(13,18,25,.86); border: 1px solid rgba(255,255,255,.14); }
+body[data-step="explore"]:not(.walking) .station-bar:not([hidden]) { display: flex; }
+.station-bar button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 0; border-radius: 10px; background: transparent; color: #dbe6ef; font-size: 13px; font-weight: 700; cursor: pointer; }
+.station-bar button[aria-pressed="true"] { background: var(--accent); color: #062431; }
+.station-bar button:disabled { opacity: .55; cursor: default; }
+.station-bar button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.station-bar .ico { width: 18px; height: 18px; }
+body.has-stations:not(.walking)[data-step="explore"] .load-chip { top: calc(var(--banner-h) + var(--safe-t) + 122px); }

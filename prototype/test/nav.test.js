@@ -6,7 +6,7 @@ import { createWalker, stepWalker, look, freeRun, openHeading, WALK } from '../s
 import { rayBox, pickItem, frameBox, overlapShare } from '../src/nav/picking.js';
 import { VIEW_HINTS } from '../src/nav/views.js';
 import { HOTSPOTS } from '../src/learn/equipmentCatalogue.js';
-import { CREW, ROLES, crewCard, validateCrew } from '../src/learn/crewCatalogue.js';
+import { CREW, CREW_OFFSHORE, CREW_PLATFORM, ROLES, crewCard, validateCrew } from '../src/learn/crewCatalogue.js';
 import { LANGS, DEFAULT_LANG, setLang } from '../src/i18n/i18n.js';
 import { LOCALES } from '../src/i18n/locales/index.js';
 import { routePoint } from '../src/scene/crew.js';
@@ -178,7 +178,8 @@ describe('picking and framing', () => {
 describe('people and vehicles stay on free ground', () => {
   it('crew catalogue is valid and Class C', () => {
     expect(Object.keys(ROLES).length).toBeGreaterThan(8);
-    for (const role of Object.keys(ROLES)) expect(CREW.some((c) => c.role === role), role).toBe(true);
+    const everyone = [...CREW, ...CREW_OFFSHORE, ...CREW_PLATFORM]; // no role without a person
+    for (const role of Object.keys(ROLES)) expect(everyone.some((c) => c.role === role), role).toBe(true);
     for (const { id } of LANGS) {
       expect(validateCrew(CREW, id), id).toEqual([]);
       expect(Object.keys(LOCALES[id].crew), id).toEqual(Object.keys(ROLES));

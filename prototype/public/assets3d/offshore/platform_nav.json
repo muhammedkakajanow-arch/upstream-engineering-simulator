@@ -1,0 +1,14 @@
+{
+ "schema": "use.site-nav/1",
+ "class": "C (illustrative)",
+ "sources": [
+  "offshore/platform_main.glb",
+  "offshore/platform_kit.glb",
+  "offshore/platform_details.json",
+  "offshore/offshore_kit.glb",
+  "offshore/platform_shared.json",
+  "models/detail_kit.glb",
+  "offshore/platform_fittings.json"
+ ],
+ "digest": "83ea5d0a86fe8c2fe00149067cfdac38021c0e2219488f6c7e6578af0784e06d"
+}

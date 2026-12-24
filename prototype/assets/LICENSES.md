@@ -57,7 +57,7 @@ third-party geometry, no names or logos, no manufacturer's design, no real dimen
 and all numbers are invented: **ILLUSTRATIVE (Class C)**.
 
 **Offshore environment (project-generated, not third-party):** all files in `offshore/`. The jack-up drilling rig is produced by `tools/blender/build_jackup.py` from code in
-this repository. A generic rig: no third-party geometry, no names, numbers, logos or colours of a company, no copy of a unit in the reference photographs, no real dimension or rating.
+this repository, the fixed production platform by `tools/blender/build_platform.py`. A generic rig and a generic platform: no third-party geometry, no names, numbers, logos or colours of a company, no copy of a unit in the reference photographs, no real dimension or rating.
 **ILLUSTRATIVE (Class C)**.
 
 Downloaded on 2026-12-18 via the Poly Haven public API (`api.polyhaven.com`, `dl.polyhaven.org`).

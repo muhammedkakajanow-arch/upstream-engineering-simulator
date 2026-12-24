@@ -71,6 +71,18 @@ describe('load tracker', () => {
     await t.run('f2', async () => 1);
     expect(t.snapshot()).toMatchObject({ failed: [], requiredShare: 1, complete: true });
   });
+  it('comes to an end when a step has to wait for a file that failed, so that the retry is offered', async () => {
+    const t = createLoadTracker([{ id: 'a', required: true }, { id: 'b', required: false }], [{ id: 'f', stage: 'a', bytes: 10 }, { id: 'g', stage: 'b', bytes: 10 }, { id: 'h', stage: 'b', bytes: 10 }, { id: 'build', stage: 'b' }]);
+    await t.run('f', async () => 1);
+    await expect(t.run('g', async () => { throw new Error('gone'); })).rejects.toThrow('gone');
+    expect(t.snapshot().complete).toBe(false); // the other file is still to come
+    await t.run('h', async () => 1);
+    expect(t.snapshot()).toMatchObject({ complete: true, failed: [{ id: 'g' }] });
+    await t.run('g', async () => 1);
+    expect(t.snapshot().complete).toBe(false); // now the step can run
+    await t.run('build', async () => 1);
+    expect(t.snapshot()).toMatchObject({ complete: true, failed: [] });
+  });
   it('gives processing steps a weight and keeps the first time of a milestone', () => {
     const t = createLoadTracker([{ id: 'a', required: true }], [{ id: 'f', stage: 'a', bytes: STEP_BYTES }, { id: 'step', stage: 'a' }]);
     t.done('f');
@@ -87,7 +99,7 @@ describe('loading plan', () => {
     const plans = ['onshore', 'offshore'].map(planOf);
     for (const { files } of plans) expect(new Set(files).size).toBe(files.length);
     // not planned: the *_nav.json and bit_*.json files only hold numbers for the tests; ON_DEMAND is fetched later
-    const unused = ['models/site_nav.json', 'offshore/jackup_nav.json', 'geology/bit_pdc.json', 'geology/bit_cone.json'];
+    const unused = ['models/site_nav.json', 'offshore/jackup_nav.json', 'offshore/platform_nav.json', 'geology/bit_pdc.json', 'geology/bit_cone.json'];
     expect([...new Set(plans.flatMap((p) => p.files)), ...ON_DEMAND, ...unused].sort()).toEqual(Object.keys(SIZES).sort());
     for (const { tasks, stages } of plans) for (const t of tasks) expect(stages.some((s) => s.id === t.stage), t.id).toBe(true);
   });

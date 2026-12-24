@@ -6,7 +6,7 @@
 // ILLUSTRATIVE (Class C): a generic rig of our own. It only shows the simulation snapshot.
 import * as THREE from 'three';
 import { buildInstancedDetails } from '../details.js';
-import { applyWorldFx, createPoolTexture } from '../worldFx.js';
+import { applyWorldFx } from '../worldFx.js';
 import { createSmoke, createGlow, createBeams, createWindsock } from '../effects.js';
 import { createCrew } from '../crew.js';
 import { createConsole } from '../console.js';
@@ -24,19 +24,25 @@ export function createJackup(shell, { files }) {
   const rig = new THREE.Group();
   rig.name = 'jackup';
   rig.visible = false;
-  const dry = new THREE.Group(), wet = new THREE.Group(); // wet: what reaches into the sea
+  const dry = new THREE.Group(), wet = new THREE.Group(), near = new THREE.Group(); // wet: what reaches into the sea
   rig.add(dry, wet);
+  dry.add(near); // what only counts when one is there
   surface.add(rig);
   const text = (buf) => JSON.parse(new TextDecoder().decode(buf));
   let layout = null, nav = null, topDrive = null, equipment = null, hoist = null, machines = null, flow = null, console_ = null;
+  const kits = { offshore: null, detail: null, crew: null }; // for the platform, which uses the same parts
+  let lamps = [], here = true;
   let glow = null, beams = null, smoke = null, sock = null, crew = null, clock = 0, phase = 0;
   const rotary = [];
   let legs = []; // bays of the legs, the uppermost first
   /** The sea is opaque: from above, the lower bays of the legs are left out; from below, everything on the hull. */
-  const dive = (on) => {
-    for (const o of legs) o.count = on ? o.instanceMatrix.count : layout.legBaysAbove;
-    dry.visible = !on;
-  };
+  function show(isHere, under) {
+    here = isHere;
+    for (const o of legs) o.count = under ? o.instanceMatrix.count : layout.legBaysAbove;
+    dry.visible = !under;
+    wet.visible = here || !under;
+    near.visible = here;
+  }
 
   /** The rig itself: everything that must stand before the first picture. */
   async function build([main, kit, plan, td, lay, grid]) {
@@ -56,7 +62,11 @@ export function createJackup(shell, { files }) {
     dry.add(parts.group);
     legs = parts.group.children.filter((o) => o.name.includes('leg_bay'));
     wet.add(...legs, ...parts.group.children.filter((o) => o.name.includes('spudcan')));
-    dive(false);
+    // from the platform nobody sees the rooms in the hull or the pipe on the racks
+    const inner = tier.scenery ? /^(rooms|rotary|pipe_joint)(__|$)/ : /^(rooms|rotary|pipe_joint|jack_case)(__|$)/;
+    for (const o of [...mainGlb.scene.children, ...parts.group.children].filter((k) => inner.test(k.name))) near.add(o);
+    kits.offshore = kitGlb.scene;
+    show(true, false);
     diag.jackup = parts.stats;
     topDrive = new THREE.Group();
     topDrive.add(tdGlb.scene);
@@ -69,18 +79,17 @@ export function createJackup(shell, { files }) {
       ...layout.flowPath, ...hoist.curve.getPoints(16).slice(1),
       [0, layout.topDrive.nominalY + 2.5, 0], [0, layout.floorY + 0.2, 0], [0, 5.8, 0], ...layout.returnPath,
     ], tier.particles);
-    dry.add(flow.mesh);
+    near.add(flow.mesh);
     console_ = createConsole(layout.screens || [], layout.floorY + 0.77);
-    dry.add(console_.group);
+    near.add(console_.group);
     rig.traverse((o) => { if (o.isMesh && o.material.isMeshStandardMaterial) applyWorldFx(o.material); });
     makeLamps();
-    director.setGrid(nav);
-    director.clearAt = (x, y, z) => floorAt(nav, x, z, y - 1.4, 1.6, 9) !== null;
   }
 
   /** Light at night: floodlights on their poles, the drill floor, the rooms in the hull, warning lights. */
   function makeLamps() {
-    const lamps = [], glows = [], cones = [];
+    const glows = [], cones = [];
+    lamps = [];
     const warm = [1, 0.82, 0.55], red = [1, 0.06, 0.03];
     for (const p of layout.lamps) {
       const aim = [Math.sign(45 - p[0]) * 0.55, -1, -Math.sign(p[2]) * 0.5];
@@ -95,10 +104,9 @@ export function createJackup(shell, { files }) {
     for (const p of layout.deckLights) glows.push({ pos: p, size: 0.75, color: [0.12, 1, 0.35] }); // edge of the helideck
     glows.push({ pos: [0, layout.crownY + 4.9, 0], size: 3.2, color: red, kind: 1 }, { pos: layout.mastLight, size: 2.0, color: red, kind: 1 });
     for (const p of layout.legTops) glows.push({ pos: p, size: 2.6, color: red, kind: 1 });
-    createPoolTexture(lamps, DECK_AREA);
     glow = createGlow(glows);
     dry.add(glow.mesh);
-    if (tier.beams) { beams = createBeams(cones); dry.add(beams.mesh); }
+    if (tier.beams) { beams = createBeams(cones); near.add(beams.mesh); }
   }
 
   /** Rails, drums, floodlight housings and the people. The rig can be used without them. */
@@ -107,6 +115,7 @@ export function createJackup(shell, { files }) {
     const part = new THREE.Group();
     part.visible = false;
     upgradeMaterials(kitGlb.scene);
+    Object.assign(kits, { detail: kitGlb.scene, crew: crewGlb.scene });
     const fittings = buildInstancedDetails(kitGlb.scene, text(plan));
     part.add(fittings.group);
     diag.details = fittings.stats;
@@ -118,7 +127,7 @@ export function createJackup(shell, { files }) {
     part.add(crew.group, sock.mesh);
     if (tier.puffs > 0) { smoke = createSmoke(layout.smoke.map((pos, i) => ({ pos, size: 0.7, rise: 1.0 + (i % 3) * 0.12 })), tier.puffs); part.add(smoke.mesh); }
     part.traverse((o) => { if (o.isMesh && o.material.isMeshStandardMaterial) applyWorldFx(o.material); });
-    dry.add(part);
+    near.add(part);
     shell.refreshTime();
     await compile(part);
     await reveal([part]);
@@ -126,13 +135,11 @@ export function createJackup(shell, { files }) {
   }
 
   return {
-    group: rig, build, furnish, dive,
+    group: rig, build, furnish, show, kits: () => kits,
+    get lamps() { return { lamps, area: DECK_AREA }; }, clearAt: (x, y, z) => floorAt(nav, x, z, y - 1.4, 1.6, 9) !== null,
     get nav() { return nav; }, get equipment() { return equipment; }, get people() { return crew ? crew.people : null; }, get flow() { return flow; },
     machines: Object.keys(MACHINES),
-    async hero(file) {
-      if (!tier.people || !crew) return;
-      if (crew.addHero((await files.model(file)).scene, tier.people)) await compile(crew.group);
-    },
+    async hero(model) { if (tier.people && crew && crew.addHero(model, tier.people)) await compile(crew.group); },
     crewAt(id) { const c = crew && crew.people.find((p) => p.id === id); return c ? [c.pos.x, c.pos.y + 2.15, c.pos.z] : null; },
     applyTime(s, under) {
       if (glow) glow.uniforms.night.value = s.lamps;
@@ -144,7 +151,7 @@ export function createJackup(shell, { files }) {
       if (!topDrive) return;
       clock = now;
       const share = Math.min(view.flowInGpm / 480, 1);
-      flow.update(dt, share);
+      if (here) flow.update(dt, share);
       phase += dt * 0.05;
       const y = layout.topDrive.nominalY + Math.sin(phase) * 0.3;
       topDrive.position.y = y;
@@ -154,14 +161,14 @@ export function createJackup(shell, { files }) {
     after(view, dt) {
       if (!topDrive) return;
       const share = Math.min(view.flowInGpm / 480, 1);
-      if (crew) {
+      if (crew && here) {
         const w = director.mode === 'walk' && director.third ? director.walker : null;
         crew.update(clock, dt, w ? { x: w.x, y: w.eyeY - 1.68, z: w.z, yaw: w.yaw + Math.PI, stride: w.stride, moving: w.moving } : null, camera.position);
         sock.update(clock);
         if (smoke) smoke.uniforms.time.value = clock;
       }
       glow.uniforms.time.value = clock;
-      console_.update(view, camera.position);
+      if (here) console_.update(view, camera.position);
       console_.desk.set({ lever: 0, brake: 0, rotation: share > 0.01 ? 0.5 : 0, pump: view.pumpOn ? 1 : 0 }, dt);
       equipment.select(camera.position, { count: Math.ceil(tier.closeups.count * governor.now.closeups), dist: tier.closeups.dist }, dt);
       machines.update(view, dt, { flowFrac: share, blockY: topDrive.position.y, clock });

@@ -88,7 +88,7 @@ export function createAmbience(win = window) {
       }
       return on;
     },
-    /** s: { pos: [x, y, z], strokes, stride, walking, underground (or under water), sea: height of the sea or null, machines: { gens, pumps }, where the diesels and pumps of the rig stand } */
+    /** s: { pos: [x, y, z], strokes, stride, walking, underground (or under water), sea: height of the sea or null, machines: { gens, pumps }, where the diesels and mud pumps stand (null: none) } */
     update(s) {
       if (!on || !ctx) return;
       const t = ctx.currentTime;
@@ -102,7 +102,7 @@ export function createAmbience(win = window) {
       nodes.surf.g.gain.setTargetAtTime(sea * (s.underground ? 0.45 : 1), t, 0.4);
       nodes.surf.f.frequency.setTargetAtTime(s.underground ? 130 : 520, t, 0.4);
       const beat = Math.floor((s.strokes || 0) * 3); // three pistons
-      if (beat !== lastStroke) { lastStroke = beat; burst(150, 0.16, 0.5 * loudness(dist((s.machines || SOURCES).pumps), 9) * k); }
+      if (beat !== lastStroke) { lastStroke = beat; const at = (s.machines || SOURCES).pumps; if (at) burst(150, 0.16, 0.5 * loudness(dist(at), 9) * k); }
       const step = Math.floor((s.stride || 0) / 0.78);
       if (s.walking && step !== lastStep) { lastStep = step; burst(900, 0.09, 0.1, 'bandpass'); }
     },
