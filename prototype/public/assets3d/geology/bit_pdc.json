@@ -1,0 +1,29 @@
+{
+ "schema": "use.equipment/1",
+ "class": "C (illustrative)",
+ "model": "Bit with fixed PDC cutters",
+ "file": "bit_pdc.glb",
+ "units": "m",
+ "bounds": [[-1.501, -0.019, -1.452], [1.5, 5.2, 1.452]],
+ "places": [
+  {"offset": null, "replaces": [], "at": [0.0, 2.59, 0.0]}
+ ],
+ "moves": {},
+ "groups": {},
+ "anchors": {
+  "nozzle0": [0.751, 0.574, -0.469],
+  "nozzle1": [-0.023, 0.514, -0.645],
+  "nozzle2": [-0.782, 0.574, -0.416],
+  "nozzle3": [-0.548, 0.514, 0.342],
+  "nozzle4": [0.031, 0.574, 0.885],
+  "nozzle5": [0.57, 0.514, 0.303],
+  "cutters": [1.1, 0.35, 0.6],
+  "gauge": [1.5, 1.5, 0.0]
+ },
+ "view": {
+  "az": 0.4,
+  "el": -0.3,
+  "dist": 8,
+  "target": [0.0, 0.9, 0.0]
+ }
+}

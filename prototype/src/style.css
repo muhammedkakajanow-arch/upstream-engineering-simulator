@@ -358,3 +358,20 @@ body[data-step="explore"] .perf-hud { top: calc(var(--banner-h) + var(--safe-t) 
 .opt.picked { border-color: var(--accent); background: rgba(63,208,255,.18); }
 .sheet[data-view="ops"] .bar-steps { position: sticky; top: 0; z-index: 1; margin: 0 0 10px; padding: 2px 0; }
 @media (max-width: 700px) { .ctl { padding: 6px 9px 8px; } .ops-controls { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); } .ctl.lever, .ctl.select { grid-column: 1 / -1; } .ops-read { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); } .rd b { font-size: 14px; } .ctl-s { gap: 4px; } .ctl-s .act { width: 44px; min-width: 44px; flex: none; } .ctl-s b { font-size: 14px; text-align: center; min-width: 0; } .ctl-t { flex-direction: column; gap: 0; align-items: flex-start; } .ctl-t b { text-align: left; } }
+
+/* geology (1f) */
+.geo-label { position: absolute; left: 0; top: 0; height: 22px; line-height: 22px; padding: 0 8px; border: 0; border-radius: 7px; background: rgba(10,16,24,.74); color: #eef4f8; font: 600 12px/22px inherit; font-family: inherit; white-space: nowrap; pointer-events: none; }
+button.geo-label { pointer-events: auto; cursor: pointer; } button.geo-label:hover { background: rgba(10,16,24,.95); } .geo-label.strong { background: #ffd257; color: #1d1604; } .geo-label.scale { background: none; color: #b9c6d0; padding: 0 4px; text-shadow: 0 1px 3px #000; }
+.rock-pic { flex: none; width: 46px; height: 46px; border-radius: 8px; background-color: #55493c; background-image: var(--rocks); background-size: 400% 300%; box-shadow: inset 0 0 0 1px rgba(255,255,255,.16); }
+.rock-pic.wide { display: block; width: 100%; height: auto; aspect-ratio: 16 / 5; margin: 10px 0; background-size: 400% auto; border-radius: 12px; }
+.link .rock-pic { margin: -2px 0; }
+.seg.tight { margin: 6px 0 10px; gap: 6px; } .seg.tight button { min-height: 42px; padding: 6px 10px; font-size: 14px; }
+.slide { display: block; margin: 8px 0; } .slide > span { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--muted); } .slide b { color: var(--fg); text-align: right; }
+.slide input { width: 100%; height: 36px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.meters { display: grid; gap: 8px; margin: 8px 0; } .meter { display: grid; grid-template-columns: 1fr auto; gap: 3px 10px; font-size: 13.5px; } .meter span { color: var(--muted); } .meter .share { grid-column: 1 / -1; height: 5px; } .sheet .meter { margin: 10px 0; } .sheet .meters .meter { margin: 0; }
+.live-n { font-size: 12px; color: var(--muted); line-height: 1.35; }
+.log-names { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding-left: 80px; font-size: 11px; line-height: 1.2; font-weight: 600; align-items: end; } .log-names span { overflow-wrap: anywhere; }
+.log-box { position: relative; margin: 4px 0 6px; } .log-box canvas { display: block; width: 100%; border-radius: 8px; cursor: pointer; } .log-at { position: absolute; left: 0; right: 0; height: 2px; margin-top: -1px; background: #ffd257; pointer-events: none; box-shadow: 0 0 4px #000; }
+.tops { width: 100%; border-collapse: collapse; font-size: 14px; } .tops td { padding: 4px 0; border-top: 1px solid rgba(255,255,255,.07); vertical-align: middle; } .tops td:first-child { width: 40px; } .tops td:last-child { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; } .tops .rock-pic { display: block; width: 28px; height: 28px; border-radius: 6px; }
+.rd.late { background: rgba(255,194,74,.16); }
+@media (max-width: 700px) { .geo-label { height: 19px; line-height: 19px; font-size: 11px; padding: 0 6px; } .sheet[data-view="geobit"] .ops-read { grid-template-columns: 1fr 1fr; } .sheet[data-view^="geo"] { max-height: 50%; } .sheet[data-view="geobit"] .sheet-actions .act, .sheet[data-view="geocore"] .sheet-actions .act { font-size: 13px; padding: 0 8px; } }

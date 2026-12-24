@@ -9,6 +9,7 @@
 //   intent     one of INTENTS; the caller performs the action, the helper only names it
 //   itemId     catalogue id for show, explain, who, operate (and for a refused question about an item)
 //   value      explain: 'about' | 'purpose' | 'parts' | 'connects'; tour: tour id;
+//              geology: 'block' | 'well' | 'bit' | 'core' | a structure of src/app/geology.js;
 //              find-game: 'easy' | 'normal' when the level was named; operate: 'none' when the item
 //              has no training mode (show its card instead); unknown: the reason
 //              ('empty' | 'no-item' | 'numbers' | 'procedure' | 'control' | 'smalltalk' | 'not-understood')
@@ -33,11 +34,11 @@ import { bindText, getLang, has, raw, t } from '../i18n/i18n.js';
 import en from './assistant/en.js';
 import ru from './assistant/ru.js';
 
-export const INTENTS = ['show', 'explain', 'who', 'operate', 'next', 'prev', 'stop', 'tour', 'find-game', 'quiz', 'walk', 'console', 'overview',
+export const INTENTS = ['show', 'explain', 'who', 'operate', 'next', 'prev', 'stop', 'tour', 'find-game', 'quiz', 'walk', 'console', 'overview', 'geology',
   'night', 'day', 'sound-on', 'sound-off', 'voice-on', 'voice-off', 'lang-en', 'lang-ru', 'repeat', 'help', 'unknown'];
 
 /** Fixed replies, always in the selected language. */
-export const REPLIES = bindText({}, 'assistant.replies', ['next', 'prev', 'noTour', 'stop', 'mud-path', 'site-tour', 'find-game', 'quiz', 'walk', 'console', 'noTraining', 'overview',
+export const REPLIES = bindText({}, 'assistant.replies', ['next', 'prev', 'noTour', 'stop', 'mud-path', 'site-tour', 'find-game', 'quiz', 'walk', 'console', 'noTraining', 'overview', 'geology', 'geology-bit', 'geology-core',
   'night', 'day', 'sound-on', 'sound-off', 'voice-on', 'voice-off', 'lang-en', 'lang-ru', 'nothingToRepeat', 'help', 'hello', 'thanks', 'empty', 'noItem', 'noSuchItem', 'numbers', 'procedure',
   'control', 'notUnderstood']);
 
@@ -163,6 +164,8 @@ export function parseRequest(text, context) {
   // a machine is not operated by a request, but the learner may be offered its training mode
   const tryIt = named && canOperate(named.id) ? [suggest('operate', named), suggest('tell', named)] : null;
   if (s.procedure) return unknown('procedure', REPLIES.procedure, named, tryIt);
+  // ---- the ground below the rig
+  if (s.rocks && (!named || s.geology || (s.rocks === 'bit' && named.id === 'hs-bit'))) return simple('geology', REPLIES['geology-' + s.rocks] || REPLIES.geology, s.rocks);
   if (s.trains) {
     if (item && (named || s.pointsAt || item.id !== CABIN)) return operate(item, canOperate);
     if (s.pointsAt || (subject.length && !subject.every((w) => rules.isMud(w) || rules.isRig(w)))) return noItem();

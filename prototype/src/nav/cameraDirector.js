@@ -31,6 +31,7 @@ export function createCameraDirector(camera, canvas, { heightAt = () => 0 } = {}
   let walker = null;
   let third = false;
   let underground = false;
+  let depth = REACH.minY;
   let armLength = 0;
   const input = { forward: 0, right: 0, run: false };
   const pan = { forward: 0, right: 0, run: false };
@@ -161,7 +162,7 @@ export function createCameraDirector(camera, canvas, { heightAt = () => 0 } = {}
       camera.position.add(q);
     }
     const t = controls.target;
-    const cx = THREE.MathUtils.clamp(t.x, REACH.minX, REACH.maxX) - t.x, cy = THREE.MathUtils.clamp(t.y, underground ? REACH.minY : 0, REACH.maxY) - t.y, cz = THREE.MathUtils.clamp(t.z, REACH.minZ, REACH.maxZ) - t.z;
+    const cx = THREE.MathUtils.clamp(t.x, REACH.minX, REACH.maxX) - t.x, cy = THREE.MathUtils.clamp(t.y, underground ? depth : 0, REACH.maxY) - t.y, cz = THREE.MathUtils.clamp(t.z, REACH.minZ, REACH.maxZ) - t.z;
     if (cx || cy || cz) { t.x += cx; t.y += cy; t.z += cz; camera.position.x += cx; camera.position.y += cy; camera.position.z += cz; }
     controls.update();
     if (!underground) {
@@ -180,7 +181,17 @@ export function createCameraDirector(camera, canvas, { heightAt = () => 0 } = {}
     get third() { return third; },
     setGrid(g) { grid = g; },
     setThird(on) { third = Boolean(on); },
-    setUnderground(on) { underground = Boolean(on); controls.maxPolarAngle = on ? Math.PI * 0.62 : Math.PI * 0.488; },
+    /** limits of a stage without a site: { minY, near, far, side: largest angle to the left and right, polar: [least, largest] } */
+    setUnderground(on, { minY = REACH.minY, near = 2.2, far = 260, side = Infinity, polar = [0, Math.PI * 0.62] } = {}) {
+      underground = Boolean(on);
+      depth = minY;
+      controls.minDistance = on ? near : 2.2;
+      controls.maxDistance = on ? far : 260;
+      controls.maxAzimuthAngle = on ? side : Infinity;
+      controls.minAzimuthAngle = -controls.maxAzimuthAngle;
+      controls.minPolarAngle = on ? polar[0] : 0;
+      controls.maxPolarAngle = on ? polar[1] : Math.PI * 0.488;
+    },
     look(dx, dy) { if (mode === 'walk') look(walker, dx, dy); },
     resize(w, h) {
       const first = size.w <= 1;
@@ -215,7 +226,9 @@ export function createCameraDirector(camera, canvas, { heightAt = () => 0 } = {}
     /** A fixed camera, moved back as far as the free part of the screen needs. */
     flyFit(pose, seconds = 1.5) {
       const { vfov, hfov } = freeAngles();
-      const k = Math.min(2.2, Math.max(1, Math.tan(0.34) / Math.tan(vfov / 2), Math.tan(0.42) / Math.tan(hfov / 2)));
+      // with w and h (size of what is to be seen, at the target) the distance follows from the free area
+      const far = pose.w ? Math.max(pose.w / 2 / Math.tan(hfov / 2), pose.h / 2 / Math.tan(vfov / 2)) / Math.hypot(...pose.pos.map((p, i) => p - pose.target[i])) : 0;
+      const k = far || Math.min(2.2, Math.max(1, Math.tan(0.34) / Math.tan(vfov / 2), Math.tan(0.42) / Math.tan(hfov / 2)));
       flyTo({ pos: pose.pos.map((p, i) => pose.target[i] + (p - pose.target[i]) * k), target: pose.target }, seconds);
     },
     /** Moves the whole view up or down, also during a flight (the view rides with the traveling block). */
