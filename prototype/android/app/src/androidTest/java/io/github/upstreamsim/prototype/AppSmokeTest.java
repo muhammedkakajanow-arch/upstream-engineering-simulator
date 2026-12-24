@@ -34,6 +34,8 @@ public class AppSmokeTest {
   // a single slow poll must not fail a step that still completes within its own timeout.
   private static final long EVAL_TIMEOUT_MS = 30000;
   private static final long TAP_MS = 50; // finger-down time of an injected tap
+  // number in the panel "Depth along the hole" of the bit view (1f.5)
+  private static final String DEPTH_JS = "parseFloat(document.querySelector('[data-drill=depth]').textContent)";
   private static final int LONG_PRESS_MS = 10000; // touch-and-hold delay while the test runs
 
   @Test public void packageNameMatchesApplicationId() {
@@ -134,6 +136,21 @@ public class AppSmokeTest {
       eval(webView, "document.querySelector('[data-control=suction] .act').click()");
       assertEquals("suction valve did not open | " + diagNow(webView), "\"open\"", waitForString(webView, "document.querySelector('[data-control=suction] b').textContent", "\"open\"", 90000));
       screenshot(inst, "08-lesson-valve-open");
+
+      // 1f.7: the ground below the rig. Its files come out of the APK on demand; the bit goes deeper by itself.
+      eval(webView, "document.getElementById('xHome').click()");
+      expectStep(webView, "home", 30000);
+      eval(webView, "document.querySelector('[data-start=geology]').click()");
+      assertEquals("rocks not listed | " + diagNow(webView), 12L, waitForLong(webView, "document.querySelectorAll('[data-rock]').length", 12, 120000));
+      assertTrue("no names on the block | " + diagNow(webView), waitForLong(webView, "document.querySelectorAll('.geo-label').length", 8, 60000) >= 8);
+      waitUntilLive(webView);
+      screenshot(inst, "09-geology-block");
+      eval(webView, "document.querySelector('#sheetActions .main').click()");
+      assertEquals("bit view did not open | " + diagNow(webView), 1L, waitForLong(webView, "document.querySelector('.seg [data-value=cone]') ? 1 : 0", 1, 60000));
+      String depth = eval(webView, DEPTH_JS);
+      long deeper = waitForLong(webView, "Number(" + DEPTH_JS + ") > " + depth + " ? 1 : 0", 1, 90000);
+      assertEquals("the bit does not go deeper than " + depth + " | " + diagNow(webView), 1L, deeper);
+      screenshot(inst, "10-geology-bit");
       assertEquals("\"null\"", eval(webView, "String(window.__USE_DIAG.sceneError)"));
       // Stall diagnostics (maxFrameGapMs, stalls, warmupMs) into the instrumentation output / CI log.
       String end = diagNow(webView);

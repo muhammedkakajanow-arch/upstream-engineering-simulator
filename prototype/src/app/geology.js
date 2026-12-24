@@ -247,7 +247,7 @@ export function createGeologyUi({ scene, show, btn, voice, fade, enter, prepare,
     if (geo() && R.on) go('bit', first); else open('bit', first);
   }
   function drawDrill() {
-    const rd = (key) => { const b = h('b'), small = h('small'); return { b, small, el: h('div', { class: 'rd' }, h('span', {}, tr('drill.' + key)), b, small) }; };
+    const rd = (key) => { const b = h('b', { 'data-drill': key }), small = h('small'); return { b, small, el: h('div', { class: 'rd' }, h('span', {}, tr('drill.' + key)), b, small) }; };
     const e = { rock: rd('rock'), depth: rd('depth'), ahead: rd('ahead'), shaker: rd('shaker'), bar: h('i'), say: h('p', { class: 'event', role: 'status', hidden: true }), about: h('p') };
     e.run = btn('', () => { if (drill.lifted) { setLifted(drill, false); aim(); } setRunning(drill, !drill.running) || drill.lift > 0; if (!drill.running && drill.lift > 0) R.runAfter = true; update(); }, 'main');
     e.lift = btn('', () => { R.runAfter = false; setLifted(drill, !drill.lifted); aim(); say(drill.lifted ? tr('drill.lifted') + ' ' + tr(`drill.${drill.bit}Mark`) : ''); update(); });

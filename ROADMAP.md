@@ -104,7 +104,7 @@ The geological block is an invented teaching model, Class C, kept apart from the
 - [x] 1f.4 Geological block below the rig: rocks to select, cross-section with depth scale, structures with explanation.
 - [x] 1f.5 Bit in the rock: prototype with PDC and roller-cone bit, growing borehole, cuttings, change of formation.
 - [x] 1f.6 Cores, cuttings and simplified logs side by side with the formation.
-- [ ] 1f.7 Measurement, phone sizes, Android build with the geology.
+- [x] 1f.7 Measurement, phone sizes, Android build with the geology: smoke test on the emulator opens the block and the bit. Frame rate on a real phone stays in 1b.6.
 
 ## Stage 2 — Kernel foundation (needs Gate A: ADR-03, 06, 09, 13, 14, 15)
 
