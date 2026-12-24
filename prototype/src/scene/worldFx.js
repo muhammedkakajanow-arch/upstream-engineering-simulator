@@ -22,11 +22,22 @@ export const fxUniforms = {
   fxSelColor: { value: new THREE.Color(0.1, 0.62, 0.95) },
   fxSelAmt: { value: 0 },
   fxPoolMix: { value: 1 }, // how much of the light map is used where near lamps take over
+  fxSea: { value: new THREE.Vector2(0, 0) }, // height of the sea; 1 = the camera is under water
   fxLampPos: { value: [] }, // xyz world, w intensity (0 = off)
   fxLampAim: { value: [] }, // xyz direction, w 1 = drill floor lamp (does not shine through the floor)
 };
 
 let lampSlots = 0;
+let sea = false;
+/**
+ * At sea (1g.2): materials that are patched from now on carry growth and wet dirt below and just above
+ * the water line, and lose their colours with the depth while the camera is under water. Without a sea
+ * (null, the land rig) the shaders stay as they are.
+ */
+export function setSea(level) {
+  sea = level !== null;
+  fxUniforms.fxSea.value.set(sea ? level : 0, 0);
+}
 let lampList = [];
 const slots = [];
 /** Number of near lamps for this quality tier; must be set before the first material is patched. */
@@ -93,6 +104,17 @@ uniform vec4 fxLampPos[FX_LAMPS];
 uniform vec4 fxLampAim[FX_LAMPS];
 #endif
 `;
+const FRAG_GROWTH = `
+  {
+    float fxN = 0.5 + 0.25 * sin(vFxPos.x * 5.1 + sin(vFxPos.y * 3.7) * 1.7) + 0.25 * sin(vFxPos.z * 5.9 + vFxPos.y * 4.3 + sin(vFxPos.x * 2.3));
+    float fxW = fxSea.x - vFxPos.y;
+    float fxWet = smoothstep(-3.4, -1.4, fxW + fxN * 1.4), fxGrow = smoothstep(-1.5, 0.5, fxW + fxN * 0.9);
+    diffuseColor.rgb *= 1.0 - 0.4 * fxWet;
+    diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(0.030, 0.042, 0.016), vec3(0.115, 0.098, 0.058), fxN * (0.4 + 0.6 * smoothstep(3.0, 16.0, fxW))), fxGrow * (0.62 + 0.3 * fxN));
+  }
+`;
+// water takes the red out of the light first, then the green (a qualitative stand-in)
+const FRAG_DEPTH = 'gl_FragColor.rgb *= mix(vec3(1.0), exp(-max(fxSea.x - vFxPos.y, 0.0) * vec3(0.034, 0.0065, 0.0040)), fxSea.y);';
 const FRAG_SELECT = `
   if (fxSelAmt > 0.0) {
     vec3 fxIn = step(fxSelMin, vFxPos) * step(vFxPos, fxSelMax);
@@ -143,11 +165,17 @@ function after(source, chunk, code) {
 }
 
 /** Add the light-pool and selection code to a MeshStandardMaterial shader (exported for tests). */
-export function patchWorldFxShader(shader) {
+export function patchWorldFxShader(shader, { growth = true } = {}) {
   shader.vertexShader = after(after(shader.vertexShader, 'common', VERT_DECL), 'fog_vertex', VERT_MAIN);
   let f = after(shader.fragmentShader, 'common', `#define FX_LAMPS ${lampSlots}\n${FRAG_DECL}`);
   f = after(f, 'emissivemap_fragment', FRAG_SELECT);
-  shader.fragmentShader = after(f, 'lights_fragment_end', FRAG_POOL);
+  f = after(f, 'lights_fragment_end', FRAG_POOL);
+  if (sea) {
+    f = after(f, 'common', 'uniform vec2 fxSea;');
+    if (growth) f = after(f, 'color_fragment', FRAG_GROWTH);
+    f = after(f, 'opaque_fragment', FRAG_DEPTH);
+  }
+  shader.fragmentShader = f;
 }
 
 /** Patch one material; keeps an earlier onBeforeCompile (weathering) and its cache key. */
@@ -160,9 +188,10 @@ export function applyWorldFx(material) {
   material.onBeforeCompile = (shader, renderer) => {
     if (prev) prev.call(material, shader, renderer);
     Object.assign(shader.uniforms, fxUniforms);
-    patchWorldFxShader(shader);
+    patchWorldFxShader(shader, { growth: !material.userData.noGrowth });
   };
-  material.customProgramCacheKey = () => 'fx|' + (own ? prevKey() : material.userData.fxKey || '');
+  const kind = sea ? (material.userData.noGrowth ? 'sea|bare|' : 'sea|') : '';
+  material.customProgramCacheKey = () => 'fx|' + kind + (own ? prevKey() : material.userData.fxKey || '');
   material.needsUpdate = true;
   return true;
 }

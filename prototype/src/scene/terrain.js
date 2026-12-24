@@ -304,12 +304,11 @@ function poleGeometry() {
   return g;
 }
 
-const SKY_FRAG = `
+/** The colour of the sky in a direction; the sea mirrors the same sky (./offshore/sea.js). */
+export const SKY_GLSL = `
 uniform sampler2D map; uniform float hasMap; uniform float gain; uniform vec3 tint; uniform vec3 zenith; uniform vec3 haze; uniform float hazeAmt; uniform float stars; uniform vec3 sunDir; uniform vec3 sunColor;
-varying vec3 vDir;
 float h31(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
-void main() {
-  vec3 d = normalize(vDir);
+vec3 skyColor(vec3 d) {
   float up = max(d.y, 0.0);
   vec3 grad = mix(haze, zenith, pow(up, 0.42));
   vec2 uv = vec2(atan(d.z, d.x) * 0.15915494 + 0.5, asin(clamp(d.y, -1.0, 1.0)) * 0.31830989 + 0.5);
@@ -322,8 +321,12 @@ void main() {
   }
   float sd = max(dot(d, sunDir), 0.0);
   c += sunColor * (pow(sd, 1800.0) * 6.0 + pow(sd, 24.0) * 0.16);
-  c = mix(c, haze, hazeAmt * (1.0 - smoothstep(-0.01, 0.2, d.y)));
-  gl_FragColor = vec4(c, 1.0);
+  return mix(c, haze, hazeAmt * (1.0 - smoothstep(-0.01, 0.2, d.y)));
+}`;
+const SKY_FRAG = `${SKY_GLSL}
+varying vec3 vDir;
+void main() {
+  gl_FragColor = vec4(skyColor(normalize(vDir)), 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`;

@@ -42,7 +42,8 @@ Sources: [1] https://www.bsee.gov/sites/bsee.gov/files/fact-sheet/bsee/select-gl
 
 ## 3. Invented for the picture (Class C)
 - Water depth of about 50 m, 20 m between sea and main deck, all dimensions of rig, platform and vessel, names of places, colours of pipes.
-- Waves, light and haze are drawn, not computed from a sea state.
+- Waves, light, haze, clarity of the water, growth on steel and stones on the seabed are drawn, not computed from a sea state or a survey. The speed of the waves uses the
+  textbook relation for deep water (general), only because it looks right. The buoys follow no buoyage system.
 - No load chart, capacity, crane limit, motion limit, weather limit or safety procedure appears anywhere. None may be added without an opened source.
 
 ## 4. Open points for a specialist

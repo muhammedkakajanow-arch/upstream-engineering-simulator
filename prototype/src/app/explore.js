@@ -766,6 +766,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
   on('xMinus', () => director.zoom(1.45));
   on('xPlus', () => director.zoom(0.69));
   on('xAll', () => { if (geology.running) { geology.lookAgain(); return; } if (training.running) { training.lookAgain(); return; } if (S.view === 'pump') { framePump(fly(0.8)); return; } if (S.tour || S.view) closeSheet(); if (scene.underground) surfaceAgain(); else director.overview(fly(1.8)); });
+  on('xDive', () => { const down = !scene.diving; leaveActivities(); fade(() => { scene.dive(down); syncButtons(); toast(ui(down ? 'dive.note' : 'dive.up')); }); });
   on('xWalk', () => setWalk(director.mode !== 'walk'));
   on('xThird', () => setThird(!director.third));
   on('xNext', () => { if (S.tour) advance(); else if (content.tours.length) startTour(content.tours[0]); });
@@ -812,6 +813,9 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     $('xNext').hidden = walk || !content.tours.length || Boolean(S.game || S.quiz || S.order || /^(pump|ops|geo)/.test(S.view));
     $('xNext').lastChild.textContent = S.tour && !S.tour.done ? ui('tour.nextShort', { progress: tourView(S.tour).progressText }) : ui('tour.start');
     $('xWalk').hidden = !(scene.nav || walk) || Boolean(S.tour || S.game || S.quiz || S.order || /^(pump|ops|geo)/.test(S.view));
+    $('xDive').hidden = !content.dive || walk || Boolean(S.game || S.quiz || S.order || /^(ops|geo)/.test(S.view));
+    $('xDive').lastChild.textContent = ui(scene.diving ? 'dive.up' : 'dive.down');
+    setIcon('xDive', scene.diving ? 'surface' : 'dive');
     const under = Boolean(geology && geology.running);
     $('xTime').disabled = under;
     $('xAll').lastChild.textContent = under ? t('geology.again') : ui('wholeSite');
@@ -886,6 +890,15 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
   const wellPts = WELL_LABELS.map((l) => l.slice(0, 3));
   const wellOut = [];
 
+  // depths beside the chain of the marker buoy (underwater view)
+  let seaEls = [], seaPts = [];
+  const seaOut = [];
+  function drawMarks() {
+    seaPts = scene.marks.map((m) => m.at);
+    seaEls = scene.marks.map((m) => h('span', { class: 'well-label' + (m.end ? ' end' : '') }, t('scene.sea.' + (m.end || 'depth'), { n: m.depth })));
+    $('seaLabels').replaceChildren(...seaEls);
+  }
+
   let tick = 0;
   /** Every drawn frame. s: { model (snapshot), strokes, on } */
   function update(s, dt) {
@@ -914,9 +927,11 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
         drawMap(false);
       } else if (S.near) { S.near = null; $('xInspect').hidden = true; }
       const c = director.controls.object.position;
-      ambience.update({ pos: c.toArray(), strokes: s.strokes, stride: director.walker ? director.walker.stride : 0, walking: director.mode === 'walk' && director.walker.moving, underground: scene.underground });
+      ambience.update({ pos: c.toArray(), strokes: s.strokes, stride: director.walker ? director.walker.stride : 0, walking: director.mode === 'walk' && director.walker.moving, underground: scene.underground || scene.diving, sea: content.sea === undefined ? null : content.sea, machines: content.machines });
     }
     for (const [box, name] of [['wellLabels', 'well'], ['pumpLabels', 'pump']]) if ($(box).hidden === (scene.stage === name)) $(box).hidden = scene.stage !== name;
+    if ($('seaLabels').hidden === scene.diving) { $('seaLabels').hidden = !scene.diving; drawMarks(); }
+    if (scene.diving) placeText(seaEls, seaPts, seaOut);
     if (scene.stage === 'well') placeText(wellEls, wellPts, wellOut);
     if (scene.stage === 'pump') {
       placeText(pumpLabels, pumpPts, pumpOut);
@@ -930,6 +945,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     $('toast').hidden = true;
     wellEls.forEach((el, i) => { el.textContent = t('scene.well.' + WELL_LABELS[i][3]); });
     pumpLabels.forEach((el, i) => { el.textContent = PUMP_PARTS[i].name; });
+    if (scene) drawMarks();
     S.pumpWas = '';
     if (S.near) $('xInspect').lastChild.textContent = S.near.label;
     const top = body.scrollTop, open = Boolean(body.querySelector('details[open]'));
@@ -949,6 +965,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
   }
   function reset() {
     leaveActivities();
+    if (scene && scene.diving) scene.dive(false);
     if (director && director.mode === 'walk') { director.leaveWalk(); afterWalk(); }
     keys.clear();
     $('xInspect').hidden = true;

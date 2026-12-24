@@ -7,7 +7,8 @@ import { CONTENT, contentOf } from '../src/learn/content.js';
 import { HOTSPOTS } from '../src/learn/equipmentCatalogue.js';
 import { createHotspotState, openHotspot, useCatalogue } from '../src/learn/hotspots.js';
 import { createCameraDirector, ONSHORE_PLACE } from '../src/nav/cameraDirector.js';
-import { OFFSHORE_PLACE, SEA_LEVEL } from '../src/scene/offshore/index.js';
+import { OFFSHORE_PLACE } from '../src/scene/offshore/index.js';
+import { SEA_LEVEL } from '../src/scene/offshore/layout.js';
 import { DEFAULT_LANG, LANGS, getLang, setLang, t } from '../src/i18n/i18n.js';
 
 // ROADMAP 1g.1: one application, two environments.

@@ -16,7 +16,7 @@
 // The scene only VISUALISES the simulation snapshot; it never computes engineering values.
 import * as THREE from 'three';
 import { applyWeathering, createWeatherTexture } from './weathering.js';
-import { applyWorldFx, clearPools, fxUniforms, setLampSlots, setSelection, updateLamps } from './worldFx.js';
+import { applyWorldFx, clearPools, fxUniforms, setLampSlots, setSea, setSelection, updateLamps } from './worldFx.js';
 import { TIMES, mixTime } from './timeOfDay.js';
 import { createSky } from './terrain.js';
 import { createOnshoreWorld } from './rig.js';
@@ -232,6 +232,7 @@ export function createScene(canvas) {
     revealed = false;
     geology = geoReach = geoComing = null;
     clearPools();
+    setSea(null);
     for (const r of roots) freeTree(r);
     sharedMats.clear();
     glowMats.lamps.length = glowMats.windows.length = 0;
@@ -561,9 +562,10 @@ export function createScene(canvas) {
     }
     const big = hit && (hit.item.bounds[1][1] - hit.item.bounds[0][1] < 1 || (world.areas || []).includes(hit.item.id)); // decks and areas people stand in
     if (who && (!hit || big || who.t < hit.distance + 0.4)) return { crew: who.id };
-    const g = d[1] < -0.02 ? -o[1] / d[1] : Infinity;
+    const level = (world && world.place.floor) || 0; // ground or sea
+    const g = d[1] < -0.02 ? (level - o[1]) / d[1] : Infinity;
     if (hit && hit.distance < g + 2) return { item: hit.item };
-    return g < 400 ? { ground: [o[0] + d[0] * g, 0, o[2] + d[2] * g] } : null;
+    return g < 400 ? { ground: [o[0] + d[0] * g, level, o[2] + d[2] * g] } : null;
   }
 
   // 1c.1: hotspot anchors for the camera of the last drawn frame
@@ -571,7 +573,7 @@ export function createScene(canvas) {
 
   /** What a world may use. */
   const shell = {
-    diag, renderer, scene, camera, director, surface, sky, tier, tierName, governor, anisotropy, weatherMap, lineMats,
+    diag, renderer, scene, camera, director, surface, sky, sun, hemi, tier, tierName, governor, anisotropy, weatherMap, lineMats,
     tex, applySet, upgradeMaterials, prepareEquipment, compile, reveal, arrive, loadSky, setStage, yieldNow,
     ready: () => onInteractive(),
     redrawShadows() { renderer.shadowMap.needsUpdate = true; },
@@ -590,6 +592,8 @@ export function createScene(canvas) {
       pick: (px, py) => (geology && stage === 'geo' ? geology.pick(camera, (px / viewport.width) * 2 - 1, 1 - (py / viewport.height) * 2) : null) },
     highlight, pick,
     // what only some worlds have
+    /** Offshore (1g.2): puts the camera under water or back above it. */
+    dive(on) { return world && world.dive ? world.dive(on) : false; }, get diving() { return Boolean(world && world.diving); }, get marks() { return (world && world.marks) || []; },
     get nav() { return world ? world.nav : null; }, crewAt: (id) => (world && world.crewAt ? world.crewAt(id) : null),
     get ops() { return world && world.ops; }, get equipment() { return world && world.equipment; }, showFlow(on) { if (world && world.showFlow) world.showFlow(on); },
     get pumpRun() { return world && world.pumpRun; }, markPumpPart(id) { if (world && world.markPumpPart) world.markPumpPart(id); }, get PUMP_VIEW() { return world && world.PUMP_VIEW; }, get WELL_VIEW() { return world && world.WELL_VIEW; },

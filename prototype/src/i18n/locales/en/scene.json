@@ -28,5 +28,10 @@
   "pressure": "HIGH PRESSURE",
   "nosmoking": "NO SMOKING",
   "helmet": "HARD HAT AREA"
+ },
+ "sea": {
+  "top": "Sea level",
+  "depth": "{n} m deep",
+  "bed": "Seabed, {n} m"
  }
 }

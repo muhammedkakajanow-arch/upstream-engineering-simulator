@@ -27,7 +27,7 @@ const PLANS = {
   },
   offshore: {
     stages: [{ id: 'app', required: true }, { id: 'marine', required: true }, { id: 'graphics', required: true }, { id: 'textures', required: false }],
-    files: { textures: ['env/sky_1k.hdr'] },
+    files: { textures: ['env/sky_1k.hdr', ...surfaces(['ground'])] },
     steps: [...steps('app', ['world']), ...steps('marine', ['build-marine']), ...steps('graphics', ['compile-marine', 'first-picture'])],
   },
 };
