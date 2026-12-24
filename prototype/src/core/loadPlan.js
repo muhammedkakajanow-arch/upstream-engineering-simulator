@@ -1,10 +1,12 @@
 // What the 3D scene needs, in the order in which it is fetched (ROADMAP 1e.1), one plan per
 // environment (1g.1). required: the installation itself. As soon as it stands, the scene can be used;
 // everything else arrives while the learner is already inside, and a missing part never blocks the
-// rest. The files of one environment are never fetched for the other one, except the shared surfaces.
+// rest. The files of one environment are never fetched for the other one, except what both use: surfaces,
+// people and the machines of a drilling rig.
 import SIZES from './assetSizes.json';
 
 const surfaces = (sets) => sets.flatMap((s) => ['diff', 'nor', 'arm'].map((k) => 'textures/' + s + '_' + k + '.jpg'));
+const equipment = (ids) => ids.flatMap((n) => ['.glb', '.json'].map((e) => 'equipment/' + n + e));
 const steps = (stage, ids) => ids.map((id) => ({ id, stage }));
 
 const PLANS = {
@@ -20,15 +22,24 @@ const PLANS = {
       textures: ['env/sky_1k.hdr', ...surfaces(['paint', 'floor', 'grating', 'pad', 'ground', 'container', 'concrete'])],
       extras: ['models/crew_hero.glb', ...['korean_fire_extinguisher_01', 'metal_jerrycan', 'industrial_pastic_container', 'wooden_crate_01', 'propane_tank', 'utility_box_01', 'barrel_03'].map((p) => 'props/' + p + '.glb')],
       // close-up models (1e.4), shown instead of the simple 'far_...' machines of rig_main.glb and site_main.glb
-      equipment: ['drill_floor', 'mud_pump', 'shale_shaker', 'bop_stack', 'bop_cut', 'accumulator', 'drawworks', 'top_drive', 'crown_block', 'standpipe_manifold', 'tank_fittings', 'choke_manifold']
-        .flatMap((n) => ['.glb', '.json'].map((e) => 'equipment/' + n + e)),
+      equipment: equipment(['drill_floor', 'mud_pump', 'shale_shaker', 'bop_stack', 'bop_cut', 'accumulator', 'drawworks', 'top_drive', 'crown_block', 'standpipe_manifold', 'tank_fittings', 'choke_manifold']),
     },
     steps: [...steps('app', ['world']), ...steps('graphics', ['build-rig', 'compile-rig', 'first-picture']), ...steps('site', ['build-site'])],
   },
   offshore: {
-    stages: [{ id: 'app', required: true }, { id: 'marine', required: true }, { id: 'graphics', required: true }, { id: 'textures', required: false }],
-    files: { textures: ['env/sky_1k.hdr', ...surfaces(['ground'])] },
-    steps: [...steps('app', ['world']), ...steps('marine', ['build-marine']), ...steps('graphics', ['compile-marine', 'first-picture'])],
+    stages: [
+      { id: 'app', required: true }, { id: 'marine', required: true }, { id: 'rig', required: true }, { id: 'graphics', required: true },
+      { id: 'site', required: false }, { id: 'textures', required: false }, { id: 'extras', required: false }, { id: 'equipment', required: false },
+    ],
+    files: {
+      rig: ['offshore/jackup_main.glb', 'offshore/offshore_kit.glb', 'offshore/jackup_details.json', 'models/top_drive.glb', 'offshore/jackup_layout.json', 'offshore/jackup_nav.bin'],
+      site: ['models/detail_kit.glb', 'offshore/jackup_fittings.json', 'models/crew.glb'],
+      textures: ['env/sky_1k.hdr', ...surfaces(['paint', 'floor', 'grating', 'ground'])],
+      extras: ['models/crew_hero.glb'],
+      // the same machines as on land (1e.4), standing where this rig has them
+      equipment: equipment(['drill_floor', 'mud_pump', 'shale_shaker', 'bop_stack', 'accumulator', 'drawworks', 'top_drive', 'crown_block', 'standpipe_manifold', 'choke_manifold']),
+    },
+    steps: [...steps('app', ['world']), ...steps('marine', ['build-marine']), ...steps('rig', ['build-rig']), ...steps('graphics', ['compile-marine', 'first-picture']), ...steps('site', ['build-site'])],
   },
 };
 /** Files of the geological views (1f): fetched when the learner opens one of them, never at the start. */

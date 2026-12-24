@@ -82,9 +82,10 @@ describe('separate loading', () => {
   it('fetches no offshore file onshore and no onshore model offshore', () => {
     const on = planOf('onshore').files, off = planOf('offshore').files;
     expect(on.filter((f) => f.startsWith('offshore/'))).toEqual([]);
-    expect(off.filter((f) => /^(models|props|equipment)\//.test(f))).toEqual([]);
-    // what both have are surface pictures and the sky
-    for (const f of off.filter((x) => on.includes(x))) expect(f).toMatch(/^(textures|env)\//);
+    // the land rig, its site and its props stay on land
+    expect(off.filter((f) => /^(props\/|models\/(rig_|site_))/.test(f))).toEqual([]);
+    // what both have: surface pictures, the sky, small parts, people and the machines of a drilling rig
+    for (const f of off.filter((x) => on.includes(x))) expect(f).toMatch(/^(textures|env|equipment)\/|^models\/(detail_kit|top_drive|crew|crew_hero)\.glb$/);
   });
   it('keeps the offshore program out of the start', () => {
     for (const f of ['src/boot.js', 'src/main.js', 'src/scene/shell.js', 'src/scene/rig.js', 'src/app/explore.js']) expect(source(f), f).not.toMatch(/^import[^;]*offshore/m);

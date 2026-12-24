@@ -389,7 +389,21 @@ export function createScene(canvas) {
   }
   const parallel = gl.getExtension('KHR_parallel_shader_compile') !== null && !tier.maxFps;
   let drawn = () => {}; // called by render() after every picture
-  const AT_ONCE = 24; // materials per step behind the loading screen: together they are built faster, the page still answers in between
+  // Behind the loading screen several materials are built together, which is faster; the page still
+  // answers in between, so a step ends after so many materials or programs that were not seen before.
+  const AT_ONCE = 24, NEW_AT_ONCE = 7;
+  function stepsOf(lists) {
+    const steps = [], seen = new Set();
+    let fresh = 0;
+    for (const list of lists) {
+      const program = renderer.properties.get(list[0].material).currentProgram, isNew = !program || !seen.has(program);
+      if (program) seen.add(program);
+      if (!steps.length || steps.at(-1).length >= AT_ONCE || (isNew && fresh >= NEW_AT_ONCE)) { steps.push([]); fresh = 0; }
+      if (isNew) fresh += 1;
+      steps.at(-1).push(list);
+    }
+    return steps;
+  }
   async function reveal(groups, covered = false) {
     if (parallel) for (const g of groups) g.visible = true;
     else {
@@ -398,7 +412,7 @@ export function createScene(canvas) {
       for (const g of groups) g.visible = true;
       const lists = [...byMaterial.values()], show = (list, on) => { for (const o of list) o.visible = on; };
       if (covered) {
-        for (let k = 0; k < lists.length; k += AT_ONCE) { const part = lists.slice(k, k + AT_ONCE).flat(); show(part, true); await drawSmall(); show(part, false); }
+        for (const step of stepsOf(lists)) { show(step.flat(), true); await drawSmall(); show(step.flat(), false); }
         show(lists.flat(), true);
       } else for (const list of lists) { show(list, true); await nextPicture(); }
     }
@@ -563,6 +577,8 @@ export function createScene(canvas) {
     const big = hit && (hit.item.bounds[1][1] - hit.item.bounds[0][1] < 1 || (world.areas || []).includes(hit.item.id)); // decks and areas people stand in
     if (who && (!hit || big || who.t < hit.distance + 0.4)) return { crew: who.id };
     const level = (world && world.place.floor) || 0; // ground or sea
+    const deck = world && world.place.deckAt ? world.place.deckAt(o, d) : null;
+    if (deck && !(hit && hit.distance < Math.hypot(...deck.map((v, i) => v - o[i])) + 2)) return { ground: deck };
     const g = d[1] < -0.02 ? (level - o[1]) / d[1] : Infinity;
     if (hit && hit.distance < g + 2) return { item: hit.item };
     return g < 400 ? { ground: [o[0] + d[0] * g, level, o[2] + d[2] * g] } : null;

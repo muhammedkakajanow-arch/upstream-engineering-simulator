@@ -34,6 +34,10 @@ MATERIALS = {  # name: (linear base colour, metallic, roughness)
     'Lamp': ((1.0, 0.905, 0.672), 0.0, 0.3),
 }
 
+# Materials with a picture and baked shading: name -> metres per picture. They get vertex colours and a
+# box-projected TEXCOORD_0. Filled by the scripts that use them (build_jackup.py); empty for the land site.
+SURFACES = {}
+
 # sRGB colours. Illustrative, unbranded.
 PAL = {
     'white': 0xD8D7CF, 'cream': 0xCFC6AE, 'lgrey': 0xA9ABAA, 'grey': 0x7B7F84, 'dgrey': 0x53575C,
@@ -60,7 +64,7 @@ DUST = lin(0xA8987A)
 
 
 class Prim:
-    __slots__ = ('node', 'mat', 'bm', 'key', 'shade', 'dirt', 'smooth', 'xf', 'two')
+    __slots__ = ('node', 'mat', 'bm', 'key', 'shade', 'dirt', 'smooth', 'xf', 'two', 'skin')
 
 
 class SiteAsset:
@@ -89,6 +93,7 @@ class SiteAsset:
         p.node = self.node if node == 'static' else node
         p.mat, p.key, p.shade, p.dirt, p.smooth, p.xf = mat, self.key, self.shade, self.dirt, self.smooth, self.xf
         p.two = False
+        p.skin = None  # a SURFACES material for a painted part; None: OPAQUE
         p.bm = bmesh.new()
         self.prims.append(p)
         return p.bm
@@ -418,7 +423,7 @@ def bake(a, ao_dist=1.6, ao_strength=0.85, dust=0.3, dust_h=0.3, top_dust=0.09, 
     col = np.ones((len(first), 4))
     for i in range(len(first)):
         pr = a.prims[prim[i]]
-        if pr.mat in MATERIALS:
+        if pr.mat in MATERIALS and pr.mat not in SURFACES:
             continue
         n = N[i]
         x, y = _frame(Vector(n))
@@ -445,7 +450,7 @@ def bake(a, ao_dist=1.6, ao_strength=0.85, dust=0.3, dust_h=0.3, top_dust=0.09, 
         else:
             occ = min(occ, rays * 0.45)
         ao = 1 - ao_strength * occ / rays
-        c = PAL_LIN[pr.mat] * pr.shade
+        c = (np.ones(3) if pr.mat in SURFACES else PAL_LIN[pr.mat]) * pr.shade
         if pr.dirt > 0 and pr.mat not in SOIL:
             nz = _noise(P[i])
             k = dust * math.exp(-max(P[i][1], 0) / dust_h) * (0.5 + nz)
@@ -466,7 +471,7 @@ def bake(a, ao_dist=1.6, ao_strength=0.85, dust=0.3, dust_h=0.3, top_dust=0.09, 
     tri_new = inv.reshape(-1, 3)
     prim_of_tri = PR
     info = a.prims_info
-    mats = [(info[p][0], info[p][1] if info[p][1] in MATERIALS else OPAQUE) for p in range(len(info))]
+    mats = [(info[p][0], info[p][1] if info[p][1] in MATERIALS else a.prims[p].skin or OPAQUE) for p in range(len(info))]
     for key in sorted(set(mats[p] for p in set(prim_of_tri.tolist()))):
         sel = np.array([mats[p] == key for p in prim_of_tri])
         t = tri_new[sel]
@@ -526,7 +531,13 @@ def write_glb(path, meshes, pivots=None, extras=None):
         accs.append({'bufferView': view(nrm.tobytes(), 34962, 4), 'componentType': 5120, 'normalized': True,
                      'count': n, 'type': 'VEC3'})
         attrs['NORMAL'] = len(accs) - 1
-        if mat == OPAQUE:
+        if mat in SURFACES:  # box projection, as in build_rig.uv_project
+            ax = np.abs(m['nrm']).argmax(1)
+            p = m['pos'] / SURFACES[mat]
+            uv = np.where((ax == 1)[:, None], p[:, [0, 2]], np.where((ax == 0)[:, None], p[:, [2, 1]], p[:, [0, 1]])).astype('<f4')
+            accs.append({'bufferView': view(uv.tobytes(), 34962), 'componentType': 5126, 'count': n, 'type': 'VEC2'})
+            attrs['TEXCOORD_0'] = len(accs) - 1
+        if mat == OPAQUE or mat in SURFACES:
             c = np.round(m['col'] * 255).astype('u1')
             accs.append({'bufferView': view(c.tobytes(), 34962), 'componentType': 5121, 'normalized': True,
                          'count': n, 'type': 'VEC4'})

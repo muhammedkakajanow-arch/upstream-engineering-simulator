@@ -30,16 +30,11 @@ import { decodeNavGrid, floorAt } from '../nav/navGrid.js';
 import { ONSHORE_PLACE } from '../nav/cameraDirector.js';
 import { planOf } from '../core/loadPlan.js';
 import { joinFarParts } from './farParts.js';
-import { createEquipment, moveValue, EQUIPMENT } from './equipment.js';
+import { createEquipment, EQUIPMENT } from './equipment.js';
+import { createHoist } from './hoist.js';
+import { createMudFlow } from './mudFlow.js';
+import { createMachineDrive } from './machineDrive.js';
 import { createOpsView } from './opsView.js';
-
-function polyPath(points) {
-  const path = new THREE.CurvePath();
-  for (let i = 0; i < points.length - 1; i++) {
-    if (points[i].distanceToSquared(points[i + 1]) > 1e-6) path.add(new THREE.LineCurve3(points[i], points[i + 1]));
-  }
-  return path;
-}
 
 const { filesOf } = planOf('onshore');
 
@@ -60,7 +55,7 @@ export function createOnshoreWorld(shell, { files, tracker }) {
   let ops = null; // a training lesson shown on them (./opsView.js)
   let opsState = null; // { moves, effects } of that lesson
   let layout = null;
-  const dynamic = { lines: [], pipe: null, hose: null };
+  let hoist = null, flow = null, machines = null; // ropes and pipe, markers, moving parts of the machines
   const wireMat = new THREE.MeshStandardMaterial({ color: 0x3a3b3d, metalness: 0.9, roughness: 0.45 });
   const moving = { rotary: [], shaker: [] };
   const site = { layout: null, nav: null, smoke: null, glow: null, water: null, sock: null, crew: null, vehicles: null, well: null, pump: null, dust: null, console: null, far: null, farLoose: null };
@@ -114,7 +109,8 @@ export function createOnshoreWorld(shell, { files, tracker }) {
       rig.add(topDrive);
       equipment = createEquipment({ files, parent: rig, far: site.far, getTopDrive: () => topDrive, compile, prepare: prepareEquipment, onShown: () => { shell.redrawShadows(); } });
       ops = createOpsView({ parent: rig, equipment, floorY: layout.floorY, setStage, desk: () => site.console && site.console.desk });
-      buildDynamic();
+      hoist = createHoist({ parent: rig, layout, wireMat });
+      machines = createMachineDrive(equipment);
       buildFlow();
       site.console = createConsole(layout.screens || [], layout.floorY + 0.77); // screens of the driller's cabin (1d.7)
       rig.add(site.console.group);
@@ -284,59 +280,14 @@ export function createOnshoreWorld(shell, { files, tracker }) {
     if (cut) { if (!cut.group.parent) scene.add(cut.group); cut.group.visible = name === 'bop'; }
   }
 
-  // drill pipe, drill lines and rotary hose follow the top drive
-  function buildDynamic() {
-    const pipeMat = new THREE.MeshStandardMaterial({ color: 0x3d4450, metalness: 0.6, roughness: 0.45 });
-    dynamic.pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.064, 0.064, 1, 10), pipeMat);
-    dynamic.pipe.castShadow = true;
-    rig.add(dynamic.pipe);
-    // thicker ends of the pipes; the white marks show that the string turns
-    dynamic.joints = Array.from({ length: 4 }, () => {
-      const j = new THREE.Group();
-      const body = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.088, 0.5, 14), pipeMat);
-      const mark = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.34, 0.012), new THREE.MeshStandardMaterial({ color: 0xe8e6de, roughness: 0.7 }));
-      mark.position.z = 0.088;
-      body.castShadow = true;
-      j.add(body, mark);
-      rig.add(j);
-      return j;
-    });
-    for (let i = 0; i < 6; i++) {
-      const l = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 1, 5), wireMat);
-      l.userData.z = -0.5 + 0.2 * i;
-      dynamic.lines.push(l);
-      rig.add(l);
-    }
-    const g = new THREE.Vector3(...layout.gooseneck);
-    const h = new THREE.Vector3(...layout.topDrive.hoseEnd).add(new THREE.Vector3(0, layout.topDrive.nominalY, 0));
-    dynamic.hoseAt = (y) => {
-      const end = new THREE.Vector3(h.x, y + layout.topDrive.hoseEnd[1], h.z), low = Math.max(layout.floorY + 2.6, Math.min(g.y, end.y) - 5.2);
-      return new THREE.CatmullRomCurve3([g, new THREE.Vector3(g.x + 0.3, g.y - (g.y - low) * 0.8, g.z + 0.5), new THREE.Vector3((g.x + end.x) / 2, low, (g.z + end.z) / 2), new THREE.Vector3(end.x - 0.6, end.y - (end.y - low) * 0.75, end.z - 0.45), end]);
-    };
-    const curve = dynamic.hoseAt(layout.topDrive.nominalY);
-    dynamic.hoseCurve = curve;
-    dynamic.hoseY = layout.topDrive.nominalY;
-    dynamic.hose = new THREE.Mesh(new THREE.TubeGeometry(curve, 48, 0.07, 8), new THREE.MeshStandardMaterial({ color: 0x1e1f21, roughness: 0.8 }));
-    dynamic.hose.castShadow = true;
-    rig.add(dynamic.hose);
-  }
-
   // visual-only circulation markers along the modelled pipework
-  const flow = { path: null, length: 1, mesh: null, phase: 0, on: true };
   function buildFlow() {
-    const P = (a) => new THREE.Vector3(...a);
     const tdY = layout.topDrive.nominalY;
-    const hosePts = dynamic.hoseCurve.getPoints(16);
-    const pts = [
-      ...layout.flowPath.map(P), ...hosePts.slice(1),
-      new THREE.Vector3(0, tdY + 2.5, 0), new THREE.Vector3(0, layout.floorY + 0.2, 0), new THREE.Vector3(0, 5.8, 0),
-      ...layout.returnPath.map(P),
-    ];
-    flow.path = polyPath(pts);
-    flow.length = flow.path.getLength();
-    flow.mesh = new THREE.InstancedMesh(new THREE.SphereGeometry(0.14, 8, 6), new THREE.MeshBasicMaterial({ color: 0x3fd0ff }), tier.particles);
-    flow.mesh.frustumCulled = false;
-    flow.mesh.count = 0;
+    flow = createMudFlow([
+      ...layout.flowPath, ...hoist.curve.getPoints(16).slice(1),
+      [0, tdY + 2.5, 0], [0, layout.floorY + 0.2, 0], [0, 5.8, 0],
+      ...layout.returnPath,
+    ], tier.particles);
     rig.add(flow.mesh);
   }
 
@@ -366,39 +317,11 @@ export function createOnshoreWorld(shell, { files, tracker }) {
   }
 
   // Detailed machines follow the same illustrative state as the simple ones.
-  const spin = { drum: 0, quill: 0, stir: 0, lastY: null };
-  const psi = (v) => Math.min(1, v / 3000);
   function driveEquipment(view, dt, flowFrac) {
     if (!equipment) return;
     const g = governor.now, c = tier.closeups;
     equipment.select(camera.position, { count: Math.ceil(c.count * g.closeups), dist: c.dist }, dt);
-    const y = topDrive.position.y, dy = spin.lastY === null ? 0 : y - spin.lastY;
-    spin.lastY = y;
-    spin.drum += dy * 2.4;
-    spin.quill -= flowFrac > 0.01 ? dt * 1.9 : 0;
-    spin.stir += dt * 3.2;
-    const stroke = view.strokesExact || 0;
-    for (const p of equipment.shown) {
-      if (ops && ops.owns(p.key) && !['drawworks', 'top_drive', 'crown_block'].includes(p.id)) continue; // a lesson moves this one
-      const m = p.moves, put = (name, v) => equipment.set(m[name], v);
-      switch (p.id) {
-        case 'mud_pump':
-          for (const k of [1, 2, 3]) put('rod' + k, 0.16 * Math.sin((stroke + (k - 1) / 3) * Math.PI * 2));
-          put('sheave', stroke * Math.PI * 2 * 3.5);
-          put('needle', moveValue(m.needle, psi(view.sppPsi)));
-          break;
-        case 'shale_shaker': put('deck', flowFrac > 0.01 || view.flowOutGpm > 4 ? Math.sin(clock * 61) * 0.004 : 0); break;
-        case 'drawworks': put('drum', spin.drum); break;
-        case 'top_drive': put('quill', hoisting ? hoisting.quill : spin.quill); put('sheaves', spin.drum * 1.5); break;
-        case 'crown_block': put('sheaves', spin.drum * 1.5); put('fast_sheave', spin.drum * 2.2); break;
-        case 'standpipe_manifold': put('needle', moveValue(m.needle, psi(view.sppPsi))); break;
-        case 'tank_fittings':
-          for (const n of ['agitator1', 'agitator2a', 'agitator2b', 'agitator3a', 'agitator3b']) put(n, spin.stir);
-          for (const n of ['level1', 'level2', 'level3']) put(n, moveValue(m[n], 0.5 + ((view.pitBbl || 400) - 400) / 12));
-          break;
-        default:
-      }
-    }
+    machines.update(view, dt, { flowFrac, blockY: topDrive.position.y, clock, hoisting, owns: (key) => Boolean(ops && ops.owns(key)) });
   }
 
   let blockPhase = 0;
@@ -416,17 +339,7 @@ export function createOnshoreWorld(shell, { files, tracker }) {
       m.emissive.setHex(on ? 0x05283a : 0x000000);
     }
 
-    if (flow.mesh) {
-      flow.phase = (flow.phase + (frameDt * 7 * flowFrac) / flow.length) % 1;
-      const n = flowing && flow.on ? flow.mesh.instanceMatrix.count : 0;
-      flow.mesh.count = n;
-      const m4 = new THREE.Matrix4();
-      for (let i = 0; i < n; i++) {
-        m4.makeTranslation(flow.path.getPointAt((i / n + flow.phase) % 1));
-        flow.mesh.setMatrixAt(i, m4);
-      }
-      flow.mesh.instanceMatrix.needsUpdate = true;
-    }
+    if (flow) flow.update(frameDt, flowFrac);
 
     const stroke = view.strokesExact || 0;
     for (const r of rods) r.obj.position.x = r.baseX + 0.16 * Math.sin((stroke + r.phase) * Math.PI * 2);
@@ -439,25 +352,7 @@ export function createOnshoreWorld(shell, { files, tracker }) {
       topDrive.position.y = y;
       const top = around ? around.string : y;
       hoisting = around;
-      if (Math.abs(y - dynamic.hoseY) > 0.12) { // the hose follows the block
-        dynamic.hoseY = y;
-        dynamic.hose.geometry.dispose();
-        dynamic.hose.geometry = new THREE.TubeGeometry(dynamic.hoseAt(y), 48, 0.07, 8);
-      }
-      const bottom = layout.floorY + 0.2;
-      dynamic.pipe.scale.y = Math.max(0.01, top - bottom);
-      dynamic.pipe.position.set(0, (top + bottom) / 2, 0);
-      dynamic.joints.forEach((j, i) => {
-        j.position.y = top - 0.26 - i * 9.4;
-        j.visible = j.position.y > bottom + 0.1;
-        j.rotation.y = around ? around.quill : spin.quill;
-      });
-      const sheave = y + layout.topDrive.sheaveY;
-      const crown = layout.crownY + 0.75;
-      for (const l of dynamic.lines) {
-        l.scale.y = crown - sheave;
-        l.position.set(-0.1, (crown + sheave) / 2, l.userData.z);
-      }
+      hoist.update(y, top, around ? around.quill : machines.spin.quill);
     }
 
     // rotary table and shaker follow the illustrative circulation state
@@ -515,7 +410,7 @@ export function createOnshoreWorld(shell, { files, tracker }) {
       get running() { return ops ? ops.running : null; },
     },
     /** Moving markers along the mud lines: shown where a lesson is about the way of the mud. */
-    showFlow(on) { flow.on = Boolean(on); },
+    showFlow(on) { if (flow) flow.on = Boolean(on); },
     pumpRun, markPumpPart: (id) => site.pump && site.pump.mark(id), PUMP_VIEW, WELL_VIEW,
   };
 }

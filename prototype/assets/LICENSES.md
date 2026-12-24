@@ -56,5 +56,9 @@ third-party geometry, no names or logos, no manufacturer's design, no real dimen
 `tools/blender/build_bits.py`. Generic bits of their type: no manufacturer's design, no names, no real dimension or rating. The place, its rocks
 and all numbers are invented: **ILLUSTRATIVE (Class C)**.
 
+**Offshore environment (project-generated, not third-party):** all files in `offshore/`. The jack-up drilling rig is produced by `tools/blender/build_jackup.py` from code in
+this repository. A generic rig: no third-party geometry, no names, numbers, logos or colours of a company, no copy of a unit in the reference photographs, no real dimension or rating.
+**ILLUSTRATIVE (Class C)**.
+
 Downloaded on 2026-12-18 via the Poly Haven public API (`api.polyhaven.com`, `dl.polyhaven.org`).
 Licence reference: https://polyhaven.com/license

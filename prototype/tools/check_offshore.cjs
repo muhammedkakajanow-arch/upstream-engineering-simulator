@@ -1,8 +1,8 @@
 // Browser check of what can be done in the offshore environment (ROADMAP 1g.2 onwards).
 //   npm run build && node tools/check_offshore.cjs [phone|desktop] [shots-dir]
-// The parts can run side by side: PART=dive, PART=tiers (default: all).
+// The parts can run side by side: PART=dive, PART=back, PART=walk, PART=low, PART=medium, PART=high (default: all).
 const { start, ok, parts: chosen, failed } = require('./check_kit.cjs');
-const parts = chosen('dive,tiers');
+const parts = chosen('dive,back,walk,low,medium,high');
 
 (async () => {
   const { open, close } = await start();
@@ -52,13 +52,61 @@ const parts = chosen('dive,tiers');
     await t.p.waitForTimeout(400);
     await t.p.click('#xDive');
     await t.until(() => window.__USE_APP.scene.diving);
+    await t.p.click('#xWalk');
+    ok('a walk from under water begins on the deck', await t.until(() => { const s = window.__USE_APP.scene; return !s.diving && s.director.mode === 'walk' && s.director.walker.y > -7.5; }), await sea());
+    ok('no errors under water', errorsOf().length === 0, errorsOf());
+    await t.end();
+  }
+  if (parts.includes('back')) {
+    t = await open({}, { 'use.environment': 'offshore' });
+    await enter();
+    await t.p.click('#xDive');
+    await t.until(() => window.__USE_APP.scene.diving);
     await t.p.evaluate(() => window.__USE_APP.environment.set('onshore'));
     ok('Onshore can be entered from under water', await t.ready('onshore'), await t.state());
     ok('and has its own sky and no sea', await t.p.evaluate(() => !window.__USE_APP.scene.diving && window.__USE_APP.scene.marks.length === 0) && (await sea()).button === null, await sea());
     ok('no errors', errorsOf().length === 0, errorsOf());
     await t.end();
   }
-  if (parts.includes('tiers')) for (const q of ['low', 'medium', 'high']) {
+  if (parts.includes('walk')) {
+    t = await open({}, { 'use.environment': 'offshore' });
+    await enter();
+    const on = () => t.p.evaluate(() => { const d = window.__USE_APP.scene.director, w = d.walker; return { walk: d.mode === 'walk', at: w ? [w.x, w.y, w.z].map((v) => Math.round(v * 10) / 10) : null }; });
+    const walkFrom = (x, y, z, yaw) => t.p.evaluate((a) => window.__USE_APP.scene.director.enterWalk({ x: a[0], y: a[1], z: a[2], yaw: a[3] }), [x, y, z, yaw]);
+    const key = (type, code) => t.p.evaluate((a) => window.dispatchEvent(new KeyboardEvent(a[0], { code: a[1], key: a[1] })), [type, code]);
+    await t.p.click('#xWalk');
+    ok('one can walk on the rig', await t.until(() => window.__USE_APP.scene.director.mode === 'walk'), await on());
+    await t.p.waitForTimeout(900);
+    let a = await on();
+    ok('on a deck, not on the sea', a.at[1] > -7.5 && a.at[1] < 17, a);
+    const map = await t.p.evaluate(() => { const m = document.getElementById('miniMap'), q = (u, v) => [...m.getContext('2d').getImageData(Math.floor(m.width * u), Math.floor(m.height * v), 1, 1).data].slice(0, 3); return { shown: m.getClientRects().length > 0, sea: q(0.02, 0.02), deck: q(0.31, 0.08) }; });
+    ok('the map tells the sea from the deck', map.shown && map.sea[2] > map.sea[0] * 3 && map.deck.join() !== map.sea.join(), map);
+    await t.shot('walk');
+    // over the deck, then against the rail: always on board
+    await walkFrom(47, 0, -26, 0);
+    await key('keydown', 'KeyW');
+    await t.p.waitForTimeout(3500);
+    await key('keyup', 'KeyW');
+    a = await on();
+    ok('the rail stops the walk', a.at[2] < -26.8 && a.at[2] > -32 && a.at[1] === 0, a);
+    // up the stair to the drill floor
+    await walkFrom(12.4, 4.4, -6.55, Math.PI / 2);
+    await key('keydown', 'KeyW');
+    ok('a stair leads to the drill floor', await t.until(() => window.__USE_APP.scene.director.walker.y > 6.9, 20000), await on());
+    await key('keyup', 'KeyW');
+    await t.shot('floor');
+    await walkFrom(28, -7, -9.5, -1.2);
+    await t.p.waitForTimeout(500);
+    a = await on();
+    ok('the pump room lies in the hull', a.at[1] === -7, a);
+    await t.shot('pumps');
+    ok('the detailed machines have loaded', await t.p.evaluate(() => window.__USE_DIAG.assets === 'ready' && !(window.__USE_DIAG.optionalErrors || []).length), await t.p.evaluate(() => window.__USE_DIAG.optionalErrors));
+    await t.p.click('#xWalk');
+    ok('and back to the view from outside', await t.until(() => window.__USE_APP.scene.director.mode !== 'walk'), await on());
+    ok('no errors while walking', errorsOf().length === 0, errorsOf());
+    await t.end();
+  }
+  for (const q of ['low', 'medium', 'high'].filter((x) => parts.includes(x))) {
     t = await open({}, { 'use.environment': 'offshore' }, q);
     await enter();
     await t.p.click('#xDive');

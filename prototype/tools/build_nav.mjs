@@ -1,7 +1,8 @@
-// Builds public/assets3d/models/site_nav.bin (walkable surfaces) from the committed GLB files
-// and placement manifests (ROADMAP 1d.1). Run after any geometry change:
-//     node tools/build_nav.mjs
-// test/nav.test.js fails when the nav file no longer matches the models.
+// Builds the walkable surfaces from the committed GLB files and placement manifests (ROADMAP 1d.1):
+// public/assets3d/models/site_nav.bin for the land rig, public/assets3d/offshore/jackup_nav.bin for the
+// jack-up rig (1g.3). Run after any geometry change:
+//     node tools/build_nav.mjs            or, for one of them:  node tools/build_nav.mjs site|jackup
+// test/nav.test.js and test/jackup.test.js fail when a nav file no longer matches the models.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
@@ -12,11 +13,21 @@ import { PROP_PLACEMENTS, FLOOR_TOOLS } from '../src/scene/props.js';
 export const MODELS = fileURLToPath(new URL('../public/assets3d/models/', import.meta.url));
 export const SOURCES = ['rig_main.glb', 'detail_kit.glb', 'rig_details.json', 'site_main.glb', 'site_kit.glb', 'site_details.json'];
 export const START = [4, 44]; // inside the gate
+export const OFFSHORE = fileURLToPath(new URL('../public/assets3d/offshore/', import.meta.url));
+export const JACKUP_SOURCES = ['offshore/jackup_main.glb', 'offshore/offshore_kit.glb', 'offshore/jackup_details.json', 'models/detail_kit.glb', 'offshore/jackup_fittings.json'];
+export const JACKUP_START = [48, -26]; // main deck beside the forward leg
 
 export function sourceDigest(dir = MODELS) {
   const h = createHash('sha256');
   for (const f of SOURCES) h.update(f).update(readFileSync(dir + f));
   h.update(JSON.stringify([PROP_PLACEMENTS, FLOOR_TOOLS]));
+  return h.digest('hex');
+}
+
+export function jackupDigest(root = MODELS + '../') {
+  const h = createHash('sha256');
+  for (const f of JACKUP_SOURCES) h.update(f).update(readFileSync(root + f));
+  h.update(JSON.stringify(FLOOR_TOOLS));
   return h.digest('hex');
 }
 
@@ -58,11 +69,12 @@ export function readGlbTriangles(path) {
   return out;
 }
 
-export function collectTriangles(dir = MODELS) {
+/** Triangles of the models and of the repeated parts: mains: files, kits: [[kit file, placements]]. */
+function modelTriangles(dir, mains, kits) {
   const parts = [];
-  for (const f of ['rig_main.glb', 'site_main.glb']) for (const m of readGlbTriangles(dir + f)) parts.push(m.tris);
+  for (const f of mains) for (const m of readGlbTriangles(dir + f)) parts.push(m.tris);
   const V = new THREE.Vector3();
-  for (const [kitFile, plan] of [['detail_kit.glb', 'rig_details.json'], ['site_kit.glb', 'site_details.json']]) {
+  for (const [kitFile, plan] of kits) {
     const byKit = {};
     for (const m of readGlbTriangles(dir + kitFile)) (byKit[m.name.split('__')[0]] ||= []).push(m.tris);
     for (const [kit, def] of Object.entries(JSON.parse(readFileSync(dir + plan, 'utf8')).kits)) {
@@ -76,6 +88,19 @@ export function collectTriangles(dir = MODELS) {
       }
     }
   }
+  return parts;
+}
+/** Tools on the drill floor, simple boxes; the same on both rigs. */
+const floorTools = () => FLOOR_TOOLS.map(([x, z, w, d, h]) => new THREE.BoxGeometry(w, h, d).toNonIndexed().translate(x, 7.02 + h / 2, z).attributes.position.array);
+const join = (parts) => {
+  const all = new Float32Array(parts.reduce((s, p) => s + p.length, 0));
+  let o = 0;
+  for (const p of parts) { all.set(p, o); o += p.length; }
+  return all;
+};
+
+export function collectTriangles(dir = MODELS) {
+  const parts = modelTriangles(dir, ['rig_main.glb', 'site_main.glb'], [['detail_kit.glb', 'rig_details.json'], ['site_kit.glb', 'site_details.json']]);
   // CC0 props: upright boxes are enough for barrels, crates and bottles
   for (const spots of Object.values(PROP_PLACEMENTS)) {
     for (const [x, z] of spots) {
@@ -84,15 +109,8 @@ export function collectTriangles(dir = MODELS) {
       parts.push(g.attributes.position.array);
     }
   }
-  for (const [x, z, w, d, h] of FLOOR_TOOLS) {
-    const g = new THREE.BoxGeometry(w, h, d).toNonIndexed();
-    g.translate(x, 7.02 + h / 2, z);
-    parts.push(g.attributes.position.array);
-  }
-  const all = new Float32Array(parts.reduce((s, p) => s + p.length, 0));
-  let o = 0;
-  for (const p of parts) { all.set(p, o); o += p.length; }
-  return all;
+  parts.push(...floorTools());
+  return join(parts);
 }
 
 export function buildSiteNav(dir = MODELS) {
@@ -101,13 +119,27 @@ export function buildSiteNav(dir = MODELS) {
   return buildNavGrid(collectTriangles(dir), { start: START, ground: (x, z) => !(x > x0 - 0.6 && x < x1 + 0.6 && z > z0 - 0.6 && z < z1 + 0.6) });
 }
 
+/** The jack-up rig: from the pump room in the hull to the helideck; there is no ground outside it. */
+export function buildJackupNav(root = MODELS + '../') {
+  const parts = modelTriangles(root, ['offshore/jackup_main.glb'], [['offshore/offshore_kit.glb', 'offshore/jackup_details.json'], ['models/detail_kit.glb', 'offshore/jackup_fittings.json']]);
+  parts.push(...floorTools());
+  return buildNavGrid(join(parts), { start: JACKUP_START, ground: () => false, minFloor: -7.4, minX: -12, maxX: 96, minZ: -36, maxZ: 36 });
+}
+
+const PLACES = {
+  site: { build: buildSiteNav, bin: MODELS + 'site_nav.bin', info: () => ({ schema: 'use.site-nav/1', class: 'C (illustrative)', sources: SOURCES, digest: sourceDigest() }) },
+  jackup: { build: buildJackupNav, bin: OFFSHORE + 'jackup_nav.bin', info: () => ({ schema: 'use.site-nav/1', class: 'C (illustrative)', sources: JACKUP_SOURCES, digest: jackupDigest() }) },
+};
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const t = Date.now();
-  const g = buildSiteNav();
-  const buf = encodeNavGrid(g);
-  writeFileSync(MODELS + 'site_nav.bin', Buffer.from(buf));
-  writeFileSync(MODELS + 'site_nav.json', JSON.stringify({ schema: 'use.site-nav/1', class: 'C (illustrative)', sources: SOURCES, digest: sourceDigest() }, null, 1) + '\n');
-  let n = 0;
-  for (const b of g.ground) for (let k = b; k; k &= k - 1) n += 1;
-  console.log(`site_nav.bin: ${(buf.byteLength / 1024).toFixed(0)} KB, ground ${n} cells, raised ${g.index.length} cells, ${Date.now() - t} ms`);
+  for (const [name, p] of Object.entries(PLACES)) {
+    if (process.argv[2] && process.argv[2] !== name) continue;
+    const t = Date.now();
+    const g = p.build();
+    const buf = encodeNavGrid(g);
+    writeFileSync(p.bin, Buffer.from(buf));
+    writeFileSync(p.bin.replace('.bin', '.json'), JSON.stringify(p.info(), null, 1) + '\n');
+    let n = 0;
+    for (const b of g.ground) for (let k = b; k; k &= k - 1) n += 1;
+    console.log(`${name}_nav.bin: ${(buf.byteLength / 1024).toFixed(0)} KB, ground ${n} cells, raised ${g.index.length} cells, ${Date.now() - t} ms`);
+  }
 }

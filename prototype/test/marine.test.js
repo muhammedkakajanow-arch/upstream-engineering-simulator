@@ -96,7 +96,7 @@ describe('materials at sea', () => {
 });
 
 describe('files', () => {
-  it('no picture of the land rig is fetched for the sea except the shared ground', () => {
-    expect(planOf('offshore').files).toEqual(['env/sky_1k.hdr', 'textures/ground_diff.jpg', 'textures/ground_nor.jpg', 'textures/ground_arm.jpg']);
+  it('only the surfaces that are seen at sea are fetched: no pad, no containers, no concrete', () => {
+    expect([...new Set(planOf('offshore').files.filter((f) => f.startsWith('textures/')).map((f) => f.slice(9).split('_')[0]))].sort()).toEqual(['floor', 'grating', 'ground', 'paint']);
   });
 });

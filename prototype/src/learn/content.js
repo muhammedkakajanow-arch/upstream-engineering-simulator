@@ -3,6 +3,7 @@
 // so an id belongs to exactly one environment.
 import { HOTSPOTS } from './equipmentCatalogue.js';
 import { SEA_LEVEL } from '../scene/offshore/layout.js';
+import { SOURCES } from '../audio/ambience.js';
 
 const list = (ids) => new Set(ids);
 
@@ -10,7 +11,7 @@ export const CONTENT = {
   onshore: {
     hotspots: HOTSPOTS,
     tours: ['site-tour', 'mud-path'], // the first one is offered in the bar
-    machines: true, // the diesels and mud pumps can be heard
+    machines: SOURCES, // where the diesels and mud pumps can be heard
     wells: true, // has the schematic well and the pump cutaway
     see: list(['hs-mast', 'hs-drill-string', 'hs-gate', 'hs-water-pit', 'hs-pipe-rack', 'hs-flare', 'hs-camp', 'hs-crane']), // open structures: they hide nothing behind them
     flat: list(['hs-drill-floor', 'hs-camp', 'hs-water-pit', 'hs-mud-tanks', 'hs-pipe-rack']), // seen from higher up
@@ -22,8 +23,9 @@ export const CONTENT = {
   // the catalogue of the offshore environment follows in 1g.6
   offshore: {
     dive: true, // the view under water
-    sea: SEA_LEVEL, machines: false,
-    hotspots: [], tours: [], wells: false, see: list([]), flat: list([]), noWalk: list([]), around: list([]), floorOf: () => 0, walkBelow: 9,
+    sea: SEA_LEVEL, machines: { gens: [50, 2, 14.6], pumps: [39.5, -5.5, 0] },
+    hotspots: [], tours: [], wells: false, see: list([]), flat: list([]), noWalk: list([]), around: list([]),
+    floorOf: (y) => (y > 5.6 ? 7 : y > 3 ? 4.4 : y < -3 ? -7 : 0), walkBelow: 9,
   },
 };
 export const contentOf = (environment) => CONTENT[environment];

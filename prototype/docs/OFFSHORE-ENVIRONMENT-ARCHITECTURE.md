@@ -35,7 +35,10 @@ src/ui/environmentSwitch.js   the two buttons (start page, settings)
 src/scene/shell.js            the stage: renderer, camera, light, time of day, surfaces, loop, picking, geology
 src/scene/rig.js              onshore world  (in the main program file)
 src/scene/offshore/index.js   offshore world (own program file, fetched on demand)
-public/assets3d/offshore/     offshore models (from 1g.3 on)
+src/scene/offshore/jackup.js  the drilling rig: machines, light, people, motion
+src/scene/hoist.js, mudFlow.js, machineDrive.js   ropes, mud markers, moving machines: used by both rigs
+public/assets3d/offshore/     offshore models
+tools/blender/build_jackup.py generator of the jack-up rig
 tools/check_environments.cjs  browser check of everything in sections 3 and 4
 ```
 
@@ -68,7 +71,8 @@ If something required is missing, the screen offers *Try again*, *Open Onshore i
 
 ## 4. Loading
 - Onshore has the same files and order as before. No offshore file or program part is fetched there.
-- Offshore fetches its own program part (`offshore-*.js`) and its own files. Shared are only the sky and surface pictures; a picture that is already there is not fetched twice.
+- Offshore fetches its own program part (`offshore-*.js`) and its own files. Shared are the sky, surface pictures, people, small parts and, since 1g.3, the ten detailed
+  machines of a drilling rig; nothing of the land rig itself (`rig_*`, `site_*`, `props/`) is fetched. A picture that is already there is not fetched twice.
 - The Android application contains the files of both environments; "on demand" saves start time and memory there, and transfer on the web.
 
 ## 5. Coordinates offshore
@@ -132,7 +136,46 @@ Checks: `test/marine.test.js` (10), `tools/check_offshore.cjs` (dive on phone an
 
 ![Before (first picture) and after: open sea, under water with depth marks, day and sunset](offshore-1g/1g2-sea.jpg)
 
+### 1g.3 Jack-up drilling rig
+| Part | File | How |
+|---|---|---|
+| Model | `tools/blender/build_jackup.py` → `jackup_main.glb`, `offshore_kit.glb`, `jackup_details.json`, `jackup_fittings.json`, `jackup_layout.json` | original geometry from a script, the same file on every run; repeated parts (leg bays, jacking cases, feet, pipes, cranes, lifeboats, tanks) are stored once and drawn as instances |
+| Hull and legs | same | three open-truss legs run through the hull down to wide feet in the seabed; nine jacking cases, one at every chord |
+| Drilling part | same | two cantilever beams on skid rails carry floor, derrick and blow-out preventer over the well, 10 m outside the hull; conductor down to the seabed |
+| Inside the hull | same | pump room with three mud pumps and three mud pits, reached through a hatch with a stair |
+| Quarters | same | four storeys, control room, stair tower, helideck, four lifeboats, two pedestal cranes |
+| Machines | `src/scene/offshore/layout.js` `MACHINES` | the detailed models of the land rig (1e.4) at other places: no second copy in the application |
+| Motion | `hoist.js`, `mudFlow.js`, `machineDrive.js` | taken out of `rig.js` and used by both rigs |
+| Walking | `tools/build_nav.mjs jackup` → `jackup_nav.bin` | the grid of 1d.1 with a lower limit: every deck from the pump room (−7 m) to the helideck (16.6 m), nothing of the sea |
+| Mini-map | `src/app/explore.js` | the sea is blue |
+| People | `CREW_OFFSHORE` | twelve, with the role cards that exist in both languages |
+
+Relations that a test protects (`test/jackup.test.js`): legs without gaps from the seabed to far above the deck, feet sunk into the seabed, hull clear of the waves, a jacking case
+at every chord, well centre outside the hull and under the derrick, detailed machines where their simple twins stand, every deck reachable, no step into the sea.
+
+| Measure (software rendering, **not phone performance**) | 1g.2 | 1g.3 |
+|---|---|---|
+| Overview, high: draw calls / triangles | 7 / 43 k | 104 / 260 k (+85 calls for shadows) |
+| Overview, minimal | 6 / 9.5 k | 102 / 226 k |
+| Drill floor on foot, high | – | 97 / 338 k (+140 calls for shadows) |
+| Under water, high | 9 / 127 k | 14 / 202 k |
+| Direct start in Offshore until usable, minimal / high | 1.3 s / – | 2.8 to 3.6 s / 5.9 s |
+| Longest pause behind the loading screen, minimal / high | 0.6 s / – | 1.3 to 1.7 s / 2.6 s (the graphics programs are compiled in software here; land rig, minimal: 1.3 s) |
+| Memory of the page offshore, minimal / high | 23 MB / – | 29 MB / 42 MB |
+| Files fetched before Offshore can be used | sky and program | 3.5 MB (rig, its kit, walking grid) |
+| Application files (web) | 28.94 MB | 32.46 MB (+3.5 MB: 3.50 MB models and grid, rest program) |
+
+For comparison: the land rig, view of the whole site, medium: 209 calls, 330 k triangles.
+
+Under water only the legs, the feet and the conductor are drawn; above water the lower bays of the legs are left out, because the sea is opaque.
+
+Checks: `test/jackup.test.js` (21), `tools/check_offshore.cjs` (now with a walk: rail, stair, pump room, map), `tools/check_environments.cjs`, all earlier browser checks.
+
+![Before (1g.2) and after: overview, drill floor, pump room, quarters and helideck, night, sunset, legs under water](offshore-1g/1g3-jackup.jpg)
+
+![On the phone: overview, walk past the driller's cabin, pump room in the hull](offshore-1g/1g3-phone.jpg)
+
 ## 9. Limits
-- Offshore has no installation until 1g.3 to 1g.5 are done; the start page says so.
+- The jack-up rig has no markers, search or lessons yet (1g.6). Platform, vessel and moving cranes follow in 1g.4 and 1g.5; the start page says so.
 - The water is far clearer than real sea water, so that the whole height from the surface to the seabed can be seen; the application says this.
 - Frame rates come from software rendering in the work environment and say nothing about phones. A phone test is item 1b.6.

@@ -579,6 +579,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
   }
   function setWalk(on) {
     if (!director || (on && director.mode === 'walk') || (!on && director.mode !== 'walk')) return;
+    if (on && scene.diving) scene.dive(false); // on foot one is on the deck
     if (on) {
       const open = S.tour || S.quiz || S.game ? null : byId.get(hotspots.open);
       if (open && canWalkTo(open)) { walkTo(open); return; }
@@ -711,10 +712,13 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
       map.width = w;
       map.height = hh;
       mapBase = c2.createImageData(w, hh);
+      const { deckAt } = scene.place; // at sea: what is not part of the rig is water
       for (let j = 0; j < hh; j++) for (let i = 0; i < w; i++) {
         const c = j * k * g.nx + i * k;
         const open = g.open[c >> 3] & (1 << (c & 7));
-        mapBase.data.set(open ? [58, 70, 84, 235] : [150, 172, 190, 255], (j * w + i) * 4);
+        const x = g.minX + (i * k + 0.5) * g.cell, z = g.minZ + (j * k + 0.5) * g.cell;
+        const water = deckAt && !deckAt([x, 1, z], [0, -1, 0]) && floorAt(g, x, z, 0, 99, 99) === null;
+        mapBase.data.set(water ? [16, 66, 98, 235] : open || (deckAt && floorAt(g, x, z, 0, 99, 99) !== null) ? [58, 70, 84, 235] : [150, 172, 190, 255], (j * w + i) * 4);
       }
     }
     void force;

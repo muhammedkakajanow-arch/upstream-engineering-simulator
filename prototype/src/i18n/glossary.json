@@ -129,6 +129,17 @@
   {"id": "gamma-ray", "en": "gamma ray", "ru": "гамма-каротаж"},
   {"id": "resistivity", "en": "resistivity", "ru": "сопротивление"},
   {"id": "onshore", "en": "onshore", "ru": "на суше", "note": "Name of the environment in Russian: «Суша»."},
-  {"id": "offshore", "en": "offshore", "ru": "морской, на море", "note": "Name of the environment in Russian: «Море»."}
+  {"id": "offshore", "en": "offshore", "ru": "морской, на море", "note": "Name of the environment in Russian: «Море»."},
+  {"id": "jackup-rig", "en": "jack-up rig", "ru": "самоподъёмная буровая установка", "ruAbbr": "СПБУ", "note": "Stands on the sea floor on legs; in the texts also «самоподъёмная буровая»."},
+  {"id": "jacking-system", "en": "jacking system", "ru": "подъёмное устройство"},
+  {"id": "spudcan", "en": "spudcan", "ru": "опорный башмак", "note": "Wide foot of a leg."},
+  {"id": "cantilever", "en": "cantilever", "ru": "выдвижная консоль", "note": "Carries the derrick out over the well."},
+  {"id": "hull", "en": "hull", "ru": "корпус"},
+  {"id": "seabed", "en": "seabed", "ru": "морское дно"},
+  {"id": "helideck", "en": "helideck", "ru": "вертолётная площадка"},
+  {"id": "lifeboat", "en": "lifeboat", "ru": "спасательная шлюпка"},
+  {"id": "pedestal-crane", "en": "pedestal crane", "ru": "палубный кран", "note": "Turns on a fixed column."},
+  {"id": "quarters", "en": "living quarters", "ru": "жилой блок", "note": "Offshore; on land «жилой городок»."},
+  {"id": "pipe-deck", "en": "pipe deck", "ru": "трубная палуба"}
  ]
 }

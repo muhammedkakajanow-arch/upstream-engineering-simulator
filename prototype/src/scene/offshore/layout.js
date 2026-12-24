@@ -7,5 +7,26 @@ export const WATER_DEPTH = 50;
 export const SEABED = SEA_LEVEL - WATER_DEPTH;
 
 /** Buoys [x, z, kind]. The first one hangs on a chain with depth marks, seen in the underwater view. */
-export const BUOYS = [[40, 34, 'marker'], [-64, 84, 'can'], [96, -58, 'marker'], [-104, -72, 'can']];
+export const BUOYS = [[30, 60, 'marker'], [-64, 84, 'can'], [96, -58, 'marker'], [-104, -72, 'can']];
 export const DEPTH_MARKS = [0, 10, 20, 30, 40, WATER_DEPTH];
+
+// ---- jack-up rig (1g.3), as built by tools/blender/build_jackup.py; test/jackup.test.js compares both
+export const LEGS = [[22, -23], [22, 23], [54, 0]]; // centres of the three legs, x and z
+export const LEG_RADIUS = 5.8; // from the centre of a leg to each of its three chords
+export const HULL = [[10, -28], [14, -32], [44, -32], [78, -15], [80, -12], [80, 12], [78, 15], [44, 32], [14, 32], [10, 28]];
+/** Steel at the water line [x, z, radius]: the chords of the legs and the pipe around the well. */
+export const POSTS = [[0, 0, 0.5], ...LEGS.flatMap(([x, z], i) => [0, 1, 2].map((k) => {
+  const a = (Math.PI * 2 * k) / 3 + [Math.PI / 2, -Math.PI / 2, 0][i];
+  return [x + Math.cos(a) * LEG_RADIUS, z - Math.sin(a) * LEG_RADIUS, 0.62];
+}))];
+/** Where the machines of the shared models (assets3d/equipment) stand on this rig, and their simple twins. */
+const at = (replaces, offset = [0, 0, 0]) => ({ offset, replaces });
+export const MACHINES = {
+  drill_floor: [at([])], drawworks: [at(['far_drawworks', 'far_fast_line'])], top_drive: [at(['top_drive'])], crown_block: [at(['far_crown'])],
+  standpipe_manifold: [at(['far_standpipe'])], bop_stack: [at(['far_bop'])],
+  shale_shaker: [at(['far_shaker']), at(['far_shaker2'], [-3, 0, 0])],
+  mud_pump: [-5.2, 0, 5.2].map((z, i) => at(['far_pump' + (i + 1)], [53.5, -7, z - 22.01])),
+  choke_manifold: [at(['far_choke'], [2.5, 0, 7])], accumulator: [at(['far_accumulator'], [2, 0, -2])],
+};
+/** Area of the light map: the hull with the drill floor, the helideck and a strip of sea. */
+export const DECK_AREA = { minX: -16, minZ: -42, maxX: 98, maxZ: 42 };

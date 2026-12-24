@@ -128,8 +128,8 @@ const FRAG_POOL = `
     vec4 fxT = texture2D(fxPool, fxUv);
     vec3 fxNn = normalize(vFxNrm);
     float fxH = vFxPos.y;
-    // R: lamps over the ground; G: lamps over the drill floor (7 m)
-    float fxLow = fxT.r * fxT.r * 4.0 * (1.0 - smoothstep(3.0, 11.0, fxH));
+    // R: lamps over the ground or the main deck and in the rooms below it; G: lamps over the drill floor (7 m)
+    float fxLow = fxT.r * fxT.r * 4.0 * (1.0 - smoothstep(3.0, 11.0, fxH)) * smoothstep(-9.0, -7.5, fxH);
     float fxHigh = fxT.g * fxT.g * 4.0 * smoothstep(6.2, 6.9, fxH) * (1.0 - smoothstep(9.0, 20.0, fxH));
     // mast floodlights: a soft column of light around the well axis
     float fxR = dot(vFxPos.xz, vFxPos.xz);
@@ -258,9 +258,10 @@ export function clearPools() {
   fxUniforms.fxPool.value = null;
 }
 
-export function createPoolTexture(lamps) {
+export function createPoolTexture(lamps, area = POOL_AREA) {
   lampList = lamps;
-  const m = bakeLightPools(lamps);
+  fxUniforms.fxPoolRect.value.set(area.minX, area.minZ, 1 / (area.maxX - area.minX), 1 / (area.maxZ - area.minZ));
+  const m = bakeLightPools(lamps, 192, area);
   const t = new THREE.DataTexture(m.data, m.width, m.height, THREE.RGBAFormat);
   t.magFilter = THREE.LinearFilter;
   t.minFilter = THREE.LinearFilter;
