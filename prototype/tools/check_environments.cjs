@@ -32,7 +32,7 @@ let failed = 0;
 const ok = (name, cond, info) => { if (!cond) failed += 1; console.log((cond ? 'ok   ' : 'FAIL ') + name + (cond ? '' : '  ' + JSON.stringify(info))); };
 
 (async () => {
-  const browser = await chromium.launch({ args: ['--ignore-gpu-blocklist', '--enable-unsafe-swiftshader'] });
+  const browser = await chromium.launch({ args: ['--ignore-gpu-blocklist', '--enable-unsafe-swiftshader', '--js-flags=--expose-gc'] });
   async function open(faults = {}, store = {}) {
     const s = await serve(faults);
     const c = await browser.newContext({ viewport: phone ? { width: 360, height: 760 } : { width: 1280, height: 760 }, hasTouch: phone, isMobile: phone });
@@ -77,6 +77,7 @@ const ok = (name, cond, info) => { if (!cond) failed += 1; console.log((cond ? '
   await t.p.waitForTimeout(600);
   await t.shot('home-onshore');
   const got = t.models().length;
+  await t.p.evaluate(() => { window.__OLD = new WeakRef(window.__USE_APP.scene.nav); });
   await t.pick('offshore');
   ok('the loading screen names the offshore environment', /Морская буровая/.test((await t.state()).boot.text), (await t.state()).boot);
   ok('the offshore environment opens', await t.ready('offshore'), [t.errors, await t.state()]);
@@ -88,6 +89,7 @@ const ok = (name, cond, info) => { if (!cond) failed += 1; console.log((cond ? '
   ok('no further onshore model was fetched', t.models().length === got, t.models().slice(got));
   ok('the onshore world has left the graphics memory', v.memory.geometries < before.memory.geometries / 10, [before.memory, v.memory]);
   await t.shot('home-offshore');
+  ok('nothing keeps the onshore world in memory', await t.p.evaluate(async () => { for (let i = 0; i < 8; i++) { window.gc(); await new Promise((r) => setTimeout(r, 60)); if (!window.__OLD.deref()) return true; } return false; }));
   await t.p.click('[data-start="explore"]');
   await t.p.waitForTimeout(2600);
   v = await t.state();

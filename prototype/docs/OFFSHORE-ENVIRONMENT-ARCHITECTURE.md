@@ -88,7 +88,25 @@ repeated parts, detailed machines only near the camera. Results per item are lis
 ## 8. Results
 
 ### 1g.1 (this item)
-MEASURES_1G1
+Measured in the work environment (4 cores, software rendering); comparisons are before / after on the same machine, **not phone performance**.
+
+| Measure | Before 1g.1 | After 1g.1 |
+|---|---|---|
+| Onshore picture, view of the whole site, medium | reference | mean difference 0.1 of 255 (same calls: 209, same triangles: 330 k) |
+| Onshore: loading screen closes, medium | 3.7 to 4.1 s, then the picture freezes for 1.5 to 2.4 s | 5.5 to 6.4 s, no freeze afterwards (longest pause 0.5 s) |
+| Onshore: fourth picture on the screen, medium | 6.1 to 7.3 s | 6.8 to 7.7 s |
+| Switch to Offshore / back to Onshore until usable, minimal | not possible | 0.4 s / 2.2 s |
+| Memory of the page after the start / after five switches, minimal | – | 30 MB / 28 to 31 MB (nothing piles up) |
+| Models in graphics memory onshore / offshore | – | 178 to 186 / 13 |
+| Application files (web) | 28.9 MB | 28.9 MB (+10 kB program, offshore part 2.4 kB) |
+
+Onshore starts a little later than before but does not freeze right after the start: programs for the graphics card are now built behind the loading screen in
+groups of 24 materials. Two faults were found by measuring and fixed: each preparation step drew everything again, and the name plates kept the old world in memory.
+
+Checks: `test/environments.test.js` (13), `tools/check_environments.cjs` (29 on phone and on desktop size: first start, switching, language, restart, quick changes,
+failures), all earlier browser checks (explore, training, geology, start-up), smoke test on the Android emulator goes Offshore and back.
+
+![Phone size: start page Onshore and Offshore, open sea, settings, failure](offshore-1g/1g1-phone.jpg)
 
 ## 9. Limits
 - Offshore is open water only until 1g.2 to 1g.5 are done; the start page says so.

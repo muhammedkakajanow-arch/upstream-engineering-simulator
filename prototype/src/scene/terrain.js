@@ -347,7 +347,7 @@ export function createSky() {
 
 /**
  * scenery: 0 none, 1 low, 2 full; mask: weathering mask of the tiers that use it. applySet(material, name, opts, repeat) adds the CC0 texture set.
- * Returns { group, setGrid(grid, tracks) }.
+ * Returns { group, setGrid(grid, tracks), dispose() }.
  */
 export function createTerrain({ applySet, scenery = 2, hole = null, mask = null }) {
   const natural = (sh) => patchGroundShader(sh, mask), worked = (sh) => patchGroundShader(sh, mask, true);
@@ -458,5 +458,6 @@ export function createTerrain({ applySet, scenery = 2, hole = null, mask = null 
   return {
     group,
     setGrid(grid, tracks) { shade.value.dispose(); shade.value = shadeTexture(padShade(grid, tracks)); },
+    dispose() { shade.value.dispose(); },
   };
 }

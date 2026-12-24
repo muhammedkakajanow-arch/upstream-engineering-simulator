@@ -74,6 +74,7 @@ export function createOnshoreWorld(shell, { files, tracker }) {
   const text = (buf) => JSON.parse(new TextDecoder().decode(buf));
   const all = async (jobs) => { const r = await Promise.allSettled(jobs); const bad = r.find((x) => x.status === 'rejected'); if (bad) throw bad.reason; return r.map((x) => x.value); };
   let shown = false;
+  let endMarkings = () => {}; // the plates follow the language as long as this world stands
   let rigBuilt = null;
   let run = 0;
 
@@ -101,6 +102,7 @@ export function createOnshoreWorld(shell, { files, tracker }) {
       markings.group.traverse((o) => { if (o.isMesh) applyWorldFx(o.material); });
       rig.add(markings.group);
       diag.markings = markings.stats;
+      endMarkings = markings.dispose;
       mainGlb.scene.traverse((o) => {
         const m = /^pump(\d)_rod(\d)/.exec(o.name);
         if (m && o.isMesh) rods.push({ obj: o, baseX: o.position.x, phase: (Number(m[2]) - 1) / 3 });
@@ -495,7 +497,7 @@ export function createOnshoreWorld(shell, { files, tracker }) {
     place: { ...ONSHORE_PLACE, heightAt: terrainHeight }, surfaces: ['paint', 'floor', 'grating', 'pad', 'ground', 'container', 'concrete'],
     load, before, after, applyTime, stage,
     roots: () => [site.well && site.well.group, site.pump && site.pump.group, ...(equipment && equipment.stage('bop_cut') ? [equipment.stage('bop_cut').group] : [])].filter(Boolean),
-    dispose() { run += 1; },
+    dispose() { run += 1; endMarkings(); if (terrain) terrain.dispose(); },
     resize(h) { if (site.glow) site.glow.uniforms.scale.value = h; },
     areas: ['hs-mast', 'hs-camp'],
     get people() { return site.crew ? site.crew.people : null; },

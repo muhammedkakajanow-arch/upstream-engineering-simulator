@@ -225,6 +225,7 @@ export function createScene(canvas) {
     highlight(null);
     if (director.mode === 'walk') director.leaveWalk();
     director.setGrid(null);
+    director.clearAt = () => true;
     const roots = [...(world && world.roots ? world.roots() : []), ...(geology ? Object.values(geology.groups) : []), ...surface.children];
     if (world && world.dispose) world.dispose();
     world = null;
@@ -387,13 +388,18 @@ export function createScene(canvas) {
   }
   const parallel = gl.getExtension('KHR_parallel_shader_compile') !== null && !tier.maxFps;
   let drawn = () => {}; // called by render() after every picture
+  const AT_ONCE = 24; // materials per step behind the loading screen: together they are built faster, the page still answers in between
   async function reveal(groups, covered = false) {
     if (parallel) for (const g of groups) g.visible = true;
     else {
       const byMaterial = new Map();
       for (const g of groups) g.traverse((o) => { if (o.isMesh && o.visible) { byMaterial.set(o.material, [...(byMaterial.get(o.material) || []), o]); o.visible = false; } });
       for (const g of groups) g.visible = true;
-      for (const list of byMaterial.values()) { for (const o of list) o.visible = true; if (covered) await drawSmall(); else await nextPicture(); }
+      const lists = [...byMaterial.values()], show = (list, on) => { for (const o of list) o.visible = on; };
+      if (covered) {
+        for (let k = 0; k < lists.length; k += AT_ONCE) { const part = lists.slice(k, k + AT_ONCE).flat(); show(part, true); await drawSmall(); show(part, false); }
+        show(lists.flat(), true);
+      } else for (const list of lists) { show(list, true); await nextPicture(); }
     }
     renderer.shadowMap.needsUpdate = true;
     if (covered) { if (!lost && !document.hidden) { resize(); renderer.render(scene, camera); } await yieldNow(); } else await nextPicture();
