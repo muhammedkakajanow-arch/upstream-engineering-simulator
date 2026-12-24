@@ -2,10 +2,12 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { QUALITY_TIERS } from '../src/core/quality.js';
-import { filesOf } from '../src/core/loadPlan.js';
+import { planOf } from '../src/core/loadPlan.js';
 import { bendOf, nearestPeople, poseWorker } from '../src/scene/crew.js';
 import { chooseCloseups, EQUIPMENT } from '../src/scene/equipment.js';
 import { nearestLamps } from '../src/scene/worldFx.js';
+
+const { filesOf } = planOf('onshore');
 
 // ROADMAP 1f.2: detailed people, lamps near the viewer, tools on the drill floor.
 const MODELS = fileURLToPath(new URL('../public/assets3d/models/', import.meta.url));

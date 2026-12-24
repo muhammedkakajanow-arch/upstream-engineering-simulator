@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 
 // The first screen is drawn by index.html before any script has arrived. Its few sentences come
 // from the same locale files as every other text; this plugin writes them into the page.
-const FIRST = ['title', 'subtitle', 'starting', 'slow', 'reload', 'appFailedTitle', 'appFailedText'];
+const FIRST = ['title', 'subtitle', 'subtitleOffshore', 'starting', 'slow', 'reload', 'appFailedTitle', 'appFailedText'];
 function bootTexts() {
   return {
     name: 'use-boot-texts',

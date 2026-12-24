@@ -1,0 +1,25 @@
+// What there is to explore and to learn in each environment (ROADMAP 1g.1). Pure data: the catalogue
+// of the places and how the views treat them. Lessons, tours and questions name places by their id,
+// so an id belongs to exactly one environment.
+import { HOTSPOTS } from './equipmentCatalogue.js';
+
+const list = (ids) => new Set(ids);
+
+export const CONTENT = {
+  onshore: {
+    hotspots: HOTSPOTS,
+    tours: ['site-tour', 'mud-path'], // the first one is offered in the bar
+    wells: true, // has the schematic well and the pump cutaway
+    see: list(['hs-mast', 'hs-drill-string', 'hs-gate', 'hs-water-pit', 'hs-pipe-rack', 'hs-flare', 'hs-camp', 'hs-crane']), // open structures: they hide nothing behind them
+    flat: list(['hs-drill-floor', 'hs-camp', 'hs-water-pit', 'hs-mud-tanks', 'hs-pipe-rack']), // seen from higher up
+    noWalk: list(['hs-flare', 'hs-crown-block', 'hs-racking-board', 'hs-top-drive', 'hs-mast']),
+    around: list(['hs-mast', 'hs-camp', 'hs-drill-floor']), // the walker stands inside these
+    floorOf: (y) => (y > 5 ? 7 : 0), // the walking level for a height
+    walkBelow: 9, // m; a view focus higher than this starts the walk at the entrance
+  },
+  // the catalogue of the offshore environment follows in 1g.6
+  offshore: {
+    hotspots: [], tours: [], wells: false, see: list([]), flat: list([]), noWalk: list([]), around: list([]), floorOf: () => 0, walkBelow: 9,
+  },
+};
+export const contentOf = (environment) => CONTENT[environment];

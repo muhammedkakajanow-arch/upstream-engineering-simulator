@@ -6,7 +6,7 @@ import {
   setHotspotsEnabled, hotspotView, placeOnScreen, declutter, PLACEMENT, LABEL_MAX, SITE_LIMITS, ANCHOR_SLACK_M,
   cardTexts, spokenTitle, textFaults,
 } from '../src/learn/hotspots.js';
-import { projectAnchors } from '../src/scene/rig.js';
+import { projectAnchors } from '../src/scene/shell.js';
 import { LANGS, DEFAULT_LANG, missing, setLang } from '../src/i18n/i18n.js';
 import { LOCALES } from '../src/i18n/locales/index.js';
 

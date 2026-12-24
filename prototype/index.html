@@ -14,14 +14,15 @@
       .boot-k { margin: 0; color: #3fd0ff; font-weight: 700; }
       .boot-bar { height: 8px; border-radius: 4px; background: #24313f; overflow: hidden; }
       .boot-bar i { display: block; height: 100%; width: 0; border-radius: 4px; background: #3fd0ff; }
-      .boot p { margin: 8px 0; }
+      .boot p { margin: 8px 0; } .boot p.boot-k { margin: 0; }
+      body[data-environment="offshore"] [data-only="onshore"], body:not([data-environment="offshore"]) [data-only="offshore"] { display: none !important; }
     </style>
   </head>
   <body data-step="home">
     <!-- loading screen (src/ui/loadScreen.js); the small script below works before the application -->
     <section id="boot" class="boot" role="dialog" aria-modal="true" aria-labelledby="bootTitle">
       <div class="boot-in">
-        <div class="boot-top"><p class="boot-k" data-t="boot.subtitle">Land drilling rig</p><div id="bootLang"></div></div>
+        <div class="boot-top"><p class="boot-k" data-only="onshore" data-t="boot.subtitle">Land drilling rig</p><p class="boot-k" data-only="offshore" data-t="boot.subtitleOffshore"></p><div id="bootLang"></div></div>
         <h1 id="bootTitle" data-t="boot.title">Upstream Engineering Simulator</h1>
         <div id="bootBar" class="boot-bar" role="progressbar" aria-labelledby="bootTitle" aria-valuemin="0" aria-valuemax="100"><i></i></div>
         <p id="bootCount" class="boot-count"></p>
@@ -37,7 +38,9 @@
         try { var s = localStorage.getItem('use.lang'); if (T[s]) lang = s; } catch (e) { /* storage blocked */ }
         var x = T[lang] || {}, $ = function (id) { return document.getElementById(id); };
         document.documentElement.lang = lang;
+        try { if (localStorage.getItem('use.environment') === 'offshore') document.body.dataset.environment = 'offshore'; } catch (e) { /* storage blocked */ }
         document.querySelector('[data-t="boot.subtitle"]').textContent = x.subtitle || '';
+        document.querySelector('[data-t="boot.subtitleOffshore"]').textContent = x.subtitleOffshore || '';
         $('bootNote').textContent = x.starting || '';
         function offer(title, text) {
           if (window.__USE_BOOTED) return;
@@ -66,6 +69,7 @@
     <!-- explorable site (src/app/explore.js): bars, sheet, walking controls -->
     <div id="topBar" class="topbar">
       <button id="xHome" class="round" type="button" data-t-label="ui.menu"></button>
+      <button id="xEnv" class="env-chip" type="button"><span></span></button>
       <span class="spacer"></span>
       <button id="hotspotToggle" class="round" type="button" data-t-label="ui.aria.markers" aria-pressed="true" hidden></button>
       <button id="xSearch" class="round" type="button" data-t-label="ui.search"></button>
@@ -147,25 +151,28 @@
       <div class="card">
         <div id="home">
           <div class="home-top"><p class="kicker" data-t="boot.title"></p><div id="homeLang"></div></div>
-          <h2 id="homeTitle" data-t="ui.home.title"></h2>
-          <button id="exploreModeBtn" class="primary hero" type="button" data-start="explore"><b data-t="ui.home.enter"></b> <span data-t="ui.home.enterText"></span></button>
-          <h3 class="home-h" data-t="ui.home.learn"></h3>
-          <div class="mode-choices">
+          <div id="homeEnv"></div>
+          <h2 id="homeTitle" data-only="onshore" data-t="ui.home.title"></h2>
+          <h2 id="homeTitleOffshore" data-only="offshore" data-t="ui.home.offshoreTitle"></h2>
+          <button id="exploreModeBtn" class="primary hero" type="button" data-start="explore"><b data-only="onshore" data-t="ui.home.enter"></b> <span data-only="onshore" data-t="ui.home.enterText"></span><b data-only="offshore" data-t="ui.home.offshoreEnter"></b> <span data-only="offshore" data-t="ui.home.offshoreEnterText"></span></button>
+          <p class="home-soon" data-only="offshore" data-t="ui.home.offshoreSoon"></p>
+          <h3 class="home-h" data-only="onshore" data-t="ui.home.learn"></h3>
+          <div class="mode-choices" data-only="onshore">
             <button class="mode-alt" type="button" data-start="mud-path"><b data-t="tours.mud-path.title"></b> <span data-t="ui.home.mudPathText"></span></button>
             <button class="mode-alt" type="button" data-start="site-tour"><b data-t="tours.site-tour.title"></b> <span data-t="ui.home.siteTourText"></span></button>
             <button class="mode-alt" type="button" data-start="geology"><b data-t="ui.home.geology"></b> <span data-t="ui.home.geologyText"></span></button>
             <button class="mode-alt" type="button" data-start="bit"><b data-t="ui.home.bit"></b> <span data-t="ui.home.bitText"></span></button>
           </div>
-          <h3 class="home-h" data-t="ui.home.practice"></h3>
-          <div class="mode-choices">
+          <h3 class="home-h" data-only="onshore" data-t="ui.home.practice"></h3>
+          <div class="mode-choices" data-only="onshore">
             <button class="mode-alt" type="button" data-start="ops"><b data-t="ui.home.ops"></b> <span data-t="ui.home.opsText"></span></button>
             <button class="mode-alt" type="button" data-start="console"><b data-t="ui.home.console"></b> <span data-t="ui.home.consoleText"></span></button>
             <button class="mode-alt" type="button" data-start="game"><b data-t="ui.home.game"></b> <span data-t="ui.home.gameText"></span></button>
             <button id="guidedModeBtn" class="mode-alt" type="button" data-mode="guided"><b data-t="ui.home.guided"></b> <span data-t="ui.home.guidedText"></span></button>
             <button id="freeModeBtn" class="mode-alt" type="button" data-mode="freePlay"><b data-t="ui.home.free"></b> <span data-t="ui.home.freeText"></span></button>
           </div>
-          <h3 class="home-h" data-t="ui.home.assess"></h3>
-          <div class="mode-choices">
+          <h3 class="home-h" data-only="onshore" data-t="ui.home.assess"></h3>
+          <div class="mode-choices" data-only="onshore">
             <button class="mode-alt" type="button" data-start="quiz"><b data-t="ui.home.quiz"></b> <span data-t="ui.home.quizText"></span></button>
           </div>
           <p class="disclaimer"><b data-t="ui.home.note"></b> <span data-t="ui.home.noteText"></span></p>

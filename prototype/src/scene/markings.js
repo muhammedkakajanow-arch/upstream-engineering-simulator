@@ -225,7 +225,7 @@ export function createMarkings({ anisotropy = 1 } = {}) {
     name: 'Markings', map: texture(atlas), roughness: 0.7, metalness: 0.0, polygonOffset: true, polygonOffsetFactor: -2,
   }));
   plates.receiveShadow = true;
-  onLang(() => { drawAtlas(atlas, PLATES, atlasLayout(PLATES)); plates.material.map.needsUpdate = true; });
+  const dispose = onLang(() => { drawAtlas(atlas, PLATES, atlasLayout(PLATES)); plates.material.map.needsUpdate = true; });
 
   const blot = canvas(256, 256);
   drawStain(blot);
@@ -245,5 +245,5 @@ export function createMarkings({ anisotropy = 1 } = {}) {
   stains.receiveShadow = true;
 
   group.add(plates, stains);
-  return { group, stats: { plates: PLATES.length, stripes: STRIPES.length, stains: STAINS.length, drawCalls: 2 } };
+  return { group, dispose, stats: { plates: PLATES.length, stripes: STRIPES.length, stains: STAINS.length, drawCalls: 2 } };
 }

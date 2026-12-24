@@ -12,7 +12,8 @@ export const PRIORITY_RANGE = { 1: 400, 2: 190, 3: 74 };
 export function createHotspotLayer({ state, onTap, doc = document, onChange = () => {} }) {
   const root = doc.getElementById('hotspotLayer');
   const toggle = doc.getElementById('hotspotToggle');
-  const markers = state.list.map((h) => {
+  let markers = [];
+  const makeMarker = (h) => {
     const el = doc.createElement('button');
     el.type = 'button';
     el.className = 'hotspot p' + h.priority;
@@ -29,7 +30,9 @@ export function createHotspotLayer({ state, onTap, doc = document, onChange = ()
     el.addEventListener('click', () => onTap(h.id));
     root.appendChild(el);
     return { item: h, id: h.id, priority: h.priority, labelW: 0, label, el, shown: false, text: false, left: NaN, top: NaN, opacity: NaN, scale: NaN };
-  });
+  };
+  function build() { root.replaceChildren(); markers = state.list.map(makeMarker); }
+  build();
 
   function name() { for (const m of markers) { m.label.textContent = m.item.label; m.el.setAttribute('aria-label', m.item.title); m.labelW = 32 + m.item.label.length * 7.5; } }
   name();
@@ -55,7 +58,7 @@ export function createHotspotLayer({ state, onTap, doc = document, onChange = ()
   function setActive(on) {
     if (on === active) return;
     active = on;
-    toggle.hidden = !on;
+    toggle.hidden = !on || !state.list.length;
     sync();
   }
   toggle.addEventListener('click', () => { setHotspotsEnabled(state, !state.enabled); sync(); });
@@ -103,6 +106,8 @@ export function createHotspotLayer({ state, onTap, doc = document, onChange = ()
   sync();
   return {
     update, sync,
+    /** New markers after state.list changed (another environment). */
+    rebuild() { build(); name(); sync(); },
     /** Screen rectangles of UI that markers must not show through. */
     setBlockers(rects) { blockers = rects.filter(Boolean).map((r) => ({ left: r.left, top: r.top, right: r.right, bottom: r.bottom })); },
     /** (item, projected) => boolean; null restores the default (everything above ground). */

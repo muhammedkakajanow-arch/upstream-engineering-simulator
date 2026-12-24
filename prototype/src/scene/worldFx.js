@@ -220,6 +220,15 @@ export function bakeLightPools(lamps, width = 192, area = POOL_AREA) {
   return { data, width, height };
 }
 
+/** No lamps: the light of an environment that is left must not fall into the next one. */
+export function clearPools() {
+  lampList = [];
+  for (const s of slots) { s.lamp = -1; s.w = 0; }
+  for (const v of fxUniforms.fxLampPos.value) v.w = 0;
+  if (fxUniforms.fxPool.value) fxUniforms.fxPool.value.dispose();
+  fxUniforms.fxPool.value = null;
+}
+
 export function createPoolTexture(lamps) {
   lampList = lamps;
   const m = bakeLightPools(lamps);

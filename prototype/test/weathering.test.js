@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
 import { generateWeatherData, weatherRuleFor, patchWeatherShader, applyWeathering } from '../src/scene/weathering.js';
 import { STAINS, STRIPES, PLATES, atlasLayout, buildPlateGeometry } from '../src/scene/markings.js';
-import { QUALITY_TIERS } from '../src/scene/rig.js';
+import { QUALITY_TIERS } from '../src/core/quality.js';
 
 describe('material weathering (ROADMAP 1b.2)', () => {
   it('generates the same RGBA mask for the same seed, using a wide range in every channel', () => {

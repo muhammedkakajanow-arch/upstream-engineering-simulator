@@ -5,7 +5,7 @@ import { INTERVALS, TRACKS, UNITS } from '../src/geo/model.js';
 import { SHAPES, keepApart, levelOf, quizOptions } from '../src/app/geology.js';
 import { ATLAS } from '../src/scene/geology/rocks.js';
 import { GEO_REACH, GEO_TIERS } from '../src/scene/geology/index.js';
-import { ON_DEMAND, PLANNED_FILES } from '../src/core/loadPlan.js';
+import { ON_DEMAND, planOf } from '../src/core/loadPlan.js';
 import { QUALITY_TIERS } from '../src/core/quality.js';
 import { INTENTS, parseRequest } from '../src/learn/assistant.js';
 import { seededRng } from '../src/learn/rng.js';
@@ -62,7 +62,7 @@ describe('pictures and models', () => {
     expect(Object.keys(GEO_REACH)).toEqual(['geo', 'bit', 'core']);
   });
   it('are not part of the start', () => {
-    for (const f of ON_DEMAND) expect(PLANNED_FILES).not.toContain(f);
+    for (const id of ['onshore', 'offshore']) for (const f of ON_DEMAND) expect(planOf(id).files).not.toContain(f);
     expect(ON_DEMAND.reduce((s, f) => s + file(f).length, 0)).toBeLessThan(4e6);
   });
   it.each(['bit_pdc', 'bit_cone'])('%s is one model with few materials and turning cones where they belong', (name) => {

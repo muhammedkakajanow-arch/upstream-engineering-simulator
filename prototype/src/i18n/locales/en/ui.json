@@ -48,7 +48,11 @@
   "geologyText": "Layers, folds, a fault and an oil trap in a block you can cut open",
   "bit": "Watch the bit cut rock",
   "bitText": "From one rock into the next, with two kinds of bit",
-  "opsText": "Operate pumps, valves, the shaker, the block and the cabin yourself"
+  "opsText": "Operate pumps, valves, the shaker, the block and the cabin yourself",
+  "offshoreTitle": "Offshore field",
+  "offshoreEnter": "Go out to sea",
+  "offshoreEnterText": "Fly over the open water",
+  "offshoreSoon": "This environment is being built: the drilling rig, the platform, the supply vessel and the lessons follow step by step. Onshore is complete."
  },
  "brief": {
   "kicker": "Guided lesson · Driller · about 2 minutes",
@@ -267,5 +271,12 @@
   "found": "{n} of {total}",
   "round": "Situation {n} of {total}",
   "before": "at the start: {v}"
+ },
+ "env": {
+  "label": "Environment",
+  "onshore": "Onshore",
+  "onshoreText": "Land drilling rig",
+  "offshore": "Offshore",
+  "offshoreText": "Rig and platform at sea"
  }
 }
