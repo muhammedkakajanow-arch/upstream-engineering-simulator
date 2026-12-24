@@ -1,0 +1,779 @@
+{
+ "areaHints": {
+  "drillfloor": "Look at the derrick or on the drill floor under it.",
+  "cantilever": "Look at the long beams that reach out over the edge of the hull.",
+  "rigdeck": "Look at the main deck and at the edge of the hull.",
+  "hull": "Look inside the hull, below the main deck.",
+  "living": "Look at the white block with the helideck.",
+  "lowerdeck": "Look on the lower deck.",
+  "processdeck": "Look on the middle deck.",
+  "topdeck": "Look on the upper deck.",
+  "sea": "Look outside the decks, close to the water."
+ },
+ "tours": {
+  "sea-tour": {
+   "title": "Get to know the offshore field",
+   "goal": "After this tour you will be able to tell a drilling rig from a production platform at sea and explain what holds each of them above the water.",
+   "intro": "Two installations stand here, and a ship works beside them. The rig drills wells, the platform brings up oil and gas. Let's look at both.",
+   "outro": "You have seen the whole field. Next, follow the mud on the drilling rig or the oil and gas on the platform.",
+   "stops": {
+    "sea-01-rig": {
+     "title": "Jack-up drilling rig",
+     "text": "This rig can move from place to place. Its hull floats like a ship while tugs tow it. On location the hull is lifted clear of the waves.",
+     "next": "What does it stand on?"
+    },
+    "sea-02-legs": {
+     "title": "Three legs",
+     "text": "Three lattice legs go down through the hull and the water. Wide feet at their ends press into the seabed. When the rig moves on, the legs are pulled up and tower above the deck.",
+     "next": "Let's see how the hull moves along the legs."
+    },
+    "sea-03-jacking": {
+     "title": "Jacking system",
+     "text": "Electric motors turn gear wheels, and the wheels climb along the teeth of the legs. That is how the hull goes up and down. The barge engineer controls it from the control room.",
+     "next": "Now to the place where the well is drilled."
+    },
+    "sea-04-cantilever": {
+     "title": "Cantilever",
+     "text": "Two long beams slide out over the edge of the hull and carry the derrick. So the rig can drill beside its hull. A small move is enough to reach the next well.",
+     "next": "The drill floor is at the outer end of the beams."
+    },
+    "sea-05-floor": {
+     "title": "Drill floor",
+     "text": "Here the work is much the same as on land. The drawworks raise and lower the drill string, and the top drive rotates it. The driller sits in the cabin at the edge of the floor.",
+     "next": "The work goes on day and night. Where do all these people live?"
+    },
+    "sea-06-quarters": {
+     "title": "Living quarters",
+     "text": "The crew stays on board for weeks. There are cabins, a dining room and a sick bay. One shift sleeps while the other one works.",
+     "next": "No road leads here. People arrive by air."
+    },
+    "sea-07-helideck": {
+     "title": "Helideck",
+     "text": "Helicopters bring people and urgent parts, and they can take a sick person to a hospital. The deck reaches out over the bow, far from the derrick.",
+     "next": "And what if everybody has to leave the rig?"
+    },
+    "sea-08-lifeboats": {
+     "title": "Lifeboats",
+     "text": "Closed boats hang on both sides of the deck. Their cabins protect people from waves and heat. The crew practices the way to the boats again and again.",
+     "next": "Now let's go over to the second installation."
+    },
+    "sea-09-wells": {
+     "title": "Production platform",
+     "text": "A platform stays in one place for many years. Its wells have already been drilled. They end here, under the valves of the christmas trees.",
+     "next": "Oil, gas and water come up together. They have to be separated."
+    },
+    "sea-10-separators": {
+     "title": "Separators",
+     "text": "In these vessels the mixture slows down and divides. Gas gathers at the top, water at the bottom, and oil stays between them. Then each of them goes its own way.",
+     "next": "There is also a way out for gas that cannot be used."
+    },
+    "sea-11-flare": {
+     "title": "Flare",
+     "text": "Gas that cannot be used burns at the tip of this long boom. It reaches far out over the sea, so the flame stays away from people and equipment.",
+     "next": "Somebody has to watch all this."
+    },
+    "sea-12-control": {
+     "title": "Control room",
+     "text": "Operators watch the wells and the machines on screens, day and night. If something goes wrong, they can shut the platform down from here. A fire wall separates this room from the process.",
+     "next": "Everything that people need here comes by sea."
+    },
+    "sea-13-vessel": {
+     "title": "Supply vessel",
+     "text": "The ship brings containers, pipe, water and fuel and takes waste back. It holds its place with its own thrusters while the crane works.",
+     "next": "One thing cannot be seen from above. Let's go under water."
+    },
+    "sea-14-jacket": {
+     "title": "Under the platform",
+     "text": "The decks stand on a steel lattice, the jacket. It reaches down to the seabed, and long piles nail it to the ground. Unlike the drilling rig, the platform is not meant to move.",
+     "next": "That was the last stop."
+    }
+   }
+  },
+  "sea-mud": {
+   "title": "Follow the mud at sea",
+   "goal": "After this tour you will be able to trace the path of the drilling mud on a jack-up rig and explain how it gets through the water and back.",
+   "intro": "The mud moves in a loop, just as on land. But here the loop is packed into a hull and crosses the sea.",
+   "outro": "The loop is closed. Check yourself: put the parts of the path in order.",
+   "stops": {
+    "smud-01-pits": {
+     "title": "Mud pits in the hull",
+     "text": "On land the tanks stand on the ground. Here they are built into the hull, below the main deck. The mud is stored and prepared in them.",
+     "next": "The pumps stand farther along, also inside the hull."
+    },
+    "smud-02-pumps": {
+     "title": "Mud pumps",
+     "text": "Pistons press the mud into a strong pipe at high pressure. Electric motors drive them. The electricity comes from the power plant of the rig.",
+     "next": "The mud now goes up to the drill floor."
+    },
+    "smud-03-standpipe": {
+     "title": "Standpipe and rotary hose",
+     "text": "The mud climbs along the derrick in the standpipe. At its top a flexible hose takes over, because the top drive travels up and down.",
+     "next": "The hose ends at the top drive."
+    },
+    "smud-04-top-drive": {
+     "title": "Top drive",
+     "text": "Here the mud enters the hollow drill string. The top drive rotates the string, and the mud flows down inside it at the same time.",
+     "next": "Now the string goes down through the water."
+    },
+    "smud-05-conductor": {
+     "title": "Through the water",
+     "text": "The drill string does not touch the sea. It runs inside this wide steel pipe, the conductor, from the rig down into the seabed.",
+     "next": "Let's follow it to the bottom of the sea."
+    },
+    "smud-06-seabed": {
+     "title": "Below the seabed",
+     "text": "The well goes on through the rock, down to the bit. There the mud picks up the pieces of rock and turns back. It rises outside the drill string, between the pipe and the wall of the well.",
+     "next": "Inside the conductor the mud comes back up through the water."
+    },
+    "smud-07-bop": {
+     "title": "Blowout preventers",
+     "text": "On this rig they stand above the water, below the drill floor. In normal work they are open, and the mud passes through them. How they work is not simulated here.",
+     "next": "Above them the mud leaves to the side."
+    },
+    "smud-08-shaker": {
+     "title": "Shale shakers",
+     "text": "The screens shake the pieces of rock out of the mud. The crew looks at them to learn what kind of rock the bit is in.",
+     "next": "The cleaned mud runs back down into the hull."
+    },
+    "smud-09-pits": {
+     "title": "Back in the pits",
+     "text": "The loop is closed. The crew watches the level here closely. If it changes without a reason, something may be happening in the well.",
+     "next": "The pumps take the mud in again, and the path starts over."
+    }
+   },
+   "check": {
+    "prompt": "Put the path of the mud in order: from the store in the hull down into the well and back.",
+    "hints": [
+     "The path begins where the mud is stored.",
+     "Next comes the machine that gives the mud its pressure.",
+     "Now the mud has to get up along the derrick.",
+     "Next the mud enters the rotating string.",
+     "From there it goes down, to the place where the rock begins.",
+     "On the way back the mud first passes the equipment that can close the well.",
+     "At the end the pieces of rock have to be taken out."
+    ],
+    "success": "All correct. The mud goes from the hull through the water into the rock and comes back to the screens."
+   }
+  },
+  "oil-path": {
+   "title": "Follow the oil and gas",
+   "goal": "After this tour you will be able to explain what happens to oil, gas and water between the well and the pipeline.",
+   "intro": "A production platform is a small factory above the sea. Let's follow what comes out of the wells until it leaves for the shore.",
+   "outro": "Oil, gas and water have all found their way. Check yourself: put the path of the oil in order.",
+   "stops": {
+    "oil-01-conductors": {
+     "title": "Up through the water",
+     "text": "The wells of this platform end on its deck, not on the seabed. Oil and gas rise inside these wide pipes. The pipes protect the wells from waves and currents.",
+     "next": "Let's come up to the lower deck."
+    },
+    "oil-02-wells": {
+     "title": "Christmas trees",
+     "text": "A set of valves stands on every well. It is called a christmas tree. It lets oil and gas out and can shut the well completely.",
+     "next": "The flows of all wells now come together."
+    },
+    "oil-03-manifold": {
+     "title": "Manifold",
+     "text": "Here the flows of all wells join. The valves can also send a single well aside, to the test separator. Then the crew sees how much that well gives.",
+     "next": "The mixture goes one deck up."
+    },
+    "oil-04-separators": {
+     "title": "Separators",
+     "text": "Oil, gas and water arrive mixed. In these large vessels they have time to divide. Gas gathers at the top, water at the bottom, and oil stays between them.",
+     "next": "First we follow the oil."
+    },
+    "oil-05-pumps": {
+     "title": "Export pumps",
+     "text": "These pumps stand on the lower deck. They give the oil the pressure that it needs for the long way through the pipeline.",
+     "next": "Before it leaves, the oil is measured."
+    },
+    "oil-06-metering": {
+     "title": "Oil metering",
+     "text": "Meters in the pipes show how much oil leaves the platform. The seller and the buyer must be able to trust this figure.",
+     "next": "The oil has one more stop on deck."
+    },
+    "oil-07-launcher": {
+     "title": "Pig launcher",
+     "text": "From time to time a cleaning tool, the pig, is put in here. The oil pushes it through the whole pipeline. On its way it scrapes the wax off the wall.",
+     "next": "That was the oil. Now back to the gas from the separators."
+    },
+    "oil-08-compressors": {
+     "title": "Gas compressors",
+     "text": "The gas needs more pressure for its way through the pipeline. The compressors squeeze it, and that makes it hot.",
+     "next": "So the gas has to be cooled."
+    },
+    "oil-09-coolers": {
+     "title": "Gas coolers",
+     "text": "The gas flows through thin tubes with ribs. Fans blow sea air past them, and the gas cools down.",
+     "next": "There is still moisture in the gas."
+    },
+    "oil-10-drying": {
+     "title": "Gas drying",
+     "text": "In this column the gas rises, and a liquid called glycol runs down against it. The glycol takes the moisture with it. Wet gas would bring rust and ice into the pipeline.",
+     "next": "The gas is ready. And what about the water?"
+    },
+    "oil-11-water": {
+     "title": "Produced water",
+     "text": "Water has come up together with the oil. Here the last drops of oil are taken out of it. Then the water goes into the sea or back into the rock.",
+     "next": "Now let's go down, to where oil and gas leave the platform."
+    },
+    "oil-12-pipeline": {
+     "title": "Pipelines on the seabed",
+     "text": "Two pipes go down a leg of the jacket and away along the seabed. One is for oil, the other one for gas. They reach the shore without a ship.",
+     "next": "This is where the work of the platform ends."
+    }
+   },
+   "check": {
+    "prompt": "Put the path of the oil in order: from the well to the way to the shore.",
+    "hints": [
+     "It begins where the oil arrives from below.",
+     "The flows from several places first have to join.",
+     "Then gas and water have to be taken out of the oil.",
+     "Now the oil needs pressure for the long way.",
+     "Before the oil leaves, somebody wants to know how much it is.",
+     "Next comes the place where a cleaning tool is put in.",
+     "At the end the oil leaves along the seabed."
+    ],
+    "success": "All correct. The oil leaves the well, loses its gas and water, gets pressure, is measured and goes to the shore."
+   }
+  }
+ },
+ "clues": {
+  "hs-ju-derrick": {
+   "name": "Find the derrick",
+   "clue": "Find the tower that carries the weight of the drill string",
+   "hint": "It stands beside the hull, at the outer end of the two long beams."
+  },
+  "hs-ju-crown": {
+   "name": "Find the crown block",
+   "clue": "Find the fixed wheels that the drilling line runs over",
+   "hint": "Look at the very top of the derrick, inside the yellow handrail."
+  },
+  "hs-ju-drawworks": {
+   "name": "Find the drawworks",
+   "clue": "Find the winch that raises and lowers the drill string",
+   "hint": "It is a blue machine with a large drum, next to the driller's cabin."
+  },
+  "hs-ju-top-drive": {
+   "name": "Find the top drive",
+   "clue": "Find the motor that rotates the drill string",
+   "hint": "It hangs inside the derrick, above the middle of the drill floor."
+  },
+  "hs-ju-cabin": {
+   "name": "Find the driller's cabin",
+   "clue": "Find the place from which drilling is controlled",
+   "hint": "It is a small white room with large windows on the drill floor."
+  },
+  "hs-ju-standpipe": {
+   "name": "Find the standpipe",
+   "clue": "Find the vertical pipe that carries mud up along the derrick",
+   "hint": "It is fixed to the derrick near the drawworks and has a flexible hose at its top."
+  },
+  "hs-ju-drill-floor": {
+   "name": "Find the drill floor",
+   "clue": "Find the work platform where the pipe goes down into the well",
+   "hint": "It lies at the foot of the derrick, inside its legs and around them."
+  },
+  "hs-ju-bop": {
+   "name": "Find the blowout preventers",
+   "clue": "Find the equipment that can close the well",
+   "hint": "It is red and stands on its own small deck, under the drill floor and above the water."
+  },
+  "hs-ju-cantilever": {
+   "name": "Find the cantilever",
+   "clue": "Find the long beams that slide out and bring the derrick over the well",
+   "hint": "They reach from the main deck over the edge of the hull. Pipe lies on top of them."
+  },
+  "hs-ju-pipe-deck": {
+   "name": "Find the pipe deck",
+   "clue": "Find the place where joints for the drill string and casing lie ready",
+   "hint": "It is the flat top of the two long beams, behind the derrick."
+  },
+  "hs-ju-shaker": {
+   "name": "Find the shale shakers",
+   "clue": "Find the machines that take the pieces of rock out of the mud",
+   "hint": "There are two of them, on a small deck at the side of the drill floor."
+  },
+  "hs-ju-mud-pits": {
+   "name": "Find the mud pits",
+   "clue": "Find the open tanks where the mud is stored and prepared",
+   "hint": "They are inside the hull, on the side of the derrick."
+  },
+  "hs-ju-mud-pumps": {
+   "name": "Find the mud pumps",
+   "clue": "Find the machines that send mud into the well under high pressure",
+   "hint": "They are blue and stand inside the hull, on the side of the living quarters."
+  },
+  "hs-ju-bulk-tanks": {
+   "name": "Find the bulk tanks",
+   "clue": "Find the place where dry powder for mud and cement is kept",
+   "hint": "They are tall white cylinders in a row on the main deck."
+  },
+  "hs-ju-choke": {
+   "name": "Find the choke manifold",
+   "clue": "Find the valves that hold back the flow when the preventers are closed",
+   "hint": "It is a low frame with red and yellow valves on the main deck, close to a leg of the rig."
+  },
+  "hs-ju-accumulator": {
+   "name": "Find the control unit of the blowout preventers",
+   "clue": "Find the place where hydraulic fluid is kept under pressure, ready to close the well",
+   "hint": "Look on the main deck for a frame with a row of red bottles."
+  },
+  "hs-ju-separator": {
+   "name": "Find the mud-gas separator",
+   "clue": "Find the vessel that takes gas out of the mud",
+   "hint": "It is a tall narrow cylinder at the edge of the main deck, not far from the choke manifold."
+  },
+  "hs-ju-burner": {
+   "name": "Find the burner boom",
+   "clue": "Find the long arm at whose end oil and gas go up in flames when a new well is tested",
+   "hint": "It is a red lattice that reaches out over the sea from the side of the rig."
+  },
+  "hs-ju-engines": {
+   "name": "Find the power plant",
+   "clue": "Find the place that makes electricity for the whole rig",
+   "hint": "Look on the main deck for a row of exhaust stacks near the white tanks."
+  },
+  "hs-ju-hull": {
+   "name": "Find the hull",
+   "clue": "Find the part that floats while tugs tow the rig",
+   "hint": "It is the wide body that carries everything else. Its sides are dark blue."
+  },
+  "hs-ju-legs": {
+   "name": "Find a leg of the rig",
+   "clue": "Find what holds the rig above the waves",
+   "hint": "There are three of them: tall lattice towers that pass through the deck."
+  },
+  "hs-ju-jacking": {
+   "name": "Find the jacking system",
+   "clue": "Find the machines that move the hull up and down along the legs",
+   "hint": "Look for yellow cases with many small motors around the foot of a leg."
+  },
+  "hs-ju-crane": {
+   "name": "Find a deck crane",
+   "clue": "Find the machine that lifts containers from a ship onto the rig",
+   "hint": "It stands on a thick white column at the edge of the main deck."
+  },
+  "hs-ju-quarters": {
+   "name": "Find the living quarters",
+   "clue": "Find the place where the crew sleeps and eats",
+   "hint": "It is the large white block at the bow."
+  },
+  "hs-ju-control": {
+   "name": "Find the control room",
+   "clue": "Find the place from which the crew watches the legs and the level of the hull",
+   "hint": "Look for a wide window high up on the living quarters, on the side of the derrick."
+  },
+  "hs-ju-helideck": {
+   "name": "Find the helideck",
+   "clue": "Find the place where people arrive by air",
+   "hint": "It is a green deck with a yellow circle, high above the bow."
+  },
+  "hs-ju-lifeboats": {
+   "name": "Find the lifeboats",
+   "clue": "Find what people use to leave the rig in danger",
+   "hint": "They are orange and hang at the edge of the deck, close to the living quarters."
+  },
+  "hs-pedestal-crane": {
+   "name": "Find the platform crane",
+   "clue": "Find the machine that takes containers from the ship and sets them down on deck",
+   "hint": "It stands on a thick white column at the edge of the upper deck."
+  },
+  "hs-landing-area": {
+   "name": "Find the cargo landing area",
+   "clue": "Find the free place where the crane sets its loads down",
+   "hint": "Look on the upper deck for a yellow frame painted on the green floor."
+  },
+  "hs-supply-vessel": {
+   "name": "Find the supply vessel",
+   "clue": "Find what brings containers, water and fuel to this place",
+   "hint": "It floats beside the decks and has a long open space behind its bridge."
+  },
+  "hs-pf-wells": {
+   "name": "Find the wells",
+   "clue": "Find the place where oil and gas come up from the seabed",
+   "hint": "Look for red sets of valves in two rows."
+  },
+  "hs-pf-well-panel": {
+   "name": "Find the wellhead control panel",
+   "clue": "Find the cabinet whose pressure holds the safety valves open",
+   "hint": "It is a wide gray cabinet with round gauges, at the end of the two rows of wells."
+  },
+  "hs-pf-manifold": {
+   "name": "Find the manifold",
+   "clue": "Find the pipes where the flows of all wells join",
+   "hint": "It lies on the floor beside the wells: long pipes with a row of valves."
+  },
+  "hs-pf-test-separator": {
+   "name": "Find the test separator",
+   "clue": "Find the vessel that shows how much a single well gives",
+   "hint": "It is a gray vessel on the lower deck. The larger ones for all wells are one deck higher."
+  },
+  "hs-pf-water": {
+   "name": "Find the water treatment",
+   "clue": "Find the equipment that catches the last drops of oil",
+   "hint": "Look for thick green tubes, one above the other."
+  },
+  "hs-pf-export-pumps": {
+   "name": "Find the export pumps",
+   "clue": "Find the machines that push the oil into the long pipeline",
+   "hint": "There are three of them side by side, with blue motors."
+  },
+  "hs-pf-metering": {
+   "name": "Find the oil metering",
+   "clue": "Find the place that shows how much oil leaves the platform",
+   "hint": "Look for several pipes side by side at the edge of the deck, next to the export pumps."
+  },
+  "hs-pf-launcher": {
+   "name": "Find the pig launcher",
+   "clue": "Find the place where a cleaning tool is put into the pipeline",
+   "hint": "It is a wide piece of pipe with a door at its end, at the edge of the lower deck."
+  },
+  "hs-pf-sea-pumps": {
+   "name": "Find the sea water pumps",
+   "clue": "Find the machines that bring cooling water up from the sea",
+   "hint": "Look at the edge of the deck for upright motors beside tall green filters."
+  },
+  "hs-pf-switch-room": {
+   "name": "Find the switch room",
+   "clue": "Find the place from which power is shared out to motors and lights",
+   "hint": "It is a closed room on the lower deck, on the side of the living quarters."
+  },
+  "hs-pf-fire-pump": {
+   "name": "Find the fire water pump",
+   "clue": "Find the machine that can fight a blaze even when the power is out",
+   "hint": "It is red, has its own engine and stands on the side of the living quarters."
+  },
+  "hs-pf-lifeboats": {
+   "name": "Find the lifeboats",
+   "clue": "Find what people use to leave the platform in danger",
+   "hint": "They are orange and hang at the edge of the lower deck, close to the living quarters."
+  },
+  "hs-pf-separators": {
+   "name": "Find the separators",
+   "clue": "Find the vessels in which oil, gas and water divide",
+   "hint": "They are large gray vessels lying side by side on the middle deck."
+  },
+  "hs-pf-exchangers": {
+   "name": "Find the heat exchangers",
+   "clue": "Find the vessels where cold sea water takes warmth away",
+   "hint": "Look beside the separators for two long blue vessels, one above the other."
+  },
+  "hs-pf-compressors": {
+   "name": "Find the gas compressors",
+   "clue": "Find the machines that squeeze the gas",
+   "hint": "They stand in a row on the middle deck, under the large fans of the upper deck."
+  },
+  "hs-pf-chemicals": {
+   "name": "Find the chemical tanks",
+   "clue": "Find the store of liquids against rust and wax",
+   "hint": "They are white boxes in steel frames at the edge of the middle deck."
+  },
+  "hs-pf-firewall": {
+   "name": "Find the fire wall",
+   "clue": "Find what divides the process from the rooms of the people",
+   "hint": "It is high and plain and goes across the whole platform."
+  },
+  "hs-pf-control": {
+   "name": "Find the control room",
+   "clue": "Find the place from which the whole platform is watched",
+   "hint": "It is a closed room on the middle deck, behind the fire wall."
+  },
+  "hs-pf-generators": {
+   "name": "Find the generators",
+   "clue": "Find the machines that make electricity for the platform",
+   "hint": "They are white boxes with a green stripe and tall stacks, behind the fire wall."
+  },
+  "hs-pf-coolers": {
+   "name": "Find the gas coolers",
+   "clue": "Find the fans that take heat out of the gas",
+   "hint": "It is a large flat box on legs on the upper deck."
+  },
+  "hs-pf-gas-drying": {
+   "name": "Find the gas drying column",
+   "clue": "Find the place where moisture is taken out of the gas",
+   "hint": "It is the tallest cylinder on the upper deck."
+  },
+  "hs-pf-flare": {
+   "name": "Find the flare",
+   "clue": "Find the place where gas that cannot be used is burned",
+   "hint": "Follow the long white lattice out over the sea. There is a flame at its tip."
+  },
+  "hs-pf-flare-drum": {
+   "name": "Find the flare drum",
+   "clue": "Find the vessel that catches drops before the gas goes to the flame",
+   "hint": "It is large and white and lies on the upper deck, at the foot of the long boom."
+  },
+  "hs-pf-quarters": {
+   "name": "Find the living quarters",
+   "clue": "Find the place where the crew sleeps and eats",
+   "hint": "It is the large white block at the end of the platform."
+  },
+  "hs-pf-helideck": {
+   "name": "Find the helideck",
+   "clue": "Find the place where people arrive by air",
+   "hint": "It is the highest open deck, green with a yellow circle."
+  },
+  "hs-pf-boat-landing": {
+   "name": "Find the boat landing",
+   "clue": "Find the place where people step over from a small vessel",
+   "hint": "Look low between the legs, just above the water."
+  }
+ },
+ "topics": {
+  "stand": "Standing in the sea",
+  "offdrill": "Drilling at sea",
+  "process": "Oil and gas process",
+  "safety": "Safety and rescue",
+  "supply": "Life and supply"
+ },
+ "questions": {
+  "sq-jackup-stands": {
+   "prompt": "What does a jack-up rig stand on while it drills?",
+   "options": [
+    "On legs that rest on the seabed",
+    "On anchors and chains, afloat",
+    "On a concrete island",
+    "On the deck of the supply vessel"
+   ],
+   "explain": "The hull climbs up its own legs until it is clear of the waves. It floats only while it is moved."
+  },
+  "sq-jacking": {
+   "prompt": "What moves the hull of the jack-up rig along its legs?",
+   "options": [
+    "Motors with gear wheels that grip the teeth of the legs",
+    "The deck cranes, which pull the hull up on their hooks one after another",
+    "The drawworks with the drilling line",
+    "The tide"
+   ],
+   "explain": "Around each leg stand cases with electric motors and gear wheels. The wheels climb along the teeth of the leg."
+  },
+  "sq-cantilever": {
+   "prompt": "What is the cantilever for?",
+   "options": [
+    "It brings the derrick over the well beside the hull",
+    "It carries the lifeboats",
+    "It breaks the waves before they reach the hull of the rig",
+    "It connects the rig to the shore"
+   ],
+   "explain": "The two beams slide out over the edge of the hull. A small move is enough to reach the next well."
+  },
+  "sq-bop-place": {
+   "prompt": "Where do the blowout preventers of this jack-up rig stand?",
+   "options": [
+    "Above the water, below the drill floor",
+    "On the seabed",
+    "At the top of the derrick",
+    "Inside the living quarters"
+   ],
+   "explain": "They stand on top of the pipe that comes up from the seabed. The crew can reach them without diving."
+  },
+  "sq-conductor": {
+   "prompt": "Why does a wide pipe lead from the drilling rig through the water into the seabed?",
+   "options": [
+    "It keeps the well apart from the sea",
+    "It holds the rig in its place",
+    "It brings drinking water on board",
+    "It cools the mud pumps"
+   ],
+   "explain": "The drill string runs inside the conductor pipe, and the mud comes back up inside it. So it does not get into the water."
+  },
+  "sq-jacket": {
+   "prompt": "What carries the decks of the production platform?",
+   "options": [
+    "A steel jacket that is nailed to the seabed with piles",
+    "Three legs that can be pulled up",
+    "Large floats under water",
+    "The pipelines"
+   ],
+   "explain": "The jacket passes the load down to the piles. The platform stays in one place for many years."
+  },
+  "sq-tree": {
+   "prompt": "What is a christmas tree on a production platform?",
+   "options": [
+    "A set of valves on top of a well",
+    "The lights along the flare boom",
+    "A stand for lifebuoys",
+    "The antenna mast"
+   ],
+   "explain": "It lets oil and gas out of the well in a controlled way and can shut the well completely."
+  },
+  "sq-separator": {
+   "prompt": "How are the layers arranged in a separator of the platform?",
+   "options": [
+    "Gas at the top, oil in the middle, water at the bottom",
+    "Water at the top, gas in the middle, oil at the bottom",
+    "Oil at the top, water in the middle, gas at the bottom",
+    "All three stay mixed"
+   ],
+   "explain": "The mixture slows down in the vessel. The lightest part rises and the heaviest one sinks."
+  },
+  "sq-pig": {
+   "prompt": "What is a pig in the language of pipeline workers?",
+   "options": [
+    "A cleaning tool that the oil pushes through the pipe",
+    "A pump that stands on the seabed",
+    "A valve that has got stuck and cannot be closed any more",
+    "A bend in the pipeline"
+   ],
+   "explain": "It is put in through the door of the launcher and scrapes wax and dirt off the wall on its way."
+  },
+  "sq-gas-dry": {
+   "prompt": "Why is gas dried before it goes into the pipeline?",
+   "options": [
+    "Moisture can cause rust and ice in the pipe",
+    "Dry gas smells better",
+    "Wet gas is too heavy to be measured at the platform",
+    "The compressors run only on dry gas"
+   ],
+   "explain": "In the column glycol runs down against the gas and takes the moisture with it."
+  },
+  "sq-fire-wall": {
+   "prompt": "What does the fire wall of the platform separate?",
+   "options": [
+    "The process from the control room and the living quarters",
+    "The upper deck from the lower deck",
+    "The oil from the gas",
+    "The platform from the supply vessel"
+   ],
+   "explain": "On one side are the wells and the oil and gas equipment, on the other side the people. In a fire the wall gives them time."
+  },
+  "sq-panel": {
+   "prompt": "What holds the safety valves of the wells open?",
+   "options": [
+    "Hydraulic pressure from the wellhead control panel",
+    "The weight of the christmas tree that stands on the well",
+    "A crew member at every valve",
+    "The flow of the oil"
+   ],
+   "explain": "If the pressure is lost, the valves close by themselves. That is the safe side."
+  },
+  "sq-thrusters": {
+   "prompt": "How does the supply vessel keep its place beside the platform?",
+   "options": [
+    "With its own thrusters",
+    "With the hook of the crane",
+    "With legs on the seabed",
+    "With the pipeline"
+   ],
+   "explain": "The thrusters push against wind and current while the crane takes cargo from the deck."
+  },
+  "sq-quarters-place": {
+   "prompt": "Why do the living quarters of the platform stand at its far end?",
+   "options": [
+    "To keep people as far as possible from the wells",
+    "To have a better view",
+    "To make the way to the pipeline as short as possible",
+    "To balance the flare boom"
+   ],
+   "explain": "The wells and the process are at the other end, and a fire wall stands between them."
+  },
+  "sq-order-weight": {
+   "prompt": "The hull has been lifted out of the water. Follow its weight from top to bottom.",
+   "explain": "The weight goes from the hull through the jacking system into the legs, and from their wide feet into the seabed."
+  },
+  "sq-order-mud": {
+   "prompt": "Put the path of the mud on the drilling rig in order, from the store to the drill string.",
+   "explain": "The pumps take the mud from the pits in the hull and press it through the standpipe up to the top drive."
+  },
+  "sq-order-oil": {
+   "prompt": "Put the path of the oil on the platform in order.",
+   "explain": "The flows of the wells join in the manifold. After the separators the oil is pumped through the meters into the pipeline."
+  },
+  "sq-order-gas": {
+   "prompt": "Put the path of the gas on the platform in order.",
+   "explain": "The gas from the separators is squeezed, cooled and dried. Then it is ready for the pipeline."
+  },
+  "sq-order-cargo": {
+   "prompt": "A container arrives by sea. Put its way in order.",
+   "explain": "The crane takes the container from the deck of the vessel and sets it down on the marked free place."
+  },
+  "sq-find-jacking": {
+   "prompt": "On the drilling rig, point out the machines that lift the hull.",
+   "explain": "This is the jacking system: yellow cases with motors around the legs."
+  },
+  "sq-find-bop": {
+   "prompt": "On the drilling rig, point out the equipment that closes the well.",
+   "explain": "The blowout preventers stand under the drill floor, above the water. The frame with the red bottles only supplies them with hydraulic fluid."
+  },
+  "sq-find-helideck": {
+   "prompt": "On the drilling rig, point out the place where people arrive by air.",
+   "explain": "The helideck reaches out over the bow, above the living quarters."
+  },
+  "sq-find-shaker": {
+   "prompt": "On the drilling rig, point out the machines that take pieces of rock out of the mud.",
+   "explain": "The shale shakers stand on a small deck at the side of the drill floor. The cleaned mud runs back into the hull."
+  },
+  "sq-find-wells": {
+   "prompt": "On the platform, point out the place where the wells end.",
+   "explain": "The red sets of valves on the lower deck are the christmas trees. One stands on every well."
+  },
+  "sq-find-flare": {
+   "prompt": "On the platform, point out the place where gas that cannot be used is burned.",
+   "explain": "The flare boom carries the flame far out over the sea, away from people and equipment."
+  },
+  "sq-find-crane": {
+   "prompt": "On the platform, point out the machine that takes cargo from the vessel.",
+   "explain": "The pedestal crane stands on a fixed column at the edge of the platform."
+  },
+  "sq-pits-rise": {
+   "prompt": "Training scenario. The pumps of the drilling rig run steadily, and nobody has added mud. Still, the level in the mud pits is rising. What can this mean?",
+   "options": [
+    "Fluid from the rock is flowing into the well",
+    "The shale shakers are too clean",
+    "The legs of the rig are sinking",
+    "The mud has become warmer while it was standing in the sun"
+   ],
+   "explain": "More comes back than goes in. This is a warning sign, and the crew takes it seriously at once. That is why the level is watched."
+  },
+  "sq-smoke": {
+   "prompt": "Training scenario. The electricity on the platform has failed, and there is smoke on the lower deck. Which pump can still give water?",
+   "options": [
+    "The fire water pump with its own diesel engine",
+    "The export pumps",
+    "The sea water pumps with electric motors",
+    "None of them"
+   ],
+   "explain": "The fire water pump does not depend on the generators. It presses sea water into the red ring of pipes around the decks."
+  },
+  "sq-panel-lost": {
+   "prompt": "Training scenario. A leak has emptied the hydraulic lines between the control panel and the wells. What do the safety valves of the wells do?",
+   "options": [
+    "They close by themselves",
+    "They open wide",
+    "They stay exactly as they were before",
+    "They begin to burn"
+   ],
+   "explain": "The pressure of the panel holds them open. Without it they close, and the wells are shut."
+  },
+  "sq-rough-sea": {
+   "prompt": "Training scenario. The waves are too high for the supply vessel, but an urgent spare part is needed. How can it still reach the platform?",
+   "options": [
+    "By helicopter, if the weather lets it fly",
+    "Through the pipeline",
+    "Along the flare boom",
+    "On the jack-up rig"
+   ],
+   "explain": "Heavy cargo has to wait for calmer sea. A helicopter can bring people and small urgent parts."
+  },
+  "sq-weak-well": {
+   "prompt": "Training scenario. The platform gives less oil than before. The crew wants to know which well has become weaker. What helps?",
+   "options": [
+    "Sending the wells to the test separator one after another",
+    "Closing the fire wall",
+    "Launching a pig",
+    "Turning on more fans to cool the gas from the wells better"
+   ],
+   "explain": "The manifold can send one well at a time to the test separator. It shows how much oil, gas and water that well gives."
+  },
+  "sq-move-on": {
+   "prompt": "Training scenario. The jack-up rig has finished its well and has to go to another place. What happens to its legs?",
+   "options": [
+    "They are pulled up when the hull floats",
+    "They stay in the seabed",
+    "They are cut off above the seabed",
+    "They are laid down on the deck"
+   ],
+   "explain": "First the hull goes down until it floats. Then the legs are pulled out of the seabed, and tugs tow the rig away."
+  }
+ }
+}

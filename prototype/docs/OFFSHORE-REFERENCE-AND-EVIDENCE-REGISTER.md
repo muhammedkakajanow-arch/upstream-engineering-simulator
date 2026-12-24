@@ -118,10 +118,19 @@ The search also showed web articles with limits for waves, motion and loads in c
 - General knowledge without an opened source (O15 and the parts named on the cards): who works at which machine, heat exchangers, chemicals, air coolers, generators, switch room, burner boom, helideck markings.
 - No number, rating, pressure, limit or procedure stands on a card. A test refuses digits in these texts.
 
+### Tours, game and self-check (1g.6b)
+- Built on the cards of 1g.6a and their statements: how a jack-up stands and lifts its hull (O1, O2, O5), cantilever (O4), jacket and piles (O6, O13), way of the product (O8, O10, O11, O20 to O23), wall and quarters
+  (O12), what a vessel brings and how it stays in its place (O9, O16).
+- General knowledge without an opened source (O15): tugs move the rig, a small shift of the cantilever reaches the next well, who watches the level of the hull, rising level in the pits as a warning sign,
+  valves of the wells that close when the pressure of the panel is lost, a fire pump with its own engine, testing one well at a time, legs pulled up after the hull floats.
+- The six reasoning questions are marked as training scenarios. They ask what something means or which equipment helps, never what a crew has to do. No number, limit or procedure stands in any text; a test refuses digits.
+- The self-check is not an exam and says so. It certifies nothing.
+
 ## 4. Open points for a specialist
 - Review the vessel beside the platform and the way of the load (1g.5a), above all the side on which a vessel would lie and where a load may pass.
 - Confirm the passages in [1] to [38] in the full documents before anything is raised to Class B.
 - Review the arrangement of the jack-up rig (1g.3), above all the way of the mud from the pits in the hull to the derrick and back.
 - Review the arrangement of the platform decks (1g.4): the order wells, manifold, separators, compressors, and what stands on the side of the quarters.
 - Review the lifting exercise (1g.5b): order of the steps, words, and whether an automatic stop in line with the load teaches a wrong expectation.
+- Review the tours and the 32 questions of 1g.6b, above all the way of the mud on the jack-up rig and the order oil metering, pig launcher, pipeline on the platform.
 - Review the 63 cards of 1g.6a, above all who works where (barge engineer or barge master at the jacking controls) and the general statements without a source (O15).

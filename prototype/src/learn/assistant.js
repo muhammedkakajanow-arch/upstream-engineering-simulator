@@ -20,7 +20,9 @@
 //            canOperate?: (itemId) => boolean, which items have a training mode (default: all),
 //            list?: the catalogue of the environment (default: land),
 //            station?: the installation where the visitor is; given only at sea,
-//            offers?: which of tour, find-game, quiz, console, geology there are here (default: all) }
+//            offers?: which of tour, find-game, quiz, console, geology there are here (default: all),
+//            tours?: { site, mud, oil?, platform? }, tour ids: around everything, along the mud, along the
+//            oil and gas, on the platform (default: the tours on land) }
 // Replies whose text would be wrong at sea have a second one there, with the key sea-….
 //
 // The texts are in src/i18n/locales/<lang>/assistant.json. What people may say is in
@@ -44,7 +46,7 @@ export const INTENTS = ['show', 'explain', 'who', 'operate', 'next', 'prev', 'st
   'station', 'dive', 'night', 'day', 'sound-on', 'sound-off', 'voice-on', 'voice-off', 'lang-en', 'lang-ru', 'repeat', 'help', 'unknown'];
 
 /** Fixed replies, always in the selected language. */
-export const REPLIES = bindText({}, 'assistant.replies', ['next', 'prev', 'noTour', 'stop', 'mud-path', 'site-tour', 'find-game', 'quiz', 'walk', 'console', 'noTraining', 'overview', 'geology', 'geology-bit', 'geology-core',
+export const REPLIES = bindText({}, 'assistant.replies', ['next', 'prev', 'noTour', 'stop', 'mud-path', 'site-tour', 'find-game', 'quiz', 'walk', 'console', 'noTraining', 'overview', 'sea-tour', 'sea-mud', 'oil-path', 'geology', 'geology-bit', 'geology-core',
   'night', 'day', 'sound-on', 'sound-off', 'voice-on', 'voice-off', 'lang-en', 'lang-ru', 'nothingToRepeat', 'help', 'hello', 'thanks', 'empty', 'noItem', 'noSuchItem', 'numbers', 'procedure',
   'control', 'notUnderstood', 'station-rig', 'station-platform', 'about-rig', 'about-platform', 'dive-down', 'dive-up', 'notHere', 'sea-hello', 'sea-help', 'sea-overview', 'sea-control', 'sea-notUnderstood']);
 
@@ -52,6 +54,7 @@ const CABIN = 'hs-driller-cabin';
 const lowerFirst = (s) => s.charAt(0).toLowerCase() + s.slice(1);
 const sentence = (s) => s.charAt(0).toUpperCase() + s.slice(1) + '.';
 const LAND = { list: HOTSPOTS, station: null };
+const LAND_TOURS = { site: 'site-tour', mud: 'mud-path' };
 const searchIn = ({ list, station }) => (tokens, limit, minScore) => searchCatalogue(tokens.join(' '), limit, minScore, { typing: false, list, station });
 
 /** Request rules by the words of the request itself, not by the selected language. */
@@ -173,6 +176,13 @@ export function parseRequest(text, context) {
   if (s.quiz) return offers('quiz') ? simple('quiz') : notHere();
   if (s.game) return offers('find-game') ? simple('find-game', REPLIES['find-game'], s.level) : notHere();
 
+  // ---- tours
+  const tours = ctx.tours || LAND_TOURS;
+  const tourTo = (kind) => (offers('tour') ? simple('tour', REPLIES[tours[kind]], tours[kind]) : notHere());
+  if (s.tour || s.introduces) return tourTo(s.mud ? 'mud' : tours.oil && s.oil ? 'oil' : station && rules.stationOf(tokens) === 'platform' ? 'platform' : 'site');
+  if (s.mudLoop) return tourTo('mud');
+  if (tours.oil && s.oilWay) return tourTo('oil');
+
   // ---- at sea: under water and up again, to the other installation
   if (station) {
     if (s.dive) return simple('dive', REPLIES['dive-' + s.dive], s.dive);
@@ -182,14 +192,6 @@ export function parseRequest(text, context) {
       return where === station ? simple('overview', tells || say('overview')) : simple('station', tells || REPLIES['station-' + where], where);
     }
   }
-
-  // ---- tours
-  if ((s.tour || s.introduces || s.mudLoop) && !offers('tour')) return notHere();
-  if (s.tour || s.introduces) {
-    const id = s.mud ? 'mud-path' : 'site-tour';
-    return simple('tour', REPLIES[id], id);
-  }
-  if (s.mudLoop) return simple('tour', REPLIES['mud-path'], 'mud-path');
 
   // ---- questions that must not be answered with a guess
   if (s.numbers) return unknown('numbers', REPLIES.numbers, named);
@@ -226,7 +228,7 @@ export function parseRequest(text, context) {
   if (s.purpose) return item ? explain(item, 'purpose') : noItem();
   if (s.parts || (s.partWord && item)) return item ? explain(item, 'parts') : noItem();
   if (s.wantsShow && item) return showReply(item);
-  if (s.wantsStory && wholeRig) return offers('tour') ? simple('tour', REPLIES['site-tour'], 'site-tour') : notHere();
+  if (s.wantsStory && wholeRig) return tourTo('site');
   if (item && (s.wantsStory || (named && s.asks))) return explain(item, 'about');
   if (s.wantsShow || s.wantsStory) return noItem();
   // only a name: show it

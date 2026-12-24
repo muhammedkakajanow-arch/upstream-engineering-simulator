@@ -120,7 +120,7 @@ One item per PR; a green PR may be merged into `develop` and the next item start
 - [x] 1g.5a Supply vessel beside the platform, pedestal cranes that move, a load on its way between both.
 - [x] 1g.5b Illustrative lifting exercise with the crane (Learn / Guided / Practice / Assess).
 - [x] 1g.6a Offshore exploration: places on both installations and under water with cards, search, helper, voice, markers and ways on foot, both languages.
-- [ ] 1g.6b Offshore learning: guided tours, find the equipment, self-check with offshore questions, start page.
+- [x] 1g.6b Offshore learning: guided tours, find the equipment, self-check with offshore questions, start page.
 - [ ] 1g.7 Geology below the sea floor through the shared model, phone checks, memory, APK size, regression, final report.
 
 ## Stage 2 — Kernel foundation (needs Gate A: ADR-03, 06, 09, 13, 14, 15)

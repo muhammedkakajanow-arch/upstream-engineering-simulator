@@ -13,6 +13,7 @@ export const CONTENT = {
     hotspots: HOTSPOTS, areas: AREAS,
     search: true,
     tours: ['site-tour', 'mud-path'], // the first one is offered in the bar
+    game: 'site', // which places the find-the-equipment game asks for (findGame.js)
     machines: SOURCES, // where the diesels and mud pumps can be heard
     wells: true, // has the schematic well and the pump cutaway
     see: list(['hs-mast', 'hs-drill-string', 'hs-gate', 'hs-water-pit', 'hs-pipe-rack', 'hs-flare', 'hs-camp', 'hs-crane']), // open structures: they hide nothing behind them
@@ -28,14 +29,16 @@ export const CONTENT = {
     decks: true, // several decks above each other: a walker is shown what stands on the same one
     sea: SEA_LEVEL, machines: { gens: [50, 2, 14.6], pumps: [39.5, -5.5, 0] },
     all: OFFSHORE_HOTSPOTS, hotspots: RIG_HOTSPOTS, areas: OFFSHORE_AREAS, search: true,
-    tours: [], offers: [], // tours, the game, the self-check at sea: 1g.6b; the ground below the sea: 1g.7
+    tours: ['sea-tour', 'sea-mud', 'oil-path'], game: 'rig',
+    asked: { site: 'sea-tour', mud: 'sea-mud', oil: 'oil-path', platform: 'oil-path' }, // which tour the helper starts
+    offers: ['tour', 'find-game', 'quiz'], // what the helper can start; the ground below the sea: 1g.7
     wells: false, flat: list([]),
     see: list(['hs-ju-derrick', 'hs-ju-hull', 'hs-ju-cantilever', 'hs-ju-legs', 'hs-ju-drill-floor', 'hs-ju-helideck', 'hs-pf-flare', 'hs-pf-helideck', 'hs-pf-firewall']),
     noWalk: list(['hs-ju-derrick', 'hs-ju-crown', 'hs-ju-top-drive', 'hs-ju-burner', 'hs-ju-control', 'hs-pf-flare', 'hs-supply-vessel']),
     around: list(['hs-ju-derrick', 'hs-ju-hull', 'hs-ju-drill-floor', 'hs-ju-cantilever', 'hs-ju-helideck', 'hs-landing-area', 'hs-pf-helideck']),
     floorOf: (y) => (y > 5.6 ? 7 : y > 3 ? 4.4 : y < -3 ? -7 : 0), walkBelow: 9,
     stations: {
-      platform: { hotspots: PLATFORM_HOTSPOTS, machines: { gens: [PLATFORM_AT[0] + 9.7, 8.5, PLATFORM_AT[2] + 5.4], pumps: null }, floorOf: (y) => (y > 12.5 ? 14 : y > 5.5 ? 7 : 0), walkBelow: 18 },
+      platform: { hotspots: PLATFORM_HOTSPOTS, tours: ['oil-path', 'sea-tour', 'sea-mud'], game: 'platform', machines: { gens: [PLATFORM_AT[0] + 9.7, 8.5, PLATFORM_AT[2] + 5.4], pumps: null }, floorOf: (y) => (y > 12.5 ? 14 : y > 5.5 ? 7 : 0), walkBelow: 18 },
     },
   },
 };

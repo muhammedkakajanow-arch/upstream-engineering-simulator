@@ -9,6 +9,8 @@
 // The state is a plain object changed in place, like the hotspot state. It holds ids only, and the
 // views build every sentence when they are called, so a running game survives a language change.
 import { HOTSPOTS, AREA_HINTS } from './equipmentCatalogue.js';
+import { OFFSHORE_HOTSPOTS, RIG_HOTSPOTS, PLATFORM_HOTSPOTS } from './offshoreCatalogue.js';
+import { RIG_CLUES, PLATFORM_CLUES, SEA_AREA_HINTS } from './offshoreLearning.js';
 import { spokenTitle } from './hotspots.js';
 import { shuffle } from './rng.js';
 import { unspeakable } from './speakable.js';
@@ -28,6 +30,16 @@ export const CLUES = Object.fromEntries([
   'hs-crane', 'hs-generators', 'hs-vfd-house', 'hs-fuel-tank', 'hs-chem-store', 'hs-warehouse', 'hs-workshop', 'hs-camp', 'hs-gate',
 ].map((id) => [id, bindText(ALSO[id] ? { accept: ALSO[id] } : {}, 'game.clues.' + id, ['name', 'clue', 'hint'])]));
 
+/** Where the game is played: on land or on one of the two installations at sea. */
+export const GAMES = {
+  site: { clues: CLUES, list: HOTSPOTS },
+  rig: { clues: RIG_CLUES, list: RIG_HOTSPOTS },
+  platform: { clues: PLATFORM_CLUES, list: PLATFORM_HOTSPOTS },
+};
+const EVERY_CLUE = { ...CLUES, ...RIG_CLUES, ...PLATFORM_CLUES };
+// inside the hull: from outside only a marker leads there, and the harder game shows no markers
+const outside = (item) => item.area !== 'hull';
+
 // share of tasks by function, and the least important priority that may be asked
 export const LEVELS = {
   easy: bindText({ count: 6, clueShare: 1 / 3, maxPriority: 2 }, 'game.levels.easy', ['title']),
@@ -41,7 +53,7 @@ const POINTS = [3, 2, 1]; // by the number of misses; a hint asked for counts li
 export let GAME_NOTE = t('game.note');
 onLang(() => { GAME_NOTE = t('game.note'); });
 
-const BY_ID = new Map(HOTSPOTS.map((h) => [h.id, h]));
+const BY_ID = new Map([...HOTSPOTS, ...OFFSHORE_HOTSPOTS].map((h) => [h.id, h]));
 
 /** Checks the task texts of the current language against the catalogue; returns a list of problems (empty = valid). */
 export function validateClues(clues = CLUES, list = HOTSPOTS) {
@@ -51,7 +63,7 @@ export function validateClues(clues = CLUES, list = HOTSPOTS) {
   for (const [id, c] of Object.entries(clues)) {
     const item = byId.get(id);
     if (!item) errors.push(id + ': not in the catalogue');
-    else if (item.underground) errors.push(id + ': underground items cannot be found on the surface');
+    else if (item.underground || item.wet) errors.push(id + ': ' + (item.wet ? 'items under water' : 'underground items') + ' cannot be found on the surface');
     for (const f of ['name', 'clue', 'hint']) {
       const text = c[f];
       if (typeof text !== 'string' || !text) errors.push(id + ': ' + f + ' is empty');
@@ -63,15 +75,16 @@ export function validateClues(clues = CLUES, list = HOTSPOTS) {
   }
   // every surface item is either a task of its own or an accepted twin of one
   const covered = new Set(Object.entries(clues).flatMap(([id, c]) => [id, ...(c.accept || [])]));
-  for (const h of list) if (!h.underground && !covered.has(h.id)) errors.push(h.id + ': has no task text');
+  for (const h of list) if (!h.underground && !h.wet && !covered.has(h.id)) errors.push(h.id + ': has no task text');
   return errors;
 }
 
 /** New game. Unknown levels fall back to 'easy'; count is limited to the tasks available. */
-export function createFindGame({ level = 'easy', rng = Math.random, count } = {}) {
+export function createFindGame({ level = 'easy', rng = Math.random, count, place = 'site' } = {}) {
   const key = Object.prototype.hasOwnProperty.call(LEVELS, level) ? level : 'easy';
   const L = LEVELS[key];
-  const pool = Object.keys(CLUES).filter((id) => BY_ID.get(id).priority <= L.maxPriority);
+  const { clues } = GAMES[place];
+  const pool = Object.keys(clues).filter((id) => BY_ID.get(id).priority <= L.maxPriority && (key === 'easy' || outside(BY_ID.get(id))));
   const wanted = Number.isFinite(count) ? Math.floor(count) : L.count;
   const n = Math.max(1, Math.min(wanted, pool.length));
   const ids = shuffle(pool, rng).slice(0, n);
@@ -79,10 +92,11 @@ export function createFindGame({ level = 'easy', rng = Math.random, count } = {}
   const kinds = shuffle(ids.map((_, i) => (i < nClue ? 'function' : 'name')), rng);
   return {
     level: key,
+    place,
     tasks: ids.map((id, i) => ({
       item: id,
       kind: kinds[i],
-      accept: [id, ...(CLUES[id].accept || [])],
+      accept: [id, ...(clues[id].accept || [])],
       misses: 0,
       hinted: false, // a hint was given on request ...
       strong: false, // ... and the stronger one too
@@ -95,11 +109,11 @@ export function createFindGame({ level = 'easy', rng = Math.random, count } = {}
   };
 }
 
-const promptOf = (task) => (task.kind === 'function' ? CLUES[task.item].clue : CLUES[task.item].name) + '.';
-const areaHint = (task) => AREA_HINTS[BY_ID.get(task.item).area];
+const promptOf = (task) => (task.kind === 'function' ? EVERY_CLUE[task.item].clue : EVERY_CLUE[task.item].name) + '.';
+const areaHint = (task) => { const item = BY_ID.get(task.item); return (item.station ? SEA_AREA_HINTS : AREA_HINTS)[item.area]; };
 /** What the learner has been told about the current task so far ('' before the first hint). */
 function hintsSoFar(task) {
-  if (task.misses >= 2 || task.strong) return CLUES[task.item].hint;
+  if (task.misses >= 2 || task.strong) return EVERY_CLUE[task.item].hint;
   return task.misses === 1 || task.hinted ? areaHint(task) : '';
 }
 
@@ -110,7 +124,7 @@ export function askHint(game) {
   const known = task.misses > 0 || task.hinted;
   task.hinted = true;
   task.strong = known;
-  return { text: known ? CLUES[task.item].hint : areaHint(task) };
+  return { text: known ? EVERY_CLUE[task.item].hint : areaHint(task) };
 }
 
 function moveOn(game) {
@@ -138,7 +152,7 @@ export function answer(game, itemId, { usedHint = false } = {}) {
   }
   task.misses += 1;
   if (task.misses < MAX_MISSES) {
-    return { ok: false, points: 0, text: t('game.wrong', { title: about(itemId).title, hint: task.misses === 1 ? areaHint(task) : CLUES[task.item].hint }) };
+    return { ok: false, points: 0, text: t('game.wrong', { title: about(itemId).title, hint: task.misses === 1 ? areaHint(task) : EVERY_CLUE[task.item].hint }) };
   }
   moveOn(game);
   return { ok: false, points: 0, reveal: task.item, text: t('game.reveal', about(task.item)) };

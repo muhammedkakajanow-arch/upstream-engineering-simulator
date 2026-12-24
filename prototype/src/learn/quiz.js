@@ -15,6 +15,8 @@
 // The state is a plain object changed in place, like the hotspot state. It holds ids only, and the
 // views build every sentence when they are called, so a running quiz survives a language change.
 import { HOTSPOTS } from './equipmentCatalogue.js';
+import { OFFSHORE_HOTSPOTS } from './offshoreCatalogue.js';
+import { SEA_QUESTIONS, SEA_TOPICS } from './offshoreLearning.js';
 import { shuffle, shuffleApart } from './rng.js';
 import { unspeakable } from './speakable.js';
 import { bindText, onLang, t } from '../i18n/i18n.js';
@@ -62,23 +64,27 @@ export const QUESTIONS = [
   { id: 'q-blackout', kind: 'reason', topic: 'power', review: ['hs-generators', 'hs-vfd-house', 'hs-fuel-tank'], key: 0 },
 ].map((q) => bindText(q, 'quiz.questions.' + q.id, q.key === undefined ? ['prompt', 'explain'] : ['prompt', 'options', 'explain']));
 
-const BY_ID = new Map(HOTSPOTS.map((h) => [h.id, h]));
+/** The questions of each environment; the ids of questions, topics and items are different everywhere. */
+export const BANKS = { onshore: QUESTIONS, offshore: SEA_QUESTIONS };
+const topicTitle = (id) => TOPICS[id] || SEA_TOPICS[id];
+
+const BY_ID = new Map([...HOTSPOTS, ...OFFSHORE_HOTSPOTS].map((h) => [h.id, h]));
 const hasOptions = (q) => q.kind === 'choice' || q.kind === 'reason';
 const OPTION_IDS = ['o0', 'o1', 'o2', 'o3']; // by position in the options text list
 const optionText = (q, id) => q.options[OPTION_IDS.indexOf(id)];
 
 /** Checks the question bank in the current language; returns a list of problems (empty = valid). */
-export function validateQuestions(bank = QUESTIONS, list = HOTSPOTS) {
+export function validateQuestions(bank = QUESTIONS, list = HOTSPOTS, topics = TOPICS) {
   const errors = [];
   const byId = new Map(list.map((h) => [h.id, h]));
   const seen = new Set();
   for (const q of bank) {
     const at = q.id || '(no id)';
-    if (!/^q-[a-z-]+$/.test(q.id || '')) errors.push(at + ': bad id');
+    if (!/^s?q-[a-z-]+$/.test(q.id || '')) errors.push(at + ': bad id');
     if (seen.has(q.id)) errors.push(at + ': duplicate id');
     seen.add(q.id);
     if (!KINDS.includes(q.kind)) errors.push(at + ': unknown kind ' + q.kind);
-    if (!Object.prototype.hasOwnProperty.call(TOPICS, q.topic)) errors.push(at + ': unknown topic ' + q.topic);
+    if (!Object.prototype.hasOwnProperty.call(topics, q.topic)) errors.push(at + ': unknown topic ' + q.topic);
     const texts = [['prompt', q.prompt], ['explain', q.explain], ...(q.options || []).map((o, i) => ['options[' + i + ']', o])];
     for (const [k, text] of texts) {
       if (typeof text !== 'string' || !text.trim()) errors.push(at + ': ' + k + ' is empty');
@@ -98,15 +104,15 @@ export function validateQuestions(bank = QUESTIONS, list = HOTSPOTS) {
     }
     if (q.kind === 'locate') {
       if (!Array.isArray(q.accept) || q.accept.length === 0) errors.push(at + ': accept is empty');
-      else if (q.accept.some((id) => byId.get(id)?.underground)) errors.push(at + ': underground items cannot be tapped on the surface');
+      else if (q.accept.some((id) => byId.get(id)?.underground || byId.get(id)?.wet)) errors.push(at + ': underground items cannot be tapped on the surface');
     }
   }
   return errors;
 }
 
 /** Picks n questions of one kind, taking topics that were used least so far. */
-function pick(kind, n, used, rng) {
-  const pool = shuffle(QUESTIONS.filter((q) => q.kind === kind), rng);
+function pick(bank, kind, n, used, rng) {
+  const pool = shuffle(bank.filter((q) => q.kind === kind), rng);
   const out = [];
   while (out.length < n && pool.length) {
     let best = 0;
@@ -118,11 +124,15 @@ function pick(kind, n, used, rng) {
   return out;
 }
 
-/** New quiz: a balanced mix of kinds and topics, about half of it 'choice'. */
-export function createQuiz({ rng = Math.random, count = 10 } = {}) {
+/**
+ * New quiz: a balanced mix of kinds and topics, about half of it 'choice'. missing: installations that
+ * are not there yet, so nothing can be pointed out on them.
+ */
+export function createQuiz({ rng = Math.random, count = 10, environment = 'onshore', missing = [] } = {}) {
+  const bank = BANKS[environment].filter((q) => q.kind !== 'locate' || !missing.includes(BY_ID.get(q.accept[0]).station));
   const wanted = Number.isFinite(count) ? Math.floor(count) : 10;
-  const n = Math.max(1, Math.min(wanted, QUESTIONS.length));
-  const have = (kind) => QUESTIONS.filter((q) => q.kind === kind).length;
+  const n = Math.max(1, Math.min(wanted, bank.length));
+  const have = (kind) => bank.filter((q) => q.kind === kind).length;
   const quota = {
     order: Math.min(have('order'), Math.round(n * 0.1)),
     locate: Math.min(have('locate'), Math.round(n * 0.2)),
@@ -135,7 +145,7 @@ export function createQuiz({ rng = Math.random, count = 10 } = {}) {
     for (const kind of ['reason', 'locate', 'order']) if (left > 0 && quota[kind] < have(kind)) { quota[kind] += 1; left -= 1; }
   }
   const used = {};
-  const chosen = ['order', 'locate', 'reason', 'choice'].flatMap((kind) => pick(kind, quota[kind], used, rng));
+  const chosen = ['order', 'locate', 'reason', 'choice'].flatMap((kind) => pick(bank, kind, quota[kind], used, rng));
   return {
     questions: shuffle(chosen, rng).map((q) => prepare(q, rng)),
     index: 0,
@@ -208,7 +218,8 @@ export function quizView(state) {
       id: cur.q.id,
       kind: cur.q.kind,
       topic: cur.q.topic,
-      topicTitle: TOPICS[cur.q.topic],
+      topicTitle: topicTitle(cur.q.topic),
+      station: cur.q.kind === 'locate' ? BY_ID.get(cur.q.accept[0]).station || null : null, // the installation on which it is asked
       prompt: cur.q.prompt,
       options: cur.options && cur.options.map((id) => ({ id, text: optionText(cur.q, id) })),
       cards: cur.cards && cur.cards.map((id) => ({ id, label: BY_ID.get(id).label, title: BY_ID.get(id).title })),
@@ -229,7 +240,7 @@ export function quizSummary(state) {
   const review = new Set();
   let correct = 0;
   for (const { q, correct: ok } of state.questions) {
-    const row = topics.get(q.topic) || { topic: q.topic, title: TOPICS[q.topic], correct: 0, total: 0 };
+    const row = topics.get(q.topic) || { topic: q.topic, title: topicTitle(q.topic), correct: 0, total: 0 };
     row.total += 1;
     if (ok) {
       row.correct += 1;
@@ -244,7 +255,7 @@ export function quizSummary(state) {
     count,
     scoreText: t('quiz.score', { correct, count }),
     text: t(share === 1 ? 'quiz.result.all' : share >= 0.7 ? 'quiz.result.good' : 'quiz.result.low'),
-    byTopic: Object.keys(TOPICS).filter((k) => topics.has(k)).map((k) => topics.get(k)),
+    byTopic: [...Object.keys(TOPICS), ...Object.keys(SEA_TOPICS)].filter((k) => topics.has(k)).map((k) => topics.get(k)),
     review: [...review],
     note: RESULT_NOTE,
   };

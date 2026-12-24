@@ -9,7 +9,7 @@ export const VIEW_HINTS = {
   ...OFFSHORE_VIEWS,
   'hs-ju-hull': { az: 5.4, el: 0.2, wide: 0.72 },
   'hs-ju-cantilever': { az: 5.5, el: 0.05, wide: 0.75 },
-  'hs-ju-mud-pits': { az: 1.35, el: 0.22, max: 13 },
+  'hs-ju-mud-pits': { az: 2.26, el: 0.27, max: 14.8 },
   'hs-ju-quarters': { az: 0.75, el: 0.16 },
   'hs-ju-conductor': { az: 4.71, el: 0.1, max: 24 },
   'hs-ju-seabed': { az: 0.5, el: 0.2, wide: 0.8 },

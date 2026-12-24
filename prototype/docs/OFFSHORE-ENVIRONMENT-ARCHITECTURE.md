@@ -18,7 +18,7 @@ or changes a Governance record. The full Stage 8 offshore simulator stays a sepa
 | Texture and model loader | one tracker for the life of the page | **small extension:** a "visit" per environment |
 | Navigation grid, picking, markers, search, card logic | independent of the site | reused; the catalogue is chosen per environment |
 | Languages, glossary, voice, sound | independent of the site | reused without change |
-| Lessons on machines (`ops`), tours, game, quiz, console | refer to onshore places | reused as they are, onshore; offshore content follows in 1g.5 and 1g.6 |
+| Lessons on machines (`ops`), tours, game, quiz, console | refer to onshore places | reused as they are, onshore; offshore content in 1g.5b and 1g.6b |
 | Geology (`src/geo`, `scene/geology`) | depth scale starts at ground level | reused; a location profile (water depth, sea floor) follows in 1g.7 |
 | Sea, seabed, jack-up, platform, vessel, cranes | missing | new, original geometry (1g.2 to 1g.5) |
 
@@ -335,14 +335,55 @@ installation alone and both together), `tools/check_offshore.cjs` parts `places`
 | Card of the piles (under water) | 9 / 30 k | 12 / 126 k (+8) |
 | Memory of the page | 29 MB (1g.5b: 29) | 47 MB (1g.5b: 47) |
 
-Application files (web) 38.50 → 38.63 MB, all of it texts and program; no new model or picture file. The APK size is entered with the next item.
+Application files (web) 38.50 → 38.63 MB, all of it texts and program; no new model or picture file. APK of this item: 22,214,991 bytes (1g.5b: 22,170,597; +44 kB).
 
 ![Places at sea: jacking system, mud pumps inside the hull, separators, piles under water, control room, on foot](offshore-1g/1g6a-places.jpg)
 
 ![On the phone: preventers, hull, wells, pipelines under water, control room, search](offshore-1g/1g6a-phone.jpg)
 
+### 1g.6b Offshore learning
+Learn, practise and check yourself now work at sea with the same modules as on land. Only the content is new; there is no second tour, game or quiz engine.
+
+| Part | Content at sea |
+|---|---|
+| Guided tours | **Get to know the offshore field** (14 stops, both installations, the vessel, under water), **Follow the mud at sea** (9 stops, from the hull through the water into the rock and back), **Follow the oil and gas** (12 stops, from the wells to the pipelines). The last two end with an ordering exercise |
+| Find the equipment | 56 task texts; played on the installation where the visitor is. The harder level shows no markers, so it leaves out the rooms inside the hull; what stands under water is never asked |
+| Self-check | 32 questions in five topics (how things stand in the sea, drilling, process, safety, supply); ten at a time: choice, order, "show it" and reasoning. A question that asks to show something takes the learner to the right installation first |
+| Start from an object | the card of a place lists the tours that come past it, in both environments; the tour begins at that stop |
+| Start page, helper | sections Learn, Practice and Check yourself for Offshore; the helper starts tours, game and self-check by voice or text ("follow the oil and gas"), and says that console and geology are on land |
+
+| File | What changed |
+|---|---|
+| `src/learn/offshoreLearning.js`, `offshoreLearning.json` (EN, RU) | new: the data and texts above |
+| `src/learn/tours.js`, `findGame.js`, `quiz.js` | look up tours, tasks and questions of both environments; the lists for land are unchanged, and so are their tests |
+| `src/learn/content.js` | which tours, which game and what the helper may start, per environment and installation |
+| `src/app/explore.js` | a lesson changes the installation, dives and comes up by itself; when the platform is still loading, the lesson waits and then begins |
+
+Checks: `test/offshoreLearning.test.js` applies the rules of the land lessons to the sea (short stops, texts that can be read aloud, neighbours in an order linked in the catalogue, clues that do not contain the
+name, the right option not recognisable by its length, every text in the file in use, both languages), `test/offshoreHelper.test.js` (requests for the lessons), `tools/check_offshore.cjs` part `learn`
+(every stop of all three tours in the picture, change of the installation, ordering exercise, game on both installations, ten questions, start from a card, start while the platform is still loading).
+
+Found by the checks and put right before the pull request: in most questions the right option was the longest one, wrong options were written out; the view of the mud pits showed a railing, now it shows the pits. With the button for the tours the bar at the
+bottom has six buttons at sea; on phones up to about 400 points wide their words were cut, now two words stand in two lines (checked at 360, 390 and 412 points in both languages).
+
+| Measure (software rendering, **not phone performance**) | minimal | high |
+|---|---|---|
+| First view of the drilling rig: draw calls / triangles | 164 / 345 k | 170 / 404 k (+115 calls for shadows) |
+| Heaviest stop measured: inside the hull (way of the mud, stop 2) | 118 / 331 k | 171 / 498 k (+139) |
+| Separators (way of the oil, stop 4) | 133 / 351 k | 143 / 462 k (+107) |
+| Under water (way of the mud, stop 6) | 11 / 105 k | 14 / 202 k (+7) |
+| Memory of the page after stops of all three tours on both installations | 31 MB | 54 MB |
+
+Memory in 1g.6a was read after four cards (29 / 47 MB); this time the way through both installations is longer, so the two values are not a like-for-like comparison. The memory of the graphics card is not measured.
+Application files (web) 38.63 → 38.73 MB, all of it texts and program; no new model or picture file.
+
+![Tours, game and self-check at sea: separators, below the seabed, export pumps, pipelines, find the test separator, question](offshore-1g/1g6b-tours.jpg)
+
+![On the phone, in Russian: start page, shale shakers, export pumps, game, question](offshore-1g/1g6b-phone.jpg)
+
 ## 9. Limits
-- Offshore has cards for 63 places and one exercise so far. Tours, the equipment game and the self-check follow in 1g.6b, the ground below the sea in 1g.7; the helper and the start page say so.
+- The ground below the sea follows in 1g.7; the helper and the start page say so. The driller's console and the exercises on pumps, preventers and pipe handling are on land; the machines at sea are the same models, so they are not repeated.
+- The tours show the way of the mud, oil and gas by words, places and (mud) moving arrows. At sea nothing is calculated: the platform has no process model.
 - One cannot walk on the vessel. It is seen from the platform and from outside.
 - The water is far clearer than real sea water, so that the whole height from the surface to the seabed can be seen; the application says this.
 - Frame rates come from software rendering in the work environment and say nothing about phones. A phone test is item 1b.6.

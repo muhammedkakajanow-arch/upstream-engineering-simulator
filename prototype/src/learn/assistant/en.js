@@ -33,7 +33,8 @@ const RIG = new Set(['rig', 'rigs', 'drilling', 'site', 'location', 'wellsite', 
 const ROLE = /^(drillers?|derrickhands?|derrickm[ae]n|floorhands?|floorm[ae]n|roughnecks?|toolpushers?|pushers?|mechanics?|electricians?|engineers?|welders?|guards?|geologists?|motorm[ae]n|riggers?|storekeepers?|operators?|loggers?|supervisors?|man|hand)$/;
 
 // Words that a question about the way of the mud may contain and still be about the whole loop.
-const MUD_LOOP = new Set(words('mud fluid fluids drilling flow flows flowing circulate circulates circulation circulating path route way loop cycle circuit journey surface return returns follow'));
+const MUD_LOOP = new Set(words('mud fluid fluids drilling flow flows flowing circulate circulates circulation circulating path route way loop cycle circuit journey surface return returns follow sea'));
+const OIL_WAY = new Set(words('oil gas path route way flow flows flowing journey return returns follow platform shore pipeline'));
 
 // Phrases in which a word does not mean what it means elsewhere.
 const CLEAN = [
@@ -84,7 +85,7 @@ export default {
     const notHere = is(/\b(dont|do not|cant|cannot|not)\b/);
     const english = is(/\benglish\b|английск/);
     const russian = is(/\brussian\b|русск/);
-    const tour = is(/\btours?\b|\bexcursion\b|\bwalk me through\b|\bshow me around\b|\bfollow the (mud|fluid)\b|\bget to know the (rig|site)\b/);
+    const tour = is(/\btours?\b|\bexcursion\b|\bwalk me through\b|\bshow me around\b|\bfollow the (mud|fluid|oil|gas)\b|\bget to know the (rig|site|offshore field)\b/);
     const game = is(/\bgames?\b/) || (!asks && is(/\b(play|playing)\b/)) || (is(/\b(find|search)\b/) && subject.length > 0 && subject.every((t) => t === 'equipment'));
     const quiz = is(/\bquiz(zes)?\b|\bexam(s|ination)?\b|\b(test|check|ask|quiz|examine|assess) (me|my|myself)\b|\b(a|the) test\b(?! separator)|^tests?$|\bknowledge (check|test)\b|\bself (check|test|assessment)\b/);
     const wantsStory = is(/\b(what|whats|tell|explain|describe|about|teach|learn|understand|more|details?|information|info|remind)\b|\bhow (does|do|is|are)\b.*\b(work|works|used|function|operate|do)\b/);
@@ -120,6 +121,8 @@ export default {
       day: is(/\b(day|daytime|daylight|morning|sunlight|too dark)\b/),
       quiz,
       mud,
+      oil: is(/\b(oil|gas)\b/),
+      oilWay: moves && subject.length > 0 && subject.every((t) => OIL_WAY.has(t)) && is(/\b(oil|gas)\b/),
       mudLoop: mud && moves && subject.every((t) => MUD_LOOP.has(t)),
       numbers: is(NUMBERS),
       procedure: is(PROCEDURE) && !learns && !aboutApp,

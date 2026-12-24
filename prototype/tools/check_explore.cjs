@@ -110,6 +110,16 @@ const lang = process.argv[4] || 'en';
   ok('the game ends with stars', (await ev(() => document.querySelectorAll('.stars .on').length)) >= 2, await st());
   await button('ui.close');
 
+  // a card starts the tours that come past the place
+  await ev(() => window.__USE_APP.explore.openItem('hs-bop'));
+  await p.waitForTimeout(400);
+  const past = await ev(() => [...document.querySelectorAll('#sheet [data-tour]')].map((b) => b.dataset.tour));
+  await ev(() => document.querySelector('#sheet [data-tour="mud-path"]').click());
+  await p.waitForTimeout(400);
+  ok('a card starts a tour at its own stop', past.join() === 'site-tour,mud-path' && (await ev(() => { const t = window.__USE_APP.explore.state.tour; return t && t.tourId + t.index; })) === 'mud-path8', past);
+  await ev(() => document.getElementById('sheetClose').click());
+  await p.waitForTimeout(300);
+
   // quiz: answer everything with the key
   await ev(() => window.__USE_APP.explore.startQuiz());
   const kinds = new Set();

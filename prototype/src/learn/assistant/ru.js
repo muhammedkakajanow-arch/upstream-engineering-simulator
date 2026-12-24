@@ -22,7 +22,8 @@ const ROLE_STEMS = ['бурильщик', 'помощник', 'помбур', '�
   'сварщик', 'машинист', 'дизелист', 'охранник', 'геолог', 'кладовщик'];
 
 // Words that a question about the way of the mud may contain and still be about the whole loop.
-const MUD_LOOP = ['раствор', 'буров', 'путь', 'круг', 'движ', 'циркул', 'ходит', 'проход', 'поднима', 'наверх', 'вниз'];
+const MUD_LOOP = ['раствор', 'буров', 'путь', 'круг', 'движ', 'циркул', 'ходит', 'проход', 'поднима', 'наверх', 'вниз', 'мор'];
+const OIL_WAY = ['нефт', 'газ', 'путь', 'движ', 'проход', 'поднима', 'идет', 'течет', 'платформ', 'берег'];
 
 const starts = (stems) => (t) => stems.some((s) => t.startsWith(s));
 
@@ -85,6 +86,8 @@ export default {
       day: word('день', 'дня', 'днем', 'утро', 'светло') || has('дневн'),
       quiz: has('викторин', 'экзам', 'квиз', 'опрос') || word('тест', 'тесты', 'тестирование') || (has('провер') && (word('меня', 'себя') || has('знан'))),
       mud,
+      oil: has('нефт') || word('газ', 'газа', 'газом', 'газу'),
+      oilWay: moves && subject.length > 0 && subject.every(starts(OIL_WAY)) && (has('нефт') || word('газ', 'газа')),
       mudLoop: mud && moves && subject.every(starts(MUD_LOOP)),
       numbers: word('сколько') || has('характеристик') || (quantity && word('какой', 'какая', 'какое', 'какие', 'каков', 'какова')),
       procedure: (Boolean(doing) && !whatNow) || phrase('порядок действий', 'техника безопасности', 'правила безопасности') || has('инструкц') || (act && word('как') && !has('науч')),
