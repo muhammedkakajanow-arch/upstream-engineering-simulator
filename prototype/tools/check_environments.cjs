@@ -28,7 +28,7 @@ const parts = chosen('switch,quick,failures');
   v = await t.state();
   ok('Offshore is marked, remembered and shown', v.pressed === 'offshore' && v.stored === 'offshore' && v.title === 'Морской промысел', v);
   ok('language and quality are untouched', v.lang === 'ru' && await t.p.evaluate(() => localStorage.getItem('use.lang') === 'ru' && localStorage.getItem('use.quality') === 'low'), v);
-  ok('only activities that exist offshore are offered', v.starts.join() === 'explore,lift', v.starts);
+  ok('only activities that exist offshore are offered', v.starts.join() === 'explore,sea-tour,sea-mud,oil-path,lift,game,quiz', v.starts);
   const landOnly = (list) => list.filter((f) => /props\/|models\/(rig_|site_)/.test(f)); // people, small parts and drilling machines serve both
   ok('no further model of the land rig was fetched', landOnly(t.models().slice(got)).length === 0, t.models().slice(got));
   const switched = v.memory.geometries;

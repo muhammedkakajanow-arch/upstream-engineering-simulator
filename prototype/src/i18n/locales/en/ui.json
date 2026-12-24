@@ -21,7 +21,7 @@
  "settings": "Settings",
  "zoomOut": "Zoom out",
  "zoomIn": "Zoom in",
- "wholeSite": "Whole site",
+ "wholeSite": "Whole view",
  "home": {
   "title": "Drilling site",
   "enter": "Enter the site",
@@ -52,7 +52,10 @@
   "offshoreTitle": "Offshore field",
   "offshoreEnter": "Go out to sea",
   "offshoreEnterText": "Get to know the drilling rig, the production platform and what stands under water, also on foot",
-  "offshoreSoon": "This environment is being built. The sea, both installations, the supply vessel, the explanations of the equipment and the first exercise are there; tours and more lessons follow step by step. Onshore is complete.",
+  "seaTourText": "Rig, platform, vessel and what holds them above the water",
+  "seaMudText": "From the hull through the water into the rock and back",
+  "oilPathText": "From the wells of the platform to the pipelines on the seabed",
+  "offshoreSoon": "The rock below the seabed comes next. The driller's console and most machine exercises are onshore.",
   "lift": "Lift from the supply vessel",
   "liftText": "Work the platform crane yourself: sling the load, lift it, set it down"
  },
@@ -102,6 +105,8 @@
   "who": "Who works here",
   "parts": "Main parts",
   "links": "Connected with",
+  "tours": "Start a tour from here",
+  "fromHere": "Begins at stop {progress}",
   "progress": "{n} of {total} explored",
   "show": "Show",
   "rock": "Bit in the rock",
@@ -175,7 +180,7 @@
  "again": "Again",
  "quiz": {
   "kicker": "Knowledge check · {progress}",
-  "locate": "Tap the equipment on the site itself. You can turn and zoom the view.",
+  "locate": "Tap the equipment itself. You can turn and zoom the view.",
   "answer": "Answer",
   "order": "Tap in order, starting with the first.",
   "rightOrder": "Right order: {text}.",
@@ -205,7 +210,7 @@
   "third": "Third person"
  },
  "fly": {
-  "touch": "Turn the site with one finger, zoom with two. Tap any equipment.",
+  "touch": "Turn the view with one finger, zoom with two. Tap any equipment.",
   "keys": "Turn with the mouse, zoom with the wheel, move with W A S D. Click any equipment."
  },
  "time": {

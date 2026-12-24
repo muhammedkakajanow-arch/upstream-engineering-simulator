@@ -9,7 +9,7 @@ import { allPlaces, contentOf, levelOf, onLevel } from '../learn/content.js';
 import { getEnvironment } from '../core/environments.js';
 import { ENVIRONMENT_ICON, environmentSwitch } from '../ui/environmentSwitch.js';
 import { openHotspot, closeHotspot, hotspotView, spokenTitle } from '../learn/hotspots.js';
-import { TOURS, createTour, tourView, nextStop, prevStop, createOrderTask, submitOrder } from '../learn/tours.js';
+import { createTour, tourOf, tourView, toursWith, nextStop, prevStop, goToStop, createOrderTask, submitOrder } from '../learn/tours.js';
 import { createFindGame, answer, askHint, gameView, GAME_NOTE } from '../learn/findGame.js';
 import { createQuiz, quizView, answerQuiz, nextQuestion, quizSummary, RESULT_NOTE } from '../learn/quiz.js';
 import { searchCatalogue } from '../learn/search.js';
@@ -66,6 +66,25 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     if (!first) usePlaces(content.hotspots);
   }
   useContent(true);
+  let soon = null; // a lesson that waits for its installation, which is still loading: { station, begin }
+  /** Changes the installation; what was going on there has ended before. */
+  function changeStation(id) {
+    if (scene.diving) scene.dive(false);
+    if (!scene.goTo(id)) return false;
+    useContent();
+    mapBase = null;
+    return true;
+  }
+  /**
+   * Runs `begin` on the installation of a place, at once or behind a short fade; false while that one is
+   * still loading: the lesson then starts by itself as soon as it can, unless the visitor does something else.
+   */
+  function there(item, begin) {
+    if (!elsewhere(item)) { begin(); return true; }
+    if (!scene.stations[item.station]) { soon = { station: item.station, begin }; toast(ui('station.wait')); return false; }
+    fade(() => { if (!elsewhere(item) || changeStation(item.station)) begin(); });
+    return true;
+  }
   const elsewhere = (item) => Boolean(scene && item.station && item.station !== scene.station);
   /** Where a place is: its area, and on which installation when there are several. */
   const whereIs = (item) => (item.station ? ui('station.' + item.station) + ' · ' : '') + content.areas[item.area];
@@ -168,6 +187,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
       h('details', {}, h('summary', {}, ui('card.parts')), h('dl', {}, item.parts.map((p) => [h('dt', {}, p.name), h('dd', {}, p.text)]))),
       h('h3', {}, ui('card.links')),
       h('div', { class: 'links' }, item.connects.map((c) => h('button', { type: 'button', class: 'link', onclick: () => openItem(c.to) }, icon('next'), h('span', {}, h('b', {}, byId.get(c.to).title), c.how)))),
+      onTours(id),
       h('p', { class: 'note' }, CLASS_NOTE), h('p', { class: 'progress' }, ui('card.progress', { n: v.viewed, total: v.total })),
     ], [training && getMode() === 'explore' && training.canOperate(id) ? btn(ui('card.train'), () => training.openMenu(training.moduleFor(id).id, id), 'main', 'gear') : null, btn(ui('card.show'), () => lookAt(item), training && training.canOperate(id) ? '' : 'main', 'target'), LIVE[id] && LIVE[id].pumps && getMode() === 'explore' ? btn(ui('card.inside'), () => openPump(), '', 'eye') : null, ROOMS[id] && getMode() === 'explore' ? btn(ui('card.enter'), () => goInside(id), '', 'walk') : null, listen, id === 'hs-bit' && getMode() === 'explore' ? btn(ui('card.rock'), () => geology.openDrill(), 'main', 'eye') : null, canWalkTo(item) && !ROOMS[id] ? btn(ui('card.walk'), () => walkTo(item), '', 'walk') : null], () => openItem(id, { fly: false, speak: false }));
     if (S.live.length) updateLive();
@@ -175,6 +195,12 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     layer.sync();
     if (move && getMode() === 'explore' && director.mode !== 'walk') lookAt(item);
     if (speak) voice.narrate(cardSpeech(item));
+  }
+  /** The guided tours that come past a place; they begin there. */
+  function onTours(id) {
+    const list = getMode() === 'explore' && !S.tour ? toursWith(id, content.tours) : [];
+    return list.length ? [h('h3', {}, ui('card.tours')), h('div', { class: 'links' }, list.map(({ tour, index }) => h('button', { type: 'button', class: 'link', data: { tour: tour.id }, onclick: () => startTour(tour.id, index) },
+      icon('next'), h('span', {}, h('b', {}, tour.title), ui('card.fromHere', { progress: t('tours.progress', { n: index + 1, count: tour.stops.length }) })))))] : null;
   }
   const cardSpeech = (item) => spokenTitle(item) + '. ' + item.what + ' ' + item.purpose;
 
@@ -277,11 +303,22 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     fade(() => { director.enterWalk({ faceItem: true, ...p }); if (director.walker && p.pitch) director.look(0, p.pitch); afterWalk(); if (then) then(); });
   }
   // ------------------------------------------------------------ tours
-  function startTour(id) {
+  function startTour(id, from = 0) {
     leaveActivities();
     enter();
-    S.tour = createTour(id);
-    showStop();
+    there(byId.get(tourOf(id).stops[from].item), () => {
+      S.tour = goToStop(createTour(id), from);
+      showStop();
+    });
+  }
+  /** To the next stop or back; the tours at sea change between the two installations. */
+  function turnStop(step) {
+    const run = S.tour, was = run.index;
+    step(run);
+    const v = tourView(run);
+    if (v.done) return endTour();
+    if (!there(byId.get(v.stop.item), () => { if (S.tour === run) showStop(); })) { run.index = was; soon = null; }
+    return undefined;
   }
   function showStop(still = false) {
     still = still === true; // also used as a click handler
@@ -297,7 +334,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
       item.underground ? h('p', { class: 'note' }, ui('tour.scale')) : null,
       h('p', { class: 'progress' }, ui('tour.class', { progress: v.progressText })),
     ], [
-      btn(ui('tour.back'), () => { prevStop(S.tour); showStop(); }, v.isFirst ? 'off' : '', 'prev'),
+      btn(ui('tour.back'), () => turnStop(prevStop), v.isFirst ? 'off' : '', 'prev'),
       voice.canSpeak() ? btn(ui('card.say'), () => voice.say(stopSpeech(stop)), '', 'voice') : null,
       btn(ui(v.isLast ? 'tour.finish' : 'tour.next'), advance, 'main', v.isLast ? 'check' : 'next'),
     ], () => showStop(true));
@@ -309,23 +346,21 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     syncButtons();
   }
   const stopSpeech = (s) => s.title + '. ' + (s.say || s.text) + ' ' + (s.next || '');
-  function advance() {
-    nextStop(S.tour);
-    const v = tourView(S.tour);
-    if (!v.done) return showStop();
+  const advance = () => turnStop(nextStop);
+  function endTour() {
     mark(null);
     closeHotspot(hotspots);
     layer.sync();
     const id = S.tour.tourId;
-    const canOrder = Boolean(TOURS[id].check);
-    const end = () => show('tour', TOURS[id].title, [h('h2', {}, ui('tour.done')), h('p', {}, TOURS[id].outro)], [
-      canOrder ? btn(ui('tour.order'), () => startOrder(id), 'main', 'check') : btn(TOURS['mud-path'].title, () => startTour('mud-path'), 'main', 'next'),
+    const tour = tourOf(id);
+    const other = content.tours.find((x) => x !== id);
+    const end = () => show('tour', tour.title, [h('h2', {}, ui('tour.done')), h('p', {}, tour.outro)], [
+      tour.check ? btn(ui('tour.order'), () => startOrder(id), 'main', 'check') : btn(tourOf(other).title, () => startTour(other), 'main', 'next'),
       btn(ui('tour.free'), stopTour, '', 'map')], end);
     end();
-    voice.narrate(v.tour.outro);
-    if (scene.underground) surfaceAgain(); else director.overview(fly(1.8));
+    voice.narrate(tour.outro);
+    if (scene.underground) surfaceAgain(); else if (scene.diving) fade(() => { scene.dive(false); syncButtons(); }); else director.overview(fly(1.8));
     syncButtons();
-    return undefined;
   }
   function stopTour() {
     S.tour = null;
@@ -361,7 +396,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     }, 'main', 'check');
     const slot = h('div');
     const again = () => { slot.replaceChildren(orderCards(task.cards, picked, () => { check.disabled = picked.length !== task.cards.length; })); check.disabled = picked.length !== task.cards.length; };
-    show('order', ui('order.kicker', { tour: TOURS[tourId].title }), [h('h2', {}, ui('order.title')), h('p', {}, task.prompt), slot, fb], [btn(ui('exit'), stopTour), check], () => startOrder(tourId, task, picked));
+    show('order', ui('order.kicker', { tour: tourOf(tourId).title }), [h('h2', {}, ui('order.title')), h('p', {}, task.prompt), slot, fb], [btn(ui('exit'), stopTour), check], () => startOrder(tourId, task, picked));
     again();
   }
 
@@ -370,7 +405,8 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     leaveActivities();
     enter();
     if (director.mode === 'walk') setWalk(false);
-    S.game = createFindGame({ level });
+    if (scene.diving) scene.dive(false);
+    S.game = createFindGame({ level, place: content.game });
     hideSheet();
     director.overview(fly(1.6));
     drawGame();
@@ -414,7 +450,9 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     leaveActivities();
     enter();
     if (director.mode === 'walk') setWalk(false);
-    S.quiz = createQuiz();
+    if (scene.diving) scene.dive(false);
+    const missing = Object.entries(scene.stations).filter(([, ready]) => !ready).map(([id]) => id);
+    S.quiz = createQuiz({ environment: getEnvironment(), missing });
     director.overview(fly(1.4));
     drawQuiz();
     syncButtons();
@@ -425,6 +463,12 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     const q = v.question;
     if (q.kind === 'locate' && !v.answered) {
       hideSheet();
+      if (q.station && q.station !== scene.station) { // it is asked on the other installation
+        const run = S.quiz;
+        hud(null);
+        fade(() => { if (S.quiz === run && changeStation(q.station)) { syncButtons(); drawQuiz(); } });
+        return undefined;
+      }
       hud([h('p', { class: 'hud-k' }, ui('quiz.kicker', { progress: v.progressText })), h('p', { class: 'hud-p' }, q.prompt), h('p', { class: 'hud-f' }, ui('quiz.locate'))], [btn(ui('exit'), stopQuiz, '', 'close')]);
       director.overview(fly(1.4));
       return undefined;
@@ -465,6 +509,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
   function stopQuiz() { S.quiz = null; hud(null); mark(null); hideSheet(); syncButtons(); }
 
   function leaveActivities() {
+    soon = null;
     S.tour = S.game = S.quiz = S.order = S.crew = null;
     voice.stop();
     hud(null);
@@ -508,16 +553,16 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     if (matchMedia('(pointer: fine)').matches) input.focus();
   }
   function run(text) {
-    const r = parseRequest(text, { openItem: hotspots.open, inTour: Boolean(S.tour), lastReply: S.lastReply, canOperate: training.canOperate, list: allPlaces(content), station: scene && scene.station, offers: content.offers });
+    const r = parseRequest(text, { openItem: hotspots.open, inTour: Boolean(S.tour), lastReply: S.lastReply, canOperate: training.canOperate, list: allPlaces(content), station: scene && scene.station, offers: content.offers, tours: content.asked });
     S.lastReply = r.reply;
     toast(r.reply);
     const speak = () => voice.narrate(r.reply);
     switch (r.intent) {
       case 'show': case 'explain': case 'who': if (r.itemId) openItem(r.itemId, { speak: false }); speak(); break;
       case 'next': if (S.tour) advance(); break;
-      case 'prev': if (S.tour) { prevStop(S.tour); showStop(); } break;
+      case 'prev': if (S.tour) turnStop(prevStop); break;
       case 'stop': leaveActivities(); break;
-      case 'tour': startTour(r.value || 'site-tour'); break;
+      case 'tour': startTour(r.value || content.tours[0]); break;
       case 'find-game': startGame(r.value || 'easy'); break;
       case 'quiz': startQuiz(); break;
       case 'walk': setWalk(true); break;
@@ -784,7 +829,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     if (!scene.stations[id]) { toast(ui('station.wait')); return; }
     leaveActivities();
     if (then && director.mode === 'walk') { director.leaveWalk(); afterWalk(); }
-    fade(() => { if (!scene.goTo(id)) return; useContent(); mapBase = null; syncButtons(); toast(ui('station.' + id)); if (then) then(); });
+    fade(() => { if (!changeStation(id)) return; syncButtons(); toast(ui('station.' + id)); if (then) then(); });
   }
   let stationsWere = '';
   function syncStations() {
@@ -807,7 +852,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
   for (const el of document.querySelectorAll('[data-start]')) el.addEventListener('click', () => {
     const w = el.dataset.start;
     if (w === 'explore') { leaveActivities(); enter(); director.overview(fly(2.2)); toast(ui(touch ? 'fly.touch' : 'fly.keys')); }
-    if (w === 'mud-path' || w === 'site-tour') startTour(w);
+    if (tourOf(w)) startTour(w);
     if (w === 'game') startGame('easy');
     if (w === 'quiz') startQuiz();
     if (w === 'console') training.start('cabin', 'console', 'hs-driller-cabin');
@@ -911,7 +956,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     scene, syncButtons, show, layout, btn, voice, fade, goInside, enter, reducedMotion, storage: localStore(),
     prepare() { leaveActivities(); if (director.mode === 'walk') { director.leaveWalk(); afterWalk(); } },
     /** A lesson that belongs to another installation (or above the water) begins there. */
-    visit(station) { if (scene.diving) scene.dive(false); if (station && scene.station !== station && scene.goTo(station)) { useContent(); mapBase = null; } },
+    visit(station) { if (station && scene.station !== station) changeStation(station); if (scene.diving) scene.dive(false); },
     onLeave(itemId) { hideSheet(); layer.sync(); syncButtons(); const it = byId.get(itemId); if (it && director.mode !== 'walk') lookAt(it, null, 0.9); },
     openCutaway: () => openPump(),
   });
@@ -942,7 +987,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
   function update(s, dt) {
     S.model = s.model;
     if (!scene) return;
-    scene.showFlow(getMode() !== 'explore' || training.flow || Boolean(S.tour && S.tour.tourId === 'mud-path'));
+    scene.showFlow(getMode() !== 'explore' || training.flow || Boolean(S.tour && /mud/.test(S.tour.tourId)));
     training.frame(dt);
     geology.frame(dt);
     const ex = getMode() === 'explore';
@@ -959,6 +1004,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     if (tick > 0.12) {
       tick = 0;
       if (JSON.stringify([scene.station, scene.stations]) !== stationsWere) syncStations();
+      if (soon && scene.stations[soon.station]) { const { station, begin } = soon; soon = null; fade(() => { if (scene.station === station || changeStation(station)) begin(); }); }
       if (S.live.length) updateLive();
       if (director.mode === 'walk') {
         const n = findNear();

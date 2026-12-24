@@ -1,5 +1,5 @@
 {
- "note": "This is a game for getting to know the rig. Points and stars do not measure professional knowledge.",
+ "note": "This is a game for getting to know the equipment. Points and stars do not measure professional knowledge.",
  "levels": {
   "easy": {
    "title": "Easy"
@@ -17,7 +17,7 @@
  "stars": {
   "1": "A good start. Read the cards in the list and play again.",
   "2": "Well done! You found almost everything on your own or with a small hint.",
-  "3": "Excellent! You know your way around the rig."
+  "3": "Excellent! You know your way around."
  },
  "clues": {
   "hs-mud-tanks": {

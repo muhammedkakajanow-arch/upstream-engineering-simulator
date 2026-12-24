@@ -14,9 +14,13 @@
 // check: the ordering exercise; hints[i] helps to find the item for place i without naming it.
 // Content class C: no numbers, no procedures. The texts can be spoken as written.
 //
+// TOURS are the tours on land; those at sea (offshoreLearning.js) are checked and played by the same code.
+//
 // The state is a plain object changed in place, like the hotspot state; every step function
 // also returns it.
 import { HOTSPOTS } from './equipmentCatalogue.js';
+import { OFFSHORE_HOTSPOTS } from './offshoreCatalogue.js';
+import { SEA_TOURS } from './offshoreLearning.js';
 import { textFaults } from './hotspots.js';
 import { shuffleApart } from './rng.js';
 import { bindText, getLang, raw, t } from '../i18n/i18n.js';
@@ -72,18 +76,22 @@ export const TOURS = {
 const TOUR_TEXTS = ['title', 'goal', 'intro', 'outro'];
 const STOP_TEXTS = ['title', 'text', 'say', 'next'];
 const CHECK_TEXTS = ['prompt', 'hints', 'success'];
-for (const tour of Object.values(TOURS)) {
-  const base = 'tours.' + tour.id;
+const ALL = { ...TOURS, ...SEA_TOURS };
+/** Any tour, on land or at sea, or undefined. */
+export const tourOf = (id) => (Object.prototype.hasOwnProperty.call(ALL, id) ? ALL[id] : undefined);
+const textsOf = (tours) => (tours === SEA_TOURS ? 'offshoreLearning.tours.' : 'tours.');
+for (const tour of Object.values(ALL)) {
+  const base = textsOf(SEA_TOURS[tour.id] ? SEA_TOURS : TOURS) + tour.id;
   bindText(tour, base, TOUR_TEXTS);
   for (const s of tour.stops) bindText(s, base + '.stops.' + s.id, STOP_TEXTS);
   if (tour.check) bindText(tour.check, base + '.check', CHECK_TEXTS);
 }
 
 /** Plain copy of the tours with the texts of one language, whatever language is selected. */
-export function toursIn(lang) {
+export function toursIn(lang, tours = TOURS) {
   const pick = (obj, texts, fields) => ({ ...obj, ...Object.fromEntries(fields.map((f) => [f, texts && texts[f]])) });
-  return Object.fromEntries(Object.entries(TOURS).map(([id, tour]) => {
-    const texts = raw('tours.' + id, lang) || {};
+  return Object.fromEntries(Object.entries(tours).map(([id, tour]) => {
+    const texts = raw(textsOf(tours) + id, lang) || {};
     const copy = pick(tour, texts, TOUR_TEXTS);
     copy.stops = tour.stops.map((s) => pick(s, texts.stops && texts.stops[s.id], STOP_TEXTS));
     if (tour.check) copy.check = pick(tour.check, texts.check, CHECK_TEXTS);
@@ -97,7 +105,7 @@ export function toursIn(lang) {
  * object is checked as it is.
  */
 export function validateTours(tours = TOURS, list = HOTSPOTS, lang = getLang()) {
-  if (tours === TOURS) tours = toursIn(lang);
+  if (tours === TOURS || tours === SEA_TOURS) tours = toursIn(lang, tours);
   const errors = [];
   const ids = new Set(list.map((h) => h.id));
   const stopIds = new Set();
@@ -136,13 +144,13 @@ export function validateTours(tours = TOURS, list = HOTSPOTS, lang = getLang()) 
 // --------------------------------------------------------------------------- tour state
 /** New tour at its first stop, or null for an unknown tour id. */
 export function createTour(tourId) {
-  if (!Object.prototype.hasOwnProperty.call(TOURS, tourId)) return null;
+  if (!tourOf(tourId)) return null;
   return { tourId, index: 0, done: false, completed: false, visited: new Set([0]) };
 }
 
 /** done: the tour is over; completed: it is over because the last stop was passed. */
 export function tourView(state) {
-  const tour = TOURS[state.tourId];
+  const tour = tourOf(state.tourId);
   const count = tour.stops.length;
   return {
     tour,
@@ -161,7 +169,7 @@ export function tourView(state) {
 /** Next stop; on the last stop it finishes the tour. */
 export function nextStop(state) {
   if (state.done) return state;
-  if (state.index === TOURS[state.tourId].stops.length - 1) {
+  if (state.index === tourOf(state.tourId).stops.length - 1) {
     state.done = true;
     state.completed = true;
     return state;
@@ -175,12 +183,17 @@ export function prevStop(state) {
 
 /** Jumps to a stop by index or stop id. Positions outside the tour and a finished tour change nothing. */
 export function goToStop(state, where) {
-  const { stops } = TOURS[state.tourId];
+  const { stops } = tourOf(state.tourId);
   const i = typeof where === 'string' ? stops.findIndex((s) => s.id === where) : where;
   if (state.done || !Number.isInteger(i) || i < 0 || i >= stops.length) return state;
   state.index = i;
   state.visited.add(i);
   return state;
+}
+
+/** Where an item is shown: [{ tour, index }] for the given tours, one entry per tour. */
+export function toursWith(itemId, tourIds) {
+  return tourIds.map((id) => ({ tour: tourOf(id), index: tourOf(id).stops.findIndex((s) => s.item === itemId) })).filter((x) => x.index >= 0);
 }
 
 /** Leaves the tour at any stop. */
@@ -190,14 +203,14 @@ export function endTour(state) {
 }
 
 // ----------------------------------------------------------------------- ordering exercise
-const BY_ID = new Map(HOTSPOTS.map((h) => [h.id, h]));
+const BY_ID = new Map([...HOTSPOTS, ...OFFSHORE_HOTSPOTS].map((h) => [h.id, h]));
 
 /**
  * Shuffled cards for the check of a tour (tour object or id); null when the tour has no check. The
  * task keeps ids only: its texts are read when they are asked for, so they follow the language.
  */
 export function createOrderTask(tour, rng = Math.random) {
-  const source = typeof tour === 'string' ? TOURS[tour] : tour;
+  const source = typeof tour === 'string' ? tourOf(tour) : tour;
   if (!source || !source.check) return null;
   const { check } = source;
   const shuffled = shuffleApart(check.items, rng);
