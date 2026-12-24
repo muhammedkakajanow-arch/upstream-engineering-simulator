@@ -15,17 +15,19 @@ const REACH = { minX: -120, maxX: 130, minZ: -90, maxZ: 170, minY: -34, maxY: 50
  * Where the camera belongs in an environment (1g.1): the two pictures of the whole installation, the
  * place where a walk begins (y: height of the floor there), how far the view may be moved (floor: the
  * lowest target above ground or sea, far: the greatest distance), the shadow box and the height of
- * ground or water under the camera.
+ * ground or water under the camera. ceiling: the camera stays below this height (under water);
+ * polar: the largest angle from the zenith, more than a right angle where one may look up from below.
  */
 export const ONSHORE_PLACE = { overview: OVERVIEW, portrait: OVERVIEW_PORTRAIT, startWalk: START_WALK, reach: REACH, floor: 0, far: 260, shadow: { half: 70, x: 0, y: 0, z: 4 }, heightAt: () => 0 };
 
+const LOW = Math.PI * 0.488; // the camera stays a little above its target
 const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 
 export function createCameraDirector(camera, canvas, place = ONSHORE_PLACE) {
   const controls = new OrbitControls(camera, canvas);
   controls.enableDamping = true;
   controls.dampingFactor = 0.09;
-  controls.maxPolarAngle = Math.PI * 0.488;
+  controls.maxPolarAngle = LOW;
   controls.minDistance = 2.2;
   controls.maxDistance = 260;
   controls.zoomSpeed = 0.9;
@@ -175,6 +177,7 @@ export function createCameraDirector(camera, canvas, place = ONSHORE_PLACE) {
     if (!underground) {
       const floor = place.heightAt(camera.position.x, camera.position.z) + 0.9;
       if (camera.position.y < floor) camera.position.y = floor;
+      if (place.ceiling !== undefined && camera.position.y > place.ceiling) camera.position.y = place.ceiling;
     }
   }
 
@@ -188,7 +191,7 @@ export function createCameraDirector(camera, canvas, place = ONSHORE_PLACE) {
     get third() { return third; },
     setGrid(g) { grid = g; },
     /** The camera belongs to another environment now. */
-    setPlace(p) { place = { ...ONSHORE_PLACE, ...p }; if (!underground) controls.maxDistance = place.far; },
+    setPlace(p) { place = { ...ONSHORE_PLACE, ...p }; if (!underground) { controls.maxDistance = place.far; controls.maxPolarAngle = place.polar || LOW; } },
     get place() { return place; },
     setThird(on) { third = Boolean(on); },
     /** limits of a stage without a site: { minY, near, far, side: largest angle to the left and right, polar: [least, largest] } */
@@ -200,7 +203,7 @@ export function createCameraDirector(camera, canvas, place = ONSHORE_PLACE) {
       controls.maxAzimuthAngle = on ? side : Infinity;
       controls.minAzimuthAngle = -controls.maxAzimuthAngle;
       controls.minPolarAngle = on ? polar[0] : 0;
-      controls.maxPolarAngle = on ? polar[1] : Math.PI * 0.488;
+      controls.maxPolarAngle = on ? polar[1] : place.polar || LOW;
     },
     look(dx, dy) { if (mode === 'walk') look(walker, dx, dy); },
     resize(w, h) {
@@ -258,7 +261,7 @@ export function createCameraDirector(camera, canvas, place = ONSHORE_PLACE) {
     moveFocus(point) {
       const off = v.subVectors(camera.position, controls.target).multiplyScalar(0.62);
       if (off.length() < 9) off.setLength(9);
-      flyTo({ pos: [point[0] + off.x, Math.max(2, point[1] + off.y), point[2] + off.z], target: point }, 1);
+      flyTo({ pos: [point[0] + off.x, Math.max(place.floor + 2, point[1] + off.y), point[2] + off.z], target: point }, 1);
     },
     dispose() { controls.dispose(); },
   };

@@ -41,6 +41,7 @@ export function createAmbience(win = window) {
       return { f, g };
     };
     const wind = loop(420, 0.6, 'bandpass');
+    const surf = loop(300, 0.3, 'lowpass');
     const diesel = ctx.createGain();
     diesel.gain.value = 0;
     const low = ctx.createBiquadFilter();
@@ -56,7 +57,7 @@ export function createAmbience(win = window) {
       o.connect(g).connect(low);
       o.start();
     }
-    nodes = { master, wind, diesel, noise };
+    nodes = { master, wind, surf, diesel, noise };
   }
   function burst(freq, dur, gain, type = 'lowpass') {
     const s = ctx.createBufferSource();
@@ -87,17 +88,21 @@ export function createAmbience(win = window) {
       }
       return on;
     },
-    /** s: { pos: [x, y, z], strokes, stride, walking, underground } */
+    /** s: { pos: [x, y, z], strokes, stride, walking, underground (or under water), sea: height of the sea or null, machines: the diesels and pumps of the rig run here } */
     update(s) {
       if (!on || !ctx) return;
       const t = ctx.currentTime;
       const dist = (p) => Math.hypot(s.pos[0] - p[0], s.pos[1] - p[1], s.pos[2] - p[2]);
       const k = s.underground ? 0.12 : 1;
-      nodes.diesel.gain.setTargetAtTime(0.36 * loudness(dist(SOURCES.gens), 11) * k, t, 0.3);
+      nodes.diesel.gain.setTargetAtTime((s.machines === false ? 0 : 0.36 * loudness(dist(SOURCES.gens), 11)) * k, t, 0.3);
       nodes.wind.g.gain.setTargetAtTime((0.05 + Math.min(0.12, s.pos[1] * 0.0022)) * (1 + 0.4 * Math.sin(t * 0.37)) * k, t, 0.5);
       nodes.wind.f.frequency.setTargetAtTime(380 + 140 * Math.sin(t * 0.23), t, 0.5);
+      // waves: two slow swells against each other; quieter from high up, dull under water
+      const sea = s.sea === null || s.sea === undefined ? 0 : 0.3 * loudness(Math.max(0, s.pos[1] - s.sea), 14) * (0.62 + 0.24 * Math.sin(t * 0.55) + 0.14 * Math.sin(t * 0.83 + 1));
+      nodes.surf.g.gain.setTargetAtTime(sea * (s.underground ? 0.45 : 1), t, 0.4);
+      nodes.surf.f.frequency.setTargetAtTime(s.underground ? 130 : 520, t, 0.4);
       const beat = Math.floor((s.strokes || 0) * 3); // three pistons
-      if (beat !== lastStroke) { lastStroke = beat; burst(150, 0.16, 0.5 * loudness(dist(SOURCES.pumps), 9) * k); }
+      if (beat !== lastStroke) { lastStroke = beat; burst(150, 0.16, (s.machines === false ? 0 : 0.5 * loudness(dist(SOURCES.pumps), 9)) * k); }
       const step = Math.floor((s.stride || 0) / 0.78);
       if (s.walking && step !== lastStep) { lastStep = step; burst(900, 0.09, 0.1, 'bandpass'); }
     },

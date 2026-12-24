@@ -108,6 +108,31 @@ failures), all earlier browser checks (explore, training, geology, start-up), sm
 
 ![Phone size: start page Onshore and Offshore, open sea, settings, failure](offshore-1g/1g1-phone.jpg)
 
+### 1g.2 Marine foundation
+| Part | File | How |
+|---|---|---|
+| Places and depths | `src/scene/offshore/layout.js` | one list for scene, camera, labels and tests |
+| Waves | `src/scene/offshore/waves.js` | sum of five waves; the same numbers move the sea (graphics card) and the buoys (program) |
+| Surface | `src/scene/offshore/sea.js` | one mesh, one draw call; mirrors the sky of the present time of day, shadows, foam on crests and around posts, seen from below as well |
+| Seabed | `src/scene/offshore/seabed.js` | uneven sand, stones, particles, shafts of light; drawn only under water |
+| Buoys, horizon | `src/scene/offshore/buoys.js` | four buoys that ride the waves, one chain with depth marks, far ships and a far platform |
+| Under water | `src/scene/offshore/index.js` | button *Under water*; own camera limits, fog, light; ends with the start page or a change of environment |
+| Steel in the water | `src/scene/worldFx.js` | wet band, growth and loss of colour with depth for every material offshore; the shaders of the land rig are unchanged (test) |
+
+| Measure (software rendering, **not phone performance**) | 1g.1 | 1g.2 |
+|---|---|---|
+| Draw calls / triangles above water, high | 2 / 1.3 k | 7 / 43 k |
+| Draw calls / triangles above water, minimal | 2 / 1.3 k | 6 / 9.5 k |
+| Under water, high | – | 9 / 127 k |
+| Switch to Offshore until usable, minimal | 0.4 s | 0.6 to 0.8 s |
+| Memory of the page after three switches | 28 to 31 MB | 30 to 31 MB |
+| Application files (web) | 28.92 MB | 28.94 MB (offshore program 20 kB; no new picture) |
+
+Checks: `test/marine.test.js` (10), `tools/check_offshore.cjs` (dive on phone and desktop size, all tiers), `tools/check_environments.cjs`.
+
+![Before (first picture) and after: open sea, under water with depth marks, day and sunset](offshore-1g/1g2-sea.jpg)
+
 ## 9. Limits
-- Offshore is open water only until 1g.2 to 1g.5 are done; the start page says so.
+- Offshore has no installation until 1g.3 to 1g.5 are done; the start page says so.
+- The water is far clearer than real sea water, so that the whole height from the surface to the seabed can be seen; the application says this.
 - Frame rates come from software rendering in the work environment and say nothing about phones. A phone test is item 1b.6.
