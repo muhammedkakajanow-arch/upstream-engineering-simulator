@@ -38,7 +38,7 @@ export function findViews(station, only = null) {
     const points = surfacePoints(tris, item.bounds, 160);
     if (!points.length) { console.log(item.id, 'NOTHING IN THE BOX'); continue; }
     let best = null;
-    for (const max of [0, 60, 40, 28, 20, 14, 10, 7]) {
+    for (const max of item.wet ? [40, 30, 22] : [0, 60, 40, 28, 20, 14, 10, 7]) { // farther away the water hides everything
       for (const el of item.wet ? [-0.12, 0.05, 0.2, 0.4] : [0.06, 0.14, 0.24, 0.36, 0.5, 0.7]) for (let k = 0; k < 24; k++) {
         const az = (k * Math.PI) / 12, hint = { az: Number(az.toFixed(2)), el, ...(max ? { max } : {}) };
         const poses = SCREENS.map((s) => poseOf(item, hint, s));

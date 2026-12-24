@@ -27,7 +27,7 @@
  "hs-ju-helideck": {"az":3.93,"el":0.7},
  "hs-ju-lifeboats": {"az":0,"el":0.36},
  "hs-ju-conductor": {"az":4.71,"el":0.2},
- "hs-ju-spudcans": {"az":0,"el":0.4},
+ "hs-ju-spudcans": {"az":0,"el":0.4,"max":40},
  "hs-pedestal-crane": {"az":2.88,"el":0.24,"max":28},
  "hs-landing-area": {"az":3.67,"el":0.7,"max":14},
  "hs-supply-vessel": {"az":6.02,"el":0.24},
@@ -57,8 +57,8 @@
  "hs-pf-quarters": {"az":5.76,"el":0.5},
  "hs-pf-helideck": {"az":1.05,"el":0.7},
  "hs-pf-boat-landing": {"az":3.67,"el":0.5},
- "hs-pf-jacket": {"az":2.09,"el":-0.12},
- "hs-pf-piles": {"az":4.45,"el":0.2},
- "hs-pf-conductors": {"az":4.45,"el":0.2},
- "hs-pf-pipeline": {"az":3.14,"el":0.2}
+ "hs-pf-jacket": {"az":2.36,"el":0.2,"max":40},
+ "hs-pf-piles": {"az":4.45,"el":0.2,"max":30},
+ "hs-pf-conductors": {"az":6.02,"el":0.05,"max":40},
+ "hs-pf-pipeline": {"az":3.14,"el":0.2,"max":40}
 }

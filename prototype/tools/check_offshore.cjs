@@ -337,7 +337,7 @@ const parts = chosen('dive,back,walk,platform,vessel,places,search,lift,repair,l
     await ev(() => window.__USE_APP.explore.training.leave());
     await t.p.waitForTimeout(500);
     ok('leaving gives the crane back to its film', await ev(() => !window.__USE_APP.scene.ops.running && !window.__USE_APP.explore.training.running && document.querySelectorAll('#opsLabels .part').length === 0 && !document.getElementById('sheet').getClientRects().length), await T());
-    ok('the platform has its markers and the switch for them', (await t.state()).markers === 3 && await ev(() => window.__USE_APP.hotspots.list.length === 3 && !document.getElementById('hotspotToggle').hidden), await t.state());
+    ok('the platform has its markers and the switch for them', (await t.state()).markers === 33 && await ev(() => window.__USE_APP.hotspots.list.every((h) => h.station === 'platform') && !document.getElementById('hotspotToggle').hidden), await t.state());
     await ev(() => window.__USE_APP.explore.openItem('hs-supply-vessel', { speak: false }));
     await t.p.waitForTimeout(600);
     ok('and the card of the vessel offers the lift', await ev(() => { const x = document.getElementById('sheet').innerText; return /Platform supply vessel/.test(x) && /Beside the platform/i.test(x) && /Operate/.test(x); }), await T());

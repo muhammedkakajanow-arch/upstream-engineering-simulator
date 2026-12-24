@@ -16,7 +16,7 @@ const grid = (name, [x, , z] = [0, 0, 0]) => { const b = readFileSync(OFFSHORE +
 const nav = { rig: grid('jackup'), platform: grid('platform', PLATFORM_AT) };
 
 // how much of the surface in the box is in sight at least where most of it is covered
-const COVERED = { 'hs-pf-switch-room': 0.015, 'hs-pf-control': 0.015, /* one wall and the door */ 'hs-ju-mud-pits': 0.02, /* tanks in a low room, seen from the walkway */ 'hs-ju-cantilever': 0.012 /* the pipe deck lies on it, half of it is above the hull */ };
+const COVERED = { 'hs-ju-hull': 0.007, /* most of its steel is inside: rooms, tanks, frames */ 'hs-ju-quarters': 0.035, /* floors and walls inside */ 'hs-pf-switch-room': 0.015, 'hs-pf-control': 0.015, /* one wall and the door */ 'hs-ju-mud-pits': 0.02, /* tanks in a low room, seen from the walkway */ 'hs-ju-cantilever': 0.012 /* the pipe deck lies on it, half of it is above the hull */ };
 
 describe('places at sea', () => {
   it('belong to the right installation', () => {
@@ -37,7 +37,8 @@ describe('places at sea', () => {
         if (h.id === 'hs-ju-seabed') { expect(points.length).toBe(0); continue; } // the ground is not part of a model
         expect(points.length, h.id + ' has something in its box').toBeGreaterThan(100);
         for (const screen of SCREENS) {
-          const { pos } = poseOf(h, hint, screen);
+          const { pos, dist } = poseOf(h, hint, screen);
+          if (h.wet) expect(dist, h.id + ' is not lost in the haze').toBeLessThan(41);
           expect(seen(scene, points, pos), h.id).toBeGreaterThan(COVERED[h.id] || 0.05);
           if (h.wet) { expect(pos[1], h.id).toBeLessThan(SEA_LEVEL - 2.9); expect(pos[1], h.id).toBeGreaterThan(SEABED + 1); }
           else expect(pos[1], h.id).toBeGreaterThan(SEA_LEVEL + 1.5);

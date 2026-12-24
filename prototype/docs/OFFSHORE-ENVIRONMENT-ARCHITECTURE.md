@@ -315,7 +315,7 @@ connections), search words, voice, view, way on foot. All in English and Russian
 | Catalogue | `src/learn/offshoreCatalogue.js`, `offshore.json` (EN, RU) | places with their installation, area, box and connections. Equipment that is the same as on land takes its text from the land catalogue, only what differs is written again. `wet` marks what stands under water, `floor` the deck from which a place is looked at when the rule would guess wrong |
 | Search | `src/learn/search.js` | any list of places; what stands on the installation of the visitor comes first, the other one is still found |
 | Helper | `src/learn/assistant.js`, `assistant/en.js`, `assistant/ru.js` | knows both installations and says so; "go to the platform", "take me under water", "back to the surface"; tells the visitor when something (a tour, the quiz, the console) is not at sea yet |
-| Views | `tools/view_hints.mjs`, `tools/ray_scene.mjs`, `src/nav/offshoreViews.json` | nearly everything at sea has a deck above it. The tool tries lines of sight through the committed models and writes for each place the direction and the distance from which most of it is seen; seven views are set by hand in `views.js` |
+| Views | `tools/view_hints.mjs`, `tools/ray_scene.mjs`, `src/nav/offshoreViews.json` | nearly everything at sea has a deck above it. The tool tries lines of sight through the committed models and writes for each place the direction and the distance from which most of it is seen; under water never farther than forty metres, because beyond that the haze hides everything; six views are set by hand in `views.js` |
 | Walking | `src/learn/content.js` (`onLevel`, `levelOf`), `src/nav/navGrid.js` (`standBeside`) | a walker sees markers of their own deck only, not of the decks above and below; "Walk there" ends beside the place on its deck |
 | Rooms | `src/nav/views.js` | one can go into the driller's cabin of the rig, the control room and the switch room of the platform |
 | Screen | `src/app/explore.js` | a place on the other installation takes the visitor there first; a place under water takes the camera down, one above it up again; under water only the markers of what stands there |
@@ -323,15 +323,23 @@ connections), search words, voice, view, way on foot. All in English and Russian
 Found by the checks and put right before the pull request: the box of the boat landing lay on the wrong side of the platform (no floor beside it); on phones the bar with the two installations covered the upper part of the
 picture, now the camera leaves room for it.
 
-Checks: `test/offshoreHelper.test.js` (search and helper: every place by title, label, every search word and by its name in a request, 75 requests in two languages, answers that can be read aloud, suggestions that work),
+Checks: `test/offshoreHelper.test.js` (search and helper: every place by title, label, every search word and by its name in a request, 67 requests in two languages, answers that can be read aloud, suggestions that work),
 `test/offshorePlaces.test.js` (each place is in sight from its view on phone and desktop, has a floor beside it, is shown on its own deck and not on others, rooms have a floor), `test/crane.test.js` (catalogue rules for each
 installation alone and both together), `tools/check_offshore.cjs` parts `places` and `search`.
 
-MEASURES
+| Measure (software rendering, **not phone performance**) | minimal | high |
+|---|---|---|
+| Drilling rig, first view: draw calls / triangles | 164 / 345 k | 170 / 404 k (+115 calls for shadows) |
+| Card of the mud pumps (inside the hull) | 117 / 328 k | 170 / 485 k (+139) |
+| Card of the separators | 133 / 351 k | 143 / 462 k (+107) |
+| Card of the piles (under water) | 9 / 30 k | 12 / 126 k (+8) |
+| Memory of the page | 29 MB (1g.5b: 29) | 47 MB (1g.5b: 47) |
 
-![Places at sea: card, separators, control room, piles, on foot, search](offshore-1g/1g6a-places.jpg)
+Application files (web) 38.50 → 38.63 MB, all of it texts and program; no new model or picture file. The APK size is entered with the next item.
 
-![On the phone](offshore-1g/1g6a-phone.jpg)
+![Places at sea: jacking system, mud pumps inside the hull, separators, piles under water, control room, on foot](offshore-1g/1g6a-places.jpg)
+
+![On the phone: preventers, hull, wells, pipelines under water, control room, search](offshore-1g/1g6a-phone.jpg)
 
 ## 9. Limits
 - Offshore has cards for 63 places and one exercise so far. Tours, the equipment game and the self-check follow in 1g.6b, the ground below the sea in 1g.7; the helper and the start page say so.
