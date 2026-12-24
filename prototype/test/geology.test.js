@@ -1,15 +1,20 @@
 import { afterEach, describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { INTERVALS, TRACKS, UNITS } from '../src/geo/model.js';
+import { BLOCK, INTERVALS, TRACKS, UNITS, WELL } from '../src/geo/model.js';
 import { SHAPES, keepApart, levelOf, quizOptions } from '../src/app/geology.js';
 import { ATLAS } from '../src/scene/geology/rocks.js';
 import { GEO_REACH, GEO_TIERS } from '../src/scene/geology/index.js';
+import * as THREE from 'three';
+import { BLOCK_VIEWS, M } from '../src/scene/geology/blockView.js';
+import { SEA_VIEWS, WATER, createSeaPlace } from '../src/scene/geology/sea.js';
+import { WATER_DEPTH } from '../src/scene/offshore/layout.js';
+import { CONTENT, allPlaces } from '../src/learn/content.js';
 import { ON_DEMAND, planOf } from '../src/core/loadPlan.js';
 import { QUALITY_TIERS } from '../src/core/quality.js';
 import { INTENTS, parseRequest } from '../src/learn/assistant.js';
 import { seededRng } from '../src/learn/rng.js';
-import { DEFAULT_LANG, LANGS, missing, setLang, t } from '../src/i18n/i18n.js';
+import { DEFAULT_LANG, LANGS, has, missing, raw, setLang, t } from '../src/i18n/i18n.js';
 
 afterEach(() => setLang(DEFAULT_LANG, { persist: false }));
 const file = (p) => readFileSync(fileURLToPath(new URL('../public/assets3d/' + p, import.meta.url)));
@@ -71,5 +76,53 @@ describe('pictures and models', () => {
     const tris = json.meshes.flatMap((m) => m.primitives).reduce((s, p) => s + json.accessors[p.indices].count / 3, 0);
     expect(tris).toBeLessThan(45000);
     expect(json.nodes.filter((n) => /^move_cone\d/.test(n.name)).length > 0).toBe(name === 'bit_cone');
+  });
+});
+
+describe('the same block below the sea', () => {
+  const place = createSeaPlace(), [water] = place.extras;
+  const M4 = new THREE.Matrix4(), at = new THREE.Vector3(), size = new THREE.Vector3(), q = new THREE.Quaternion();
+  const boxes = Array.from({ length: place.top.count }, (_, i) => { place.top.getMatrixAt(i, M4); M4.decompose(at, q, size); return { p: at.clone().add(new THREE.Vector3(place.at[0] / M, 0, -place.at[1] / M)), s: size.clone() }; });
+
+  it('has only texts that take the place of others, in both languages', () => {
+    const keys = (o, base = '') => Object.entries(o).flatMap(([k, v]) => (typeof v === 'string' ? [base + k] : keys(v, base + k + '.')));
+    const own = ['water', 'well.datum']; // nothing like it on land
+    for (const { id } of LANGS) for (const k of keys(raw('geology.sea', id))) {
+      expect(has('geology.' + k, id), k).toBe(!own.includes(k));
+      if (!own.includes(k)) expect(t('geology.sea.' + k, null, id), k).not.toBe(t('geology.' + k, null, id));
+    }
+    for (const { id } of LANGS) expect(t('geology.sea.note', null, id)).toMatch(id === 'en' ? /Class C.*no field data.*Water.*far too large/ : /Класс C.*не являются промысловыми данными.*Вода.*сильно увеличены/);
+  });
+  it('is covered with water from the cut to the back, until the first bed is taken off', () => {
+    const front = () => water.position.z + water.scale.z / 2, back = () => water.position.z - water.scale.z / 2;
+    for (const cut of [0, 200, 640]) {
+      place.shape(cut, 0);
+      expect(front()).toBeCloseTo(-cut / M, 1);
+      expect(back()).toBeCloseTo(-BLOCK.y1 / M, 6);
+      expect(water.visible).toBe(true);
+    }
+    expect([water.position.y - water.scale.y / 2, water.scale.y]).toEqual([0, WATER]);
+    place.shape(0, 0.2);
+    expect(water.material.uniforms.amount.value).toBeLessThan(1);
+    place.shape(0, 1);
+    expect(water.visible).toBe(false);
+  });
+  it('carries installations that stand on the seabed, reach above the water and stay on the block', () => {
+    for (const { p } of boxes) {
+      expect(p.x).toBeGreaterThan(BLOCK.x0 / M);
+      expect(p.x).toBeLessThan(BLOCK.x1 / M + 0.01);
+      expect(p.z).toBeGreaterThan(-BLOCK.y1 / M);
+      expect(p.y).toBeGreaterThan(-0.3);
+    }
+    const pipe = boxes.find(({ p, s: z }) => Math.abs(p.x - WELL.x / M) < 1e-6 && Math.abs(p.z) < 1e-6 && z.y > WATER);
+    expect(pipe, 'a pipe leads from the well through the water').toBeTruthy();
+    expect(pipe.p.y - pipe.s.y / 2).toBeCloseTo(0, 6);
+    expect(WATER / WATER_DEPTH, 'drawn larger than the rock').toBeGreaterThan(1 / M);
+    for (let x = BLOCK.x0; x <= BLOCK.x1; x += 40) for (let y = 0; y <= BLOCK.y1; y += 60) expect(Math.abs(place.relief(x, y))).toBeLessThan(8);
+  });
+  it('is seen from places that exist on land too, and is opened from cards of its own environment', () => {
+    for (const id of Object.keys(SEA_VIEWS)) expect(BLOCK_VIEWS[id]).toBeTruthy();
+    for (const c of Object.values(CONTENT)) for (const id of Object.keys(c.rock)) expect(allPlaces(c).some((h) => h.id === id), id).toBe(true);
+    expect(CONTENT.offshore.offers).toContain('geology');
   });
 });

@@ -164,6 +164,18 @@ public class AppSmokeTest {
         assertEquals("\"" + env + "\"", eval(webView, "localStorage.getItem('use.environment')"));
         waitUntilLive(webView);
         screenshot(inst, "11-" + env);
+        if (!env.equals("offshore")) continue;
+        // 1g.7: the same block of rock, now below the sea.
+        String button = "[...document.querySelectorAll('[data-start=geology]')].find((b) => b.offsetHeight)";
+        assertEquals("no geology at sea | " + diagNow(webView), 1L, waitForLong(webView, "(" + button + " && !" + button + ".disabled) ? 1 : 0", 1, 120000));
+        eval(webView, button + ".click()");
+        assertEquals("rocks below the sea not listed | " + diagNow(webView), 12L, waitForLong(webView, "document.querySelectorAll('[data-rock]').length", 12, 120000));
+        String sea = "[...document.querySelectorAll('.geo-label')].some((l) => /^Sea, 50 m/.test(l.textContent)) ? 1 : 0";
+        assertEquals("the sea has no name on the block | " + diagNow(webView), 1L, waitForLong(webView, sea, 1, 60000));
+        waitUntilLive(webView);
+        screenshot(inst, "12-geology-below-the-sea");
+        eval(webView, "document.getElementById('xHome').click()");
+        expectStep(webView, "home", 30000);
       }
       assertEquals("\"null\"", eval(webView, "String(window.__USE_DIAG.sceneError)"));
       // Stall diagnostics (maxFrameGapMs, stalls, warmupMs) into the instrumentation output / CI log.

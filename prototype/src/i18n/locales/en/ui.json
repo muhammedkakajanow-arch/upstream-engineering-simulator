@@ -55,7 +55,8 @@
   "seaTourText": "Rig, platform, vessel and what holds them above the water",
   "seaMudText": "From the hull through the water into the rock and back",
   "oilPathText": "From the wells of the platform to the pipelines on the seabed",
-  "offshoreSoon": "The rock below the seabed comes next. The driller's console and most machine exercises are onshore.",
+  "offshoreSoon": "The driller's console and most machine exercises are onshore.",
+  "seaGeologyText": "Layers, folds, a fault and an oil trap under the water, in a block you can cut open",
   "lift": "Lift from the supply vessel",
   "liftText": "Work the platform crane yourself: sling the load, lift it, set it down"
  },
@@ -110,6 +111,7 @@
   "progress": "{n} of {total} explored",
   "show": "Show",
   "rock": "Bit in the rock",
+  "below": "Below the seabed",
   "inside": "Cutaway",
   "enter": "Go inside",
   "walk": "Walk there",

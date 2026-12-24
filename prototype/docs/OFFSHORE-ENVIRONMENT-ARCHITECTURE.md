@@ -92,7 +92,7 @@ repeated parts, detailed machines only near the camera. Results per item are lis
 
 ## 7. Extension points
 - A third environment: an id, a plan, a content entry and a world; nothing else has to be copied.
-- Geology: the model gets a location profile (1g.7); the renderer of the rock block stays the same.
+- Geology: one model of the rock and one renderer. What stands on the block (land with a drilling rig, or sea with the installations) is a *place*: an object with the things on top, the relief of the ground and an update. Another place needs another such object, nothing else (1g.7).
 - Lessons: an exercise is a module of `src/ops`; it names its places by id, and an id belongs to one environment.
 
 ## 8. Results
@@ -381,9 +381,77 @@ Application files (web) 38.63 → 38.73 MB, all of it texts and program; no new 
 
 ![On the phone, in Russian: start page, shale shakers, export pumps, game, question](offshore-1g/1g6b-phone.jpg)
 
+### 1g.7 Geology below the seabed
+The block of rock from 1f now opens at sea too, and it is the same block: one model (`src/geo/model.js`), one renderer, one bit, the same samples. New is only what lies on top of it.
+
+| Part | At sea |
+|---|---|
+| Top of the block | rippled sand of the seabed, water 50 m deep that is cut open together with the rock, small models of the jack-up rig, the platform, the vessel and a pipeline |
+| Well | goes from the rig through a pipe in the water into the rock. The panel says that depths are counted from the seabed here and usually from the drill floor on a rig |
+| Bit in the rock | the way of the cuttings to the shakers is longer by the depth of the water; the lag grows accordingly |
+| Texts | block, note, first bed and the way back have their own texts at sea; all others are shared with land. The lead says that the sea came later than the old beds |
+| Ways to it | start page (Learn: rock below the seabed, bit in the rock), helper by voice or text ("what is below the seabed"), cards of the seabed and of the conductors on both installations |
+
+| File | What changed |
+|---|---|
+| `src/scene/geology/sea.js` | new: water, relief of the seabed, small installations, views for sea |
+| `src/scene/geology/mini.js` | new: the small land rig, moved unchanged out of `blockView.js`, and the helper that builds such models as one draw call |
+| `src/scene/geology/blockView.js`, `index.js` | take a *place* (land or sea) instead of building the land rig themselves |
+| `src/geo/drill.js` | depth of the water as a second length for the lag; 0 on land, so all values for land are the same as before |
+| `src/app/geology.js` | texts of the sea before those of the land, reset of cut and beds after a change of the environment |
+| `src/learn/content.js`, helper | what the helper and the cards may open at sea |
+
+Checks: `test/geology.test.js` (texts, water follows the cut and goes with the first bed, installations stand on the block and reach above the water), `test/geoDrill.test.js` (lag), `test/offshoreHelper.test.js`;
+`tools/check_geology.cjs` with `ENV=offshore` (the drawn picture and the model name the same rock at about 9000 points, on land and at sea), `tools/check_environments.cjs` part `rock` (geology opened in five
+environments one after the other), `tools/check_languages.cjs` with `ENV=offshore` (all cards, lessons and geology panels at sea in both languages; before, this check knew only the land).
+
+Found by the checks and put right: the camera of the block hid the rig behind the buttons of an upright phone; a cut or taken-off bed stayed set after a change of the environment; at 390 points width a button at the bottom
+was a few points wider than the bar; a request about the bit at sea led to the shakers.
+
+| Measure (software rendering, **not phone performance**) | minimal, sea / land | high, sea / land |
+|---|---|---|
+| Block of rock: draw calls / triangles | 14 / 28 k · 10 / 24 k | 14 / 40 k · 10 / 35 k |
+| Oil and gas trap | 17 / 32 k · 16 / 28 k | 17 / 44 k · 16 / 39 k |
+| Bit in the rock | 14 / 41 k · 14 / 41 k | 14 / 43 k · 14 / 43 k |
+| Memory of the page before / after the geology | 11.1 / 12.3 MB · 12.3 / 13.2 MB | 12.9 / 14.0 MB · 14.4 / 15.3 MB |
+
+Memory is read more exactly from now on (what the program holds after tidying up); values up to 1g.6b came from a coarser counter and are higher, so the two must not be compared. The memory of the graphics card is not measured.
+Nine changes between sea and land, minimal, geology opened each time: 12.2, 13.6, 14.2, 14.4, 14.7 MB at sea; without geology 11.0, 12.1, 12.4, 12.7, 12.7 MB. The growth gets smaller every time and is far below the size of a world;
+the number of models in the graphics memory stays the same (178 or 179 at sea, 190 on land).
+Application files (web) 38.73 → 38.74 MB: the geology uses the pictures and models that were there already.
+
+![Sea, cut open together with the rock; rig, platform and vessel; well; bit in the reservoir sand](offshore-1g/1g7-seabed.jpg)
+
+![On the phone, in Russian: start page, block, well, bit](offshore-1g/1g7-phone.jpg)
+
 ## 9. Limits
-- The ground below the sea follows in 1g.7; the helper and the start page say so. The driller's console and the exercises on pumps, preventers and pipe handling are on land; the machines at sea are the same models, so they are not repeated.
+- The rock below the sea is the same invented block as on land (1g.7), with water on top; it is no real field and no reservoir model. The driller's console and the exercises on pumps, preventers and pipe handling are on land; the machines at sea are the same models, so they are not repeated.
 - The tours show the way of the mud, oil and gas by words, places and (mud) moving arrows. At sea nothing is calculated: the platform has no process model.
 - One cannot walk on the vessel. It is seen from the platform and from outside.
 - The water is far clearer than real sea water, so that the whole height from the surface to the seabed can be seen; the application says this.
 - Frame rates come from software rendering in the work environment and say nothing about phones. A phone test is item 1b.6.
+- In the picture of the block the water, the installations and the well are drawn far too large for the rock; the note on the panel says so.
+- Nothing about the rock is calculated beyond its shape and the order of events while drilling: no strength, no pore pressure, no reservoir, no effect of the water on the mud pressure.
+
+## 10. Stage 1g as a whole
+| Asked for | Delivered | Item, pull request |
+|---|---|---|
+| One application with a choice of Onshore and Offshore; Onshore is the default and unchanged | registry of environments, separate loading, way there and back, one world in memory | 1g.1, #45 |
+| Sea, horizon, seabed, view under water | done | 1g.2, #46 |
+| Jack-up drilling rig, walkable | done | 1g.3, #47 |
+| Fixed production platform, walkable | done | 1g.4, #48 |
+| Supply vessel, moving cranes, lifting exercise | vessel can be seen, not entered | 1g.5a #49, 1g.5b #50 |
+| Exploration with cards, search, helper, voice | 63 places | 1g.6a, #51 |
+| Learning at sea | three tours, game with 56 tasks, 32 questions | 1g.6b, #52 |
+| Geology below the seabed through the shared model | done | 1g.7, this item |
+
+| Size | Before 1g | After 1g.6b | Reason |
+|---|---|---|---|
+| Android APK of the CI build (artifact) | 19.21 MB | 22.24 MB | +1.0 MB jack-up rig, +1.5 MB platform, +0.4 MB vessel and cranes, rest program and texts; the size with 1g.7 is on the pull request |
+| Application files (web) | 28.9 MB | 38.73 MB | the same, not compressed |
+| Fetched at the start on land | – | none of the offshore files (tested) | separate program part and files |
+
+What the checks cover: 1405 unit tests; in a browser the switching, start-up, failures, walking, places, lessons, lifting, geology, training on machines and all texts in both languages, at phone and desktop size;
+in CI the build of the APK and a smoke test on the Android emulator that goes to sea, opens the rock below the seabed and comes back.
+
+**Not checked: a real phone.** Neither frame rate, warmth, battery nor memory of the graphics card is known. This is item 1b.6 and needs the owner's phone.

@@ -14,7 +14,7 @@ export const DRILL = { speed: 0.075, turns: 0.55, height: 0.1, lagPerMetre: 0.00
 export const LIFT_TIME = 1.4;
 
 export function createDrill({ bit = 'pdc', md = 0 } = {}) {
-  return { bit, md, running: false, lifted: false, lift: 0, turns: 0, time: 0, rest: 0, cut: [[0, md]], events: [] };
+  return { bit, md, water: 0, running: false, lifted: false, lift: 0, turns: 0, time: 0, rest: 0, cut: [[0, md]], events: [] };
 }
 
 /** Which rocks the face of the bit is in: the lowest point has already entered `below`. share: part of the bit height in it. */
@@ -66,11 +66,11 @@ export function advanceDrill(s, dt) {
   return s;
 }
 
-/** Seconds (of screen time) that the cuttings need to the shaker. */
-export const lagTime = (md) => md * DRILL.lagPerMetre;
+/** Seconds (of screen time) that the cuttings need to the shaker; at sea they also rise through the pipe in the water. */
+export const lagTime = (md, water = 0) => (md + water) * DRILL.lagPerMetre;
 /** Depth from which the cuttings come that reach the shaker now. */
 export function depthAtShaker(s) {
-  const t = s.time - lagTime(s.md), c = s.cut;
+  const t = s.time - lagTime(s.md, s.water), c = s.cut;
   if (t <= c[0][0]) return c[0][1];
   for (let k = c.length - 1; k > 0; k--) if (t >= c[k - 1][0]) { const [t0, m0] = c[k - 1], [t1, m1] = c[k]; return t >= t1 ? m1 : m0 + ((m1 - m0) * (t - t0)) / (t1 - t0); }
   return c[0][1];

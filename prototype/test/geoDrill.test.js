@@ -92,6 +92,7 @@ describe('cuttings on the way up', () => {
   });
   it('need more time from a greater depth and never come from below the bit', () => {
     expect(lagTime(1200)).toBeGreaterThan(lagTime(300));
+    expect(lagTime(300, 50), 'at sea the way through the water is added').toBeCloseTo(lagTime(350), 9);
     const s = drilling(700);
     for (let t = 0; t < 20; t += 0.1) { advanceDrill(s, 0.1); expect(depthAtShaker(s)).toBeLessThanOrEqual(s.md); }
   });

@@ -326,7 +326,7 @@ body[data-step="explore"] .perf-hud { top: calc(var(--banner-h) + var(--safe-t) 
 @media (max-width: 480px) { #xSound, #xVoice { display: none; } }
 @media (max-width: 420px) { .dock .act { padding: 0 9px; font-size: 13px; gap: 5px; } .dock { gap: 5px; } #xNext .ico, #xDive .ico { display: none; } }
 /* at sea the dock has six buttons: on a phone two words stand in two lines, and no word is ever cut */
-@media (max-width: 420px) { .dock.six :is(#xDive, #xWalk, #xNext) { flex: 0 0 46px; min-width: min-content; padding: 0 8px; white-space: normal; line-height: 1.15; text-align: center; } .dock.six #xWalk .ico { display: none; } }
+@media (max-width: 420px) { .dock.six :is(#xDive, #xWalk, #xNext) { flex: 0 0 46px; min-width: min-content; padding: 0 6px; white-space: normal; line-height: 1.15; text-align: center; } .dock.six #xWalk .ico { display: none; } }
 @media (max-width: 380px) { .dock.six { gap: 4px; } .dock.six .act { min-width: 44px; padding: 0 5px; } .dock.six :is(#xDive, #xWalk, #xNext) { flex-basis: 44px; min-width: min-content; padding: 0 5px; font-size: 12px; } }
 
 /* ONSHORE | OFFSHORE (1g.1) */

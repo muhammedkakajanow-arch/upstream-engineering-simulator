@@ -302,5 +302,28 @@
   "score": "{n} of {total} right",
   "note": "Drawn samples (Class C). The core lies as if each row were one metre long; the pattern is enlarged."
  },
- "again": "Whole view"
+ "again": "Whole view",
+ "sea": {
+  "kicker": "Under the seabed",
+  "title": "The rock below the seabed",
+  "lead": "A block of ground below the sea, cut open. The sea came later: the old beds were laid down on dry land and in other seas, long before this one. Tap a rock, take beds off, push the cut into the block or follow the well.",
+  "note": "Class C, illustrative: an invented place. Shapes follow the rules of geology; depths, thicknesses, logs and speeds are drawn for learning and are no field data. Water, installations, well and grain are drawn far too large.",
+  "surface": "Back to the sea",
+  "water": "Sea, {n} m deep",
+  "card": {
+   "tapped": "Tapped at about {d} m below the seabed."
+  },
+  "units": {
+   "alluvium": {
+    "name": "Sand of the seabed",
+    "what": "Young, loose sand with a little gravel, moved about by waves and currents. The grains are not cemented.",
+    "fluid": "Much space between the grains, filled with sea water.",
+    "role": "None here. It is weak ground: a wide pipe is set through it first, so that the hole does not fall in and the mud can come back to the rig."
+   }
+  },
+  "well": {
+   "below": "Below the seabed",
+   "datum": "Depths are counted from the seabed here. On a rig they are usually counted from the drill floor, so the height of the floor above the water and the depth of the water are added."
+  }
+ }
 }

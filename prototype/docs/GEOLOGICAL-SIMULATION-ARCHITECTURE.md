@@ -47,10 +47,11 @@ else (block, bit view, samples, logs, texts with depths) asks this function or v
 |---|---|---|
 | Rocks | twelve pictures made by `tools/build_rocks.py`, each from its own process (cross-bedding, pebbles, laminae, stylolites, mud cracks, crystals …) with a relief map | rocks differ by structure, not only by colour |
 | Block | one box; the fragment shader contains the formulas of the model | sharp boundaries at any zoom, no mesh per bed, cut and removed beds without new geometry |
+| What stands on the block | a *place*: land with a small rig (`mini.js`) or sea with water and installations (`sea.js`), chosen by the environment (1g.7) | the rock below is the same in both |
 | Bit | two models from `tools/blender/build_bits.py`; the cones turn | 29 and 40 thousand triangles, 5 materials |
 | Chips, samples | instanced meshes | one draw call each |
 
-The shader repeats the formulas of the JS model. `tools/check_geology.cjs` reads the drawn picture back and compares the rock at about 4000 points
+The shader repeats the formulas of the JS model. `tools/check_geology.cjs` reads the drawn picture back and compares the rock at about 9000 points
 with the model, for the untouched block, a moved cut and removed beds.
 
 ## Quality levels
@@ -81,7 +82,7 @@ Whether geology becomes part of the kernel is a decision of the Project Owner an
 | Check | What it shows |
 |---|---|
 | `test/geoModel.test.js`, `test/geoDrill.test.js`, `test/geology.test.js` | geometry of folds, fault, unconformity, trap and well; order of rocks; same result at any frame rate; lag; texts in both languages; quality levels |
-| `tools/check_geology.cjs` | in a browser: the picture and the model name the same rock at about 4000 points; every panel, slider, button and exercise; return to the surface |
+| `tools/check_geology.cjs` | in a browser: the picture and the model name the same rock at about 9000 points; every panel, slider, button and exercise; return to the surface |
 | `tools/check_languages.cjs` | every geology panel in English and Russian, phone and desktop size: no missing text, nothing cut off |
 
 ## Measured (24 Dec 2026, software WebGL on a cloud machine)

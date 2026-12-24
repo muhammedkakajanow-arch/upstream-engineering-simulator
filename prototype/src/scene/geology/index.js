@@ -1,6 +1,6 @@
 // The three geological stages of the scene, loaded when first needed (ROADMAP 1f): 'geo' the block
 // below the rig, 'bit' the bottom of the hole, 'core' samples. Presentation only: rocks, depths and
-// the state of the bit come from src/geo.
+// the state of the bit come from src/geo. At sea (1g.7) the same block has water on top.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { fetchAsset } from '../../core/fetchAsset.js';
@@ -10,6 +10,7 @@ import { loadRocks } from './rocks.js';
 import { BLOCK_VIEWS, createBlockView } from './blockView.js';
 import { BIT_VIEWS, createBitView } from './bitView.js';
 import { CORE_VIEWS, createCoreView } from './coreView.js';
+import { SEA_VIEWS, WATER, createSeaPlace } from './sea.js';
 
 // picture size per rock, relief and second layer of detail, cells of the block, chips behind the bit and in the dish
 export const GEO_TIERS = {
@@ -25,7 +26,7 @@ export const GEO_REACH = {
   core: { minY: 0, near: 2.6, far: 24, side: 1.3, polar: [0.15, 1.35] },
 };
 
-export async function createGeologyScene({ tier = 'medium', anisotropy = 4 } = {}) {
+export async function createGeologyScene({ tier = 'medium', anisotropy = 4, sea = false } = {}) {
   const T = GEO_TIERS[tier];
   const gltf = new GLTFLoader();
   const model = async (n) => (await gltf.parseAsync(await fetchAsset(assetUrl(`geology/bit_${n}.glb`)), '')).scene;
@@ -38,7 +39,7 @@ export async function createGeologyScene({ tier = 'medium', anisotropy = 4 } = {
     if (o.material.name === 'Carbide') o.material.roughness = 0.42;
   });
   const rocks = pictures.texture;
-  const block = createBlockView({ rocks, rich: T.rich, cells: T.cells });
+  const block = createBlockView({ rocks, rich: T.rich, cells: T.cells, ...(sea && { place: createSeaPlace() }) });
   const bit = createBitView({ rocks, bits: { pdc, cone }, rich: T.rich, chips: T.chips });
   const core = createCoreView({ rocks, rich: T.rich, chips: T.dish });
   core.setTall(false);
@@ -48,7 +49,7 @@ export async function createGeologyScene({ tier = 'medium', anisotropy = 4 } = {
   let drill = null;
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
   return {
-    groups, block, bit, core, atlas: pictures.small, views: { geo: BLOCK_VIEWS, bit: BIT_VIEWS, core: CORE_VIEWS },
+    groups, block, bit, core, water: sea ? WATER : 0, atlas: pictures.small, views: { geo: sea ? { ...BLOCK_VIEWS, ...SEA_VIEWS } : BLOCK_VIEWS, bit: BIT_VIEWS, core: CORE_VIEWS },
     /** State of src/geo/drill.js that the bit shows. */
     setDrill(s) { drill = s; bit.reset(); },
     show(stage) { for (const [id, g] of Object.entries(groups)) g.visible = id === stage; },
