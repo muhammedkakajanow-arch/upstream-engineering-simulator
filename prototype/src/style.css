@@ -312,7 +312,7 @@ body[data-step="home"] .card h2 { font-size: 34px; line-height: 1.1; margin-bott
 .boot[data-mode="app-failed"] .boot-stages, .boot[data-mode="no-gl"] .boot-stages, .boot[data-mode="lost"] .boot-stages, .boot[data-mode="stuck"] .boot-stages, .boot:not([data-mode="loading"]):not([data-mode="failed"]) .boot-bar, .boot:not([data-mode="loading"]):not([data-mode="failed"]) .boot-count { display: none; }
 .boot-note:empty { display: none; }
 .boot-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; } .boot-actions button, .load-chip button { min-height: 44px; padding: 8px 16px; border-radius: 10px; border: 1px solid #3b4c5e; background: #1b2632; color: #fff; font-weight: 600; cursor: pointer; } .boot-actions .main { background: var(--accent); border-color: var(--accent); color: #062431; }
-.load-chip { position: fixed; z-index: 40; left: 50%; bottom: calc(10px + var(--safe-b)); transform: translateX(-50%); display: flex; align-items: center; gap: 10px; max-width: calc(100vw - 24px); margin: 0; padding: 6px 14px; border-radius: 16px; background: rgba(13,20,28,.86); color: #dbe6ef; font-size: 13px; pointer-events: none; font-variant-numeric: tabular-nums; } .load-chip button { min-height: 36px; padding: 4px 12px; pointer-events: auto; }
+.load-chip { position: fixed; z-index: 40; left: 50%; bottom: calc(10px + var(--safe-b)); transform: translateX(-50%); display: flex; align-items: center; gap: 10px; width: max-content; max-width: calc(100vw - 24px); margin: 0; padding: 6px 14px; border-radius: 16px; background: rgba(13,20,28,.86); color: #dbe6ef; font-size: 13px; pointer-events: none; font-variant-numeric: tabular-nums; } .load-chip button { min-height: 36px; padding: 4px 12px; pointer-events: auto; }
 body:not([data-step="home"]) .load-chip { bottom: auto; top: calc(var(--banner-h) + var(--safe-t) + 58px); }
 .mode-choices button:disabled, .primary:disabled { opacity: .5; cursor: default; }
 
@@ -353,6 +353,8 @@ body[data-step="explore"] .perf-hud { top: calc(var(--banner-h) + var(--safe-t) 
 @media (prefers-reduced-motion: reduce) { .part.focus i { animation: none; } }
 .ops-controls { display: grid; gap: 8px; margin: 12px 0 0; }
 .ctl { border-radius: 12px; padding: 8px 10px 10px; background: rgba(63,208,255,.08); border: 1px solid transparent; }
+/* the name beside short buttons: more levers fit on a phone */
+.ctl.row { display: flex; align-items: center; gap: 8px; grid-column: 1 / -1; padding: 6px 8px; } .ctl.row .n { flex: 0 0 58px; } .ctl.row .ctl-p { flex: 1; flex-wrap: nowrap; margin: 0; } .ctl.row .act { flex: 1 1 auto; font-size: 13px; padding: 4px 5px; }
 .ctl.hint, .ctl.ping { border-color: #ffc24a; background: rgba(255,194,74,.12); }
 .ctl .n { font-size: 13px; color: var(--muted); }
 .ctl-t { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; margin-bottom: 6px; } .ctl-t b { font-size: 14px; text-align: right; }
@@ -366,6 +368,7 @@ body[data-step="explore"] .perf-hud { top: calc(var(--banner-h) + var(--safe-t) 
 .sheet .event { margin: 0 0 6px; font-size: 14px; line-height: 1.4; padding-left: 10px; border-left: 3px solid rgba(255,255,255,.18); } .sheet .event.warn { border-left-color: #ffc24a; }
 .finds, .criteria { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 6px; } .finds li, .criteria li { display: flex; gap: 8px; font-size: 14px; line-height: 1.35; color: var(--muted); } .finds .ico, .criteria .ico { width: 18px; height: 18px; flex: none; } .finds .on, .criteria .ok { color: var(--accent2); } .criteria .bad { color: var(--fg); } .criteria .bad .ico { color: var(--bad); } .criteria b { display: block; }
 .lessons .link span { display: grid; gap: 3px; justify-items: start; } .mode { font-style: normal; font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: rgba(255,255,255,.12); color: var(--fg); } .mode.learn { background: #24506a; } .mode.guided { background: #2c5f3a; } .mode.practice { background: #5b4a1d; } .mode.assess { background: #5d2f4d; }
+.lessons .link .mini-stars { display: inline-flex; }
 .link small { display: block; font-size: 12px; color: var(--muted); } .mini-stars { display: inline-flex; gap: 2px; } .mini-stars i { color: rgba(255,255,255,.22); } .mini-stars i.on { color: #ffc24a; } .mini-stars .ico { width: 15px; height: 15px; }
 .opt.picked { border-color: var(--accent); background: rgba(63,208,255,.18); }
 .sheet[data-view="ops"] .bar-steps { position: sticky; top: 0; z-index: 1; margin: 0 0 10px; padding: 2px 0; }

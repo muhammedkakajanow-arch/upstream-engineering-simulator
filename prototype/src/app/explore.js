@@ -4,7 +4,7 @@
 // (src/scene/rig.js) and the DOM. It never writes simulation state; the pump buttons go through
 // the same command function as the driller panel.
 import { h, icon } from '../ui/dom.js';
-import { AREAS, CLASS_NOTE } from '../learn/equipmentCatalogue.js';
+import { CLASS_NOTE } from '../learn/equipmentCatalogue.js';
 import { contentOf } from '../learn/content.js';
 import { getEnvironment } from '../core/environments.js';
 import { ENVIRONMENT_ICON, environmentSwitch } from '../ui/environmentSwitch.js';
@@ -46,7 +46,7 @@ const LIVE = {
 };
 const ui = (key, params) => t('ui.' + key, params);
 
-export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, goHome, command, reducedMotion = false }) {
+export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, goHome, command, usePlaces, reducedMotion = false }) {
   const canvas = $('scene');
   const sheet = $('sheet');
   const body = $('sheetBody');
@@ -55,15 +55,16 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
   const director = scene ? scene.director : null;
   // the places of the present environment (src/learn/content.js); useEnvironment() changes them
   let content, byId, surface, deep, solid;
-  function useContent() {
+  function useContent(first = false) {
     const all = contentOf(getEnvironment());
     content = { ...all, ...((all.stations || {})[scene && scene.station] || {}) }; // offshore: rig or platform
     byId = new Map(content.hotspots.map((x) => [x.id, x]));
     surface = content.hotspots.filter((x) => !x.underground);
     deep = content.hotspots.filter((x) => x.underground);
     solid = surface.filter((x) => !content.see.has(x.id)).map((x) => x.bounds); // boxes that hide other equipment from the camera
+    if (!first) usePlaces(content.hotspots);
   }
-  useContent();
+  useContent(true);
   const S = { view: null, tour: null, game: null, quiz: null, order: null, crew: null, near: null, hint: '', lastReply: '', model: null, live: [], redraw: null };
   const fly = (s) => (reducedMotion ? 0 : s);
 
@@ -155,7 +156,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     const v = hotspotView(hotspots);
     const live = LIVE[id] && S.model ? liveBlock(LIVE[id]) : null;
     const listen = voice.canSpeak() ? btn(ui('card.say'), () => voice.say(cardSpeech(item)), '', 'voice') : null;
-    show('item', AREAS[item.area], [
+    show('item', content.areas[item.area], [
       h('h2', {}, item.title), live,
       sec(ui('card.what'), item.what), sec(ui('card.purpose'), item.purpose), sec(ui('card.who'), item.who),
       h('details', {}, h('summary', {}, ui('card.parts')), h('dl', {}, item.parts.map((p) => [h('dt', {}, p.name), h('dd', {}, p.text)]))),
@@ -481,7 +482,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     const reply = h('p', { class: 'reply', role: 'status' });
     const input = h('input', { type: 'search', id: 'askInput', autocomplete: 'off', enterkeyhint: 'search', placeholder: ui('ask.placeholder'), 'aria-label': ui('ask.label') });
     input.value = text;
-    const list = (items) => results.replaceChildren(...items.map((it) => h('button', { type: 'button', class: 'link', onclick: () => openItem(it.id) }, icon('next'), h('span', {}, h('b', {}, it.title), AREAS[it.area]))));
+    const list = (items) => results.replaceChildren(...items.map((it) => h('button', { type: 'button', class: 'link', onclick: () => openItem(it.id) }, icon('next'), h('span', {}, h('b', {}, it.title), content.areas[it.area]))));
     const refresh = () => { const q = input.value.trim(); list(q ? searchCatalogue(q, 6).map((r) => r.item) : content.hotspots.filter((x) => x.priority === 1)); };
     const ask = (text) => {
       const r = run(text);
@@ -806,6 +807,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     if (w === 'quiz') startQuiz();
     if (w === 'console') training.start('cabin', 'console', 'hs-driller-cabin');
     if (w === 'ops') training.openMenu();
+    if (w === 'lift') training.openMenu('crane');
     if (w === 'geology') geology.openBlock();
     if (w === 'bit') geology.openDrill();
   });
@@ -830,7 +832,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     $('xEnv').setAttribute('aria-label', ui('env.label') + ': ' + ui('env.' + getEnvironment()));
     setIcon('xEnv', ENVIRONMENT_ICON[getEnvironment()]);
     $('xEnv').disabled = Boolean(S.game || S.quiz);
-    $('xSearch').hidden = !surface.length;
+    $('xSearch').hidden = !content.search;
     $('xSearch').disabled = $('xSettings').disabled = Boolean(S.game || S.quiz);
     $('xWalk').lastChild.textContent = ui(walk ? 'walk.off' : 'walk.on');
     setIcon('xWalk', walk ? 'orbit' : 'walk');
@@ -858,6 +860,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
   layer.setFilter((item, p) => {
     if (!scene) return false;
     if (scene.underground) return scene.stage === 'well' && Boolean(item.underground);
+    if (scene.diving) return false;
     if (item.underground) return false;
     if (S.quiz) return false;
     if (S.game) return S.game.level === 'easy' && item.priority < 3;
@@ -903,6 +906,8 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
   training = createTrainingUi({
     scene, syncButtons, show, layout, btn, voice, fade, goInside, enter, reducedMotion, storage: localStore(),
     prepare() { leaveActivities(); if (director.mode === 'walk') { director.leaveWalk(); afterWalk(); } },
+    /** A lesson that belongs to another installation (or above the water) begins there. */
+    visit(station) { if (scene.diving) scene.dive(false); if (station && scene.station !== station && scene.goTo(station)) { useContent(); mapBase = null; } },
     onLeave(itemId) { hideSheet(); layer.sync(); syncButtons(); const it = byId.get(itemId); if (it && director.mode !== 'walk') lookAt(it, null, 0.9); },
     openCutaway: () => openPump(),
   });

@@ -93,9 +93,16 @@ The search also showed web articles with limits for waves, motion and loads in c
   load does not swing by a law of motion; no lashing, no paperwork, no second hook. The crane lifts one load again and again, which nobody does.
 - P1 to P8 served as pictures only. The vessel and the cranes are not copies of a unit in them, and no name, number, flag or company colour scheme was taken over.
 
+### Lifting exercise (1g.5b)
+- Supported by a statement of section 2: the three movements of the crane and its parts (O17); people clear before the load goes up, tag lines, loads not over people, agreed signals (O18); what a supply vessel
+  brings and how it stays in its place (O9, O16).
+- Chosen for the lesson: order and names of the steps, ways and speeds, how far and how long the hook swings, how exactly the hook has to stand above a load, two slingers, four slings, timber on the deck, three loads.
+- Belongs to the model only and is called so in the texts: every refusal, the automatic stop in line with the load, the stop above places without room, the lowest height near the platform.
+- Left out on purpose: weights, capacity, radius, load chart, wind, waves, heave compensation, pre-use checks, lift plan, permit, radio words and hand signals. A learner cannot take a lifting procedure from it.
+
 ## 4. Open points for a specialist
 - Review the vessel beside the platform and the way of the load (1g.5a), above all the side on which a vessel would lie and where a load may pass.
 - Confirm the passages in [1] to [27] in the full documents before anything is raised to Class B.
 - Review the arrangement of the jack-up rig (1g.3), above all the way of the mud from the pits in the hull to the derrick and back.
 - Review the arrangement of the platform decks (1g.4): the order wells, manifold, separators, compressors, and what stands on the side of the quarters.
-- Review the wording of the crane exercise (1g.5).
+- Review the lifting exercise (1g.5b): order of the steps, words, and whether an automatic stop in line with the load teaches a wrong expectation.

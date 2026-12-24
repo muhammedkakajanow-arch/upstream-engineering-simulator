@@ -1,9 +1,9 @@
 // Browser check of what can be done in the offshore environment (ROADMAP 1g.2 onwards).
 //   npm run build && node tools/check_offshore.cjs [phone|desktop] [shots-dir]
-// The parts can run side by side: PART=dive, PART=back, PART=walk, PART=platform, PART=vessel, PART=repair,
-// PART=low, PART=medium, PART=high (default: all).
+// The parts can run side by side: PART=dive, PART=back, PART=walk, PART=platform, PART=vessel, PART=lift,
+// PART=repair, PART=low, PART=medium, PART=high (default: all).
 const { start, ok, parts: chosen, failed } = require('./check_kit.cjs');
-const parts = chosen('dive,back,walk,platform,vessel,repair,low,medium,high');
+const parts = chosen('dive,back,walk,platform,vessel,lift,repair,low,medium,high');
 
 (async () => {
   const { open, close } = await start();
@@ -186,6 +186,83 @@ const parts = chosen('dive,back,walk,platform,vessel,repair,low,medium,high');
     await t.until(() => !window.__USE_APP.scene.diving);
     const lost = errorsOf().filter((e) => !/404/.test(e));
     ok('everything fits, no errors', (await sea()).dock && lost.length === 0, lost);
+    await t.end();
+  }
+  if (parts.includes('lift')) { // the lifting exercise beside the platform (1g.5b)
+    let broken = true;
+    t = await open({ 'vessel_main': () => (broken ? '404' : null) }, { 'use.environment': 'offshore', 'use.lang': 'ru' });
+    await t.ready('offshore');
+    const ev = (f, a) => t.p.evaluate(f, a);
+    const T = () => ev(() => { const x = window.__USE_APP.explore.training, v = x.view; return { running: x.running, lesson: x.training && x.training.lesson, step: v && v.step && v.step.id, phase: v && v.phase, station: window.__USE_APP.scene.station, lifting: window.__USE_APP.scene.ops.running, text: document.getElementById('sheet').innerText.slice(0, 400) }; });
+    /** Does what the help says, much faster than a person, until the step (or the end) is reached. */
+    const follow = (step) => ev((id) => {
+      const E = window.__USE_APP.explore, run = E.training.training, H = run.def.module.hints;
+      for (let n = 0; n < 6000 && run.phase === 'run' && run.def.lesson.steps[run.index].id !== id; n++) { const h = H[run.helpKey]; if (h && h.cmd && n % 3 === 0) E.training.act(h.cmd, h.arg); E.tick(0.1); }
+      return [run.phase, run.index, run.mistakes, run.helpKey];
+    }, step);
+    const fits = () => ev(() => { const b = [...document.querySelectorAll('.ctl .act')].filter((e) => e.getClientRects().length); return { n: b.length, cut: b.filter((e) => e.scrollWidth > e.clientWidth + 1 || e.getBoundingClientRect().height < 40).map((e) => e.innerText), wide: document.documentElement.scrollWidth - innerWidth }; });
+    ok('the start page offers it at sea', await ev(() => document.querySelector('[data-start="lift"]').getClientRects().length > 0 && !document.querySelector('[data-start="ops"]').getClientRects().length), await t.state());
+    await t.p.click('[data-start="lift"]');
+    await t.p.waitForTimeout(300);
+    ok('its five lessons are listed', await ev(() => document.querySelectorAll('#sheet [data-lesson]').length) === 5, await T());
+    await t.shot('lift-menu');
+    await t.p.click('#sheet [data-lesson="sling"]');
+    const again = () => t.p.locator('#sheet button', { hasText: 'Повторить' });
+    ok('without the vessel it says so and offers another try', await again().waitFor({ timeout: 60000 }).then(() => true, () => false) && !(await T()).running, await T());
+    await t.shot('lift-missing');
+    broken = false;
+    for (let k = 0; k < 3 && !(await T()).running; k++) { await again().click({ timeout: 40000 }).catch(() => {}); await t.until(() => window.__USE_APP.explore.training.view || [...document.querySelectorAll('#sheet button')].some((b) => /Повторить/.test(b.innerText)), 60000); await t.p.waitForTimeout(400); }
+    let v = await T();
+    ok('the second try begins on the platform', v.running && v.lesson === 'sling' && v.station === 'platform' && v.lifting === 'crane', v);
+    let f = await fits();
+    ok('every button of the crane fits', f.n >= 16 && f.cut.length === 0 && f.wide <= 0, f);
+    const before = await camera();
+    let end = await follow('attach');
+    await t.p.waitForTimeout(800);
+    ok('the hook comes to the tank by following the help', end[1] === 3 && end[2] === 0, end);
+    const moved = async () => (await camera()).some((x, i) => Math.abs(x - before[i]) > 2);
+    for (let k = 0; k < 20 && !(await moved()); k++) await t.p.waitForTimeout(300); // slow pictures in software rendering
+    ok('and the camera rides along', await moved(), [before, await camera()]);
+    ok('labels name the parts in Russian', await ev(() => [...document.querySelectorAll('#opsLabels .part')].map((e) => e.textContent).join()).then((x) => /Крюк/.test(x) && /Стропальщики/.test(x) && !/[a-z]/i.test(x)), await T());
+    await t.shot('lift-sling');
+    end = await follow('end');
+    ok('the first guided lesson ends without a mistake', end[0] === 'done' && end[2] === 0, end);
+    await ev(() => window.__USE_APP.explore.training.start('crane', 'carry', null, 3));
+    await t.until(() => { const x = window.__USE_APP.explore.training; return x.training && x.training.lesson === 'carry' && x.view; });
+    end = await follow('land');
+    await t.p.waitForTimeout(1500);
+    ok('the load hangs above the marks', end[1] === 3 && end[2] === 0, end);
+    await t.shot('lift-land');
+    await ev(() => window.__USE_APP.i18n.setLang('en'));
+    await t.p.waitForTimeout(500);
+    v = await T();
+    ok('the language changes in the middle of the lift, and nothing else', v.step === 'land' && /Set it down/.test(v.text) && !/[а-яё]/i.test(v.text), v);
+    f = await fits();
+    ok('the English buttons fit too', f.cut.length === 0 && f.wide <= 0, f);
+    end = await follow('end');
+    ok('the load is set down, freed and the hook is up', end[0] === 'done' && end[2] === 0, end);
+    await t.p.waitForTimeout(600);
+    ok('the result is shown and remembered', await ev(() => document.querySelectorAll('#sheet .stars .on').length === 3 && window.__USE_APP.explore.training.progress.get('crane', 'carry')), await T());
+    await t.shot('lift-done');
+    await ev(() => window.__USE_APP.explore.training.start('crane', 'deliver', null, 5));
+    await t.until(() => { const x = window.__USE_APP.explore.training; return x.training && x.training.lesson === 'deliver' && x.view; });
+    await t.p.waitForTimeout(500);
+    ok('the assessment names a load and gives no help', await ev(() => { const v = window.__USE_APP.explore.training.view; return v.help === null && /container|basket|tank/.test(v.readouts.find((r) => r.id === 'wanted').text); }), await T());
+    await t.shot('lift-deliver');
+    await ev(() => window.__USE_APP.explore.training.leave());
+    await t.p.waitForTimeout(500);
+    ok('leaving gives the crane back to its film', await ev(() => !window.__USE_APP.scene.ops.running && !window.__USE_APP.explore.training.running && document.querySelectorAll('#opsLabels .part').length === 0 && !document.getElementById('sheet').getClientRects().length), await T());
+    ok('the platform has its markers and the switch for them', (await t.state()).markers === 3 && await ev(() => window.__USE_APP.hotspots.list.length === 3 && !document.getElementById('hotspotToggle').hidden), await t.state());
+    await ev(() => window.__USE_APP.explore.openItem('hs-supply-vessel', { speak: false }));
+    await t.p.waitForTimeout(600);
+    ok('and the card of the vessel offers the lift', await ev(() => { const x = document.getElementById('sheet').innerText; return /Platform supply vessel/.test(x) && /Beside the platform/i.test(x) && /Operate/.test(x); }), await T());
+    await t.shot('lift-card');
+    await ev(() => { window.__USE_APP.explore.training.start('crane', 'practice', null, 1); });
+    await t.until(() => window.__USE_APP.explore.training.running);
+    await ev(() => window.__USE_APP.environment.set('onshore'));
+    ok('Onshore can be entered from the middle of a lift', await t.ready('onshore') && await ev(() => !window.__USE_APP.explore.training.running), await t.state());
+    ok('and has all its own markers and lessons', (await t.state()).markers > 10 && await ev(() => { window.__USE_APP.explore.training.openMenu(); return document.querySelectorAll('#sheet [data-module]').length === 7 && !document.querySelector('#sheet [data-module="crane"]'); }), await t.state());
+    ok('no errors in the lifting exercise', errorsOf().length === 0, errorsOf());
     await t.end();
   }
   if (parts.includes('repair')) {

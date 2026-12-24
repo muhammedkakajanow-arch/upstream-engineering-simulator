@@ -4,6 +4,7 @@ import { back, replay, sceneOf } from '../src/ops/training.js';
 import { PROGRESS_KEY, createProgress } from '../src/ops/progress.js';
 import { CONSOLE_STEPS } from '../src/learn/consoleTask.js';
 import { fitting } from '../src/ops/modules/bop.js';
+import { LOADS, MARKS } from '../src/ops/modules/crane.js';
 import { seededRng } from '../src/learn/rng.js';
 import { LOCALES } from '../src/i18n/locales/index.js';
 import { setLang, t as tr } from '../src/i18n/i18n.js';
@@ -111,6 +112,8 @@ describe('guided', () => {
       ['shaker', 'setUp', [], 'feedUp', 'feedNoMotor'], ['shaker', 'setUp', ['fitFine', 'motorOn', 'feedUp', 'feedUp', 5], 'motorOff', 'stopLoaded'],
       ['shaker', 'setUp', ['fitFine', 'motorOn', 'feedUp', 'feedUp', 'feedUp', 20], 'tiltDown', 'lowerFull'], ['shaker', 'setUp', ['fitFine', 'motorOn', 'tiltDown', 'feedUp', 'feedUp', 'feedUp', 20], 'feedUp', 'feedOver'],
       ['hoist', 'raiseLower', [['lever', 1]], 'releaseBrake', 'releaseLever'], ['hoist', 'raiseLower', ['releaseBrake', ['lever', 1], 2], 'setBrake', 'brakeMoving'], ['hoist', 'raiseLower', ['releaseBrake', ['lever', 1], 18], ['lever', 2], 'fastAtTop'],
+      ['crane', 'carry', [['hoist', 1], 5], ['slew', 1], 'crossLow'], ['crane', 'carry', ['goFast'], ['hoist', 1], 'liftFast'], ['crane', 'carry', [['hoist', 1], 5, ['hoist', 0], 'goFast', 1], ['hoist', -1], 'lowerFast'],
+      ['crane', 'carry', [['hoist', 1], 5, ['hoist', 0], 'goFast', 1, ['slew', 1], 1.1, 'halt', 0.4, 'goSlow'], ['hoist', -1], 'lowerSwinging'],
       ['cabin', 'combine', [], ['lever', -1], 'lowerDry'], ['cabin', 'combine', ['start', 15], ['lever', -1], 'lowerNoTurn'], ['cabin', 'combine', [], 'startRotation', 'turnDry'],
       ['cabin', 'combine', ['start', 15, 'startRotation', 4], ['lever', -2], 'lowerFast'], ['cabin', 'combine', ['start', 25, 'startRotation', 4, 'releaseBrake', ['lever', -1], 2], 'stop', 'stopWhileLowering'],
     ];
@@ -159,6 +162,7 @@ describe('practice', () => {
     shaker: ['fitFine', 'feedUp', 15, 'motorOn', 10, 'feedDown', 'tiltDown', 'feedUp', 'feedUp', 'feedUp', 20, 'tiltUp', 'tiltUp', 20, 180, 'motorOff', 8, 'feedDown', 'feedDown', 'feedDown', 8, 'fitCoarse'],
     hoist: [['lever', 1], 1, ['lever', 0], 'releaseBrake', 1, ['lever', 1], 4, 'setBrake', 1, ['lever', 0], 'releaseBrake', 1, ['lever', 2], 14, ['lever', -2], 14, ['lever', 0], 1, 'connect', ['lever', 1], 5, ['lever', 0]],
     bop: ['closeAnnular', 3, 'openAnnular', 3, 'closePipeRams', 3, 'openPipeRams', 3, ['setHole', 'collar'], 'closeAnnular', 3, 'openAnnular', 3, ['setHole', 'empty'], 'closePipeRams', 3, 'openPipeRams', 3, 'closeBlindRams', 3, 'openBlindRams', 3, 'closeAnnular', 3],
+    crane: ['goFast', ['slew', 1], 6, ['slew', 0], 20, 'goSlow', ['slew', -1], 50, ['boom', 1], 14, ['boom', 1], 2.2, ['boom', 0], 1, ['hoist', -1], 28, 'callIn', 7, 'attach', 'sendAway', 7, ['hoist', 1], 4, ['slew', 1], 63, ['hoist', -1], 8, ['hoist', 1], 8, ['boom', -1], 30, ['hoist', -1], 45],
     cabin: ['releaseBrake', 1, ['lever', -1], 15, ['lever', 1], 3, ['lever', 0], 'start', 40, ['lever', -1], 14, ['lever', 2], 20],
   };
   it.each(MODULES.map((m) => [m.id]))('%s: everything on the list can be found', (id) => {
@@ -244,6 +248,27 @@ const solve = {
     ok(t, 'stopRotation'); until(t, (x) => x.rpm === 0 && x.block === 'still' && Math.abs(x.v) < 0.001);
     ok(t, 'setSlips'); if (t.view.brake) ok(t, 'releaseBrake'); wait(t, 1);
     ok(t, ['lever', -1]); until(t, (x) => x.load === 0); ok(t, ['lever', 0], 'disconnect', ['lever', 1]); until(t, (x) => x.clear > 0.1); ok(t, ['lever', 0]); until(t, (x) => x.block === 'still'); wait(t, 0.5); ok(t, 'setBrake'); handIn(t);
+  },
+  'crane/deliver'(t) {
+    const go = (cmd, arg, test) => { if (test(t.view)) return; ok(t, [cmd, arg]); until(t, (x) => test(x), 120); if (t.view[cmd + 'Lever']) ok(t, [cmd, 0]); };
+    const still = () => until(t, (x) => x.still && x.swing === 'calm', 90);
+    const { wanted } = t.view, goal = (place) => (v) => v.place === place && v.still;
+    if (t.view.fast) ok(t, 'goSlow');
+    if (t.view.load !== wanted) ok(t, ['choose', wanted]);
+    const to = (place) => {
+      const own = place === 'marks' ? MARKS : LOADS[wanted], line = (k, x) => (v) => Math.abs(v[k] - x) < 1e-6;
+      go('slew', Math.sign(own.slew - t.view.slew), line('slew', own.slew));
+      go('boom', Math.sign(own.reach - t.view.reach), line('reach', own.reach));
+      expect(until(t, goal(place)), place).toBe(true);
+    };
+    to('load');
+    go('hoist', -1, (v) => v.down && v.still);
+    ok(t, 'callIn'); until(t, (x) => x.crewHere); ok(t, 'attach', 'sendAway'); until(t, (x) => x.crewAway);
+    go('hoist', 1, (v) => v.at === 'hook' && v.overRails); still();
+    to('marks'); still();
+    go('hoist', -1, (v) => v.at === 'platform' && v.share === 0 && v.still);
+    ok(t, 'callIn'); until(t, (x) => x.crewHere); ok(t, 'detach', 'sendAway'); until(t, (x) => x.crewAway);
+    go('hoist', 1, (v) => v.overRails); still(); handIn(t);
   },
   'bop/whatCloses'(t) {
     while (t.phase === 'run') {

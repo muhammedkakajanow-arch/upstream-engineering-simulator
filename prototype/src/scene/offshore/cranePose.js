@@ -54,7 +54,7 @@ export function workCycle(crane, from, to, { travel, gap = 3.2 }) {
   const back = [[B, 5, 'to', 1], [B1, 5, 'hook', 1], [B1, 4, 'hook', 1], [BT, 12, 'hook', 1], [AT, 30, 'hook', 0], [A1, 26, 'hook', 0], [A1, 5, 'hook', 0], [A, 6, 'hook', 0], [A, 6, 'from', 0], [AU, 6, 'from', 0], [AU, 24, 'from', 0], [A, 6, 'from', 0]];
   const keys = [...there, ...back], length = keys.reduce((s, k) => s + k[1], 0);
   return {
-    length,
+    length, idle: length - 28, // here the empty hook has just gone up beside the load on the vessel
     at(t) {
       let u = ((t % length) + length) % length, i = 0;
       while (u >= keys[i][1]) { u -= keys[i][1]; i += 1; }

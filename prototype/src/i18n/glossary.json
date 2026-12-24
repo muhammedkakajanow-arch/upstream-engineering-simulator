@@ -140,6 +140,15 @@
   {"id": "lifeboat", "en": "lifeboat", "ru": "спасательная шлюпка"},
   {"id": "pedestal-crane", "en": "pedestal crane", "ru": "палубный кран", "note": "Turns on a fixed column."},
   {"id": "quarters", "en": "living quarters", "ru": "жилой блок", "note": "Offshore; on land «жилой городок»."},
-  {"id": "pipe-deck", "en": "pipe deck", "ru": "трубная палуба"}
+  {"id": "pipe-deck", "en": "pipe deck", "ru": "трубная палуба"},
+  {"id": "supply-vessel", "en": "supply vessel", "ru": "судно снабжения"},
+  {"id": "landing-area", "en": "landing area", "ru": "грузовая площадка", "note": "Marked place on a deck where a crane sets its loads down."},
+  {"id": "slewing", "en": "slewing", "ru": "поворот крана", "note": "Turning of the crane house on its pedestal; «поворот» on the lever."},
+  {"id": "boom", "en": "boom", "ru": "стрела"},
+  {"id": "crane-house", "en": "crane house", "ru": "поворотная часть крана"},
+  {"id": "hoist-winch", "en": "hoist winch", "ru": "грузовая лебёдка", "note": "Winch of a crane; the drawworks of a rig is «буровая лебёдка»."},
+  {"id": "sling", "en": "sling", "ru": "строп", "note": "Plural «стропы»."},
+  {"id": "slinger", "en": "slinger", "ru": "стропальщик", "note": "Attaches and detaches loads; on the lever «deck crew»."},
+  {"id": "tag-line", "en": "tag line", "ru": "оттяжка", "note": "Rope with which a hanging load is turned from a distance."}
  ]
 }

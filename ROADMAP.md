@@ -118,7 +118,7 @@ One item per PR; a green PR may be merged into `develop` and the next item start
 - [x] 1g.3 Jack-up drilling rig with walking areas and collision.
 - [x] 1g.4 Fixed production platform: jacket, piles, decks, process areas, walking areas.
 - [x] 1g.5a Supply vessel beside the platform, pedestal cranes that move, a load on its way between both.
-- [ ] 1g.5b Illustrative lifting exercise with the crane (Learn / Guided / Practice / Assess).
+- [x] 1g.5b Illustrative lifting exercise with the crane (Learn / Guided / Practice / Assess).
 - [ ] 1g.6 Offshore exploration and learning: catalogue, search, cards, voice, Learn / Guided / Practice / Assess, both languages.
 - [ ] 1g.7 Geology below the sea floor through the shared model, phone checks, memory, APK size, regression, final report.
 

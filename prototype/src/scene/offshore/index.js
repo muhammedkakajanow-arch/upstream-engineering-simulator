@@ -15,6 +15,7 @@ import { createJackup } from './jackup.js';
 import { createPlatform } from './platform.js';
 import { createVessel } from './vessel.js';
 import { createLifting, settleLoads } from './lifting.js';
+import { createCraneLesson } from './craneLesson.js';
 import { planOf } from '../../core/loadPlan.js';
 import { applyWorldFx, fxUniforms, setSea, createPoolTexture, clearPools } from '../worldFx.js';
 
@@ -93,7 +94,8 @@ export function createOffshoreWorld(shell, { files, tracker }) {
   let sea = null, bed = null, around = null, run = 0, shown = false, diving = false, station = 'rig';
   const rig = createJackup(shell, { files }), platform = createPlatform(shell, { files, kits: rig.kits });
   const vessel = createVessel(shell, { files, kits: rig.kits });
-  let lifting = null;
+  let lifting = null, lesson = null, working = 0, past = false; // working: how many load() have not ended yet; past: the present one goes on without the vessel
+  const waiting = []; // lessons that wait for the crane and the vessel
   const stations = { rig, platform }, now = () => stations[station], placeNow = () => PLACES[station][diving ? 1 : 0];
   const got = new Map(); // files that arrived, kept for a retry of the rest
   const need = async (file) => { if (!got.has(file)) got.set(file, await files.bytes(file)); return got.get(file); };
@@ -112,7 +114,13 @@ export function createOffshoreWorld(shell, { files, tracker }) {
     bed.group.visible = false;
   }
   async function load() {
+    working += 1;
+    try { return await loadAll(); } finally { working -= 1; if (!working) giveUp(); }
+  }
+  const giveUp = () => { for (const w of waiting.splice(0)) w.no(new Error('the crane is not there')); };
+  async function loadAll() {
     const mine = ++run;
+    past = false;
     try {
       const arriving = all(filesOf('rig'));
       arriving.catch(() => {}); // reported below; the sea is built meanwhile
@@ -171,9 +179,12 @@ export function createOffshoreWorld(shell, { files, tracker }) {
       if (mine !== run) return;
       await tracker.run('build-vessel', () => vessel.build(parts));
       lifting = createLifting({ cranes: platform.cranes, list: platform.craneList, vessel });
+      lesson = createCraneLesson({ shell, platform, vessel });
+      for (const w of waiting.splice(0)) w.ok();
       for (const f of filesOf('vessel')) got.delete(f);
     });
     if (mine !== run) return false;
+    if (!lesson) { past = true; giveUp(); }
     for (const f of filesOf('extras')) await one(f, async () => { const model = (await files.model(f)).scene; await rig.hero(model); await platform.hero(model); });
     // detailed machines last, one after the other
     if (tier.closeups.count > 0) for (const id of rig.machines) { if (mine !== run) return false; await one('machine ' + id, () => rig.equipment.load(id)); }
@@ -271,7 +282,7 @@ export function createOffshoreWorld(shell, { files, tracker }) {
 
   return {
     get place() { return placeNow(); }, surfaces: ['paint', 'floor', 'grating', 'ground'],
-    load, applyTime, dive, before: rig.before, resize(h) { rig.resize(h); platform.resize(h); vessel.resize(h); },
+    load, applyTime, dive, before(view, dt, clock) { rig.before(view, dt, clock); if (lesson) lesson.before(dt); }, resize(h) { rig.resize(h); platform.resize(h); vessel.resize(h); },
     goTo, get station() { return station; }, get stations() { return { rig: shown, platform: platform.ready }; },
     get diving() { return diving; }, get marks() { return diving ? LEG_MARKS[station]() : []; },
     after(view, dt, clock) {
@@ -283,7 +294,10 @@ export function createOffshoreWorld(shell, { files, tracker }) {
       if (vessel.ready) {
         vessel.update(clock);
         sea.setHull(vessel.group.visible ? vessel.pose : null);
-        if (!diving) { lifting.update(clock); settleLoads(vessel, lifting.name); }
+        if (!diving) {
+          if (lesson.running) lesson.update(dt, clock); else lifting.update(clock, lesson.fade(dt));
+          settleLoads(vessel, lesson.load || lifting.name);
+        }
         vessel.after(dt, clock);
       } else platform.rest(clock);
       if (diving) { bed.update(clock); tintWater(); sea.applyWater(water); }
@@ -293,6 +307,15 @@ export function createOffshoreWorld(shell, { files, tracker }) {
     areas: [], get people() { return aboard(now().people); }, crewAt, get nav() { return now().nav; }, get equipment() { return rig.equipment; },
     /** The working crane, for checks and pictures; null while the vessel is not there. */
     get lift() { return lifting; },
+    /** The lifting exercise (1g.5b), the same calls as for the machines of the land rig. */
+    ops: {
+      /** Resolves when crane and vessel are there; asks for them once more when loading had ended without them. */
+      load: () => (lesson ? Promise.resolve() : new Promise((ok, no) => { waiting.push({ ok, no }); if (!working || past) load(); })),
+      start(id) { lesson.start(id); }, set(state) { if (lesson) lesson.set(state); }, follow(on) { if (lesson) lesson.follow(on); },
+      stop() { if (lesson && lesson.running) { lesson.stop(); lifting.rest(); } },
+      anchor: (id, part) => (lesson ? lesson.anchor(part) : null), view: (id, part) => (lesson ? lesson.view(part) : null),
+      get running() { return lesson ? lesson.running : null; },
+    },
     showFlow(on) { if (rig.flow) rig.flow.on = Boolean(on); },
   };
 }

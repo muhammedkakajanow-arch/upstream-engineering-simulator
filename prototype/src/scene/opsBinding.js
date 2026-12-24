@@ -9,6 +9,9 @@ export const blockY = (h) => BLOCK_LOW + (BLOCK_HIGH - BLOCK_LOW) * h;
 /** The other way round, for a lesson that begins where the block hangs. */
 export const blockHeight = (y) => Math.max(0, Math.min(1, (y - BLOCK_LOW) / (BLOCK_HIGH - BLOCK_LOW)));
 
+/** Moving parts of the lifting exercise. */
+export const CRANE_PARTS = ['house', 'boom', 'winch', 'hook', 'slings', 'load', 'crew', 'rails', 'marks'];
+
 // view: { model } uses the camera direction of that model; { pos, target } is a fixed camera.
 // 'desk:<id>' is a lever on the desk of the driller's cabin (src/scene/console.js).
 // parts: position, and optionally its own camera (used when a step is about this part).
@@ -52,6 +55,12 @@ export const OPS_VIEWS = {
   bop: {
     models: ['bop_cut'], stage: 'bop', view: { model: 'bop_cut', wide: 1.25 },
     parts: { annular: 'bop_cut:annular', ram_pipe: 'bop_cut:pipe_rams', ram_blind: 'bop_cut:blind_rams', hole: 'bop_cut:pipe', side_outlets: [-0.75, -0.95, 0.2], control_unit: null },
+  },
+  // offshore (1g.5b): the crane with its load and the people is one moving scene; src/scene/offshore/craneLesson.js
+  // knows where every part is just now. whole: without it the lesson cannot be shown.
+  crane: {
+    models: [], station: 'platform', whole: true, follow: true, view: { live: true },
+    parts: Object.fromEntries(CRANE_PARTS.map((p) => [p, 'crane:' + p])),
   },
   cabin: {
     models: ['drawworks', 'top_drive'], room: 'hs-driller-cabin', flow: true,
