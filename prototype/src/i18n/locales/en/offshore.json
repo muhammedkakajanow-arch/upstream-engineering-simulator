@@ -1,0 +1,113 @@
+{
+ "systems": {
+  "lifting": "Lifting",
+  "supply": "Supply by sea"
+ },
+ "areas": {
+  "topdeck": "Upper deck",
+  "sea": "Beside the platform"
+ },
+ "hs-pedestal-crane": {
+  "label": "Platform crane",
+  "title": "Pedestal crane",
+  "what": "A crane on a fixed column at the edge of the platform. Its house turns, and its long boom reaches out over the sea.",
+  "purpose": "Lifts cargo from the supply vessel onto the platform and sends empty containers and waste back.",
+  "who": "The crane operator sits in the cab. A signaller on the deck guides each lift.",
+  "parts": [
+   {
+    "name": "Pedestal",
+    "text": "The fixed column that carries the crane and passes all forces into the deck."
+   },
+   {
+    "name": "Crane house",
+    "text": "Turns on the pedestal, with the cab and the winches."
+   },
+   {
+    "name": "Boom",
+    "text": "Goes up and down to bring the hook closer or farther out."
+   },
+   {
+    "name": "Hook block",
+    "text": "Hangs on the rope and takes the slings of the load."
+   }
+  ],
+  "connects": {
+   "hs-supply-vessel": "Takes the cargo off its deck",
+   "hs-landing-area": "Sets the cargo down there"
+  },
+  "synonyms": [
+   "crane",
+   "pedestal crane",
+   "platform crane",
+   "offshore crane",
+   "deck crane",
+   "boom",
+   "hook",
+   "crane operator",
+   "lifting"
+  ]
+ },
+ "hs-landing-area": {
+  "label": "Landing area",
+  "title": "Cargo landing area",
+  "what": "A marked free place on the upper deck. Nothing is stored here for long.",
+  "purpose": "The crane sets its loads down here, away from the process equipment.",
+  "who": "The deck crew keeps it clear and takes the slings off.",
+  "parts": [
+   {
+    "name": "Yellow marks",
+    "text": "Show where a load may stand."
+   },
+   {
+    "name": "Timber",
+    "text": "Lies below the load, so that slings and forks get under it."
+   }
+  ],
+  "connects": {
+   "hs-pedestal-crane": "Brings the loads and takes them back"
+  },
+  "synonyms": [
+   "landing area",
+   "laydown area",
+   "laydown",
+   "cargo area",
+   "drop zone",
+   "marks",
+   "deck space"
+  ]
+ },
+ "hs-supply-vessel": {
+  "label": "Supply vessel",
+  "title": "Platform supply vessel",
+  "what": "A ship with a long open cargo deck behind the bridge. It holds its place beside the platform with its own thrusters.",
+  "purpose": "Brings containers, pipe, water, fuel and mud to the platform and takes waste and empty containers back.",
+  "who": "The master and the officers keep the vessel in place. The deck crew attaches the loads.",
+  "parts": [
+   {
+    "name": "Cargo deck",
+    "text": "Carries containers, tanks and pipe between strong side rails."
+   },
+   {
+    "name": "Bridge",
+    "text": "From here the officers see the cargo deck and the platform."
+   },
+   {
+    "name": "Thrusters",
+    "text": "Push the ship to every side, so that it stays in its place."
+   }
+  ],
+  "connects": {
+   "hs-pedestal-crane": "Its cargo is lifted by this crane"
+  },
+  "synonyms": [
+   "supply vessel",
+   "supply ship",
+   "supply boat",
+   "vessel",
+   "ship",
+   "boat",
+   "cargo ship",
+   "platform supply vessel"
+  ]
+ }
+}

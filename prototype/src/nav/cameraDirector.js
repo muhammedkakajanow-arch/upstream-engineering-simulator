@@ -245,11 +245,11 @@ export function createCameraDirector(camera, canvas, place = ONSHORE_PLACE) {
       flyTo({ pos: pose.pos.map((p, i) => pose.target[i] + (p - pose.target[i]) * k), target: pose.target }, seconds);
     },
     /** Moves the whole view up or down, also during a flight (the view rides with the traveling block). */
-    lift(dy) {
-      if (!dy || mode === 'walk') return;
-      camera.position.y += dy;
-      controls.target.y += dy;
-      if (flight) { flight.from.y += dy; flight.to.pos.y += dy; flight.to.target.y += dy; }
+    lift(dy) { api.carry(0, dy, 0); },
+    /** The same in any direction: the view rides along with the hook of a crane. */
+    carry(dx, dy, dz) {
+      if (!(dx || dy || dz) || mode === 'walk') return;
+      for (const p of [camera.position, controls.target, ...(flight ? [flight.from, flight.to.pos, flight.to.target] : [])]) { p.x += dx; p.y += dy; p.z += dz; }
     },
     zoom(f) {
       if (mode === 'walk') return;

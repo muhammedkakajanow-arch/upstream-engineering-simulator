@@ -2,7 +2,7 @@
 // The scene projects the anchors (src/scene/rig.js, project()); the DOM layer
 // (src/ui/hotspotLayer.js) draws the markers and the card. Presentation only: nothing here
 // reads or changes simulation values.
-import { HOTSPOTS, HOTSPOT_SCHEMA, CONTENT_CLASS, SYSTEMS, AREAS, catalogueIn } from './equipmentCatalogue.js';
+import { HOTSPOTS, HOTSPOT_SCHEMA, CONTENT_CLASS, SYSTEMS, AREAS, catalogueIn, isBound } from './equipmentCatalogue.js';
 import { getLang } from '../i18n/i18n.js';
 
 const ID_RE = /^hs-[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -73,7 +73,7 @@ export function textFaults(text, lang = getLang()) {
   return faults;
 }
 
-function checkGeometry(h, at, errors) {
+function checkGeometry(h, at, errors, limits) {
   if (!isPoint(h.anchor)) errors.push(at + ': anchor must be [x, y, z]');
   const b = h.bounds;
   if (!Array.isArray(b) || b.length !== 2 || !b.every(isPoint)) {
@@ -86,7 +86,7 @@ function checkGeometry(h, at, errors) {
   if (h.anchor.some((v, i) => v < lo[i] - ANCHOR_SLACK_M || v > hi[i] + ANCHOR_SLACK_M)) {
     errors.push(at + ': anchor is not in or near the bounds');
   }
-  const lim = h.underground ? SITE_LIMITS.underground : SITE_LIMITS.surface;
+  const lim = h.underground ? limits.underground : limits.surface;
   if (h.anchor.some((v, i) => v < lim.min[i] || v > lim.max[i])) errors.push(at + ': anchor is outside the site limits');
   const lowest = h.underground ? lim.min[1] : lim.minBoundsY;
   if (lo[1] < lowest || (h.underground && hi[1] > 0)) errors.push(at + ': bounds are outside the height limits');
@@ -94,13 +94,13 @@ function checkGeometry(h, at, errors) {
 
 /**
  * Checks a hotspot catalogue by the rules of one language; returns a list of problems (empty =
- * valid). The application's own catalogue is read in that language; any other list is checked as
- * it is.
+ * valid). A catalogue of the application is read in that language; any other list is checked as
+ * it is. limits, systems, areas: of the environment to which the list belongs.
  */
-export function validateCatalogue(list = HOTSPOTS, lang = getLang()) {
+export function validateCatalogue(list = HOTSPOTS, lang = getLang(), { limits = SITE_LIMITS, systems = SYSTEMS, areas = AREAS } = {}) {
   const rules = TEXT_RULES[lang];
   if (!rules) return ['no text rules for the language ' + lang];
-  if (list === HOTSPOTS) list = catalogueIn(lang);
+  if (isBound(list)) list = catalogueIn(lang, list);
   const errors = [];
   if (!Array.isArray(list) || list.length === 0) return ['catalogue must be a non-empty array'];
   const seen = new Set();
@@ -114,12 +114,12 @@ export function validateCatalogue(list = HOTSPOTS, lang = getLang()) {
     if (typeof h.id !== 'string' || !ID_RE.test(h.id)) errors.push(at + ': id must match ' + ID_RE);
     else if (seen.has(h.id)) errors.push(at + ': duplicate id');
     else seen.add(h.id);
-    if (!own(SYSTEMS, h.system)) errors.push(at + ': unknown system ' + h.system);
-    if (!own(AREAS, h.area)) errors.push(at + ': unknown area ' + h.area);
+    if (!own(systems, h.system)) errors.push(at + ': unknown system ' + h.system);
+    if (!own(areas, h.area)) errors.push(at + ': unknown area ' + h.area);
     if (![1, 2, 3].includes(h.priority)) errors.push(at + ': priority must be 1, 2 or 3');
     if (h.underground !== undefined && typeof h.underground !== 'boolean') errors.push(at + ': underground must be true, false or absent');
     if (Boolean(h.underground) !== (h.area === 'underground')) errors.push(at + ': underground items belong to the area underground, and only they do');
-    checkGeometry(h, at, errors);
+    checkGeometry(h, at, errors, limits);
 
     // one entry per text, so that a missing text is reported once and never crashes the check
     const texts = [['label', h.label], ['title', h.title], ...cardTexts(h)];

@@ -148,6 +148,8 @@ export function createPlatform(shell, { files, kits }) {
 
   return {
     group, build, show,
+    /** The figures themselves: a lesson lets some of them walk. */
+    get figures() { return crew ? crew.people : []; },
     get cranes() { return cranes; }, get craneList() { return layout.cranes; },
     /** The cranes stand still until something else moves them. */
     rest(clock) { if (built && !under) restCranes(cranes, layout.cranes, clock); },

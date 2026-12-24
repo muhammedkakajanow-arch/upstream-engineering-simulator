@@ -52,6 +52,7 @@ try {
     explore = createExplore({
       scene, hotspots, layer: hotspotLayer, diag, getMode: () => modes.current, setMode: startMode, goHome,
       command: (action) => { dispatchFreePlay(siteModel, action); render(true); },
+      usePlaces,
       reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
     });
     if (/[?&]debug\b/.test(location.search)) window.__USE_APP = { scene, explore, hotspots, i18n: { t, setLang, getLang, missing }, environment: { get: getEnvironment, set: setEnvironment } };
@@ -71,16 +72,19 @@ function load3d() {
   scene.load({ environment: id, tracker, onInteractive: () => { if (explore) allow3d(true); if (!scene.lost) screen.close(); render(true); } })
     .then((ok) => { if (ok === false && id === getEnvironment() && !scene.isReady()) screen.failed(); });
 }
+/** The places that can be explored now, with their markers; offshore every installation has its own (1g.5b). */
+function usePlaces(list) {
+  useCatalogue(hotspots, list);
+  anchors = list.map((h) => h.anchor);
+  if (hotspotLayer) hotspotLayer.rebuild();
+}
 // Another environment (1g.1): one application, one scene at a time. The language, the progress of
 // the lessons, the picture quality and the mode stay as they are; only the world is exchanged,
 // behind the same loading screen, with the same retry and ways out.
 onEnvironment((id) => {
   document.body.dataset.environment = id;
   if (modes.current !== 'explore' && modes.current !== 'home') goHome();
-  if (explore) explore.useEnvironment();
-  useCatalogue(hotspots, contentOf(id).hotspots);
-  anchors = hotspots.list.map((h) => h.anchor);
-  if (hotspotLayer) hotspotLayer.rebuild();
+  if (explore) explore.useEnvironment(); else usePlaces(contentOf(id).hotspots);
   if (scene) {
     const plan = planOf(id);
     tracker = createLoadTracker(plan.stages, plan.tasks);

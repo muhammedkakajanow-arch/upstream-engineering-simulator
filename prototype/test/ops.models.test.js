@@ -1,8 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import { PARAMS, FIXED_DT, createState, applyCommand, step, snapshot } from '../src/sim/circulation.js';
 import { createMachine, dispatch, restoreMachine, saveMachine, tick, viewOf } from '../src/ops/machine.js';
-import { MODULES, moduleById, moduleFor } from '../src/ops/index.js';
+import { MODULES, moduleById, moduleFor, modulesOf } from '../src/ops/index.js';
 import { HOTSPOTS } from '../src/learn/equipmentCatalogue.js';
+import { contentOf } from '../src/learn/content.js';
+import { LOADS, MARKS, HEIGHTS, EDGE } from '../src/ops/modules/crane.js';
 import { LOCALES } from '../src/i18n/locales/index.js';
 import { seededRng } from '../src/learn/rng.js';
 
@@ -42,7 +44,7 @@ describe('machine', () => {
   it('gives the same state for the same commands at the same steps', () => {
     for (const mod of MODULES) {
       const names = Object.keys(mod.machine.commands);
-      const args = { lever: [-2, -1, 0, 1, 2], setCondition: ['healthy', 'airInSuction'], setAnomaly: ['none', 'influx'], setHole: ['pipe', 'empty'] };
+      const args = { lever: [-2, -1, 0, 1, 2], setCondition: ['healthy', 'airInSuction'], setAnomaly: ['none', 'influx'], setHole: ['pipe', 'empty'], choose: Object.keys(LOADS), slew: [-1, 0, 1], boom: [-1, 0, 1], hoist: [-1, 0, 1] };
       const once = () => {
         const rng = seededRng(5), m = createMachine(mod.machine);
         for (let k = 0; k < 400; k++) { const c = names[Math.floor(rng() * names.length)]; dispatch(m, c, args[c] && args[c][Math.floor(rng() * args[c].length)]); run(m, rng() * 2); }
@@ -55,8 +57,10 @@ describe('machine', () => {
 
 describe('modules', () => {
   it('belong to entries of the catalogue and have unique ids', () => {
-    const ids = new Set(HOTSPOTS.map((h) => h.id)), items = MODULES.flatMap((m) => m.items);
-    for (const id of items) expect(ids.has(id), id).toBe(true);
+    const items = MODULES.flatMap((m) => m.items), offshore = Object.values(contentOf('offshore').stations).flatMap((s) => s.hotspots);
+    for (const [environment, list] of [['onshore', HOTSPOTS], ['offshore', offshore]]) for (const m of modulesOf(environment)) for (const id of m.items) expect(list.some((h) => h.id === id), id).toBe(true);
+    expect(modulesOf('onshore').length + modulesOf('offshore').length).toBe(MODULES.length);
+    expect(modulesOf('offshore').map((m) => m.id)).toEqual(['crane']);
     expect(new Set(items).size).toBe(items.length);
     expect(moduleFor('hs-mud-pump-2').id).toBe('mudPump');
     expect(moduleFor('hs-bop-accumulator').id).toBe('bop');
@@ -91,6 +95,7 @@ describe('every reason to refuse', () => {
   const standing = { ...LINE, target: 60 };
   const open = { suction: 0, suctionCmd: 0, discharge: 0, dischargeCmd: 0, bleed: 1, bleedCmd: 1 }; // the state in which a pump may be opened
   const hook = { height: 0.5, seat: 0.5, connected: true, slips: false, slipsPos: 0, load: 1 };
+  const SLUNG = { slew: LOADS.box.slew, reach: LOADS.box.reach, height: LOADS.box.hook, slung: true }, HANGING = { ...SLUNG, at: 'hook', height: 0.4 };
   const table = {
     mudPump: {
       already: [{}, 'closeSuction'], running: [ON_LINE, 'start'], standing: [{}, 'stop'], highest: [{ target: PARAMS.spmMax }, 'rateUp'], lowest: [{ target: PARAMS.spmStep }, 'rateDown'],
@@ -114,6 +119,10 @@ describe('every reason to refuse', () => {
       rotateNotConnected: [{}, 'startRotation'], rotateInSlips: [{ connected: true }, 'startRotation'],
     },
     bop: { already: [{}, 'openAnnular'], unknown: [{}, 'setHole', 'cable'], blindOnPipe: [{}, 'closeBlindRams'], ramsTooSmall: [{ hole: 'collar' }, 'closePipeRams'], closedNow: [{ annularCmd: 1 }, 'setHole', 'empty'], outOfService: [{ outOfService: 'annular' }, 'closeAnnular'] },
+    crane: {
+      already: [{}, 'goSlow'], unknown: [{}, 'choose', 'whale'], slungNow: [SLUNG, 'choose', 'tank'], hookLow: [{ slew: 0.2, reach: 0.8, height: 0.06 }, 'choose', 'tank'], peopleNear: [{ ...SLUNG, crew: true, crewPos: 1 }, 'hoist', 1], loadStands: [SLUNG, 'slew', 1],
+      standsStill: [{}, 'halt'], loadHangs: [HANGING, 'callIn'], craneMoves: [{ ...SLUNG, vh: 0.02 }, 'callIn'], hookHigh: [{}, 'callIn'], slingsTight: [{ ...SLUNG, height: LOADS.box.hook + 0.008 }, 'callIn'], nobodyThere: [{ ...SLUNG, slung: false }, 'attach'],
+    },
     cabin: { openEnd: [{}, 'start'], mudInString: [{ connected: true, sppPsi: 400, spm: 0 }, 'disconnect'] },
   };
   for (const [id, cases] of Object.entries(table)) {
@@ -364,5 +373,92 @@ describe('cabin', () => {
   it('contains both models unchanged', () => {
     const c = play(make('cabin', hook), 'start', 20), a = play(make('circulation'), 'start', 20);
     expect(v(c)).toMatchObject({ flowInGpm: v(a).flowInGpm, flowOutGpm: v(a).flowOutGpm, sppPsi: v(a).sppPsi, pitBbl: v(a).pitBbl });
+  });
+});
+
+describe('crane', () => {
+  const over = (id, o = {}) => ({ load: id, loadSlew: LOADS[id].slew, loadReach: LOADS[id].reach, slew: LOADS[id].slew, reach: LOADS[id].reach, ...o });
+  const hanging = (id, o = {}) => over(id, { at: 'hook', slung: true, height: 0.5, ...o });
+  const above = { slew: MARKS.slew, reach: MARKS.reach };
+  /** Highest value of a field while time goes on. */
+  const most = (m, seconds, f) => { let best = 0; for (let k = seconds / FIXED_DT; k > 0; k--) { tick(m); best = Math.max(best, f(v(m))); } return best; };
+  const swing = (x) => Math.hypot(x.swingT, x.swingR);
+
+  it('stops by itself exactly in line with the load and with the marks, but only in slow speed', () => {
+    for (const id of Object.keys(LOADS)) {
+      const m = make('crane', { ...over(id), slew: 0.4, reach: 0.4 });
+      play(m, ['slew', -1], 40);
+      expect(v(m)).toMatchObject({ slew: LOADS[id].slew, slewLever: 0, caught: 1 });
+      play(m, ['boom', Math.sign(LOADS[id].reach - 0.4)], 30);
+      expect(v(m)).toMatchObject({ reach: LOADS[id].reach, boomLever: 0, place: 'load', caught: 2, still: true });
+    }
+    const m = play(make('crane', hanging('box', { height: 1, slew: 0.7, reach: 0.5 })), ['slew', 1], ['boom', -1], 40);
+    expect(v(m)).toMatchObject({ ...above, place: 'marks', still: true });
+    const quick = play(make('crane', { ...over('box'), slew: 0.4, reach: 0.4, fast: true }), ['slew', -1], 40);
+    expect(v(quick)).toMatchObject({ slew: 0, limit: 'end', caught: 0 }); // on to the end of the way
+  });
+  it('lets the hook swing: more after a fast start and stop, and calm again after a while', () => {
+    const slow = make('crane', { slew: 0.4 }), fast = make('crane', { slew: 0.4, fast: true });
+    const a = most(play(slow, ['slew', 1]), 6, swing), b = most(play(fast, ['slew', 1]), 6, swing);
+    expect(b).toBeGreaterThan(2 * a);
+    play(fast, 'halt');
+    expect(most(fast, 4, swing)).toBeGreaterThan(b); // an abrupt stop is the worst
+    expect(v(fast)).toMatchObject({ slewLever: 0, halts: 1 });
+    expect(v(run(fast, 40)).swing).toBe('calm');
+  });
+  it('gives the load over to the hook and back to a deck, step by step', () => {
+    const m = make('crane', over('tank', { height: LOADS.tank.hook, slung: true }));
+    play(m, ['hoist', 1], 1);
+    const taut = v(m);
+    expect(taut.at).toBe('vessel');
+    expect(taut.share).toBeGreaterThan(0);
+    expect(taut.share).toBeLessThan(1);
+    expect(v(run(m, 5))).toMatchObject({ at: 'hook', share: 1, slanted: 0, swing: 'calm' });
+    const low = make('crane', hanging('tank', { ...above, height: 0.85 }));
+    play(low, ['hoist', -1]);
+    let was = 1;
+    for (let k = 0; k < 400 && v(low).hoistLever; k++) { tick(low); expect(v(low).share).toBeLessThanOrEqual(was); was = v(low).share; }
+    expect(v(low)).toMatchObject({ at: 'platform', share: 0, down: true, landings: 1, hard: 0, rough: 0 });
+    play(low, 'callIn', 7, 'detach', 'sendAway', 7, ['hoist', 1], 5);
+    expect(v(low)).toMatchObject({ slung: false, at: 'platform', loadSlew: MARKS.slew });
+  });
+  it('sets a load down hard in fast speed, and at a slant when it swings', () => {
+    const hard = play(make('crane', hanging('box', { ...above, height: 0.85, fast: true })), ['hoist', -1], 6);
+    expect(v(hard)).toMatchObject({ at: 'platform', hard: 1, rough: 0 });
+    const rough = play(make('crane', hanging('box', { ...above, height: LOADS.box.land + 0.03, swingT: 0.9 })), ['hoist', -1], 3);
+    expect(v(rough)).toMatchObject({ at: 'platform', hard: 0, rough: 1 });
+  });
+  it('pulls the load sideways when the hook does not hang above it', () => {
+    const m = play(make('crane', over('box', { height: LOADS.box.hook, reach: LOADS.box.reach - 0.05, slung: true })), ['hoist', 1], 4);
+    expect(v(m)).toMatchObject({ at: 'hook', slanted: 1 });
+    expect(swing(v(m))).toBeGreaterThan(0.2);
+  });
+  it('does not go on where the hook or the load would hit something, and lowers only above a free place', () => {
+    const cross = play(make('crane', hanging('box', { height: 0.6, slew: 0.5, reach: 0.4 })), ['slew', 1], 25);
+    expect(cross.s.slew).toBeLessThan(EDGE);
+    expect(v(cross).limit).toBe('low');
+    play(cross, ['hoist', 1], 30);
+    expect(v(cross).slew).toBeGreaterThan(EDGE); // high enough: it goes on by itself, the lever was still set
+    const sea = play(make('crane', hanging('box', { slew: 0.5, reach: 0.5 })), ['hoist', -1], 60);
+    expect(v(sea)).toMatchObject({ limit: 'noPlace', at: 'hook' });
+    expect(v(sea).height).toBeCloseTo(HEIGHTS.cargo, 2);
+    const deck = play(make('crane', hanging('box', { height: 0.99, slew: 0.8, reach: 0.5 })), ['hoist', -1], 30);
+    expect(v(deck).height).toBeGreaterThan(HEIGHTS.rails - 0.001);
+    const top = play(make('crane', { height: 0.9 }), ['hoist', 1], 20);
+    expect(v(top)).toMatchObject({ height: 1, hoistLever: 0 });
+  });
+  it('keeps every value inside its range whatever is done', () => {
+    const rng = seededRng(77), m = make('crane'), cmds = moduleById('crane').machine.commands, args = { choose: Object.keys(LOADS), slew: [-1, 0, 1], boom: [-1, 0, 1], hoist: [-1, 0, 1] };
+    for (let k = 0; k < 6000; k++) {
+      const c = Object.keys(cmds)[Math.floor(rng() * Object.keys(cmds).length)];
+      dispatch(m, c, args[c] && args[c][Math.floor(rng() * args[c].length)]);
+      run(m, rng() * 2);
+      const x = v(m);
+      for (const f of ['slew', 'reach', 'height', 'share', 'crewPos']) expect(x[f] >= 0 && x[f] <= 1, `${f} ${x[f]}`).toBe(true);
+      expect(swing(x)).toBeLessThan(6);
+      if (x.at === 'hook') expect(x.slung).toBe(true);
+      if (x.crewPos > 0) expect(Math.abs(m.s.vs) + Math.abs(m.s.vr) + Math.abs(m.s.vh), 'nothing moves beside people').toBeLessThan(1e-9);
+      if (!x.place) expect(x.height, 'never between the rails or the cargo').toBeGreaterThan((m.s.slew < EDGE ? HEIGHTS.cargo : HEIGHTS.rails) - 1e-3);
+    }
   });
 });

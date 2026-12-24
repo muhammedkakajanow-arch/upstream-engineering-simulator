@@ -4,12 +4,11 @@
 // ILLUSTRATIVE (Class C) scenery: no lifting plan, no forces, no limits.
 import * as THREE from 'three';
 import { workCycle, restPose } from './cranePose.js';
+import { TIMBER, slingHeight } from './liftPlaces.js';
 import { LANDING, PLATFORM_AT, VESSEL_AT } from './layout.js';
 
 export const CRANE = 0; // the crane on the side of the vessel
-const TIMBER = 0.12; // laid on the deck, so that slings and forks get below the load
-/** Height of the hook above the top of a load: long loads need longer slings. */
-export const slingHeight = ([l, , w]) => 1.1 + 0.42 * Math.hypot(l, w);
+export { slingHeight };
 
 /** cranes: of the platform (./cranes.js); list: their data; vessel: ./vessel.js. All points here count from the platform. */
 export function createLifting({ cranes, list, vessel, load: name = 'load_tank' }) {
@@ -26,9 +25,15 @@ export function createLifting({ cranes, list, vessel, load: name = 'load_tank' }
     get now() { const h = cranes.hooks[CRANE]; return { load: where, hook: [h[0] + PLATFORM_AT[0], h[1], h[2] + PLATFORM_AT[2]], at: vessel.loads[name].group.position.toArray() }; },
     /** Go on from second u of the film. */
     jump(u) { shift = u - last; },
-    update(t) {
+    /** To a time at which the hook hangs empty above the vessel: after a lesson nothing is in the air. */
+    rest() { shift = film.idle - last; },
+    /** fade: { from, k } leads the crane from another pose over to the film. */
+    update(t, fade = null) {
       last = t;
-      const p = film.at(t + shift), s = p.load === 'hook' ? 1 : 0.35, sway = [0.16 * s * Math.sin(t * 0.83), 0.13 * s * Math.sin(t * 0.71 + 1.3)];
+      const p = film.at(t + shift), k = fade ? fade.k * fade.k * (3 - 2 * fade.k) : 1;
+      if (fade) for (const m of ['slew', 'luff', 'rope']) p[m] = fade.from[m] + (p[m] - fade.from[m]) * k;
+      if (fade) p.rope -= 13 * Math.sin(Math.PI * k); // over the rails, not through them
+      const s = p.load === 'hook' ? 1 : 0.35, sway = [0.16 * s * Math.sin(t * 0.83), 0.13 * s * Math.sin(t * 0.71 + 1.3)];
       vessel.berth(name, berth).sub(origin);
       const turn = p.turn * (Math.PI / 2);
       where = p.load;

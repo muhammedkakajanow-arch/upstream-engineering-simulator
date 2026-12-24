@@ -106,8 +106,8 @@ export function createHotspotLayer({ state, onTap, doc = document, onChange = ()
   sync();
   return {
     update, sync,
-    /** New markers after state.list changed (another environment). */
-    rebuild() { build(); name(); sync(); },
+    /** New markers after state.list changed (another environment or installation). */
+    rebuild() { build(); name(); toggle.hidden = !active || !state.list.length; sync(); },
     /** Screen rectangles of UI that markers must not show through. */
     setBlockers(rects) { blockers = rects.filter(Boolean).map((r) => ({ left: r.left, top: r.top, right: r.right, bottom: r.bottom })); },
     /** (item, projected) => boolean; null restores the default (everything above ground). */

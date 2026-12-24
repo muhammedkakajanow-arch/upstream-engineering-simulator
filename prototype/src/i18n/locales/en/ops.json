@@ -1969,5 +1969,390 @@
    "touchesBottom": "The weight on the hook drops: the bit is on the bottom.",
    "cleaned": "The flow has carried the settled cuttings away from the bottom."
   }
+ },
+ "crane": {
+  "title": "Lift from the supply vessel",
+  "purpose": "Sling a load on the vessel, lift it over the rails and set it down on the platform.",
+  "note": "Training model (Class C): the way, the speeds and the swinging are illustrative, and no weights or load charts are used. The refusals belong to this model. A real lift follows its own approved lifting plan.",
+  "parts": {
+   "house": {
+    "name": "Crane house",
+    "text": "Turns on the pedestal and carries the cab, the winches and the boom."
+   },
+   "boom": {
+    "name": "Boom",
+    "text": "Goes up and down. That moves the hook closer to the crane or farther away."
+   },
+   "winch": {
+    "name": "Hoist winch",
+    "text": "Winds the rope in and out. That raises and lowers the hook."
+   },
+   "hook": {
+    "name": "Hook",
+    "text": "Hangs on the rope and swings like a pendulum."
+   },
+   "slings": {
+    "name": "Slings",
+    "text": "Four legs that join the load to the hook."
+   },
+   "load": {
+    "name": "Load",
+    "text": "What is to be taken to the platform."
+   },
+   "crew": {
+    "name": "Deck crew",
+    "text": "Slingers who attach the load and then step back."
+   },
+   "rails": {
+    "name": "Rails of the upper deck",
+    "text": "The load has to pass above them."
+   },
+   "marks": {
+    "name": "Marked landing area",
+    "text": "The free place on the platform where the load is set down."
+   }
+  },
+  "names": {
+   "load": "Load",
+   "slew": "Slewing",
+   "boom": "Boom",
+   "hoist": "Hook",
+   "speed": "Speed",
+   "crew": "Deck crew",
+   "slings": "Slings",
+   "halt": "Stop everything"
+  },
+  "controls": {
+   "choose": "Choose the load",
+   "slew": "Slew the crane",
+   "boom": "Move the boom",
+   "hoist": "Move the hook",
+   "goFast": "Switch to fast",
+   "goSlow": "Switch to slow",
+   "callIn": "Call the crew",
+   "sendAway": "Send the crew away",
+   "attach": "Attach the slings",
+   "detach": "Detach the slings",
+   "halt": "Stop"
+  },
+  "options": {
+   "load": {
+    "box": "Container",
+    "basket": "Basket",
+    "tank": "Tank"
+   },
+   "slew": {
+    "vessel": "Vessel",
+    "stop": "Stop",
+    "platform": "Platform"
+   },
+   "boom": {
+    "up": "Up",
+    "stop": "Stop",
+    "down": "Down"
+   },
+   "hoist": {
+    "down": "Down",
+    "stop": "Stop",
+    "up": "Up"
+   }
+  },
+  "readouts": {
+   "wanted": {
+    "name": "Wanted load"
+   },
+   "over": {
+    "name": "Hook is above"
+   },
+   "height": {
+    "name": "Height of the hook",
+    "unit": "%"
+   },
+   "swing": {
+    "name": "Swinging"
+   },
+   "share": {
+    "name": "Load on the hook",
+    "unit": "%"
+   },
+   "limit": {
+    "name": "Limits"
+   }
+  },
+  "states": {
+   "load": {
+    "box": "container",
+    "basket": "basket",
+    "tank": "tank",
+    "none": "any"
+   },
+   "over": {
+    "load": "the load",
+    "marks": "the landing area",
+    "vessel": "the vessel",
+    "sea": "the sea",
+    "platform": "the platform"
+   },
+   "swing": {
+    "calm": "calm",
+    "some": "a little",
+    "strong": "strong"
+   },
+   "limit": {
+    "none": "free",
+    "end": "end of travel",
+    "top": "highest position",
+    "low": "too low to go on",
+    "noPlace": "nothing to land on"
+   },
+   "speed": {
+    "on": "fast",
+    "off": "slow"
+   },
+   "crew": {
+    "on": "called in",
+    "off": "kept away"
+   },
+   "slings": {
+    "on": "attached",
+    "off": "off"
+   }
+  },
+  "lessons": {
+   "works": {
+    "title": "How the crane lifts",
+    "intro": "Three movements, one hook: watch how a load travels from the vessel to the platform.",
+    "outro": "Slewing, boom and hoist bring the hook to any place. Everything else is patience: people away, a calm hook and enough height.",
+    "steps": {
+     "house": {
+      "title": "Slewing",
+      "text": "The whole house turns on the pedestal. The hook moves along a circle around the crane."
+     },
+     "boom": {
+      "title": "The boom",
+      "text": "When the boom goes down, the hook moves away from the crane. When it goes up, the hook comes closer."
+     },
+     "hoist": {
+      "title": "The hoist",
+      "text": "The winch lets the rope out and takes it in again. Only the height of the hook changes."
+     },
+     "swing": {
+      "title": "The hook swings",
+      "text": "The house turns fast and stops. The hook does not stop with it: it swings on its long rope until it comes to rest."
+     },
+     "line": {
+      "title": "Exactly in line",
+      "text": "In slow speed the crane of this model stops by itself when the hook is in line with the load. Two movements, two stops, and the hook is above the tank."
+     },
+     "slings": {
+      "title": "Attaching the load",
+      "text": "The hook comes down and stands still. Only then the slingers come, attach the four slings and step back again."
+     },
+     "trial": {
+      "title": "A first small lift",
+      "text": "The slings get tight and the load leaves the deck, only a little. Now everybody can see whether it hangs straight and calm."
+     },
+     "way": {
+      "title": "Up first, then across",
+      "text": "The load rises until it is above the rails. Only then the crane slews over to the platform."
+     },
+     "landing": {
+      "title": "Setting it down",
+      "text": "Above the marks the crane waits until the load hangs calm. It comes down slowly, the ropes get slack, and the slings are taken off."
+     }
+    }
+   },
+   "sling": {
+    "title": "Attach a load",
+    "intro": "The hook hangs empty above the vessel. Bring it to the tank and have the tank attached.",
+    "outro": "The tank is on the hook, and nobody stands beside it any more. Now it may be lifted.",
+    "steps": {
+     "choose": {
+      "title": "Choose the tank",
+      "text": "Three loads stand ready on the vessel. Choose the tank.",
+      "why": "Everyone has to mean the same load. That is agreed before anything moves."
+     },
+     "above": {
+      "title": "Bring the hook above it",
+      "text": "Work in slow speed. Slew and move the boom until the hook stands above the tank. The crane stops by itself in line with it.",
+      "why": "A hook that hangs plumb above the load will not drag it sideways when it lifts."
+     },
+     "lower": {
+      "title": "Lower the hook",
+      "text": "Lower the hook until it has reached the tank and stands still.",
+      "why": "The slings can only be attached when the hook hangs low and does not move."
+     },
+     "attach": {
+      "title": "Have the slings attached",
+      "text": "Call the deck crew to the tank. When they are there, have the slings attached.",
+      "why": "People go to the load only while the crane stands still."
+     },
+     "away": {
+      "title": "Clear the place",
+      "text": "Send the crew away and wait until everybody has left the tank.",
+      "why": "Nobody stands beside a load that is about to move, and nobody ever stands below it."
+     }
+    }
+   },
+   "carry": {
+    "title": "Lift, carry, set down",
+    "intro": "The tank is attached and the crew is away. Take it over the rails to the marked landing area.",
+    "outro": "The load stands in the marks, the hook is free and high. That is the end of a lift, not the moment when the load touches the deck.",
+    "steps": {
+     "trial": {
+      "title": "Lift it a little",
+      "text": "Raise the tank slowly until it hangs free. Stop there and wait until it is calm.",
+      "why": "The small lift shows whether the slings sit well and the load hangs straight. Down again would be easy now."
+     },
+     "raise": {
+      "title": "Up above the rails",
+      "text": "Raise the hook until the tank is higher than the rails of the upper deck.",
+      "why": "First the height, then the way across. Then nothing stands in the way of the load."
+     },
+     "across": {
+      "title": "Over to the marks",
+      "text": "Slew to the platform and move the boom until the tank hangs above the marked landing area.",
+      "why": "The load turned on the way: the crew guides it with long tag lines and does not have to touch it."
+     },
+     "land": {
+      "title": "Set it down gently",
+      "text": "Wait until the tank hangs calm. Then lower it in slow speed until the ropes are slack.",
+      "why": "A calm load meets the deck once, with its whole base, and stays where it should."
+     },
+     "free": {
+      "title": "Take the slings off",
+      "text": "Call the deck crew, have the slings detached and send the crew away.",
+      "why": "With slack ropes the slings come off easily. Under load nobody could take them off, and nobody should try."
+     },
+     "clear": {
+      "title": "Raise the empty hook",
+      "text": "Raise the hook until it is well above the rails, and stop it there.",
+      "why": "A low hook could catch on something or hit somebody. High up it is out of the way."
+     }
+    }
+   },
+   "practice": {
+    "title": "Try everything",
+    "intro": "The crane, the hook and the three loads are yours. Swing the hook, lift at a slant, go too low, and see what the model says.",
+    "outro": "You have found everything on the list."
+   },
+   "deliver": {
+    "title": "Bring the wanted load",
+    "intro": "The platform needs one of the three loads. Nobody shows you the steps now, but you know all of them.",
+    "outro": "Compare your result with the list.",
+    "task": "The readout names the wanted load. Set it down in the marks, have the slings taken off, send the crew away and raise the empty hook. Then hand in."
+   }
+  },
+  "discover": {
+   "swingsStrong": "What does the hook do when the crane stops at full speed?",
+   "inLineLoad": "Where does the slow crane stop by itself?",
+   "slantPull": "What happens when the hook is not exactly above the load?",
+   "stopsLow": "What stops the crane when the hook is too low?",
+   "noPlace": "Can a load be set down anywhere?",
+   "onPlatform": "How do you know that the load stands on the platform?"
+  },
+  "help": {
+   "slewVessel": "Slew toward the vessel.",
+   "slewPlatform": "Slew toward the platform.",
+   "slewStop": "Stop slewing.",
+   "boomUp": "Move the boom up, so that the hook comes closer.",
+   "boomDown": "Move the boom down, so that the hook goes farther out.",
+   "boomStop": "Stop the boom.",
+   "hookUp": "Raise the hook.",
+   "hookDown": "Lower the hook.",
+   "hookStop": "Stop the hook.",
+   "goSlow": "Switch to slow speed.",
+   "callIn": "Call the deck crew.",
+   "sendAway": "Send the deck crew away.",
+   "attach": "Have the slings attached.",
+   "detach": "Have the slings detached.",
+   "chooseTank": "Choose the tank.",
+   "goesInLine": "The crane is on its way. In slow speed it stops by itself in line.",
+   "goingUp": "The hook is going up. Watch the height.",
+   "goingDown": "The hook is going down. Watch it until it stops.",
+   "crewWalks": "The crew is walking. Wait a moment.",
+   "waitCalm": "The load still swings. Wait until it is calm.",
+   "waitStill": "The crane is coming to rest. Wait a moment."
+  },
+  "reject": {
+   "slungNow": "A load is attached to the hook. Set it down and have the slings detached before you choose another one.",
+   "hookLow": "The hook is still low. Raise it before you choose another load.",
+   "peopleNear": "People are beside the load. Nothing moves until all of them have stepped away.",
+   "loadStands": "The load is attached and still stands. Lift it before you slew or move the boom, or it would be dragged across the deck.",
+   "standsStill": "The crane already stands still.",
+   "loadHangs": "The load hangs on the hook. Nobody goes to a hanging load. Set it down first.",
+   "craneMoves": "The crane is still moving. Wait until it stands still.",
+   "hookHigh": "The hook is not at the load yet. Lower it all the way.",
+   "slingsTight": "The slings still carry a part of the load. Lower the hook until they are slack.",
+   "nobodyThere": "Nobody is at the load yet. Call the deck crew and wait until they are there."
+  },
+  "wrong": {
+   "crossLow": "The load is still lower than the rails. Stop slewing and raise it first.",
+   "liftFast": "The slings are about to get tight. Lift in slow speed, or the load is jerked off the deck.",
+   "lowerSwinging": "The load still swings. Stop the hook and wait: a swinging load hits the deck at a slant.",
+   "lowerFast": "This is fast speed. Switch to slow before the load gets to the deck."
+  },
+  "effects": {
+   "chosen": "Another load is wanted now. It stands ready on the vessel.",
+   "toPlatform": "The crane slews toward the platform.",
+   "toVessel": "The crane slews toward the vessel.",
+   "slewStops": "The slewing slows down and stops.",
+   "boomDown": "The boom goes down, and the hook moves away from the crane.",
+   "boomUp": "The boom goes up, and the hook comes closer to the crane.",
+   "boomStops": "The boom slows down and stops.",
+   "goesUp": "The winch takes the rope in. The hook goes up.",
+   "goesDown": "The winch lets the rope out. The hook goes down.",
+   "hoistStops": "The hook stops at this height.",
+   "fastOn": "Fast speed: the crane gathers more way, and the hook swings more.",
+   "slowOn": "Slow speed: the crane stops by itself in line with the load and the marks.",
+   "halted": "Everything stops at once. The hook swings on for a while.",
+   "inLineLoad": "The crane has stopped by itself, exactly in line with the load.",
+   "inLineMarks": "The crane has stopped by itself, exactly in line with the marks.",
+   "crewComes": "The deck crew walks to the load. The crane stands still meanwhile.",
+   "crewLeaves": "The deck crew steps back from the load.",
+   "attached": "The four slings are attached to the hook.",
+   "detached": "The slings are off. The load stands on its own.",
+   "hookAtLoad": "The hook is down at the load and stops there.",
+   "slingsSlack": "The load stands, and the slings are slack.",
+   "hangs": "The load has left the deck. It hangs on the hook.",
+   "slantPull": "The hook was not exactly above the load. The load slid sideways and now it swings.",
+   "overRails": "The load is higher than the rails. The way to the platform is free.",
+   "landsHard": "The load hit the deck hard. In slow speed the crane sets it down gently.",
+   "landsRough": "The load was still swinging when it came down. It scraped across the deck.",
+   "onPlatform": "The load stands on the platform. The deck carries it now.",
+   "onVessel": "The load stands on the vessel again.",
+   "swingsStrong": "The hook swings far out. The faster the start and the stop, the more it swings.",
+   "calmAgain": "The hook hangs calm again.",
+   "stopsLow": "The model stops the crane: at this height the hook or the load would hit something.",
+   "topStop": "The hook gets close to the end of the boom. The hoist slows down and stops.",
+   "endStop": "The crane gets to the end of its way in this exercise and stops.",
+   "noPlace": "There is no free place below. The model stops the hook above it."
+  },
+  "criteria": {
+   "rightLoad": {
+    "name": "The wanted load stands in the marks",
+    "why": "The platform needs the load that is named in the readout, and it needs it in the marked area."
+   },
+   "released": {
+    "name": "The load is free and the hook is high",
+    "why": "The lift ends with the slings off, the crew away and the empty hook raised and at rest."
+   },
+   "peopleSafe": {
+    "name": "Nobody near a moving load",
+    "why": "You tried to move the crane with people beside the load, or to send people to a hanging load."
+   },
+   "gentle": {
+    "name": "Lifted and set down gently",
+    "why": "The load was lifted fast, at a slant or low toward the rails, or it came down fast or swinging."
+   },
+   "highWay": {
+    "name": "Carried high enough",
+    "why": "The model had to stop the crane because the hook was too low or had no free place below it."
+   },
+   "noRefusal": {
+    "name": "No refused commands",
+    "why": "Some commands came at the wrong moment and were refused."
+   }
+  }
  }
 }

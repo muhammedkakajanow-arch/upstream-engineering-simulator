@@ -37,7 +37,7 @@
 //                                    refused, and is unwise here: text says why) | 'rejected'
 //   comments: [{ id, time, key, text, warn }],   guided and practice: what the machine did, the newest first
 //   discover: { found, count, items: [{ id, text, found }] },   practice: things to find out; otherwise null
-//   controls: [{ id, kind, name, part, value, valueText, enabled, highlight, actions: [{ cmd, arg, label, active }] }],
+//   controls: [{ id, kind, row (name beside short buttons), name, part, value, valueText, enabled, highlight, actions: [{ cmd, arg, label, active }] }],
 //                                    kind: 'button' | 'toggle' | 'stepper' | 'lever' | 'select'. valueText: the present state in
 //                                    words, show it beside the button (null: none). A toggle offers the one
 //                                    action that makes sense now, a stepper two (less, more), a lever and a select one per
@@ -424,7 +424,7 @@ function controlsView(t, hint) {
       const now = c.positions.find((p) => p.arg === value);
       valueText = now ? option(now.id) : null;
     }
-    return { id: c.id, kind: c.kind, name: tr(keyFor(module, 'names.' + c.id)), part: c.part || null, value, valueText, enabled, highlight: hint.control === c.id, actions };
+    return { id: c.id, kind: c.kind, row: Boolean(c.row), name: tr(keyFor(module, 'names.' + c.id)), part: c.part || null, value, valueText, enabled, highlight: hint.control === c.id, actions };
   });
 }
 

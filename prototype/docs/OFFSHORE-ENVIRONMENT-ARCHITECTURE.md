@@ -39,6 +39,9 @@ src/scene/offshore/jackup.js  the drilling rig: machines, light, people, motion
 src/scene/offshore/platform.js the production platform: light, people, flame
 src/scene/offshore/vessel.js  the supply vessel; vesselMotion.js: how it rides the waves (pure logic)
 src/scene/offshore/cranes.js  pedestal cranes and ropes; cranePose.js: their geometry (pure logic); lifting.js: a load on its way
+src/scene/offshore/craneLesson.js  the same crane under the hands of a learner; liftPlaces.js: where everything is (pure logic)
+src/ops/modules/crane.js      the lifting exercise: model, lessons, refusals (in the shared training framework)
+src/learn/offshoreCatalogue.js places of the offshore environment, same structure as the land catalogue
 src/scene/hoist.js, mudFlow.js, machineDrive.js   ropes, mud markers, moving machines: used by both rigs
 public/assets3d/offshore/     offshore models
 tools/blender/build_jackup.py, build_platform.py, build_vessel.py  generators of the models
@@ -216,7 +219,7 @@ Two older faults were found by the new checks and fixed for both environments:
 | Application files (web) | 32.46 MB | 37.28 MB (+4.8 MB) | |
 
 The overview of the rig became heavier because the platform is seen behind it. On deck nothing changed: parts of the other installation that cannot be made out from there are not drawn.
-APK of the build in CI (artifact, compressed): 1g.3 20.24 MB, 1g.4 21.75 MB (+1.5 MB).
+APK of the build in CI (artifact, compressed): 1g.3 20.24 MB, 1g.4 21.75 MB (+1.5 MB), 1g.5a 22.14 MB (+0.4 MB).
 
 Checks: `test/platform.test.js` (17), `tools/check_offshore.cjs` with two new parts (`platform`: station, dive, walk, rail, helideck, way back; `repair`: missing file and second try), all earlier browser checks.
 
@@ -264,8 +267,46 @@ Checks: `test/vessel.test.js` (19), `tools/check_offshore.cjs` with the new part
 
 ![On the phone: overview, load above the cargo deck, landing on the platform](offshore-1g/1g5-phone.jpg)
 
+### 1g.5b Lifting exercise with the crane
+The learner works the crane that 1g.5a only showed: choose one of three loads on the vessel, sling it, lift it over the rails, set it down in the marks, free it, raise the empty hook.
+It is module `crane` of the training framework that the seven land modules use; no second framework was made. Model, scene and texts are apart:
+
+| Part | File | What it does |
+|---|---|---|
+| Model | `src/ops/modules/crane.js` | fixed step, repeatable: slewing, boom, hoist in shares of their way; the hook swings after a start or stop; slow speed stops by itself in line with a load or the marks; a load can be set down only in its own place or in the marks; near the platform nothing goes lower than the rails; nothing moves beside people |
+| Lessons | same file | Learn "How the crane lifts" (9 steps); Guided "Attach a load" (5) and "Lift, carry, set down" (6); Practice with six things to find out; Assess "Bring the wanted load" (load, start and speed differ, six criteria, three of them needed) |
+| Places | `src/scene/offshore/liftPlaces.js` | turns the shares into places beside the platform; ways of the four people |
+| Scene | `src/scene/offshore/craneLesson.js` | moves crane, load, slings and people of 1g.5a instead of the film; plumb line, ring below the hook, frame of the marks and the way of the load; the camera rides along with the hook |
+| Catalogue | `src/learn/offshoreCatalogue.js`, `offshore.json` (EN, RU) | crane, landing area and vessel with cards, markers and the way into the lessons. `validateCatalogue` now takes limits, systems and areas, so both lists follow one set of rules |
+| Interface | `src/app/training.js`, `explore.js` | the menu lists the lessons of the chosen environment; a lesson takes the learner to its installation; three-way levers have their name beside them, so that more fit on a phone |
+
+**No loads, capacities, load charts, wind or wave limits and no procedure** are in the model or the texts. Refusals and automatic stops belong to the exercise and are called so on every card.
+
+If the vessel did not load, the exercise says so and offers another try. A fault was found there: a second try during the rest of the loading waited for the end and failed again; it now starts a new one at once.
+Two older flaws were put right on the way: stars in the list of lessons stood below each other on phones, and the message about missing details was squeezed into a narrow column.
+
+Checks: `test/ops.models.test.js`, `ops.lessons.test.js`, `ops.texts.test.js` (the rules of all modules, with seven new cases for the crane: every refusal, every mistake, finished by following the help also after random
+actions, solved for 200 different starts, not passed by clicking everything), `test/crane.test.js` (the shares lead to the real places of all three loads and to the marks, load above the rails at the lowest height that the model lets
+through, people work beside the load and wait away from it, catalogue rules), `tools/check_offshore.cjs` part `lift` on phone and desktop size.
+
+The change of the catalogue for two environments had broken the search on land: a name was used that was no longer imported. The browser check of the exploring screen found it before the pull request.
+`test/names.test.js` now looks for names without a declaration in every program file, so that such a line is found without a browser.
+
+| Measure (software rendering, **not phone performance**) | minimal | high |
+|---|---|---|
+| Platform overview: draw calls / triangles (1g.5a: 117 / 344 k, 120 / 378 k) | 118 / 345 k | 121 / 379 k (+116 calls for shadows) |
+| Lesson, view of the vessel | 100 / 281 k | 126 / 373 k (+116) |
+| Lesson, load above the marks | 99 / 254 k | 103 / 288 k (+113) |
+| Memory of the page | 29 MB | 47 MB |
+
+Application files (web) 38.43 → 38.50 MB; no new model or picture file, no new download on land. APK size: see the CI run of the pull request; the value is entered with the next item.
+
+![Hook above the tank, crew at the tank, from the vessel up over the rails, across to the platform, above the marks, set down and freed](offshore-1g/1g5b-lifting.jpg)
+
+![On the phone: lessons, slings, landing, result, and the message when the vessel did not load](offshore-1g/1g5b-phone.jpg)
+
 ## 9. Limits
-- Rig, platform and vessel have no markers, search or lessons yet (1g.5b and 1g.6); the start page says so.
+- Offshore has three markers (crane, landing area, vessel) and one exercise so far. The rig has none, and search and assistant know only the land (1g.6); the start page says that more follows.
 - One cannot walk on the vessel. It is seen from the platform and from outside.
 - The water is far clearer than real sea water, so that the whole height from the surface to the seabed can be seen; the application says this.
 - Frame rates come from software rendering in the work environment and say nothing about phones. A phone test is item 1b.6.

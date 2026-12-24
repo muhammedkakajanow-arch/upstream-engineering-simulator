@@ -4,7 +4,8 @@
 // disappears under the finger. ILLUSTRATIVE (Class C); results are a self-check.
 import { h, icon } from '../ui/dom.js';
 import { has, t } from '../i18n/i18n.js';
-import { MODULES, moduleById, moduleFor, moduleView } from '../ops/index.js';
+import { modulesOf, moduleById, moduleFor, moduleView } from '../ops/index.js';
+import { getEnvironment } from '../core/environments.js';
 import { act, advance, answer, back, createTraining, handIn, replay, sceneOf, tickTraining, trainingView } from '../ops/training.js';
 import { createProgress } from '../ops/progress.js';
 import { OPS_VIEWS } from '../scene/opsBinding.js';
@@ -51,7 +52,7 @@ export function loopSnapshot(v, strokes) {
   return { time: v.time, pumpOn: Boolean(m.pumpOn), targetSpm: m.targetSpm, spm: m.spm, flowInGpm: m.flowInGpm, flowOutGpm: m.flowOutGpm, sppPsi: m.sppPsi, pitBbl: m.pitBbl, strokes: Math.floor(strokes), strokesExact: strokes };
 }
 
-export function createTrainingUi({ scene, syncButtons, show, layout, btn, voice, fade, goInside, enter, prepare, onLeave, openCutaway, reducedMotion, storage }) {
+export function createTrainingUi({ scene, syncButtons, show, layout, btn, voice, fade, goInside, enter, prepare, visit = () => {}, onLeave, openCutaway, reducedMotion, storage }) {
   const $ = (id) => document.getElementById(id);
   const director = scene.director;
   const progress = createProgress(storage);
@@ -69,7 +70,7 @@ export function createTrainingUi({ scene, syncButtons, show, layout, btn, voice,
     setTimeout(syncButtons, 0);
     if (!module) {
       show('ops-menu', tr('kicker'), [h('h2', {}, tr('title')), h('p', { class: 'lead' }, tr('text')),
-        h('div', { class: 'links' }, MODULES.map((m) => { const v = moduleView(m), s = progress.summary(m); return h('button', { type: 'button', class: 'link', data: { module: m.id }, onclick: () => openMenu(m.id) }, icon('next'), h('span', {}, h('b', {}, v.title), v.purpose, h('small', {}, tr('doneOf', { n: s.done, total: s.count })))); })),
+        h('div', { class: 'links' }, modulesOf(getEnvironment()).map((m) => { const v = moduleView(m), s = progress.summary(m); return h('button', { type: 'button', class: 'link', data: { module: m.id }, onclick: () => openMenu(m.id) }, icon('next'), h('span', {}, h('b', {}, v.title), v.purpose, h('small', {}, tr('doneOf', { n: s.done, total: s.count })))); })),
         h('p', { class: 'note' }, t('ops.common.note') + ' ' + t('ops.common.selfCheck'))], [], () => openMenu());
       return;
     }
@@ -78,7 +79,7 @@ export function createTrainingUi({ scene, syncButtons, show, layout, btn, voice,
       h('div', { class: 'links lessons' }, v.lessons.map((l) => { const p = progress.get(module.id, l.id); return h('button', { type: 'button', class: 'link', data: { lesson: l.id }, onclick: () => start(module.id, l.id, R.item) }, h('span', {}, h('em', { class: 'mode ' + l.mode }, l.modeName), h('b', {}, l.title), ['guided', 'assess'].includes(l.mode) ? stars(p.stars) : p.done ? h('small', {}, tr('seen')) : null)); })),
       module.id === 'mudPump' ? h('button', { type: 'button', class: 'link plain', onclick: () => openCutaway() }, h('span', {}, tr('cutaway'))) : null,
       h('p', { class: 'note' }, v.note)],
-    [btn(tr('allMachines'), () => openMenu(), '', 'prev')], () => openMenu(module.id, R.item));
+    modulesOf(getEnvironment()).length > 1 ? [btn(tr('allMachines'), () => openMenu(), '', 'prev')] : [], () => openMenu(module.id, R.item));
   }
 
   // ------------------------------------------------------------ running a lesson
@@ -95,16 +96,21 @@ export function createTrainingUi({ scene, syncButtons, show, layout, btn, voice,
     let missing = false;
     try { await scene.ops.load(def.models); } catch (e) { missing = true; }
     if (mine !== R.token) return; // left meanwhile
+    if (missing && def.whole) { // without its machine there is nothing to operate
+      show('ops', t('ops.' + moduleId + '.title'), [h('p', { class: 'reply', role: 'status' }, tr('notThere'))], [btn(tr('leave'), leave, '', 'close'), btn(t('boot.retry'), () => start(moduleId, lessonId, itemId, seed), 'main', 'orbit')], () => {});
+      return;
+    }
     const run = createTraining(module, lessonId, { seed: seed === null ? Math.floor(Math.random() * 1e9) : seed });
     const begin = () => {
       if (mine !== R.token) return;
       R.run = run;
       R.view = trainingView(run);
+      visit(def.station);
       scene.ops.set(sceneOf(run));
       scene.ops.start(moduleId, R.item);
       build(missing);
       draw(true);
-      if (def.room) goInside(def.room); else look(null, 0);
+      if (def.room) goInside(def.room); else look(def.follow && R.view.step ? R.view.step.part : null, 0);
       document.body.classList.toggle('at-console', Boolean(def.room));
       layout();
     };
@@ -204,7 +210,7 @@ export function createTrainingUi({ scene, syncButtons, show, layout, btn, voice,
   }
   const single = (el, get) => el.addEventListener('click', () => { const a = get(); if (a) doAct(a.cmd, a.arg); });
   function makeControl(c) {
-    const name = h('span', { class: 'n' }), val = h('b'), box = h('div', { class: 'ctl ' + c.kind, data: { control: c.id } });
+    const name = h('span', { class: 'n' }), val = h('b'), box = h('div', { class: 'ctl ' + c.kind + (c.row ? ' row' : ''), data: { control: c.id } });
     let now = c;
     let update;
     if (c.kind === 'toggle' || c.kind === 'button') {
@@ -343,7 +349,7 @@ export function createTrainingUi({ scene, syncButtons, show, layout, btn, voice,
   }
 
   return {
-    openMenu, start, leave, halt, tapAt, progress, moduleFor,
+    openMenu, start, leave, halt, tapAt, act: doAct, progress, moduleFor,
     canOperate: (itemId) => Boolean(moduleFor(itemId)),
     get running() { return Boolean(R.run); },
     get training() { return R.run; },

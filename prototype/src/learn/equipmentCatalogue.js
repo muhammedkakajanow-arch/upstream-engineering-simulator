@@ -254,16 +254,24 @@ export const HOTSPOTS = [
 ];
 
 const TEXTS = ['label', 'title', 'say', 'what', 'purpose', 'who', 'parts', 'synonyms'];
-const keyOf = (h) => 'catalogue.' + h.id;
-for (const h of HOTSPOTS) {
-  bindText(h, keyOf(h), TEXTS);
-  for (const c of h.connects) Object.defineProperty(c, 'how', { enumerable: true, configurable: true, get: () => raw(keyOf(h) + '.connects.' + c.to) });
+const spaces = new Map(); // list of places -> namespace of its texts
+/** Gives the entries of a list their live texts from src/i18n/locales/<lang>/<space>.json. */
+export function bindCatalogue(list, space) {
+  spaces.set(list, space);
+  for (const h of list) {
+    const key = space + '.' + h.id;
+    bindText(h, key, TEXTS);
+    for (const c of h.connects) Object.defineProperty(c, 'how', { enumerable: true, configurable: true, get: () => raw(key + '.connects.' + c.to) });
+  }
+  return list;
 }
+bindCatalogue(HOTSPOTS, 'catalogue');
+export const isBound = (list) => spaces.has(list);
 
-/** Plain copy of the catalogue with the texts of one language, whatever language is selected. */
-export function catalogueIn(lang) {
-  return HOTSPOTS.map((h) => {
-    const texts = raw(keyOf(h), lang) || {};
+/** Plain copy of a catalogue with the texts of one language, whatever language is selected. */
+export function catalogueIn(lang, list = HOTSPOTS) {
+  return list.map((h) => {
+    const texts = raw(spaces.get(list) + '.' + h.id, lang) || {};
     const copy = { ...h, connects: h.connects.map((c) => ({ to: c.to, how: texts.connects && texts.connects[c.to] })) };
     for (const f of TEXTS) copy[f] = texts[f];
     return copy;
