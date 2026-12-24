@@ -106,7 +106,7 @@ varying vec2 vRest; varying vec3 vPos; varying float vCrest; varying float vDept
 #include <shadowmask_pars_fragment>
 #define POSTS ${posts.length}
 #if POSTS > 0
-const vec3 post[POSTS] = vec3[POSTS](${posts.map((p) => `vec3(${p.map((v) => v.toFixed(3)).join(', ')})`).join(', ')});
+uniform vec3 post[POSTS];
 #endif
 void main() {
   vec3 toEye = cameraPosition - vPos; float dist = length(toEye); vec3 V = toEye / dist;
@@ -170,7 +170,7 @@ export function createSea({ level, detail, sky, posts = [] }) {
   Object.assign(ripple, { wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, magFilter: THREE.LinearFilter, minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true, needsUpdate: true, anisotropy: detail > 1 ? 4 : 1 });
   const own = {
     uRipple: { value: ripple }, uPhase: { value: phasesAt(0) }, uDrift: { value: new THREE.Vector4() }, uTime: { value: 0 }, uLight: { value: new THREE.Color(1, 1, 1) },
-    map: { value: null }, uFogColor: { value: new THREE.Color() }, uFog: { value: new THREE.Vector2(120, 1500) }, uUnder: { value: 0 }, uMoon: { value: 0 },
+    map: { value: null }, post: { value: [] }, uFogColor: { value: new THREE.Color() }, uFog: { value: new THREE.Vector2(120, 1500) }, uUnder: { value: 0 }, uMoon: { value: 0 },
   };
   const material = new THREE.ShaderMaterial({
     name: 'Sea', vertexShader: VERT, fragmentShader: FRAG(posts), lights: true, side: THREE.DoubleSide,
@@ -183,11 +183,14 @@ export function createSea({ level, detail, sky, posts = [] }) {
   mesh.receiveShadow = true;
   const setSky = (map) => { if (own.map.value) own.map.value.dispose(); own.map.value = softSky(map); };
   if (sky.map.value) setSky(sky.map.value);
+  /** Another installation: the foam moves to its steel. The list must be as long as the first one. */
+  const setPosts = (list) => { if (list.length !== posts.length) throw new Error('sea: ' + posts.length + ' posts expected'); own.post.value = list.map((p) => new THREE.Vector3(...p)); };
+  setPosts(posts);
   const group = new THREE.Group();
   group.name = 'sea';
   group.add(mesh);
   return {
-    group, setSky,
+    group, setSky, setPosts,
     update(t) {
       phasesAt(t, own.uPhase.value);
       own.uTime.value = t % 1000;

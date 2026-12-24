@@ -11,7 +11,8 @@
   "extras": "Small details",
   "equipment": "Equipment in detail",
   "graphics": "Preparing graphics",
-  "marine": "Sea and seabed"
+  "marine": "Sea and seabed",
+  "platform": "Production platform"
  },
  "stageState": {
   "waiting": "waiting",

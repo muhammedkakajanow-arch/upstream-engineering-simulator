@@ -14,7 +14,7 @@ export const DEPTH_MARKS = [0, 10, 20, 30, 40, WATER_DEPTH];
 export const LEGS = [[22, -23], [22, 23], [54, 0]]; // centres of the three legs, x and z
 export const LEG_RADIUS = 5.8; // from the centre of a leg to each of its three chords
 export const HULL = [[10, -28], [14, -32], [44, -32], [78, -15], [80, -12], [80, 12], [78, 15], [44, 32], [14, 32], [10, 28]];
-/** Steel at the water line [x, z, radius]: the chords of the legs and the pipe around the well. */
+/** Steel at the water line [x, z, radius]: the pipe around the well and the chords of the legs. */
 export const POSTS = [[0, 0, 0.5], ...LEGS.flatMap(([x, z], i) => [0, 1, 2].map((k) => {
   const a = (Math.PI * 2 * k) / 3 + [Math.PI / 2, -Math.PI / 2, 0][i];
   return [x + Math.cos(a) * LEG_RADIUS, z - Math.sin(a) * LEG_RADIUS, 0.62];
@@ -30,3 +30,19 @@ export const MACHINES = {
 };
 /** Area of the light map: the hull with the drill floor, the helideck and a strip of sea. */
 export const DECK_AREA = { minX: -16, minZ: -42, maxX: 98, maxZ: 42 };
+
+// ---- fixed production platform (1g.4), as built by tools/blender/build_platform.py; test/platform.test.js compares both
+/** Where the middle of its lower deck stands. The model, its people and its walking grid count from there. */
+export const PLATFORM_AT = [120, 0, -130];
+export const DECKS = [0, 7, 14];
+export const DECK = { x: 27, z: 15 }; // half length and half width
+const lean = (y) => (-15.5 - y) / (-15.5 - SEABED); // the legs spread from the top of the jacket to the seabed
+/** Middle of a leg of the jacket at height y, x and z in the world. */
+export const jacketLeg = (x, side, y) => [PLATFORM_AT[0] + x * (1 + 0.36 * lean(y)), PLATFORM_AT[2] + side * (9 + 7.5 * lean(y))];
+/** Its steel at the water line; as many entries as POSTS, because the sea counts with a fixed number. */
+export const PLATFORM_POSTS = [
+  ...[-18, -6, 6, 18].flatMap((x) => [-1, 1].map((side) => [...jacketLeg(x, side, SEA_LEVEL), 0.74])),
+  ...[[11, 6.2], [13, 6.2]].map(([x, z]) => [PLATFORM_AT[0] + x, PLATFORM_AT[2] + z, 0.44]),
+];
+/** Area of its light map: the decks with the stairs, the helideck and the boat landing. */
+export const PLATFORM_AREA = { minX: PLATFORM_AT[0] - 40, minZ: PLATFORM_AT[2] - 28, maxX: PLATFORM_AT[0] + 46, maxZ: PLATFORM_AT[2] + 28 };

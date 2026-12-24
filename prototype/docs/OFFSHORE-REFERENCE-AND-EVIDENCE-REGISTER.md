@@ -32,13 +32,22 @@ textbook knowledge without an extract; "picture" means it is visible in the refe
 | O7 | Boat landing, barge bumpers, risers and caissons are typical attachments of a jacket | extract | design-data summary shown by the search [9] |
 | O8 | Production topsides separate oil, gas, water and sand | extract | Taylor & Francis topic page [10] |
 | O9 | A supply vessel has bridge and accommodation forward, an open cargo deck aft and tanks below deck for mud and other liquids | extract, picture | US Coast Guard, Introduction to OSVs [11] |
+| O10 | Wells lead to a manifold; a test manifold and test separator measure one well at a time; the others go to the first stage separator, which parts oil, gas and water | extract | Rigzone, Production testing [12]; Oil production plant [13] |
+| O11 | Separation in several stages at falling pressure; gas is compressed in stages with scrubbers and coolers; part of it serves as fuel gas; produced water is treated | extract | Oil production plant [13] |
+| O12 | Quarters are parted from the drilling and process areas by a solid wall against fire and explosion; the helideck lies so that helicopters do not fly over the process area; lifeboats hang near the quarters, others at the far end | extract | Norwegian Industrial Museum, pages on the design of platforms [14] [15]; layout guideline shown by the search [16] |
+| O13 | Skirt piles stand in guides at the foot of the jacket and are driven deep into the sea floor; mudmats keep the jacket from sinking in before that | extract | patent texts [17]; design-data summary [18] |
+| O14 | Sacrificial anodes on the steel under water; the jacket holds the conductors of the wells and the risers at its side | extract | design-data summary [18]; patent text [19] |
+| O15 | Gas that cannot be used is burnt at the end of a boom away from the people; sea water is lifted through caissons for cooling and fire fighting; deluge pipes, pig launcher, metering | general, picture | – (the search gave no text on these) |
 
 Sources: [1] https://www.bsee.gov/sites/bsee.gov/files/fact-sheet/bsee/select-glossery.pdf · [2] https://glossary.slb.com/en/terms/j/jackup ·
 [3] https://petrowiki.spe.org/Jackups · [4] https://www.rigzone.com/insights/how-it-works-3/how-do-jackups-work-1145 ·
 [5] https://dco.uscg.mil/OCSNCOE/MODU/Types-of-MODUs · [6] https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/8292548 ·
 [7] https://petrowiki.spe.org/Fixed_steel_and_concrete_gravity_base_structures · [8] https://www.esru.strath.ac.uk/EandE/Web_sites/98-9/offshore/steel.htm ·
 [9] https://www.scribd.com/document/493473026/offshorestructuraldesign-527 · [10] https://taylorandfrancis.com/knowledge/Engineering_and_technology/Mining%2c_mineral_%26_petroleum_engineering/Oil_platforms ·
-[11] https://www.dco.uscg.mil/Portals/9/OCSNCOE/101-Information/2020Oct22-Intro-to-OSVs.pdf
+[11] https://www.dco.uscg.mil/Portals/9/OCSNCOE/101-Information/2020Oct22-Intro-to-OSVs.pdf ·
+[12] https://www.rigzone.com/insights/how-it-works-3/how-is-production-testing-conducted-in-fpso-facilities-568 · [13] https://en.wikipedia.com/wiki/Process_plant ·
+[14] https://draugen.industriminne.no/en/2018/10/09/the-architects-role/ · [15] https://gullfaks.industriminne.no/en/where-is-what-on-gullfaks-a/ · [16] https://www.scribd.com/document/466416658/s-dp-001r1-pdf ·
+[17] https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/6004075 · [18] https://www.scribd.com/document/238079726/Offshore-General-Introduction-Analysis · [19] https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/4629366
 
 ## 3. Invented for the picture (Class C)
 - Water depth of about 50 m, 20 m between sea and main deck, all dimensions of rig, platform and vessel, names of places, colours of pipes.
@@ -55,7 +64,18 @@ Sources: [1] https://www.bsee.gov/sites/bsee.gov/files/fact-sheet/bsee/select-gl
   equipment is the same generic model as on land.
 - P6 to P8 served as pictures only. The rig is not a copy of a unit in them; no name, number or company colour scheme was taken over.
 
+### Production platform (1g.4)
+- Supported by a statement of section 2 or a picture: jacket with braces and driven piles (O6, O13), anodes, conductors and risers at the jacket (O7, O14), boat landing (O7), way from the trees through
+  the manifold to test and first stage separation, compression and water treatment (O8, O10, O11), wall between process side and quarters, helideck and lifeboats on the side of the quarters (O12), yellow
+  handrails, coloured pipes, gate valves with red wheels, bolted flanges, beams below the decks (P9 to P11).
+- Chosen for the picture: every dimension; eight legs, three decks, six wells; which machine stands where; colours of the pipes; number of pumps, coolers, generators and people; the switch room and the
+  control room; the size of the flame; the cranes. No capacity, pressure, temperature or rating was used or is implied.
+- Simplified: pipes show the main ways only, not a flow diagram; no safety systems beyond what is seen (hydrants, deluge pipes, lifeboats, wall); no hazardous areas, no escape study, no
+  calculation of the structure. The flame is a picture and has no heat. A platform that drills has a derrick; this one only produces.
+- P9 to P11 served as pictures only. The company logo in them does not appear, and the arrangement is not that of the platform in them.
+
 ## 4. Open points for a specialist
-- Confirm the passages in [1] to [11] in the full documents before anything is raised to Class B.
+- Confirm the passages in [1] to [19] in the full documents before anything is raised to Class B.
 - Review the arrangement of the jack-up rig (1g.3), above all the way of the mud from the pits in the hull to the derrick and back.
-- Review the arrangement of the platform decks (1g.4) and the wording of the crane exercise (1g.5).
+- Review the arrangement of the platform decks (1g.4): the order wells, manifold, separators, compressors, and what stands on the side of the quarters.
+- Review the wording of the crane exercise (1g.5).

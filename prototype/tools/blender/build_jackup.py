@@ -772,6 +772,45 @@ CRANES = [(37.0, -28.2, PI - 0.16, 0.42), (37.0, 28.2, PI + 0.16, 0.42)]
 
 
 # ================================================================== quarters and helideck
+def helideck(a, cx, y, R):
+    """Octagon on the x axis with its marks, the net around it and the edge lights; the rail on the -x edge is open for a stair at z = -2. Returns the corners."""
+    a.node = 'helideck'
+    O = [(cx + R * math.cos(PI / 8 + k * PI / 4), R * math.sin(PI / 8 + k * PI / 4)) for k in range(8)]
+    plate(a, 'helideck*', O, [], y, 2.2)
+    plate(a, 'dgrey*', O, [], y - 0.35, 6.0, up=False)
+    wall(a, 'dgrey*', O, [y - 0.35, y])
+    for r, w, col in ((9.5, 0.32, 'white'), (5.4, 0.7, 'yellow')):
+        n = 40
+        for k in range(n):
+            t0, t1 = 2 * PI * k / n, 2 * PI * (k + 1) / n
+            q = [(cx + rr * math.cos(t), y, rr * math.sin(t)) for rr, t in ((r, t0), (r, t1), (r - w, t1), (r - w, t0))]
+            quad(a, col, q, (0, 1, 0), 0.012)
+    for z in (-1.05, 1.05):
+        quad(a, 'white', [(cx - 1.7, y, z - 0.25), (cx + 1.7, y, z - 0.25), (cx + 1.7, y, z + 0.25), (cx - 1.7, y, z + 0.25)], (0, 1, 0), 0.014)
+    quad(a, 'white', [(cx - 0.25, y, -0.8), (cx + 0.25, y, -0.8), (cx + 0.25, y, 0.8), (cx - 0.25, y, 0.8)], (0, 1, 0), 0.014)
+    ON = [(cx + (R + 1.4) * math.cos(PI / 8 + k * PI / 4), (R + 1.4) * math.sin(PI / 8 + k * PI / 4)) for k in range(8)]
+    for s in (-1, 1):  # aft edge: rails with an opening for the stair
+        rail(a, (O[3][0] + 0.1, y, s * 4.0), (O[3][0] + 0.1, y, -2.6 if s < 0 else -1.4))
+    for k in range(8):
+        if k == 3:
+            continue
+        p, q, m, n = O[k], O[(k + 1) % 8], ON[k], ON[(k + 1) % 8]
+        rod(a, 'galv', (m[0], y + 0.1, m[1]), (n[0], y + 0.1, n[1]), 0.05, 6)
+        for i in range(9):
+            t = i / 8
+            A, Bp = Vector((p[0], y - 0.25, p[1])).lerp(Vector((q[0], y - 0.25, q[1])), t), Vector((m[0], y + 0.1, m[1])).lerp(Vector((n[0], y + 0.1, n[1])), t)
+            rod(a, 'galv', tuple(A), tuple(Bp), 0.022, 4)
+        for f in (0.35, 0.7):
+            A = [Vector((u[0], y - 0.25, u[1])).lerp(Vector((v[0], y + 0.1, v[1])), f) for u, v in ((p, m), (q, n))]
+            rod(a, 'galv', tuple(A[0]), tuple(A[1]), 0.014, 4)
+    for k in range(16):  # edge lights
+        t = 2 * PI * k / 16
+        c = (cx + 9.9 * math.cos(t), y + 0.08, 9.9 * math.sin(t))
+        cyl(a, 'Lamp', c, 0.09, 0.14, seg=8)
+        LAYOUT['deckLights'].append([round(c[0], 3), y + 0.2, round(c[2], 3)])
+    return O
+
+
 def build_quarters(a):
     a.node = 'quarters'
     X0, X1, Z = 62.4, 75.0, 13.6
@@ -854,42 +893,8 @@ def build_quarters(a):
     sphere(a, 'white', (64.6, top + 1.5, -5.0), 0.85, 18)
     cyl(a, 'grey', (64.6, top + 0.35, -5.0), 0.4, 0.7, seg=12)
     LAYOUT['mastLight'] = [64.4, top + 9.1, -1.0]
-    # helideck: octagon on a frame, net around it
-    a.node = 'helideck'
     cx, y, R = 82.0, 16.6, 10.6
-    O = [(cx + R * math.cos(PI / 8 + k * PI / 4), R * math.sin(PI / 8 + k * PI / 4)) for k in range(8)]
-    plate(a, 'helideck*', O, [], y, 2.2)
-    plate(a, 'dgrey*', O, [], y - 0.35, 6.0, up=False)
-    wall(a, 'dgrey*', O, [y - 0.35, y])
-    for r, w, col in ((9.5, 0.32, 'white'), (5.4, 0.7, 'yellow')):
-        n = 40
-        for k in range(n):
-            t0, t1 = 2 * PI * k / n, 2 * PI * (k + 1) / n
-            q = [(cx + rr * math.cos(t), y, rr * math.sin(t)) for rr, t in ((r, t0), (r, t1), (r - w, t1), (r - w, t0))]
-            quad(a, col, q, (0, 1, 0), 0.012)
-    for z in (-1.05, 1.05):
-        quad(a, 'white', [(cx - 1.7, y, z - 0.25), (cx + 1.7, y, z - 0.25), (cx + 1.7, y, z + 0.25), (cx - 1.7, y, z + 0.25)], (0, 1, 0), 0.014)
-    quad(a, 'white', [(cx - 0.25, y, -0.8), (cx + 0.25, y, -0.8), (cx + 0.25, y, 0.8), (cx - 0.25, y, 0.8)], (0, 1, 0), 0.014)
-    ON = [(cx + (R + 1.4) * math.cos(PI / 8 + k * PI / 4), (R + 1.4) * math.sin(PI / 8 + k * PI / 4)) for k in range(8)]
-    for s in (-1, 1):  # aft edge: rails with an opening for the stair
-        rail(a, (O[3][0] + 0.1, y, s * 4.0), (O[3][0] + 0.1, y, -2.6 if s < 0 else -1.4))
-    for k in range(8):
-        if k == 3:
-            continue
-        p, q, m, n = O[k], O[(k + 1) % 8], ON[k], ON[(k + 1) % 8]
-        rod(a, 'galv', (m[0], y + 0.1, m[1]), (n[0], y + 0.1, n[1]), 0.05, 6)
-        for i in range(9):
-            t = i / 8
-            A, Bp = Vector((p[0], y - 0.25, p[1])).lerp(Vector((q[0], y - 0.25, q[1])), t), Vector((m[0], y + 0.1, m[1])).lerp(Vector((n[0], y + 0.1, n[1])), t)
-            rod(a, 'galv', tuple(A), tuple(Bp), 0.022, 4)
-        for f in (0.35, 0.7):
-            A = [Vector((u[0], y - 0.25, u[1])).lerp(Vector((v[0], y + 0.1, v[1])), f) for u, v in ((p, m), (q, n))]
-            rod(a, 'galv', tuple(A[0]), tuple(A[1]), 0.014, 4)
-    for k in range(16):  # edge lights
-        t = 2 * PI * k / 16
-        c = (cx + 9.9 * math.cos(t), y + 0.08, 9.9 * math.sin(t))
-        cyl(a, 'Lamp', c, 0.09, 0.14, seg=8)
-        LAYOUT['deckLights'].append([round(c[0], 3), y + 0.2, round(c[2], 3)])
+    O = helideck(a, cx, y, R)
     rod(a, 'white', (75.2, y - 0.4, 7.4), (75.2, y + 3.2, 7.4), 0.045, 6)
     LAYOUT['windsock'] = [75.2, y + 3.1, 7.4]
     for z in (-6.5, 0, 6.5):

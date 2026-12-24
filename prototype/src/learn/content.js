@@ -2,7 +2,7 @@
 // of the places and how the views treat them. Lessons, tours and questions name places by their id,
 // so an id belongs to exactly one environment.
 import { HOTSPOTS } from './equipmentCatalogue.js';
-import { SEA_LEVEL } from '../scene/offshore/layout.js';
+import { SEA_LEVEL, PLATFORM_AT } from '../scene/offshore/layout.js';
 import { SOURCES } from '../audio/ambience.js';
 
 const list = (ids) => new Set(ids);
@@ -26,6 +26,10 @@ export const CONTENT = {
     sea: SEA_LEVEL, machines: { gens: [50, 2, 14.6], pumps: [39.5, -5.5, 0] },
     hotspots: [], tours: [], wells: false, see: list([]), flat: list([]), noWalk: list([]), around: list([]),
     floorOf: (y) => (y > 5.6 ? 7 : y > 3 ? 4.4 : y < -3 ? -7 : 0), walkBelow: 9,
+    // on the production platform (1g.4) these take the place of the lines above
+    stations: {
+      platform: { machines: { gens: [PLATFORM_AT[0] + 9.7, 8.5, PLATFORM_AT[2] + 5.4], pumps: null }, floorOf: (y) => (y > 12.5 ? 14 : y > 5.5 ? 7 : 0), walkBelow: 18 },
+    },
   },
 };
 export const contentOf = (environment) => CONTENT[environment];

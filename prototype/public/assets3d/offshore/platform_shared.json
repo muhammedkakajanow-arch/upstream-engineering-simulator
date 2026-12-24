@@ -1,0 +1,41 @@
+{
+ "schema": "use.rig-details/1",
+ "units": "m",
+ "class": "C (illustrative)",
+ "source": "prototype/tools/blender/build_platform.py",
+ "placement": "[x, y, z, qx, qy, qz, qw, uniformScale] in three.js coordinates",
+ "lowest": -80,
+ "kitFile": "offshore_kit.glb",
+ "kits": {
+  "crane_boom": {
+   "description": "lattice boom 34 m along +X; origin = boom foot",
+   "nominalPipeRadius": null,
+   "shadow": true,
+   "trianglesPerInstance": 2328,
+   "instances": [
+    [-0.2, 23.8, 12.4, -0.06, -0.9982, -0.0, -0.0, 1.0],
+    [-0.2, 23.8, -12.4, -0.1692, -0.9856, -0.0, -0.0, 1.0]
+   ]
+  },
+  "crane_house": {
+   "description": "machinery house, cab and gantry of a pedestal crane; origin = slewing centre, boom towards +X",
+   "nominalPipeRadius": null,
+   "shadow": true,
+   "trianglesPerInstance": 994,
+   "instances": [
+    [1.5, 22.3, 12.4, 0.0, -1.0, 0.0, -0.0, 1.0],
+    [1.5, 22.3, -12.4, 0.0, -1.0, 0.0, -0.0, 1.0]
+   ]
+  },
+  "lifeboat": {
+   "description": "enclosed lifeboat 8 m long (X) on its davit, water side = +Z; origin = deck level below the boat",
+   "nominalPipeRadius": null,
+   "shadow": true,
+   "trianglesPerInstance": 782,
+   "instances": [
+    [22.0, 0.0, -16.8, 0.0, -1.0, 0.0, -0.0, 1.0],
+    [22.0, 0.0, 16.8, 0.0, 0.0, 0.0, 1.0, 1.0]
+   ]
+  }
+ }
+}
