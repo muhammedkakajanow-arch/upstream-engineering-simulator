@@ -12,14 +12,14 @@ export const at = (x, y, d, out = new THREE.Vector3()) => out.set(x / M, -d / M,
 export const CUT_MAX = 640;
 // w, h: what has to fit into the free part of the screen, in scene units
 export const BLOCK_VIEWS = {
-  whole: { pos: [-33, 14, 57], target: [-3, -22, -5], w: 80, h: 63 },
+  whole: { pos: [-33, 14, 57], target: [-5, -22, -5], w: 86, h: 63 },
   section: { pos: [-4, -22, 74], target: [-5, -22, 0], w: 76, h: 50 },
   anticline: { pos: [-15, -13, 41], target: [-9, -20, -1], w: 37, h: 31 },
   syncline: { pos: [4, -15, 40], target: [9.6, -22, -1], w: 34, h: 31 },
   fault: { pos: [27, -14, 40], target: [20, -22, -1], w: 27, h: 30 },
   unconformity: { pos: [-14, 0, 32], target: [-5, -8, -1], w: 36, h: 20 },
   trap: { pos: [-12, -15, 27], target: [-9, -21, 0], w: 24, h: 13 },
-  dome: { pos: [-34, 14, 34], target: [-4, -23, -8], w: 72, h: 50 },
+  dome: { pos: [-34, 14, 34], target: [-6, -23, -8], w: 77, h: 52 },
   well: { pos: [-20, -8, 48], target: [-6, -16, 0], w: 24, h: 38 },
 };
 const BEDDED = { alluvium: 0.12, claystone: 0.14, conglomerate: 0.16, greyshale: 0.3, dunesand: 0.24, redmud: 0.26, limestone: 0.26, dolomite: 0.2, anhydrite: 0.12, reservoir: 0.24, blackshale: 0.3, basement: 0 };
@@ -28,7 +28,7 @@ function rockMaterial(rocks, rich) {
   return new THREE.ShaderMaterial({
     defines: rich ? { RICH: 1 } : {},
     uniforms: {
-      rocks: { value: rocks }, sel: { value: -1 }, dim: { value: 0 }, fluids: { value: 0 }, clock: { value: 0 }, codes: { value: 0 },
+      rocks: { value: rocks }, sel: { value: -1 }, dim: { value: 0 }, fluids: { value: 0 }, clock: { value: 0 }, codes: { value: 0 }, least: { value: 0 },
       bed: { value: UNITS.map((u) => BEDDED[u.id]) },
     },
     vertexShader: /* glsl */`
@@ -36,7 +36,7 @@ function rockMaterial(rocks, rich) {
       void main() { vP = position; vN = normal; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
     fragmentShader: /* glsl */`
       precision highp float; precision highp int; precision highp sampler2DArray;
-      uniform sampler2DArray rocks; uniform float sel, dim, fluids, clock, codes; uniform float bed[${UNITS.length}];
+      uniform sampler2DArray rocks; uniform float sel, dim, fluids, clock, codes, least; uniform float bed[${UNITS.length}];
       varying vec3 vP; varying vec3 vN;
       ${GEOLOGY_GLSL}
       ${LIGHT_GLSL}
@@ -46,6 +46,7 @@ function rockMaterial(rocks, rich) {
         float top = smoothstep(0.35, 0.75, n.y);
         int unit; float s, along, edge, young;
         geology(g + vec3(0.0, 0.0, 0.8 * step(0.2, n.y)), unit, s, along, edge, young);
+        if (top > 0.5) unit = max(unit, int(least)); // the mesh of the laid-bare bed is coarse and touches the bed that was taken off
         if (codes > 0.5) { gl_FragColor = vec4((float(unit) + 1.0) / 16.0, gFluid(unit, g) / 4.0, 0.0, 1.0); return; }
         bool massive = unit == ${UNITS.length - 1};
         float side = step(0.7, abs(n.x));
@@ -328,6 +329,7 @@ export function createBlockView({ rocks, rich = true, cells = [128, 32] }) {
   const upper = (i, x, y) => (i === 0 ? dune(x, y) : surfaceOf(i, x, y));
   let shownLevel = 0; // follows S.level, may lie between two beds during the change
   function shape() {
+    U.least.value = Math.floor(shownLevel + 1e-6);
     const a = Math.floor(shownLevel), k = shownLevel - a, e = k * k * (3 - 2 * k);
     geometry.userData.shape(e > 0 ? (x, y) => upper(a, x, y) * (1 - e) + upper(a + 1, x, y) * e : (x, y) => upper(a, x, y), S.cut);
     rig.visible = shownLevel < 0.02 && S.cut < 30;

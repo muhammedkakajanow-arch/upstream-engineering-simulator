@@ -384,7 +384,7 @@ export function createGeologyUi({ scene, show, btn, voice, fade, enter, prepare,
     const { width, height } = scene.viewport, top = $('topBar').getBoundingClientRect().bottom + 4, sh = $('sheet').getBoundingClientRect(), below = sh.width > width * 0.7;
     const right = below ? width : sh.left, bottom = below ? sh.top : height; // the panel covers the rest
     const items = words.map((w, i) => { const p = out[i], at = ((p.x + 1) / 2) * width, y = ((1 - p.y) / 2) * height, c = w.cls || '';
-      const x = /edge/.test(c) ? 8 : /mid/.test(c) ? Math.max(4, Math.min(right - w.w - 4, at - w.w / 2)) : c === 'scale' ? at - w.w : at;
+      const x = /edge/.test(c) ? 8 : /mid/.test(c) ? Math.max(4, Math.min(right - w.w - 4, at - w.w / 2)) : c === 'scale' ? at - w.w : Math.max(4, at);
       return { x, y, w: w.w, ok: !p.behind && y > top && y < bottom - 8 && at > -20 && at < right + 20 }; });
     const free = keepApart(items);
     items.forEach((q, i) => { words[i].el.style.transform = `translate(${q.x.toFixed(1)}px,${(q.y - 11).toFixed(1)}px)`; words[i].el.style.visibility = free[i] ? '' : 'hidden'; });

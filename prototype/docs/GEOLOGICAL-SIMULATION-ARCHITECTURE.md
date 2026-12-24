@@ -106,9 +106,9 @@ Counts are valid for every device. **Times are from a computer without graphics 
 First opening of the geology on the cloud machine: 2.6 s on Minimal, 10.7 s on Medium; changing from the block to the bit: 0.3 and 0.8 s.
 
 ## Pictures
-Block, beds taken off, cut moved, rock selected (High):
+Block, beds taken off, cut moved, rock selected (Medium):
 ![block](geology-1f/block.jpg)
-Anticline, syncline, normal fault, unconformity, trap, well with logs:
+Anticline, syncline (High), normal fault, unconformity, trap, well with logs (Medium):
 ![structures](geology-1f/structures.jpg)
 PDC bit in shale, change to red mudstone, its marks, roller-cone bit, its marks, samples (High):
 ![bit](geology-1f/bit.jpg)

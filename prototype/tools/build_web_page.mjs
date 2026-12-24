@@ -45,7 +45,7 @@ const head = pick(/<head>([\s\S]*?)<\/head>/), body = pick(/<body[^>]*>([\s\S]*?
 const style = /<style>[\s\S]*?<\/style>/.exec(head)[0];
 const js = pick(/<script type="module"[^>]*src="([^"]+)"/), css = pick(/<link rel="stylesheet"[^>]*href="([^"]+)"/);
 writeFileSync(join(out, 'page.html'), `<title>Upstream Engineering Simulator</title>
-<meta name="claude:search" content="Interactive 3D simulator of a land drilling rig: walk or fly around the site, operate the mud pump, shale shaker, drawworks and top drive, tanks, blowout preventers and the driller's console, tours, game and self-check. English and Russian. 3D-тренажёр буровой площадки на русском и английском. Training illustration, Class C.">
+<meta name="claude:search" content="Interactive 3D simulator of a land drilling rig: walk or fly around the site, operate the mud pump, shale shaker, drawworks and top drive, tanks, blowout preventers and the driller's console, tours, game and self-check, and the ground below the rig: rock layers, folds, fault, oil trap, drill bit in the rock, cores. English and Russian. 3D-тренажёр буровой площадки на русском и английском. Training illustration, Class C.">
 <meta name="claude:viewport-fit-sides" content="cover">
 ${style}
 <link rel="stylesheet" href="${css}">
