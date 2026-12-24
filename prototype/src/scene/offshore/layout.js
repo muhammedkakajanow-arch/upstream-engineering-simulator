@@ -46,3 +46,11 @@ export const PLATFORM_POSTS = [
 ];
 /** Area of its light map: the decks with the stairs, the helideck and the boat landing. */
 export const PLATFORM_AREA = { minX: PLATFORM_AT[0] - 40, minZ: PLATFORM_AT[2] - 28, maxX: PLATFORM_AT[0] + 46, maxZ: PLATFORM_AT[2] + 28 };
+
+// ---- supply vessel and cranes (1g.5), as built by tools/blender/build_vessel.py; test/vessel.test.js compares both
+/** Where the vessel keeps its place beside the platform: amidships on the water line, bow towards +x. */
+export const VESSEL_AT = [PLATFORM_AT[0] + 9, SEA_LEVEL, PLATFORM_AT[2] + 32];
+/** What the sea has to know about it: half length, half width, where the bow begins to narrow (m). */
+export const VESSEL_HULL = { half: 36, beam: 8, taper: 15 };
+/** Free place on the upper deck of the platform where the crane puts a load down, from the middle of the platform. */
+export const LANDING = [-14.1, DECKS[2], 7.5];

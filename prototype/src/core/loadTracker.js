@@ -2,7 +2,7 @@
 // what failed. The percentage is computed from files and bytes that really arrived and from
 // processing steps that really ended; nothing is estimated from time.
 //
-// Stage: { id, required }. Task: { id, stage, bytes (expected size, 0 for a processing step) }.
+// Stage: { id, required, after }; after: a stage without which this one is not even begun. Task: { id, stage, bytes (expected size, 0 for a processing step) }.
 // A processing step counts like STEP_BYTES of download, so that the bar does not stand at the end
 // while graphics are being prepared.
 export const STEP_BYTES = 250000;
@@ -28,9 +28,10 @@ export function createLoadTracker(stages, tasks) {
     if (part.every((t) => t.state === 'done')) return 'done';
     return part.every((t) => t.state === 'waiting') ? 'waiting' : 'running';
   };
-  // nothing more to come from a task: it ended, or it is a step that waits for a file which failed
+  // nothing more to come from a task: it ended, or it waits for a file which failed
+  const lost = (id) => list.some((o) => o.stage === id && o.state === 'failed'), before = (id) => stages.find((s) => s.id === id).after;
   const settled = (t) => t.state === 'done' || t.state === 'failed' || t.state === 'left-out'
-    || (t.state === 'waiting' && !t.bytes && list.some((o) => o.stage === t.stage && o.state === 'failed'));
+    || (t.state === 'waiting' && ((!t.bytes && lost(t.stage)) || lost(before(t.stage))));
   const api = {
     times,
     start(id) { const t = get(id); Object.assign(t, { state: 'running', got: 0, error: null }); emit(); },

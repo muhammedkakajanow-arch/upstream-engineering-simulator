@@ -37,9 +37,11 @@ src/scene/rig.js              onshore world  (in the main program file)
 src/scene/offshore/index.js   offshore world (own program file, fetched on demand)
 src/scene/offshore/jackup.js  the drilling rig: machines, light, people, motion
 src/scene/offshore/platform.js the production platform: light, people, flame
+src/scene/offshore/vessel.js  the supply vessel; vesselMotion.js: how it rides the waves (pure logic)
+src/scene/offshore/cranes.js  pedestal cranes and ropes; cranePose.js: their geometry (pure logic); lifting.js: a load on its way
 src/scene/hoist.js, mudFlow.js, machineDrive.js   ropes, mud markers, moving machines: used by both rigs
 public/assets3d/offshore/     offshore models
-tools/blender/build_jackup.py, build_platform.py  generators of the two installations
+tools/blender/build_jackup.py, build_platform.py, build_vessel.py  generators of the models
 tools/check_environments.cjs  browser check of everything in sections 3 and 4
 ```
 
@@ -214,7 +216,7 @@ Two older faults were found by the new checks and fixed for both environments:
 | Application files (web) | 32.46 MB | 37.28 MB (+4.8 MB) | |
 
 The overview of the rig became heavier because the platform is seen behind it. On deck nothing changed: parts of the other installation that cannot be made out from there are not drawn.
-The numbers of the APK come from the build in CI and stand in the pull request.
+APK of the build in CI (artifact, compressed): 1g.3 20.24 MB, 1g.4 21.75 MB (+1.5 MB).
 
 Checks: `test/platform.test.js` (17), `tools/check_offshore.cjs` with two new parts (`platform`: station, dive, walk, rail, helideck, way back; `repair`: missing file and second try), all earlier browser checks.
 
@@ -222,7 +224,48 @@ Checks: `test/platform.test.js` (17), `tools/check_offshore.cjs` with two new pa
 
 ![On the phone: overview, under water, walk, helideck](offshore-1g/1g4-phone.jpg)
 
+### 1g.5a Supply vessel and moving cranes
+Item 1g.5 was divided: 1g.5a is what one can watch, 1g.5b the exercise in which the learner moves the load.
+
+| Part | File | How |
+|---|---|---|
+| Vessel | `tools/blender/build_vessel.py` → `vessel_main.glb`, `vessel_fittings.json`, `vessel_layout.json` | original geometry from a script: hull with flared bow, red bottom, two thrusters aft and tunnels forward, cargo deck of timber between rails, containers, tanks, pipes, three storeys, bridge with windows all round, funnels, mast, rescue boat. Three loads are separate parts |
+| Motion | `src/scene/offshore/vesselMotion.js` | a pure function of time: mean height and slope of the drawn waves below the hull, damped, and a slow drift of less than a metre. The same second always gives the same place |
+| Vessel in the scene | `src/scene/offshore/vessel.js` | hull, deck and house in one group; radar bars turn; lamps, side lights and smoke; three people, one new role card (officer on watch) in both languages |
+| Water | `src/scene/offshore/sea.js` | foam along the hull, water stirred up by the thrusters, on every tier but minimal a simple mirror image |
+| Night | `src/scene/worldFx.js` | the vessel lies outside the light map of the platform, so its materials get one wide floodlight of their own; other materials are unchanged |
+| Cranes | `src/scene/offshore/cranePose.js`, `cranes.js` | house, boom and the new hook block are instances with a new place in every frame; all ropes and slings are one mesh. The ropes that were part of the two models are gone |
+| Load | `src/scene/offshore/lifting.js` | one crane carries a tank frame from the vessel to a marked place on the upper deck and later back, a film of four and a half minutes; the other three cranes rest and turn a little |
+| Platform | `tools/blender/build_platform.py` | a free landing place with timber and painted corners; pallets moved out of the way |
+| Loading | `src/core/loadPlan.js` stage `vessel` | optional, after the platform |
+
+Relations that a test protects (`test/vessel.test.js`): the hull is partly under water and cargo above it; at any second the vessel stays more than 5 m away from the platform; it leans with the water; places in the
+program equal to those in the model; its people stand on a deck; asked for a point, the crane brings its hook there; the boom keeps its length; load and hook move without jumps; slings are taut while the load hangs;
+the load touches no steel on its way and never hangs over people; the landing place is inside its marks. The test found a lamp post in the way of the load, so it now travels higher.
+
+Two faults were found and fixed: without the platform file the vessel would have waited for ever and the second try would not have been offered (test), and people could be touched through the deck above them.
+
+| Measure (software rendering, **not phone performance**) | 1g.4 | 1g.5a |
+|---|---|---|
+| Platform, high: draw calls / triangles | 82 / 318 k (+86 calls for shadows) | 120 / 378 k (+116) |
+| Platform, minimal | 80 / 284 k | 117 / 344 k |
+| Lower deck of the platform, high | 113 / 425 k (+70) | 131 / 449 k (+92) |
+| Look over the rail to the vessel, high | 46 / 234 k (+91) | 86 / 295 k (+121) |
+| Rig, high | 148 / 367 k (+93) | 169 / 404 k (+115) |
+| Under water at the platform, high | 13 / 126 k | 15 / 130 k |
+| Direct start in Offshore until usable, minimal / high | 2.5 s / 4.4 s | 2.7 s / 4.8 s |
+| Memory of the page, minimal / high | 31 MB / 47 MB | 45 MB / 50 MB |
+| Vessel alone | – | 33 k triangles and 10 k of small parts, 1.1 MB |
+| Application files (web) | 37.28 MB | 38.43 MB (+1.15 MB) |
+
+Checks: `test/vessel.test.js` (19), `tools/check_offshore.cjs` with the new part `vessel` (missing file and second try, way of the load, motion, a touch on the officer, hull from below), all earlier browser checks.
+
+![Before (1g.4, same view) and after: overview, bow at sunset, load over the water, cargo deck, landing place, night, hull under water](offshore-1g/1g5-vessel.jpg)
+
+![On the phone: overview, load above the cargo deck, landing on the platform](offshore-1g/1g5-phone.jpg)
+
 ## 9. Limits
-- Rig and platform have no markers, search or lessons yet (1g.6). The vessel and moving cranes follow in 1g.5; the start page says so.
+- Rig, platform and vessel have no markers, search or lessons yet (1g.5b and 1g.6); the start page says so.
+- One cannot walk on the vessel. It is seen from the platform and from outside.
 - The water is far clearer than real sea water, so that the whole height from the surface to the seabed can be seen; the application says this.
 - Frame rates come from software rendering in the work environment and say nothing about phones. A phone test is item 1b.6.

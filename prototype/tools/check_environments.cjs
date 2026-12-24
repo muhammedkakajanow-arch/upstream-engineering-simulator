@@ -22,7 +22,7 @@ const parts = chosen('switch,quick,failures');
   const got = t.models().length;
   await t.p.evaluate(() => { window.__OLD = new WeakRef(window.__USE_APP.scene.nav); });
   await t.pick('offshore');
-  ok('the loading screen names the offshore environment', /Морская буровая/.test((await t.state()).boot.text), (await t.state()).boot);
+  ok('the loading screen names the offshore environment', /Буровая, платформа и судно/.test((await t.state()).boot.text), (await t.state()).boot);
   ok('the offshore environment opens', await t.ready('offshore'), [t.errors, await t.state()]);
   await t.p.waitForTimeout(700);
   v = await t.state();

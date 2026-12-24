@@ -29,6 +29,16 @@
     [35.3217, 11.8, 28.4708, -0.2078, -0.9749, 0.0167, 0.0782, 1.0]
    ]
   },
+  "crane_hook": {
+   "description": "hook block; origin = where the slings lie in the hook",
+   "nominalPipeRadius": null,
+   "shadow": true,
+   "trianglesPerInstance": 877,
+   "instances": [
+    [4.6732, 19.6639, -33.4169, 0.0, 0.9968, 0.0, 0.0799, 1.0],
+    [4.6732, 19.6639, 33.4169, 0.0, -0.9968, 0.0, 0.0799, 1.0]
+   ]
+  },
   "crane_house": {
    "description": "machinery house, cab and gantry of a pedestal crane; origin = slewing centre, boom towards +X",
    "nominalPipeRadius": null,

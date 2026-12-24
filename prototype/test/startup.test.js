@@ -83,6 +83,16 @@ describe('load tracker', () => {
     await t.run('build', async () => 1);
     expect(t.snapshot()).toMatchObject({ complete: true, failed: [] });
   });
+  it('a part that is not begun without another one does not keep the end waiting (vessel without platform)', async () => {
+    const t = createLoadTracker([{ id: 'a', required: false }, { id: 'b', required: false, after: 'a' }], [{ id: 'f', stage: 'a', bytes: 10 }, { id: 'g', stage: 'b', bytes: 10 }, { id: 'build', stage: 'b' }]);
+    await expect(t.run('f', async () => { throw new Error('gone'); })).rejects.toThrow('gone');
+    expect(t.snapshot()).toMatchObject({ complete: true, failed: [{ id: 'f' }] });
+    await t.run('f', async () => 1);
+    expect(t.snapshot().complete).toBe(false); // now the second part is still to come
+    await t.run('g', async () => 1);
+    await t.run('build', async () => 1);
+    expect(t.snapshot()).toMatchObject({ complete: true, failed: [] });
+  });
   it('gives processing steps a weight and keeps the first time of a milestone', () => {
     const t = createLoadTracker([{ id: 'a', required: true }], [{ id: 'f', stage: 'a', bytes: STEP_BYTES }, { id: 'step', stage: 'a' }]);
     t.done('f');

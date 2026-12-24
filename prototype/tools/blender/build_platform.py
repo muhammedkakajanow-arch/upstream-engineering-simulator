@@ -50,6 +50,7 @@ WELLS = [(x, s * 1.7) for x in (-15.0, -12.0, -9.0) for s in (1, -1)]
 CRANES = [(1.5, 12.4, PI, 0.12), (1.5, -12.4, PI, 0.34)]  # x, z, slewing angle, lift: ILLUSTRATIVE rest position
 CRANE_Y = 22.3
 BOAT = -17.6  # boat landing
+LANDING = (-16.1, -12.1, 3.9, 11.1)  # where the crane puts a load down: x and z
 
 for name, h in {'jacket': 0xC98F1C, 'frame': 0xBDC2BF, 'deckg': 0x53665C, 'clad': 0xB9BEC1, 'oilp': 0x66492F, 'gasp': 0xC09A35, 'teal': 0x1F6F73}.items():
     sm.PAL[name], sm.PAL_LIN[name] = h, sm.lin(h)
@@ -848,14 +849,21 @@ def build_upper(a):
                 B2(a, 'galv', x + k - 0.02, x + k + 0.02, y + 0.15, y + 1.25, z - 0.53, z - 0.49)
                 B2(a, 'galv', x + k - 0.02, x + k + 0.02, y + 0.15, y + 1.25, z + 0.49, z + 0.53)
             B2(a, 'dwood', x - 0.55, x + 0.55, y, y + 0.16, z - 0.55, z + 0.55)
-    for x, z in ((-13.6, 9.6), (-14.2, 7.6), (-13.4, 5.6)):
+    for x, z in ((-4.7, 10.6), (-3.2, 10.6), (-4.6, 4.6)):
         put('pallet', x, y, z)
     for dx, dz in ((-0.31, -0.31), (0.31, -0.31), (-0.31, 0.31), (0.31, 0.31)):
-        put('drum', -13.6 + dx, y + rig.PALLET_H, 9.6 + dz)
-    put('crate', -14.2, y + rig.PALLET_H, 7.6, 0.1)
-    put('crate', -13.4, y + rig.PALLET_H, 5.6, -0.2)
+        put('drum', -4.7 + dx, y + rig.PALLET_H, 10.6 + dz)
+    put('crate', -3.2, y + rig.PALLET_H, 10.6, 0.1)
+    put('crate', -4.6, y + rig.PALLET_H, 4.6, -0.2)
     for q in ((-16.4, 3.5, -16.2, 11.6), (-0.9, 3.5, -0.7, 11.6), (-16.4, 3.5, -0.7, 3.7), (-16.4, 11.4, -0.7, 11.6)):  # border of the laydown area
         quad(a, 'yellow', [(q[0], y, q[1]), (q[2], y, q[1]), (q[2], y, q[3]), (q[0], y, q[3])], (0, 1, 0), 0.012)
+    x0, x1, z0, z1 = LANDING  # place kept free for the crane: corners and timber to put a load on
+    for x, sx in ((x0, 1), (x1, -1)):
+        for z, sz in ((z0, 1), (z1, -1)):
+            quad(a, 'white', [(x, y, z), (x + sx * 1.1, y, z), (x + sx * 1.1, y, z + sz * 0.14), (x, y, z + sz * 0.14)], (0, 1, 0), 0.012)
+            quad(a, 'white', [(x, y, z), (x + sx * 0.14, y, z), (x + sx * 0.14, y, z + sz * 1.1), (x, y, z + sz * 1.1)], (0, 1, 0), 0.013)
+    for z in (6.5, 8.5):
+        B2(a, 'wood', -15.6, -12.6, y, y + 0.12, z - 0.09, z + 0.09)
     for z in (1.6, -0.6):  # gas bottles in racks
         B2(a, 'yellow*', 3.6, 6.0, y, y + 0.1, z - 0.4, z + 0.4)
         for k in range(8):
@@ -892,16 +900,8 @@ def build_upper(a):
         put_shared('crane_house', x, CRANE_Y, z, yaw)
         c, sn = math.cos(yaw), math.sin(yaw)
         put_shared('crane_boom', x + c * ju.BOOM_FOOT[0], CRANE_Y + ju.BOOM_FOOT[1], z - sn * ju.BOOM_FOOT[0], yaw, lift)
-    a.node = 'crane_ropes'
-    for x, z, yaw, lift in CRANES:
-        c, sn = math.cos(yaw), math.sin(yaw)
-        def W(p, q):
-            return (x + c * p, CRANE_Y + q, z - sn * p)
-        t = (ju.BOOM_FOOT[0] + ju.BOOM_L * math.cos(lift), ju.BOOM_FOOT[1] + ju.BOOM_L * math.sin(lift))
-        rod(a, 'dark', W(-1.6, 8.6), W(*t), 0.045, 5)
-        rod(a, 'dark', W(-1.6, 8.6), W(t[0] - 1.0, t[1] - 0.2), 0.03, 5)
-        rod(a, 'dark', W(t[0] + 0.3, t[1]), W(t[0] + 0.3, t[1] - 5.0), 0.03, 5)
-        box(a, 'yellow', W(t[0] + 0.3, t[1] - 5.4), (0.5, 0.8, 0.3), yaw=yaw)
+        r = ju.BOOM_FOOT[0] + ju.BOOM_L * math.cos(lift)  # rest position; the program moves crane, ropes and hook
+        put_shared('crane_hook', x + c * r, CRANE_Y + ju.BOOM_FOOT[1] + ju.BOOM_L * math.sin(lift) - 5.0, z - sn * r, yaw)
     a.node = 'upper'
     # floodlights on poles
     for x, z in ((-25.6, 13.9), (-25.6, -13.9), (-15.6, 13.9), (5.6, 13.9), (5.6, -13.9), (-15.6, -13.9)):
@@ -1213,6 +1213,7 @@ def main():
         'legs': [[x, s * LEGZ] for x in LEGX for s in (-1, 1)], 'legsAtSea': [[round(leg(x, s, SEA).x, 3), round(leg(x, s, SEA).z, 3)] for x in LEGX for s in (-1, 1)],
         'legsAtSeabed': [[round(leg(x, s, SEABED).x, 3), round(leg(x, s, SEABED).z, 3)] for x in LEGX for s in (-1, 1)], 'jacketTop': TOP, 'wells': [list(w) for w in WELLS],
         'cranes': [{'pedestal': [x, CRANE_Y, z], 'yaw': round(yaw, 4), 'lift': lift, 'foot': list(ju.BOOM_FOOT), 'boom': ju.BOOM_L} for x, z, yaw, lift in CRANES],
+        'landing': list(LANDING),
         'triangles': {'platform_main': t_main, 'platform_kit': t_kit, 'kit_drawn': drawn(own), 'shared_drawn': drawn(lent), 'fittings_drawn': drawn(fit)},
     })
     site.write_json('platform_layout.json', LAYOUT)

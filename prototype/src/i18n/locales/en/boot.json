@@ -12,7 +12,8 @@
   "equipment": "Equipment in detail",
   "graphics": "Preparing graphics",
   "marine": "Sea and seabed",
-  "platform": "Production platform"
+  "platform": "Production platform",
+  "vessel": "Supply vessel"
  },
  "stageState": {
   "waiting": "waiting",
@@ -38,7 +39,7 @@
  "background": "Loading details: {pct} %",
  "partial": "Some decorations could not be loaded. Everything else works.",
  "ready": "Ready",
- "subtitleOffshore": "Offshore rig and platform",
+ "subtitleOffshore": "Offshore rig, platform and vessel",
  "failedTitleOffshore": "The offshore environment could not be loaded",
  "toOnshore": "Open Onshore instead"
 }
