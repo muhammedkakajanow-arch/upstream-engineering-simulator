@@ -484,7 +484,7 @@ export function createRigScene(canvas, { tracker = createLoadTracker(STAGES, TAS
   }
 
   // ------------------------------------------------------------- stages
-  // 'surface' is the site; 'well', 'pump' and 'bop' are schematic views on their own dark stage
+  // 'surface' is the site; 'well', 'pump', 'bop' and the geological stages 'geo', 'bit', 'core' stand on their own dark stage
   let stage = 'surface';
   let underground = false; // true on both schematic stages
   const pumpRun = { angle: 0, speed: 1, worn: false, pose: null };
@@ -498,13 +498,32 @@ export function createRigScene(canvas, { tracker = createLoadTracker(STAGES, TAS
     sky.mesh.visible = !off;
     site.well.group.visible = name === 'well';
     site.pump.group.visible = name === 'pump';
+    if (geology) geology.show(name);
     const cut = equipment && equipment.stage('bop_cut');
     if (cut) { if (!cut.group.parent) scene.add(cut.group); cut.group.visible = name === 'bop'; }
     scene.background = off ? new THREE.Color(name === 'pump' || name === 'bop' ? 0x34434f : 0x0d0a08) : null;
-    director.setUnderground(off);
+    director.setUnderground(off, geoReach && geoReach[name]);
     applyTime(timeNow);
   }
   const setUnderground = (on) => setStage(on ? 'well' : 'surface');
+
+  // The geological stages 'geo', 'bit' and 'core' (1f) are fetched and built when first asked for.
+  let geology = null, geoReach = null, geoComing = null;
+  function loadGeology() {
+    geoComing = geoComing || (async () => {
+      const t0 = performance.now();
+      const m = await import('./geology/index.js');
+      const g = await m.createGeologyScene({ tier: tierName, anisotropy: tier.anisotropy });
+      ensureStages();
+      const built = performance.now();
+      for (const part of Object.values(g.groups)) { scene.add(part); await compile(part); }
+      geoReach = m.GEO_REACH;
+      geology = g;
+      diag.geology = { loadMs: Math.round(built - t0), compileMs: Math.round(performance.now() - built) };
+      return g;
+    })().catch((e) => { geoComing = null; throw e; }); // the next request tries again
+    return geoComing;
+  }
 
   // First use of a shader program is synchronous in WebGL and can block the page for a long time.
   // compile() starts all programs of a hidden group and waits until the driver has them ready, but
@@ -852,6 +871,7 @@ export function createRigScene(canvas, { tracker = createLoadTracker(STAGES, TAS
     }
     if (!underground) driveEquipment(view, frameDt, flowFrac);
     if (stage === 'well') site.well.update(frameDt, flowFrac);
+    if (geology && underground) geology.update(stage, frameDt);
     if (stage === 'pump') {
       pumpRun.angle += frameDt * 1.5 * pumpRun.speed;
       pumpRun.pose = site.pump.update(pumpRun.angle, pumpRun.worn, clock);
@@ -914,6 +934,8 @@ export function createRigScene(canvas, { tracker = createLoadTracker(STAGES, TAS
     },
     /** Moving markers along the mud lines: shown where a lesson is about the way of the mud. */
     showFlow(on) { flow.on = Boolean(on); },
+    /** Geology (1f): load() resolves to { block, bit, core, views, atlas, setDrill }; pick() names the rock under a screen point. */
+    geo: { load: loadGeology, get now() { return geology; }, pick: (px, py) => (geology && stage === 'geo' ? geology.pick(camera, (px / viewport.width) * 2 - 1, 1 - (py / viewport.height) * 2) : null) },
     pumpRun, markPumpPart: (id) => site.pump && site.pump.mark(id), PUMP_VIEW,
     highlight, pick, crewAt, get nav() { return site.nav; }, WELL_VIEW, START_WALK,
   };

@@ -17,6 +17,8 @@ const FILES = {
   equipment: ['drill_floor', 'mud_pump', 'shale_shaker', 'bop_stack', 'bop_cut', 'accumulator', 'drawworks', 'top_drive', 'crown_block', 'standpipe_manifold', 'tank_fittings', 'choke_manifold']
     .flatMap((n) => ['.glb', '.json'].map((e) => 'equipment/' + n + e)),
 };
+/** Files of the geological views (1f): fetched when the learner opens one of them, never at the start. */
+export const ON_DEMAND = ['geology/rocks_color.jpg', 'geology/rocks_height.jpg', 'geology/bit_pdc.glb', 'geology/bit_cone.glb'];
 export const filesOf = (stage) => FILES[stage];
 export const PLANNED_FILES = Object.values(FILES).flat();
 export const TASKS = [

@@ -1,0 +1,260 @@
+{
+ "kicker": "Under the rig",
+ "title": "The rock below the rig",
+ "lead": "A block of ground, cut open. Tap a rock, take beds off, push the cut into the block or follow the well.",
+ "note": "Class C, illustrative: an invented place. Shapes follow the rules of geology; depths, thicknesses, logs and speeds are drawn for learning and are no field data. Rig, well and grain are drawn far too large.",
+ "loading": "Preparing the rocks …",
+ "failed": "The geological view could not be loaded. Check the connection and try again.",
+ "retry": "Try again",
+ "surface": "To the surface",
+ "tabs": {"label": "What to look at", "rocks": "Rocks", "shapes": "Structures", "well": "Well"},
+ "metres": "{n} m",
+ "range": "{from}–{to} m along the hole, {t} m thick here",
+ "rangeOpen": "from {from} m along the hole, base not reached",
+ "tops": "Rocks from top to bottom",
+ "takeOff": "Take beds off",
+ "cut": "Move the cut into the block",
+ "whole": "Nothing taken off",
+ "offUntil": "Off down to: {name}",
+ "cutAt": "{n} m behind the well",
+ "cutZero": "The cut runs through the well",
+ "views": {"label": "View", "whole": "Block", "section": "Cross-section"},
+ "card": {
+  "what": "What it is",
+  "see": "How to recognise it",
+  "fluid": "Pores and flow",
+  "role": "Role for oil and gas",
+  "bit": "Under the bit",
+  "here": "In this well",
+  "porosity": "Pore space",
+  "permeability": "Ease of flow",
+  "scaleNote": "Relative scale for comparison, no measured values.",
+  "core": "Core and cuttings",
+  "drill": "Drill into it",
+  "all": "All rocks",
+  "tapped": "Tapped at about {d} m below ground."
+ },
+ "level": {"none": "almost none", "low": "low", "medium": "medium", "high": "high", "varies": "varies"},
+ "units": {
+  "alluvium": {
+   "name": "River sand and gravel", "short": "Loose sand",
+   "what": "Young, loose deposits of a river plain: sand with a little gravel. The grains are not cemented.",
+   "see": "Pale brown, crumbly, with thin lenses of coarser grains.",
+   "fluid": "Much space between the grains, water moves through it easily.",
+   "role": "None here. It is weak ground, so the upper part of a well is cased off early.",
+   "bit": "Falls apart almost by itself. The wall of the hole does not hold its shape well.",
+   "cuttings": "Single sand grains, hardly any chips.",
+   "log": "Low to medium gamma ray; loose and porous, so the density is low."
+  },
+  "claystone": {
+   "name": "Claystone", "short": "Claystone",
+   "what": "Hardened clay. The particles are far too small to see, and the rock has no fine layering.",
+   "see": "Grey-green, dull and smooth, with a network of cracks where it has dried.",
+   "fluid": "Tiny pores filled with water, but almost nothing flows.",
+   "role": "Holds fluids back like a lid when it is thick and unbroken.",
+   "bit": "Soft. It can swell in water and stick to the bit.",
+   "cuttings": "Soft, rounded lumps.",
+   "log": "High gamma ray, because clay minerals carry natural radioactivity."
+  },
+  "conglomerate": {
+   "name": "Conglomerate", "short": "Conglomerate",
+   "what": "Rounded pebbles larger than 2 mm in a matrix of sand and mud. It lies on the old, eroded surface.",
+   "see": "Pebbles of many colours and sizes: pieces of different older rocks.",
+   "fluid": "Depends on the matrix: open between clean pebbles, closed where mud fills the gaps.",
+   "role": "Marks the time gap: older beds were folded and worn down before it was laid down.",
+   "bit": "Uneven. Hard pebbles shake the bit and damage cutters.",
+   "cuttings": "Broken pieces of pebbles in many colours.",
+   "log": "Changes quickly, as pebbles and matrix differ."
+  },
+  "greyshale": {
+   "name": "Grey shale", "short": "Grey shale",
+   "what": "Compacted mud from the bottom of a quiet sea. It splits along thin, flat planes.",
+   "see": "Grey, in paper-thin sheets with lighter silty streaks.",
+   "fluid": "Can hold fluid in tiny pores, yet almost nothing flows through it.",
+   "role": "A typical seal above porous rock.",
+   "bit": "Easy to cut. Pieces may fall from the wall and widen the hole.",
+   "cuttings": "Flat splinters.",
+   "log": "High gamma ray, low resistivity."
+  },
+  "dunesand": {
+   "name": "Dune sandstone", "short": "Dune sandstone",
+   "what": "Sand of ancient dunes, cemented to rock. The grains are of one size, sorted by the wind.",
+   "see": "Orange, with sloping layers inside the beds: the lee sides of old dunes (cross-bedding).",
+   "fluid": "Good pore space and good flow. In this block it holds only water.",
+   "role": "Could be a reservoir, but it has been cut by erosion at the arch and has no good lid there.",
+   "bit": "Cuts well but grinds the cutters down, because quartz is hard.",
+   "cuttings": "Small clusters of sand grains and single grains.",
+   "log": "Low gamma ray; low resistivity, because the pores hold salt water."
+  },
+  "redmud": {
+   "name": "Red mudstone", "short": "Red mudstone",
+   "what": "Mud of a dry plain. Iron minerals coloured it red in the air.",
+   "see": "Brick red with pale green spots and old drying cracks.",
+   "fluid": "Hardly any flow.",
+   "role": "Separates the sandstone above from the limestone below.",
+   "bit": "Soft to medium.",
+   "cuttings": "Red, blocky crumbs. The colour change is easy to notice.",
+   "log": "Fairly high gamma ray."
+  },
+  "limestone": {
+   "name": "Limestone", "short": "Limestone",
+   "what": "Calcium carbonate from shells and lime mud of a warm, shallow sea.",
+   "see": "Cream, with pieces of shells and dark, jagged seams where the rock dissolved under pressure (stylolites).",
+   "fluid": "Tight between the grains; flow depends on cracks and dissolved holes.",
+   "role": "May be a reservoir where it is fractured or dissolved. Here it is tight.",
+   "bit": "Medium hard and even. The hole keeps its size.",
+   "cuttings": "Pale, angular chips. They fizz in dilute acid.",
+   "log": "Low gamma ray, high density."
+  },
+  "dolomite": {
+   "name": "Dolomite", "short": "Dolomite",
+   "what": "Calcium-magnesium carbonate. It often forms when limestone is altered by magnesium-rich water.",
+   "see": "Buff and sugary, with small round holes (vugs).",
+   "fluid": "The holes may be large but are not always connected.",
+   "role": "Can store fluids in its holes; here only as a rock to compare with limestone.",
+   "bit": "Harder than the limestone above.",
+   "cuttings": "Sugary chips, some with half a hole. They fizz only weakly in dilute acid.",
+   "log": "Like limestone, but a little denser."
+  },
+  "anhydrite": {
+   "name": "Anhydrite", "short": "Anhydrite",
+   "what": "An evaporite: calcium sulfate left behind when sea water dried up.",
+   "see": "White nodules with thin dark seams between them, like wire netting.",
+   "fluid": "No connected pores: practically tight.",
+   "role": "The seal of this trap. It keeps oil and gas in the sandstone below.",
+   "bit": "Medium hard and tough.",
+   "cuttings": "White, smooth chips.",
+   "log": "Very low gamma ray, very high density and resistivity: easy to recognise."
+  },
+  "reservoir": {
+   "name": "Reservoir sandstone", "short": "Reservoir sand",
+   "what": "Clean sand from a shallow sea or river mouth, now sandstone.",
+   "see": "Yellow, evenly layered, with thin darker streaks and small ripples.",
+   "fluid": "Much connected pore space: it stores fluids and lets them flow.",
+   "role": "The reservoir. Under the arch gas lies above oil, and oil above water.",
+   "bit": "Drills quickly but is abrasive.",
+   "cuttings": "Clusters of grains, stained by oil in the oil zone.",
+   "log": "Low gamma ray. Resistivity is high with oil or gas in the pores and low with salt water."
+  },
+  "blackshale": {
+   "name": "Black shale", "short": "Black shale",
+   "what": "Mud rich in the remains of tiny organisms, laid down where the sea floor had little oxygen.",
+   "see": "Black, very finely layered, with thin shiny seams.",
+   "fluid": "Almost no flow.",
+   "role": "The source rock. Buried and heated for a long time, it gave off oil and gas that rose into the sandstone.",
+   "bit": "Splits easily. The wall may break out.",
+   "cuttings": "Black flat splinters.",
+   "log": "Very high gamma ray."
+  },
+  "basement": {
+   "name": "Granite basement", "short": "Granite",
+   "what": "Crystalline rock that cooled slowly from a melt, much older than the beds above.",
+   "see": "Pink, grey and black crystals grown into each other. No bedding.",
+   "fluid": "No pores between the crystals, only cracks.",
+   "role": "The end of the sedimentary beds, and here the end of the well.",
+   "bit": "Very hard. Cutters that shear make little progress; teeth that crush do better.",
+   "cuttings": "Fine powder and small crystal pieces.",
+   "log": "Dense and highly resistive, with medium gamma ray."
+  }
+ },
+ "shapes": {
+  "lead": "How the beds were bent, broken and worn down, and why that matters for oil and gas.",
+  "what": "What happened",
+  "see": "How to see it here",
+  "oil": "Why it matters",
+  "all": "All structures",
+  "anticline": {
+   "name": "Anticline", "short": "Beds arched upwards",
+   "what": "Pressure from the sides bent the beds into an arch. They dip away from the axis on both sides.",
+   "see": "The dashed line is the axis. The oldest beds are in the core of the fold, and the arrows show the dip away from it.",
+   "oil": "Oil and gas are lighter than water and rise. Under an arch with a tight bed on top they collect at the crest.",
+   "tag": "Axis"
+  },
+  "syncline": {
+   "name": "Syncline", "short": "Beds bent downwards",
+   "what": "The counterpart of the arch: a trough. The beds dip towards the axis from both sides.",
+   "see": "The arrows point to the axis. The youngest folded bed, the grey shale, lies in the core and is thickest there.",
+   "oil": "No trap at the bottom, because oil and gas move up the slopes. A trough can be the place where source rock is buried deep.",
+   "tag": "Axis"
+  },
+  "fault": {
+   "name": "Normal fault", "short": "Beds broken and shifted",
+   "what": "The ground was stretched and broke along a sloping plane. The side above the plane, the hanging wall, slid down.",
+   "see": "Follow the yellow lines: the same bed lies lower on the right of the orange plane. Gouge of crushed rock marks the plane.",
+   "oil": "A fault can seal a reservoir when it puts tight rock against it, or let fluids escape along it. In a well it shows as a missing piece of the sequence.",
+   "tag": "Fault plane", "down": "Hanging wall moved down", "up": "Footwall"
+  },
+  "unconformity": {
+   "name": "Angular unconformity", "short": "A gap in time",
+   "what": "The old beds were folded, lifted and worn down. Much later new beds were laid flat across them.",
+   "see": "Below the yellow line the beds are tilted and cut off; above it they lie almost flat. The conglomerate holds pebbles of the older rocks.",
+   "oil": "Porous beds that end under a tight cover can form a trap. The gap also means that part of the history is missing.",
+   "tag": "Old land surface"
+  },
+  "trap": {
+   "name": "Oil and gas trap", "short": "Source, reservoir, seal and shape",
+   "what": "Four things have to come together: source rock (black shale), a reservoir (sandstone), a seal (anhydrite) and a closed shape (the arch).",
+   "see": "Red is gas, green is oil, blue is water. The fluids fill the pores of the sandstone; there is no lake of oil in the ground.",
+   "oil": "The fluids sort by density, and the contacts between them are level. The well is aimed at the crest.",
+   "gas": "Gas", "liquid": "Oil", "water": "Water", "seal": "Seal"
+  }
+ },
+ "well": {
+  "lead": "The well goes straight down, bends and reaches the crest of the arch. Move along it and see which rock it is in.",
+  "slider": "Depth along the hole",
+  "along": "Along the hole", "below": "Below ground", "angle": "Angle from vertical", "rock": "Rock",
+  "logs": "Simplified logs",
+  "logsNote": "Drawn curves on a scale from low to high. Real logs are measured with instruments and have units.",
+  "low": "low", "high": "high",
+  "table": "Tops in this well",
+  "drill": "Drill from here",
+  "core": "Samples from here",
+  "vertical": "vertical",
+  "degrees": "{n}°"
+ },
+ "tracks": {
+  "gamma": {"name": "Gamma ray", "text": "Natural radioactivity. High in shale and clay, low in clean sandstone, limestone and anhydrite."},
+  "res": {"name": "Resistivity", "text": "How badly the rock conducts current. Salt water conducts well; oil, gas and tight rock do not."},
+  "dens": {"name": "Density", "text": "Heavier rock with fewer pores reads higher."},
+  "sonic": {"name": "Sonic time", "text": "How long sound takes. Soft and porous rock is slower."}
+ },
+ "drill": {
+  "kicker": "Bit in the rock",
+  "title": "At the bottom of the hole",
+  "lead": "The rock is cut open so that you can watch the bit. The hole exists only where the bit has been.",
+  "bitLabel": "Bit",
+  "pdc": "PDC bit", "cone": "Roller-cone bit",
+  "pdcText": "Fixed cutters with a diamond face shear thin slices off the rock. The body turns as one piece and has no moving parts.",
+  "coneText": "Three cones roll over the bottom. Their teeth press in, crush the rock and scrape a little.",
+  "pdcMark": "The bottom shows rings: each cutter runs on its own circle.",
+  "coneMark": "The bottom shows rows of dents, where the teeth pressed in.",
+  "run": "Drill", "pause": "Pause", "lift": "Lift the bit", "lower": "Lower the bit", "next": "To the next rock",
+  "depth": "Depth along the hole", "rock": "Rock at the bit", "ahead": "Next rock", "aheadIn": "in {n} m", "aheadNone": "end of the well",
+  "shaker": "Cuttings at the shaker", "fromDepth": "from {n} m",
+  "speed": "Progress, compared", "speedNote": "Only a comparison between rocks and bits, no drilling rate. Time runs much faster than on a rig.",
+  "both": "{a} above, {b} below",
+  "entered": "New rock: {name}.",
+  "late": "The cuttings at the surface are still {old}. They need time to travel up the hole, so the change is noticed there later. This is the lag.",
+  "caught": "Now the cuttings of the {name} arrive at the shaker.",
+  "lifted": "The bit is off the bottom. Look at the marks it left.",
+  "end": "The well has reached its end.",
+  "why": "What you see and what is simplified",
+  "whyText": "Rocks, their dip and the depth of every change come from the geological model of the block. The hole takes the shape of the bit, and each chip keeps the rock it was cut from. Not calculated: strength of the rock, weight on bit, torque, wear and the real drilling rate.",
+  "samples": "Core and cuttings", "map": "In the block",
+  "viewLabel": "Camera", "front": "Overview", "close": "Close-up"
+ },
+ "core": {
+  "kicker": "Samples",
+  "lead": "Left a sawn core, right a dish of washed cuttings from the same rock.",
+  "coreTitle": "Core",
+  "coreText": "A cylinder of rock brought up in one piece. It shows bedding, grains and cracks as they lie in the ground.",
+  "cutTitle": "Cuttings",
+  "cutText": "Chips that the mud carries up all the time. They are small, mixed and arrive late, so some pieces come from the bed above.",
+  "logTitle": "What the logs would show",
+  "prev": "Rock above", "next": "Rock below",
+  "quiz": "Which rock is it?", "quizLead": "Look at the core, the cuttings and the curves. Which rock is it?",
+  "right": "Right: {name}.", "wrong": "No, this is {name}.",
+  "again": "Next sample", "stop": "End the exercise", "score": "{n} of {total} right",
+  "note": "Drawn samples (Class C). The core lies as if each row were one metre long; the pattern is enlarged."
+ }
+}

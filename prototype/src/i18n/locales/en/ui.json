@@ -6,6 +6,7 @@
  "aria": {
   "overlay": "Start page and briefing",
   "markers": "Equipment markers",
+  "geoLabels": "Names in the geological picture",
   "pumpParts": "Pump parts",
   "map": "Site map. Tap to go to that place.",
   "panel": "Driller's panel",
@@ -43,6 +44,10 @@
   "note": "Illustration only (Class C).",
   "noteText": "A teaching model with placeholder values: not a validated engineering model, not operating instructions and not a permit to work.",
   "ops": "Work with the equipment",
+  "geology": "The rock below the rig",
+  "geologyText": "Layers, folds, a fault and an oil trap in a block you can cut open",
+  "bit": "Watch the bit cut rock",
+  "bitText": "From one rock into the next, with two kinds of bit",
   "opsText": "Operate pumps, valves, the shaker, the block and the cabin yourself"
  },
  "brief": {
@@ -93,6 +98,7 @@
   "links": "Connected with",
   "progress": "{n} of {total} explored",
   "show": "Show",
+  "rock": "Bit in the rock",
   "inside": "Cutaway",
   "enter": "Go inside",
   "walk": "Walk there",
