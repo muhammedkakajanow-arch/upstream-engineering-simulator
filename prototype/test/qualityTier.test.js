@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { pickTier, QUALITY_TIERS, isSoftwareRenderer } from '../src/scene/rig.js';
+import { pickTier, QUALITY_TIERS, isSoftwareRenderer } from '../src/core/quality.js';
 
 describe('render quality tiers (Prototype 0.4)', () => {
   it('defaults desktop browsers to high', () => {

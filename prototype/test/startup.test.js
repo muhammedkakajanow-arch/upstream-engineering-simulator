@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { fetchAsset, AssetError, limiter } from '../src/core/fetchAsset.js';
 import { createLoadTracker, STEP_BYTES } from '../src/core/loadTracker.js';
-import { STAGES, TASKS, PLANNED_FILES, ON_DEMAND } from '../src/core/loadPlan.js';
+import { planOf, ON_DEMAND } from '../src/core/loadPlan.js';
 import { assetSizes } from '../tools/asset_sizes.mjs';
 import SIZES from '../src/core/assetSizes.json';
 
@@ -84,13 +84,15 @@ describe('load tracker', () => {
 describe('loading plan', () => {
   it('covers every runtime asset once, with its real size', () => {
     expect(SIZES).toEqual(assetSizes()); // node tools/asset_sizes.mjs
-    expect(new Set(PLANNED_FILES).size).toBe(PLANNED_FILES.length);
+    const plans = ['onshore', 'offshore'].map(planOf);
+    for (const { files } of plans) expect(new Set(files).size).toBe(files.length);
     // not planned: site_nav.json and the bit_*.json files only hold numbers for the tests; ON_DEMAND is fetched later
     const unused = ['models/site_nav.json', 'geology/bit_pdc.json', 'geology/bit_cone.json'];
-    expect([...PLANNED_FILES, ...ON_DEMAND, ...unused].sort()).toEqual(Object.keys(SIZES).sort());
-    for (const t of TASKS) expect(STAGES.some((s) => s.id === t.stage), t.id).toBe(true);
+    expect([...new Set(plans.flatMap((p) => p.files)), ...ON_DEMAND, ...unused].sort()).toEqual(Object.keys(SIZES).sort());
+    for (const { tasks, stages } of plans) for (const t of tasks) expect(stages.some((s) => s.id === t.stage), t.id).toBe(true);
   });
   it('asks for little before the rig can be used', () => {
+    const { tasks: TASKS, stages: STAGES } = planOf('onshore');
     const need = TASKS.filter((t) => STAGES.find((s) => s.id === t.stage).required).reduce((s, t) => s + (t.bytes || 0), 0);
     const all = TASKS.reduce((s, t) => s + (t.bytes || 0), 0);
     expect(need / all).toBeLessThan(0.3);

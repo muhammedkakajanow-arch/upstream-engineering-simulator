@@ -11,10 +11,17 @@ export const OVERVIEW = { pos: [68, 46, 82], target: [0, 6, 6] };
 export const OVERVIEW_PORTRAIT = { pos: [62, 62, 118], target: [0, 8, 6] };
 export const START_WALK = { x: 4, z: 46, yaw: 0.05 };
 const REACH = { minX: -120, maxX: 130, minZ: -90, maxZ: 170, minY: -34, maxY: 50 };
+/**
+ * Where the camera belongs in an environment (1g.1): the two pictures of the whole installation, the
+ * place where a walk begins (y: height of the floor there), how far the view may be moved (floor: the
+ * lowest target above ground or sea, far: the greatest distance), the shadow box and the height of
+ * ground or water under the camera.
+ */
+export const ONSHORE_PLACE = { overview: OVERVIEW, portrait: OVERVIEW_PORTRAIT, startWalk: START_WALK, reach: REACH, floor: 0, far: 260, shadow: { half: 70, x: 0, y: 0, z: 4 }, heightAt: () => 0 };
 
 const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 
-export function createCameraDirector(camera, canvas, { heightAt = () => 0 } = {}) {
+export function createCameraDirector(camera, canvas, place = ONSHORE_PLACE) {
   const controls = new OrbitControls(camera, canvas);
   controls.enableDamping = true;
   controls.dampingFactor = 0.09;
@@ -31,7 +38,7 @@ export function createCameraDirector(camera, canvas, { heightAt = () => 0 } = {}
   let walker = null;
   let third = false;
   let underground = false;
-  let depth = REACH.minY;
+  let depth = place.reach.minY;
   let armLength = 0;
   const input = { forward: 0, right: 0, run: false };
   const pan = { forward: 0, right: 0, run: false };
@@ -89,7 +96,7 @@ export function createCameraDirector(camera, canvas, { heightAt = () => 0 } = {}
     const from = at || { x: controls.target.x, z: controls.target.z, y: 0 };
     let p = nearestFloor(grid, from.x, from.z, from.y || 0, 14, 0.25) || nearestFloor(grid, from.x, from.z, from.y || 0, 14, 0.9);
     let yaw = at && at.yaw !== undefined ? at.yaw : Math.atan2(-(controls.target.x - camera.position.x), -(controls.target.z - camera.position.z));
-    if (!p) { p = nearestFloor(grid, START_WALK.x, START_WALK.z, 0, 6); yaw = START_WALK.yaw; }
+    if (!p) { const s = place.startWalk; p = nearestFloor(grid, s.x, s.z, s.y || 0, 6); yaw = s.yaw; }
     if (!p) return false;
     if (!(at && at.faceItem)) yaw = openHeading(grid, p[0], p[1], p[2], yaw);
     walker = createWalker(p[0], p[1], p[2], yaw);
@@ -148,7 +155,7 @@ export function createCameraDirector(camera, canvas, { heightAt = () => 0 } = {}
         flight.a.phi + (flight.b.phi - flight.a.phi) * e, flight.a.theta + flight.dTheta * e);
       controls.target.lerpVectors(flight.from, flight.to.target, e);
       camera.position.setFromSpherical(s).add(controls.target);
-      if (!underground && !(flight.to.pos.y < 0)) camera.position.y = Math.max(camera.position.y, heightAt(camera.position.x, camera.position.z) + 1.2);
+      if (!underground && !(flight.to.pos.y < place.floor)) camera.position.y = Math.max(camera.position.y, place.heightAt(camera.position.x, camera.position.z) + 1.2);
       camera.lookAt(controls.target);
       if (flight.t >= 1) { const f = flight.done; flight = null; controls.enabled = true; if (f) f(); }
       return;
@@ -161,12 +168,12 @@ export function createCameraDirector(camera, canvas, { heightAt = () => 0 } = {}
       controls.target.add(q);
       camera.position.add(q);
     }
-    const t = controls.target;
-    const cx = THREE.MathUtils.clamp(t.x, REACH.minX, REACH.maxX) - t.x, cy = THREE.MathUtils.clamp(t.y, underground ? depth : 0, REACH.maxY) - t.y, cz = THREE.MathUtils.clamp(t.z, REACH.minZ, REACH.maxZ) - t.z;
+    const t = controls.target, R = underground ? ONSHORE_PLACE.reach : place.reach;
+    const cx = THREE.MathUtils.clamp(t.x, R.minX, R.maxX) - t.x, cy = THREE.MathUtils.clamp(t.y, underground ? depth : place.floor, R.maxY) - t.y, cz = THREE.MathUtils.clamp(t.z, R.minZ, R.maxZ) - t.z;
     if (cx || cy || cz) { t.x += cx; t.y += cy; t.z += cz; camera.position.x += cx; camera.position.y += cy; camera.position.z += cz; }
     controls.update();
     if (!underground) {
-      const floor = heightAt(camera.position.x, camera.position.z) + 0.9;
+      const floor = place.heightAt(camera.position.x, camera.position.z) + 0.9;
       if (camera.position.y < floor) camera.position.y = floor;
     }
   }
@@ -180,13 +187,16 @@ export function createCameraDirector(camera, canvas, { heightAt = () => 0 } = {}
     get walker() { return walker; },
     get third() { return third; },
     setGrid(g) { grid = g; },
+    /** The camera belongs to another environment now. */
+    setPlace(p) { place = { ...ONSHORE_PLACE, ...p }; if (!underground) controls.maxDistance = place.far; },
+    get place() { return place; },
     setThird(on) { third = Boolean(on); },
     /** limits of a stage without a site: { minY, near, far, side: largest angle to the left and right, polar: [least, largest] } */
-    setUnderground(on, { minY = REACH.minY, near = 2.2, far = 260, side = Infinity, polar = [0, Math.PI * 0.62] } = {}) {
+    setUnderground(on, { minY = ONSHORE_PLACE.reach.minY, near = 2.2, far = 260, side = Infinity, polar = [0, Math.PI * 0.62] } = {}) {
       underground = Boolean(on);
       depth = minY;
       controls.minDistance = on ? near : 2.2;
-      controls.maxDistance = on ? far : 260;
+      controls.maxDistance = on ? far : place.far;
       controls.maxAzimuthAngle = on ? side : Infinity;
       controls.minAzimuthAngle = -controls.maxAzimuthAngle;
       controls.minPolarAngle = on ? polar[0] : 0;
@@ -211,7 +221,7 @@ export function createCameraDirector(camera, canvas, { heightAt = () => 0 } = {}
       if (instant) { inset.x = inset.tx; inset.y = inset.ty; applyLens(true); }
     },
     overview(seconds = 1.8) {
-      const o = size.w / size.h < 0.8 ? OVERVIEW_PORTRAIT : OVERVIEW;
+      const o = size.w / size.h < 0.8 ? place.portrait : place.overview;
       // a small free area (driller panel, open sheet) needs more distance
       const k = Math.min(1.45, Math.max(1, 0.72 / Math.max(0.3, Math.min(inset.fw, inset.fh * 1.05))));
       flyTo({ pos: o.pos.map((p, i) => o.target[i] + (p - o.target[i]) * k), target: o.target }, seconds);

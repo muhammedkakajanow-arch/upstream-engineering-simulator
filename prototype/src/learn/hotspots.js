@@ -176,6 +176,14 @@ export function createHotspotState(list = HOTSPOTS) {
   return { list, byId: new Map(list.map((h) => [h.id, h])), enabled: true, open: null, viewed: new Set(), opens: 0 };
 }
 
+/** The same state for the catalogue of another environment: what was viewed there stays marked. */
+export function useCatalogue(state, list) {
+  state.list = list;
+  state.byId = new Map(list.map((h) => [h.id, h]));
+  state.open = null;
+  return state;
+}
+
 /** Opens the card of one hotspot. Unknown ids and a disabled layer are rejected. */
 export function openHotspot(state, id) {
   if (!state.enabled) return { ok: false, reason: 'disabled' };
@@ -215,7 +223,7 @@ export function hotspotView(state) {
     enabled: state.enabled,
     open: item,
     system: item ? SYSTEMS[item.system] : null,
-    viewed: state.viewed.size,
+    viewed: state.list.filter((h) => state.viewed.has(h.id)).length,
     total: state.list.length,
   };
 }

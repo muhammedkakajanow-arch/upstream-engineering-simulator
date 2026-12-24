@@ -10,7 +10,8 @@
   "textures": "Surfaces and sky",
   "extras": "Small details",
   "equipment": "Equipment in detail",
-  "graphics": "Preparing graphics"
+  "graphics": "Preparing graphics",
+  "marine": "Sea and seabed"
  },
  "stageState": {
   "waiting": "waiting",
@@ -35,5 +36,8 @@
  "lostStuck": "The picture could not be restored. Reload the application; your language stays selected.",
  "background": "Loading details: {pct} %",
  "partial": "Some decorations could not be loaded. Everything else works.",
- "ready": "Ready"
+ "ready": "Ready",
+ "subtitleOffshore": "Offshore rig and platform",
+ "failedTitleOffshore": "The offshore environment could not be loaded",
+ "toOnshore": "Open Onshore instead"
 }

@@ -17,9 +17,9 @@ export function languageSwitch(cls = '') {
   return box;
 }
 
-export function createLoadScreen(tracker) {
+export function createLoadScreen(tracker, environment) {
   const root = $('boot'), bar = $('bootBar'), list = $('bootStages'), note = $('bootNote'), title = $('bootProblem'), actions = $('bootActions'), count = $('bootCount'), chip = $('loadChip');
-  let handlers = { retry: null, skip: null };
+  let handlers = { retry: null, skip: null, other: null }; // other: to the environment that surely works
   let mode = 'loading'; // loading | failed | app-failed | no-gl | lost | stuck
   let last = tracker.snapshot();
   let moved = performance.now();
@@ -28,8 +28,17 @@ export function createLoadScreen(tracker) {
   let dismissed = false;
   $('bootLang').replaceChildren(languageSwitch());
 
-  const rows = new Map(last.stages.map((s) => [s.id, h('li', {}, h('span', {}), h('i', {}))]));
-  list.replaceChildren(...rows.values());
+  let rows, stop = () => {}, pulse = 0;
+  function watch(tr) {
+    stop();
+    last = tr.snapshot();
+    moved = performance.now();
+    rows = new Map(last.stages.map((s) => [s.id, h('li', {}, h('span', {}), h('i', {}))]));
+    list.replaceChildren(...rows.values());
+    stop = tr.on((s) => { if (s.bytes !== last.bytes || s.share !== last.share) moved = performance.now(); last = s; schedule(); });
+    clearInterval(pulse);
+    pulse = setInterval(() => { if (open) draw(); }, 1000);
+  }
   const button = (key, fn, cls = '') => h('button', { type: 'button', class: cls, onclick: fn }, t(key));
 
   function draw() {
@@ -46,19 +55,21 @@ export function createLoadScreen(tracker) {
         li.firstElementChild.textContent = t('boot.stage.' + s.id);
         li.lastElementChild.textContent = s.state === 'running' && s.share > 0 && s.share < 1 ? Math.floor(s.share * 100) + ' %' : t('boot.stageState.' + s.state);
       }
-      const problem = { failed: 'boot.failedTitle', 'app-failed': 'boot.appFailedTitle', 'no-gl': 'boot.noGlTitle', lost: 'boot.lostTitle', stuck: 'boot.lostTitle' }[mode];
+      const problem = { failed: environment === 'offshore' ? 'boot.failedTitleOffshore' : 'boot.failedTitle', 'app-failed': 'boot.appFailedTitle', 'no-gl': 'boot.noGlTitle', lost: 'boot.lostTitle', stuck: 'boot.lostTitle' }[mode];
       title.hidden = !problem;
       if (problem) title.textContent = t(problem);
-      const failed = last.failed.filter((f) => f.required).map((f) => f.id.split('/').pop()).join(', ');
+      // a step without a file (a part of the program that did not arrive) is named by its stage
+      const failed = last.failed.filter((f) => f.required).map((f) => (f.id.includes('.') ? f.id.split('/').pop() : t('boot.stage.' + f.stage))).join(', ');
       note.textContent = {
         failed: t('boot.failedText', { files: failed }), 'app-failed': t('boot.appFailedText'), 'no-gl': t('boot.noGlText'), lost: t('boot.lostText'), stuck: t('boot.lostStuck'),
       }[mode] || (last.retrying ? t('boot.retrying', { name: last.retrying.split('/').pop() }) : slow ? t('boot.slow') : '');
       const reload = button('boot.reload', () => location.reload(), 'main');
       const skip = handlers.skip && (mode === 'failed' || mode === 'no-gl' || slow || last.retrying) ? button('boot.withoutScene', () => handlers.skip()) : null;
-      const key = [mode, slow, Boolean(skip), getLang()].join();
+      const other = handlers.other && environment !== 'onshore' && (mode === 'failed' || slow || last.retrying) ? button('boot.toOnshore', () => handlers.other()) : null;
+      const key = [mode, slow, Boolean(skip), Boolean(other), getLang(), environment].join();
       if (actions.dataset.key !== key) {
         actions.dataset.key = key;
-        actions.replaceChildren(...[mode === 'failed' ? button('boot.retry', () => { mode = 'loading'; moved = performance.now(); draw(); handlers.retry(); }, 'main') : null, mode === 'app-failed' || mode === 'stuck' ? reload : null, skip].filter(Boolean));
+        actions.replaceChildren(...[mode === 'failed' ? button('boot.retry', () => { mode = 'loading'; moved = performance.now(); draw(); handlers.retry(); }, 'main') : null, mode === 'app-failed' || mode === 'stuck' ? reload : null, other, skip].filter(Boolean));
       }
     }
     drawChip();
@@ -76,10 +87,9 @@ export function createLoadScreen(tracker) {
   }
   chip.querySelector('button').addEventListener('click', () => { clearTimeout(hideTimer); hideTimer = 0; handlers.retry && handlers.retry(); });
 
-  tracker.on((s) => { if (s.bytes !== last.bytes || s.share !== last.share) moved = performance.now(); last = s; schedule(); });
   let queued = false;
   function schedule() { if (queued) return; queued = true; setTimeout(() => { queued = false; draw(); }, 60); }
-  const pulse = setInterval(() => { if (open) draw(); }, 1000);
+  watch(tracker);
   onLang(() => { applyStatic(); draw(); });
   applyStatic();
   draw();
@@ -87,8 +97,10 @@ export function createLoadScreen(tracker) {
   return {
     get open() { return open; },
     get mode() { return mode; },
+    /** The same screen for the way into another environment. */
+    begin(tr, id) { environment = id; mode = 'loading'; dismissed = false; clearTimeout(hideTimer); hideTimer = 0; watch(tr); reopen(); },
     on(h2) { handlers = { ...handlers, ...h2 }; draw(); },
-    close() { if (!open) return; open = false; clearInterval(pulse); root.classList.add('gone'); setTimeout(() => { root.hidden = true; }, 400); draw(); },
+    close() { if (!open) return; open = false; clearInterval(pulse); root.classList.add('gone'); setTimeout(() => { if (!open) root.hidden = true; }, 400); draw(); },
     failed() { mode = 'failed'; reopen(); },
     appFailed() { mode = 'app-failed'; reopen(); },
     noGl() { mode = 'no-gl'; reopen(); },

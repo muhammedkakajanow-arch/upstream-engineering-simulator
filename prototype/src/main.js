@@ -4,9 +4,13 @@ import { createFreePlay, dispatchFreePlay, tickFreePlay, viewFreePlay, createMod
 import { labLog, labSteps, labSummary, labView } from './learn/labText.js';
 import { getLang, missing, onLang, setLang, t } from './i18n/i18n.js';
 import { languageSwitch } from './ui/loadScreen.js';
-import { createRigScene } from './scene/rig.js';
-import { HOTSPOTS } from './learn/equipmentCatalogue.js';
-import { createHotspotState } from './learn/hotspots.js';
+import { createScene } from './scene/shell.js';
+import { contentOf } from './learn/content.js';
+import { createHotspotState, useCatalogue } from './learn/hotspots.js';
+import { createLoadTracker } from './core/loadTracker.js';
+import { planOf } from './core/loadPlan.js';
+import { getEnvironment, onEnvironment, setEnvironment } from './core/environments.js';
+import { environmentSwitch } from './ui/environmentSwitch.js';
 import { createHotspotLayer } from './ui/hotspotLayer.js';
 import { createExplore } from './app/explore.js';
 
@@ -22,7 +26,7 @@ const diag = (window.__USE_DIAG = { sceneOk: false, sceneError: null, frames: 0,
 
 let scene = null;
 try {
-  scene = createRigScene($('scene'), { tracker });
+  scene = createScene($('scene'));
   diag.sceneOk = true;
 } catch (err) {
   diag.sceneError = String(err && err.message ? err.message : err);
@@ -32,8 +36,8 @@ try {
 // Equipment markers and the explorable site (presentation only). Markers appear once the rig is
 // shown, in a mode, while no modal overlay is open. A failure in this layer switches it off and
 // leaves the driller panel, the scene and the simulation running.
-const hotspots = createHotspotState(HOTSPOTS);
-const anchors = HOTSPOTS.map((h) => h.anchor);
+const hotspots = createHotspotState(contentOf(getEnvironment()).hotspots);
+let anchors = hotspots.list.map((h) => h.anchor);
 const projected = [];
 let overlayOpen = true;
 let hotspotLayer = null;
@@ -50,7 +54,7 @@ try {
       command: (action) => { dispatchFreePlay(siteModel, action); render(true); },
       reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
     });
-    if (/[?&]debug\b/.test(location.search)) window.__USE_APP = { scene, explore, hotspots, i18n: { t, setLang, getLang, missing } };
+    if (/[?&]debug\b/.test(location.search)) window.__USE_APP = { scene, explore, hotspots, i18n: { t, setLang, getLang, missing }, environment: { get: getEnvironment, set: setEnvironment } };
   }
 } catch (err) {
   hotspotLayer = null;
@@ -63,15 +67,38 @@ const allow3d = (on) => { for (const el of document.querySelectorAll('[data-star
 allow3d(false);
 diag.load = () => tracker.snapshot();
 function load3d() {
-  scene.load({ onInteractive: () => { if (explore) allow3d(true); if (!scene.lost) screen.close(); render(true); } })
-    .then((ok) => { if (!ok && !scene.isReady()) screen.failed(); });
+  const id = getEnvironment();
+  scene.load({ environment: id, tracker, onInteractive: () => { if (explore) allow3d(true); if (!scene.lost) screen.close(); render(true); } })
+    .then((ok) => { if (ok === false && id === getEnvironment() && !scene.isReady()) screen.failed(); });
 }
-screen.on({ skip: () => { document.body.classList.toggle('no-scene', !scene || !scene.isReady()); screen.close(); }, retry: scene ? load3d : null });
+// Another environment (1g.1): one application, one scene at a time. The language, the progress of
+// the lessons, the picture quality and the mode stay as they are; only the world is exchanged,
+// behind the same loading screen, with the same retry and ways out.
+onEnvironment((id) => {
+  document.body.dataset.environment = id;
+  if (modes.current !== 'explore' && modes.current !== 'home') goHome();
+  if (explore) explore.useEnvironment();
+  useCatalogue(hotspots, contentOf(id).hotspots);
+  anchors = hotspots.list.map((h) => h.anchor);
+  if (hotspotLayer) hotspotLayer.rebuild();
+  if (scene) {
+    const plan = planOf(id);
+    tracker = createLoadTracker(plan.stages, plan.tasks);
+    tracker.done('app'); // the application itself is here already
+    document.body.classList.remove('no-scene');
+    allow3d(false);
+    screen.begin(tracker, id);
+    load3d();
+  }
+  render(true);
+});
+document.body.dataset.environment = getEnvironment();
+screen.on({ skip: () => { document.body.classList.toggle('no-scene', !scene || !scene.isReady()); screen.close(); }, retry: scene ? load3d : null, other: () => setEnvironment('onshore') });
 if (scene) {
   let stuck = 0;
   scene.onContext((state) => {
     clearTimeout(stuck);
-    if (state === 'lost') { screen.lost(); stuck = setTimeout(() => screen.stuck(), 9000); } else screen.restored(diag.interactiveMs !== undefined);
+    if (state === 'lost') { screen.lost(); stuck = setTimeout(() => screen.stuck(), 9000); } else screen.restored(scene.isReady());
   });
   load3d();
 } else screen.noGl();
@@ -121,6 +148,7 @@ const stepDots = [...$('steps').children];
 const nameSteps = () => labSteps().forEach((s, i) => { stepDots[i].title = s.title; });
 nameSteps();
 $('homeLang').replaceChildren(languageSwitch());
+$('homeEnv').replaceChildren(environmentSwitch());
 onLang(() => { nameSteps(); render(true); if (explore) explore.redraw(); });
 const bar = (el, frac) => (el.style.width = (Math.max(0, Math.min(1, frac)) * 100) + '%');
 const maxFlow = PARAMS.spmMax * PARAMS.displacementGalPerStroke;

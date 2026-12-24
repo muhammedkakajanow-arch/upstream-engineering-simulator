@@ -27,13 +27,16 @@ function pixel(color) {
 /** Gives the page a chance to react and to draw before the next piece of work. */
 export const yieldNow = () => new Promise((resolve) => { setTimeout(resolve, 0); });
 
-export function createAssets({ renderer, tracker, anisotropy = 1, textureScale = 1 }) {
+/**
+ * open(tracker) starts the downloads of one visit to an environment. The surface pictures and the
+ * sky are shared by both environments and stay; keep() drops those that the present one never shows.
+ */
+export function createAssets({ renderer, anisotropy = 1, textureScale = 1 }) {
   const gltf = new GLTFLoader();
   const textures = new Map(); // name -> [THREE.Texture, ...] (one per repeat)
-
-  const lane = limiter(4);
-  const bytes = (file) => lane(() => tracker.run(file, (onBytes, onRetry) => fetchAsset(assetUrl(file), { onBytes, onRetry })));
-  const parse = (file, buf) => gltf.parseAsync(buf, assetUrl(file).replace(/[^/]*$/, ''));
+  const pictures = new Set(); // names whose picture has arrived
+  let skyMap = null;
+  let visit = 0;
 
   /** Texture `name` (for example 'paint_diff'); usable at once. */
   function tex(name, srgb, repeat = 1) {
@@ -52,40 +55,68 @@ export function createAssets({ renderer, tracker, anisotropy = 1, textureScale =
     return t;
   }
 
-  /** Fetches and decodes one picture (off the main thread) and puts it into its textures. */
-  async function picture(name) {
-    const buf = await bytes('textures/' + name + '.jpg');
-    const opts = { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' };
-    // the surface pictures are 1024 px wide; weaker devices decode them smaller (a quarter of the memory)
-    if (textureScale < 1) Object.assign(opts, { resizeWidth: Math.round(1024 * textureScale), resizeHeight: Math.round(1024 * textureScale), resizeQuality: 'medium' });
-    const img = await createImageBitmap(new Blob([buf], { type: 'image/jpeg' }), opts);
-    for (const t of textures.get(name) || []) {
-      t.dispose(); // the size changes; WebGL texture storage is fixed
-      t.image = img;
-      t.flipY = false; // already turned while decoding
-      t.needsUpdate = true;
-      await yieldNow();
-      renderer.initTexture(t);
+  function parseSky(buf) {
+    const d = new RGBELoader().parse(buf);
+    const t = new THREE.DataTexture(d.data, d.width, d.height, THREE.RGBAFormat, d.type);
+    t.colorSpace = THREE.LinearSRGBColorSpace;
+    t.minFilter = t.magFilter = THREE.LinearFilter;
+    t.generateMipmaps = false;
+    t.flipY = true;
+    t.mapping = THREE.EquirectangularReflectionMapping;
+    t.needsUpdate = true;
+    return t;
+  }
+
+  function open(tracker) {
+    const mine = ++visit;
+    const lane = limiter(4);
+    // after the learner went to the other environment nothing of this visit goes on
+    const here = (v) => { if (mine !== visit) throw new Error('environment left'); return v; };
+    const bytes = (file) => lane(async () => here(await tracker.run(here(file), (onBytes, onRetry) => fetchAsset(assetUrl(file), { onBytes, onRetry }))));
+    const had = (file) => tracker.run(file, async () => {});
+
+    /** Fetches and decodes one picture (off the main thread) and puts it into its textures. */
+    async function picture(name) {
+      const file = 'textures/' + name + '.jpg';
+      if (pictures.has(name)) { await had(file); return; }
+      const buf = await bytes(file);
+      const opts = { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' };
+      // the surface pictures are 1024 px wide; weaker devices decode them smaller (a quarter of the memory)
+      if (textureScale < 1) Object.assign(opts, { resizeWidth: Math.round(1024 * textureScale), resizeHeight: Math.round(1024 * textureScale), resizeQuality: 'medium' });
+      const img = here(await createImageBitmap(new Blob([buf], { type: 'image/jpeg' }), opts));
+      for (const t of textures.get(name) || []) {
+        t.dispose(); // the size changes; WebGL texture storage is fixed
+        t.image = img;
+        t.flipY = false; // already turned while decoding
+        t.needsUpdate = true;
+        await yieldNow();
+        renderer.initTexture(t);
+      }
+      pictures.add(name);
     }
+    return {
+      tex, bytes, picture,
+      json: async (file) => JSON.parse(new TextDecoder().decode(await bytes(file))),
+      model: async (file, buf = null) => { const b = buf || await bytes(file); return here(await gltf.parseAsync(b, assetUrl(file).replace(/[^/]*$/, ''))); },
+      async sky(file) {
+        if (skyMap) { await had(file); return skyMap; }
+        const buf = await bytes(file);
+        return (skyMap = parseSky(buf));
+      },
+    };
   }
 
   return {
-    tex,
-    parts: () => [...textures.keys()],
-    picture,
-    json: async (file) => JSON.parse(new TextDecoder().decode(await bytes(file))),
-    bytes,
-    model: async (file, buf = null) => parse(file, buf || await bytes(file)),
-    async sky(file) {
-      const d = new RGBELoader().parse(await bytes(file));
-      const t = new THREE.DataTexture(d.data, d.width, d.height, THREE.RGBAFormat, d.type);
-      t.colorSpace = THREE.LinearSRGBColorSpace;
-      t.minFilter = t.magFilter = THREE.LinearFilter;
-      t.generateMipmaps = false;
-      t.flipY = true;
-      t.mapping = THREE.EquirectangularReflectionMapping;
-      t.needsUpdate = true;
-      return t;
+    tex, open,
+    textures: () => [...textures.values()].flat(),
+    /** Keeps the pictures of these surface sets ('paint', 'floor', ...) and frees the others. */
+    keep(sets) {
+      for (const [name, list] of textures) {
+        if (sets.includes(name.split('_')[0])) continue;
+        for (const t of list) t.dispose();
+        textures.delete(name);
+        pictures.delete(name);
+      }
     },
   };
 }

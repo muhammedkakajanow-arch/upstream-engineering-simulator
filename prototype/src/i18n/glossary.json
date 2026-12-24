@@ -127,6 +127,8 @@
   {"id": "lag", "en": "lag", "ru": "отставание шлама", "note": "Time that the cuttings need to the surface."},
   {"id": "well-log", "en": "well log", "ru": "каротаж", "note": "Russian for the curves: «каротажная кривая»."},
   {"id": "gamma-ray", "en": "gamma ray", "ru": "гамма-каротаж"},
-  {"id": "resistivity", "en": "resistivity", "ru": "сопротивление"}
+  {"id": "resistivity", "en": "resistivity", "ru": "сопротивление"},
+  {"id": "onshore", "en": "onshore", "ru": "на суше", "note": "Name of the environment in Russian: «Суша»."},
+  {"id": "offshore", "en": "offshore", "ru": "морской, на море", "note": "Name of the environment in Russian: «Море»."}
  ]
 }

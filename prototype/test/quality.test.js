@@ -6,8 +6,9 @@ import { joinFarParts, visibleIndex } from '../src/scene/farParts.js';
 import { boxDistance, chooseCloseups, moveValue, EQUIPMENT } from '../src/scene/equipment.js';
 import { patchGroundShader } from '../src/scene/terrain.js';
 import { createLoadTracker } from '../src/core/loadTracker.js';
-import { filesOf } from '../src/core/loadPlan.js';
+import { planOf } from '../src/core/loadPlan.js';
 
+const { filesOf } = planOf('onshore');
 const memory = () => { const m = new Map(); return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, v), removeItem: (k) => m.delete(k) }; };
 const PHONE = { userAgent: 'Mozilla/5.0 (Linux; Android 14) Mobile', screenW: 412, screenH: 915 };
 

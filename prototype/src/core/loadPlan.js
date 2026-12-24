@@ -1,29 +1,46 @@
-// What the 3D scene needs, in the order in which it is fetched (ROADMAP 1e.1).
-// required: the rig itself. As soon as it stands, the scene can be used; everything else arrives
-// while the learner is already inside, and a missing part never blocks the rest.
+// What the 3D scene needs, in the order in which it is fetched (ROADMAP 1e.1), one plan per
+// environment (1g.1). required: the installation itself. As soon as it stands, the scene can be used;
+// everything else arrives while the learner is already inside, and a missing part never blocks the
+// rest. The files of one environment are never fetched for the other one, except the shared surfaces.
 import SIZES from './assetSizes.json';
 
-export const STAGES = [
-  { id: 'app', required: true }, { id: 'rig', required: true }, { id: 'graphics', required: true },
-  { id: 'site', required: false }, { id: 'textures', required: false }, { id: 'extras', required: false },
-  { id: 'equipment', required: false },
-];
-const FILES = {
-  rig: ['models/rig_main.glb', 'models/top_drive.glb', 'models/rig_layout.json', 'models/site_layout.json', 'models/site_nav.bin'],
-  site: ['models/detail_kit.glb', 'models/rig_details.json', 'models/site_main.glb', 'models/site_kit.glb', 'models/site_details.json', 'models/crew.glb'],
-  textures: ['env/sky_1k.hdr', ...['paint', 'floor', 'grating', 'pad', 'ground', 'container', 'concrete'].flatMap((s) => ['diff', 'nor', 'arm'].map((k) => 'textures/' + s + '_' + k + '.jpg'))],
-  extras: ['models/crew_hero.glb', ...['korean_fire_extinguisher_01', 'metal_jerrycan', 'industrial_pastic_container', 'wooden_crate_01', 'propane_tank', 'utility_box_01', 'barrel_03'].map((p) => 'props/' + p + '.glb')],
-  // close-up models (1e.4), shown instead of the simple 'far_...' machines of rig_main.glb and site_main.glb
-  equipment: ['drill_floor', 'mud_pump', 'shale_shaker', 'bop_stack', 'bop_cut', 'accumulator', 'drawworks', 'top_drive', 'crown_block', 'standpipe_manifold', 'tank_fittings', 'choke_manifold']
-    .flatMap((n) => ['.glb', '.json'].map((e) => 'equipment/' + n + e)),
+const surfaces = (sets) => sets.flatMap((s) => ['diff', 'nor', 'arm'].map((k) => 'textures/' + s + '_' + k + '.jpg'));
+const steps = (stage, ids) => ids.map((id) => ({ id, stage }));
+
+const PLANS = {
+  onshore: {
+    stages: [
+      { id: 'app', required: true }, { id: 'rig', required: true }, { id: 'graphics', required: true },
+      { id: 'site', required: false }, { id: 'textures', required: false }, { id: 'extras', required: false },
+      { id: 'equipment', required: false },
+    ],
+    files: {
+      rig: ['models/rig_main.glb', 'models/top_drive.glb', 'models/rig_layout.json', 'models/site_layout.json', 'models/site_nav.bin'],
+      site: ['models/detail_kit.glb', 'models/rig_details.json', 'models/site_main.glb', 'models/site_kit.glb', 'models/site_details.json', 'models/crew.glb'],
+      textures: ['env/sky_1k.hdr', ...surfaces(['paint', 'floor', 'grating', 'pad', 'ground', 'container', 'concrete'])],
+      extras: ['models/crew_hero.glb', ...['korean_fire_extinguisher_01', 'metal_jerrycan', 'industrial_pastic_container', 'wooden_crate_01', 'propane_tank', 'utility_box_01', 'barrel_03'].map((p) => 'props/' + p + '.glb')],
+      // close-up models (1e.4), shown instead of the simple 'far_...' machines of rig_main.glb and site_main.glb
+      equipment: ['drill_floor', 'mud_pump', 'shale_shaker', 'bop_stack', 'bop_cut', 'accumulator', 'drawworks', 'top_drive', 'crown_block', 'standpipe_manifold', 'tank_fittings', 'choke_manifold']
+        .flatMap((n) => ['.glb', '.json'].map((e) => 'equipment/' + n + e)),
+    },
+    steps: [...steps('app', ['world']), ...steps('graphics', ['build-rig', 'compile-rig', 'first-picture']), ...steps('site', ['build-site'])],
+  },
+  offshore: {
+    stages: [{ id: 'app', required: true }, { id: 'marine', required: true }, { id: 'graphics', required: true }, { id: 'textures', required: false }],
+    files: { textures: ['env/sky_1k.hdr'] },
+    steps: [...steps('app', ['world']), ...steps('marine', ['build-marine']), ...steps('graphics', ['compile-marine', 'first-picture'])],
+  },
 };
 /** Files of the geological views (1f): fetched when the learner opens one of them, never at the start. */
 export const ON_DEMAND = ['geology/rocks_color.jpg', 'geology/rocks_height.jpg', 'geology/bit_pdc.glb', 'geology/bit_cone.glb'];
-export const filesOf = (stage) => FILES[stage];
-export const PLANNED_FILES = Object.values(FILES).flat();
-export const TASKS = [
-  { id: 'app', stage: 'app' },
-  ...Object.entries(FILES).flatMap(([stage, files]) => files.map((f) => ({ id: f, stage, bytes: SIZES[f] || 0 }))),
-  { id: 'build-rig', stage: 'graphics' }, { id: 'compile-rig', stage: 'graphics' }, { id: 'first-picture', stage: 'graphics' },
-  { id: 'build-site', stage: 'site' },
-];
+
+/** { stages, tasks, files, filesOf(stage) } of an environment, for the load tracker and its world. */
+export function planOf(environment) {
+  const p = PLANS[environment];
+  const tasks = [
+    { id: 'app', stage: 'app' },
+    ...Object.entries(p.files).flatMap(([stage, files]) => files.map((f) => ({ id: f, stage, bytes: SIZES[f] || 0 }))),
+    ...p.steps,
+  ];
+  return { stages: p.stages, tasks, files: Object.values(p.files).flat(), filesOf: (stage) => p.files[stage] || [] };
+}

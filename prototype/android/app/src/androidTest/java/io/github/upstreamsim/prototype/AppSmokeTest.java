@@ -151,6 +151,20 @@ public class AppSmokeTest {
       long deeper = waitForLong(webView, "Number(" + DEPTH_JS + ") > " + depth + " ? 1 : 0", 1, 90000);
       assertEquals("the bit does not go deeper than " + depth + " | " + diagNow(webView), 1L, deeper);
       screenshot(inst, "10-geology-bit");
+
+      // 1g.1: Onshore is the first choice; Offshore loads its own world out of the APK, and the way back works.
+      assertEquals("\"onshore\"", eval(webView, "String(window.__USE_DIAG.environment)"));
+      eval(webView, "document.getElementById('xHome').click()");
+      expectStep(webView, "home", 30000);
+      for (String env : new String[] { "offshore", "onshore" }) {
+        eval(webView, "document.querySelector('#homeEnv [data-environment=" + env + "]').click()");
+        String there = "(window.__USE_DIAG.environment === '" + env + "' && window.__USE_DIAG.assets === 'ready' && document.getElementById('boot').hidden && !document.getElementById('exploreModeBtn').disabled) ? 1 : 0";
+        assertEquals(env + " did not open | " + diagNow(webView), 1L, waitForLong(webView, there, 1, 240000));
+        assertEquals("files missing " + env + " | " + diagNow(webView), "\"0\"", eval(webView, "String(window.__USE_DIAG.load().failed.length)"));
+        assertEquals("\"" + env + "\"", eval(webView, "localStorage.getItem('use.environment')"));
+        waitUntilLive(webView);
+        screenshot(inst, "11-" + env);
+      }
       assertEquals("\"null\"", eval(webView, "String(window.__USE_DIAG.sceneError)"));
       // Stall diagnostics (maxFrameGapMs, stalls, warmupMs) into the instrumentation output / CI log.
       String end = diagNow(webView);
