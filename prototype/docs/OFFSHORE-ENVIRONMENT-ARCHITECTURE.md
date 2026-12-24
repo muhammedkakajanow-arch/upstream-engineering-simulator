@@ -363,9 +363,23 @@ Checks: `test/offshoreLearning.test.js` applies the rules of the land lessons to
 name, the right option not recognisable by its length, every text in the file in use, both languages), `test/offshoreHelper.test.js` (requests for the lessons), `tools/check_offshore.cjs` part `learn`
 (every stop of all three tours in the picture, change of the installation, ordering exercise, game on both installations, ten questions, start from a card, start while the platform is still loading).
 
-Found by the checks and put right before the pull request: in most questions the right option was the longest one, wrong options were written out; the view of the mud pits showed a railing, now it shows the pits.
+Found by the checks and put right before the pull request: in most questions the right option was the longest one, wrong options were written out; the view of the mud pits showed a railing, now it shows the pits. With the button for the tours the bar at the
+bottom has six buttons at sea; on phones up to about 400 points wide their words were cut, now two words stand in two lines (checked at 360, 390 and 412 points in both languages).
 
-@@MEASURES@@
+| Measure (software rendering, **not phone performance**) | minimal | high |
+|---|---|---|
+| First view of the drilling rig: draw calls / triangles | 164 / 345 k | 170 / 404 k (+115 calls for shadows) |
+| Heaviest stop measured: inside the hull (way of the mud, stop 2) | 118 / 331 k | 171 / 498 k (+139) |
+| Separators (way of the oil, stop 4) | 133 / 351 k | 143 / 462 k (+107) |
+| Under water (way of the mud, stop 6) | 11 / 105 k | 14 / 202 k (+7) |
+| Memory of the page after stops of all three tours on both installations | 31 MB | 54 MB |
+
+Memory in 1g.6a was read after four cards (29 / 47 MB); this time the way through both installations is longer, so the two values are not a like-for-like comparison. The memory of the graphics card is not measured.
+Application files (web) 38.63 → 38.73 MB, all of it texts and program; no new model or picture file.
+
+![Tours, game and self-check at sea: separators, below the seabed, export pumps, pipelines, find the test separator, question](offshore-1g/1g6b-tours.jpg)
+
+![On the phone, in Russian: start page, shale shakers, export pumps, game, question](offshore-1g/1g6b-phone.jpg)
 
 ## 9. Limits
 - The ground below the sea follows in 1g.7; the helper and the start page say so. The driller's console and the exercises on pumps, preventers and pipe handling are on land; the machines at sea are the same models, so they are not repeated.

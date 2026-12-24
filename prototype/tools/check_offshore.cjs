@@ -302,6 +302,7 @@ const parts = chosen('dive,back,walk,platform,vessel,places,search,learn,lift,re
     await t.p.waitForTimeout(600);
     v = await E();
     ok('a tour on the platform says that it is still loading', v.tour === null && v.step === 'explore' && /loading/i.test(v.toast || ''), v);
+    ok('the six buttons of the bar hold their words', (await sea()).dock, await sea());
     slow = false;
     await t.end();
 

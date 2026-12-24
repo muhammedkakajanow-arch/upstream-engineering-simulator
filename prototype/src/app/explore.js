@@ -895,6 +895,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     $('xDive').hidden = !content.dive || walk || Boolean(S.game || S.quiz || S.order || /^(ops|geo)/.test(S.view));
     $('xDive').lastChild.textContent = ui(scene.diving ? 'dive.back' : 'dive.down');
     setIcon('xDive', scene.diving ? 'surface' : 'dive');
+    $('dock').classList.toggle('six', ['xDive', 'xWalk', 'xNext'].every((id) => !$(id).hidden)); // three words beside the three icons
     syncStations();
     const under = Boolean(geology && geology.running);
     $('xTime').disabled = under;
