@@ -139,7 +139,7 @@ Checks: `test/marine.test.js` (10), `tools/check_offshore.cjs` (dive on phone an
 ### 1g.3 Jack-up drilling rig
 | Part | File | How |
 |---|---|---|
-| Model | `tools/blender/build_jackup.py` → `jackup_main.glb`, `offshore_kit.glb`, `jackup_details.json`, `jackup_fittings.json`, `jackup_layout.json` | original geometry from a script, the same file on every run; repeated parts (leg bays, jacking cases, feet, pipes, cranes, lifeboats, tanks) are stored once and drawn as instances |
+| Model | `tools/blender/build_jackup.py` → `jackup_main.glb`, `offshore_kit.glb`, `jackup_details.json`, `jackup_fittings.json`, `jackup_layout.json` | original geometry from a script. A new run gives the same shape, but not the same bytes: Blender changes the order of some corners and a few shading values, so the walking grid has to be built again after it; repeated parts (leg bays, jacking cases, feet, pipes, cranes, lifeboats, tanks) are stored once and drawn as instances |
 | Hull and legs | same | three open-truss legs run through the hull down to wide feet in the seabed; nine jacking cases, one at every chord |
 | Drilling part | same | two cantilever beams on skid rails carry floor, derrick and blow-out preventer over the well, 10 m outside the hull; conductor down to the seabed |
 | Inside the hull | same | pump room with three mud pumps and three mud pits, reached through a hatch with a stair |
