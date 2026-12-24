@@ -299,14 +299,42 @@ The change of the catalogue for two environments had broken the search on land: 
 | Lesson, load above the marks | 99 / 254 k | 103 / 288 k (+113) |
 | Memory of the page | 29 MB | 47 MB |
 
-Application files (web) 38.43 → 38.50 MB; no new model or picture file, no new download on land. APK size: see the CI run of the pull request; the value is entered with the next item.
+Application files (web) 38.43 → 38.50 MB; no new model or picture file, no new download on land. APK 22.17 MB (1g.5a: 22.14 MB).
 
 ![Hook above the tank, crew at the tank, from the vessel up over the rails, across to the platform, above the marks, set down and freed](offshore-1g/1g5b-lifting.jpg)
 
 ![On the phone: lessons, slings, landing, result, and the message when the vessel did not load](offshore-1g/1g5b-phone.jpg)
 
+### 1g.6a Offshore exploration
+Item 1g.6 was divided: 1g.6a is looking around and asking, 1g.6b the learning (tours, the equipment game, the self-check, the start page).
+Three places had a card before; now there are **63**: 30 on the drilling rig, 33 on the platform with its vessel, seven of them under water. Each has what the places on land have: marker, card (what, what for, who, parts,
+connections), search words, voice, view, way on foot. All in English and Russian.
+
+| Part | File | What it does |
+|---|---|---|
+| Catalogue | `src/learn/offshoreCatalogue.js`, `offshore.json` (EN, RU) | places with their installation, area, box and connections. Equipment that is the same as on land takes its text from the land catalogue, only what differs is written again. `wet` marks what stands under water, `floor` the deck from which a place is looked at when the rule would guess wrong |
+| Search | `src/learn/search.js` | any list of places; what stands on the installation of the visitor comes first, the other one is still found |
+| Helper | `src/learn/assistant.js`, `assistant/en.js`, `assistant/ru.js` | knows both installations and says so; "go to the platform", "take me under water", "back to the surface"; tells the visitor when something (a tour, the quiz, the console) is not at sea yet |
+| Views | `tools/view_hints.mjs`, `tools/ray_scene.mjs`, `src/nav/offshoreViews.json` | nearly everything at sea has a deck above it. The tool tries lines of sight through the committed models and writes for each place the direction and the distance from which most of it is seen; seven views are set by hand in `views.js` |
+| Walking | `src/learn/content.js` (`onLevel`, `levelOf`), `src/nav/navGrid.js` (`standBeside`) | a walker sees markers of their own deck only, not of the decks above and below; "Walk there" ends beside the place on its deck |
+| Rooms | `src/nav/views.js` | one can go into the driller's cabin of the rig, the control room and the switch room of the platform |
+| Screen | `src/app/explore.js` | a place on the other installation takes the visitor there first; a place under water takes the camera down, one above it up again; under water only the markers of what stands there |
+
+Found by the checks and put right before the pull request: the box of the boat landing lay on the wrong side of the platform (no floor beside it); on phones the bar with the two installations covered the upper part of the
+picture, now the camera leaves room for it.
+
+Checks: `test/offshoreHelper.test.js` (search and helper: every place by title, label, every search word and by its name in a request, 75 requests in two languages, answers that can be read aloud, suggestions that work),
+`test/offshorePlaces.test.js` (each place is in sight from its view on phone and desktop, has a floor beside it, is shown on its own deck and not on others, rooms have a floor), `test/crane.test.js` (catalogue rules for each
+installation alone and both together), `tools/check_offshore.cjs` parts `places` and `search`.
+
+MEASURES
+
+![Places at sea: card, separators, control room, piles, on foot, search](offshore-1g/1g6a-places.jpg)
+
+![On the phone](offshore-1g/1g6a-phone.jpg)
+
 ## 9. Limits
-- Offshore has three markers (crane, landing area, vessel) and one exercise so far. The rig has none, and search and assistant know only the land (1g.6); the start page says that more follows.
+- Offshore has cards for 63 places and one exercise so far. Tours, the equipment game and the self-check follow in 1g.6b, the ground below the sea in 1g.7; the helper and the start page say so.
 - One cannot walk on the vessel. It is seen from the platform and from outside.
 - The water is far clearer than real sea water, so that the whole height from the surface to the seabed can be seen; the application says this.
 - Frame rates come from software rendering in the work environment and say nothing about phones. A phone test is item 1b.6.

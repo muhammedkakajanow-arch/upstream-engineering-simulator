@@ -10,13 +10,18 @@
 //   itemId     catalogue id for show, explain, who, operate (and for a refused question about an item)
 //   value      explain: 'about' | 'purpose' | 'parts' | 'connects'; tour: tour id;
 //              geology: 'block' | 'well' | 'bit' | 'core' | a structure of src/app/geology.js;
+//              station: 'rig' | 'platform'; dive: 'down' | 'up' (both only at sea);
 //              find-game: 'easy' | 'normal' when the level was named; operate: 'none' when the item
 //              has no training mode (show its card instead); unknown: the reason
-//              ('empty' | 'no-item' | 'numbers' | 'procedure' | 'control' | 'smalltalk' | 'not-understood')
+//              ('empty' | 'no-item' | 'not-here' | 'numbers' | 'procedure' | 'control' | 'smalltalk' | 'not-understood')
 //   reply      ready text to show and to speak
 //   suggestions  two or three phrases that do work (intent 'unknown' and 'help')
 // context: { openItem?: catalogue id of the open card, inTour?: boolean, lastReply?: string,
-//            canOperate?: (itemId) => boolean, which items have a training mode (default: all) }
+//            canOperate?: (itemId) => boolean, which items have a training mode (default: all),
+//            list?: the catalogue of the environment (default: land),
+//            station?: the installation where the visitor is; given only at sea,
+//            offers?: which of tour, find-game, quiz, console, geology there are here (default: all) }
+// Replies whose text would be wrong at sea have a second one there, with the key sea-….
 //
 // The texts are in src/i18n/locales/<lang>/assistant.json. What people may say is in
 // assistant/en.js and assistant/ru.js; each of them exports:
@@ -25,6 +30,7 @@
 //   isCommand(token)     the word asks for something and does not name equipment
 //   isRig, isVague, isMud(token)   the rig as a whole; words that name nothing alone; the mud
 //   isPerson(subject)    the subject is a member of the crew
+//   stationWords(token), stationOf(tokens)   at sea: words that name an installation; which one is meant
 //   signs({ line, tokens, subject, named })   what the request contains, by the names used below
 import { HOTSPOTS } from './equipmentCatalogue.js';
 import { spokenTitle } from './hotspots.js';
@@ -35,18 +41,18 @@ import en from './assistant/en.js';
 import ru from './assistant/ru.js';
 
 export const INTENTS = ['show', 'explain', 'who', 'operate', 'next', 'prev', 'stop', 'tour', 'find-game', 'quiz', 'walk', 'console', 'overview', 'geology',
-  'night', 'day', 'sound-on', 'sound-off', 'voice-on', 'voice-off', 'lang-en', 'lang-ru', 'repeat', 'help', 'unknown'];
+  'station', 'dive', 'night', 'day', 'sound-on', 'sound-off', 'voice-on', 'voice-off', 'lang-en', 'lang-ru', 'repeat', 'help', 'unknown'];
 
 /** Fixed replies, always in the selected language. */
 export const REPLIES = bindText({}, 'assistant.replies', ['next', 'prev', 'noTour', 'stop', 'mud-path', 'site-tour', 'find-game', 'quiz', 'walk', 'console', 'noTraining', 'overview', 'geology', 'geology-bit', 'geology-core',
   'night', 'day', 'sound-on', 'sound-off', 'voice-on', 'voice-off', 'lang-en', 'lang-ru', 'nothingToRepeat', 'help', 'hello', 'thanks', 'empty', 'noItem', 'noSuchItem', 'numbers', 'procedure',
-  'control', 'notUnderstood']);
+  'control', 'notUnderstood', 'station-rig', 'station-platform', 'about-rig', 'about-platform', 'dive-down', 'dive-up', 'notHere', 'sea-hello', 'sea-help', 'sea-overview', 'sea-control', 'sea-notUnderstood']);
 
 const CABIN = 'hs-driller-cabin';
-const BY_ID = new Map(HOTSPOTS.map((h) => [h.id, h]));
 const lowerFirst = (s) => s.charAt(0).toLowerCase() + s.slice(1);
 const sentence = (s) => s.charAt(0).toUpperCase() + s.slice(1) + '.';
-const find = (tokens, limit, minScore) => searchCatalogue(tokens.join(' '), limit, minScore, { typing: false });
+const LAND = { list: HOTSPOTS, station: null };
+const searchIn = ({ list, station }) => (tokens, limit, minScore) => searchCatalogue(tokens.join(' '), limit, minScore, { typing: false, list, station });
 
 /** Request rules by the words of the request itself, not by the selected language. */
 function rulesFor(tokens) {
@@ -59,8 +65,15 @@ function rulesFor(tokens) {
 }
 
 /** The equipment named in the request, or null. */
-function namedItem(tokens, rules) {
+function namedItem(tokens, rules, find, station) {
   const subject = tokens.filter((w) => !rules.isCommand(w));
+  if (station) {
+    // "the helideck of the platform", "the crane on the rig": the installation is said, the rest names the thing
+    const rest = subject.filter((w) => !rules.stationWords(w));
+    const best = rest.length ? find(rest, 1, 0.5)[0] : null;
+    if (best) return { item: best.item, subject };
+    if (!rest.length && subject.length) return { item: null, subject };
+  }
   const telling = subject.filter((w) => !rules.isVague(w));
   // a name made only of such words has to be complete: "company man"
   if (!telling.length) return { item: subject.length > 1 ? (find(subject, 1, 0.9)[0] || { item: null }).item : null, subject };
@@ -80,6 +93,7 @@ function namedItem(tokens, rules) {
 
 /** Name that fits after "Show me …" and "Tell me about …" (in Russian the accusative). */
 function nameInRequest(h) {
+  if (h.ask) return h.ask;
   const key = 'assistant.names.' + h.id;
   if (has(key)) return t(key);
   return CLUES[h.id] ? CLUES[h.id].name.slice(t('assistant.cluePrefix').length) : lowerFirst(spokenTitle(h));
@@ -104,10 +118,11 @@ function operate(item, canOperate) {
   return { intent: 'operate', itemId: item.id, reply: t('assistant.say.operate', { title: lowerFirst(spokenTitle(item)) }) };
 }
 
-function unknown(value, reply, item = null, suggestions = null) {
+const phrases = (kind, station) => raw('assistant.suggest.' + (station ? 'sea-' : '') + kind);
+function answerUnknown(station, value, reply, item, suggestions) {
   const out = { intent: 'unknown', value, reply };
   if (item) out.itemId = item.id;
-  out.suggestions = suggestions || (item ? [suggest('show', item), suggest('tell', item)] : raw('assistant.suggest.default'));
+  out.suggestions = suggestions || (item ? [suggest('show', item), suggest('tell', item)] : phrases('default', station));
   // the phrases that do work are part of the answer, so they are also heard
   out.reply = reply + ' ' + t('assistant.say.try', { a: out.suggestions[0], b: out.suggestions[1] });
   return out;
@@ -115,8 +130,14 @@ function unknown(value, reply, item = null, suggestions = null) {
 
 export function parseRequest(text, context) {
   const ctx = context || {};
+  const place = ctx.list ? { list: ctx.list, station: ctx.station || null } : LAND;
+  const { station } = place;
   const words = tokenize(text);
-  if (!words.length) return { intent: 'unknown', value: 'empty', reply: REPLIES.empty, suggestions: raw('assistant.suggest.default') };
+  if (!words.length) return { intent: 'unknown', value: 'empty', reply: REPLIES.empty, suggestions: phrases('default', station) };
+  const unknown = (value, reply, item = null, suggestions = null) => answerUnknown(station, value, reply, item, suggestions);
+  const say = (key) => (station && REPLIES['sea-' + key]) || REPLIES[key];
+  const offers = (what) => !ctx.offers || ctx.offers.includes(what);
+  const notHere = () => unknown('not-here', REPLIES.notHere);
   const rules = rulesFor(words);
 
   // ---- "hello, show me the pump": the request counts, not the greeting
@@ -126,17 +147,17 @@ export function parseRequest(text, context) {
   if (bare !== said) {
     const rest = bare ? parseRequest(bare, ctx) : null;
     if (rest && !(rest.intent === 'unknown' && ['no-item', 'not-understood'].includes(rest.value))) return rest;
-    return unknown('smalltalk', said.search(greets) >= 0 ? REPLIES.hello : REPLIES.thanks);
+    return unknown('smalltalk', said.search(greets) >= 0 ? say('hello') : REPLIES.thanks);
   }
 
   const line = rules.clean(said);
   const tokens = line.split(' ').filter(Boolean);
-  const { item: named, subject } = namedItem(tokens, rules);
+  const { item: named, subject } = namedItem(tokens, rules, searchIn(station ? { ...place, station: rules.stationOf(tokens) || station } : place), station);
   const s = rules.signs({ line, tokens, subject, named });
-  const open = BY_ID.get(ctx.openItem) || null;
+  const open = place.list.find((h) => h.id === ctx.openItem) || null;
   const item = named || (subject.length ? null : open);
   const canOperate = typeof ctx.canOperate === 'function' ? ctx.canOperate : () => true;
-  const simple = (intent, reply = REPLIES[intent], value) => (value === undefined ? { intent, reply } : { intent, value, reply });
+  const simple = (intent, reply = say(intent), value) => (value === undefined ? { intent, reply } : { intent, value, reply });
   const noItem = () => unknown('no-item', subject.length ? REPLIES.noSuchItem : REPLIES.noItem);
 
   // ---- application commands
@@ -149,10 +170,21 @@ export function parseRequest(text, context) {
   if (s.sound) return simple(s.off || s.quieter ? 'sound-off' : 'sound-on');
   if (s.quits && (s.tour || s.game || s.walk || s.card || s.training || (!named && !s.asks))) return simple('stop');
   if ((!s.asks || s.sets) && !named && (s.night || s.day)) return simple(s.day !== s.off ? 'day' : 'night');
-  if (s.quiz) return simple('quiz');
-  if (s.game) return simple('find-game', REPLIES['find-game'], s.level);
+  if (s.quiz) return offers('quiz') ? simple('quiz') : notHere();
+  if (s.game) return offers('find-game') ? simple('find-game', REPLIES['find-game'], s.level) : notHere();
+
+  // ---- at sea: under water and up again, to the other installation
+  if (station) {
+    if (s.dive) return simple('dive', REPLIES['dive-' + s.dive], s.dive);
+    const where = subject.length && subject.every(rules.stationWords) ? rules.stationOf(subject) : null;
+    if (where && !s.who && !s.numbers && !s.walk) {
+      const tells = s.wantsStory || s.purpose || s.parts ? REPLIES['about-' + where] : null;
+      return where === station ? simple('overview', tells || say('overview')) : simple('station', tells || REPLIES['station-' + where], where);
+    }
+  }
 
   // ---- tours
+  if ((s.tour || s.introduces || s.mudLoop) && !offers('tour')) return notHere();
   if (s.tour || s.introduces) {
     const id = s.mud ? 'mud-path' : 'site-tour';
     return simple('tour', REPLIES[id], id);
@@ -165,17 +197,17 @@ export function parseRequest(text, context) {
   const tryIt = named && canOperate(named.id) ? [suggest('operate', named), suggest('tell', named)] : null;
   if (s.procedure) return unknown('procedure', REPLIES.procedure, named, tryIt);
   // ---- the ground below the rig
-  if (s.rocks && (!named || s.geology || (s.rocks === 'bit' && named.id === 'hs-bit'))) return simple('geology', REPLIES['geology-' + s.rocks] || REPLIES.geology, s.rocks);
+  if (s.rocks && (!named || s.geology || (s.rocks === 'bit' && named.id === 'hs-bit'))) return !offers('geology') ? notHere() : simple('geology', REPLIES['geology-' + s.rocks] || REPLIES.geology, s.rocks);
   if (s.trains) {
     if (item && (named || s.pointsAt || item.id !== CABIN)) return operate(item, canOperate);
     if (s.pointsAt || (subject.length && !subject.every((w) => rules.isMud(w) || rules.isRig(w)))) return noItem();
-    return simple('console');
+    return offers('console') ? simple('console') : notHere();
   }
-  if (named && (s.controls || (s.opens && named.system === 'wellcontrol')) && !s.console) return unknown('control', REPLIES.control, named, tryIt);
+  if (named && (s.controls || (s.opens && named.system === 'wellcontrol')) && !s.console) return unknown('control', say('control'), named, tryIt);
 
   // ---- views, then moving through a tour, then help
   if (s.walk) return simple('walk');
-  if (s.console || (s.inside && named && named.id === CABIN)) return simple('console');
+  if (s.console || (s.inside && named && named.id === CABIN)) return offers('console') ? simple('console') : notHere();
   const wholeRig = subject.length > 0 && subject.every(rules.isRig);
   if (s.whole || (wholeRig && s.shows)) return simple('overview');
   const step = (intent) => simple(intent, ctx.inTour === false ? REPLIES.noTour : REPLIES[intent]);
@@ -184,8 +216,8 @@ export function parseRequest(text, context) {
     if (s.back) return step('prev');
   }
   if (s.help && !named) {
-    const phrases = raw('assistant.suggest.help');
-    return { intent: 'help', reply: REPLIES.help + ' ' + t('assistant.say.example', { a: phrases[0] }), suggestions: phrases };
+    const examples = phrases('help', station);
+    return { intent: 'help', reply: say('help') + ' ' + t('assistant.say.example', { a: examples[0] }), suggestions: examples };
   }
 
   // ---- questions about equipment and the people who work with it
@@ -194,10 +226,10 @@ export function parseRequest(text, context) {
   if (s.purpose) return item ? explain(item, 'purpose') : noItem();
   if (s.parts || (s.partWord && item)) return item ? explain(item, 'parts') : noItem();
   if (s.wantsShow && item) return showReply(item);
-  if (s.wantsStory && wholeRig) return simple('tour', REPLIES['site-tour'], 'site-tour');
+  if (s.wantsStory && wholeRig) return offers('tour') ? simple('tour', REPLIES['site-tour'], 'site-tour') : notHere();
   if (item && (s.wantsStory || (named && s.asks))) return explain(item, 'about');
   if (s.wantsShow || s.wantsStory) return noItem();
   // only a name: show it
   if (named) return showReply(named);
-  return unknown('not-understood', REPLIES.notUnderstood);
+  return unknown('not-understood', say('notUnderstood'));
 }

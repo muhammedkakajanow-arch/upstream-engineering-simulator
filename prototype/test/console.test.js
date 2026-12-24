@@ -7,6 +7,7 @@ import { pushTrend, pumpWord, TREND } from '../src/scene/console.js';
 import { ROOMS } from '../src/nav/views.js';
 import { decodeNavGrid, floorAt } from '../src/nav/navGrid.js';
 import { createWalker, stepWalker } from '../src/nav/walker.js';
+import { OFFSHORE_HOTSPOTS } from '../src/learn/offshoreCatalogue.js';
 import { HOTSPOTS } from '../src/learn/equipmentCatalogue.js';
 import { LANGS, missing, raw, setLang, t } from '../src/i18n/i18n.js';
 
@@ -131,7 +132,9 @@ describe('rooms', () => {
     return w;
   };
   it('belong to equipment and have a floor to stand on', () => {
+    const atSea = (id) => OFFSHORE_HOTSPOTS.some((h) => h.id === id); // those: offshorePlaces.test.js
     for (const [id, p] of Object.entries(ROOMS)) {
+      if (atSea(id)) continue;
       const item = HOTSPOTS.find((h) => h.id === id);
       expect(item, id).toBeTruthy();
       expect(floorAt(grid, p.x, p.z, p.y), id).toBeCloseTo(p.y, 1);

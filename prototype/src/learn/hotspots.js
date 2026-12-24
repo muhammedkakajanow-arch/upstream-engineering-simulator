@@ -35,7 +35,8 @@ export const ANCHOR_SLACK_M = 2;
 /**
  * Where markers may be placed (scene metres). surface: the site plan of 22 Dec 2026, from the
  * warehouse in the west to the flare in the east and up to the crown; bounds may reach
- * minBoundsY below grade for a pit. underground: the schematic subsurface view.
+ * minBoundsY below grade for a pit. underground: the schematic subsurface view. An environment at
+ * sea also has wet: what is seen under water.
  */
 export const SITE_LIMITS = {
   surface: { min: [-60, 0.5, -44], max: [115, 52, 54], minBoundsY: -2 },
@@ -86,7 +87,7 @@ function checkGeometry(h, at, errors, limits) {
   if (h.anchor.some((v, i) => v < lo[i] - ANCHOR_SLACK_M || v > hi[i] + ANCHOR_SLACK_M)) {
     errors.push(at + ': anchor is not in or near the bounds');
   }
-  const lim = h.underground ? limits.underground : limits.surface;
+  const lim = h.underground ? limits.underground : h.wet && limits.wet ? limits.wet : limits.surface;
   if (h.anchor.some((v, i) => v < lim.min[i] || v > lim.max[i])) errors.push(at + ': anchor is outside the site limits');
   const lowest = h.underground ? lim.min[1] : lim.minBoundsY;
   if (lo[1] < lowest || (h.underground && hi[1] > 0)) errors.push(at + ': bounds are outside the height limits');
@@ -119,6 +120,7 @@ export function validateCatalogue(list = HOTSPOTS, lang = getLang(), { limits = 
     if (![1, 2, 3].includes(h.priority)) errors.push(at + ': priority must be 1, 2 or 3');
     if (h.underground !== undefined && typeof h.underground !== 'boolean') errors.push(at + ': underground must be true, false or absent');
     if (Boolean(h.underground) !== (h.area === 'underground')) errors.push(at + ': underground items belong to the area underground, and only they do');
+    if (Boolean(h.wet) !== (h.area === 'seabed')) errors.push(at + ': items under water belong to the area seabed, and only they do');
     checkGeometry(h, at, errors, limits);
 
     // one entry per text, so that a missing text is reported once and never crashes the check

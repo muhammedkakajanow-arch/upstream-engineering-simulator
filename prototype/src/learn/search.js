@@ -135,10 +135,10 @@ export function queryTokens(query) {
 const WEIGHT = { title: 1, label: 1, synonym: 0.97, part: 0.55 };
 const OTHER_LANGUAGE = 0.93;
 
-/** Catalogue prepared once per selected language: phrases of each item in both languages as word lists with a weight. */
-const indexOf = perLang((selected) => {
-  const entries = HOTSPOTS.map(() => []);
-  for (const { id } of LANGS) catalogueIn(id).forEach((item, i) => {
+/** A catalogue prepared once per selected language: phrases of each item in both languages as word lists with a weight. */
+const makeIndex = (list) => perLang((selected) => {
+  const entries = list.map(() => []);
+  for (const { id } of LANGS) catalogueIn(id, list).forEach((item, i) => {
     const phrases = [
       [WEIGHT.title, item.title], [WEIGHT.label, item.label], ...(item.say ? [[WEIGHT.title, item.say]] : []),
       ...item.synonyms.map((s) => [WEIGHT.synonym, s]),
@@ -148,6 +148,12 @@ const indexOf = perLang((selected) => {
   });
   return { entries, vocabulary: [...new Set(entries.flatMap((phrases) => phrases.flatMap((p) => p.words)))] };
 });
+const indexes = new Map(); // one per catalogue: land and sea
+function indexOf(list) {
+  if (!indexes.has(list)) indexes.set(list, makeIndex(list));
+  return indexes.get(list)(getLang());
+}
+const ELSEWHERE = 0.96; // the same thing on the other installation comes second
 
 /** fits[i]: Map of the catalogue words that the query word i fits, with the score of each. */
 function scoreItem(phrases, fits) {
@@ -179,10 +185,12 @@ function scoreItem(phrases, fits) {
  * Ranked search in both languages. Returns [{ id, item, score }], best first; score 0..1.
  * Equal scores keep the catalogue order of importance (priority, then position).
  * typing: false for a complete request instead of words typed into the search field.
+ * list: the catalogue of the environment. station: where the visitor is, when the list covers
+ * several installations; what is there comes before its twin on the other one.
  */
-export function searchCatalogue(query, limit = 8, minScore = 0.35, { typing = true } = {}) {
+export function searchCatalogue(query, limit = 8, minScore = 0.35, { typing = true, list = HOTSPOTS, station = null } = {}) {
   const asked = queryTokens(query);
-  const { entries, vocabulary } = indexOf(getLang());
+  const { entries, vocabulary } = indexOf(list);
   // words that no item knows ("где ХРАНЯТ трубы") only lower the score a little
   const fits = asked.flatMap((t) => {
     const fit = new Map(vocabulary.map((w) => [w, wordScore(t, w, typing)]).filter(([, s]) => s > 0));
@@ -192,7 +200,7 @@ export function searchCatalogue(query, limit = 8, minScore = 0.35, { typing = tr
   }).filter((fit) => fit.size > 0);
   if (!fits.length) return [];
   const known = 0.7 + 0.3 * Math.min(1, fits.length / asked.length);
-  const found = HOTSPOTS.map((item, order) => ({ id: item.id, item, score: scoreItem(entries[order], fits) * known, order }))
+  const found = list.map((item, order) => ({ id: item.id, item, score: scoreItem(entries[order], fits) * known * (station && item.station !== station ? ELSEWHERE : 1), order }))
     .filter((r) => r.score >= minScore)
     .sort((a, b) => b.score - a.score || a.item.priority - b.item.priority || a.order - b.order);
   // drop the weak tail when there is a clear winner

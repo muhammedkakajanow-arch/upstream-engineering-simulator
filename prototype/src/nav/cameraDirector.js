@@ -232,7 +232,7 @@ export function createCameraDirector(camera, canvas, place = ONSHORE_PLACE) {
     frame(bounds, { blockers = [], dist = null, target = null, seconds = 1.5, elevations, hint = null } = {}) {
       const from = v.subVectors(camera.position, controls.target);
       const azimuth = Math.atan2(from.x, from.z);
-      const pose = frameBox(bounds, { ...freeAngles(), azimuth, blockers, dist, target, hint, ...(elevations ? { elevations } : {}) });
+      const pose = frameBox(bounds, { ...freeAngles(), azimuth, blockers, dist, target, hint, low: place.floor, ...(elevations ? { elevations } : {}) });
       flyTo(pose, seconds);
       return pose;
     },

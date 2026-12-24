@@ -9,7 +9,7 @@ import { CRANE } from '../src/scene/offshore/lifting.js';
 import { cranePoints, around } from '../src/scene/offshore/cranePose.js';
 import { TEAM, TIMBER, craneFor, hookAt, slingHeight, swayOf, teamOnDeck, turnFor, wayOf } from '../src/scene/offshore/liftPlaces.js';
 import { LANDING, PLATFORM_AT, VESSEL_AT } from '../src/scene/offshore/layout.js';
-import { OFFSHORE_AREAS, OFFSHORE_LIMITS, OFFSHORE_SYSTEMS, PLATFORM_HOTSPOTS } from '../src/learn/offshoreCatalogue.js';
+import { OFFSHORE_AREAS, OFFSHORE_HOTSPOTS, OFFSHORE_LIMITS, OFFSHORE_SYSTEMS, PLATFORM_HOTSPOTS, RIG_HOTSPOTS } from '../src/learn/offshoreCatalogue.js';
 import { HOTSPOTS } from '../src/learn/equipmentCatalogue.js';
 import { validateCatalogue } from '../src/learn/hotspots.js';
 import { LOCALES } from '../src/i18n/locales/index.js';
@@ -101,15 +101,16 @@ describe('the people of the lifting exercise', () => {
   });
 });
 
-describe('the catalogue of the platform', () => {
+describe('the catalogue at sea', () => {
   it('follows the rules of the land catalogue in both languages', () => {
     for (const { id } of LANGS) {
       setLang(id, { persist: false });
-      expect(validateCatalogue(PLATFORM_HOTSPOTS, id, { limits: OFFSHORE_LIMITS, systems: OFFSHORE_SYSTEMS, areas: OFFSHORE_AREAS })).toEqual([]);
+      // each installation alone, so that no link leads across the water, and both together
+      for (const list of [RIG_HOTSPOTS, PLATFORM_HOTSPOTS, OFFSHORE_HOTSPOTS]) expect(validateCatalogue(list, id, { limits: OFFSHORE_LIMITS, systems: OFFSHORE_SYSTEMS, areas: OFFSHORE_AREAS })).toEqual([]);
       const file = LOCALES[id].offshore;
-      expect(Object.keys(file).sort()).toEqual(['areas', 'systems', ...PLATFORM_HOTSPOTS.map((h) => h.id)].sort());
-      for (const h of PLATFORM_HOTSPOTS) { expect(Object.keys(file[h.id].connects), h.id).toEqual(h.connects.map((c) => c.to)); expect(h.synonyms.length, h.id).toBeGreaterThanOrEqual(5); }
+      expect(Object.keys(file).sort()).toEqual(['areas', 'systems', ...OFFSHORE_HOTSPOTS.map((h) => h.id)].sort());
+      for (const h of OFFSHORE_HOTSPOTS) { expect(Object.keys(file[h.id].connects), h.id).toEqual(h.connects.map((c) => c.to)); expect(h.synonyms.length, h.id).toBeGreaterThanOrEqual(5); }
     }
-    for (const h of PLATFORM_HOTSPOTS) expect(HOTSPOTS.some((x) => x.id === h.id), 'an id belongs to one environment').toBe(false);
+    for (const h of OFFSHORE_HOTSPOTS) expect(HOTSPOTS.some((x) => x.id === h.id), 'an id belongs to one environment').toBe(false);
   });
 });

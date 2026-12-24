@@ -1,7 +1,18 @@
 // Hand-picked camera directions for equipment that is boxed in by the mast or the substructure.
 // az: azimuth of the camera around the target (0 = from +z / south, PI/2 = from +x / east);
 // el: elevation in radians; dist: metres (optional). Everything else is framed automatically.
+import OFFSHORE_VIEWS from './offshoreViews.json';
+
+// At sea nearly everything has a deck above it or steel around it. offshoreViews.json is found by
+// tools/view_hints.mjs (lines of sight through the models); what is set by hand here comes last.
 export const VIEW_HINTS = {
+  ...OFFSHORE_VIEWS,
+  'hs-ju-hull': { az: 5.4, el: 0.2, wide: 0.72 },
+  'hs-ju-cantilever': { az: 5.5, el: 0.05, wide: 0.75 },
+  'hs-ju-mud-pits': { az: 1.35, el: 0.22, max: 13 },
+  'hs-ju-quarters': { az: 0.75, el: 0.16 },
+  'hs-ju-conductor': { az: 4.71, el: 0.1, max: 24 },
+  'hs-ju-seabed': { az: 0.5, el: 0.2, wide: 0.8 },
   'hs-standpipe': { az: -2.5, el: 0.12, dist: 21 },
   'hs-top-drive': { az: 1.57, el: 0.1, dist: 17 },
   'hs-drill-string': { az: 1.57, el: 0.12, dist: 19 },
@@ -18,4 +29,8 @@ export const VIEW_HINTS = {
 export const ROOMS = {
   'hs-driller-cabin': { x: -5.2, y: 7.07, z: 4.57, yaw: -Math.PI / 2, pitch: -0.24, portrait: { x: -5.6 } },
   'hs-doghouse': { x: 3.0, y: 7.05, z: -9.45, yaw: 1.25, pitch: -0.12 },
+  // at sea (1g.6a); the platform stands at 120, -130
+  'hs-ju-cabin': { x: -5.2, y: 7.07, z: 4.57, yaw: -Math.PI / 2, pitch: -0.24, portrait: { x: -5.6 } },
+  'hs-pf-control': { x: 127.9, y: 7, z: -135.4, yaw: -0.62, pitch: -0.16 },
+  'hs-pf-switch-room': { x: 127.9, y: 0, z: -135.6, yaw: -1.1, pitch: -0.06 },
 };

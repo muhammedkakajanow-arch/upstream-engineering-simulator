@@ -128,17 +128,23 @@ export function buildSiteNav(dir = MODELS) {
   return buildNavGrid(collectTriangles(dir), { start: START, ground: (x, z) => !(x > x0 - 0.6 && x < x1 + 0.6 && z > z0 - 0.6 && z < z1 + 0.6) });
 }
 
-/** The jack-up rig: from the pump room in the hull to the helideck; there is no ground outside it. */
-export function buildJackupNav(root = MODELS + '../') {
+export function collectJackup(root = MODELS + '../') {
   const parts = modelTriangles(root, ['offshore/jackup_main.glb'], [['offshore/offshore_kit.glb', 'offshore/jackup_details.json'], ['models/detail_kit.glb', 'offshore/jackup_fittings.json']]);
   parts.push(...floorTools());
-  return buildNavGrid(join(parts), { start: JACKUP_START, ground: () => false, minFloor: -7.4, minX: -12, maxX: 96, minZ: -36, maxZ: 36 });
+  return join(parts);
+}
+/** The jack-up rig: from the pump room in the hull to the helideck; there is no ground outside it. */
+export function buildJackupNav(root = MODELS + '../') {
+  return buildNavGrid(collectJackup(root), { start: JACKUP_START, ground: () => false, minFloor: -7.4, minX: -12, maxX: 96, minZ: -36, maxZ: 36 });
 }
 
-/** The production platform, counted from the middle of its lower deck: from the boat landing to the helideck. */
+/** Counted from the middle of the lower deck, as the model is. */
+export function collectPlatform(root = MODELS + '../') {
+  return join(modelTriangles(root, ['offshore/platform_main.glb'], [['offshore/platform_kit.glb', 'offshore/platform_details.json'], ['offshore/offshore_kit.glb', 'offshore/platform_shared.json'], ['models/detail_kit.glb', 'offshore/platform_fittings.json']]));
+}
+/** The production platform: from the boat landing to the helideck. */
 export function buildPlatformNav(root = MODELS + '../') {
-  const parts = modelTriangles(root, ['offshore/platform_main.glb'], [['offshore/platform_kit.glb', 'offshore/platform_details.json'], ['offshore/offshore_kit.glb', 'offshore/platform_shared.json'], ['models/detail_kit.glb', 'offshore/platform_fittings.json']]);
-  return buildNavGrid(join(parts), { start: PLATFORM_START, ground: () => false, minFloor: -18, minX: -31.5, maxX: 39, minZ: -20, maxZ: 20 });
+  return buildNavGrid(collectPlatform(root), { start: PLATFORM_START, ground: () => false, minFloor: -18, minX: -31.5, maxX: 39, minZ: -20, maxZ: 20 });
 }
 
 const PLACES = {

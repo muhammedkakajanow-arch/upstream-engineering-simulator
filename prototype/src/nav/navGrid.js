@@ -258,3 +258,23 @@ export function nearestFloor(g, x, z, y, maxRadius = 6, tol = 1.2) {
   }
   return null;
 }
+
+/**
+ * Where to stand and look at a box: [x, y, z] beside it on the floor at height y, on the side that is
+ * nearest to `from` (x, z), or on the box itself when there is no floor around it; null when there is
+ * none within reach either.
+ */
+export function standBeside(g, bounds, y, from) {
+  const [lo, hi] = bounds, cx = (lo[0] + hi[0]) / 2, cz = (lo[2] + hi[2]) / 2;
+  const r = Math.hypot(hi[0] - lo[0], hi[2] - lo[2]) / 2 + 2.2;
+  const hx = Math.min((hi[0] - lo[0]) / 2 + 2.4, r), hz = Math.min((hi[2] - lo[2]) / 2 + 2.4, r);
+  let best = null;
+  for (let k = 0; k < 24; k++) {
+    const a = (k / 24) * Math.PI * 2, x = cx + Math.sin(a) * hx, z = cz + Math.cos(a) * hz;
+    const floor = floorAt(g, x, z, y);
+    if (floor === null) continue;
+    const cost = Math.hypot(x - from[0], z - from[1]);
+    if (!best || cost < best.cost) best = { at: [x, floor, z], cost };
+  }
+  return best ? best.at : nearestFloor(g, cx, cz, y, 14);
+}
