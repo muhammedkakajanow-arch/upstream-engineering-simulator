@@ -4,18 +4,18 @@
 // PLATFORM_AT. ILLUSTRATIVE (Class C) scenery, fiction.
 import * as THREE from 'three';
 import {
-  FILES, PLATFORM_AREA, PLATFORM_AT, PLATFORM_POSTS, SEA_LEVEL, applyWorldFx, clearPools, createCrew, createPlatform, createPoolTexture, createSea, limbs, makeLadder, setSea, startClimb,
+  FILES, PLATFORM_AREA, PLATFORM_AT, PLATFORM_POSTS, SEA_LEVEL, applyWorldFx, clearPools, createPlatform, createPoolTexture, createSea, fetchOwn, limbs, makeLadder, setSea, startClimb,
 } from '../host.js';
-import { doorBox, ladderBoxes, makeFloor, withFloors, without } from '../engine/floor.js';
-import { createArms } from './arms.js';
+import { blocked, doorBox, doorWidth, ladderBoxes, makeFloor, withFloors, without } from '../engine/floor.js';
+import LOOKS from '../content/incident/looks.json';
 import { cutHole } from './cut.js';
 import { createLadders } from './ladders.js';
-import { createQuarters } from './quarters.js';
+import { createPeople, readPictures } from './people.js';
+import { createQuarters, wallPieces } from './quarters.js';
 import { createDoors } from './doors.js';
-import { createBoard, createBoat, createDeskThings, createItems } from './props.js';
+import { createBlanket, createBoard, createBoat, createDeskThings, createItems } from './props.js';
 
 const [AX, , AZ] = PLATFORM_AT, AREA = { minX: AX + 12, maxX: AX + 30, minZ: AZ - 15, maxZ: AZ + 15 };
-const FIGURES = { saar: 'pf-crew-control-1', vild: 'pf-crew-rigger-1', rand: 'pf-crew-mechanic' }; // the simulator's people who play
 const from = (x, y, z) => [AX + x, y, AZ + z];
 export const PLACE = {
   overview: { pos: from(-24, -11, -40), target: from(-5, 1, 0) }, portrait: { pos: from(-30, -14, -48), target: from(1, -9, -4) },
@@ -30,23 +30,23 @@ export function createWorld(shell, { files, tracker, episode, words, onStage, re
   root.position.set(...PLATFORM_AT);
   root.add(deck);
   const kits = {}, eye = new THREE.Vector3(), ahead = new THREE.Vector3(), aim = new THREE.Vector3(), black = new THREE.Color(0x010203);
-  let left = false, platform = null, sea = null, quarters = null, doors = null, items = null, board = null, boat = null, shade = null, cord = null, floor = null, decks = null, ladders = null, arms = null, steel = null;
-  let state = null, inside = false, lights = '', shut = '', torchNow = 0, first = true;
+  let left = false, platform = null, sea = null, quarters = null, doors = null, items = null, board = null, boat = null, cast = null, floor = null, decks = null, ladders = null, steel = null, walls = [];
+  let state = null, inside = false, lights = '', shut = '', torchNow = 0, first = true, moves = {};
   // one light for the torch; it stays in the scene and only changes its strength, so that no shader is built again
-  const torch = new THREE.SpotLight(0xfff0d2, 0, 26, 0.5, 0.62, 1.35);
+  const torch = new THREE.SpotLight(0xfff0d2, 0, 26, 0.5, 0.62, 1.0);
   setSea(SEA_LEVEL);
 
   const text = (buf) => JSON.parse(new TextDecoder().decode(buf));
   async function build() {
     const get = (list) => Promise.all(list.map((f) => files.bytes(f)));
-    const [kitBytes, parts] = await Promise.all([get(FILES.kits), get(FILES.platform)]);
+    const [kitBytes, parts, buffer, colour, relief, masks] = await Promise.all([get(FILES.kits), get(FILES.platform), ...['buffer', 'colour', 'relief', 'masks'].map((k) => fetchOwn(k, tracker))]);
+    if (left) throw new Error('left');
     await tracker.run('build', async () => {
       const [offshore, detail, crew] = await Promise.all(FILES.kits.map((f, i) => files.model(f, kitBytes[i])));
       for (const s of [offshore.scene, detail.scene]) shell.upgradeMaterials(s);
       Object.assign(kits, { offshore: offshore.scene, detail: detail.scene, crew: crew.scene });
-      const layout = text(parts[FILES.platform.findIndex((f) => /layout/.test(f))]);
       surface.add(root, torch, torch.target);
-      makeGame(layout);
+      makeGame(buffer, await readPictures({ colour, relief, masks }));
       sea = createSea({ level: SEA_LEVEL, detail: tier.scenery, sky: sky.uniforms, posts: PLATFORM_POSTS });
       sea.group.visible = false;
       surface.add(sea.group);
@@ -54,7 +54,7 @@ export function createWorld(shell, { files, tracker, episode, words, onStage, re
       platform = createPlatform(shell, { files, kits: () => kits });
       platform.show(false, true); // hidden until everything stands
       await platform.build(parts);
-      platform.group.traverse((o) => { if (o.isMesh && /^rooms__/.test(o.name)) o.castShadow = false; });
+      platform.group.traverse((o) => { if (o.isMesh && /^rooms__/.test(o.name)) o.castShadow = false; if (o.name === 'crew') o.visible = false; }); // the game has people of its own
       makeLadders();
       shell.refreshTime();
       await shell.compile(root);
@@ -66,7 +66,7 @@ export function createWorld(shell, { files, tracker, episode, words, onStage, re
       quarters.group.visible = false;
     });
   }
-  function makeGame(layout) {
+  function makeGame(buffer, pictures) {
     steel = new THREE.MeshStandardMaterial({ name: 'Outbreak_Steel', vertexColors: true, roughness: 0.78, metalness: 0.05 });
     const inDoors = episode.doors.filter((d) => d.zone === 'quarters');
     quarters = createQuarters({ plan: episode.plan, doors: inDoors, spaces: episode.spaces.filter((p) => p.zone === 'quarters'), material: steel });
@@ -76,18 +76,25 @@ export function createWorld(shell, { files, tracker, episode, words, onStage, re
     floor.minZ += AZ;
     doors = { quarters: createDoors(inDoors, steel), deck: createDoors(episode.doors.filter((d) => d.zone === 'deck'), steel) };
     items = createItems(steel);
-    // the one in the corridor: a jacket without a tag and the cord of a headset
-    shade = createCrew(kits.crew, layout.crewPivots, [{ id: 'shade', anim: 'idle', place: [0, -500, 0], cloth: [0.075, 0.085, 0.09] }], { shadows: false });
-    shade.material.color.setRGB(0.17, 0.19, 0.2); // hardly more than an outline
-    cord = new THREE.Mesh(new THREE.TorusGeometry(0.115, 0.011, 5, 14).rotateX(1.25), steel.clone());
-    Object.assign(cord.material, { name: 'Outbreak_Cord', vertexColors: false });
-    cord.material.color.set(0xd8d2c0);
-    quarters.group.add(doors.quarters.mesh, shade.group, cord, ...items.meshes);
+    walls = [...wallPieces(episode.plan, inDoors).map(([axis, at, a, b, lo, hi]) => (axis === 'x' ? [[a, lo, at - 0.09], [b, hi, at + 0.09]] : [[at - 0.09, lo, a], [at + 0.09, hi, b]])),
+      ...episode.plan.boxes.filter((b) => b.y + b.h > 1.4).map((b) => [[b.x[0], episode.plan.floor.y + b.y, b.z[0]], [b.x[1], episode.plan.floor.y + b.y + b.h, b.z[1]]])];
+    cast = createPeople({ episode, looks: LOOKS, buffer, pictures, material: steel, tier, tierName: shell.tierName, fx: lit });
+    root.add(cast.group);
+    quarters.group.add(doors.quarters.mesh, ...items.meshes, createBlanket({ x: [24.84, 26.12], z: [-12.58, -11.6], y: 7.5, points: cast.pointsOf('kool') }, steel));
     board = createBoard(episode.crew);
     boat = createBoat(steel, SEA_LEVEL);
     deck.add(doors.deck.mesh, createDeskThings(steel), board.mesh, boat.group);
     root.add(quarters.group);
     root.traverse((o) => { if (o.isMesh) { o.castShadow = false; if (o.material.isMeshStandardMaterial) { o.receiveShadow = false; applyWorldFx(o.material); } } });
+  }
+
+  /** The lamps of the simulator shine on the people, but the mark around a door or a ladder does not colour a hand that takes it. */
+  const never = { fxSelMin: { value: new THREE.Vector3(1, 1, 1) }, fxSelMax: { value: new THREE.Vector3(-1, -1, -1) } };
+  function lit(material) {
+    material.userData.noGrowth = true;
+    applyWorldFx(material);
+    const patch = material.onBeforeCompile;
+    material.onBeforeCompile = (shader, renderer) => { patch.call(material, shader, renderer); Object.assign(shader.uniforms, never); };
   }
 
   /** Ladders and what belongs to them; the platform was built for this visit, so its own copy may be cut. */
@@ -100,8 +107,6 @@ export function createWorld(shell, { files, tracker, episode, words, onStage, re
     ladders.group.traverse((o) => { if (o.isMesh) o.receiveShadow = true; });
     ladders.update(() => false);
     deck.add(ladders.group);
-    arms = createArms(steel);
-    surface.add(arms.group);
     decks = withFloors(platform.nav, episode.floors.map((f) => ({ ...f, ...(f.ring ? { at: [f.at[0] + AX, f.at[1] + AZ] } : { x: f.x.map((v) => v + AX), z: f.z.map((v) => v + AZ) }) })));
   }
 
@@ -124,16 +129,32 @@ export function createWorld(shell, { files, tracker, episode, words, onStage, re
     createPoolTexture(list, area);
     shell.refreshTime();
   }
-  function people() {
-    for (const p of platform.figures) { p.route = null; p.pos.y = -500; }
-    if (inside) return;
-    for (const f of episode.people) {
-      if (f.zone !== state.zone || !holdsNow(f)) continue;
-      const p = platform.figures.find((x) => x.id === FIGURES[f.id]);
-      p.pos.set(...f.at);
-      p.yaw = f.yaw;
-      p.anim = f.anim;
-    }
+  /** Nothing stands between the player's head and a camera behind them. */
+  function clearAt(x, y, z) {
+    const w = director.walker, a = [w.x, w.eyeY, w.z], b = [x, y, z];
+    if (!inside) { for (let i = 1; i <= 8; i++) if (!platform.clearAt(...a.map((v, k) => v + ((b[k] - v) * i) / 8))) return false; return true; }
+    const { y: low, height } = episode.plan.floor, move = (p) => [p[0] - AX, p[1], p[2] - AZ];
+    if (y > low + height - 0.12 || y < low + 0.15) return false;
+    const shutDoors = episode.doors.filter((d) => d.zone === 'quarters' && !open(d.id)).map((d) => { const { x: [x0, x1], z: [z0, z1] } = doorBox(d); return [[x0, low, z0], [x1, low + 2.1, z1]]; });
+    return !blocked([...walls, ...shutDoors], move(a), move(b), 0.12);
+  }
+  /** The handle of the door at which the one in the corridor stands. */
+  function handle() {
+    const t = state.threat, d = t.door && !open(t.door) && episode.doors.find((x) => x.id === t.door);
+    if (!d) return null;
+    const off = doorWidth(d) * 0.39, y = (d.y === undefined ? 7 : d.y) + 1.0;
+    return d.side === 'x' ? [d.at[0] + off, y, d.at[1] + Math.sign(t.z - d.at[1]) * 0.09] : [d.at[0] + Math.sign(t.x - d.at[0]) * 0.09, y, d.at[1] + off];
+  }
+  /** The player as the figures see them. */
+  function player() {
+    const w = director.walker;
+    if (!w || director.mode !== 'walk') return null;
+    const cp = Math.cos(w.pitch), dir = [-Math.sin(w.yaw) * cp, Math.sin(w.pitch), -Math.cos(w.yaw) * cp], side = [Math.cos(w.yaw), 0, -Math.sin(w.yaw)], sp = Math.sin(w.pitch);
+    const wide = Math.min(0.2, Math.tan((camera.fov * Math.PI) / 360) * camera.aspect * 0.4 * 0.5); // on a narrow screen the hand is nearer to the middle
+    return {
+      x: w.x - AX, y: w.ride ? w.y : w.eyeY - 1.68, z: w.z - AZ, yaw: w.yaw, pitch: w.pitch, ride: w.ride, limbs: w.ride ? limbs(w.ride) : null, third: director.third, run: moves.run && w.moving, quiet: moves.quiet,
+      view: { at: [camera.position.x - AX, camera.position.y, camera.position.z - AZ], dir, side, up: [Math.sin(w.yaw) * sp, cp, Math.cos(w.yaw) * sp], wide },
+    };
   }
   let holdsNow = () => true;
   const world = {
@@ -169,6 +190,7 @@ export function createWorld(shell, { files, tracker, episode, words, onStage, re
     },
     after(view, dt, clock) {
       if (!sea) return;
+      if (state && cast.sunk > 1e-3 && !director.third && director.mode === 'walk') camera.position.y -= cast.sunk; // crouching
       camera.getWorldDirection(ahead);
       // the torch is in the hand: a little to the right and below, and it follows a turn a moment later
       eye.set(0.24, -0.26, 0.05).applyQuaternion(camera.quaternion).add(camera.position);
@@ -179,37 +201,27 @@ export function createWorld(shell, { files, tracker, episode, words, onStage, re
       const on = state && state.torch.on ? 0.3 + 0.7 * Math.min(1, state.torch.charge * 2.2) : 0;
       const weak = on && !reduced && state.torch.charge < 0.18 ? 0.75 + 0.25 * Math.sin(clock * 23) * Math.sin(clock * 5.7) : 1;
       torchNow += (on * weak - torchNow) * Math.min(1, dt * 18);
-      torch.intensity = torchNow * 15;
+      torch.intensity = torchNow * 8.5;
+      if (state && director.walker && director.walker.ride) { torch.position.copy(camera.position).addScaledVector(ahead, -0.35); torch.position.y += 0.18; torch.intensity *= 0.45; } // clipped to the shoulder, behind the own hands
       if (!inside) { sea.update(clock); platform.after(dt, clock); platform.rest(clock); boat.update(dt, clock); }
       if (!state) return;
       doors[state.zone].update(dt, open);
-      const w = director.walker, c = w && w.ride;
-      arms.update(c && !director.third ? limbs(c) : null, c && c.ladder, w, c ? c.grip : 0);
-      if (inside) {
-        const t = state.threat, there = t.mode !== 'away', p = shade.people[0], moved = Math.abs(t.moved - p.dist0);
-        const walks = moved > 1e-4;
-        p.dist0 = t.moved;
-        p.dist = t.moved * 0.9 + (Math.sin(t.moved * 3.4) > 0 ? 0.12 : 0); // one foot drags
-        p.anim = walks ? 'walk' : 'idle';
-        p.pos.set(t.x, there ? 7 : -500, t.z);
-        p.yaw = t.yaw;
-        shade.update(clock, dt);
-        cord.position.set(t.x + Math.sin(t.yaw) * 0.03, there ? 8.45 : -500, t.z + Math.cos(t.yaw) * 0.03);
-        cord.rotation.y = t.yaw;
-      }
+      const who = player(), talk = state.talk && state.talk.node ? { ...state.talk, by: episode.talks[state.talk.id].nodes[state.talk.node].by } : null;
+      cast.torch.value = torchNow;
+      cast.update(dt, { state, here: (f) => f.zone === state.zone && holdsNow(f), eye: [camera.position.x - AX, camera.position.y, camera.position.z - AZ], talk, player: who, handle: inside ? handle() : null, move: (p) => [p[0] - AX, p[1], p[2] - AZ] });
+      if (who && who.third && torchNow > 0.01) { const [x, y, z] = cast.lampAt(); torch.position.set(x + AX, y + 0.05, z + AZ); torch.target.position.copy(torch.position).addScaledVector(aim, 8); }
     },
     resize(h) { if (platform) platform.resize(h); },
-    dispose() { left = true; scene.background = null; sky.mesh.visible = true; if (platform) platform.show(false, false); },
+    dispose() { left = true; if (cast) cast.dispose(); scene.background = null; sky.mesh.visible = true; if (platform) platform.show(false, false); },
     get nav() { return platform && platform.nav; }, people: null,
   };
-  /** Pictures of the surfaces, the sky and the detailed figure; the game is played without them if they fail. */
+  /** Pictures of the surfaces and the sky; the game is played without them if they fail. */
   async function later() {
     const quiet = async (fn) => { try { if (!left) await fn(); } catch (e) { if (!left) shell.diag.optionalErrors = [...(shell.diag.optionalErrors || []), String((e && e.message) || e)].slice(-8); } };
     await Promise.all([
       quiet(async () => { await shell.loadSky(files); if (!left) { sea.setSky(sky.uniforms.map.value); shell.refreshTime(); } }),
       ...FILES.later.filter((f) => f.startsWith('textures/')).map((f) => quiet(() => files.picture(f.slice(9, -4)))),
     ]);
-    if (tier.people) await quiet(async () => { const m = (await files.model(FILES.figure)).scene; if (!left) await platform.hero(m); });
     if (!left) { shell.diag.assets = 'ready'; shell.redrawShadows(); }
   }
 
@@ -232,10 +244,9 @@ export function createWorld(shell, { files, tracker, episode, words, onStage, re
       }
       lamps();
       grid();
-      people();
       items.update(state);
       if (at) {
-        shade.people[0].dist0 = state.threat.moved;
+        director.clearAt = clearAt;
         director.enterWalk({ x: at.at[0] + AX, y: at.at[1], z: at.at[2] + AZ, yaw: at.yaw, faceItem: true });
         first = true;
         shell.redrawShadows();
@@ -258,6 +269,11 @@ export function createWorld(shell, { files, tracker, episode, words, onStage, re
     /** A box around something, for the highlight of the simulator. */
     bounds: (at, half) => [[at[0] + AX - half[0], at[1] - half[1], at[2] + AZ - half[2]], [at[0] + AX + half[0], at[1] + half[1], at[2] + AZ + half[2]]],
     get inside() { return inside; },
+    /** How the player moves now: { run, quiet }. */
+    moves(m) { moves = m; },
+    /** The player's hand goes to something for a moment. */
+    touch: (at, seconds) => cast.touch(at, seconds),
+    get people() { return cast; },
   };
   return world;
 }

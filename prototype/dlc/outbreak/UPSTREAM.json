@@ -5,18 +5,19 @@
  "uses": {
   "src/core/addons.js": "entry of the add-on",
   "src/app/addons.js": "open(host), step, frame, close; the store under use.dlc.outbreak",
-  "src/scene/shell.js": "load({ environment, guest, tracker }), setTime, the world interface at the top of that file",
+  "src/scene/shell.js": "load({ environment, guest, tracker }), setTime, the world interface at the top of that file, tierName",
   "src/core/loadTracker.js": "createLoadTracker",
+  "src/core/fetchAsset.js": "fetchAsset(url, { onBytes, onRetry }) for the game's own files",
   "src/core/loadPlan.js": "planOf('offshore'): names and sizes of the files (host.js, FILES)",
   "src/nav/navGrid.js": "decodeNavGrid, floorAt; the shape of a walking grid { cell, minX, minZ, nx, nz, ... }",
   "src/nav/climb.js": "startClimb, limbs, makeLadder; made for the game, the simulator itself does not use it",
-  "src/scene/offshore/platform.js": "createPlatform: build, show, group, nav, lamps, figures (ids pf-crew-control-1, pf-crew-rigger-1, pf-crew-mechanic), applyTime, after, rest, resize, hero",
+  "src/scene/offshore/platform.js": "createPlatform: build, show, group (its people are the object called crew, which the game hides), nav, lamps, clearAt, applyTime, after, rest, resize",
   "src/scene/offshore/sea.js": "createSea",
   "src/scene/offshore/layout.js": "PLATFORM_AT, PLATFORM_POSTS, SEA_LEVEL",
-  "src/scene/crew.js": "createCrew for the one in the corridor",
-  "src/scene/worldFx.js": "applyWorldFx, createPoolTexture, clearPools, setSea",
-  "src/nav/cameraDirector.js": "through scene.director: enterWalk, walker (walker.ride: a climb), input, look, setGrid, setThird, setFreeArea",
-  "public/assets3d/offshore/": "platform_*.glb and .json, platform_nav.bin, offshore_kit.glb; models/crew.glb, crew_hero.glb, detail_kit.glb",
+  "src/scene/worldFx.js": "applyWorldFx (keeps the onBeforeCompile and customProgramCacheKey a material has), createPoolTexture, clearPools, setSea",
+  "src/nav/cameraDirector.js": "through scene.director: enterWalk, walker (x, y, z, eyeY, yaw, pitch, moving, stride; walker.ride: a climb), input, look, setGrid, setThird, third, clearAt, setFreeArea",
+  "vite.config.js": "noAddons: leaves every file of the game out of the normal build",
+  "public/assets3d/offshore/": "platform_*.glb and .json, platform_nav.bin, offshore_kit.glb; models/crew.glb (the platform is built with it), detail_kit.glb",
   "places on the platform": "ladder of the crane pedestal at z 12.4 and of the process column with its ring platform (engine: ladders, floors), deck meshes decks__*, jetty, lower deck, control room, switch room, door of the quarters (content/incident/episode1.js counts from the middle of the lower deck)"
  }
 }

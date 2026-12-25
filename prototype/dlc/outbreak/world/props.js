@@ -95,3 +95,33 @@ export function createBoat(material, level) {
     },
   };
 }
+
+/**
+ * A blanket over somebody in a bed: a sheet that falls over the points of the body.
+ * points: [x, y, z, …] of the body; x: [foot, chest], z: [wall, edge], y: top of the mattress.
+ */
+export function createBlanket({ x: [x0, x1], z: [z0, z1], y, points }, material) {
+  const nx = 44, nz = 30, over = 0.24, wide = z1 - z0 + over, g = new THREE.PlaneGeometry(1, 1, nx, nz), p = g.attributes.position, col = new Float32Array(p.count * 3), cloth = new THREE.Color(0x4d5b52), hem = new THREE.Color(0xb9b7a8);
+  // the sheet hangs from the highest points like a tent
+  const under = [];
+  for (let k = 0; k < points.length; k += 3) if (points[k] > x0 - 0.1 && points[k] < x1 + 0.1 && points[k + 1] > y + 0.03) under.push([points[k], points[k + 1] - y, points[k + 2]]);
+  let high = new Float32Array(p.count);
+  for (let i = 0; i < p.count; i++) {
+    const x = x0 + ((x1 - x0) * (i % (nx + 1))) / nx, z = z0 + (wide * Math.floor(i / (nx + 1))) / nz;
+    for (const q of under) { const d = Math.hypot(q[0] - x, q[2] - z); if (d < 0.32) high[i] = Math.max(high[i], q[1] + 0.024 - 1.1 * Math.max(0, d - 0.04)); }
+  }
+  for (let n = 0; n < 2; n++) high = high.map((h, i) => { const u = i % (nx + 1), v = Math.floor(i / (nx + 1)); return u && v && u < nx && v < nz ? Math.max(h * 0.96, (h * 2 + high[i - 1] + high[i + 1] + high[i - nx - 1] + high[i + nx + 1]) / 6) : h; });
+  for (let i = 0; i < p.count; i++) {
+    const u = (i % (nx + 1)) / nx, v = Math.floor(i / (nx + 1)) / nz, across = v * wide, hang = Math.max(0, across - (z1 - z0));
+    const fold = 0.006 * Math.sin(u * 23 + v * 9) * Math.sin(v * 13 + u * 5) + 0.006 * Math.sin((u * 2 + v * 3.4) * 9);
+    p.setXYZ(i, x0 + (x1 - x0) * u + (u > 0.9 ? 0.018 * Math.sin(v * 11) : 0), y + 0.014 + Math.max(0, fold) + high[i] - hang, z0 + Math.min(across, z1 - z0 + 0.012) + (hang > 0 ? 0.012 + 0.018 * Math.sin(u * 31) * (hang / over) : 0));
+    (u > 0.93 ? hem : cloth).toArray(col, i * 3);
+    const shade = Math.max(0.5, Math.min(1.1, 0.72 + 1.2 * high[i] + fold * 9)) * (Math.floor(u * 20) % 10 === 8 ? 1.5 : 1);
+    for (let j = 0; j < 3; j++) col[i * 3 + j] *= shade;
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  g.computeVertexNormals();
+  const mesh = new THREE.Mesh(g, material);
+  mesh.name = 'outbreak_blanket';
+  return mesh;
+}

@@ -54,6 +54,7 @@ export function createControls({ look, stick, knob, buttons, onUse, onRelease, o
     if (e.code === 'KeyF') onKey('torch');
     if (e.code === 'KeyC') { want.quiet = !want.quiet; show(); }
     if (e.code === 'KeyN') onKey('notebook');
+    if (e.code === 'KeyV') onKey('view');
     if (/^Digit[1-9]$/.test(e.code)) onKey('option', Number(e.code.slice(5)) - 1);
   });
   on(window, 'keyup', (e) => { keys.delete(KEY[e.code]); if (e.key === 'Shift') { keys.delete('run'); want.run = false; show(); } if (e.code === 'KeyE') up(); });

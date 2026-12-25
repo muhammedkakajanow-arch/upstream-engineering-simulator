@@ -2,6 +2,7 @@
 // section OUTBREAK, D1), and says how much the game adds to the other one.
 //   node tools/check_editions.mjs [folder for the two builds]
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { mkdtempSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
@@ -17,6 +18,10 @@ const ok = (name, pass, note = '') => { if (!pass) bad += 1; console.log((pass ?
 const MARKS = /outbreak|use-outbreak-content|dlc\//i;
 const found = (dir) => list(dir).filter((f) => MARKS.test(relative(dir, f)) || (/\.(js|css|html|json)$/.test(f) && MARKS.test(readFileSync(f, 'utf8')))).map((f) => relative(dir, f));
 ok('the normal build has no file and no word of the game', found(plain).length === 0, found(plain).join(', '));
+// a picture or a model carries no word that could be found: compare the contents with every file of the game
+const hash = (f) => createHash('sha256').update(readFileSync(f)).digest('hex'), own = new Map(list('dlc').map((f) => [hash(f), f])), copies = (dir) => list(dir).filter((f) => own.has(hash(f))).map((f) => own.get(hash(f)));
+ok('the normal build has no copy of a file of the game', copies(plain).length === 0, copies(plain).join(', '));
+ok('the other edition has them (so the comparison works)', copies(game).length > 0, copies(game).length + ' files');
 ok('the other edition has it (so the search works)', found(game).length > 0, found(game).join(', '));
 const size = (dir, zip) => list(dir).reduce((s, f) => s + (zip ? gzipSync(readFileSync(f)).length : statSync(f).size), 0);
 const more = size(game) - size(plain), packed = size(game, true) - size(plain, true);

@@ -18,11 +18,23 @@ function bootTexts() {
   };
 }
 
+// The optional add-ons (folder dlc/) are built only into their own edition. Without this, a file that an
+// add-on names is copied into the normal build although its code is left out.
+function noAddons() {
+  let off = true;
+  return {
+    name: 'use-no-addons', apply: 'build', enforce: 'pre',
+    configResolved(c) { off = c.env.VITE_OUTBREAK !== '1'; },
+    resolveId: (id) => (off && /(^|\/)dlc\//.test(id) ? '\0use-no-addon' : null),
+    load: (id) => (id === '\0use-no-addon' ? 'export default {};' : null),
+  };
+}
+
 // Relative base so the same bundle works from a web server and inside the
 // Android WebView (Capacitor) without path changes.
 export default defineConfig({
   base: './',
-  plugins: [bootTexts()],
+  plugins: [bootTexts(), noAddons()],
   build: { outDir: 'dist', chunkSizeWarningLimit: 1000 },
   test: { include: ['test/**/*.test.js'] }, // the optional game has tests of its own: npm run test:outbreak
 });

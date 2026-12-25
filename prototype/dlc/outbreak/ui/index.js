@@ -120,9 +120,9 @@ export function createUi({ root, words, reduced, on }) {
     get shown() { return shown; },
     start(more) { Object.assign(start, more); if (shown === 'start') redraw(); else if (!shown) open('start', drawStart); },
     close,
-    pause(sound, minutes) {
+    pause({ sound, behind, minutes }) {
       open('pause', () => card('', h('h2', { textContent: U().pause.title }), h('p', { className: 'ob-soft', textContent: minutes === null ? U().pause.unsaved : fill(U().pause.saved, { n: minutes }) }),
-        h('div', { className: 'ob-row' }, btn(U().pause.go, 'ok', () => on.close(), true), btn(sound() ? U().pause.soundOff : U().pause.soundOn, 'sound', () => { on.sound(); redraw(); }), btn(U().exit, 'exit', () => on.exit()))));
+        h('div', { className: 'ob-row' }, btn(U().pause.go, 'ok', () => on.close(), true), btn(sound() ? U().pause.soundOff : U().pause.soundOn, 'sound', () => { on.sound(); redraw(); }), btn(behind() ? U().pause.eyes : U().pause.behind, 'view', () => { on.view(); redraw(); }), btn(U().exit, 'exit', () => on.exit()))));
     },
     note(id) { open('note', () => text(E().note[id].title, E().note[id].text, U().close, () => on.close())); },
     board(game, onMark) { open('board', () => drawBoard(game, onMark)); },

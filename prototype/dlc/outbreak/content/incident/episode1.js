@@ -108,12 +108,17 @@ const spots = [
   { id: 'h-bunk', zone: 'quarters', at: [25.6, 7.4, -1.0], reach: 1.5, hide: true, when: 'in:cabin2' },
 ];
 
-/** Figures that stand somewhere. yaw 0 looks to +z. Somebody without a figure is only heard. */
+/**
+ * People one sees. yaw 0 looks to +z. pose, talk, hear, nodes, near: what they do (people/poses.js, people/acting.js);
+ * sees: how near the player has to be for a look; still: does not turn round; lie: height of the bed; ill 0..1;
+ * wear: other things than usual; cut: the sewn hand. Somebody without an entry is only heard.
+ */
 const people = [
-  { id: 'saar', zone: 'deck', at: [9.95, 7.03, -8.2], yaw: 3.14, anim: 'work' },
-  { id: 'vild', zone: 'deck', at: [9.2, 7, 10.6], yaw: 1.4, anim: 'idle' },
-  { id: 'rand', zone: 'deck', at: [9.6, 7, -3.2], yaw: 0.5, anim: 'idle', when: ['line', '!decided'] },
-  { id: 'rand', zone: 'deck', at: [11.9, 7.03, -12.3], yaw: 3.14, anim: 'idle', when: 'letIn' }, // with the face to the wall
+  { id: 'saar', zone: 'deck', at: [9.95, 7.03, -8.2], yaw: 3.14, pose: 'work', hear: 'wait', sees: 2.6 },
+  { id: 'vild', zone: 'deck', at: [9.2, 7, 10.6], yaw: 1.4, pose: 'wait', near: { within: 4.4, pose: 'ward' }, nodes: { near: 'ward' }, sees: 14 },
+  { id: 'rand', zone: 'deck', at: [9.6, 7, -3.2], yaw: 0.5, pose: 'still', talk: 'still', nodes: { hand: 'show', hand2: 'show' }, sees: 9, ill: 0.35, cut: true, when: ['line', '!decided'] },
+  { id: 'rand', zone: 'deck', at: [11.9, 7.03, -12.3], yaw: 3.14, pose: 'wall', blind: true, still: true, ill: 0.5, when: 'letIn' }, // with the face to the wall
+  { id: 'kool', zone: 'quarters', at: [25.88, 7, -12.08], yaw: -1.5708, pose: 'bed', talk: 'bed', still: true, lie: 7.62, sees: 3, ill: 0.8, wear: { glove: null } },
 ];
 
 /** What happens by itself, once each, in this order. after: seconds between the condition and the effects. */
@@ -217,7 +222,7 @@ const talks = {
 
 /** The one in the corridor: senses in metres, speeds in m/s (a walk of the player is 2.6, a run 5.6). */
 const threat = {
-  zone: 'quarters', round: ['cabin1', 'drying', 'corridor', 'mess', 'store', 'cabin4', 'lobby', 'cabin3', 'cabin2'],
+  zone: 'quarters', figure: 'thiel', round: ['cabin1', 'drying', 'corridor', 'mess', 'store', 'cabin4', 'lobby', 'cabin3', 'cabin2'],
   posts: [{ room: 'corridor', at: [20.7, -11.2] }, { room: 'corridor', at: [20.7, 11] }, { room: 'drying', at: [17.1, -9.4] }, { room: 'cabin1', at: [24, -9.5] }, { room: 'mess', at: [17.1, 5] }, { room: 'cabin3', at: [24, 2.9] }],
   speed: { patrol: 1.25, search: 1.9, chase: 3.9 },
   sight: { dark: 3.2, light: 5.5, torch: 5, quiet: 0.8, behind: 1.3 },

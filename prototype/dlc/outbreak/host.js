@@ -1,12 +1,12 @@
 // The only file of the game that imports files of the simulator. When the simulator changes, this is
 // where the game is adapted (docs/SYNC.md); test/boundaries.test.js keeps it that way.
+import { fetchAsset } from '../../src/core/fetchAsset.js';
 export { createLoadTracker } from '../../src/core/loadTracker.js';
 export { decodeNavGrid, floorAt } from '../../src/nav/navGrid.js';
 export { limbs, makeLadder, startClimb } from '../../src/nav/climb.js';
 // the world: the platform, its people and the sea, as the simulator builds them
 export { createPlatform } from '../../src/scene/offshore/platform.js';
 export { createSea } from '../../src/scene/offshore/sea.js';
-export { createCrew } from '../../src/scene/crew.js';
 export { PLATFORM_AT, PLATFORM_AREA, PLATFORM_POSTS, SEA_LEVEL } from '../../src/scene/offshore/layout.js';
 export { applyWorldFx, clearPools, createPoolTexture, fxUniforms, setSea } from '../../src/scene/worldFx.js';
 import { planOf } from '../../src/core/loadPlan.js';
@@ -18,6 +18,15 @@ export const FILES = {
   kits: ['offshore/offshore_kit.glb', 'models/detail_kit.glb', 'models/crew.glb'],
   platform: plan.filesOf('platform'),
   later: ['env/sky_1k.hdr', ...plan.filesOf('textures').filter((f) => /\/(paint|floor|grating)_/.test(f))],
-  figure: 'models/crew_hero.glb',
+};
+/** The game's own files: the people (tools/people/build.py). Only the edition with the game has them. */
+export const OWN = {
+  buffer: { id: 'people.bin', bytes: 486456, url: new URL('./assets/people.bin', import.meta.url).href },
+  colour: { id: 'people_colour.webp', bytes: 82232, url: new URL('./assets/people_colour.webp', import.meta.url).href },
+  relief: { id: 'people_relief.webp', bytes: 61070, url: new URL('./assets/people_relief.webp', import.meta.url).href },
+  masks: { id: 'people_masks.webp', bytes: 100694, url: new URL('./assets/people_masks.webp', import.meta.url).href },
 };
 export const tasksOf = (stage, files) => files.map((f) => ({ id: f, stage, bytes: size(f) }));
+export const ownTasks = (stage) => Object.values(OWN).map(({ id, bytes }) => ({ id, stage, bytes }));
+/** Fetches one of them with the watchdog and the retries of the simulator. */
+export const fetchOwn = (key, tracker) => tracker.run(OWN[key].id, (onBytes, onRetry) => fetchAsset(OWN[key].url, { onBytes, onRetry }));
