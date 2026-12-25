@@ -3,60 +3,228 @@
 // The simulator calls open(host) after the player has chosen the game and guards every call; see
 // src/app/addons.js. Marker for the check of the normal build: USE-OUTBREAK-CONTENT.
 //
-// D1: the connection. A dark empty deck proves the way in, the drawing and the way out.
-import * as THREE from 'three';
-import { createLoadTracker } from './host.js';
-import en from './locales/en/ui.json';
-import ru from './locales/ru/ui.json';
+// This file connects the parts: engine/ decides, world/ shows the place, ui/ shows the page. The
+// walking itself is the simulator's.
+import { createLoadTracker, FILES, tasksOf } from './host.js';
+import { createGame, readSave } from './engine/game.js';
+import { holds } from './engine/rules.js';
+import { EPISODE } from './content/incident/episode1.js';
+import { createWorld } from './world/index.js';
+import { createSound } from './world/sound.js';
+import { createUi } from './ui/index.js';
+import { createControls } from './ui/controls.js';
+import enUi from './locales/en/ui.json';
+import ruUi from './locales/ru/ui.json';
+import enEp from './locales/en/incident.json';
+import ruEp from './locales/ru/incident.json';
 
 export const MARKER = 'USE-OUTBREAK-CONTENT';
-const WORDS = { en, ru };
-
-/** A world for src/scene/shell.js: a floor, a door frame and a lamp. */
-function createDeck(shell, { tracker }) {
-  const lamp = new THREE.PointLight(0xffd9a0, 30, 24);
-  const make = () => {
-    const steel = new THREE.MeshStandardMaterial({ color: 0x46535c, roughness: 0.8, name: 'Outbreak_Steel' });
-    const box = (w, h, d, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), steel); m.position.set(x, y, z); return m; };
-    const g = new THREE.Group();
-    g.add(box(16, 0.2, 16, 0, -0.1, 0), box(0.2, 2.4, 0.2, -0.7, 1.2, -4), box(0.2, 2.4, 0.2, 0.7, 1.2, -4), box(1.6, 0.2, 0.2, 0, 2.4, -4), lamp);
-    lamp.position.set(0, 2.1, -3.4);
-    return g;
-  };
-  return {
-    surfaces: [],
-    place: { overview: { pos: [3, 1.8, 7], target: [0, 1.2, -4] }, portrait: { pos: [2, 1.8, 8], target: [0, 1.3, -4] }, startWalk: { x: 0, y: 0, z: 4, yaw: 0 } },
-    async load() {
-      const g = make();
-      shell.surface.add(g);
-      shell.refreshTime();
-      await shell.compile(g);
-      await shell.reveal([g], true);
-      shell.arrive(tracker);
-      shell.ready();
-      return true;
-    },
-    after(view, dt, clock) { lamp.intensity = 30 * (0.8 + 0.2 * Math.sin(clock * 7) * Math.sin(clock * 3.1)); },
-  };
-}
+const TEXTS = { en: { ui: enUi, ep: enEp }, ru: { ui: ruUi, ep: ruEp } };
+const STEP = 1 / 20; // the rules; the picture is as fast as it can be
+const turned = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
 export async function open(host) {
-  const text = () => WORDS[host.lang()];
-  const page = document.createElement('div');
-  const draw = () => {
-    const title = Object.assign(document.createElement('h1'), { textContent: text().title });
-    const note = Object.assign(document.createElement('p'), { textContent: text().fiction });
-    const soon = Object.assign(document.createElement('p'), { textContent: text().soon });
-    const out = Object.assign(document.createElement('button'), { type: 'button', textContent: text().exit, onclick: () => host.exit() });
-    out.dataset.act = 'exit';
-    page.replaceChildren(title, note, soon, out);
-  };
-  Object.assign(page.style, { position: 'absolute', inset: '0', padding: '10vh 24px 24px', background: 'linear-gradient(180deg, rgba(5,8,11,.9), rgba(5,8,11,.2))', color: '#e7edf3' });
-  draw();
-  const stop = host.onLang(draw);
-  host.root.append(page);
-  const tracker = createLoadTracker([{ id: 'world', required: true }], [{ id: 'world', stage: 'world' }]);
-  host.scene.setTime('night', 0);
-  if (await host.scene.load({ environment: 'outbreak', guest: createDeck, tracker }) === false) throw new Error('the deck could not be built');
-  return { step() {}, frame() {}, close() { stop(); } };
+  const words = () => TEXTS[host.lang()] || TEXTS.en;
+  const director = host.scene.director, thirdBefore = director.third;
+  const sound = createSound(), reduced = host.reducedMotion;
+  const signs = () => ({ place: (r) => words().ep.place[r], sign: (k) => words().ui.sign[k] });
+  let stage = null, game = null, closed = false, playing = false, busy = false, rest = 0, clock = 0, blackUntil = 0, afterDark = null;
+  let stride = 0, shadeSteps = 0, watchLeft = 0, watched = null, danger = 0, view = null, target = null;
+
+  const readStore = () => { const all = host.store.read(); return (all && all.save && readSave(EPISODE, all.save)) || null; };
+  const minutesOf = (s) => Math.max(1, Math.round(s.minutes + s.t / 60));
+  const setOption = (k, v) => host.store.write({ ...(host.store.read() || {}), [k]: v });
+  if ((host.store.read() || {}).sound === false) sound.on = false;
+
+  const paused = () => !playing || busy || Boolean(ui.shown);
+  const ui = createUi({
+    root: host.root, words, reduced,
+    on: {
+      start: (go) => begin(go ? readStore() : null), exit: () => host.exit(), close: () => { ui.close(); controls.release(); },
+      pause: () => { if (playing && !busy && !ui.shown) { controls.release(); const s = readStore(); ui.pause(() => sound.on, s ? minutesOf(s) : null); } },
+      notebook: () => { if (playing && !busy && !ui.shown) { controls.release(); ui.notebook(game); } },
+      sound: () => { sound.on = !sound.on; setOption('sound', sound.on); },
+      power: (lines) => { if (game.setPower(lines)) { ui.close(); events(); } },
+      choose: (id) => { game.choose(id); events(); },
+      wake: () => { ui.close(); lift(); },
+      radio: () => sound.play('radio'),
+    },
+  });
+  const controls = createControls({
+    look: ui.el.look, stick: ui.el.stick, knob: ui.el.knob, buttons: ui.buttons,
+    onUse: () => { if (paused() || !game) return; if (!target || target.kind !== 'work') { game.use(); events(); } }, onRelease: () => {},
+    onKey(k, n) {
+      if (k === 'escape') { if (['pause', 'note', 'board', 'power', 'notebook'].includes(ui.shown)) { ui.close(); controls.release(); } else if (!ui.shown) ui.page.querySelector('[data-act="pause"]').click(); return; }
+      if (k === 'option') { if (ui.shown === 'talk') ui.option(n); return; }
+      if (paused()) return;
+      if (k === 'torch') { game.torch(); sound.play('step', 0.5); }
+      if (k === 'notebook') { controls.release(); ui.notebook(game); }
+    },
+  });
+  const stopLang = host.onLang(() => { ui.words(); if (stage) stage.words(signs()); });
+  if (window.__USE_APP) window.__USE_APP.outbreak = { ui, sound, director, get game() { return game; }, get stage() { return stage; }, put: (at, yaw) => { Object.assign(game.state, { at: [...at], yaw }); stage.show(game.state, holds, { at, yaw }); } }; // only with ?debug, for the checks
+  const awake = () => { if (document.hidden) sound.pause(); else sound.resume(); };
+  document.addEventListener('visibilitychange', awake);
+
+  // ------------------------------------------------------------------ the course of the game
+  function begin(save) {
+    sound.start();
+    sound.resume();
+    game = createGame(EPISODE, save);
+    if (!save) host.store.write({ ...(host.store.read() || {}), save: null });
+    ui.close();
+    ui.hush();
+    ui.hud(true);
+    playing = true;
+    watched = null;
+    rest = 0;
+    stage.boat(false);
+    controls.release();
+    const s = game.state;
+    stage.show(s, holds, { at: s.at, yaw: s.yaw });
+    stage.board(s.marks, s.items.includes('tag23'));
+    events();
+  }
+  /** A moment of darkness, then `then`, then light again. */
+  function dark(then, stay = false) {
+    busy = true;
+    controls.release();
+    ui.dark(true);
+    blackUntil = clock + (reduced ? 0.05 : 0.3);
+    afterDark = () => { then(); if (!stay) lift(); };
+  }
+  function lift() { ui.dark(false); busy = false; }
+  const put = (e) => { stage.show(game.state, holds, { at: e.at, yaw: e.yaw }); view = null; };
+  const side = (x, z) => { const s = game.state; return turned(Math.atan2(-(x - s.at[0]), -(z - s.at[2])) - s.yaw); }; // positive: to the left
+  const sideOf = (x, z) => { const a = side(x, z); return Math.abs(a) < 0.7 ? '↑' : Math.abs(a) > 2.4 ? '↓' : a > 0 ? '←' : '→'; };
+  const heard = (x, z, reach) => { const s = game.state, d = Math.hypot(x - s.at[0], z - s.at[2]); return { v: Math.max(0, 1 - d / reach) ** 1.4, pan: -Math.sin(side(x, z)) * 0.8 }; };
+
+  function events() {
+    const T = words();
+    for (const e of game.drain()) {
+      const s = game.state;
+      if (e.type === 'say') ui.say(e);
+      else if (e.type === 'note') { controls.release(); ui.note(e.id); } else if (e.type === 'panel') { controls.release(); if (e.id === 'board') ui.board(game, (p, m) => { game.mark(p, m); stage.board(game.state.marks, game.state.items.includes('tag23')); }); else ui.power(game); } else if (e.type === 'item') { ui.toast(T.ep.item[e.id].got); sound.play('take'); if (e.id === 'tag23') stage.board(s.marks, true); } else if (e.type === 'talk') { if (e.id) { controls.release(); ui.talk(e); } else ui.close(); } else if (e.type === 'goal') sound.play('take', 0.6);
+      else if (e.type === 'zone') dark(() => put(e));
+      else if (e.type === 'doors') { const d = EPISODE.doors.find((x) => x.id === e.id), at = heard(d.at[0], d.at[1], 22); if (d.zone === s.zone) sound.play('door', at.v, at.pan); } else if (e.type === 'refused') { ui.toast(T.ep.refuse[e.why]); sound.play('handle', 0.4); } else if (e.type === 'saved') ui.toast(T.ui.saved);
+      else if (e.type === 'checkpoint') host.store.write({ ...(host.store.read() || {}), save: e.save });
+      else if (e.type === 'scene' && e.id === 'boat') stage.boat(true);
+      else if (e.type === 'sound') { const p = e.at ? heard(e.at[0], e.at[1], 40) : { v: 1, pan: 0 }; sound.play(e.id, p.v, p.pan); if (T.ep.caption[e.id]) ui.caption(e.id, e.at ? sideOf(...e.at) : ''); } else if (e.type === 'threat') {
+        const t = s.threat, p = heard(t.x, t.z, 26);
+        if (e.id === 'handle' || e.id === 'door') sound.play(e.id, p.v, p.pan); else if (e.id === 'chase' || e.id === 'lost') sound.play(e.id);
+        ui.caption(e.id, sideOf(t.x, t.z));
+      } else if (e.type === 'hide') {
+        const spot = e.id && EPISODE.spots.find((p) => p.id === e.id);
+        if (spot) { const room = EPISODE.spaces.find((p) => p.id === s.place); stage.peek(spot.at, Math.atan2(-((room.x[0] + room.x[1]) / 2 - spot.at[0]), -((room.z[0] + room.z[1]) / 2 - spot.at[2]))); } else stage.stand(s.at, s.yaw);
+        sound.play('step', 0.7);
+      } else if (e.type === 'caught') { sound.play('caught'); ui.hush(); dark(() => { put(e); ui.caught(e.lost ? T.ep.caught : null, e.contacts === EPISODE.caught.limit - 1); }, true); } else if (e.type === 'rewind') { sound.play('caught'); ui.hush(); dark(() => { put(e); ui.rewind(); }, true); } else if (e.type === 'end') {
+        playing = false;
+        host.store.write({ ...(host.store.read() || {}), save: null, best: e.result });
+        ui.close();
+        ui.hush();
+        dark(() => { ui.hud(false); ui.end(e.result); }, true);
+        busy = false;
+      }
+    }
+    if (game && playing && !busy) stage.show(game.state, holds);
+  }
+
+  function step(dt) {
+    if (paused()) return;
+    rest += dt;
+    if (rest < STEP - 1e-9) return;
+    rest -= STEP;
+    const p = stage.player(), i = view || {}, w = director.walker;
+    game.step(STEP, { ...p, moving: game.state.hidden || !w || !w.moving ? '' : i.run ? 'run' : 'walk', quiet: i.quiet, hold: i.hold });
+    events();
+  }
+
+  /** What stands in front of the player, with the words for the button. */
+  function look() {
+    const t = game.target();
+    if (!t) return null;
+    const D = words().ep.do;
+    const label = t.kind === 'leave' ? D.leave : t.kind === 'door' ? (t.open ? D.close : t.locked ? D.locked : D.open) : t.kind === 'way' && t.locked ? D[t.id] : D[t.id];
+    return { ...t, label };
+  }
+  let marked = '';
+  function mark(t) {
+    const key = t && t.kind !== 'leave' ? t.id + (t.open ? 'o' : '') : '';
+    if (key === marked) return;
+    marked = key;
+    if (!key) { host.scene.highlight(null); return; }
+    const d = EPISODE.doors.find((x) => x.id === t.id), w = EPISODE.ways.find((x) => x.id === t.id), p = EPISODE.spots.find((x) => x.id === t.id);
+    let at, half;
+    if (d) { at = [d.at[0], (d.y === undefined ? 7 : d.y) + 1.03, d.at[1]]; half = t.open ? [0, 0, 0] : d.side === 'x' ? [0.55, 1.02, 0.05] : [0.05, 1.02, 0.55]; } else if (w) { at = [w.at[0], w.at[1] + 1.05, w.at[2]]; half = Math.abs(w.at[2]) < 1 ? [0.2, 1.05, 0.6] : [0.6, 1.05, 0.2]; } else if (p) { at = p.at; half = p.person ? [0, 0, 0] : p.hide ? [0.45, 0.8, 0.45] : [0.3, 0.3, 0.3]; } else { at = game.state.dropped.part ? game.state.dropped.part.at : game.state.at; half = [0.3, 0.35, 0.3]; }
+    host.scene.highlight(half[0] || half[1] ? { bounds: stage.bounds(at, half) } : null);
+  }
+
+  let free = '';
+  function frame(dt) {
+    clock += dt;
+    const size = host.scene.viewport.width + 'x' + host.scene.viewport.height;
+    if (size !== free) { free = size; director.setFreeArea({ left: 0, top: 0, right: host.scene.viewport.width, bottom: host.scene.viewport.height }, true); }
+    if (afterDark && clock >= blackUntil) { const f = afterDark; afterDark = null; f(); }
+    const want = controls.read(dt);
+    if (!game || !stage) { ui.update({ goal: null, progress: 0, charge: 1, danger: 0 }, dt); return; }
+    const s = game.state, w = director.walker, still = paused();
+    view = want;
+    if (director.mode === 'walk') {
+      const go = !still && !s.hidden, k = want.quiet ? 0.46 : 1, m = Math.max(1, Math.hypot(want.forward, want.right));
+      Object.assign(director.input, { forward: go ? (want.forward / m) * k : 0, right: go ? (want.right / m) * k : 0, run: go && want.run });
+      if (!still && (want.dx || want.dy)) director.look(want.dx, want.dy);
+    }
+    // own steps
+    if (w && Math.abs(w.stride - stride) > (want.run ? 1.05 : 0.78)) { if (!still && Math.abs(w.stride - stride) < 3) sound.play('step', want.quiet ? 0.2 : want.run ? 1 : 0.55); stride = w.stride; }
+    // the one in the corridor
+    const t = s.threat, inside = s.zone === EPISODE.threat.zone && t.mode !== 'away', far = inside ? Math.hypot(t.x - s.at[0], t.z - s.at[2]) : 99;
+    if (inside && !still && Math.abs(t.moved - shadeSteps) > 0.82) {
+      if (Math.abs(t.moved - shadeSteps) < 2) { const p = heard(t.x, t.z, 20); sound.play('heavy', p.v * (s.power.vent ? 0.6 : 1), p.pan, Math.floor(t.moved / 0.82) % 2 === 0); if (far < 13) ui.caption(far < 4 ? 'near' : 'steps', sideOf(t.x, t.z)); }
+      shadeSteps = t.moved;
+    }
+    const close = inside ? Math.max(t.mode === 'chase' ? 1 : 0, t.alert, far < 6 ? (6 - far) / 8 : 0) : 0;
+    danger += (close - danger) * Math.min(1, dt * 3);
+    watchLeft -= dt;
+    if (watchLeft <= 0) { watchLeft = 2; watched = inside && s.power.cams && s.flags.power ? t.room : null; }
+    const fanAt = s.fan && EPISODE.spots.find((p) => p.id === s.fan.id);
+    sound.update({ inside: s.zone === 'quarters', height: s.at[1], vent: s.power.vent, power: !s.flags.dark || s.flags.power, fan: fanAt ? heard(fanAt.at[0], fanAt.at[2], 30).v : 0, danger: still ? 0 : danger }, dt);
+    target = still ? null : look();
+    mark(target);
+    const g = playing && !still ? game.guide() : null;
+    ui.update({
+      goal: s.goal, place: s.place, target, progress: game.progress, torch: s.torch.on, charge: s.torch.charge, hidden: Boolean(s.hidden) && !still, danger, watch: watched,
+      guide: g && { angle: turned(Math.atan2(-(g.at[0] - s.at[0]), -(g.at[2] - s.at[2])) - (w ? w.yaw : s.yaw)), far: Math.round(Math.hypot(g.at[0] - s.at[0], g.at[2] - s.at[2])) + (host.lang() === 'ru' ? ' м' : ' m'), up: Math.abs(g.at[1] - 1.1 - s.at[1]) > 2.4 ? Math.sign(g.at[1] - s.at[1]) : 0 },
+    }, dt);
+  }
+
+  function close() {
+    if (closed) return;
+    closed = true;
+    stopLang();
+    if (window.__USE_APP) delete window.__USE_APP.outbreak;
+    document.removeEventListener('visibilitychange', awake);
+    controls.close();
+    sound.close();
+    host.scene.highlight(null);
+    director.setThird(thirdBefore);
+    Object.assign(director.input, { forward: 0, right: 0, run: false });
+  }
+
+  // ------------------------------------------------------------------ loading
+  const saved = readStore();
+  ui.start({ save: saved && { place: saved.place, minutes: minutesOf(saved) } });
+  const tracker = createLoadTracker(
+    [{ id: 'world', required: true }, { id: 'later', required: false }],
+    [{ id: 'world', stage: 'world' }, ...tasksOf('world', [...FILES.kits, ...FILES.platform]), { id: 'build', stage: 'world' }, ...tasksOf('later', [...FILES.later, FILES.figure])],
+  );
+  let share = -1;
+  const stopTracker = tracker.on((t) => { const n = Math.floor(t.requiredShare * 50) / 50; if (n !== share && !closed) { share = n; ui.start({ share: n }); } });
+  try {
+    host.scene.setTime('night', 0);
+    director.setThird(false);
+    const done = await host.scene.load({ environment: 'outbreak', guest: (shell, given) => createWorld(shell, { ...given, episode: EPISODE, words: signs(), reduced, onStage: (x) => { stage = x; } }), tracker });
+    if (done === false) throw new Error('the platform could not be loaded: ' + ((window.__USE_DIAG || {}).loadError || ''));
+    if (done && !closed) { stage.words(signs()); ui.start({ ready: true, share: 1 }); }
+  } catch (e) { close(); throw e; } finally { stopTracker(); }
+  return { step, frame, close, get game() { return game; } };
 }

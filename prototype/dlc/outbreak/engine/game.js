@@ -132,7 +132,7 @@ export function createGame(ep, saved = null) {
       const dx = at[0] - s.at[0], dz = at[2] - s.at[2], flat = Math.hypot(dx, dz), d = Math.hypot(flat, (at[1] - (s.at[1] + 1.1)) * 0.6);
       if (d > reach) return;
       const facing = flat < 0.45 ? 1 : (-Math.sin(s.yaw) * dx - Math.cos(s.yaw) * dz) / flat; // yaw 0 looks to -z
-      if (facing < 0.25) return;
+      if (facing < (kind === 'door' ? 0.5 : 0.25)) return;
       const score = d / reach + (1 - facing) * 1.2 + (kind === 'door' ? 0.12 : 0);
       if (!best || score < best.score) best = { id, kind, score, ...more };
     };
