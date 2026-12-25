@@ -5,7 +5,8 @@
 // game.state; what happened in between comes from drain() as a list of events. The state is plain data,
 // so a save is its copy.
 //   input: { x, y, z, moving: '' | 'walk' | 'run', quiet, hold }   where the player stands and does
-//   events: say, note, item, sound, goal, talk, panel, zone, doors, power, caught, rewind, checkpoint, end, ...
+//          climb                                              true while the player is on a ladder
+//   events: say, note, item, sound, goal, talk, panel, zone, doors, climb, power, caught, rewind, checkpoint, end, ...
 import { hindrance, holds, spaceAt } from './rules.js';
 import { linksOf, middle } from './graph.js';
 import { createThreat, stepThreat } from './threat.js';
@@ -47,6 +48,7 @@ export function readSave(ep, save) {
 export function createGame(ep, saved = null) {
   let s = (saved && readSave(ep, saved)) || newState(ep);
   let out = [], stride = 0, held = 0, last = [...s.at], lastSeen = 99;
+  let ladder = null, ground = [...s.at]; // the ladder the player is on; where the player last stood on a floor
   let checkpoint = copy(s);
   const noises = [];
   const links = linksOf(ep, ep.threat.zone);
@@ -60,7 +62,7 @@ export function createGame(ep, saved = null) {
     if (r) noises.push({ x: at[0], z: at[1], room: r, reach, kind });
   };
   function save() {
-    checkpoint = copy({ ...s, talk: null, hidden: null, contacts: 0 });
+    checkpoint = copy({ ...s, talk: null, hidden: null, contacts: 0, at: ladder ? ground : s.at }); // nobody wakes up on a ladder
     emit('checkpoint', { save: copy(checkpoint) });
   }
   /** The one in the corridor starts at a point of a room. */
@@ -125,7 +127,7 @@ export function createGame(ep, saved = null) {
   // ---------------------------------------------------------------- what can be used from here
   /** The thing within reach that the player looks at: { id, kind, ... } or null. */
   function target() {
-    if (s.over || s.talk) return null;
+    if (s.over || s.talk || ladder) return null;
     if (s.hidden) return { id: s.hidden, kind: 'leave' };
     let best = null;
     const near = (id, kind, at, reach, more = {}) => {
@@ -140,6 +142,12 @@ export function createGame(ep, saved = null) {
     for (const [item, p] of Object.entries(s.dropped)) if (p.zone === s.zone) near('drop:' + item, 'item', p.at, 1.8);
     for (const w of ep.ways) if (w.zone === s.zone && (!w.opens || s.flags[w.opens])) near(w.id, 'way', w.at, w.reach, { locked: Boolean(w.needs && !s.flags[w.needs]) });
     for (const d of ep.doors) if (d.zone === s.zone && (d.lock !== 'never')) near(d.id, 'door', [d.at[0], (d.y === undefined ? 7 : d.y) + 1.1, d.at[1]], 1.7, { open: s.doors[d.id].state === 'open', locked: s.doors[d.id].state !== 'open' && hindrance(d, s) !== null });
+    for (const l of ep.ladders) {
+      if (l.zone !== s.zone) continue;
+      const shut = Boolean(l.needs && !s.flags[l.needs]);
+      if (!shut) near(l.id, 'ladder', [l.foot[0], l.foot[1] + 1.1, l.foot[2]], 1.45, { end: 'foot' });
+      near(l.id, 'ladder', [l.foot[0], l.top + 1.1, l.foot[2]], 1.45, { end: 'top', locked: shut });
+    }
     return best;
   }
   /** Uses the thing in front of the player. Returns what was used, or null. */
@@ -161,6 +169,10 @@ export function createGame(ep, saved = null) {
         setDoor(t.id, true);
       }
       noise(ep.noise.door, [def.at[0] + (s.at[0] - def.at[0]) * 0.4, def.at[1] + (s.at[2] - def.at[1]) * 0.4], 'door');
+      return t;
+    }
+    if (t.kind === 'ladder') {
+      if (t.locked) emit('refused', { id: t.id, why: 'hatch' }); else { ladder = { id: t.id, up: false, wait: 0 }; ground = [...s.at]; emit('climb', { id: t.id, end: t.end }); }
       return t;
     }
     if (t.kind === 'way') { const w = way(t.id); if (t.locked) emit('refused', { id: t.id, why: 'bolt' }); else go(w.to); return t; }
@@ -186,6 +198,7 @@ export function createGame(ep, saved = null) {
     s.yaw = to.yaw;
     last = [...s.at];
     s.hidden = null;
+    ladder = null;
     placeNow();
     if (s.zone === ep.threat.zone) farThreat(3);
     emit('zone', { zone: s.zone, at: [...s.at], yaw: s.yaw });
@@ -221,6 +234,7 @@ export function createGame(ep, saved = null) {
     if (s.contacts >= ep.caught.limit) {
       const rewinds = s.rewinds + 1, all = s.allContacts;
       s = copy(checkpoint);
+      ladder = null;
       Object.assign(s, { rewinds, allContacts: all });
       s.flags.contact = true;
       last = [...s.at];
@@ -240,6 +254,7 @@ export function createGame(ep, saved = null) {
     s.at = [...w.at];
     s.yaw = w.yaw;
     s.hidden = null;
+    ladder = null;
     last = [...s.at];
     placeNow();
     farThreat(ep.caught.calm);
@@ -249,6 +264,8 @@ export function createGame(ep, saved = null) {
     if (s.over || s.talk) return; // the story waits while people talk
     s.t += dt;
     if (!s.hidden && input.x !== undefined) { s.at = [input.x, input.y, input.z]; if (input.yaw !== undefined) s.yaw = input.yaw; }
+    if (ladder) { if (input.climb) ladder.up = true; else if (ladder.up || (ladder.wait += dt) > 1) ladder = null; } // the screen moves the player; it is over when it says so
+    if (!ladder) ground = [...s.at];
     placeNow();
     // steps
     const went = Math.hypot(s.at[0] - last[0], s.at[2] - last[2]);
@@ -290,7 +307,7 @@ export function createGame(ep, saved = null) {
   placeNow();
   if (saved && s.zone === ep.threat.zone) farThreat(8);
   return {
-    get state() { return s; }, episode: ep, step, use, target, choose, options,
+    get state() { return s; }, get ladder() { return ladder && ladder.id; }, episode: ep, step, use, target, choose, options,
     get progress() { const t = target(), p = t && t.kind === 'work' && ep.spots.find((x) => x.id === t.id); return p ? Math.min(1, held / p.hold) : 0; },
     drain() { const r = out; out = []; return r; },
     torch(on = !s.torch.on) { if (!s.hidden && !s.over) s.torch.on = on; return s.torch.on; },

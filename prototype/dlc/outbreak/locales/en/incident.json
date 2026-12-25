@@ -22,7 +22,8 @@
   "saarLine": "We have a line! Come back. I have locked the control room: somebody is standing at the door.",
   "cabinet": "The comms cabinet. The slot of the line module is empty. It needs the module and power.",
   "knock": "Knocking at the door. Three knocks, a pause, three knocks. Always the same.",
-  "stands": "Norden. He is still standing with his face to the wall. Just make the call."
+  "stands": "Norden. He is still standing with his face to the wall. Just make the call.",
+  "saarHatch": "There is a ladder next to the switch room, straight up to my door. The hatch opens only from below."
  },
  "do": {
   "s-vild": "Call out to the crane operator", "s-saar": "Talk to Irina", "s-odell": "Talk through the door", "s-kool": "Talk to the patient", "s-rand": "Talk to the electrician",
@@ -32,9 +33,15 @@
   "s-hood": "Switch on the hood", "s-dryer": "Switch on the dryer",
   "h-locker": "Hide in a locker", "h-counter": "Hide behind the counter", "h-wardrobe": "Hide in the wardrobe", "h-bunk": "Hide under the bunk",
   "w-in": "Enter the quarters", "w-out": "Go out on deck", "w-fire-out": "Leave by the fire door", "w-fire-in": "Fire door",
-  "drop:part": "Pick up the module", "leave": "Leave the hiding place", "open": "Open the door", "close": "Close the door", "locked": "The door is locked"
+  "drop:part": "Pick up the module", "leave": "Leave the hiding place", "open": "Open the door", "close": "Close the door", "locked": "The door is locked",
+  "s-hatch": "Open the hatch",
+  "s-watch": "Crane operator's notebook",
+  "s-battery3": "Take the battery",
+  "climbUp": "Climb up",
+  "climbDown": "Climb down",
+  "climbShut": "The hatch is shut"
  },
- "refuse": { "card": "The lock asks for an access card.", "bolt": "The bolt is on the other side.", "never": "Locked from the inside.", "doorway": "Somebody is standing in the doorway." },
+ "refuse": { "card": "The lock asks for an access card.", "bolt": "The bolt is on the other side.", "never": "Locked from the inside.", "doorway": "Somebody is standing in the doorway.", "hatch": "The hatch opens only from below." },
  "item": {
   "card": { "name": "Access card, level 1", "got": "Access card: store, cabin 04, switch room" },
   "part": { "name": "Line module", "got": "You have the line module" },
@@ -46,7 +53,8 @@
   "portions": { "title": "Dinner, served", "text": "Mess 9\nShift 7\nSick bay 4\nCabin 01 1\nTo take away 2\n\nTotal 23.\n\nIn pencil below: “Reis, why twenty-three again? There are twenty-two of us.” And the answer: “I cook as many as are taken.”" },
   "diary": { "title": "Oskar Thiel's notebook", "text": "It was me who took the module out. I am sorry.\n\nIf the line works, they will send a helicopter. It will take the sick ashore. And with them the one who does not look sick.\n\nI listen to how everybody speaks. That is my job. With one of them the voice comes half a second later than the lips. I no longer remember which one.\n\nThe spare is in the store. I did not hide it. Let whoever comes decide." },
   "bunks": { "title": "Cabin 04", "text": "One name on the door: L. Falk.\n\nThere are two bunks and both have been slept in. At the second one there are no photographs, no book, no charger. Only a blanket, folded very straight.\n\nUnder the bunk are two pairs of boots. One stands with its toes to the wall." },
-  "paper": { "title": "Paper on the power board", "text": "“The generator carries two lines of four. Do not switch on more, everything will burn out. T. Rand.”\n\nBelow, the same hand, but the letters dance: “17:50. The hand is healing fast. Too fast.”" }
+  "paper": { "title": "Paper on the power board", "text": "“The generator carries two lines of four. Do not switch on more, everything will burn out. T. Rand.”\n\nBelow, the same hand, but the letters dance: “17:50. The hand is healing fast. Too fast.”" },
+  "watch": {"title": "The crane operator's notebook", "text": "I count helmets so as not to fall asleep.\n\nNight one. Out 22, back 22.\nNight two. Out 22, back 21. One stood at the wall of the quarters until dawn. Facing it.\nNight three. Out 22, back 23.\n\nI counted again. And again.\n\nBelow, very small: “He looked up. He knows I count.”"}
  },
  "talk": {
   "vild": {

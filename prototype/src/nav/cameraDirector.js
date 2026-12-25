@@ -132,10 +132,11 @@ export function createCameraDirector(camera, canvas, place = ONSHORE_PLACE) {
       applyLens(true);
     }
     if (mode === 'walk') {
-      stepWalker(walker, input, grid, dt);
+      // on a ladder something else moves the walker (climb.js); without a ride nothing is different
+      if (walker.ride) walker.ride.step(input, grid, dt); else stepWalker(walker, input, grid, dt);
       const cp = Math.cos(walker.pitch);
       const d = v.set(-Math.sin(walker.yaw) * cp, Math.sin(walker.pitch), -Math.cos(walker.yaw) * cp);
-      const want = third ? 3.1 : 0;
+      const want = third ? (walker.ride ? walker.ride.arm : 3.1) : 0;
       armLength += (want - armLength) * (1 - Math.exp(-dt * 8));
       camera.position.set(walker.x, walker.eyeY, walker.z);
       if (armLength > 0.05) {

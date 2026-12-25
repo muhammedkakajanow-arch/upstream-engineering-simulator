@@ -56,6 +56,8 @@ export function createSound(win = window) {
   const PLAY = {
     step: (v, pan) => hit({ freq: 420, dur: 0.09, gain: 0.32 * v, pan }),
     heavy: (v, pan, drag) => { hit({ freq: 170, dur: 0.18, gain: 1.7 * v, pan }); if (drag) hit({ freq: 1500, dur: 0.4, gain: 0.3 * v, type: 'bandpass', delay: 0.08, pan }); },
+    rung: (v = 1, pan = 0) => { hit({ tone: 610 + 40 * Math.sign(pan), to: 560, dur: 0.16, gain: 0.05 * v, pan }); hit({ freq: 1500, dur: 0.05, gain: 0.4 * v, type: 'bandpass', q: 1.5, pan }); hit({ freq: 300, dur: 0.1, gain: 0.35 * v, pan }); },
+    hatch: () => { hit({ freq: 1200, dur: 0.24, gain: 0.5, type: 'bandpass', q: 2 }); hit({ freq: 700, dur: 0.9, gain: 0.35, type: 'bandpass', q: 5, delay: 0.3 }); hit({ freq: 190, dur: 0.4, gain: 1.2, delay: 1.15 }); hit({ tone: 180, to: 120, dur: 0.7, gain: 0.15, delay: 1.15 }); },
     door: (v = 1, pan = 0) => { hit({ freq: 700, dur: 0.12, gain: 0.4 * v, type: 'bandpass', pan }); hit({ freq: 180, dur: 0.24, gain: 0.8 * v, delay: 0.13, pan }); },
     handle: (v = 1, pan = 0) => { for (const d of [0, 0.16, 0.42]) hit({ freq: 1900, dur: 0.06, gain: 0.5 * v, type: 'bandpass', q: 3, delay: d, pan }); },
     cough: (v = 1, pan = 0) => { for (const [d, f] of [[0, 620], [0.34, 520], [0.6, 560]]) hit({ freq: f, dur: 0.2, gain: 0.55 * v, type: 'bandpass', q: 1.4, delay: d, pan }); },

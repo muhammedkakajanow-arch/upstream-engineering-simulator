@@ -2,6 +2,7 @@
 // where the game is adapted (docs/SYNC.md); test/boundaries.test.js keeps it that way.
 export { createLoadTracker } from '../../src/core/loadTracker.js';
 export { decodeNavGrid, floorAt } from '../../src/nav/navGrid.js';
+export { limbs, makeLadder, startClimb } from '../../src/nav/climb.js';
 // the world: the platform, its people and the sea, as the simulator builds them
 export { createPlatform } from '../../src/scene/offshore/platform.js';
 export { createSea } from '../../src/scene/offshore/sea.js';

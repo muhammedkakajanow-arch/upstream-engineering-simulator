@@ -17,7 +17,8 @@
   "run": "Run",
   "quiet": "Quiet",
   "pause": "Pause",
-  "notebook": "Notebook"
+  "notebook": "Notebook",
+  "climb": "On the ladder: stick or W and S, up and down"
  },
  "pause": {
   "title": "Pause",

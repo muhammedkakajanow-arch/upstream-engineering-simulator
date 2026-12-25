@@ -1,15 +1,15 @@
 // A player without a screen: walks on the same grids as the real one and presses the same button.
 import { readFileSync } from 'node:fs';
 import { createGame } from '../engine/game.js';
-import { doorBox, makeFloor, without } from '../engine/floor.js';
+import { doorBox, ladderBoxes, makeFloor, withFloors, without } from '../engine/floor.js';
 import { EPISODE as EP } from '../content/incident/episode1.js';
-import { decodeNavGrid } from '../host.js';
+import { decodeNavGrid, makeLadder, startClimb } from '../host.js';
 import { route } from './route.js';
 
 const file = readFileSync(new URL('../../../public/assets3d/offshore/platform_nav.bin', import.meta.url));
 const deck = decodeNavGrid(file.buffer.slice(file.byteOffset, file.byteOffset + file.length));
 const quarters = makeFloor(EP.plan, EP.doors.filter((d) => d.zone === 'quarters'));
-export const GRIDS = { deck, quarters };
+export const GRIDS = { deck: withFloors(deck, EP.floors), quarters };
 export const DT = 0.1;
 const SPEED = { quiet: 1.2, walk: 2.6, run: 5.6 };
 
@@ -17,8 +17,9 @@ export function createPlayer(saved = null) {
   const game = createGame(EP, saved), log = [], cache = new Map();
   const gridNow = () => {
     const s = game.state, closed = EP.doors.filter((d) => d.zone === s.zone && s.doors[d.id].state !== 'open');
-    const key = s.zone + closed.map((d) => d.id).join();
-    if (!cache.has(key)) cache.set(key, without(GRIDS[s.zone], closed.map((d) => doorBox(d))));
+    const here = EP.ladders.filter((l) => l.zone === s.zone), isOpen = (l) => Boolean(s.flags[l.needs]);
+    const key = s.zone + closed.map((d) => d.id).join() + here.filter((l) => l.hatch && isOpen(l)).map((l) => l.id).join();
+    if (!cache.has(key)) cache.set(key, without(GRIDS[s.zone], [...closed.map((d) => doorBox(d)), ...ladderBoxes(here, isOpen)]));
     return cache.get(key);
   };
   const note = () => { for (const e of game.drain()) log.push({ t: +game.state.t.toFixed(1), ...e }); };
@@ -50,7 +51,7 @@ export function createPlayer(saved = null) {
   function goUse(id, opts = {}) {
     const spot = EP.spots.find((s) => s.id === id) || EP.ways.find((w) => w.id === id), door = EP.doors.find((d) => d.id === id);
     const at = spot ? [spot.at[0], game.state.at[1], spot.at[2]] : [door.at[0], game.state.at[1], door.at[1]];
-    const y = spot ? (spot.at[1] > 6 ? 7 : spot.at[1] > -1 ? 0 : -17.6) : door.y === undefined ? 7 : door.y;
+    const y = spot ? [-17.6, 0, 7, 14, ...EP.floors.map((f) => f.y)].filter((v) => v <= spot.at[1] - 0.2 || v === -17.6 || v === spot.at[1]).pop() : door.y === undefined ? 7 : door.y;
     for (const near of [1.35, 1.1, 0.9, 1.7, 2.2, 0.7, 3, 4.5, 5.2]) {
       const r = walk([at[0], y, at[2]], { ...opts, near });
       if (r === 'moved' || r === 'stopped') return r;
@@ -58,6 +59,29 @@ export function createPlayer(saved = null) {
       if (r === 'there' && use(id)) return 'used';
     }
     return 'not usable';
+  }
+  /** Goes to an end of a ladder and climbs with the real movement. turns: { seconds: input } on the way. Returns the climb. */
+  function climb(id, end, { run = false, pause = 0 } = {}) {
+    const def = EP.ladders.find((l) => l.id === id), l = makeLadder(def), at = end === 'foot' ? [l.stand[0], l.foot[1], l.stand[1]] : [l.land[0], l.top, l.land[1]];
+    const r = walk(at, { near: 0.3 });
+    if (r !== 'there') return r;
+    face(l.foot[0], l.foot[2]);
+    const t = game.target();
+    if (!t || t.id !== id || t.end !== end) return 'not usable: ' + (t && t.id);
+    game.use();
+    const s = game.state, start = game.drain();
+    log.push(...start.map((e) => ({ t: s.t, ...e })));
+    if (!start.some((e) => e.type === 'climb')) return 'refused';
+    const w = { x: s.at[0], y: s.at[1], z: s.at[2], yaw: s.yaw, pitch: 0, vx: 0, vz: 0, eyeY: s.at[1] + 1.68, stride: 0, moving: false }, c = startClimb(w, l, end);
+    let waited = 0;
+    for (let n = 0; w.ride && n < 2000; n++) {
+      const half = c.phase === 'climb' && waited < pause && Math.abs(w.y - (l.foot[1] + l.top) / 2) < 0.6;
+      if (half) waited += DT;
+      c.step({ forward: half ? 0 : end === 'foot' ? 1 : -1, run }, gridNow(), DT);
+      if (w.ride && game.target()) return 'something can be used on the ladder';
+      tick({ x: w.x, y: w.y, z: w.z, yaw: w.yaw, moving: 'walk', climb: Boolean(w.ride) });
+    }
+    return c.end;
   }
   /** Answers with the first of the wanted options that is offered, until the conversation is over. */
   function talk(wanted = []) {
@@ -89,5 +113,5 @@ export function createPlayer(saved = null) {
     }
     return -1;
   }
-  return { game, log, tick, face, far, repairLine, wait, walk, use, goUse, talk, grid: gridNow, said: (type, id) => log.some((e) => e.type === type && (!id || e.id === id)) };
+  return { game, log, climb, tick, face, far, repairLine, wait, walk, use, goUse, talk, grid: gridNow, said: (type, id) => log.some((e) => e.type === type && (!id || e.id === id)) };
 }

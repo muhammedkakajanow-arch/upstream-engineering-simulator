@@ -4,9 +4,12 @@
 // PLATFORM_AT. ILLUSTRATIVE (Class C) scenery, fiction.
 import * as THREE from 'three';
 import {
-  FILES, PLATFORM_AREA, PLATFORM_AT, PLATFORM_POSTS, SEA_LEVEL, applyWorldFx, clearPools, createCrew, createPlatform, createPoolTexture, createSea, setSea,
+  FILES, PLATFORM_AREA, PLATFORM_AT, PLATFORM_POSTS, SEA_LEVEL, applyWorldFx, clearPools, createCrew, createPlatform, createPoolTexture, createSea, limbs, makeLadder, setSea, startClimb,
 } from '../host.js';
-import { doorBox, makeFloor, without } from '../engine/floor.js';
+import { doorBox, ladderBoxes, makeFloor, withFloors, without } from '../engine/floor.js';
+import { createArms } from './arms.js';
+import { cutHole } from './cut.js';
+import { createLadders } from './ladders.js';
 import { createQuarters } from './quarters.js';
 import { createDoors } from './doors.js';
 import { createBoard, createBoat, createDeskThings, createItems } from './props.js';
@@ -27,7 +30,7 @@ export function createWorld(shell, { files, tracker, episode, words, onStage, re
   root.position.set(...PLATFORM_AT);
   root.add(deck);
   const kits = {}, eye = new THREE.Vector3(), ahead = new THREE.Vector3(), aim = new THREE.Vector3(), black = new THREE.Color(0x010203);
-  let left = false, platform = null, sea = null, quarters = null, doors = null, items = null, board = null, boat = null, shade = null, cord = null, floor = null;
+  let left = false, platform = null, sea = null, quarters = null, doors = null, items = null, board = null, boat = null, shade = null, cord = null, floor = null, decks = null, ladders = null, arms = null, steel = null;
   let state = null, inside = false, lights = '', shut = '', torchNow = 0, first = true;
   // one light for the torch; it stays in the scene and only changes its strength, so that no shader is built again
   const torch = new THREE.SpotLight(0xfff0d2, 0, 26, 0.5, 0.62, 1.35);
@@ -52,6 +55,7 @@ export function createWorld(shell, { files, tracker, episode, words, onStage, re
       platform.show(false, true); // hidden until everything stands
       await platform.build(parts);
       platform.group.traverse((o) => { if (o.isMesh && /^rooms__/.test(o.name)) o.castShadow = false; });
+      makeLadders();
       shell.refreshTime();
       await shell.compile(root);
       await shell.compile(sea.group);
@@ -63,7 +67,7 @@ export function createWorld(shell, { files, tracker, episode, words, onStage, re
     });
   }
   function makeGame(layout) {
-    const steel = new THREE.MeshStandardMaterial({ name: 'Outbreak_Steel', vertexColors: true, roughness: 0.78, metalness: 0.05 });
+    steel = new THREE.MeshStandardMaterial({ name: 'Outbreak_Steel', vertexColors: true, roughness: 0.78, metalness: 0.05 });
     const inDoors = episode.doors.filter((d) => d.zone === 'quarters');
     quarters = createQuarters({ plan: episode.plan, doors: inDoors, spaces: episode.spaces.filter((p) => p.zone === 'quarters'), material: steel });
     quarters.sign(words);
@@ -86,14 +90,30 @@ export function createWorld(shell, { files, tracker, episode, words, onStage, re
     root.traverse((o) => { if (o.isMesh) { o.castShadow = false; if (o.material.isMeshStandardMaterial) { o.receiveShadow = false; applyWorldFx(o.material); } } });
   }
 
+  /** Ladders and what belongs to them; the platform was built for this visit, so its own copy may be cut. */
+  function makeLadders() {
+    const parts = [];
+    let grating = steel;
+    platform.group.traverse((o) => { if (o.isMesh && !o.isInstancedMesh && o.geometry.index) { parts.push(o); if (o.name === 'decks__Grating') grating = o.material; } });
+    ladders = createLadders({ ladders: episode.ladders.map(makeLadder), floors: episode.floors, materials: { steel, grating } });
+    for (const box of ladders.holes) if (!cutHole(parts, box)) shell.diag.optionalErrors = [...(shell.diag.optionalErrors || []), 'outbreak: nothing to cut at ' + box[0].join()];
+    ladders.group.traverse((o) => { if (o.isMesh) o.receiveShadow = true; });
+    ladders.update(() => false);
+    deck.add(ladders.group);
+    arms = createArms(steel);
+    surface.add(arms.group);
+    decks = withFloors(platform.nav, episode.floors.map((f) => ({ ...f, ...(f.ring ? { at: [f.at[0] + AX, f.at[1] + AZ] } : { x: f.x.map((v) => v + AX), z: f.z.map((v) => v + AZ) }) })));
+  }
+
   // ------------------------------------------------------------------ what follows the state
-  const open = (id) => state.doors[id].state === 'open';
+  const open = (id) => state.doors[id].state === 'open', hatch = (l) => Boolean(state.flags[l.needs]);
   /** The walking grid of the zone without its closed doors. */
   function grid() {
-    const closed = episode.doors.filter((d) => d.zone === state.zone && !open(d.id)), key = state.zone + closed.map((d) => d.id).join();
+    const closed = episode.doors.filter((d) => d.zone === state.zone && !open(d.id)), here = episode.ladders.filter((l) => l.zone === state.zone), key = state.zone + closed.map((d) => d.id).join() + here.filter((l) => l.hatch && hatch(l)).map((l) => l.id).join();
     if (key === shut) return;
     shut = key;
-    director.setGrid(without(inside ? floor : platform.nav, closed.map((d) => doorBox(d, [AX, AZ]))));
+    director.setGrid(without(inside ? floor : decks, [...closed.map((d) => doorBox(d, [AX, AZ])), ...ladderBoxes(here, hatch, [AX, AZ])]));
+    ladders.update(hatch);
   }
   function lamps() {
     const mode = !inside ? 'deck' : !state.flags.dark ? 'all' : state.power.light ? 'hall' : 'none';
@@ -163,6 +183,8 @@ export function createWorld(shell, { files, tracker, episode, words, onStage, re
       if (!inside) { sea.update(clock); platform.after(dt, clock); platform.rest(clock); boat.update(dt, clock); }
       if (!state) return;
       doors[state.zone].update(dt, open);
+      const w = director.walker, c = w && w.ride;
+      arms.update(c && !director.third ? limbs(c) : null, c && c.ladder, w, c ? c.grip : 0);
       if (inside) {
         const t = state.threat, there = t.mode !== 'away', p = shade.people[0], moved = Math.abs(t.moved - p.dist0);
         const walks = moved > 1e-4;
@@ -224,6 +246,12 @@ export function createWorld(shell, { files, tracker, episode, words, onStage, re
     boat: (go) => (go ? boat.go() : boat.stop()),
     /** Where the player stands, as the rules count. */
     player() { const w = director.walker; return w ? { x: w.x - AX, y: w.y, z: w.z - AZ, yaw: w.yaw } : null; },
+    /** Puts the player on a ladder; the walking of the simulator goes on when they have left it. end: 'foot' | 'top' */
+    climb(id, end) {
+      const d = episode.ladders.find((l) => l.id === id), move = ([x, z]) => [x + AX, z + AZ];
+      startClimb(director.walker, makeLadder({ ...d, foot: [d.foot[0] + AX, d.foot[1], d.foot[2] + AZ], ...(d.land ? { land: move(d.land) } : {}) }), end);
+    },
+    get climbing() { return Boolean(director.walker && director.walker.ride); },
     /** Into a hiding place and out again: the walker itself is put there. */
     peek(at, yaw) { const w = director.walker; Object.assign(w, { x: at[0] + AX, y: at[1] + 0.35 - 1.68, z: at[2] + AZ, yaw, pitch: 0, vx: 0, vz: 0 }); },
     stand(at, yaw) { const w = director.walker; Object.assign(w, { x: at[0] + AX, y: at[1], z: at[2] + AZ, yaw, vx: 0, vz: 0 }); },
