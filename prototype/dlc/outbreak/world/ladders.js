@@ -12,6 +12,17 @@ function rail(s, y, points) {
   for (const [x, z] of points) s.tube([[x, y, z], [x, y + 1.1, z]], 0.023, C.yellow, { sides: 6 });
 }
 
+/** Floors of the game's own out there: { y, seen: [x0, x1, z0, z1] of the grating, rails: lines of points, hang: [x, z] of the bars it hangs on, up: height they reach }. */
+function walkway(s, mesh, f) {
+  const [x0, x1, z0, z1] = f.seen, y = f.y;
+  mesh.box([x0, y - 0.03, z0], [x1, y, z1], 0xffffff);
+  for (const [a, b] of [[[x0, z0], [x1, z0 + 0.08]], [[x0, z1 - 0.08], [x1, z1]], [[x0, z0], [x0 + 0.08, z1]], [[x1 - 0.08, z0], [x1, z1]]]) s.box([a[0], y - 0.17, a[1]], [b[0], y - 0.031, b[1]], C.frame);
+  const long = x1 - x0 > z1 - z0, n = Math.max(1, Math.round((long ? x1 - x0 : z1 - z0) / 1.6));
+  for (let i = 1; i < n; i++) { const q = long ? x0 + ((x1 - x0) * i) / n : z0 + ((z1 - z0) * i) / n; s.box(long ? [q - 0.03, y - 0.13, z0] : [x0, y - 0.13, q - 0.03], long ? [q + 0.03, y - 0.031, z1] : [x1, y - 0.031, q + 0.03], C.frame); }
+  for (const line of f.rails || []) { rail(s, y, line); for (let i = 0; i + 1 < line.length; i++) { const [[ax, az], [bx, bz]] = [line[i], line[i + 1]], k = Math.floor(Math.hypot(bx - ax, bz - az) / 1.7); for (let j = 1; j <= k; j++) s.tube([[ax + ((bx - ax) * j) / (k + 1), y, az + ((bz - az) * j) / (k + 1)], [ax + ((bx - ax) * j) / (k + 1), y + 1.08, az + ((bz - az) * j) / (k + 1)]], 0.02, C.yellow, { sides: 6 }); s.box([Math.min(ax, bx) - 0.004, y, Math.min(az, bz) - 0.004], [Math.max(ax, bx) + 0.004, y + 0.1, Math.max(az, bz) + 0.004], C.yellow); } }
+  for (const [x, z] of f.hang || []) s.box([x - 0.05, y - 0.17, z - 0.05], [x + 0.05, f.up, z + 0.05], C.frame);
+}
+
 /** materials: { steel, grating, paint }; the hatch opens with open(id). */
 export function createLadders({ ladders, floors, materials }) {
   const group = new THREE.Group(), hatches = [];
@@ -41,6 +52,19 @@ export function createLadders({ ladders, floors, materials }) {
   }
   const t = floors.find((p) => p.id === 'tower');
   if (t) s.box([t.at[0] + 0.86, t.y, t.at[1] - 1.12], [t.at[0] + 1.12, t.y + 0.16, t.at[1] - 0.9], C.red); // a tool box; the battery lies on it
+
+  for (const p of floors) if (p.seen) walkway(s, mesh, p);
+  // ladders of the game's own from one of its floors to another; out is +z or -z here
+  for (const d of ladders.filter((p) => p.own)) {
+    const [x, y0, z] = d.foot, o = d.out[1], r = d.width / 2;
+    for (const k of [-1, 1]) {
+      s.box([x + k * r - 0.012, y0, z - 0.03], [x + k * r + 0.012, d.end, z + 0.03], C.yellow).box([x + k * r - 0.05, y0, z - 0.08], [x + k * r + 0.05, y0 + 0.012, z + 0.08], C.steel);
+      s.tube([[x + k * r, d.end, z], [x + k * r, d.end + 0.05, z - 0.08 * o], [x + k * r, d.end + 0.05, z - 0.3 * o], [x + k * r, d.end - 0.05, z - 0.4 * o], [x + k * r, d.top, z - 0.4 * o]], 0.02, C.yellow);
+    }
+    for (let i = 1; i * d.pitch < d.top - y0 + 0.01; i++) s.tube([[x - r, y0 + i * d.pitch, z], [x + r, y0 + i * d.pitch, z]], 0.014, C.yellow, { sides: 6, closed: false });
+    for (let h = 2.4; h < d.end - y0; h += 0.9) s.tube([[x + r, y0 + h, z], ...Array.from({ length: 11 }, (_, i) => { const q = (i / 10) * Math.PI; return [x + Math.cos(q) * 0.37, y0 + h, z + (0.24 + Math.sin(q) * 0.48) * o]; }), [x - r, y0 + h, z]], 0.012, C.yellow, { sides: 5, closed: false });
+    for (const i of [2, 5, 8]) { const q = (i / 10) * Math.PI, px = x + Math.cos(q) * 0.37, pz = z + (0.24 + Math.sin(q) * 0.48) * o; s.box([px - 0.014, y0 + 2.38, pz - 0.004], [px + 0.014, d.end - 0.1, pz + 0.004], C.yellow); }
+  }
 
   // hatches with a ladder below them; out is +z or -z here
   for (const d of ladders.filter((p) => p.hatch)) {

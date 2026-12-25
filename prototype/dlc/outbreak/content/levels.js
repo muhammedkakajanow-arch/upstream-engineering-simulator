@@ -3,7 +3,13 @@
 import * as incident from './incident/index.js';
 
 /** Everything that belongs to one place: () -> its pack. The first one is always there. */
-export const PACKS = { incident: () => incident };
+export const PACKS = { incident: () => incident, below: () => import('./below/index.js') };
+
+/** What the second chapter gets to know about the first. Results of older versions tell less: then the flag is missing. */
+const afterTags = (r) => [
+  r.electrician && 'rand:' + r.electrician, /^2[23]/.test(r.count) && 'count:' + r.count.slice(0, 2), (r.trace || r.count === '23tag') && 'has:tag',
+  ...(r.saved || []).map((id) => 'safe:' + id), ...(r.lost || []).map((id) => 'lost:' + id),
+].filter(Boolean);
 
 /**
  * pack: where it is played; store: the place of its save in the entry of the add-on ('' is the entry itself: that is where the
@@ -12,6 +18,7 @@ export const PACKS = { incident: () => incident };
  */
 export const WAYS = [
   { id: 'investigation', pack: 'incident', store: '', chapter: 1 },
+  { id: 'below', pack: 'below', store: 'below', chapter: 2, after: 'investigation', hand: afterTags },
   { id: 'survival', pack: 'incident', store: 'survival' },
 ];
 export const wayOf = (id) => WAYS.find((w) => w.id === id);

@@ -60,6 +60,7 @@ export function createGame(ep, saved = null, carry = []) {
   let ladder = null, ground = [...s.at]; // the ladder the player is on; where the player last stood on a floor
   let checkpoint = copy(s), asked = -99;
   const noises = [], loud = [], rules = ep.rules || {};
+  const closing = {}; // doors that fall shut by themselves: how long nobody has been in the opening
   let trails = {}; // the last steps of the player, for everybody who follows
   const links = linksOf(ep, ep.threat.zone);
   const door = (id) => ep.doors.find((d) => d.id === id), way = (id) => ep.ways.find((w) => w.id === id);
@@ -110,6 +111,19 @@ export function createGame(ep, saved = null, carry = []) {
     if (!broken) s.kit.wedge = (s.kit.wedge || 0) + 1;
     emit('wedge', { id, on: false, broken });
   }
+  /** def.holds: while this is so, the one that walks about never comes through this door, not even when it stands open. */
+  const keepsOut = (d) => d.holds === true || (d.holds !== undefined && holds(d.holds, s));
+  /** A door with a closer (def.closer: seconds) falls shut once nobody stands in it and nobody who follows is still on the other side. */
+  function closers(dt) {
+    for (const d of ep.doors) {
+      if (!d.closer || s.doors[d.id].state !== 'open' || s.doors[d.id].broken) { delete closing[d.id]; continue; }
+      const near = (x, z, r = 0.95) => Math.hypot(x - d.at[0], z - d.at[1]) < r, here = s.zone === d.zone;
+      const busy = (here && near(s.at[0], s.at[2], 0.7)) || (s.threat.mode !== 'away' && ep.threat.zone === d.zone && !keepsOut(d) && near(s.threat.x, s.threat.z))
+        || Object.entries(s.people).some(([id, p]) => p.zone === d.zone && (near(p.at[0], p.at[2]) || (here && mover(id).modes[p.mode].follow && near(p.at[0], p.at[2], 5) && sideOf(d, p.at) !== sideOf(d))));
+      closing[d.id] = busy ? 0 : (closing[d.id] || 0) + dt;
+      if (closing[d.id] >= d.closer) setDoor(d.id, false);
+    }
+  }
   // ---- people who walk
   const mover = (id) => ep.movers && ep.movers[id];
   const friend = () => Object.entries(s.people).filter(([id, p]) => p.zone === ep.threat.zone && mover(id).modes[p.mode].prey)
@@ -139,7 +153,7 @@ export function createGame(ep, saved = null, carry = []) {
       if (e.sound) { emit('sound', { id: e.sound, at: e.at || null }); if (e.reach) noise(e.reach, undefined, 'work'); }
       if (e.scene) emit('scene', { id: e.scene });
       if (e.power) { s.power = { ...s.power, ...e.power }; s.fan = null; emit('power', { power: { ...s.power } }); }
-      if (e.door) setDoor(e.door, e.open);
+      if (e.door) { if (e.open) s.doors[e.door].free = true; setDoor(e.door, e.open); } // whoever has been let in once finds it open
       if (e.threat === false) s.threat = createThreat(); else if (e.threat && !(e.unless && s.threat.mode !== 'away')) startThreat(e.threat, e.calm || 0);
       if (e.checkpoint) save();
       if (e.note) { if (!s.notes.includes(e.note)) s.notes.push(e.note); emit('note', { id: e.note }); }
@@ -432,7 +446,7 @@ export function createGame(ep, saved = null, carry = []) {
     // torch: it never goes out completely
     if (s.torch.on) s.torch.charge = Math.max(ep.torch.floor, s.torch.charge - dt / (ep.torch.minutes * 60));
     // work that needs the button held
-    const t = target(), spot = t && t.kind === 'work' && ep.spots.find((p) => p.id === t.id);
+    const t = target(), spot = t && t.kind === 'work' && !t.locked && ep.spots.find((p) => p.id === t.id);
     if (spot && input.hold) {
       const before = Math.floor(held);
       held += dt;
@@ -465,6 +479,7 @@ export function createGame(ep, saved = null, carry = []) {
     }
     loud.length = 0;
     if (rules.rescue) follow();
+    closers(dt);
     // the threat: only where the player is, or where a camera shows it
     lastSeen += dt;
     if ((s.zone === ep.threat.zone || s.watch) && s.threat.mode !== 'away') {
@@ -478,7 +493,7 @@ export function createGame(ep, saved = null, carry = []) {
          sawHiding: false, torch: false, quiet: p.low }; if (!q.hidden && (prey.hidden || far(q) < far(prey))) { prey = q; taker = id; } }
       const r = stepThreat(s.threat, dt, {
         spec: ep.threat, spaces: ep.spaces, zone: ep.threat.zone, links, doors: s.doors, power: s.power, wedges: s.wedges, noises, player: prey,
-        openDoor: (id) => { s.doors[id].free = true; setDoor(id, true); }, breakWedge: (id) => unwedge(id, true),
+        openDoor: (id) => { s.doors[id].free = true; setDoor(id, true); }, breakWedge: (id) => unwedge(id, true), fast: (id) => keepsOut(door(id)),
         anger: rules.anger ? 1 + rules.anger * (s.t / rules.clock) : 1, breaks: rules.breaks, breakDoor: (id) => { s.doors[id].broken = true; emit('broken', { id }); },
       });
       if (r.seen) lastSeen = 0;

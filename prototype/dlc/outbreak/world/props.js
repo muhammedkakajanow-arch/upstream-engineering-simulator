@@ -76,6 +76,7 @@ const THINGS = {
   battery: (s) => s.box([-0.09, 0, -0.05], [0.09, 0.11, 0.05], 0xc9a63a).box([-0.06, 0.11, -0.02], [-0.03, 0.13, 0.02], 0xd9dcd8).box([0.03, 0.11, -0.02], [0.06, 0.13, 0.02], 0xd9dcd8),
   aid: (s) => s.box([-0.15, 0, -0.1], [0.15, 0.17, 0.1], 0xdfe3dd).box([-0.02, 0.171, -0.06], [0.02, 0.174, 0.06], 0x2c8a57).box([-0.06, 0.171, -0.02], [0.06, 0.174, 0.02], 0x2c8a57).box([-0.05, 0.17, -0.012], [0.05, 0.19, 0.012], 0x59656a),
   tag: (s) => s.box([-0.05, 0, -0.03], [0.05, 0.012, 0.03], 0xd9d4c4),
+  wheel: (s) => { const p = (a, r = 0.15) => [Math.cos(a) * r, 0.02, Math.sin(a) * r]; s.tube(Array.from({ length: 17 }, (_, i) => p((i * Math.PI) / 8)), 0.017, 0xa03428, { closed: false }).box([-0.035, 0, -0.035], [0.035, 0.05, 0.035], 0x59656a); for (const a of [0.3, 2.4, 4.5]) s.tube([p(a, 0.02), p(a, 0.145)], 0.011, 0xa03428, { sides: 6 }); },
 };
 /**
  * Things that can be taken: they are there until they are used up. list: those of the place, { id, look, zone, at, turn, when }: seen while

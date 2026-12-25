@@ -76,6 +76,7 @@ export function createUi({ root, words, ways, reduced, on }) {
   const text = (title, body, act, fn, extra) => card('', h('h2', { textContent: title }), h('p', { className: 'ob-text', textContent: body }), extra, h('div', { className: 'ob-row' }, btn(act, 'ok', fn, true)));
 
   function drawBoard(game, onMark) {
+    const B = { ...U().board, ...E().board }; // a chapter may have a board of its own
     let picked = null;
     const view = h('div');
     const facts = (id) => game.facts(id);
@@ -84,11 +85,11 @@ export function createUi({ root, words, ways, reduced, on }) {
       if (picked) {
         const known = facts(picked);
         view.replaceChildren(h('h2', { textContent: C[picked].name }), h('p', { className: 'ob-soft', textContent: C[picked].job }),
-          known.length ? h('ul', { className: 'ob-facts' }, ...known.map((f) => h('li', { textContent: E().fact[f] }))) : h('p', { textContent: U().board.nothing }),
-          h('p', { className: 'ob-soft', textContent: U().board.how, style: 'margin-top:12px' }),
+          known.length ? h('ul', { className: 'ob-facts' }, ...known.map((f) => h('li', { textContent: E().fact[f] }))) : h('p', { textContent: B.nothing }),
+          h('p', { className: 'ob-soft', textContent: B.how, style: 'margin-top:12px' }),
           h('div', { className: 'ob-marks' }, ...game.episode.marks.map((m) => h('button', { type: 'button', textContent: E().mark[m], data: { mark: m }, 'aria-pressed': String(marks[picked] === m), onclick: () => { onMark(picked, marks[picked] === m ? null : m); draw(); } }))),
-          btn(U().board.back, 'back', () => { picked = null; draw(); }, true));
-      } else view.replaceChildren(h('h2', { textContent: U().board.title }), h('p', { className: 'ob-soft', textContent: U().board.hint }),
+          btn(B.back, 'back', () => { picked = null; draw(); }, true));
+      } else view.replaceChildren(h('h2', { textContent: B.title }), h('p', { className: 'ob-soft', textContent: B.hint }),
         h('div', { className: 'ob-tags' }, ...game.episode.crew.map((c, i) => h('button', { type: 'button', className: 'ob-tag' + (facts(c.id).length && !marks[c.id] ? ' news' : ''), data: { person: c.id, mark: marks[c.id] || '' }, onclick: () => { picked = c.id; draw(); } }, h('i', { textContent: i + 1 }), h('span', { textContent: C[c.id].name }), h('small', { textContent: marks[c.id] ? E().mark[marks[c.id]] : C[c.id].job })))),
         btn(U().close, 'ok', () => on.close(), true));
       view.closest('.ob-page')?.scrollTo(0, 0);
@@ -97,10 +98,10 @@ export function createUi({ root, words, ways, reduced, on }) {
     return card('wide', view);
   }
   function drawPower(game) {
-    const pick = new Set(game.episode.lines.filter((l) => game.state.power[l])), view = h('div');
-    const draw = () => view.replaceChildren(h('h2', { textContent: U().power.title }), h('p', { textContent: U().power.hint }),
+    const P = { ...U().power, ...E().power }, pick = new Set(game.episode.lines.filter((l) => game.state.power[l])), view = h('div');
+    const draw = () => view.replaceChildren(h('h2', { textContent: P.title }), h('p', { textContent: P.hint }),
       h('div', { className: 'ob-lines' }, ...game.episode.lines.map((l) => h('button', { type: 'button', data: { line: l }, 'aria-pressed': String(pick.has(l)), onclick: () => { if (pick.has(l)) pick.delete(l); else if (pick.size < game.episode.choose) pick.add(l); else { pick.delete([...pick][0]); pick.add(l); } draw(); } }, h('b', { textContent: E().line[l].name }), h('small', { textContent: E().line[l].gives }), h('em', { textContent: pick.has(l) ? U().power.on : U().power.off })))),
-      h('div', { className: 'ob-row' }, btn(U().power.apply, 'apply', () => on.power([...pick]), true, { disabled: pick.size !== game.episode.choose }), btn(U().close, 'ok', () => on.close())));
+      h('div', { className: 'ob-row' }, btn(P.apply, 'apply', () => on.power([...pick]), true, { disabled: pick.size !== game.episode.choose }), btn(U().close, 'ok', () => on.close())));
     draw();
     return card('', view);
   }
@@ -126,6 +127,13 @@ export function createUi({ root, words, ways, reduced, on }) {
     return card('', h('h2', { textContent: T.title }), h('p', { textContent: T[r.electrician] }), h('p', { textContent: T['c' + r.count] }),
       h('ul', { className: 'ob-facts' }, row(r.trace ? T.trace : T.noTrace), r.saved.length > 0 && row(fill(T.saved, names(r.saved))), r.lost.length > 0 && row(fill(T.lost, names(r.lost))), r.alone.includes('santos') && row(T.alone), row(fill(T.marks, { n: r.marked, all: r.known })), row(fill(T.contacts, { n: r.contacts })), row(fill(T.time, { n: r.minutes }))),
       after(mode, next));
+  }
+  /** The end of a later chapter: what became of everything it tells about (episode.tells), one sentence each; an empty one is left out. */
+  function drawChapter(r, mode, next) {
+    const T = E().end, row = (t) => h('li', { textContent: t });
+    return card('', h('h2', { textContent: T.title }), h('p', { textContent: T.lead }),
+      h('ul', { className: 'ob-facts' }, ...Object.entries(r.is).map(([k, v]) => T[k] && T[k][v]).filter(Boolean).map(row), r.known > 0 && row(fill(T.marks, { n: r.marked, all: r.known })), row(fill(T.contacts, { n: r.contacts })), row(fill(T.time, { n: r.minutes }))),
+      T.after && h('p', { textContent: T.after }), after(mode, next));
   }
   function drawRescue(r, mode, next) {
     const T = E().end, row = (t) => h('li', { textContent: t }), names = (list) => ({ names: list.map((id) => E().crew[id].name).join(', ') }), late = r.how === 'late';
@@ -161,7 +169,7 @@ export function createUi({ root, words, ways, reduced, on }) {
     power(game) { open('power', () => drawPower(game)); },
     notebook(game) { open('notebook', () => drawNotebook(game)); },
     /** mode: the way that has ended; next: the chapter that follows, if there is one. */
-    end(r, mode, next = null) { open('end', () => (r.mode === 'survival' ? drawRescue : drawEnd)(r, mode, next)); },
+    end(r, mode, next = null) { open('end', () => (r.mode === 'survival' ? drawRescue : r.chapter ? drawChapter : drawEnd)(r, mode, next)); },
     /** Somebody has got hold of the player for a moment. */
     hurt() { el.edge.classList.remove('hit'); void el.edge.offsetWidth; el.edge.classList.add('hit'); },
     caught(lost, last) { const T = E().caught; open('caught', () => text(T.title, [T.text, lost && T.lost, last && T.again].filter(Boolean).join('\n\n'), T.go, () => on.wake())); },

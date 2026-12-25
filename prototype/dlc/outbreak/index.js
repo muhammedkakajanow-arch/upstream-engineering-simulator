@@ -75,7 +75,7 @@ export async function open(host) {
   const other = () => { if (!paused() && game && game.useAlt()) events(); }; // the second thing one can do here
   const controls = createControls({
     look: ui.el.look, stick: ui.el.stick, knob: ui.el.knob, buttons: ui.buttons,
-    onUse: () => { if (paused() || !game) return; if (!target || target.kind !== 'work') { game.use(); events(); } }, onRelease: () => {},
+    onUse: () => { if (paused() || !game) return; if (!target || target.kind !== 'work' || target.locked) { game.use(); events(); } }, onRelease: () => {},
     onKey(k, n) {
       if (k === 'escape') { if (!ui.shown && game && game.state.watch) { game.watch(null); events(); return; } if (['pause', 'note', 'board', 'power', 'notebook'].includes(ui.shown)) { ui.close(); controls.release(); } else if (!ui.shown) ui.page.querySelector('[data-act="pause"]').click(); return; }
       if (k === 'option') { if (ui.shown === 'talk') ui.option(n); else if (game && game.state.watch && episode.cams[n]) { game.watch(episode.cams[n].id); events(); } return; }

@@ -39,9 +39,10 @@ export function holds(cond, s) {
 export const pick = (list, s) => (list.find(([, when]) => holds(when, s)) || [null])[0];
 export const linesOn = (power) => Object.values(power).filter(Boolean).length;
 
-/** What stands in the way of a door for the player: null, 'card', 'bolt' or 'never'. */
+/** What stands in the way of a door for the player: null, 'bar' (something lies across it), 'card', 'bolt' or 'never'. */
 export function hindrance(def, s) {
   const d = s.doors[def.id];
+  if (def.shut && holds(def.shut, s)) return 'bar';
   if (d.free || !def.lock) return null;
   if (def.lock === 'card') return s.items.includes(def.card) ? null : 'card';
   if (def.lock === 'bolt') return s.place === def.from ? null : 'bolt';

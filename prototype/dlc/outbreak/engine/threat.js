@@ -11,7 +11,7 @@ export const createThreat = () => ({ mode: 'away', x: 0, z: 0, yaw: 0, room: nul
 const turn = (from, to, step) => { const d = Math.atan2(Math.sin(to - from), Math.cos(to - from)); return from + Math.max(-step, Math.min(step, d)); };
 
 /**
- * One fixed step. ctx: { spec, spaces, zone, links, doors, power, wedges: { door: { left } }, breakWedge(id), anger: factor of its speed (1), breaks: seconds a locked door holds (none: for good), breakDoor(id), player: { x, z, room, hidden, torch, quiet }, noises: [{ x, z, room, reach, kind }], openDoor(id) }
+ * One fixed step. ctx: { spec, spaces, zone, links, doors, power, wedges: { door: { left } }, breakWedge(id), anger: factor of its speed (1), breaks: seconds a locked door holds (none: for good), breakDoor(id), player: { x, z, room, hidden, torch, quiet }, noises: [{ x, z, room, reach, kind }], openDoor(id), fast(id): a door it never passes, not even an open one }
  * Returns what happened: { seen, caught, sounds: ['handle' | 'push' | 'door' | 'chase' | 'listen' | 'lost'] }.
  */
 export function stepThreat(t, dt, ctx) {
@@ -19,7 +19,8 @@ export function stepThreat(t, dt, ctx) {
   if (t.mode === 'away') return out;
   const closed = (l) => l.door && ctx.doors[l.door].state !== 'open';
   const wedges = ctx.wedges || {};
-  const barred = (l) => closed(l) && (ctx.power.locks || Boolean(wedges[l.door])); // with power on the locks a closed door holds, and so does a wedge
+  const fast = (id) => Boolean(ctx.fast && ctx.fast(id));
+  const barred = (l) => Boolean(l.door && fast(l.door)) || (closed(l) && (ctx.power.locks || Boolean(wedges[l.door]))); // with power on the locks a closed door holds, and so does a wedge
   const soundCost = (l) => (closed(l) ? spec.doorDamping : 0);
   const spaceOf = (id) => ctx.spaces.find((p) => p.id === id);
   const go = (mode, room, at) => { t.mode = mode; t.goal = { room, at }; t.way = null; t.door = null; t.wait = 0; };
@@ -30,6 +31,7 @@ export function stepThreat(t, dt, ctx) {
   const d = dist([t.x, t.z], [player.x, player.z]);
   const sameSpace = t.room === player.room || Boolean(spaceOf(t.room) && player.room && spaceOf(player.room) && spaceOf(t.room).open && spaceOf(t.room).open === spaceOf(player.room).open);
   const through = !sameSpace && ctx.links.some((l) => l.rooms.includes(t.room) && l.rooms.includes(player.room) && !closed(l));
+  const open = through && ctx.links.some((l) => l.rooms.includes(t.room) && l.rooms.includes(player.room) && !closed(l) && !barred(l)); // it can come through, not only look
   const facing = Math.cos(Math.atan2(player.x - t.x, player.z - t.z) - t.yaw);
   const s = spec.sight;
   let range = (s.dark + (ctx.power.light ? s.light : 0) + (player.torch ? s.torch : 0) - (player.quiet ? s.quiet : 0)) * (sameSpace ? 1 : through ? 0.5 : 0);
@@ -39,7 +41,8 @@ export function stepThreat(t, dt, ctx) {
   out.seen = inView;
   if (inView && (t.alert >= 1 || t.mode === 'chase')) {
     if (t.mode !== 'chase') out.sounds.push('chase');
-    go('chase', player.room, [player.x, player.z]);
+    if (t.mode === 'chase') { t.goal = { room: player.room, at: [player.x, player.z] }; t.way = null; } // it stays at the door it is standing at
+    else go('chase', player.room, [player.x, player.z]);
     t.since = 0;
   }
 
@@ -72,12 +75,12 @@ export function stepThreat(t, dt, ctx) {
     let left = speed * (ctx.anger || 1) * dt;
     while (left > 1e-6 && w.i < w.points.length) {
       const { door, at: [x, z] } = w.points[w.i], far = dist([t.x, t.z], [x, z]);
-      if (door && ctx.doors[door].state !== 'open') {
+      if (door && (ctx.doors[door].state !== 'open' || fast(door))) {
         t.yaw = turn(t.yaw, Math.atan2(x - t.x, z - t.z), dt * 6);
         if (t.door !== door) { t.door = door; t.wait = 0; out.sounds.push('handle'); }
         t.wait += dt;
-        const w = wedges[door], shut = ctx.power.locks;
-        if ((w || shut) && (t.mode === 'patrol' || (shut && !ctx.breaks))) return t.wait > spec.giveUp ? 'barred' : 'door';
+        const w = wedges[door], shut = ctx.power.locks || fast(door);
+        if ((w || shut) && (t.mode === 'patrol' || fast(door) || (shut && !ctx.breaks))) return t.wait > spec.giveUp ? 'barred' : 'door';
         const knock = (left) => { if (Math.floor(left / 1.4) !== Math.floor((left - dt) / 1.4)) out.sounds.push('push'); };
         if (w) { // it knows that somebody is there: it pushes until the wedge gives way
           knock(w.left);
@@ -140,7 +143,7 @@ export function stepThreat(t, dt, ctx) {
   }
 
   // --- how near is too near
-  if (!player.hidden && t.calm <= 0 && (sameSpace || through) && dist([t.x, t.z], [player.x, player.z]) < (t.mode === 'chase' ? 0.95 : 0.6)) out.caught = true;
+  if (!player.hidden && t.calm <= 0 && (sameSpace || open) && dist([t.x, t.z], [player.x, player.z]) < (t.mode === 'chase' ? 0.95 : 0.6)) out.caught = true;
   // a hiding place does not help somebody who was seen going in
   if (player.hidden && player.sawHiding && dist([t.x, t.z], [player.x, player.z]) < 1.4) out.caught = true;
   return out;

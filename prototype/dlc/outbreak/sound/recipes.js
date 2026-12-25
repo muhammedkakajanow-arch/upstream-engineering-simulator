@@ -51,6 +51,14 @@ export function createRecipes({ hit, chance }) {
     static: (e) => { hit({ freq: 3200, dur: 0.9, gain: 0.3, type: 'bandpass', q: 0.6, bright: true, rise: 0.02 }, e); hit({ tone: 100, dur: 0.8, gain: 0.06, wave: 'square' }, e); },
     sob: (e) => { for (const [d, f] of [[0, 430], [0.3, 470], [0.52, 440], [1.1, 390]]) { hit({ tone: f, to: f * 0.82, dur: 0.2, gain: 0.05, wave: 'triangle', delay: d, rise: 0.05 }, e); hit({ freq: 1300, dur: 0.16, gain: 0.2, type: 'bandpass', q: 1.2, delay: d + 0.12, rise: 0.05, bright: true }, e); } },
     // ---- Survival
+    /** Air under pressure runs from one bottle into another. */
+    hiss: (e) => { hit({ freq: 1500, dur: 0.05, gain: 0.5, type: 'bandpass', q: 2 }, e); hit({ freq: 2100, to: 3400, type: 'bandpass', q: 0.6, dur: 2.6, gain: 0.5, delay: 0.1, rise: 0.3, bright: true }, e); hit({ tone: 190, to: 320, dur: 2.4, gain: 0.05, delay: 0.2, rise: 0.4 }, e); },
+    /** The big diesel: it turns over, slowly, then faster, and catches. */
+    engine: (e) => {
+      hit({ freq: 1700, dur: 0.7, gain: 0.5, type: 'bandpass', q: 0.7, bright: true }, e);
+      let d = 0.15; for (let i = 0; i < 9; i++) { hit({ freq: 210 + i * 8, dur: 0.17, gain: 1.3, delay: d }, e); hit({ tone: 62 + i * 2, dur: 0.15, gain: 0.35, wave: 'triangle', delay: d }, e); d += 0.36 - i * 0.026; }
+      hit({ freq: 340, dur: 2.4, gain: 1.6, delay: d, rise: 0.1 }, e); hit({ tone: 58, to: 88, dur: 2.6, gain: 0.4, wave: 'sawtooth', delay: d, rise: 0.15 }, e);
+    },
     /** A red bottle: the lever, then powder under pressure that runs dry. */
     spray: (e) => { hit({ freq: 1500, dur: 0.05, gain: 0.5, type: 'bandpass', q: 2 }, e); hit({ freq: 2600, to: 1500, type: 'bandpass', q: 0.5, dur: 1.5, gain: 0.75, delay: 0.05, rise: 0.04, bright: true }, e); hit({ freq: 620, dur: 1.2, gain: 0.5, delay: 0.05, rise: 0.05 }, e); },
     /** Four tones of a song that nobody finishes. */
