@@ -5,7 +5,7 @@ import css from './style.css?inline';
 const h = (tag, props = {}, ...kids) => { const el = document.createElement(tag); for (const [k, v] of Object.entries(props)) if (k === 'data') Object.assign(el.dataset, v); else if (k.startsWith('aria-') || k === 'role') el.setAttribute(k, v); else el[k] = v; el.append(...kids.filter((x) => x !== null && x !== undefined && x !== false)); return el; };
 const ICON = {
   way: 'M12 3l7 16-7-4-7 4z', torch: 'M8 3h8v5l-2 3v10h-4V11L8 8zM8 7h8', run: 'M14 4a1.6 1.6 0 1 0 .1 0M6 12l4-4 4 2 1 4 4 1M11 13l-2 4-5 1M14 14l1 6', quiet: 'M4 13h3l4 4V7L7 11H4zM15 9l5 6M20 9l-5 6',
-  pause: 'M8 5v14M16 5v14', book: 'M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM9 9h6M9 13h6',
+  wedge: 'M3 18h18L21 9zM8 18v-2M13 18v-4', pause: 'M8 5v14M16 5v14', book: 'M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM9 9h6M9 13h6',
 };
 function icon(name) {
   const t = document.createElement('template');
@@ -21,10 +21,11 @@ export function createUi({ root, words, reduced, on }) {
     look: h('div', { className: 'ob-look' }), edge: h('div', { className: 'ob-edge' }), dark: h('div', { className: 'ob-dark' }),
     arrow: icon('way'), far: h('span'), goalText: h('span'), place: h('small'),
     watch: h('div', { className: 'ob-watch', hidden: true }), say: h('div', { className: 'ob-say', 'aria-live': 'polite' }), toast: h('div', { className: 'ob-toast', hidden: true, role: 'status' }),
-    knob: h('i'), charge: h('i'), prog: h('i'), actText: h('b'),
+    knob: h('i'), charge: h('i'), prog: h('i'), actText: h('b'), altText: h('b'), camName: h('b'), camTime: h('span'), camKeys: h('div', { className: 'ob-camkeys' }),
   };
   const key = (name) => h('button', { type: 'button', data: { act: name } }, icon(name), h('span'));
   const buttons = { act: h('button', { type: 'button', className: 'ob-act', hidden: true, data: { act: 'use' } }, el.prog, el.actText), torch: key('torch'), run: key('run'), quiet: key('quiet') };
+  buttons.alt = h('button', { type: 'button', className: 'ob-alt', hidden: true, data: { act: 'alt' }, onclick: () => on.alt() }, icon('wedge'), el.altText);
   buttons.torch.append(h('span', { className: 'ob-charge' }, el.charge));
   const top = h('button', { type: 'button', data: { act: 'pause' }, onclick: () => on.pause() }, icon('pause')), book = h('button', { type: 'button', data: { act: 'notebook' }, onclick: () => on.notebook() }, icon('book'));
   for (const b of [top, book]) b.firstChild.style.cssText = 'width:24px;height:24px;display:block;margin:auto';
@@ -32,9 +33,11 @@ export function createUi({ root, words, reduced, on }) {
   const way = h('div', { className: 'ob-way' }, el.arrow, el.far);
   const hud = h('div', { hidden: true },
     h('div', { className: 'ob-top' }, h('div', { className: 'ob-goal' }, way, h('div', {}, el.goalText, el.place)), h('div', { className: 'ob-icons' }, book, top)),
-    el.watch, el.say, el.stick, h('div', { className: 'ob-keys' }, buttons.act, buttons.quiet, buttons.run, buttons.torch), el.toast);
+    el.watch, el.say, el.stick, h('div', { className: 'ob-keys' }, buttons.alt, buttons.act, buttons.quiet, buttons.run, buttons.torch), el.toast);
+  // the screen of the cameras: the time goes on while one looks
+  const cams = h('div', { className: 'ob-cams', hidden: true }, h('div', { className: 'ob-camhead' }, el.camName, el.camTime), el.camKeys);
   const layer = h('div'); // pages, panels and talks
-  const page = h('div', { className: 'ob' + (reduced ? ' still' : '') }, h('style', { textContent: css }), el.look, el.edge, hud, el.dark, layer);
+  const page = h('div', { className: 'ob' + (reduced ? ' still' : '') }, h('style', { textContent: css }), el.look, cams, el.edge, hud, el.dark, layer);
   root.append(page);
 
   // ------------------------------------------------------------------ pages
@@ -90,15 +93,17 @@ export function createUi({ root, words, reduced, on }) {
   function drawNotebook(game) {
     const s = game.state, view = h('div');
     const list = () => view.replaceChildren(h('h2', { textContent: U().notebook.title }), h('p', { textContent: s.goal ? E().goal[s.goal] : '' }),
-      h('p', { className: 'ob-soft', textContent: s.items.length ? U().notebook.items + ': ' + s.items.map((i) => E().item[i].name).join(', ') : U().notebook.none }),
+      h('p', { className: 'ob-soft', textContent: s.items.length || s.kit.wedge ? U().notebook.items : U().notebook.none }),
+      h('div', { className: 'ob-bag' }, ...s.items.map((i) => (E().item[i].look ? h('button', { type: 'button', data: { act: 'item', item: i }, textContent: E().item[i].name, onclick: () => { on.examine(i); view.replaceChildren(h('h2', { textContent: E().item[i].name }), h('p', { className: 'ob-text', textContent: E().item[i].look }), btn(U().notebook.back, 'back', list, true)); } }) : h('span', { textContent: E().item[i].name }))),
+        s.kit.wedge > 0 && h('span', { textContent: E().item.wedge.name + ' × ' + s.kit.wedge })),
       h('div', { className: 'ob-row' }, ...s.notes.map((n) => btn(E().note[n].title, 'note', () => { view.replaceChildren(h('h2', { textContent: E().note[n].title }), h('p', { className: 'ob-text', textContent: E().note[n].text }), btn(U().notebook.back, 'back', list, true)); })), btn(U().close, 'ok', () => on.close(), true)));
     list();
     return card('', view);
   }
   function drawEnd(r) {
-    const T = E().end, row = (t) => h('li', { textContent: t });
+    const T = E().end, row = (t) => h('li', { textContent: t }), names = (list) => ({ names: list.map((id) => E().crew[id].name).join(', ') });
     return card('', h('h2', { textContent: T.title }), h('p', { textContent: T[r.electrician] }), h('p', { textContent: T['c' + r.count] }),
-      h('ul', { className: 'ob-facts' }, row(r.trace ? T.trace : T.noTrace), row(fill(T.marks, { n: r.marked, all: r.known })), row(fill(T.contacts, { n: r.contacts })), row(fill(T.time, { n: r.minutes }))),
+      h('ul', { className: 'ob-facts' }, row(r.trace ? T.trace : T.noTrace), r.saved.length > 0 && row(fill(T.saved, names(r.saved))), r.lost.length > 0 && row(fill(T.lost, names(r.lost))), r.alone.includes('santos') && row(T.alone), row(fill(T.marks, { n: r.marked, all: r.known })), row(fill(T.contacts, { n: r.contacts })), row(fill(T.time, { n: r.minutes }))),
       h('div', { className: 'ob-row' }, btn(T.again, 'new', () => on.start(false), true), btn(U().exit, 'exit', () => on.exit())));
   }
 
@@ -110,9 +115,9 @@ export function createUi({ root, words, reduced, on }) {
     line = null;
     const n = queue.shift();
     if (!n) return;
-    line = h('div', { className: 'ob-line' + (n.by === 'self' ? ' self' : '') }, E().who[n.by] && h('b', { textContent: E().who[n.by] }), h('span', { textContent: E().say[n.id] }));
+    line = h('div', { className: 'ob-line' + (n.by === 'self' ? ' self' : '') }, E().who[n.by] && h('b', { textContent: E().who[n.by] }), h('span', { textContent: n.text || E().say[n.id] }));
     el.say.append(line);
-    lineLeft = Math.max(3.2, 1.4 + E().say[n.id].length * 0.062);
+    lineLeft = Math.max(3.2, 1.4 + (n.text || E().say[n.id]).length * 0.062);
     if (n.by !== 'self') on.line(n);
   }
   const api = {
@@ -146,6 +151,16 @@ export function createUi({ root, words, reduced, on }) {
     toast(t, seconds = 2.8) { el.toast.textContent = t; el.toast.hidden = false; toastLeft = seconds; },
     dark(yes) { el.dark.classList.toggle('on', yes); },
     hud(yes) { hud.hidden = !yes; },
+    /** The cameras: list of { id }, now: the one on the screen or null; ringing: a bell is still ringing. */
+    cams(list, now, ringing = false) {
+      page.classList.toggle('cam', Boolean(now));
+      cams.hidden = !now;
+      if (!now) return;
+      el.camName.textContent = E().cam[now];
+      const b = (text, act, fn, more = {}) => h('button', { type: 'button', textContent: text, data: { act }, onclick: fn, ...more });
+      el.camKeys.replaceChildren(...list.map((c, i) => b(String(i + 1), 'cam', () => on.cam(c.id), { data: { act: 'cam', cam: c.id }, 'aria-label': E().cam[c.id], 'aria-pressed': String(c.id === now) })),
+        b(U().cams.ring, 'ring', () => on.ring(), { disabled: ringing }), b(U().cams.leave, 'camsoff', () => on.cam(null)));
+    },
     /** Once per picture. s: { goal, place, guide: { angle, far, up } | null, target, progress, torch, charge, hidden, danger, watch } */
     update(s, dt) {
       el.say.hidden = Boolean(shown); // a page or a talk first, the radio goes on afterwards
@@ -159,7 +174,12 @@ export function createUi({ root, words, reduced, on }) {
       if (s.guide) { el.arrow.style.transform = `rotate(${(-s.guide.angle * 180) / Math.PI}deg)`; set(el.far, s.guide.up ? (s.guide.up > 0 ? '↑ ' : '↓ ') + s.guide.far : s.guide.far); }
       const t = s.target;
       buttons.act.hidden = !t;
-      if (t) { set(el.actText, t.label); buttons.act.classList.toggle('locked', Boolean(t.locked)); }
+      if (t) { set(el.actText, t.label); }
+      buttons.alt.hidden = !(t && t.altLabel);
+      page.classList.toggle('two', !buttons.alt.hidden);
+      buttons.act.classList.toggle('locked', Boolean(t && t.locked && !t.wedged));
+      if (t && t.altLabel) set(el.altText, t.altLabel);
+      if (!cams.hidden) set(el.camTime, s.clock);
       el.prog.style.transform = `scaleX(${s.progress})`;
       buttons.torch.setAttribute('aria-pressed', String(s.torch));
       el.charge.style.transform = `scaleX(${s.charge})`;

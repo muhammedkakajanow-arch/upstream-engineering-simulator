@@ -38,7 +38,7 @@ export function createWorld(shell, { files, tracker, episode, words, onStage, re
   root.add(deck);
   const kits = {}, eye = new THREE.Vector3(), ahead = new THREE.Vector3(), aim = new THREE.Vector3(), black = new THREE.Color(0x010203);
   let left = false, platform = null, sea = null, quarters = null, place = null, dressing = null, doors = null, items = null, board = null, boat = null, cast = null, floor = null, decks = null, ladders = null, steel = null, walls = [];
-  let state = null, inside = false, lights = '', shut = '', solids = [], torchNow = 0, first = true, moves = {};
+  let state = null, inside = false, lights = '', shut = '', solids = [], torchNow = 0, first = true, moves = {}, lens = null;
   // one light for the torch; it stays in the scene and only changes its strength, so that no shader is built again
   const torch = new THREE.SpotLight(0xfff0d2, 0, 26, 0.5, 0.62, 1.0);
   setSea(SEA_LEVEL);
@@ -137,7 +137,7 @@ export function createWorld(shell, { files, tracker, episode, words, onStage, re
     const closed = episode.doors.filter((d) => d.zone === state.zone && !open(d.id)), here = episode.ladders.filter((l) => l.zone === state.zone), key = state.zone + closed.map((d) => d.id).join() + here.filter((l) => l.hatch && hatch(l)).map((l) => l.id).join();
     if (key === shut) return;
     shut = key;
-    director.setGrid(without(inside ? floor : decks, [...closed.map((d) => doorBox(d, [AX, AZ])), ...ladderBoxes(here, hatch, [AX, AZ])]));
+    director.setGrid(without(state.zone === 'quarters' ? floor : decks, [...closed.map((d) => doorBox(d, [AX, AZ])), ...ladderBoxes(here, hatch, [AX, AZ])]));
     ladders.update(hatch);
   }
   function lamps() {
@@ -170,7 +170,7 @@ export function createWorld(shell, { files, tracker, episode, words, onStage, re
   /** The player as the figures see them. */
   function player() {
     const w = director.walker;
-    if (!w || director.mode !== 'walk') return null;
+    if (!w || director.mode !== 'walk' || state.watch) return null;
     const cp = Math.cos(w.pitch), dir = [-Math.sin(w.yaw) * cp, Math.sin(w.pitch), -Math.cos(w.yaw) * cp], side = [Math.cos(w.yaw), 0, -Math.sin(w.yaw)], sp = Math.sin(w.pitch);
     const wide = Math.min(0.2, Math.tan((camera.fov * Math.PI) / 360) * camera.aspect * 0.4 * 0.5); // on a narrow screen the hand is nearer to the middle
     return {
@@ -211,7 +211,15 @@ export function createWorld(shell, { files, tracker, episode, words, onStage, re
     },
     after(view, dt, clock) {
       if (!sea) return;
-      if (state && cast.sunk > 1e-3 && !director.third && director.mode === 'walk') camera.position.y -= cast.sunk; // crouching
+      if (state && cast.sunk > 1e-3 && !director.third && director.mode === 'walk' && !state.watch) camera.position.y -= cast.sunk; // crouching
+      const cam = state && state.watch && episode.cams.find((c) => c.id === state.watch);
+      if (cam) { // the eye of a camera under the ceiling
+        const turn = reduced ? 0 : Math.sin(clock * 0.16) * 0.7, [x, y, z] = cam.look, along = Math.abs(cam.at[0] - x) > Math.abs(cam.at[2] - z);
+        camera.position.set(cam.at[0] + AX, cam.at[1], cam.at[2] + AZ);
+        camera.lookAt(x + AX + (along ? 0 : turn), y, z + AZ + (along ? turn : 0));
+      }
+      if (Boolean(cam) !== (lens !== null)) { if (cam) { lens = camera.fov; camera.fov = 74; } else { camera.fov = lens; lens = null; } camera.updateProjectionMatrix(); }
+      if (cam) camera.updateMatrixWorld();
       camera.getWorldDirection(ahead);
       // the torch is in the hand: a little to the right and below, and it follows a turn a moment later
       eye.set(0.24, -0.26, 0.05).applyQuaternion(camera.quaternion).add(camera.position);
@@ -219,7 +227,7 @@ export function createWorld(shell, { files, tracker, episode, words, onStage, re
       first = false;
       torch.position.copy(eye);
       torch.target.position.copy(eye).addScaledVector(aim, 8);
-      const on = state && state.torch.on ? 0.3 + 0.7 * Math.min(1, state.torch.charge * 2.2) : 0;
+      const on = state && state.torch.on && !cam ? 0.3 + 0.7 * Math.min(1, state.torch.charge * 2.2) : 0;
       const weak = on && !reduced && state.torch.charge < 0.18 ? 0.75 + 0.25 * Math.sin(clock * 23) * Math.sin(clock * 5.7) : 1;
       torchNow += (on * weak - torchNow) * Math.min(1, dt * 18);
       torch.intensity = torchNow * 8.5;
@@ -228,15 +236,16 @@ export function createWorld(shell, { files, tracker, episode, words, onStage, re
       if (!state) return;
       if (inside) {
         quarters.update(dt, { eye: [camera.position.x - AX, camera.position.y, camera.position.z - AZ], open, calm: reduced });
-        hemi.intensity = FAINT + 0.09 * torchNow; // what the torch throws back from the walls
+        hemi.intensity = FAINT + 0.09 * torchNow + (cam ? 0.55 : 0); // what the torch throws back from the walls; a camera sees more in the dark
       } else { doors.deck.update(dt, open); place.update(dt, { eye: [camera.position.x - AX, camera.position.y, camera.position.z - AZ], openness: () => 0, calm: reduced }); }
       const who = player(), talk = state.talk && state.talk.node ? { ...state.talk, by: episode.talks[state.talk.id].nodes[state.talk.node].by } : null;
       cast.torch.value = torchNow;
-      cast.update(dt, { state, here: (f) => f.zone === state.zone && holdsNow(f), eye: [camera.position.x - AX, camera.position.y, camera.position.z - AZ], talk, player: who, handle: inside ? handle() : null, move: (p) => [p[0] - AX, p[1], p[2] - AZ] });
+      const zone = inside ? 'quarters' : 'deck';
+      cast.update(dt, { state, zone, watched: Boolean(cam), here: (f) => f.zone === zone && holdsNow(f), eye: [camera.position.x - AX, camera.position.y, camera.position.z - AZ], talk, player: who, handle: inside ? handle() : null, move: (p) => [p[0] - AX, p[1], p[2] - AZ] });
       if (who && who.third && torchNow > 0.01) { const [x, y, z] = cast.lampAt(); torch.position.set(x + AX, y + 0.05, z + AZ); torch.target.position.copy(torch.position).addScaledVector(aim, 8); }
     },
     resize(h) { if (platform) platform.resize(h); },
-    dispose() { left = true; if (cast) cast.dispose(); if (place) place.dispose(); scene.background = null; sky.mesh.visible = true; if (platform) platform.show(false, false); },
+    dispose() { left = true; if (lens !== null) { camera.fov = lens; camera.updateProjectionMatrix(); } if (cast) cast.dispose(); if (place) place.dispose(); scene.background = null; sky.mesh.visible = true; if (platform) platform.show(false, false); },
     get nav() { return platform && platform.nav; }, people: null,
   };
   /** Pictures of the surfaces and the sky; the game is played without them if they fail. */
@@ -257,7 +266,7 @@ export function createWorld(shell, { files, tracker, episode, words, onStage, re
       state = next;
       holdsNow = (f) => holds(f.when, state);
       const was = inside;
-      inside = state.zone === 'quarters';
+      inside = state.zone === 'quarters' || Boolean(state.watch); // or a camera looks in there
       if (was !== inside || at) {
         quarters.group.visible = inside;
         place.inside(inside);
@@ -268,9 +277,10 @@ export function createWorld(shell, { files, tracker, episode, words, onStage, re
         if (!inside) doors.deck.update(0, open);
       }
       lamps();
-      if (was !== inside || at) { const p = at ? at.at : [state.at[0], state.at[1], state.at[2]]; if (inside) quarters.update(0, { eye: p, open, calm: reduced }); else place.update(0, { eye: p, openness: () => 0, calm: reduced }); }
+      if (was !== inside || at) { const p = state.watch ? episode.cams.find((c) => c.id === state.watch).at : at ? at.at : [state.at[0], state.at[1], state.at[2]]; if (inside) quarters.update(0, { eye: p, open, calm: reduced }); else place.update(0, { eye: p, openness: () => 0, calm: reduced }); }
       grid();
       items.update(state);
+      for (const d of Object.values(doors)) d.wedge(state.wedges);
       if (at) {
         director.clearAt = clearAt;
         director.enterWalk({ x: at.at[0] + AX, y: at.at[1], z: at.at[2] + AZ, yaw: at.yaw, faceItem: true });
@@ -282,6 +292,8 @@ export function createWorld(shell, { files, tracker, episode, words, onStage, re
     words: (w) => { quarters.sign(w); dressing.sign(w); },
     /** The rooms, for the checks. */
     get place() { return place; },
+    /** Somebody pushes against a door. */
+    push(id) { for (const d of Object.values(doors)) d.jolt(id); },
     boat: (go) => (go ? boat.go() : boat.stop()),
     /** Where the player stands, as the rules count. */
     player() { const w = director.walker; return w ? { x: w.x - AX, y: w.y, z: w.z - AZ, yaw: w.yaw } : null; },

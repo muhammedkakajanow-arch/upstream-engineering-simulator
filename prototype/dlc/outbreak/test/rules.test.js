@@ -38,7 +38,7 @@ describe('the board', () => {
     expect(g.mark('thiel', 'missing') && g.mark('rand', 'suspected') && g.mark('kool', 'healthy')).toBe(true);
     expect(g.mark('nobody', 'ill') || g.mark('kool', 'dead')).toBe(false);
     expect(g.facts('thiel')).toEqual(['thiel1', 'thiel2']);
-    expect(finish(p, 'in', 'n23')).toMatchObject({ marked: 2, known: EP.crew.filter((c) => c.proof).length });
+    expect(finish(p, 'in', 'n23')).toMatchObject({ marked: 2, known: EP.crew.filter((c) => p.game.proofOf(c)).length });
   });
   it('the power board takes exactly two lines, and only after the lights went out', () => {
     const p = createPlayer();
@@ -53,16 +53,34 @@ describe('texts', () => {
   for (const lang of ['en', 'ru']) it(lang + ': everything the episode names has its words', () => {
     const w = words(lang), missing = [];
     const need = (o, ...path) => { if (path.reduce((v, k) => (v === undefined ? v : v[k]), o) === undefined) missing.push(path.join('.')); };
+    const known = Object.fromEntries(['if', 'flag', 'set', 'item', 'take', 'goal', 'say', 'by', 'sound', 'at', 'reach', 'scene', 'power', 'door', 'open', 'threat', 'unless', 'calm', 'checkpoint', 'note', 'kit', 'n', 'trust', 'add', 'who', 'mode', 'to', 'zone', 'ring', 'hide', 'tip', 'end'].map((k) => [k, 1])); // what engine/game.js can do
+    function effects(list) {
+      for (const d of list || []) {
+        for (const k of Object.keys(d)) if (!known[k]) missing.push('effect ' + k);
+        if (d.say) { need(w, 'say', d.say); need(w, 'who', d.by); }
+        if (d.note) { need(w, 'note', d.note, 'title'); need(w, 'note', d.note, 'text'); }
+        for (const i of [d.item, d.kit]) if (i) need(w, 'item', i, 'got');
+        if (d.trust) { need(w, 'who', d.trust); if (!d.add) missing.push('trust ' + d.trust); }
+        if (d.who && !(EP.movers[d.who] && EP.movers[d.who].modes[d.mode])) missing.push('mode ' + d.who + ' ' + d.mode);
+        if (d.ring && !EP.phones[d.ring]) missing.push('phone ' + d.ring);
+        if (d.hide && !EP.spots.some((s) => s.id === d.hide && s.hide)) missing.push('hide ' + d.hide);
+      }
+    }
     for (const s of EP.spaces) need(w, 'place', s.id);
     for (const g of Object.keys(EP.goals)) need(w, 'goal', g);
-    for (const s of EP.spots) { need(w, 'do', s.id); if (s.note) { need(w, 'note', s.note, 'title'); need(w, 'note', s.note, 'text'); } if (s.item) need(w, 'item', s.item, 'got'); for (const e of s.do || []) if (e.say) need(w, 'say', e.say); }
+    for (const s of EP.spots) { need(w, 'do', s.id); if (s.why) need(w, 'refuse', s.why); if (s.person) need(w, 'who', s.person); effects(s.do); if (s.note) { need(w, 'note', s.note, 'title'); need(w, 'note', s.note, 'text'); } if (s.item) need(w, 'item', s.item, 'got'); for (const e of s.do || []) if (e.say) need(w, 'say', e.say); }
     for (const x of EP.ways) need(w, 'do', x.id);
+    for (const c of EP.cams) need(w, 'cam', c.id);
+    for (const i of EP.examine) need(w, 'item', i, 'look');
+    for (const m of Object.values(EP.movers)) effects(m.taken);
+    for (const e of EP.events) effects(e.do);
     for (const e of EP.events) for (const d of e.do) { if (d.say) { need(w, 'say', d.say); need(w, 'who', d.by); } if (d.goal) need(w, 'goal', d.goal); if (d.item) need(w, 'item', d.item, 'got'); }
     for (const c of EP.crew) { need(w, 'crew', c.id, 'name'); need(w, 'crew', c.id, 'job'); for (const f of c.facts || []) need(w, 'fact', f.id); }
     for (const m of EP.marks) need(w, 'mark', m);
     for (const l of EP.lines) { need(w, 'line', l, 'name'); need(w, 'line', l, 'gives'); }
     for (const [id, t] of Object.entries(EP.talks)) {
       const used = new Set();
+      for (const node of Object.values(t.nodes)) { effects(node.do); for (const o of node.options) effects(o.do); }
       for (const [n, node] of Object.entries(t.nodes)) { need(w, 'talk', id, n); need(w, 'who', node.by); used.add(n); for (const o of node.options) { need(w, 'talk', id, n + '_' + o.id); used.add(n + '_' + o.id); if (o.to && !t.nodes[o.to]) missing.push(id + ' leads to ' + o.to); } }
       for (const k of Object.keys(w.talk[id])) if (!used.has(k)) missing.push('unused: talk.' + id + '.' + k);
       for (const s of t.start) if (!t.nodes[s.node]) missing.push(id + ' starts at ' + s.node);

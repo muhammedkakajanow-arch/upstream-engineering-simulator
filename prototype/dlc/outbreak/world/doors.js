@@ -27,6 +27,9 @@ const LEAVES = {
   },
 };
 
+/** A wedge of rubber, its thin end at 0, 0 pointing to -z. */
+function wedgeShape() { const s = createShape(); for (let i = 0; i < 5; i++) s.box([-0.024, 0, i * 0.026], [0.024, 0.008 + i * 0.0075, (i + 1) * 0.026], i % 2 ? 0xa8501f : 0xb85a25); return s.build(); }
+
 /** pane: material of the small windows, if they are a drawing of their own. */
 export function createDoors(list, material, kind = 'deck', pane = material) {
   const mesh = new THREE.Group(), leaves = LEAVES[kind]().map((shape, i) => {
@@ -36,22 +39,48 @@ export function createDoors(list, material, kind = 'deck', pane = material) {
     mesh.add(m);
     return m;
   });
+  const wedges = new THREE.InstancedMesh(wedgeShape(), material, 6), jolt = list.map(() => 0);
+  wedges.name = 'outbreak_wedges';
+  wedges.frustumCulled = false;
+  wedges.count = 0;
+  mesh.add(wedges);
+  let under = '';
   const now = list.map(() => -1), m = new THREE.Matrix4(), s = new THREE.Matrix4(), at = Object.fromEntries(list.map((d, i) => [d.id, i]));
   return {
     mesh, openness: (id) => Math.max(0, now[at[id]]),
     /** Light behind the panes: glow(door) -> colour */
     shine(glow) { list.forEach((d, i) => leaves[1].setColorAt(i, glow(d))); leaves[1].instanceColor.needsUpdate = true; },
+    /** Somebody throws themselves against it. */
+    jolt(id) { if (id in at) jolt[at[id]] = 0.5; },
+    /** state.wedges: { door: { side } } */
+    wedge(all) {
+      const key = Object.entries(all).map(([id, w]) => id + w.side).join();
+      if (key === under) return;
+      under = key;
+      let n = 0;
+      for (const [id, w] of Object.entries(all)) {
+        const d = list[at[id]];
+        if (!d || n >= 6) continue;
+        const off = 0.028 * w.side, along = doorWidth(d) * 0.28;
+        m.makeRotationY(d.side === 'x' ? (w.side > 0 ? 0 : Math.PI) : (w.side > 0 ? Math.PI / 2 : -Math.PI / 2));
+        m.setPosition(d.at[0] + (d.side === 'x' ? along : off), (d.y === undefined ? 7 : d.y) + 0.004, d.at[1] + (d.side === 'x' ? off : along));
+        wedges.setMatrixAt(n++, m);
+      }
+      wedges.count = n;
+      wedges.instanceMatrix.needsUpdate = true;
+    },
     /** open(id) -> boolean; dt: 0 puts them there at once. */
     update(dt, open) {
       let moved = false;
       list.forEach((d, i) => {
         const want = open(d.id) ? 1 : 0;
-        if (now[i] === want) return;
+        if (now[i] === want && !jolt[i]) return;
+        jolt[i] = Math.max(0, jolt[i] - dt);
         now[i] = now[i] < 0 || !dt ? want : now[i] + Math.sign(want - now[i]) * Math.min(Math.abs(want - now[i]), dt * 3.2);
         const w = doorWidth(d), y = d.y === undefined ? 7 : d.y, k = now[i] * now[i] * (3 - 2 * now[i]), side = swing(d);
         // the hinge is at the smaller end of the opening
         const along = d.side === 'x' ? 0 : -Math.PI / 2, turn = d.side === 'x' ? -side : side;
-        m.makeRotationY(along + turn * k * 1.62);
+        m.makeRotationY(along + turn * (k * 1.62 + (jolt[i] ? 0.03 * Math.abs(Math.sin(jolt[i] * 25)) * jolt[i] * 2 : 0)));
         m.setPosition(d.at[0] - (d.side === 'x' ? w / 2 : 0), y, d.at[1] - (d.side === 'z' ? w / 2 : 0));
         m.multiply(s.makeScale(w, 1, 1));
         for (const l of leaves) l.setMatrixAt(i, m);

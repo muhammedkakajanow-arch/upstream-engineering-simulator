@@ -55,11 +55,14 @@ export function createPlayer(saved = null) {
   /** Goes close to a spot, a door or a way and uses it; closer when something else is nearer. */
   function goUse(id, opts = {}) {
     const spot = EP.spots.find((s) => s.id === id) || EP.ways.find((w) => w.id === id), door = EP.doors.find((d) => d.id === id);
-    const at = spot ? [spot.at[0], game.state.at[1], spot.at[2]] : [door.at[0], game.state.at[1], door.at[1]];
+    const now = () => { const a = spot && (spot.reach && game.where(id) || spot.at); return a ? [a[0], game.state.at[1], a[2]] : [door.at[0], game.state.at[1], door.at[1]]; }; // people walk about
+    let at = now();
     const y = spot ? [-17.6, 0, 7, 14, ...EP.floors.map((f) => f.y)].filter((v) => v <= spot.at[1] - 0.2 || v === -17.6 || v === spot.at[1]).pop() : door.y === undefined ? 7 : door.y;
     for (const near of [1.35, 1.1, 0.9, 1.7, 2.2, 0.7, 3, 4.5, 5.2]) {
+      at = now();
       const r = walk([at[0], y, at[2]], { ...opts, near });
       if (r === 'moved' || r === 'stopped') return r;
+      at = now();
       face(at[0], at[2]);
       if (r === 'there' && use(id)) return 'used';
     }

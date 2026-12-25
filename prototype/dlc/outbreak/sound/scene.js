@@ -25,7 +25,8 @@ export function createScene(episode, content) {
       const who = content.VOICES[id];
       if (!who) return null;
       const by = who.by.find((x) => holds(x[1], s))[0];
-      const e = by === 'radio' || !who.at ? null : ear(s, { at: who.at, zone: s.zone, place: s.place }, 26);
+      const p = s.people[id], at = p ? [p.at[0], p.at[1] + 1.55, p.at[2]] : who.at; // people walk
+      const e = by === 'radio' || !at ? null : ear(s, { at, zone: s.zone, place: s.place }, 26);
       return { who, by, ear: { v: e ? e.v : 1, pan: e ? e.pan / 2 : 0, cut: 16000 } };
     },
     /** Once per picture; t: seconds since the game was opened, dt: since the last picture. fan: position of a running fan. Returns { levels, room, play: [[id, ear, caption?]] }. */

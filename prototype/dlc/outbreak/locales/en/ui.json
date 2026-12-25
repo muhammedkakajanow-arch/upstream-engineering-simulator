@@ -6,7 +6,7 @@
  "start": {
   "lead": "Norden is a comms technician. A platform at sea has been silent for six days. The vessel leaves, and nobody comes to meet you.",
   "touch": "Left thumb: walk. Drag anywhere: look around. The yellow button uses what is in front of you. There are no weapons: be quiet, close doors, hide.",
-  "keys": "W A S D: walk. Drag with the mouse: look around. E: use or hold. Shift: run. C: quiet. F: torch. N: notebook. V: view from behind. Esc: pause. There are no weapons: be quiet, close doors, hide.",
+  "keys": "W A S D: walk. Drag with the mouse: look around. E: use or hold. Q: wedge. Shift: run. C: quiet. F: torch. N: notebook. V: view from behind. Esc: pause. There are no weapons: be quiet, close doors, hide.",
   "loading": "Loading the platform: {n}%",
   "new": "Start the episode",
   "over": "Start from the beginning",
@@ -51,6 +51,14 @@
   "items": "With you",
   "none": "You carry nothing.",
   "back": "Back"
+ },
+ "cams": {
+  "ring": "Ring the telephone there",
+  "leave": "Leave the screen"
+ },
+ "trust": {
+  "more": "{name} trusts you more.",
+  "less": "{name} trusts you less."
  },
  "saved": "Saved",
  "sign": {

@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { EPISODE as EP } from '../content/incident/episode1.js';
 import LOOKS from '../content/incident/looks.json';
 import { OWN, limbs, makeLadder } from '../host.js';
-import { actOf, actOfThreat, climbing, lampHand, reaching, turnTo } from '../people/acting.js';
+import { actOf, actOfPerson, actOfThreat, climbing, lampHand, reaching, turnTo } from '../people/acting.js';
 import { len, sub, unit } from '../people/math.js';
 import { partsOf, readPeople, shapeOf } from '../people/model.js';
 import { unpacked } from './files.js';
@@ -46,6 +46,13 @@ describe('who they are', () => {
   it('whom the episode shows has a look, and every pose it names exists', () => {
     for (const p of EP.people) for (const k of [p.pose, p.talk, p.hear, p.near && p.near.pose, ...Object.values(p.nodes || {})].filter(Boolean)) expect(FLAT, p.id + ' ' + k).toHaveProperty(k);
     for (const p of EP.people) for (const n of Object.keys(p.nodes || {})) expect(EP.talks[p.id].nodes, p.id + ' ' + n).toHaveProperty(n);
+    for (const [id, m] of Object.entries(EP.movers)) {
+      const modes = Object.values(m.modes), poses = [m.talk, m.hear, ...Object.values(m.nodes || {}), ...modes.flatMap((x) => [x.pose, x.ward, x.scared, x.alone && x.alone.pose, ...(x.round || []).map((r) => r.pose)])];
+      for (const k of poses.filter(Boolean)) expect(FLAT, id + ' ' + k).toHaveProperty(k);
+      for (const n of Object.keys(m.nodes || {})) expect(EP.talks[id].nodes, id + ' ' + n).toHaveProperty(n);
+      for (const x of modes) for (const to of [x.then, x.left].filter(Boolean)) expect(m.modes, id + ' ' + to).toHaveProperty(to);
+      expect(LOOKS.some((l) => l.id === id)).toBe(true);
+    }
     expect(LOOKS.some((l) => l.id === EP.threat.figure)).toBe(true);
   });
 });
@@ -127,17 +134,14 @@ describe('on a ladder', () => {
 describe('what they do', () => {
   const of = (id, n = 0) => EP.people.filter((p) => p.id === id)[n];
   it('somebody spoken to turns to the player, looks and speaks when it is their line', () => {
-    const f = of('saar'), eye = [f.at[0] + 1, 8.7, f.at[2] + 1];
-    expect(actOf(f, { eye: [f.at[0], 8.7, f.at[2] + 9] })).toMatchObject({ pose: 'work', look: null, talk: false, yaw: f.yaw });
-    const says = actOf(f, { eye, talk: { id: 'saar', node: 'x', by: 'saar' } }), hears = actOf(f, { eye, talk: { id: 'saar', node: 'x', by: 'self' } });
+    const f = EP.movers.saar, eye = [f.at[0] + 1, 8.7, f.at[2] + 1], p = { at: f.at, yaw: f.yaw, pose: 'work' }, act = (now) => actOfPerson('saar', f, p, now);
+    expect(act({ eye: [f.at[0], 8.7, f.at[2] + 9] })).toMatchObject({ pose: 'work', look: null, talk: false, yaw: f.yaw });
+    const says = act({ eye, talk: { id: 'saar', node: 'x', by: 'saar' } }), hears = act({ eye, talk: { id: 'saar', node: 'x', by: 'self' } });
     expect(says).toMatchObject({ pose: 'talk', talk: true, look: eye });
     expect(says.yaw).toBeCloseTo(Math.PI / 4);
     expect(hears).toMatchObject({ pose: 'wait', talk: false, look: eye });
   });
-  it('the crane operator keeps the player away, the electrician shows the sewn hand, and nobody looks through a wall', () => {
-    const v = of('vild');
-    expect(actOf(v, { eye: [v.at[0] + 6, 8.7, v.at[2]] }).pose).toBe('wait');
-    expect(actOf(v, { eye: [v.at[0] + 3, 8.7, v.at[2]] }).pose).toBe('ward');
+  it('the electrician shows the sewn hand, and nobody looks through a wall', () => {
     const r = of('rand'), eye = [r.at[0], 8.7, r.at[2] + 2];
     for (const node of Object.keys(r.nodes)) expect(actOf(r, { eye, talk: { id: 'rand', node, by: 'rand' } }).pose).toBe('show');
     expect(actOf(of('rand', 1), { eye }).look).toBe(null);

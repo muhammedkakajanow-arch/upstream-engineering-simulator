@@ -52,6 +52,7 @@ export function createControls({ look, stick, knob, buttons, onUse, onRelease, o
     if (e.repeat) return;
     if (e.code === 'KeyE') down();
     if (e.code === 'KeyF') onKey('torch');
+    if (e.code === 'KeyQ') onKey('alt');
     if (e.code === 'KeyC') { want.quiet = !want.quiet; show(); }
     if (e.code === 'KeyN') onKey('notebook');
     if (e.code === 'KeyV') onKey('view');

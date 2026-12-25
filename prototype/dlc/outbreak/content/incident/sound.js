@@ -40,9 +40,12 @@ export const ALARM = { when: ['dark', '!power'], at: [14.4, 9.4, 1.05], place: '
 /** Voices: see sound/voice.js. by: how one hears somebody, the first line that holds; at: the place they speak from. */
 export const VOICES = {
   dispatcher: { pitch: 124, span: 0.15, pace: 5.6, by: [['radio']] },
-  saar: { pitch: 204, span: 0.2, pace: 5.3, by: [['air', 'in:control'], ['radio']], at: [9.95, 8.5, -8.2] },
+  saar: { pitch: 204, span: 0.2, pace: 5.3, by: [['air', 'in:control'], ['radio']] },
   odell: { pitch: 186, span: 0.12, pace: 4.5, breath: 0.2, by: [['door']], at: [19.0, 8.5, -3.7] },
-  vild: { pitch: 112, span: 0.26, pace: 5.9, breath: 0.15, loud: 1.2, by: [['air']], at: [9.2, 8.6, 10.6] },
+  vild: { pitch: 112, span: 0.26, pace: 5.9, breath: 0.15, loud: 1.2, by: [['air']] },
   rand: { pitch: 108, span: 0, pace: 4.0, by: [['air']], at: [9.6, 8.6, -3.2] },
+  tarr: { pitch: 102, span: 0.2, pace: 4.9, breath: 0.12, loud: 1.1, by: [['door', ['line', '!decided']], ['air']] },
+  tan: { pitch: 212, span: 0.02, pace: 4.4, by: [['air']] },
+  santos: { pitch: 138, span: 0.22, pace: 6.2, breath: 0.55, loud: 0.8, by: [['air']] },
   kool: { pitch: 98, span: 0.1, pace: 3.1, breath: 0.9, loud: 0.8, by: [['air']], at: [25.9, 7.9, -11.9] },
 };
