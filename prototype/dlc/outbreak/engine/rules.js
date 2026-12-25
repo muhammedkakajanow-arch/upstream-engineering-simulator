@@ -1,0 +1,38 @@
+// The small language of the episode data: conditions and door rules. Pure logic, no picture, no page.
+//   'flag'  'item:card'  'note:n2'  'power:light'  'door:d-1=open'  'in:mess'  'zone:quarters'  'power=2' (that many lines on)
+//   '!...' is the opposite; a list means all of them; { any: [...] } means one of them.
+
+export function holds(cond, s) {
+  if (cond === undefined || cond === null || cond === true) return true;
+  if (cond === false) return false;
+  if (Array.isArray(cond)) return cond.every((c) => holds(c, s));
+  if (cond.any) return cond.any.some((c) => holds(c, s));
+  if (cond[0] === '!') return !holds(cond.slice(1), s);
+  if (cond.startsWith('power=')) return linesOn(s.power) === Number(cond.slice(6));
+  const cut = cond.indexOf(':');
+  if (cut < 0) return Boolean(s.flags[cond]);
+  const kind = cond.slice(0, cut), rest = cond.slice(cut + 1);
+  if (kind === 'item') return s.items.includes(rest);
+  if (kind === 'note') return s.notes.includes(rest);
+  if (kind === 'power') return Boolean(s.power[rest]);
+  if (kind === 'in') return s.place === rest;
+  if (kind === 'zone') return s.zone === rest;
+  if (kind === 'door') { const [id, want] = rest.split('='); return Boolean(s.doors[id]) && s.doors[id].state === want; }
+  return Boolean(s.flags[cond]); // a flag may carry a colon of its own ('met:saar')
+}
+export const linesOn = (power) => Object.values(power).filter(Boolean).length;
+
+/** What stands in the way of a door for the player: null, 'card', 'bolt' or 'never'. */
+export function hindrance(def, s) {
+  const d = s.doors[def.id];
+  if (d.free || !def.lock) return null;
+  if (def.lock === 'card') return s.items.includes(def.card) ? null : 'card';
+  if (def.lock === 'bolt') return s.place === def.from ? null : 'bolt';
+  return 'never';
+}
+
+/** The space of a zone in which a point lies: the first one in the list that has it, or null. */
+export function spaceAt(spaces, zone, x, y, z) {
+  const hit = spaces.find((p) => p.zone === zone && x >= p.x[0] && x <= p.x[1] && z >= p.z[0] && z <= p.z[1] && (!p.y || (y >= p.y[0] && y <= p.y[1])));
+  return hit ? hit.id : null;
+}

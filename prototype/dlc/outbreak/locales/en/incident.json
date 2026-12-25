@@ -1,0 +1,138 @@
+{
+ "title": "Twenty-two tags",
+ "place": { "jetty": "Boat landing", "lower": "Lower deck", "process": "Process deck", "top": "Upper deck", "control": "Control room", "switchroom": "Switch room", "lobby": "Quarters lobby", "corridor": "Corridor", "medical": "Sick bay", "drying": "Drying room", "mess": "Mess", "store": "Store", "cabin1": "Cabin 01", "cabin2": "Cabin 02", "cabin3": "Cabin 03", "cabin4": "Cabin 04" },
+ "goal": {
+  "toControl": "Go up to the control room",
+  "toStore": "Find the line module in the store of the quarters",
+  "toSwitch": "Get out through the fire door and reach the switch room",
+  "toCabinet": "Fit the module in the comms cabinet at the north end of the corridor",
+  "toRadio": "Return to the control room",
+  "toCall": "Call the shore by radio"
+ },
+ "who": { "dispatcher": "Dispatcher", "self": "", "saar": "Irina Saar", "vild": "Marek Vild", "odell": "Ruth Odell", "kool": "Bram Kool", "rand": "Toivo Rand" },
+ "say": {
+  "dispatcher1": "Norden, landing confirmed. Meridian-7 has been silent for six days. Find the control room, get the line up, report.",
+  "dispatcher2": "The vessel is pulling off, the sea is building. It comes back when the line works. Twenty-two people on board, somebody should meet you.",
+  "quiet": "Nobody is here to meet me. The pumps are running, but there are no voices.",
+  "cough": "A cough. From the quarters, behind a closed door.",
+  "smell": "It smells of bleach and cold food.",
+  "saarDark": "Norden? The switch room is on the lower deck, my card opens it. Take the fire door at the end of the corridor. Not the lobby.",
+  "steps": "Steps at the other end of the corridor. Slow ones. One foot drags.",
+  "saarPower": "I see power on two lines. Now the module, in the comms cabinet. And Norden: there is somebody in the corridor. They do not answer to a name.",
+  "saarLine": "We have a line! Come back. I have locked the control room: somebody is standing at the door.",
+  "cabinet": "The comms cabinet. The slot of the line module is empty. It needs the module and power.",
+  "knock": "Knocking at the door. Three knocks, a pause, three knocks. Always the same.",
+  "stands": "Norden. He is still standing with his face to the wall. Just make the call."
+ },
+ "do": {
+  "s-vild": "Call out to the crane operator", "s-saar": "Talk to Irina", "s-odell": "Talk through the door", "s-kool": "Talk to the patient", "s-rand": "Talk to the electrician",
+  "s-board": "Personnel board", "s-log": "Shift log", "s-save": "Save the game", "s-radio": "Call the shore",
+  "s-lines": "Power board", "s-paper": "Paper on the board", "s-portions": "List of portions", "s-diary": "The radio operator's notebook", "s-bunks": "Look at the bunks", "s-boot": "Look at the boots",
+  "s-battery1": "Take the battery", "s-battery2": "Take the battery", "s-part": "Take the line module", "s-bolt": "Draw the bolt", "s-cabinet": "Hold: fit the module", "s-cabinet0": "Look at the comms cabinet",
+  "s-hood": "Switch on the hood", "s-dryer": "Switch on the dryer",
+  "h-locker": "Hide in a locker", "h-counter": "Hide behind the counter", "h-wardrobe": "Hide in the wardrobe", "h-bunk": "Hide under the bunk",
+  "w-in": "Enter the quarters", "w-out": "Go out on deck", "w-fire-out": "Leave by the fire door", "w-fire-in": "Fire door",
+  "drop:part": "Pick up the module", "leave": "Leave the hiding place", "open": "Open the door", "close": "Close the door", "locked": "The door is locked"
+ },
+ "refuse": { "card": "The lock asks for an access card.", "bolt": "The bolt is on the other side.", "never": "Locked from the inside.", "doorway": "Somebody is standing in the doorway." },
+ "item": {
+  "card": { "name": "Access card, level 1", "got": "Access card: store, cabin 04, switch room" },
+  "part": { "name": "Line module", "got": "You have the line module" },
+  "battery": { "name": "Battery", "got": "Battery: the torch lasts longer" },
+  "tag23": { "name": "Tag 23", "got": "A tag without a name. Number 23" }
+ },
+ "note": {
+  "log": { "title": "Shift log", "text": "18:10. Falk did not turn up to serve dinner. No answer from the cabin.\n18:40. Rand went to the switch room. Alone.\n19:05. Thiel says the line is “tired”. Asks us to let nobody near the comms cabinet.\n21:30. Rand did not check in.\n23:00. Thiel is not at the desk. Neither is the line.\n\nThe next entry is in another hand: “Count the people again.” Underlined twice." },
+  "portions": { "title": "Dinner, served", "text": "Mess 9\nShift 7\nSick bay 4\nCabin 01 1\nTo take away 2\n\nTotal 23.\n\nIn pencil below: “Reis, why twenty-three again? There are twenty-two of us.” And the answer: “I cook as many as are taken.”" },
+  "diary": { "title": "Oskar Thiel's notebook", "text": "It was me who took the module out. I am sorry.\n\nIf the line works, they will send a helicopter. It will take the sick ashore. And with them the one who does not look sick.\n\nI listen to how everybody speaks. That is my job. With one of them the voice comes half a second later than the lips. I no longer remember which one.\n\nThe spare is in the store. I did not hide it. Let whoever comes decide." },
+  "bunks": { "title": "Cabin 04", "text": "One name on the door: L. Falk.\n\nThere are two bunks and both have been slept in. At the second one there are no photographs, no book, no charger. Only a blanket, folded very straight.\n\nUnder the bunk are two pairs of boots. One stands with its toes to the wall." },
+  "paper": { "title": "Paper on the power board", "text": "“The generator carries two lines of four. Do not switch on more, everything will burn out. T. Rand.”\n\nBelow, the same hand, but the letters dance: “17:50. The hand is healing fast. Too fast.”" }
+ },
+ "talk": {
+  "vild": {
+   "stay": "Stay there! No closer. Are you from the shore? Cough for me. No, better not.", "stay_who": "What is going on here?", "stay_near": "I will come closer",
+   "who": "First Kool went down. Then four more. Then people began to walk quietly. This is my third day living in the crane cab, I can see everybody from up there. At night twenty-two people walk the deck. Not all of them go off to sleep.", "who_go": "Take care",
+   "near": "I said stay! Five metres. I do not talk to people who come close without asking.", "near_who": "All right. What is going on here?", "near_go": "I am leaving",
+   "again": "The control room is over there, under the lamp. Saar still answers the radio in her own voice. I check every hour.", "again_go": "Understood"
+  },
+  "saar": {
+   "hello": "You are the comms technician? Thank God. I am Irina Saar, the operator. I keep the door open so that I can hear the stairs. Sit down, just not at my desk.", "hello_line": "What happened to the line?", "hello_people": "Where is everybody?",
+   "people": "Here and there. Twenty-two tags on the board and not one taken off. But nobody has seen Falk since yesterday, Thiel vanished in the night, and Rand went to the switch room and does not answer.", "people_ill": "What are they ill with?", "people_line": "What happened to the line?",
+   "ill": "It looks like flu. Fever, cough. Ask Ruth, she has locked herself in the sick bay. Something else is strange: some of them got well in one night. And became very polite.", "ill_line": "I see. And the line?",
+   "line1": "Somebody took the line module out of the comms cabinet. Neatly, with a screwdriver. There is a spare in the store, in the quarters. Without it the shore cannot hear us.", "line1_part": "I will get it",
+   "card": "Take my card: store, cabin four, switch room. Mark the tags on the board yourself, the way you see it. I need a stranger's eyes: I no longer recognise my own people.", "card_ok": "Agreed",
+   "again": "The store is at the south end of the corridor. If you learn something about somebody, mark it on the board.", "again_who": "Who can be trusted here?", "again_go": "On my way",
+   "ill2": "The ones who make mistakes. Who get angry, mix up shifts, forget their tea. The others I would check.", "ill2_go": "I will remember that",
+   "dark": "The switch room is right below us, on the lower deck. The stairs are on the south side. Go, my torch is running down.", "dark_go": "On my way",
+   "wait": "The screens have their own supply, everything else is silent. The comms cabinet is at the north end of the corridor. Fit the module and come straight back.", "wait_go": "On my way",
+   "line": "I hear a dial tone. A real dial tone. Make the call.", "line_go": "Yes",
+   "call": "The radio is to your right. Tell them the truth. If you can work out what it is.", "call_go": "All right"
+  },
+  "odell": {
+   "hello": "Who is there? Do not open. I am Ruth Odell, the medic. I have two people with me, both asleep. Talk through the door.", "hello_who": "Who is ill?", "hello_open": "Open up, I am from the shore",
+   "who": "Perin and Lund are in here. Kool is in cabin one, a stubborn one. All the others came and left on their own feet.", "who_rand": "Did Rand, the electrician, come?", "who_count": "How many people are on board?", "who_go": "Hold on",
+   "open": "No. Yesterday somebody knocked here with my voice. I am sorry.", "open_who": "Then tell me who is ill", "open_go": "I understand",
+   "rand": "At noon. A cut in the left palm, a deep one. I put in six stitches. No fever, a slow pulse. He kept asking me to repeat things.", "rand_count": "How many people are on board?", "rand_go": "Thank you",
+   "count": "Twenty-two on the list. But I handed out twenty-three masks, one to each hand. I count carefully, that is my job.", "count_rand": "Did Rand come to you?", "count_go": "Thank you",
+   "more": "You are still here. Good. The same voice. Anything else?", "more_rand": "Did Rand come to you?", "more_count": "How many people are on board?", "more_go": "No, nothing",
+   "dark": "Quiet. He walked past a minute ago. Tried the handle and went on. Make no noise in the corridor.", "dark_rand": "Was that Rand?", "dark_go": "Not a word",
+   "late": "I heard a click in the cabinet. Was that you? Tell the shore that I need medicine. And that I am letting nobody out.", "late_rand": "Did Rand come to you?", "late_go": "I will tell them"
+  },
+  "kool": {
+   "hello": "Water… Is it you again? No. You are loud. The other one walks quietly.", "hello_who": "Who walks quietly?", "hello_go": "Get some rest",
+   "who": "Brings the food. Puts it at the door and stands there. For a long time. I say “thank you” and he repeats: “Thank you.” In my voice.", "who_go": "I will be back soon",
+   "again": "I have water. Thank you. Tell him not to stand at the door.", "again_who": "Tell whom?", "again_go": "Get some rest",
+   "dark": "He does not like noise. No, that is wrong. He likes noise. He always goes where it is loud.", "dark_go": "Hush, lie still"
+  },
+  "rand": {
+   "knock": "Do not shine that at me. I am Toivo, the electrician. I cut myself on the board, just now. Tell Saar to open. It is cold here.", "knock_hand": "Show me your hand", "knock_where": "Where were you all night?", "knock_decide": "Wait",
+   "hand": "Here. I cut myself just now.", "hand_press": "The medic stitched it at noon", "hand_where": "Where were you all night?", "hand_decide": "Wait",
+   "hand2": "…\n\nHere. I cut myself just now.", "hand2_where": "Where were you all night?", "hand2_decide": "Wait",
+   "where": "In the switch room. Then I walked. Then I stood here. I heard you talking to the shore. It was so… loud there.", "where_hand": "Show me your hand", "where_decide": "Wait",
+   "decide": "Norden, I am at the door. I can hear him. It is Toivo's voice. We have worked together for six years. You can see him and I cannot. Shall I open?", "decide_in": "Open. He is hurt", "decide_out": "Do not open to him", "decide_more": "Give me another minute",
+   "in": "Opening… Toivo, sit down. Toivo? He will not sit down. All right. Norden, to the radio.", "in_go": "On my way",
+   "out": "Good. I will wait. I know how to wait.", "out_go": "Go in and close the door"
+  },
+  "call": {
+   "hello": "Shore here, we hear you, Meridian-7. Six days! Who is speaking?", "hello_tell": "Norden. The line is restored. There are sick people here",
+   "count": "Copied. We are sending a vessel with medics. One question for the seat list. How many people are on board?", "count_n22": "Twenty-two", "count_n23": "Twenty-three", "count_n23tag": "Twenty-three. I have the tag", "count_unknown": "I do not know",
+   "n22": "Twenty-two, as on the list. Good. Get everybody ready to board, Norden. Everybody.", "n22_end": "Over and out",
+   "n23": "Say again. The list says twenty-two. Who is the twenty-third? …Norden, until this is cleared nobody goes on board the vessel. And nobody comes off it.", "n23_end": "Over and out",
+   "n23tag": "Number twenty-three? No such tag was ever ordered. Put it back where it was, Norden. And tell nobody about it.", "n23tag_end": "Over and out",
+   "unknown": "You do not know? That is an honest answer. Count again at dawn, when everybody comes out on deck. And watch who is counting with you.", "unknown_end": "Over and out"
+  }
+ },
+ "crew": {
+  "brandt": { "name": "Helge Brandt", "job": "installation manager" }, "saar": { "name": "Irina Saar", "job": "control room operator" }, "odell": { "name": "Ruth Odell", "job": "medic" }, "vild": { "name": "Marek Vild", "job": "crane operator" },
+  "rand": { "name": "Toivo Rand", "job": "electrician" }, "thiel": { "name": "Oskar Thiel", "job": "radio operator" }, "falk": { "name": "Lene Falk", "job": "galley hand" }, "kool": { "name": "Bram Kool", "job": "scaffolder" },
+  "reis": { "name": "Amadeu Reis", "job": "cook" }, "perin": { "name": "Luka Perin", "job": "scaffolder" }, "lund": { "name": "Greta Lund", "job": "safety adviser" }, "ekdal": { "name": "Jonas Ekdal", "job": "production operator" },
+  "ilin": { "name": "Pavel Ilin", "job": "production operator" }, "tarr": { "name": "Owen Tarr", "job": "mechanic" }, "idris": { "name": "Sana Idris", "job": "instrument technician" }, "aune": { "name": "Nils Aune", "job": "deckhand" },
+  "havlik": { "name": "Tomas Havlik", "job": "deckhand" }, "demir": { "name": "Yusuf Demir", "job": "night operator" }, "novy": { "name": "Karel Novy", "job": "welder" }, "santos": { "name": "Ivo Santos", "job": "painter" },
+  "tan": { "name": "Mei Tan", "job": "laboratory technician" }, "moe": { "name": "Anders Moe", "job": "helideck officer" }
+ },
+ "fact": {
+  "saar1": "At the desk. Gets angry and makes mistakes, like a living person.", "odell1": "Locked in the sick bay. Talks through the door.", "vild1": "Keeps a distance. Lives in the crane cab.",
+  "rand1": "Log: went to the switch room at 18:40 and did not check in.", "rand2": "Medic: the cut was stitched at noon.", "rand3": "Says he cut himself just now. Twice, in the same words.",
+  "thiel1": "Irina: vanished in the night.", "thiel2": "Notebook: took the module out himself.", "thiel3": "The one in the corridor wears a headset cord around the neck.",
+  "falk1": "Log: did not turn up to serve, no answer.", "falk2": "Two people slept in her cabin.", "kool1": "In cabin 01 with a fever.", "reis1": "Cooks 23 portions: “as many as are taken”.",
+  "perin1": "In the sick bay, asleep.", "lund1": "In the sick bay, asleep."
+ },
+ "mark": { "healthy": "healthy", "ill": "ill", "suspected": "in doubt", "isolated": "isolated", "missing": "missing" },
+ "line": {
+  "light": { "name": "Lighting", "gives": "The corridor is lit. You are also seen from farther away." },
+  "locks": { "name": "Locks", "gives": "A closed door holds whoever is outside." },
+  "vent": { "name": "Ventilation", "gives": "The hum covers steps. The hood and the dryer can distract." },
+  "cams": { "name": "Cameras", "gives": "Irina sees the corridor and tells you by radio." }
+ },
+ "watch": "Irina: he is here: {place}.",
+ "caption": { "steps": "steps", "near": "steps very close", "handle": "somebody tries a door handle", "door": "a door opened", "chase": "he has seen you", "listen": "he is listening", "lost": "he has lost you", "fan": "a fan is humming", "cough": "a cough", "blackout": "the lights went out", "knock": "knocking" },
+ "caught": { "title": "Darkness", "text": "A hand on your shoulder. The smell of bleach. There is a headset cord around his neck.\n\nYou come round in the lobby. Twelve minutes have passed.", "lost": "The module is still where he caught you.", "again": "One more contact and you go back to the last save.", "go": "Get up" },
+ "rewind": { "title": "Too many contacts", "text": "You do not remember the rest. The story goes on from the last save.", "go": "Continue" },
+ "end": {
+  "title": "End of the first episode",
+  "in": "Toivo Rand is in the control room. He stands with his face to the wall and sometimes repeats your words.", "out": "The knocking stopped towards morning. Toivo Rand's tag hangs on the board. There is nobody on deck.",
+  "c22": "The shore expects twenty-two people.", "c23": "The shore wants to know who the twenty-third is.", "c23tag": "Tag 23 is in your pocket. It is warm.", "cunknown": "At dawn you will count.",
+  "trace": "Hidden trace found: tag 23.", "noTrace": "The hidden trace was not found: somebody sleeps in another person's cabin.",
+  "marks": "Marks on the board that the evidence supports: {n} of {all}", "contacts": "Contacts: {n}", "time": "Time in the story: {n} min", "again": "Play again"
+ }
+}

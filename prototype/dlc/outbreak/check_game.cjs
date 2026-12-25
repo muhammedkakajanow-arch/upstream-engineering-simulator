@@ -1,0 +1,162 @@
+// Browser check of the game itself (ROADMAP, section OUTBREAK, D2): the start page, walking with a
+// finger, every kind of thing that can be used, saving, being caught, the end, two languages, and that
+// nothing sticks out of the screen.
+//   npm run build:outbreak && USE_DIST=dist-outbreak node dlc/outbreak/check_game.cjs [phone|desktop] [folder for pictures]
+//   PART=a (to the power board), PART=b (from the comms cabinet to the end); L=en, Q=medium
+const { start, ok, parts, phone, failed } = require('../../tools/check_kit.cjs');
+
+(async () => {
+  const { open } = await start();
+  const lang = process.env.L || 'ru', tier = process.env.Q || 'minimal';
+  const t = await open({}, { 'use.lang': lang, 'use.quality': tier }, tier), p = t.p;
+  ok('the simulator starts', await t.ready('onshore'), t.errors);
+  const enter = async () => { await p.evaluate(() => document.querySelector('[data-addon="outbreak"]').click()); return t.until(() => { const b = document.querySelector('.addon-root [data-act="new"]'); return b && !b.disabled; }, 60000); };
+  const tap = (sel) => p.evaluate((s) => { const b = document.querySelector('.addon-root ' + s); if (!b || b.disabled || !b.getClientRects().length) return false; b.click(); return true; }, sel);
+  const S = () => p.evaluate(() => { const O = window.__USE_APP.outbreak, s = O.game && O.game.state; return s && { zone: s.zone, place: s.place, at: s.at, goal: s.goal, items: s.items, notes: s.notes, flags: Object.keys(s.flags).filter((k) => s.flags[k]), hidden: s.hidden, torch: s.torch.on, contacts: s.contacts, target: O.game.target(), shown: O.ui.shown }; });
+  const put = async (at, yaw, zone) => { await p.evaluate(([a, y, z]) => { const O = window.__USE_APP.outbreak; if (z) O.game.state.zone = z; O.put(a, y); }, [at, yaw, zone]); await p.waitForTimeout(500); };
+  const shown = (k) => t.until((x) => window.__USE_APP.outbreak.ui.shown === x, 8000, k);
+  const holds = (f, ms = 12000) => t.until(new Function('const O = window.__USE_APP.outbreak, s = O.game.state; return Boolean(' + f + ')'), ms);
+  /** Presses the button of the game the way a finger or the key does. */
+  const use = async (ms = 60) => { if (phone) { await p.evaluate(() => document.querySelector('.addon-root [data-act="use"]').dispatchEvent(new PointerEvent('pointerdown', { pointerId: 7, bubbles: true }))); await p.waitForTimeout(ms); await p.evaluate(() => document.querySelector('.addon-root [data-act="use"]').dispatchEvent(new PointerEvent('pointerup', { pointerId: 7, bubbles: true }))); } else { await p.keyboard.down('e'); await p.waitForTimeout(ms); await p.keyboard.up('e'); } };
+  const fits = async (name) => { const wide = await p.evaluate(() => [...document.querySelectorAll('.addon-root button, .addon-root h1, .addon-root h2, .addon-root p')].filter((e) => e.getClientRects().length).filter((e) => { const r = e.getBoundingClientRect(); return r.left < -1 || r.right > innerWidth + 1 || e.scrollWidth > e.clientWidth + 1; }).map((e) => e.textContent.slice(0, 40))); ok(name + ': everything fits the width', wide.length === 0, wide); await t.shot(name); };
+  const options = async (...ids) => { for (const id of ids) { if (!(await shown('talk'))) return false; if (!(await tap(`[data-option="${id}"]`))) return false; await p.waitForTimeout(120); } return true; };
+
+  ok('the start page of the game is ready', await enter(), t.errors);
+  await fits('start');
+  await tap('[data-act="new"]');
+  if (parts('a,b').includes('a')) await first();
+  if (parts('a,b').includes('b')) await second();
+  ok('no errors', t.errors.length === 0 && !(await p.evaluate(() => window.__USE_DIAG.addonError)), [t.errors, await p.evaluate(() => window.__USE_DIAG.addonError)]);
+  console.log(failed() ? failed() + ' failed' : 'all checks passed');
+  process.exit(failed() ? 1 : 0);
+
+  async function first() {
+  ok('the episode begins on the jetty', await holds('s.place === "jetty" && s.goal === "toControl"'), await S());
+  const a0 = (await S()).at;
+  if (phone) {
+    const c = await p.context().newCDPSession(p), r = await p.evaluate(() => { const b = document.querySelector('.ob-stick').getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2]; });
+    await c.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: r[0], y: r[1], id: 1 }] });
+    await c.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: r[0], y: r[1] - 45, id: 1 }] });
+    await p.waitForTimeout(1500);
+    await c.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: r[0], y: r[1] - 45, id: 1 }, { x: 250, y: 300, id: 2 }] });
+    await c.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  } else { await p.keyboard.down('w'); await p.waitForTimeout(1500); await p.keyboard.up('w'); }
+  const a1 = (await S()).at;
+  ok('the player walks', Math.hypot(a1[0] - a0[0], a1[2] - a0[2]) > 0.8, [a0, a1]);
+  const yaw = () => p.evaluate(() => window.__USE_APP.scene.director.walker.yaw), y0 = await yaw();
+  if (!phone) { await p.mouse.move(700, 300); await p.mouse.down(); await p.mouse.move(800, 300, { steps: 4 }); await p.mouse.up(); } else await p.evaluate(() => { const l = document.querySelector('.ob-look'), e = (n, x) => l.dispatchEvent(new PointerEvent(n, { pointerId: 9, clientX: x, clientY: 300, bubbles: true })); e('pointerdown', 100); e('pointermove', 200); e('pointerup', 200); });
+  await p.waitForTimeout(400);
+  ok('dragging turns the view', Math.abs((await yaw()) - y0) > 0.3, [y0, await yaw()]);
+  await fits('hud');
+
+  // conversation, card, save
+  await put([9.9, 7.03, -6.4], 0);
+  ok('Saar can be spoken to', (await S()).target?.id === 's-saar', await S());
+  await use();
+  ok('the talk opens', await shown('talk'), await S());
+  await fits('talk');
+  ok('the talk leads to the card and the first save', await options('line', 'part', 'ok') && await holds('s.items.includes("card") && s.goal === "toStore"') && await t.until(() => JSON.parse(localStorage.getItem('use.dlc.outbreak')).save, 3000), await S());
+  await put([9.0, 7.03, -7.6], 1.57);
+  await use();
+  ok('the board opens', await shown('board'), await S());
+  await fits('board');
+  await tap('[data-person]');
+  await fits('board-person');
+  ok('a mark is kept', await tap('[data-mark="healthy"]') && await holds('Object.values(s.marks).includes("healthy")'));
+  await tap('[data-act="back"]');
+  await tap('[data-act="ok"]');
+  await put([11.0, 7.03, -6.4], -1.57);
+  await use();
+  ok('a note opens and is kept', await shown('note') && await holds('s.notes.includes("log")'), await S());
+  await fits('note');
+  await tap('[data-act="ok"]');
+
+  // through the door into the quarters
+  await put([13.4, 7, 0], -1.57);
+  await use();
+  ok('the way into the quarters', await holds('s.zone === "quarters"') && await t.until(() => !document.querySelector('.ob-dark.on'), 5000), await S());
+  await fits('lobby');
+  await put([20.5, 7, 10.6], 1.57);
+  await use();
+  ok('the card opens the store', await holds('s.doors["d-store"].state === "open"'), await S());
+  await put([16.3, 7, 10.6], 1.57);
+  ok('the module lies there', (await S()).target?.id === 's-part', await S());
+  await use();
+  ok('taking it puts out the lights', await holds('s.items.includes("part") && s.flags.dark'), await S());
+  const on0 = (await S()).torch;
+  if (phone) await tap('[data-act="torch"]'); else await p.keyboard.press('f');
+  await p.waitForTimeout(300);
+  ok('the torch switches', (await S()).torch !== on0, await S());
+  if (on0) { if (phone) await tap('[data-act="torch"]'); else await p.keyboard.press('f'); }
+  await put([20.7, 7, 8.0], 0);
+  await p.waitForTimeout(700);
+  await fits('dark');
+
+  // hiding, power, fire door
+  await put([25.3, 7, 4.4], -2.3);
+  const hide = (await S()).target;
+  await use();
+  ok('hiding', await holds('s.hidden'), [hide, await S()]);
+  await p.waitForTimeout(400);
+  await fits('hidden');
+  await use();
+  ok('coming out again', await holds('!s.hidden'), await S());
+  await put([20.7, 7, 11.6], 3.14);
+  await use();
+  ok('the bolt of the fire door', await holds('s.flags.fireOpen'), await S());
+  await p.waitForTimeout(300);
+  await use();
+  ok('out on the deck', await holds('s.zone === "deck"') && await t.until(() => !document.querySelector('.ob-dark.on'), 5000), await S());
+  await put([11.0, 0, -6.1], 0);
+  await use();
+  ok('the power board opens', await shown('power'), await S());
+  await fits('power');
+  await tap('[data-line="light"]');
+  await tap('[data-line="cams"]');
+  ok('two lines get power', await tap('[data-act="apply"]') && await holds('s.flags.power && s.power.light && s.power.cams && !s.power.vent'), await S());
+
+  }
+  async function second() {
+  // the cabinet, held
+  await holds('s.goal === "toControl"');
+  await p.evaluate(() => { const O = window.__USE_APP.outbreak; Object.assign(O.game.state.flags, { 'met:saar': true, dark: true, fireOpen: true }); O.game.state.items.push('card', 'part'); });
+  await t.until(() => window.__USE_APP.outbreak.game.setPower(['light', 'cams']), 3000);
+  await p.waitForTimeout(600);
+  await put([20.7, 7, -11.6], 0, 'quarters');
+  ok('the cabinet waits for the module', (await S()).target?.id === 's-cabinet', await S());
+  const button = (type) => p.evaluate((n) => document.querySelector('.addon-root [data-act="use"]').dispatchEvent(new PointerEvent(n, { pointerId: 7, bubbles: true })), type);
+  if (phone) await button('pointerdown'); else await p.keyboard.down('e');
+  await holds('O.game.progress > 0.3');
+  await fits('work');
+  ok('holding the button repairs the line', await holds('s.flags.line && !s.items.includes("part")', 40000), [await S(), await p.evaluate(() => window.__USE_APP.outbreak.game.progress)]);
+  if (phone) await button('pointerup'); else await p.keyboard.up('e');
+
+  // caught, then leaving and going on
+  await p.evaluate(() => { const O = window.__USE_APP.outbreak, s = O.game.state; Object.assign(s.threat, { mode: 'chase', x: 20.7, z: -9.6 }); O.put([20.7, 7, -11.2], 3.14); });
+  await p.waitForTimeout(500);
+  await t.shot('chase');
+  ok('being caught costs time, not the game', await shown('caught') && (await S()).contacts === 1, await S());
+  await fits('caught');
+  await tap('[data-act="ok"]');
+  ok('waking up in the lobby', await holds('s.place === "lobby"') && await t.until(() => !document.querySelector('.ob-dark.on'), 5000), await S());
+  if (phone) await tap('[data-act="pause"]'); else await p.keyboard.press('Escape');
+  ok('the pause', await shown('pause'), await S());
+  await fits('pause');
+  await tap('[data-act="exit"]');
+  ok('back in the simulator', await t.ready('onshore') && await p.evaluate(() => !document.querySelector('.addon-root') && !window.__USE_APP.outbreak));
+  ok('the game can be continued', await enter() && await tap('[data-act="continue"]') && await holds('s.flags.line && s.items.includes("card")'), await p.evaluate(() => localStorage.getItem('use.dlc.outbreak')));
+
+  // the end
+  await put([10.4, 7, -3.4], 1.4, 'deck');
+  await p.waitForTimeout(600);
+  await use();
+  ok('the electrician at the door', await options('decide', 'in', 'go') && await holds('s.flags.decided'), await S());
+  await put([11.0, 7.03, -9.6], -1.57);
+  await p.waitForTimeout(300);
+  await use();
+  ok('the call to the shore', await options('tell', 'n22', 'end') && await shown('end'), await S());
+  await fits('end');
+  await tap('[data-act="exit"]');
+  ok('the simulator again', await t.ready('onshore'), t.errors);
+  }
+})().catch((e) => { console.error(e); process.exit(1); });

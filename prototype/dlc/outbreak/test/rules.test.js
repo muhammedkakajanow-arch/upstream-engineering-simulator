@@ -1,0 +1,76 @@
+// Saves, the board and the words of the episode.
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { createGame, newState, readSave } from '../engine/game.js';
+import { EPISODE as EP } from '../content/incident/episode1.js';
+import { createPlayer, DT } from './play.js';
+import { finish, untilPower } from './story.js';
+
+const words = (lang) => JSON.parse(readFileSync(new URL(`../locales/${lang}/incident.json`, import.meta.url), 'utf8'));
+
+describe('saves', () => {
+  it('a game goes on from a save as if it had not been left', () => {
+    const p = untilPower(['light', 'locks'], { all: true });
+    const save = p.log.filter((e) => e.type === 'checkpoint').pop().save;
+    const again = createPlayer(JSON.parse(JSON.stringify(save)));
+    expect(again.game.state.items).toEqual(p.game.state.items);
+    expect(again.game.state.flags.power).toBe(true);
+    expect(finish(again, 'out', 'n23tag')).toMatchObject({ trace: true, electrician: 'out' });
+  });
+  it('anything odd counts as no save and starts from the beginning', () => {
+    const good = newState(EP);
+    expect(readSave(EP, good)).toMatchObject({ zone: 'deck' });
+    for (const bad of [null, undefined, 5, 'x', [], {}, { ...good, format: 99 }, { ...good, episode: 'other' }, { ...good, at: [1, null, 2] }, { ...good, at: 'here' }, { ...good, doors: {} }, { ...good, power: { light: 1 } }, { ...good, flags: null }, { ...good, zone: 'moon' }, { ...good, t: 'late' }, { ...good, goal: 'toNowhere' }, { ...good, over: {} }]) {
+      expect([JSON.stringify(bad), readSave(EP, bad)]).toEqual([JSON.stringify(bad), null]);
+      expect(createGame(EP, bad).state.t).toBe(0);
+    }
+  });
+  it('the state is plain data', () => {
+    const s = untilPower(['light', 'locks']).game.state;
+    expect(JSON.parse(JSON.stringify(s))).toEqual(s);
+  });
+});
+
+describe('the board', () => {
+  it('has 22 people, and marks count only where evidence supports them', () => {
+    expect(EP.crew.length).toBe(EP.tags);
+    const p = untilPower(['light', 'locks'], { all: true }), g = p.game;
+    expect(g.mark('thiel', 'missing') && g.mark('rand', 'suspected') && g.mark('kool', 'healthy')).toBe(true);
+    expect(g.mark('nobody', 'ill') || g.mark('kool', 'dead')).toBe(false);
+    expect(g.facts('thiel')).toEqual(['thiel1', 'thiel2']);
+    expect(finish(p, 'in', 'n23')).toMatchObject({ marked: 2, known: EP.crew.filter((c) => c.proof).length });
+  });
+  it('the power board takes exactly two lines, and only after the lights went out', () => {
+    const p = createPlayer();
+    expect(p.game.setPower(['light', 'locks'])).toBe(false);
+    p.game.state.flags.dark = true;
+    for (const bad of [['light'], ['light', 'light'], ['light', 'locks', 'vent'], ['light', 'heat'], []]) expect(p.game.setPower(bad)).toBe(false);
+    expect(p.game.setPower(['light', 'locks'])).toBe(true);
+  });
+});
+
+describe('texts', () => {
+  for (const lang of ['en', 'ru']) it(lang + ': everything the episode names has its words', () => {
+    const w = words(lang), missing = [];
+    const need = (o, ...path) => { if (path.reduce((v, k) => (v === undefined ? v : v[k]), o) === undefined) missing.push(path.join('.')); };
+    for (const s of EP.spaces) need(w, 'place', s.id);
+    for (const g of Object.keys(EP.goals)) need(w, 'goal', g);
+    for (const s of EP.spots) { need(w, 'do', s.id); if (s.note) { need(w, 'note', s.note, 'title'); need(w, 'note', s.note, 'text'); } if (s.item) need(w, 'item', s.item, 'got'); for (const e of s.do || []) if (e.say) need(w, 'say', e.say); }
+    for (const x of EP.ways) need(w, 'do', x.id);
+    for (const e of EP.events) for (const d of e.do) { if (d.say) { need(w, 'say', d.say); need(w, 'who', d.by); } if (d.goal) need(w, 'goal', d.goal); if (d.item) need(w, 'item', d.item, 'got'); }
+    for (const c of EP.crew) { need(w, 'crew', c.id, 'name'); need(w, 'crew', c.id, 'job'); for (const f of c.facts || []) need(w, 'fact', f.id); }
+    for (const m of EP.marks) need(w, 'mark', m);
+    for (const l of EP.lines) { need(w, 'line', l, 'name'); need(w, 'line', l, 'gives'); }
+    for (const [id, t] of Object.entries(EP.talks)) {
+      const used = new Set();
+      for (const [n, node] of Object.entries(t.nodes)) { need(w, 'talk', id, n); need(w, 'who', node.by); used.add(n); for (const o of node.options) { need(w, 'talk', id, n + '_' + o.id); used.add(n + '_' + o.id); if (o.to && !t.nodes[o.to]) missing.push(id + ' leads to ' + o.to); } }
+      for (const k of Object.keys(w.talk[id])) if (!used.has(k)) missing.push('unused: talk.' + id + '.' + k);
+      for (const s of t.start) if (!t.nodes[s.node]) missing.push(id + ' starts at ' + s.node);
+    }
+    expect(missing).toEqual([]);
+  });
+  it('every step takes part in the story: no option leads nowhere, every conversation ends', () => {
+    for (const [id, t] of Object.entries(EP.talks)) for (const [n, node] of Object.entries(t.nodes)) expect([id, n, node.options.some((o) => !o.when)]).toEqual([id, n, true]);
+  });
+  it('a fixed step of the test is a fixed step of the game', () => { expect(DT).toBeLessThanOrEqual(0.1); });
+});

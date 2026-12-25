@@ -1,11 +1,21 @@
 {
  "about": "What the game uses of the simulator and the commit it was last checked against (docs/SYNC.md).",
- "checkedAgainst": "33886d8dd505cd3e14bfd9e4df997a5b932baea3",
+ "checkedAgainst": "7f09c381c31aba1bdc585346072cfb203f47bc15",
  "saveFormat": 1,
  "uses": {
   "src/core/addons.js": "entry of the add-on",
   "src/app/addons.js": "open(host), step, frame, close; the store under use.dlc.outbreak",
   "src/scene/shell.js": "load({ environment, guest, tracker }), setTime, the world interface at the top of that file",
-  "src/core/loadTracker.js": "createLoadTracker"
+  "src/core/loadTracker.js": "createLoadTracker",
+  "src/core/loadPlan.js": "planOf('offshore'): names and sizes of the files (host.js, FILES)",
+  "src/nav/navGrid.js": "decodeNavGrid, floorAt; the shape of a walking grid { cell, minX, minZ, nx, nz, ... }",
+  "src/scene/offshore/platform.js": "createPlatform: build, show, group, nav, lamps, figures (ids pf-crew-control-1, pf-crew-rigger-1, pf-crew-mechanic), applyTime, after, rest, resize, hero",
+  "src/scene/offshore/sea.js": "createSea",
+  "src/scene/offshore/layout.js": "PLATFORM_AT, PLATFORM_POSTS, SEA_LEVEL",
+  "src/scene/crew.js": "createCrew for the one in the corridor",
+  "src/scene/worldFx.js": "applyWorldFx, createPoolTexture, clearPools, setSea",
+  "src/nav/cameraDirector.js": "through scene.director: enterWalk, walker, input, look, setGrid, setThird, setFreeArea",
+  "public/assets3d/offshore/": "platform_*.glb and .json, platform_nav.bin, offshore_kit.glb; models/crew.glb, crew_hero.glb, detail_kit.glb",
+  "places on the platform": "jetty, lower deck, control room, switch room, door of the quarters (content/incident/episode1.js counts from the middle of the lower deck)"
  }
 }

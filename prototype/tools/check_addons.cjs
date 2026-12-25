@@ -2,7 +2,10 @@
 // out, failures on purpose, memory, and the training progress.
 //   npm run build && node tools/check_addons.cjs            normal build: failures of a made-up add-on
 //   USE_DIST=dist-outbreak node tools/check_addons.cjs      edition with the game: the same and the game itself
-const { start, ok, failed } = require('./check_kit.cjs');
+//   PART=faults or PART=game runs one half, so that both can run side by side
+const { start, ok, parts, failed } = require('./check_kit.cjs');
+
+const part = parts('faults,game');
 
 (async () => {
   const { open, close } = await start();
@@ -38,7 +41,7 @@ const { start, ok, failed } = require('./check_kit.cjs');
       } }; },
     });
   });
-  for (const fault of ['fetch', 'open', 'step', 'frame', 'picture']) {
+  for (const fault of part.includes('faults') ? ['fetch', 'open', 'step', 'frame', 'picture'] : ['frame']) {
     await t.p.evaluate((f) => { delete window.__USE_DIAG.addonError; window.__USE_APP.addons.open('test-' + f); }, fault);
     const back = await t.until(() => window.__USE_DIAG.addonError && !window.__USE_APP.addons.active, 20000) && await t.ready('onshore');
     const h = await home();
@@ -48,7 +51,12 @@ const { start, ok, failed } = require('./check_kit.cjs');
   t.errors.length = 0; // the failures above are reported on purpose
   await t.p.evaluate(() => { window.__USE_APP.addons.list.splice(0, window.__USE_APP.addons.list.length, ...window.__USE_APP.addons.list.filter((a) => !a.id.startsWith('test-'))); });
 
-  if (withGame) {
+  if (withGame && part.includes('game')) {
+    // left while it is still loading
+    await t.p.evaluate(() => document.querySelector('[data-addon="outbreak"]').click());
+    await t.until(() => document.querySelector('.addon-root [data-act="exit"]'), 20000);
+    await t.p.evaluate(() => document.querySelector('.addon-root [data-act="exit"]').click());
+    ok('leaving while it loads ends in the start page', await t.ready('onshore') && isHome(await home()), await home());
     for (let i = 0; i < 5; i++) {
       await t.p.evaluate(() => document.querySelector('[data-addon="outbreak"]').click());
       const inside = await t.until(() => window.__USE_APP.addons.running && window.__USE_APP.scene.environment === 'outbreak' && window.__USE_APP.scene.isReady(), 60000);

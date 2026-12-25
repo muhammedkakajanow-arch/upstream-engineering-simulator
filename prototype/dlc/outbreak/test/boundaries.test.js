@@ -1,5 +1,5 @@
 // The borders between the game and the simulator (docs/SYNC.md).
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 const root = new URL('../', import.meta.url).pathname;
@@ -20,6 +20,11 @@ describe('borders of the game', () => {
   });
   it('saves go through the store of the add-on, nothing reaches the training progress', () => {
     expect(code.filter((f) => /localStorage|sessionStorage|indexedDB/.test(read(f)))).toEqual([]);
+  });
+  it('every part of the simulator named in UPSTREAM.json is there, and host.js uses no other', () => {
+    const named = Object.keys(JSON.parse(read('UPSTREAM.json')).uses).filter((k) => /[/]/.test(k));
+    for (const k of named) expect(existsSync(new URL('../../../' + k, import.meta.url)), k).toBe(true);
+    for (const [, k] of read('host.js').matchAll(/from '\.\.\/\.\.\/([^']+)'/g)) expect(named).toContain(k);
   });
   it('nothing is fetched from the internet', () => {
     expect(code.filter((f) => /https?:\/\//.test(read(f)))).toEqual([]);
