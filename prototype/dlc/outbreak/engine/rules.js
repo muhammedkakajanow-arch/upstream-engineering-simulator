@@ -46,3 +46,10 @@ export function spaceAt(spaces, zone, x, y, z) {
   const hit = spaces.find((p) => p.zone === zone && x >= p.x[0] && x <= p.x[1] && z >= p.z[0] && z <= p.z[1] && (!p.y || (y >= p.y[0] && y <= p.y[1])));
   return hit ? hit.id : null;
 }
+
+/** One tree of words over another: what the second has replaces what the first has. */
+export function layered(a, b) {
+  const o = { ...a };
+  for (const [k, v] of Object.entries(b)) o[k] = v && typeof v === 'object' ? layered(a[k] || {}, v) : v;
+  return o;
+}

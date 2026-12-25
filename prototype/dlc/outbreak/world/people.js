@@ -95,6 +95,7 @@ export function createPeople({ episode, looks, buffer, pictures, material, tier,
   const me = join('player', { own: true }), lamp = hang(me, 'handR', lampShape(me.m.rig), material, 3);
   group.add(spots.mesh);
   let grab = null, sunk = 0;
+  const joined = new Set(cast.keys());
 
   const show = (a, on) => { a.here = on; a.body.mesh.visible = on; if (!on) for (const t of a.things) t.mesh.visible = false; };
   const M = new THREE.Matrix4();
@@ -128,6 +129,13 @@ export function createPeople({ episode, looks, buffer, pictures, material, tier,
       for (let i = 0; i < 60; i++) stepMotion(a.m, 0.05, { ...act, x: f.at[0], y: f.at[1], z: f.at[2] });
       solve(a.m);
       return a.body.points();
+    },
+    /** Another story in the same place, with people from the same crew. */
+    play(ep) {
+      const more = [...ep.people.map((f) => f.id), ...Object.keys(ep.movers)].find((id) => !joined.has(id));
+      if (more) throw new Error('nobody has made a figure of ' + more);
+      episode = ep;
+      for (const a of cast.values()) show(a, false);
     },
     /** The left hand of the player goes to something for a moment. at: place in the episode. */
     touch(at, seconds = 0.6) { grab = { at, left: seconds }; },

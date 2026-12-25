@@ -25,7 +25,7 @@
     "x-all": "There is nobody left to wait for. Marek and I are going down. Norden, you too."
   },
   "do": {
-    "spray": "Take the extinguisher", "aid": "Take the bandage", "cloud": "Cloud of powder", "x-boat": "Go to the master"
+    "spray": "Take the extinguisher", "aid": "Take the bandage", "cloud": "Cloud of powder", "x-boat": "Go aboard"
   },
   "refuse": { "behind": "You are not alone: wait for whoever follows you. Press again to leave without them." },
   "item": {

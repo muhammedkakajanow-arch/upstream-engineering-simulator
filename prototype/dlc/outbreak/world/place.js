@@ -190,6 +190,7 @@ export function createPlace({ renderer, episode, content, light, air, tierName, 
     screens.visible = false;
   }
   let clock = 0, dirty = true;
+  const taken = new Map();
   renderer.domElement.addEventListener('webglcontextrestored', restored);
   function restored() { setTimeout(paint, 0); }
   return {
@@ -203,6 +204,22 @@ export function createPlace({ renderer, episode, content, light, air, tierName, 
     inside(on) { within = on; common.uInside.value = own.uSky.value = on ? 1 : 0; },
     /** flags: of the rules; how much the place has suffered 0..1 */
     follow(flags, mess) { for (const l of later) l.on = Boolean(flags[l.when]); own.uMess.value = mess; trails.forEach(({ when }, i) => { own.uTrailOn.value[i] = flags[when] ? 1 : 0; }); },
+    /** What has been carried away, for the checks. */
+    get gone() { return [...taken].filter(([, t]) => t.gone).map(([k]) => k); },
+    /** A thing of a room that somebody carries away: every face within a hand of `at` goes, or comes back. */
+    take({ room, at }, gone) {
+      const key = room + at, i0 = index[room], faces = rooms[i0].geometry.index;
+      if (!taken.has(key)) {
+        const p = made.rooms[i0].pos, near = (i) => Math.abs(p[i * 3] - at[0]) < 0.16 && Math.abs(p[i * 3 + 2] - at[2]) < 0.16 && p[i * 3 + 1] > at[1] - 0.01 && p[i * 3 + 1] < at[1] + 0.62, list = [];
+        for (let i = 0; i < faces.count; i += 3) { const f = [0, 1, 2].map((k) => faces.getX(i + k)); if (f.every(near)) list.push([i, f]); }
+        taken.set(key, { list, gone: false });
+      }
+      const t = taken.get(key);
+      if (t.gone === gone) return;
+      t.gone = gone;
+      for (const [i, f] of t.list) f.forEach((v, k) => faces.setX(i + k, gone ? 0 : v));
+      faces.needsUpdate = true;
+    },
     /** eye: camera from the middle of the platform. calm: no flicker. dt 0: the lamps are there at once */
     update(dt, { eye, openness, calm }) {
       clock += dt;

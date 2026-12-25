@@ -18,7 +18,8 @@ import { createPlace, readAir } from './place.js';
 import { createQuarters, wallPieces } from './quarters.js';
 import { createDecks } from './deck.js';
 import { createDoors } from './doors.js';
-import { createBlanket, createBoard, createBoat, createItems } from './props.js';
+import { createBoat } from './boat.js';
+import { createBlanket, createBoard, createItems } from './props.js';
 
 const [AX, , AZ] = PLATFORM_AT;
 /** Light that comes from nowhere in the rooms: the eye gets used to the dark. */
@@ -30,14 +31,14 @@ export const PLACE = {
   reach: { minX: AX - 140, maxX: AX + 120, minZ: AZ - 120, maxZ: AZ + 180, minY: SEA_LEVEL, maxY: 60 },
 };
 
-export function createWorld(shell, { files, tracker, episode, words, onStage, reduced = false }) {
+export function createWorld(shell, { files, tracker, episode, stories = [episode], words, onStage, reduced = false }) {
   const { scene, camera, director, surface, tier, hemi, sun, sky } = shell;
   const root = new THREE.Group(), deck = new THREE.Group();
   root.name = 'outbreak';
   root.position.set(...PLATFORM_AT);
   root.add(deck);
   const kits = {}, eye = new THREE.Vector3(), ahead = new THREE.Vector3(), aim = new THREE.Vector3(), black = new THREE.Color(0x010203);
-  let left = false, platform = null, sea = null, quarters = null, place = null, dressing = null, doors = null, items = null, board = null, boat = null, cast = null, floor = null, decks = null, ladders = null, steel = null, walls = [];
+  let left = false, platform = null, sea = null, quarters = null, place = null, dressing = null, doors = null, items = null, board = null, boat = null, blanket = null, cast = null, floor = null, decks = null, ladders = null, steel = null, walls = [];
   let state = null, inside = false, lights = '', shut = '', solids = [], torchNow = 0, first = true, moves = {}, lens = null;
   // one light for the torch; it stays in the scene and only changes its strength, so that no shader is built again
   const torch = new THREE.SpotLight(0xfff0d2, 0, 26, 0.5, 0.62, 1.0);
@@ -93,12 +94,14 @@ export function createWorld(shell, { files, tracker, episode, words, onStage, re
     floor.minX += AX;
     floor.minZ += AZ;
     doors = { quarters: quarters.leaves, deck: createDoors(episode.doors.filter((d) => d.zone === 'deck'), steel) };
-    items = createItems(steel);
+    items = createItems(steel, stories);
     walls = [...wallPieces(episode.plan, inDoors).map(([axis, at, a, b, lo, hi]) => (axis === 'x' ? [[a, lo, at - 0.09], [b, hi, at + 0.09]] : [[at - 0.09, lo, a], [at + 0.09, hi, b]])),
       ...episode.plan.boxes.filter((b) => b.y + b.h > 1.4).map((b) => [[b.x[0], episode.plan.floor.y + b.y, b.z[0]], [b.x[1], episode.plan.floor.y + b.y + b.h, b.z[1]]])];
     cast = createPeople({ episode, looks: LOOKS, buffer, pictures, material: steel, tier, tierName: shell.tierName, fx: lit });
     root.add(cast.group);
-    quarters.group.add(...items.meshes, createBlanket({ x: [24.735, 26.12], z: [-12.58, -11.6], y: 7.5, points: cast.pointsOf('kool') }, steel));
+    blanket = createBlanket({ x: [24.735, 26.12], z: [-12.58, -11.6], y: 7.5, points: cast.pointsOf('kool') }, steel);
+    quarters.group.add(...items.meshes, blanket, items.dust);
+    deck.add(...items.outside);
     board = createBoard(episode.crew);
     boat = createBoat(steel, SEA_LEVEL);
     deck.add(doors.deck.mesh, board.mesh, boat.group, dressing.group);
@@ -142,6 +145,7 @@ export function createWorld(shell, { files, tracker, episode, words, onStage, re
   }
   function lamps() {
     const mode = !inside ? 'deck' : !state.flags.dark ? 'all' : state.power.light ? 'hall' : 'none';
+    for (const p of episode.spots) if (p.takes && state.zone === p.zone) place.take(p.takes, state.done.includes(p.id));
     place.follow(state.flags, state.flags.line ? 1 : state.flags.dark ? 0.6 : 0);
     dressing.follow(state.flags);
     if (mode === lights) return;
@@ -235,6 +239,7 @@ export function createWorld(shell, { files, tracker, episode, words, onStage, re
       if (!inside) { sea.update(clock); platform.after(dt, clock); platform.rest(clock); boat.update(dt, clock); dressing.update(clock, reduced, camera.position.y); }
       if (!state) return;
       if (inside) {
+        items.drift(dt, camera, torchNow);
         quarters.update(dt, { eye: [camera.position.x - AX, camera.position.y, camera.position.z - AZ], open, calm: reduced });
         hemi.intensity = FAINT + 0.09 * torchNow + (cam ? 0.55 : 0); // what the torch throws back from the walls; a camera sees more in the dark
       } else { doors.deck.update(dt, open); place.update(dt, { eye: [camera.position.x - AX, camera.position.y, camera.position.z - AZ], openness: () => 0, calm: reduced }); }
@@ -280,6 +285,7 @@ export function createWorld(shell, { files, tracker, episode, words, onStage, re
       if (was !== inside || at) { const p = state.watch ? episode.cams.find((c) => c.id === state.watch).at : at ? at.at : [state.at[0], state.at[1], state.at[2]]; if (inside) quarters.update(0, { eye: p, open, calm: reduced }); else place.update(0, { eye: p, openness: () => 0, calm: reduced }); }
       grid();
       items.update(state);
+      blanket.visible = !state.people.kool || state.people.kool.mode === 'bed';
       for (const d of Object.values(doors)) d.wedge(state.wedges);
       if (at) {
         director.clearAt = clearAt;
@@ -294,7 +300,13 @@ export function createWorld(shell, { files, tracker, episode, words, onStage, re
     get place() { return place; },
     /** Somebody pushes against a door. */
     push(id) { for (const d of Object.values(doors)) d.jolt(id); },
-    boat: (go) => (go ? boat.go() : boat.stop()),
+    /** The boat: true: it leaves; false: it is away; 'waits': it lies at the jetty. */
+    boat: (go) => (go === 'waits' ? boat.wait() : go ? boat.go() : boat.stop()),
+    get boatAt() { return boat.group.visible ? boat.group.position.toArray() : null; },
+    /** Another story in the same place (content/incident/survival.js): the same rooms, doors and ladders, other people and things. */
+    play(ep) { episode = ep; lights = shut = ''; cast.play(ep); for (const e of stories) for (const p of e.spots) if (p.takes) place.take(p.takes, false); },
+    /** A cloud of powder between the player and somebody. */
+    cloud: (from, to) => items.cloud(from, to),
     /** Where the player stands, as the rules count. */
     player() { const w = director.walker; return w ? { x: w.x - AX, y: w.y, z: w.z - AZ, yaw: w.yaw } : null; },
     /** Puts the player on a ladder; the walking of the simulator goes on when they have left it. end: 'foot' | 'top' */

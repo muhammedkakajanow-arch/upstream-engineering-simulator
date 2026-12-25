@@ -58,7 +58,7 @@ export function createRescuer({ care = true, saved = null } = {}) {
   function lead(id, talk, words) {
     for (let n = 0; n < 12 && !over() && !gone(id); n++) {
       enter();
-      if (S().people[id].mode !== 'follow') { if (!reach(talk)) return false; quiet(); if (!S().talk && !reach(talk)) return false; p.talk(words); if (care && !armed() && id === 'tan') p.goUse('x-spray3', { gait }); }
+      if (S().people[id].mode !== 'follow') { if (!reach(talk)) return false; quiet(); if (!S().talk && !reach(talk)) return false; p.talk(words); if (care && !armed() && id === 'tan') p.goUse('x-spray4', { gait }); }
       out();
       for (let i = 0; i < 40 && !gone(id) && !over() && ['out', 'aft'].includes(S().people[id].mode); i++) p.wait(0.2);
     }

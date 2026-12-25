@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { newState } from '../engine/game.js';
 import { holds, spaceAt } from '../engine/rules.js';
 import { EPISODE as EP } from '../content/incident/episode1.js';
+import { SURVIVAL } from '../content/incident/survival.js';
 import { makeLadder } from '../host.js';
 import { GRIDS } from './play.js';
 import { route } from './route.js';
@@ -11,23 +12,22 @@ import { finish, untilPower } from './story.js';
 describe('nobody can get stuck', () => {
   it('every place that can be used is within reach on foot or by a ladder, with all doors open', () => {
     const start = { deck: EP.start.at, quarters: EP.ways.find((w) => w.id === 'w-in').to.at };
-    for (const p of [...EP.spots, ...EP.ways]) {
-      const ok = [0.5, 0.9, 1.3, 1.8, 2.4, 3.5, 5].filter((n) => n < p.reach).some((near) => {
-        const y = [-17.6, 0, 7, 14].filter((v) => v <= p.at[1] + 0.1).pop();
-        const up = EP.ladders.find((l) => l.zone === p.zone && Math.abs(p.at[1] - 0.6 - l.top) < 0.6 && l.top > 14); // its floor begins where the ladder ends
-        const way = up ? route(GRIDS[p.zone], [...makeLadder(up).land.slice(0, 1), up.top, makeLadder(up).land[1]], [p.at[0], up.top, p.at[2]], near) : route(GRIDS[p.zone], start[p.zone], [p.at[0], y, p.at[2]], near);
-        const end = way && way[way.length - 1];
-        return end && Math.hypot(Math.hypot(end[0] - p.at[0], end[2] - p.at[2]), (p.at[1] - end[1] - 1.1) * 0.6) <= p.reach
-          && (p.when === undefined || ![].concat(p.when).some((c) => typeof c === 'string' && c.startsWith('in:') && c.slice(3) !== spaceAt(EP.spaces, p.zone, ...end)));
-      });
+    for (const p of [...EP.spots, ...EP.ways, ...SURVIVAL.spots.filter((x) => !EP.spots.some((o) => o.id === x.id))]) {
+      const y = [-17.6, 0, 7, 14].filter((v) => v <= p.at[1] + 0.1).pop(), grid = GRIDS[p.zone];
+      const up = EP.ladders.find((l) => l.zone === p.zone && Math.abs(p.at[1] - 0.6 - l.top) < 0.6 && l.top > 14); // its floor begins where the ladder ends
+      const must = [].concat(p.when || []).filter((c) => typeof c === 'string' && c.startsWith('in:')).map((c) => c.slice(3))[0], room = EP.spaces.find((x) => x.id === must && x.x[1] - x.x[0] < 12);
+      const within = (v, [a, b]) => Math.max(a + 0.5, Math.min(b - 0.5, v));
+      const fits = (way) => { const end = way && way[way.length - 1]; return Boolean(end) && Math.hypot(Math.hypot(end[0] - p.at[0], end[2] - p.at[2]), (p.at[1] - end[1] - 1.1) * 0.6) <= p.reach && (!must || must === spaceAt(EP.spaces, p.zone, ...end)); };
+      const ok = [0.5, 0.9, 1.3, 1.8, 2.4, 3.5, 5].filter((n) => n < p.reach).some((near) => fits(up ? route(grid, [...makeLadder(up).land.slice(0, 1), up.top, makeLadder(up).land[1]], [p.at[0], up.top, p.at[2]], near) : route(grid, start[p.zone], [p.at[0], y, p.at[2]], near))
+        || (room && fits(route(grid, start[p.zone], [within(p.at[0], room.x), y, within(p.at[2], room.z)], 0.35 * near)))); // from the right side of a wall
       expect([p.id, ok]).toEqual([p.id, true]);
     }
   });
   it('the task always has a place to point at, wherever the player is', () => {
-    for (const [goal, list] of Object.entries(EP.goals)) for (const space of EP.spaces) for (const items of [[], ['part']]) {
-      const s = { ...newState(EP), zone: space.zone, place: space.id, items };
+    for (const [ep, goal, list] of [EP, SURVIVAL].flatMap((e) => Object.entries(e.goals).map((g) => [e, ...g]))) for (const space of EP.spaces) for (const items of [[], ['part']]) {
+      const s = { ...newState(ep), zone: space.zone, place: space.id, items };
       const found = list.find((x) => holds(x.when, s));
-      expect([goal, space.id, Boolean(found && (found.at || found.way || found.dropped))]).toEqual([goal, space.id, true]);
+      expect([goal, space.id, Boolean(found && (found.at || found.way || found.dropped || found.who || found.exits))]).toEqual([goal, space.id, true]);
     }
   });
   it('a player who stands still is caught, loses the module where it happened and can go on', () => {

@@ -358,7 +358,7 @@ const threat = {
 };
 
 export const EPISODE = {
-  id: 'incident-1', crew: CREW, marks: MARKS, tags: 22,
+  id: 'incident-1', begins: 23 * 60 + 40, crew: CREW, marks: MARKS, tags: 22,
   start: { zone: 'deck', at: [-3.6, -17.6, -14], yaw: -1.57 },
   plan: { floor: PLAN, walls: WALLS, boxes: BOXES },
   spaces, doors, passages, ways, ladders, floors, spots, people, movers, cams, phones, events, goals, talks, threat, examine: ['tag23', 'part', 'card', 'pills'],

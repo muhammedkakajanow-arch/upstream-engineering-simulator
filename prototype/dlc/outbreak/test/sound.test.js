@@ -1,6 +1,7 @@
 // What reaches the ear, the voices, and that every place and every event of the episode has its sound (ROADMAP D3.4a).
 import { describe, expect, it } from 'vitest';
 import { EPISODE as EP } from '../content/incident/episode1.js';
+import { SURVIVAL } from '../content/incident/survival.js';
 import * as SOUND from '../content/incident/sound.js';
 import en from '../locales/en/incident.json';
 import ru from '../locales/ru/incident.json';
@@ -83,7 +84,7 @@ describe('voices without words', () => {
     expect(Math.max(...rand)).toBeLessThanOrEqual(1);
   });
   it('everybody who speaks has one', () => {
-    const by = new Set([...Object.values(EP.talks).flatMap((t) => Object.values(t.nodes).map((n) => n.by)), ...EP.events.flatMap((e) => (e.do || []).filter((d) => d.say).map((d) => d.by))]);
+    const by = new Set([...[EP, SURVIVAL].flatMap((e) => Object.values(e.talks)).flatMap((t) => Object.values(t.nodes).map((n) => n.by)), ...[...EP.events, ...SURVIVAL.events].flatMap((e) => (e.do || []).filter((d) => d.say).map((d) => d.by))]);
     for (const id of by) if (id !== 'self') expect([id, Boolean(SOUND.VOICES[id])]).toEqual([id, true]);
   });
 });
@@ -99,12 +100,12 @@ describe('the sound of the place', () => {
     for (const m of SOUND.MACHINES) expect([m.bed, BEDS.includes(m.bed), spaceAt(EP.spaces, 'deck', ...m.at)]).toEqual([m.bed, true, m.place]);
   });
   it('every sound that the rules can ask for is there', () => {
-    const asked = [...EP.spots, ...EP.events].flatMap((e) => (e.do || []).filter((d) => d.sound).map((d) => d.sound));
-    for (const id of [...asked, ...Object.values(SOUND.FAR).flat(), 'alarm', 'handle', 'door', 'chase', 'lost', 'listen', 'work', 'step', 'heavy']) if (id !== 'fan') expect([id, NAMES.includes(id)]).toEqual([id, true]);
+    const asked = [...EP.spots, ...EP.events, ...SURVIVAL.spots, ...SURVIVAL.events].flatMap((e) => (e.do || []).filter((d) => d.sound).map((d) => d.sound));
+    for (const id of [...asked, ...Object.values(SOUND.FAR).flat(), 'alarm', 'handle', 'door', 'chase', 'lost', 'listen', 'work', 'step', 'heavy', 'spray', 'broken', 'pant', 'hurt', 'hum', 'horn']) if (id !== 'fan') expect([id, NAMES.includes(id)]).toEqual([id, true]);
     for (const id of NAMES) for (const [o, e] of hits(id, id === 'step' ? { floor: 'wet', foot: 1 } : true)) expect([id, o.gain > 0, o.dur > 0, Boolean(o.freq || o.tone), e.v]).toEqual([id, true, true, true, 1]);
   });
   it('what matters can be heard from a phone, which gives nothing low', () => {
-    for (const id of ['heavy', 'handle', 'door', 'chase', 'lost', 'listen', 'knock', 'cough', 'alarm', 'beat', 'blackout', 'bolt', 'hatch']) expect([id, hits(id, true).some(([o]) => (o.tone || o.freq) >= 380)]).toEqual([id, true]);
+    for (const id of ['heavy', 'handle', 'door', 'chase', 'lost', 'listen', 'knock', 'cough', 'alarm', 'beat', 'blackout', 'bolt', 'hatch', 'spray', 'broken', 'pant', 'hurt', 'hum', 'horn']) expect([id, hits(id, true).some(([o]) => (o.tone || o.freq) >= 380)]).toEqual([id, true]);
   });
   it('steps sound like the floor', () => {
     const air = createScene(EP, SOUND);

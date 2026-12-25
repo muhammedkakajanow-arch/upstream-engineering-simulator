@@ -1,14 +1,21 @@
 {
  "title": "OUTBREAK: Offshore Incident",
+  "modes": {
+    "investigation": { "name": "Investigation", "lead": "Look for evidence, decide whom to trust, hide. There is time, but nothing is certain." },
+    "survival": { "name": "Survival", "lead": "The vessel waits ten minutes. Four people are still inside. Run, wedge doors, bring them out." },
+    "best": "Best result: {n} of {all} on board", "back": "Choose another way to play"
+  },
+  "rescue": { "title": "Whom to look for: the arrow shows the way", "safe": "on the way to the vessel", "lost": "did not come out", "now": "looking for them", "inside": "still there", "strength": "Strength: {n} of {all}" },
  "fiction": "This story is fiction. It is not training, not medical information and not a safety instruction.",
  "exit": "Back to the simulator",
  "close": "Close",
  "start": {
-  "lead": "Norden is a comms technician. A platform at sea has been silent for six days. The vessel leaves, and nobody comes to meet you.",
+  "lead": "A platform at sea has been silent for six days. Norden comes to repair the line, and nobody is there to meet them.",
   "touch": "Left thumb: walk. Drag anywhere: look around. The yellow button uses what is in front of you. There are no weapons: be quiet, close doors, hide.",
-  "keys": "W A S D: walk. Drag with the mouse: look around. E: use or hold. Q: wedge. Shift: run. C: quiet. F: torch. N: notebook. V: view from behind. Esc: pause. There are no weapons: be quiet, close doors, hide.",
+  "keys": "W A S D: walk. Drag with the mouse: look around. E: use or hold. Q: wedge or powder. Shift: run. C: quiet. F: torch. N: notebook. V: view from behind. Esc: pause. There are no weapons: be quiet, close doors, hide.",
   "loading": "Loading the platform: {n}%",
-  "new": "Start the episode",
+  "goLeft": "Continue: {place}, {n} left",
+  "new": "Start",
   "over": "Start from the beginning",
   "go": "Continue: {place}, {n} min"
  },

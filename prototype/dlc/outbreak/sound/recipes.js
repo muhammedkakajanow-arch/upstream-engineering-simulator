@@ -50,6 +50,19 @@ export function createRecipes({ hit, chance }) {
     slip: (e) => { hit({ freq: 900, to: 400, dur: 0.3, gain: 0.7, type: 'bandpass' }, e); hit({ freq: 300, dur: 0.3, gain: 1.4, delay: 0.22 }, e); },
     static: (e) => { hit({ freq: 3200, dur: 0.9, gain: 0.3, type: 'bandpass', q: 0.6, bright: true, rise: 0.02 }, e); hit({ tone: 100, dur: 0.8, gain: 0.06, wave: 'square' }, e); },
     sob: (e) => { for (const [d, f] of [[0, 430], [0.3, 470], [0.52, 440], [1.1, 390]]) { hit({ tone: f, to: f * 0.82, dur: 0.2, gain: 0.05, wave: 'triangle', delay: d, rise: 0.05 }, e); hit({ freq: 1300, dur: 0.16, gain: 0.2, type: 'bandpass', q: 1.2, delay: d + 0.12, rise: 0.05, bright: true }, e); } },
+    // ---- Survival
+    /** A red bottle: the lever, then powder under pressure that runs dry. */
+    spray: (e) => { hit({ freq: 1500, dur: 0.05, gain: 0.5, type: 'bandpass', q: 2 }, e); hit({ freq: 2600, to: 1500, type: 'bandpass', q: 0.5, dur: 1.5, gain: 0.75, delay: 0.05, rise: 0.04, bright: true }, e); hit({ freq: 620, dur: 1.2, gain: 0.5, delay: 0.05, rise: 0.05 }, e); },
+    /** Four tones of a song that nobody finishes. */
+    hum: (e) => { for (const [d, f, l] of [[0, 294, 0.5], [0.55, 349, 0.45], [1.05, 330, 0.45], [1.55, 262, 0.95]]) { hit({ tone: f, dur: l, gain: 0.07, wave: 'triangle', delay: d, rise: 0.12 }, e); hit({ tone: f * 2.01, dur: l, gain: 0.02, delay: d, rise: 0.14 }, e); } },
+    /** A lock that gives way. */
+    broken: (e) => { hit({ freq: 300, dur: 0.3, gain: 1.6 }, e); hit({ freq: 1900, dur: 0.12, gain: 0.8, type: 'bandpass', q: 1.4, delay: 0.03 }, e); ring(e, 205, 0.12, 0.9, 0.05); hit({ freq: 420, dur: 0.35, gain: 1.1, delay: 0.32 }, e); },
+    /** Out of breath. */
+    pant: (e) => { for (let i = 0; i < 4; i++) { hit({ freq: 1500, dur: 0.24, gain: 0.3, type: 'bandpass', q: 0.9, delay: i * 0.62, rise: 0.1, bright: true }, e); hit({ freq: 900, dur: 0.28, gain: 0.34, type: 'bandpass', q: 0.9, delay: i * 0.62 + 0.29, rise: 0.08 }, e); } },
+    /** A hand that one tears off. */
+    hurt: (e) => { hit({ freq: 340, dur: 0.24, gain: 1.4 }, e); hit({ freq: 1500, to: 600, dur: 0.34, gain: 0.5, type: 'bandpass', delay: 0.06, bright: true }, e); hit({ tone: 146, to: 80, dur: 0.6, gain: 0.25, wave: 'triangle' }, e); },
+    /** The horn of the boat, heard through steel or over the water. */
+    horn: (e) => { for (const [f, g] of [[185, 0.16], [233, 0.12], [370, 0.05]]) hit({ tone: f, dur: 2.4, gain: g, wave: 'triangle', rise: 0.12 }, e); hit({ freq: 700, dur: 2.2, gain: 0.12, type: 'bandpass', q: 1, rise: 0.2 }, e); },
     // ---- far away
     clank: (e) => { hit({ freq: 700, dur: 0.12, gain: 0.5, type: 'bandpass' }, e); ring(e, some(190, 330), 0.09, 1.6); },
     thud: (e) => { hit({ freq: 300, dur: 0.5, gain: 1.2 }, e); ring(e, some(110, 150), 0.09, 1.3, 0.02); },

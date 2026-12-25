@@ -2,11 +2,13 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { createGame, newState, readSave } from '../engine/game.js';
+import { layered } from '../engine/rules.js';
 import { EPISODE as EP } from '../content/incident/episode1.js';
+import { SURVIVAL } from '../content/incident/survival.js';
 import { createPlayer, DT } from './play.js';
 import { finish, untilPower } from './story.js';
 
-const words = (lang) => JSON.parse(readFileSync(new URL(`../locales/${lang}/incident.json`, import.meta.url), 'utf8'));
+const words = (lang, name = 'incident') => JSON.parse(readFileSync(new URL(`../locales/${lang}/${name}.json`, import.meta.url), 'utf8')), MODES = { investigation: EP, survival: SURVIVAL };
 
 describe('saves', () => {
   it('a game goes on from a save as if it had not been left', () => {
@@ -50,10 +52,10 @@ describe('the board', () => {
 });
 
 describe('texts', () => {
-  for (const lang of ['en', 'ru']) it(lang + ': everything the episode names has its words', () => {
-    const w = words(lang), missing = [];
+  for (const lang of ['en', 'ru']) for (const [mode, EP] of Object.entries(MODES)) it(`${lang}, ${mode}: everything the episode names has its words`, () => {
+    const w = mode === 'survival' ? layered(words(lang), words(lang, 'survival')) : words(lang), missing = [];
     const need = (o, ...path) => { if (path.reduce((v, k) => (v === undefined ? v : v[k]), o) === undefined) missing.push(path.join('.')); };
-    const known = Object.fromEntries(['if', 'flag', 'set', 'item', 'take', 'goal', 'say', 'by', 'sound', 'at', 'reach', 'scene', 'power', 'door', 'open', 'threat', 'unless', 'calm', 'checkpoint', 'note', 'kit', 'n', 'trust', 'add', 'who', 'mode', 'to', 'zone', 'ring', 'hide', 'tip', 'end'].map((k) => [k, 1])); // what engine/game.js can do
+    const known = Object.fromEntries(['if', 'flag', 'set', 'item', 'take', 'goal', 'say', 'by', 'sound', 'at', 'reach', 'scene', 'power', 'door', 'open', 'threat', 'unless', 'calm', 'checkpoint', 'note', 'kit', 'n', 'trust', 'add', 'who', 'mode', 'to', 'zone', 'ring', 'hide', 'tip', 'end', 'heal'].map((k) => [k, 1])); // what engine/game.js can do
     function effects(list) {
       for (const d of list || []) {
         for (const k of Object.keys(d)) if (!known[k]) missing.push('effect ' + k);
@@ -68,7 +70,7 @@ describe('texts', () => {
     }
     for (const s of EP.spaces) need(w, 'place', s.id);
     for (const g of Object.keys(EP.goals)) need(w, 'goal', g);
-    for (const s of EP.spots) { need(w, 'do', s.id); if (s.why) need(w, 'refuse', s.why); if (s.person) need(w, 'who', s.person); effects(s.do); if (s.note) { need(w, 'note', s.note, 'title'); need(w, 'note', s.note, 'text'); } if (s.item) need(w, 'item', s.item, 'got'); for (const e of s.do || []) if (e.say) need(w, 'say', e.say); }
+    for (const s of EP.spots) { need(w, 'do', s.label || s.id); if (s.why) need(w, 'refuse', s.why); if (s.person) need(w, 'who', s.person); effects(s.do); if (s.note) { need(w, 'note', s.note, 'title'); need(w, 'note', s.note, 'text'); } if (s.item) need(w, 'item', s.item, 'got'); for (const e of s.do || []) if (e.say) need(w, 'say', e.say); }
     for (const x of EP.ways) need(w, 'do', x.id);
     for (const c of EP.cams) need(w, 'cam', c.id);
     for (const i of EP.examine) need(w, 'item', i, 'look');
@@ -88,7 +90,7 @@ describe('texts', () => {
     expect(missing).toEqual([]);
   });
   it('every step takes part in the story: no option leads nowhere, every conversation ends', () => {
-    for (const [id, t] of Object.entries(EP.talks)) for (const [n, node] of Object.entries(t.nodes)) expect([id, n, node.options.some((o) => !o.when)]).toEqual([id, n, true]);
+    for (const [id, t] of [EP, SURVIVAL].flatMap((e) => Object.entries(e.talks))) for (const [n, node] of Object.entries(t.nodes)) expect([id, n, node.options.some((o) => !o.when)]).toEqual([id, n, true]);
   });
   it('a fixed step of the test is a fixed step of the game', () => { expect(DT).toBeLessThanOrEqual(0.1); });
 });

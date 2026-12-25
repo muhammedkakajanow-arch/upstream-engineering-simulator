@@ -5,7 +5,7 @@ import css from './style.css?inline';
 const h = (tag, props = {}, ...kids) => { const el = document.createElement(tag); for (const [k, v] of Object.entries(props)) if (k === 'data') Object.assign(el.dataset, v); else if (k.startsWith('aria-') || k === 'role') el.setAttribute(k, v); else el[k] = v; el.append(...kids.filter((x) => x !== null && x !== undefined && x !== false)); return el; };
 const ICON = {
   way: 'M12 3l7 16-7-4-7 4z', torch: 'M8 3h8v5l-2 3v10h-4V11L8 8zM8 7h8', run: 'M14 4a1.6 1.6 0 1 0 .1 0M6 12l4-4 4 2 1 4 4 1M11 13l-2 4-5 1M14 14l1 6', quiet: 'M4 13h3l4 4V7L7 11H4zM15 9l5 6M20 9l-5 6',
-  wedge: 'M3 18h18L21 9zM8 18v-2M13 18v-4', pause: 'M8 5v14M16 5v14', book: 'M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM9 9h6M9 13h6',
+  wedge: 'M3 18h18L21 9zM8 18v-2M13 18v-4', spray: 'M9 9h6a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V10a1 1 0 0 1 1-1zM12 9V6M9 5h5M14 5l5-2M8 14h8', people: 'M8 11a3 3 0 1 0-.1 0M2 20c0-4 2-6 6-6s6 2 6 6M16 5a3 3 0 0 1 0 6M17 14c3 .4 5 2.4 5 6', aid: 'M4 8h16v11H4zM9 8V5h6v3M12 11v5M9.5 13.5h5', pause: 'M8 5v14M16 5v14', book: 'M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM9 9h6M9 13h6',
 };
 function icon(name) {
   const t = document.createElement('template');
@@ -13,8 +13,10 @@ function icon(name) {
   return t.content.firstChild;
 }
 
-/** words(): { ui, ep }. on: what the buttons do. */
-export function createUi({ root, words, reduced, on }) {
+const clock = (t) => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
+
+/** words(): { ui, ep, titles } of the present language and way to play. modes: [id]. on: what the buttons do. */
+export function createUi({ root, words, modes, reduced, on }) {
   const U = () => words().ui, E = () => words().ep;
   const fill = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => v[k]);
   const el = {
@@ -25,15 +27,18 @@ export function createUi({ root, words, reduced, on }) {
   };
   const key = (name) => h('button', { type: 'button', data: { act: name } }, icon(name), h('span'));
   const buttons = { act: h('button', { type: 'button', className: 'ob-act', hidden: true, data: { act: 'use' } }, el.prog, el.actText), torch: key('torch'), run: key('run'), quiet: key('quiet') };
-  buttons.alt = h('button', { type: 'button', className: 'ob-alt', hidden: true, data: { act: 'alt' }, onclick: () => on.alt() }, icon('wedge'), el.altText);
+  buttons.alt = h('button', { type: 'button', className: 'ob-alt', hidden: true, data: { act: 'alt' }, onclick: () => on.alt() }, icon('wedge'), icon('spray'), el.altText);
   buttons.torch.append(h('span', { className: 'ob-charge' }, el.charge));
   const top = h('button', { type: 'button', data: { act: 'pause' }, onclick: () => on.pause() }, icon('pause')), book = h('button', { type: 'button', data: { act: 'notebook' }, onclick: () => on.notebook() }, icon('book'));
   for (const b of [top, book]) b.firstChild.style.cssText = 'width:24px;height:24px;display:block;margin:auto';
   el.stick = h('div', { className: 'ob-stick' }, el.knob);
   const way = h('div', { className: 'ob-way' }, el.arrow, el.far);
+  // Survival: what one has left
+  const left = { time: h('b'), strength: h('span', { className: 'ob-strength' }), breath: h('i'), aboard: h('b'), kit: h('span', { className: 'ob-kit' }) };
+  const strip = h('div', { className: 'ob-strip', hidden: true }, left.time, left.strength, h('span', { className: 'ob-breath' }, left.breath), h('span', { className: 'ob-aboard' }, icon('people'), left.aboard), left.kit);
   const hud = h('div', { hidden: true },
-    h('div', { className: 'ob-top' }, h('div', { className: 'ob-goal' }, way, h('div', {}, el.goalText, el.place)), h('div', { className: 'ob-icons' }, book, top)),
-    el.watch, el.say, el.stick, h('div', { className: 'ob-keys' }, buttons.alt, buttons.act, buttons.quiet, buttons.run, buttons.torch), el.toast);
+    h('div', { className: 'ob-top' }, h('div', { className: 'ob-side' }, h('div', { className: 'ob-goal' }, way, h('div', {}, el.goalText, el.place)), strip, el.watch), h('div', { className: 'ob-icons' }, book, top)),
+    el.say, el.stick, h('div', { className: 'ob-keys' }, buttons.alt, buttons.act, buttons.quiet, buttons.run, buttons.torch), el.toast);
   // the screen of the cameras: the time goes on while one looks
   const cams = h('div', { className: 'ob-cams', hidden: true }, h('div', { className: 'ob-camhead' }, el.camName, el.camTime), el.camKeys);
   const layer = h('div'); // pages, panels and talks
@@ -47,17 +52,24 @@ export function createUi({ root, words, reduced, on }) {
   const btn = (text, act, fn, main = false, more = {}) => h('button', { type: 'button', className: 'ob-btn' + (main ? ' main' : ''), textContent: text, data: { act }, onclick: fn, ...more });
   const card = (cls, ...kids) => h('div', { className: 'ob-page' + (cls === 'start' ? ' start' : '') }, h('div', { className: 'ob-card' + (cls === 'wide' ? ' wide' : ''), role: 'dialog', 'aria-modal': 'true' }, ...kids));
 
-  const start = { share: 0, ready: false, save: null };
+  const start = { share: 0, ready: false, saves: {}, best: null };
   const drawStart = () => {
     const touch = matchMedia('(pointer: coarse)').matches, bar = h('i');
     bar.style.transform = `scaleX(${start.share})`;
-    return card('start', h('h1', {}, h('small', { textContent: U().title }), E().title), h('p', { textContent: U().start.lead }), h('p', { className: 'ob-soft', textContent: touch ? U().start.touch : U().start.keys }),
+    // each way to play has a save of its own
+    const way = (m) => {
+      const s = start.saves[m], T = U().modes[m], best = m === 'survival' && start.best;
+      return h('section', { className: 'ob-mode', data: { mode: m } }, h('h2', {}, h('small', { textContent: T.name }), words().titles[m]), h('p', { textContent: T.lead }),
+        best && h('p', { className: 'ob-soft', textContent: fill(U().modes.best, { n: best.saved.length, all: best.all }) + (best.how === 'boat' ? ' · ' + clock(best.late) : '') }),
+        h('div', { className: 'ob-row' },
+          s && btn(fill(s.left === null ? U().start.go : U().start.goLeft, { place: E().place[s.place] || '', n: s.left === null ? s.minutes : clock(s.left) }), 'continue', () => on.start(m, true), true, { disabled: !start.ready }),
+          btn(s ? U().start.over : U().start.new, 'new', () => on.start(m, false), !s, { disabled: !start.ready })));
+    };
+    return card('start', h('h1', { textContent: U().title }), h('p', { textContent: U().start.lead }),
       !start.ready && h('div', {}, h('div', { className: 'ob-bar' }, bar), h('p', { className: 'ob-soft', textContent: fill(U().start.loading, { n: Math.round(start.share * 100) }) })),
-      h('div', { className: 'ob-row' },
-        start.save && btn(fill(U().start.go, { place: E().place[start.save.place] || '', n: start.save.minutes }), 'continue', () => on.start(true), true, { disabled: !start.ready }),
-        btn(start.save ? U().start.over : U().start.new, 'new', () => on.start(false), !start.save, { disabled: !start.ready }),
-        btn(U().exit, 'exit', () => on.exit())),
-      h('p', { className: 'ob-soft', textContent: U().fiction, style: 'margin-top:14px' }));
+      h('div', { className: 'ob-modes' }, ...modes.map(way)),
+      h('div', { className: 'ob-row' }, btn(U().exit, 'exit', () => on.exit())),
+      h('p', { className: 'ob-soft', textContent: touch ? U().start.touch : U().start.keys, style: 'margin-top:14px' }), h('p', { className: 'ob-soft', textContent: U().fiction }));
   };
   const text = (title, body, act, fn, extra) => card('', h('h2', { textContent: title }), h('p', { className: 'ob-text', textContent: body }), extra, h('div', { className: 'ob-row' }, btn(act, 'ok', fn, true)));
 
@@ -91,11 +103,16 @@ export function createUi({ root, words, reduced, on }) {
     return card('', view);
   }
   function drawNotebook(game) {
-    const s = game.state, view = h('div');
-    const list = () => view.replaceChildren(h('h2', { textContent: U().notebook.title }), h('p', { textContent: s.goal ? E().goal[s.goal] : '' }),
-      h('p', { className: 'ob-soft', textContent: s.items.length || s.kit.wedge ? U().notebook.items : U().notebook.none }),
+    const s = game.state, view = h('div'), rules = game.episode.rules || {}, kit = ['wedge', 'spray', 'aid'].filter((k) => s.kit[k] > 0);
+    // Survival: who is still inside, and whom the arrow shows
+    const people = () => rules.rescue && h('div', {}, h('p', { className: 'ob-soft', textContent: U().rescue.title }), h('div', { className: 'ob-who' }, ...rules.rescue.map((id) => {
+      const is = s.flags['safe:' + id] ? 'safe' : s.flags['lost:' + id] ? 'lost' : s.aim === id ? 'now' : 'inside';
+      return h('button', { type: 'button', data: { act: 'aim', person: id, is }, disabled: is === 'safe' || is === 'lost', 'aria-pressed': String(is === 'now'), onclick: () => { on.aim(id); list(); } }, h('b', { textContent: E().crew[id].name }), h('small', { textContent: U().rescue[is] }));
+    })));
+    const list = () => view.replaceChildren(h('h2', { textContent: U().notebook.title }), h('p', { textContent: s.goal ? E().goal[s.goal] : '' }), ...[people()].filter(Boolean),
+      h('p', { className: 'ob-soft', textContent: s.items.length || kit.length ? U().notebook.items : U().notebook.none }),
       h('div', { className: 'ob-bag' }, ...s.items.map((i) => (E().item[i].look ? h('button', { type: 'button', data: { act: 'item', item: i }, textContent: E().item[i].name, onclick: () => { on.examine(i); view.replaceChildren(h('h2', { textContent: E().item[i].name }), h('p', { className: 'ob-text', textContent: E().item[i].look }), btn(U().notebook.back, 'back', list, true)); } }) : h('span', { textContent: E().item[i].name }))),
-        s.kit.wedge > 0 && h('span', { textContent: E().item.wedge.name + ' × ' + s.kit.wedge })),
+        ...kit.map((k) => h('span', { textContent: E().item[k].name + ' × ' + s.kit[k] }))),
       h('div', { className: 'ob-row' }, ...s.notes.map((n) => btn(E().note[n].title, 'note', () => { view.replaceChildren(h('h2', { textContent: E().note[n].title }), h('p', { className: 'ob-text', textContent: E().note[n].text }), btn(U().notebook.back, 'back', list, true)); })), btn(U().close, 'ok', () => on.close(), true)));
     list();
     return card('', view);
@@ -104,7 +121,13 @@ export function createUi({ root, words, reduced, on }) {
     const T = E().end, row = (t) => h('li', { textContent: t }), names = (list) => ({ names: list.map((id) => E().crew[id].name).join(', ') });
     return card('', h('h2', { textContent: T.title }), h('p', { textContent: T[r.electrician] }), h('p', { textContent: T['c' + r.count] }),
       h('ul', { className: 'ob-facts' }, row(r.trace ? T.trace : T.noTrace), r.saved.length > 0 && row(fill(T.saved, names(r.saved))), r.lost.length > 0 && row(fill(T.lost, names(r.lost))), r.alone.includes('santos') && row(T.alone), row(fill(T.marks, { n: r.marked, all: r.known })), row(fill(T.contacts, { n: r.contacts })), row(fill(T.time, { n: r.minutes }))),
-      h('div', { className: 'ob-row' }, btn(T.again, 'new', () => on.start(false), true), btn(U().exit, 'exit', () => on.exit())));
+      h('div', { className: 'ob-row' }, btn(T.again, 'new', () => on.start('investigation', false), true), btn(U().modes.back, 'modes', () => on.modes()), btn(U().exit, 'exit', () => on.exit())));
+  }
+  function drawRescue(r) {
+    const T = E().end, row = (t) => h('li', { textContent: t }), names = (list) => ({ names: list.map((id) => E().crew[id].name).join(', ') }), late = r.how === 'late';
+    return card('', h('h2', { textContent: late ? T.titleLate : T.title }), h('p', { textContent: late ? T.late : r.saved.length === r.all ? T.all : r.saved.length ? T.some : T.none }),
+      h('ul', { className: 'ob-facts' }, r.saved.length > 0 && row(fill(T.saved, names(r.saved))), r.lost.length > 0 && row(fill(T.lost, names(r.lost))), r.left.length > 0 && row(fill(T.left, names(r.left))), r.flags.includes('told:odell') && row(T.odell), !late && row(fill(T.time, { n: clock(r.late) })), row(fill(T.contacts, { n: r.contacts })), r.rewinds > 0 && row(fill(T.rewinds, { n: r.rewinds }))),
+      h('div', { className: 'ob-row' }, btn(T.again, 'new', () => on.start('survival', false), true), btn(U().modes.back, 'modes', () => on.modes()), btn(U().exit, 'exit', () => on.exit())));
   }
 
   // ------------------------------------------------------------------ radio, captions, notices
@@ -133,7 +156,9 @@ export function createUi({ root, words, reduced, on }) {
     board(game, onMark) { open('board', () => drawBoard(game, onMark)); },
     power(game) { open('power', () => drawPower(game)); },
     notebook(game) { open('notebook', () => drawNotebook(game)); },
-    end(r) { open('end', () => drawEnd(r)); },
+    end(r) { open('end', () => (r.mode === 'survival' ? drawRescue(r) : drawEnd(r))); },
+    /** Somebody has got hold of the player for a moment. */
+    hurt() { el.edge.classList.remove('hit'); void el.edge.offsetWidth; el.edge.classList.add('hit'); },
     caught(lost, last) { const T = E().caught; open('caught', () => text(T.title, [T.text, lost && T.lost, last && T.again].filter(Boolean).join('\n\n'), T.go, () => on.wake())); },
     rewind() { const T = E().rewind; open('caught', () => text(T.title, T.text, T.go, () => on.wake())); },
     talk({ id, node, by, options }) {
@@ -161,7 +186,7 @@ export function createUi({ root, words, reduced, on }) {
       el.camKeys.replaceChildren(...list.map((c, i) => b(String(i + 1), 'cam', () => on.cam(c.id), { data: { act: 'cam', cam: c.id }, 'aria-label': E().cam[c.id], 'aria-pressed': String(c.id === now) })),
         b(U().cams.ring, 'ring', () => on.ring(), { disabled: ringing }), b(U().cams.leave, 'camsoff', () => on.cam(null)));
     },
-    /** Once per picture. s: { goal, place, guide: { angle, far, up } | null, target, progress, torch, charge, hidden, danger, watch } */
+    /** Once per picture. s: { goal, place, guide: { angle, far, up } | null, target, alt: { kind, label } | null, rescue: what is left in Survival | null, progress, torch, charge, hidden, danger, watch } */
     update(s, dt) {
       el.say.hidden = Boolean(shown); // a page or a talk first, the radio goes on afterwards
       if (!shown && (line ? (lineLeft -= dt) <= 0 : queue.length)) nextLine();
@@ -175,10 +200,26 @@ export function createUi({ root, words, reduced, on }) {
       const t = s.target;
       buttons.act.hidden = !t;
       if (t) { set(el.actText, t.label); }
-      buttons.alt.hidden = !(t && t.altLabel);
+      buttons.alt.hidden = !s.alt;
       page.classList.toggle('two', !buttons.alt.hidden);
       buttons.act.classList.toggle('locked', Boolean(t && t.locked && !t.wedged));
-      if (t && t.altLabel) set(el.altText, t.altLabel);
+      if (s.alt) { set(el.altText, s.alt.label); if (buttons.alt.dataset.kind !== s.alt.kind) { buttons.alt.dataset.kind = s.alt.kind; ['wedge', 'spray'].forEach((k, i) => buttons.alt.children[i].toggleAttribute('hidden', k !== s.alt.kind)); } }
+      strip.hidden = !s.rescue;
+      if (s.rescue) {
+        const r = s.rescue, kit = ['spray', 'aid', 'wedge'].filter((k) => r.kit[k] > 0), key = r.health + '/' + r.most + kit.map((k) => k + r.kit[k]).join();
+        set(left.time, clock(r.left));
+        strip.classList.toggle('late', r.left < 120);
+        strip.classList.toggle('winded', r.winded);
+        left.breath.style.transform = `scaleX(${r.breath.toFixed(3)})`;
+        set(left.aboard, r.safe + '/' + r.all);
+        if (strip.dataset.key !== key) {
+          strip.dataset.key = key;
+          left.strength.replaceChildren(...Array.from({ length: r.most }, (_, i) => h('i', { className: i < r.health ? 'on' : '' })));
+          left.strength.setAttribute('role', 'img');
+          left.strength.setAttribute('aria-label', fill(U().rescue.strength, { n: r.health, all: r.most }));
+          left.kit.replaceChildren(...kit.map((k) => h('span', { data: { kit: k }, title: E().item[k].name }, icon(k), r.kit[k] > 1 ? String(r.kit[k]) : '')));
+        }
+      }
       if (!cams.hidden) set(el.camTime, s.clock);
       el.prog.style.transform = `scaleX(${s.progress})`;
       buttons.torch.setAttribute('aria-pressed', String(s.torch));
