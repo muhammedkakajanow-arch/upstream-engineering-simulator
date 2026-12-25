@@ -30,10 +30,10 @@ function hull(s) {
 
 /** Where it lies off, in sight of the decks, and the way from there round the platform to the jetty: [x, z]. */
 export const OFF = [2, 84];
-const WAY = [OFF, [36, 74], [56, 40], [56, 4], [42, -17], [12, -18.12], [-5.2, -18.12]], LENGTHS = WAY.slice(1).map((p, i) => Math.hypot(p[0] - WAY[i][0], p[1] - WAY[i][1])), ALL = LENGTHS.reduce((a, b) => a + b, 0), TIME = 50;
+const WAY = [OFF, [36, 74], [56, 40], [56, 4], [42, -17], [12, -18.12], [-5.2, -18.12]], LENGTHS = WAY.slice(1).map((p, i) => Math.hypot(p[0] - WAY[i][0], p[1] - WAY[i][1])), ALL = LENGTHS.reduce((a, b) => a + b, 0);
 const onWay = (d) => { let i = 0; while (i < LENGTHS.length - 1 && d > LENGTHS[i]) d -= LENGTHS[i++]; const [a, b] = [WAY[i], WAY[i + 1]], k = Math.min(1, d / LENGTHS[i]); return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]; };
 
-/** level: height of the sea. go(): it casts off and gets smaller; wait(): it lies alongside; off(): it lies off with its lights on; come(): from there to the jetty; stop(): it is away. */
+/** level: height of the sea. go(): it casts off and gets smaller; wait(): it lies alongside; off(): it lies off with its lights on; come(share): on the way from there to the jetty, 0 to 1 of the time it takes; the rules count it (episode.berth), so that a pause or a room without windows does not hold it up; stop(): it is away. */
 export function createBoat(material, level) {
   const s = createShape(), lit = createShape();
   hull(s);
@@ -58,18 +58,17 @@ export function createBoat(material, level) {
   far.material.color.multiplyScalar(1.6);
   g.add(new THREE.Mesh(s.build(), material), lamp, far);
   g.visible = false;
-  let t = -1, waits = false, sails = -1; // sails: seconds since it began to come in, 0: it still lies off
+  let t = -1, waits = false, sails = -1, gone = 0; // sails: share of the time it takes to come in, 0: it still lies off; gone: the same, smooth: the rules count in steps of 1/20 s
   return {
     group: g, go() { t = waits ? 4 : 0; waits = false; sails = -1; }, stop() { t = sails = -1; waits = g.visible = false; }, wait() { t = sails = -1; waits = g.visible = true; },
-    off() { t = -1; waits = false; sails = 0; g.visible = true; }, come() { if (sails === 0) sails = 1e-6; else this.wait(); },
+    off() { t = -1; waits = false; sails = 0; g.visible = true; }, come(share = 0) { t = -1; waits = false; sails = Math.min(1, Math.max(1e-6, share)); g.visible = true; },
     update(dt, clock) {
       far.visible = sails >= 0 || t > 12;
       if (sails >= 0) {
-        if (sails > 0) sails += dt;
-        const k = Math.min(1, sails / TIME), d = (1 - (1 - k) ** 2) * ALL, [x, z] = onWay(d), [u, v] = onWay(Math.min(ALL, d + 3)), going = sails > 0 && d < ALL - 3;
+        gone = Math.abs(sails - gone) > 0.05 ? sails : gone + (sails - gone) * (1 - Math.exp(-dt * 8));
+        const d = (1 - (1 - gone) ** 2) * ALL, [x, z] = onWay(d), [u, v] = onWay(Math.min(ALL, d + 3)), going = sails > 0 && d < ALL - 3;
         g.position.set(x, level + Math.sin(clock * 1.1) * 0.3, z);
         g.rotation.set(Math.sin(clock * 0.9) * 0.06, going ? Math.atan2(z - v, u - x) : sails > 0 ? Math.PI : 0.12, Math.cos(clock * 1.1) * 0.035);
-        if (k === 1) this.wait();
         return;
       }
       if (waits) { g.position.set(-5.2, level + Math.sin(clock * 1.1) * 0.22, -18.12 + Math.sin(clock * 0.7) * 0.07); g.rotation.set(Math.sin(clock * 0.9) * 0.035, Math.PI, Math.cos(clock * 1.1) * 0.025); return; }

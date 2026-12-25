@@ -55,7 +55,7 @@ function cutShape(rig) {
 }
 
 /**
- * episode.people: who stands where and how (of: with the body of somebody else; afloat: on the boat, metres above the water); episode.threat.figure: the one in the corridor.
+ * episode.people: who stands where and how (of: with the body of somebody else; afloat: `at` and `yaw` as seen from the middle of the boat); episode.threat.figure: the one in the corridor.
  * looks: how everybody looks; buffer: people.bin; pictures: readPictures(); material: for small things made of shapes.
  */
 export function createPeople({ episode, looks, buffer, pictures, material, tier, tierName = 'medium', fx = () => {} }) {
@@ -119,6 +119,9 @@ export function createPeople({ episode, looks, buffer, pictures, material, tier,
     for (const f of m.feet) { const k = Math.max(0.4, 1 - (f.lift || 0) * 4); spots.put(f.x + Math.sin(f.yaw) * 0.06, f.y, f.z + Math.cos(f.yaw) * 0.06, 0.2 * k, 0.4 * k, f.yaw); }
   }
 
+  /** Somebody on the boat: the deck takes them along, they do not walk. */
+  const aboard = (e, { position: p, rotation: { y: r } }) => ({ ...e, at: [p.x + e.at[0] * Math.cos(r) + e.at[2] * Math.sin(r), p.y + e.at[1], p.z - e.at[0] * Math.sin(r) + e.at[2] * Math.cos(r)], yaw: e.yaw + r });
+  const carry = (m, to) => { const x = to[0] - m.x, z = to[2] - m.z; for (const q of [m, ...m.feet, ...m.feet.map((f) => f.from)]) if (q) { q.x += x; q.z += z; } };
   /** Somebody so far away that nobody sees them costs nothing. */
   const reaches = (at, eye) => Math.hypot(at[0] - eye[0], at[1] + 1 - eye[1], at[2] - eye[2]) < FAR;
 
@@ -149,7 +152,7 @@ export function createPeople({ episode, looks, buffer, pictures, material, tier,
      * player: { x, y, z, yaw, pitch, ride, limbs, run, quiet, third, view: { at, dir, up, side } } or null.
      * zone: the one that is on the screen; watched: through a camera, which nobody looks at.
      */
-    update(dt, { state, zone = state.zone, watched = false, here, eye, talk, player, handle, move, water = 0 }) {
+    update(dt, { state, zone = state.zone, watched = false, here, eye, talk, player, handle, move, boat = null }) {
       spots.begin();
       squeeze = close > CROWD ? Math.max(0.6, CROWD / close) : 1;
       close = 0;
@@ -167,8 +170,9 @@ export function createPeople({ episode, looks, buffer, pictures, material, tier,
         draw(a, eye);
       }
       for (const e of episode.people) {
-        const a = cast.get(e.id), f = e.afloat ? { ...e, at: [e.at[0], e.at[1] + water, e.at[2]] } : e;
-        if (seen.has(f.id) || !here(e)) continue;
+        if (seen.has(e.id) || !here(e) || (e.afloat && !(boat && boat.visible))) continue;
+        const a = cast.get(e.id), f = e.afloat ? aboard(e, boat) : e;
+        if (e.afloat) carry(a.m, f.at);
         seen.add(f.id);
         const act = (a.act = actOf(f, { talk, eye: looks }));
         if (!a.here || Math.hypot(a.m.x - f.at[0], a.m.z - f.at[2]) > 0.5) { a.yaw = act.yaw; show(a, true); }

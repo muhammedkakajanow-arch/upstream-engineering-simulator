@@ -32,7 +32,7 @@ export const OWN = {
   incident: { words: true, id: 'words_incident.bin', packed: true, bytes: 23844, url: new URL('./assets/words_incident.bin', import.meta.url).href },
   survival: { words: true, id: 'words_survival.bin', packed: true, bytes: 6958, url: new URL('./assets/words_survival.bin', import.meta.url).href },
   below: { words: true, id: 'words_below.bin', packed: true, bytes: 17284, url: new URL('./assets/words_below.bin', import.meta.url).href },
-  signal: { words: true, id: 'words_signal.bin', packed: true, bytes: 20520, url: new URL('./assets/words_signal.bin', import.meta.url).href },
+  signal: { words: true, id: 'words_signal.bin', packed: true, bytes: 20586, url: new URL('./assets/words_signal.bin', import.meta.url).href },
 };
 export const tasksOf = (stage, files) => files.map((f) => ({ id: f, stage, bytes: size(f) }));
 /** pack: the place that is loaded; the light of the others stays where it is. */

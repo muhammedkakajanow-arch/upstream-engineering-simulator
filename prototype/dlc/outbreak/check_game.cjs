@@ -453,6 +453,16 @@ const { start, ok, parts, phone, failed } = require('../../tools/check_kit.cjs')
   ok('the list goes out by radio', await options('read', 'yes', 'go') && await holds('s.flags.sent && s.goal === "toBoat"'), await S());
   ok('and the vessel comes', await t.until(() => { const b = window.__USE_APP.outbreak.stage.boatAt; return b && b[2] < 60; }, 40000), await boatAt());
   await see([['jetty', [2.4, -17.6, -13.8], 1.05]], top);
+  // whoever stands on her deck comes with her: at every moment within reach of her middle, never on the water
+  const along = await p.evaluate(() => new Promise((done) => {
+    const O = window.__USE_APP.outbreak, far = [];
+    const id = setInterval(() => {
+      const b = O.stage.boatAt, c = O.stage.people.cast.find((a) => a.id === 'norden');
+      if (b && c) far.push(Math.hypot(c.at[0] - b[0], c.at[2] - b[2]));
+      if (O.game.state.flags.berthed || far.length > 1500) { clearInterval(id); done([far.length, Math.max(...far)]); }
+    }, 60);
+  }));
+  ok('the one in blue comes with her, standing on her deck', along[0] > 3 && along[1] < 1.2, along);
   ok('somebody in blue stands on her deck once she lies at the jetty', await t.until(() => { const O = window.__USE_APP.outbreak, b = O.stage.boatAt; return b && b[2] < -17 && O.stage.people.cast.some((a) => a.id === 'norden'); }, 120000), await boatAt());
   await see([['quay', [-0.6, -17.6, -13.6], 0.75]], top);
   ok('the jetty as well', top.calls <= 110 && top.triangles <= 330000, top);

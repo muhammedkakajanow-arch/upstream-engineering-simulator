@@ -91,7 +91,10 @@ export function send(p, marks = null) {
   return p;
 }
 /** Down to the vessel; the answers there decide how it ends. */
+/** Until the vessel is at the jetty. */
+export const berth = (p) => { for (let i = 0; i < 60 && !p.game.state.flags.berthed; i++) p.wait(1); return p; };
 export function leave(p, answers) {
+  berth(p);
   must('s-boat', p.goUse('s-boat'));
   p.talk(answers);
   p.wait(0.5);

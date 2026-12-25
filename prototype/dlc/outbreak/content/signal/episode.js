@@ -38,6 +38,8 @@ const MUSTER = {
 /** Who still waits beside the boat when the player comes: the others are on board. */
 const QUAY = { saar: [[-1.0, SEA, -13.7], -2.2], brandt: [[0.6, SEA, -14.6], -1.7], idris: [[2.0, SEA, -13.7], -1.6], vild: [[4.4, SEA, -14.6], -1.6] };
 const quay = (id) => ({ quay: { pose: 'wait', yaw: QUAY[id][1], hears: 0.5 } });
+/** The vessel is at the jetty this long after the list has been sent (s). */
+const BERTH = { event: 'e-berth', after: 50 };
 /** Somebody at the muster: gone until an event brings them, then there, and after the list has been sent on board or left behind. */
 const person = (id, modes = {}, more = {}) => {
   const [at, yaw, pose] = MUSTER[id];
@@ -74,8 +76,8 @@ const movers = {
 /** People who only stand somewhere: Rand at the wall, and somebody on the boat, in blue, who already gave a name. */
 const people = [
   { ...E.people.find((p) => p.id === 'rand' && p.when === 'letIn'), when: ['rand:in', '!in:jetty'] },
-  { id: 'norden', of: 'player', zone: 'deck', at: [-1.6, 1.15, 82.5], afloat: true, yaw: 3.14, pose: 'hail', sees: 0, when: '!sent' },
-  { id: 'norden', of: 'player', zone: 'deck', at: [-4.75, 1.15, -18.3], afloat: true, yaw: 0, pose: 'still', sees: 30, when: ['sent', 'in:jetty'] },
+  { id: 'norden', of: 'player', zone: 'deck', at: [-0.45, 1.15, 0.18], afloat: true, yaw: 3.14, pose: 'hail', sees: 0, when: '!sent' },
+  { id: 'norden', of: 'player', zone: 'deck', at: [-0.45, 1.15, 0.18], afloat: true, yaw: 3.14, pose: 'still', sees: 30, when: 'sent' },
 ];
 
 const keep = (...ids) => ids.map((id) => E.spots.find((p) => p.id === id));
@@ -101,7 +103,7 @@ const spots = [
   // where people gather
   ...['brandt', 'idris', 'ilin', 'novy', 'ekdal', 'santos', 'aune', 'havlik', 'perin', 'demir'].map(here), { ...here('tarr'), reach: 2.2, when: { any: ['who:tarr=pumps', 'who:tarr=muster'] } }, { ...here('odell'), id: 's-ruth2' },
   { id: 's-lifeboat', zone: 'deck', at: [22, 1.2, 14.2], reach: 2.4, talk: 'lifeboat', when: ['in:muster', 'sent', 'power:crane'] },
-  { id: 's-boat', zone: 'deck', at: [-4.2, -16.4, -14.6], reach: 3.2, talk: 'quay', when: 'sent' },
+  { id: 's-boat', zone: 'deck', at: [-4.2, -16.4, -14.6], reach: 3.2, talk: 'quay', when: 'berthed' },
 ];
 
 // ---- what happens by itself, once each, in this order
@@ -148,7 +150,9 @@ const events = [
   },
   { id: 'e-sent2', when: 'sent', after: 2.5, do: [{ if: { any: ['mark:saar=aboard', 'mark:saar=cabin'] }, say: 'saarGoes', by: 'saar' }, { if: { any: ['mark:saar=aboard', 'mark:saar=cabin'] }, who: 'saar', mode: 'down' }, { if: ['!mark:saar=aboard', '!mark:saar=cabin'], say: 'saarStays', by: 'saar' }] },
   { id: 'e-rail', when: ['sent', 'in:lower', { any: Object.keys(AT_RAIL).flatMap((id) => [`who:${id}=rail`, `who:${id}=above`]) }], after: 3, do: [{ say: 'rail', by: 'self' }] },
-  { id: 'e-jetty', when: ['sent', 'in:jetty'], after: 1, do: [{ say: 'jetty', by: 'master' }, { checkpoint: true }] },
+  { id: BERTH.event, when: 'sent', after: BERTH.after, do: [{ flag: 'berthed' }] },
+  { id: 'e-coming', when: ['sent', '!berthed', 'in:jetty'], after: 0.5, do: [{ if: '!berthed', say: 'coming', by: 'self' }] },
+  { id: 'e-jetty', when: ['berthed', 'in:jetty'], after: 1, do: [{ say: 'jetty', by: 'master' }, { checkpoint: true }] },
 ];
 
 /** Where to go; the first line that fits counts. */
@@ -281,7 +285,7 @@ const talks = {
 };
 
 export const EPISODE = {
-  ...E, id: 'signal-1', begins: 5 * 60 + 5, crew: CREW, marks: MARKS, unmarked: 'stays', limits: { cabin: 3 }, boat: [['comes', 'sent'], ['off']], dawn: 'contact',
+  ...E, id: 'signal-1', begins: 5 * 60 + 5, crew: CREW, marks: MARKS, unmarked: 'stays', limits: { cabin: 3 }, boat: [['waits', 'berthed'], ['comes', 'sent'], ['off']], berth: BERTH, dawn: 'contact',
   start: {
     zone: 'deck', at: [9.95, 7.03, -6.3], yaw: 0,
     state: { items: ['card'], flags: { dark: true, line: true, power: true, fireOpen: true, hatchOpen: true, 'met:saar': true }, power: { heli: false, flood: false, radio: false, crane: false, light: true, cams: true, vent: true, locks: false }, kit: { wedge: 1 }, torch: { on: true, charge: 1 }, goal: 'toSaar' },

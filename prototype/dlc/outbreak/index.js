@@ -129,10 +129,12 @@ export async function open(host) {
     tags();
     events();
   }
+  /** How much of its way the boat has behind it. episode.berth: the event that says it is there, and the seconds until then. */
+  function onItsWay() { const { event, after } = episode.berth, due = game.state.waiting[event]; return due === undefined ? 0 : 1 - (due - game.state.t) / after; }
   /** What the state changes far outside: where the boat is (episode.boat: true or a list for pick) and the morning (episode.dawn). */
   function outside(seconds = 300) {
     const dawn = Boolean(episode.dawn) && holds(episode.dawn, game.state), boat = Array.isArray(episode.boat) ? pick(episode.boat, game.state) : episode.boat ? 'waits' : false;
-    if (boat !== lies) { lies = boat; stage.boat(boat === 'comes' && !seconds ? 'waits' : boat); }
+    if (boat !== lies || boat === 'comes') { lies = boat; stage.boat(boat, boat === 'comes' ? onItsWay() : 0); }
     if (dawn !== light) { light = dawn; host.scene.setTime(dawn ? 'sunset' : 'night', seconds); } // a low sun: the simulator has no morning of its own
   }
   /** The board on the wall of the control room shows the marks of the player. */

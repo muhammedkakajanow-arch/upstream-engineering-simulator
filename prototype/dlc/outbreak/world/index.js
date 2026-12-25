@@ -246,7 +246,7 @@ export function createWorld(shell, { files, tracker, pack, episode, stories = [e
       const who = player(), talk = state.talk && state.talk.node ? { ...state.talk, by: episode.talks[state.talk.id].nodes[state.talk.node].by } : null;
       cast.torch.value = torchNow;
       const zone = inside ? 'quarters' : 'deck';
-      cast.update(dt, { state, zone, watched: Boolean(cam), here: (f) => f.zone === zone && holdsNow(f), eye: [camera.position.x - AX, camera.position.y, camera.position.z - AZ], talk, player: who, handle: inside ? handle() : null, move: (p) => [p[0] - AX, p[1], p[2] - AZ], water: boat ? boat.group.position.y : 0 });
+      cast.update(dt, { state, zone, watched: Boolean(cam), here: (f) => f.zone === zone && holdsNow(f), eye: [camera.position.x - AX, camera.position.y, camera.position.z - AZ], talk, player: who, handle: inside ? handle() : null, move: (p) => [p[0] - AX, p[1], p[2] - AZ], boat: boat && boat.group });
       if (who && who.third && torchNow > 0.01) { const [x, y, z] = cast.lampAt(); torch.position.set(x + AX, y + 0.05, z + AZ); torch.target.position.copy(torch.position).addScaledVector(aim, 8); }
     },
     resize(h) { if (platform) platform.resize(h); },
@@ -300,8 +300,8 @@ export function createWorld(shell, { files, tracker, pack, episode, stories = [e
     get place() { return place; },
     /** Somebody pushes against a door. */
     push(id) { for (const d of Object.values(doors)) d.jolt(id); },
-    /** The boat: true: it leaves; false: it is away; 'waits': it lies at the jetty; 'off': in sight, out at sea; 'comes': from there to the jetty. */
-    boat: (go) => (go === 'waits' ? boat.wait() : go === 'off' ? boat.off() : go === 'comes' ? boat.come() : go ? boat.go() : boat.stop()),
+    /** The boat: true: it leaves; false: it is away; 'waits': it lies at the jetty; 'off': in sight, out at sea; 'comes': from there to the jetty, share of the time gone. */
+    boat: (go, share) => (go === 'waits' ? boat.wait() : go === 'off' ? boat.off() : go === 'comes' ? boat.come(share) : go ? boat.go() : boat.stop()),
     get boatAt() { return boat.group.visible ? boat.group.position.toArray() : null; },
     /** Another story in the same place (content/incident/survival.js): the same rooms, doors and ladders, other people and things. */
     play(ep) { episode = ep; lights = shut = ''; cast.play(ep); for (const e of stories) for (const p of e.spots) if (p.takes) place.take(p.takes, false); },

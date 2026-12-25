@@ -14,7 +14,7 @@ import { buildDecks } from '../place/build.js';
 import { BEDS } from '../sound/index.js';
 import { OFF, createBoat } from '../world/boat.js';
 import { route } from './route.js';
-import { BADLY, EP, PLACE, WELL, ask, call, gather, lead, leave, lines, round, send, start } from './signal-story.js';
+import { BADLY, EP, PLACE, WELL, ask, berth, call, gather, lead, leave, lines, round, send, start } from './signal-story.js';
 
 const { GRIDS } = PLACE, person = (id) => EP.crew.find((c) => c.id === id);
 /** On the way to the vessel, with the list already sent: the ends differ only from here on. */
@@ -68,6 +68,8 @@ describe('the chapter can be played to its end', () => {
   });
   it('one can think it over beside the boat, but only who read the paper can send it away empty', () => {
     const p = ready(), g = p.game;
+    expect([p.goUse('s-boat'), g.state.flags.berthed || false]).toEqual(['not usable', false]); // it is still on its way
+    berth(p);
     expect(p.goUse('s-boat')).toBe('used');
     expect(g.options()).toEqual(['a', 'b', 'c', 'stay', 'go']);
     p.talk(['go']);
@@ -100,7 +102,7 @@ describe('the list', () => {
     const p = ready({}, { lund: 'cabin', havlik: 'cabin', kool: 'cabin' }), g = p.game;
     g.state.flags.sent = false; g.state.done = g.state.done.filter((x) => x !== 'e-sent'); g.state.flags.sent = true;
     p.wait(1);
-    p.goUse('s-boat'); g.choose('b');
+    berth(p).goUse('s-boat'); g.choose('b');
     expect(g.options()).toEqual(['aboard', 'stay']);
   });
   it('every one who is not who they say gives away at least two signs; nobody else gives any of them', () => {
@@ -234,12 +236,14 @@ describe('the place', () => {
     boat.off();
     boat.update(0.1, 0);
     expect([g.x, g.z]).toEqual(OFF);
-    boat.come();
-    for (let i = 0; i < 700; i++) { boat.update(0.1, i * 0.1); way.push([g.x, g.z]); }
+    for (let i = 0; i <= 500; i++) { boat.come(i / 500); boat.update(0.1, i * 0.1); way.push([g.x, g.z]); }
     for (const [x, z] of way) expect([x, z, Math.abs(x) < 29 && z > -16.5 && z < 17]).toEqual([x, z, false]);
     for (let i = 1; i < way.length; i++) expect(Math.hypot(way[i][0] - way[i - 1][0], way[i][1] - way[i - 1][1])).toBeLessThan(1.5); // no jump
     expect(way.at(-1)[0]).toBeCloseTo(-5.2);
     expect(way.at(-1)[1]).toBeCloseTo(-18.12, 0);
+    boat.wait();
+    boat.update(0.1, 50);
+    expect(Math.hypot(g.x - way.at(-1)[0], g.z - way.at(-1)[1])).toBeLessThan(0.2);
     boat.stop();
     expect(boat.group.visible).toBe(false);
   });
