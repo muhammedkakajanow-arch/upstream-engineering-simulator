@@ -134,11 +134,11 @@ export function createGame(ep, saved = null, carry = []) {
   const open_ = (id) => !s.flags['safe:' + id] && !s.flags['lost:' + id];
   /** A bell somewhere in the quarters: whoever hears it goes there. */
   function ring(id) {
-    const at = ep.phones[id];
+    const at = ep.phones[id], known = Boolean(rules.once && s.flags['rang:' + id]); // where the rules say so, it has learnt: the same bell does not call it twice
     if (!at || s.fan) return false;
-    s.fan = { id: 'ring', until: s.t + 9, reach: 40, at: [...at], tick: 0 };
-    const r = spaceAt(ep.spaces, ep.threat.zone, at[0], ep.plan.floor.y, at[1]);
-    s.lure = { room: r, at: [...at], until: s.t + 45 };
+    s.fan = { id: 'ring', until: s.t + 9, reach: known ? 0 : 40, at: [...at], tick: 0 };
+    if (rules.once) apply([{ flag: known ? 'learnt' : 'rang:' + id }]);
+    if (!known) s.lure = { room: spaceAt(ep.spaces, ep.threat.zone, at[0], ep.plan.floor.y, at[1]), at: [...at], until: s.t + 45 };
     return true;
   }
 
@@ -169,6 +169,8 @@ export function createGame(ep, saved = null, carry = []) {
       if (e.end) finish(e.end);
     }
   }
+  /** Whom the board shows: people of whom the player knows that they are there. */
+  const crewNow = () => ep.crew.filter((c) => holds(c.when, s));
   /** The mark that the evidence supports; it may depend on what happened. */
   const proofOf = (c) => (Array.isArray(c.proof) ? c.proof.find((x) => holds(x.when, s)).is : c.proof);
   /** Something to dress a wound with: at once, or kept for the next time. */
@@ -187,11 +189,13 @@ export function createGame(ep, saved = null, carry = []) {
   }
   function finish(how) {
     if (rules.rescue) { finishRescue(how); return; }
-    const known = ep.crew.filter((c) => c.proof && proofOf(c));
+    const known = crewNow().filter((c) => c.proof && proofOf(c)), markOf = (c) => s.marks[c.id] || ep.unmarked;
     s.over = {
       ...(ep.tells ? { chapter: ep.id, is: Object.fromEntries(Object.entries(ep.tells).map(([k, list]) => [k, pick(list, s)])), hands: Object.keys(s.flags).filter((f) => ep.hands.includes(f)) } : {}),
+      // names under a heading: whoever has one of these marks and, as things really are, should have one of those; `also`: people who were never on the list
+      ...(ep.lists ? { how, lists: Object.fromEntries(Object.entries(ep.lists).map(([k, l]) => [k, holds(l.when, s) ? [...crewNow().filter((c) => l.mark && l.mark.includes(markOf(c)) && (!l.proof || l.proof.includes(proofOf(c)))).map((c) => c.id), ...(l.also || []).filter(([, when]) => holds(when, s)).map(([id]) => id)] : []])) } : {}),
       electrician: s.flags.letIn ? 'in' : 'out', count: s.values.count || 'unknown', trace: s.items.includes('tag23'),
-      marked: known.filter((c) => s.marks[c.id] === proofOf(c)).length, known: known.length,
+      marked: known.filter((c) => markOf(c) === proofOf(c)).length, known: known.length,
       contacts: s.allContacts, rewinds: s.rewinds, minutes: Math.round(s.minutes + s.t / 60), notes: s.notes.length, marks: { ...s.marks }, found: [...s.notes],
       saved: Object.keys(s.people).filter((id) => s.flags['safe:' + id]), lost: Object.keys(s.people).filter((id) => s.flags['lost:' + id]), alone: Object.keys(s.people).filter((id) => s.people[id].mode === 'hide'), trust: { ...s.trust },
     };
@@ -360,7 +364,8 @@ export function createGame(ep, saved = null, carry = []) {
     apply(o.do);
     if (s.over) return true;
     if (!s.talk) return true; // an effect has ended it
-    if (o.to) showNode(o.to); else { s.talk = null; emit('talk', { id: null }); }
+    const to = Array.isArray(o.to) ? pick(o.to, s) : o.to; // [[node, condition], ...]: the first that holds
+    if (to) showNode(to); else { s.talk = null; emit('talk', { id: null }); }
     return true;
   }
 
@@ -458,7 +463,7 @@ export function createGame(ep, saved = null, carry = []) {
     if (s.fan) {
       const bell = s.fan.id === 'ring';
       if (s.t >= s.fan.until || (!bell && !s.power.vent)) s.fan = null;
-      else { noise(s.fan.reach, s.fan.at, 'fan', ep.threat.zone); if (bell && s.t >= (s.fan.tick || 0)) { s.fan.tick = s.t + 2.2; emit('sound', { id: 'ring', at: s.fan.at }); } }
+      else { if (s.fan.reach) noise(s.fan.reach, s.fan.at, 'fan', ep.threat.zone); if (bell && s.t >= (s.fan.tick || 0)) { s.fan.tick = s.t + 2.2; emit('sound', { id: 'ring', at: s.fan.at }); } }
     }
     runEvents();
     if (s.over) return;
@@ -468,7 +473,7 @@ export function createGame(ep, saved = null, carry = []) {
     for (const [id, p] of Object.entries(s.people)) {
       const def = mover(id), near = p.zone === ep.threat.zone && s.threat.mode !== 'away' ? Math.hypot(s.threat.x - p.at[0], s.threat.z - p.at[2]) : 99;
       const said = stepPerson(p, def, dt, {
-        player, loud, trail: def.modes[p.mode].follow ? trails[id] || [] : [], gap: def.modes[p.mode].follow ? 1.15 + 0.95 * behind++ : 0, threat: near, chased: s.threat.mode === 'chase', trusts: (s.trust[id] || 0) > 0,
+        player, loud, trail: def.modes[p.mode].follow ? trails[id] || [] : [], gap: def.modes[p.mode].follow ? def.modes[p.mode].gap || 1.15 + 0.95 * behind++ : 0, threat: near, chased: s.threat.mode === 'chase', trusts: (s.trust[id] || 0) > 0,
         blocked: (a, b) => { // a shut door between two steps: they open it, unless there is a wedge under it
           const d = ep.doors.find((x) => x.zone === p.zone && s.doors[x.id].state === 'closed' && Math.abs((x.y === undefined ? 7 : x.y) - a[1]) < 1 && Math.hypot(x.at[0] - a[0], x.at[1] - a[2]) < 1 && sideOf(x, a) !== sideOf(x, b));
           if (!d) return false;
@@ -540,7 +545,10 @@ export function createGame(ep, saved = null, carry = []) {
     get progress() { const t = target(), p = t && t.kind === 'work' && ep.spots.find((x) => x.id === t.id); return p ? Math.min(1, held / p.hold) : 0; },
     drain() { const r = out; out = []; return r; },
     torch(on = !s.torch.on) { if (!s.hidden && !s.over) s.torch.on = on; return s.torch.on; },
-    mark(person, mark) { if (!ep.crew.some((c) => c.id === person) || (mark && !ep.marks.includes(mark))) return false; if (mark) s.marks[person] = mark; else delete s.marks[person]; return true; },
+    crew: crewNow,
+    /** As many people have this mark as there is room for (ep.limits). */
+    full(mark, person = null) { const most = ep.limits && ep.limits[mark]; return Boolean(most) && Object.entries(s.marks).filter(([id, m]) => m === mark && id !== person).length >= most; },
+    mark(person, mark) { if (!crewNow().some((c) => c.id === person) || (mark && (!ep.marks.includes(mark) || this.full(mark, person)))) return false; if (mark) s.marks[person] = mark; else delete s.marks[person]; return true; },
     /** The power board: exactly ep.choose lines; false when that is not so. */
     setPower(list) {
       if (!s.flags.dark || new Set(list).size !== ep.choose || !list.every((l) => ep.lines.includes(l))) return false;

@@ -10,7 +10,7 @@ import { createShape } from './shapes.js';
 
 /** Up to which distance (m) the near and the middle mesh are drawn. */
 const LEVELS = { high: [8, 18], medium: [5, 12], low: [2.6, 8], minimal: [1.6, 4] };
-const EYE = 1.68, FAR = 60; // m; beyond FAR nobody is drawn
+const EYE = 1.68, FAR = 60, CROWD = 8; // m; beyond FAR nobody is drawn
 
 /** Reads the pictures the way the graphics card wants them. */
 export async function readPictures(buffers) {
@@ -55,13 +55,13 @@ function cutShape(rig) {
 }
 
 /**
- * episode.people: who stands where and how; episode.threat.figure: the one in the corridor.
+ * episode.people: who stands where and how (of: with the body of somebody else; afloat: on the boat, metres above the water); episode.threat.figure: the one in the corridor.
  * looks: how everybody looks; buffer: people.bin; pictures: readPictures(); material: for small things made of shapes.
  */
 export function createPeople({ episode, looks, buffer, pictures, material, tier, tierName = 'medium', fx = () => {} }) {
   const group = new THREE.Group(), file = readPeople(buffer), torch = { value: 0 }, dresser = createDresser(file, pictures, { torch }), steps = LEVELS[tierName] || LEVELS.medium;
   group.name = 'outbreak_people';
-  const cast = new Map(), spots = createSpots(30);
+  const cast = new Map(), spots = createSpots(66);
   function join(id, { own = false, wear = {}, of = id } = {}) {
     if (cast.has(id)) return cast.get(id);
     const look = { ...looks.find((l) => l.id === of), ...wear }, m = createMotion(createRig(file.jointsOf(of)), { y: -500, seed: cast.size * 0.77 + 0.31 }), body = createBody(dresser, of, look, m, { own });
@@ -84,7 +84,7 @@ export function createPeople({ episode, looks, buffer, pictures, material, tier,
     a.things.push(t);
     return t;
   }
-  for (const f of episode.people) join(f.id, { wear: f.wear });
+  for (const f of episode.people) join(f.id, { wear: f.wear, of: f.of });
   for (const id of Object.keys(episode.movers)) join(id);
   for (const f of episode.people) if (f.cut) hang(cast.get(f.id), 'handL', cutShape(cast.get(f.id).m.rig), material, 0);
   // the one in the corridor; with `wear` it looks like somebody who may be on the stage at the same time
@@ -95,16 +95,17 @@ export function createPeople({ episode, looks, buffer, pictures, material, tier,
   if (!borrowed) hang(stray, 'chest', cord.build());
   const me = join('player', { own: true }), lamp = hang(me, 'handR', lampShape(me.m.rig), material, 3);
   group.add(spots.mesh);
-  let grab = null, sunk = 0;
+  let grab = null, sunk = 0, close = 0, squeeze = 1; // in a crowd (more than CROWD people within the middle distance) everybody changes to the simpler mesh earlier
   const joined = new Set(cast.keys());
 
   const show = (a, on) => { a.here = on; a.body.mesh.visible = on; if (!on) for (const t of a.things) t.mesh.visible = false; };
   const M = new THREE.Matrix4();
-  function draw(a, eye, own = false) {
+  function draw(a, eye, own = false, limit = FAR) {
     const { m, body } = a, d = Math.hypot(m.x - eye[0], m.y + 1 - eye[1], m.z - eye[2]);
-    if (d > FAR) { show(a, false); return; }
+    if (d > limit) { show(a, false); return; }
     // a little slack, so that nobody flickers between two meshes at the border
-    const lv = body.level < 3 ? body.level : 0, up = steps[0] * (lv > 0 ? 0.92 : 1.05), far = steps[1] * (lv > 1 ? 0.92 : 1.05);
+    const lv = body.level < 3 ? body.level : 0, up = squeeze * steps[0] * (lv > 0 ? 0.92 : 1.05), far = squeeze * steps[1] * (lv > 1 ? 0.92 : 1.05);
+    if (d < steps[1]) close += 1;
     body.show(own ? 3 : d < up ? 0 : d < far ? 1 : 2);
     solve(m);
     body.place();
@@ -118,6 +119,9 @@ export function createPeople({ episode, looks, buffer, pictures, material, tier,
     for (const f of m.feet) { const k = Math.max(0.4, 1 - (f.lift || 0) * 4); spots.put(f.x + Math.sin(f.yaw) * 0.06, f.y, f.z + Math.cos(f.yaw) * 0.06, 0.2 * k, 0.4 * k, f.yaw); }
   }
 
+  /** Somebody so far away that nobody sees them costs nothing. */
+  const reaches = (at, eye) => Math.hypot(at[0] - eye[0], at[1] + 1 - eye[1], at[2] - eye[2]) < FAR;
+
   return {
     group, torch, spots,
     /** For checks: who is on the stage and what they do. */
@@ -126,7 +130,7 @@ export function createPeople({ episode, looks, buffer, pictures, material, tier,
     get sunk() { return sunk; },
     /** The points of somebody who lies or stands in their place, for things that rest on them. */
     pointsOf(id) {
-      const f = episode.people.find((p) => p.id === id), a = cast.get(id), act = actOf(f);
+      const q = episode.movers[id], f = episode.people.find((p) => p.id === id) || { ...q, ...q.modes[q.start] }, a = cast.get(id), act = actOf(f);
       for (let i = 0; i < 60; i++) stepMotion(a.m, 0.05, { ...act, x: f.at[0], y: f.at[1], z: f.at[2] });
       solve(a.m);
       return a.body.points();
@@ -145,8 +149,10 @@ export function createPeople({ episode, looks, buffer, pictures, material, tier,
      * player: { x, y, z, yaw, pitch, ride, limbs, run, quiet, third, view: { at, dir, up, side } } or null.
      * zone: the one that is on the screen; watched: through a camera, which nobody looks at.
      */
-    update(dt, { state, zone = state.zone, watched = false, here, eye, talk, player, handle, move }) {
+    update(dt, { state, zone = state.zone, watched = false, here, eye, talk, player, handle, move, water = 0 }) {
       spots.begin();
+      squeeze = close > CROWD ? Math.max(0.6, CROWD / close) : 1;
+      close = 0;
       const seen = new Set(), looks = watched ? null : eye;
       for (const [id, def] of Object.entries(episode.movers)) {
         const p = state.people[id], a = cast.get(id);
@@ -155,20 +161,21 @@ export function createPeople({ episode, looks, buffer, pictures, material, tier,
         const act = (a.act = actOfPerson(id, def, p, { talk, eye: looks }));
         if (!a.here || Math.hypot(a.m.x - p.at[0], a.m.z - p.at[2]) > 2) { a.yaw = act.yaw; show(a, true); }
         a.yaw = turnTo(a.yaw, act.yaw, dt, p.go ? 6 : 3.2);
+        if (!reaches(p.at, eye)) { show(a, false); continue; }
         stepMotion(a.m, dt, { ...act, x: p.at[0], y: p.at[1], z: p.at[2], yaw: a.yaw, quick: p.go ? 8 : undefined });
         a.body.ill(0);
         draw(a, eye);
       }
-      for (const f of episode.people) {
-        const a = cast.get(f.id);
-        if (seen.has(f.id) || !here(f)) continue;
+      for (const e of episode.people) {
+        const a = cast.get(e.id), f = e.afloat ? { ...e, at: [e.at[0], e.at[1] + water, e.at[2]] } : e;
+        if (seen.has(f.id) || !here(e)) continue;
         seen.add(f.id);
         const act = (a.act = actOf(f, { talk, eye: looks }));
         if (!a.here || Math.hypot(a.m.x - f.at[0], a.m.z - f.at[2]) > 0.5) { a.yaw = act.yaw; show(a, true); }
         a.yaw = turnTo(a.yaw, act.yaw, dt);
         stepMotion(a.m, dt, { ...act, x: f.at[0], y: f.at[1], z: f.at[2], yaw: a.yaw });
         a.body.ill(f.ill || 0);
-        draw(a, eye);
+        draw(a, eye, false, f.afloat ? 2 * FAR : FAR); // on a vessel out at sea one still sees that somebody stands there
       }
       const t = state.threat, there = t.mode !== 'away' && zone === episode.threat.zone;
       if (there) {
