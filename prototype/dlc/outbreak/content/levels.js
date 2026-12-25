@@ -9,6 +9,7 @@ export const PACKS = { incident: () => incident, below: () => import('./below/in
 const afterTags = (r) => [
   r.electrician && 'rand:' + r.electrician, /^2[23]/.test(r.count) && 'count:' + r.count.slice(0, 2), (r.trace || r.count === '23tag') && 'has:tag',
   ...(r.saved || []).map((id) => 'safe:' + id), ...(r.lost || []).map((id) => 'lost:' + id),
+  ...Object.entries(r.marks || {}).map(([id, m]) => `mark:${id}=${m}`),
 ].filter(Boolean);
 
 /**

@@ -8,6 +8,7 @@ instruction. ROADMAP, section OUTBREAK. Off by default; the normal web build and
 | `npm run build:outbreak` | the edition «Simulator + OUTBREAK» in `dist-outbreak/` |
 | `npm run test:outbreak` | tests of the game; `npm test` never runs them |
 | `node tools/check_editions.mjs` | builds both editions and compares them |
+| `node dlc/outbreak/tools/words/pack.mjs` | packs the texts in `locales/`; needed after every change there (a test says so) |
 | `USE_DIST=dist-outbreak node tools/check_addons.cjs` | way in and out, failures on purpose, memory (browser; `PART=faults` / `PART=game`) |
 | `NODE_PATH=$(npm root -g) node dlc/outbreak/tools/sound/measure.cjs [folder]` | loudness of every sound, voice and place; with a folder also as `.wav` files to listen to |
 | `USE_DIST=dist-outbreak node dlc/outbreak/check_game.cjs [phone\|desktop]` | the game from the start page to the end (browser; `PART=a` to `l`, `L=en`) |
@@ -18,6 +19,7 @@ instruction. ROADMAP, section OUTBREAK. Off by default; the normal web build and
 | `content/levels.js` | the ways to play: chapters of the campaign and Survival; which place each one needs, where its save is, what it hands on |
 | `engine/` | the rules: state, conditions, doors, noise, the one in the corridor (`threat.js`), the others and what they do (`people.js`). Fixed steps, no chance: the same actions give the same course |
 | `content/incident/` | one place with all that belongs to it (`index.js`); in it episode 1 as data: people, rooms, doors, things, talks, events, goals; `survival.js`: the same place as «Survival», with rules, people and a save of its own |
+| `content/below/` | the second place and chapter 2, «Below the deck»: rooms, walkways, people, talks, events, sound; loaded only when it is played |
 | `place/` | parts, surfaces and light of rooms as plain data: a level lists what stands where (`content/*/place.js`, `deck.js`), `tools/place/` computes its light |
 | `world/` | the stage: the simulator's platform at night, the quarters, the rooms and things on deck (`deck.js`, `screens.js`), ladders and hatches, who stands where (`people.js`) |
 | `sound/` | what is heard: what reaches the ear (`hear.js`), the sound of a moment (`scene.js`), voices without words (`voice.js`), single sounds (`recipes.js`); only `index.js` knows Web Audio. What a place sounds like is data of the episode (`content/*/sound.js`) |

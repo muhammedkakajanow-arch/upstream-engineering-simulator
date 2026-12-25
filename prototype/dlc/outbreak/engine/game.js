@@ -19,18 +19,20 @@ const copy = (v) => JSON.parse(JSON.stringify(v));
 const LATER = ['kit', 'wedges', 'trust', 'people', 'lure', 'watch', 'breath', 'winded', 'health', 'aim', 'left', 'hunt'];
 
 export function newState(ep, carry = []) {
-  const R = ep.rules || {}, first = ep.start.state || {};
+  const R = ep.rules || {}, first = ep.start.state || {}, given = carry.filter((f) => !f.startsWith('mark:'));
+  // 'mark:id=mark': what the player wrote down about somebody in an earlier chapter
+  const marks = Object.fromEntries(carry.filter((f) => f.startsWith('mark:')).map((f) => f.slice(5).split('=')).filter(([id, m]) => ep.crew.some((c) => c.id === id) && ep.marks.includes(m)));
   return {
     format: FORMAT, episode: ep.id, t: 0, minutes: 0,
     zone: ep.start.zone, place: null, at: [...ep.start.at], yaw: ep.start.yaw,
-    flags: Object.fromEntries(carry.map((f) => [f, true])), items: [], notes: [], marks: {}, values: {}, dropped: {},
+    flags: Object.fromEntries(given.map((f) => [f, true])), items: [], notes: [], marks, values: {}, dropped: {},
     doors: Object.fromEntries(ep.doors.map((d) => [d.id, { state: d.open ? 'open' : 'closed', free: false }])),
     power: Object.fromEntries(ep.lines.map((l) => [l, true])),
     torch: { on: false, charge: 1 }, hidden: null, seenHiding: false, fan: null,
     threat: createThreat(), contacts: 0, allContacts: 0, rewinds: 0, entries: 0,
     goal: null, done: [], waiting: {}, talk: null, over: null,
     kit: {}, wedges: {}, trust: {}, people: Object.fromEntries(Object.entries(ep.movers || {}).map(([id, d]) => [id, createPerson(d)])), lure: null, watch: null,
-    breath: 1, winded: false, health: R.health || 0, aim: null, left: R.clock || null, hunt: 0, ...copy(first), ...(first.flags ? { flags: { ...copy(first.flags), ...Object.fromEntries(carry.map((f) => [f, true])) } } : {}),
+    breath: 1, winded: false, health: R.health || 0, aim: null, left: R.clock || null, hunt: 0, ...copy(first), ...(first.flags ? { flags: { ...copy(first.flags), ...Object.fromEntries(given.map((f) => [f, true])) } } : {}),
   };
 }
 
@@ -190,7 +192,7 @@ export function createGame(ep, saved = null, carry = []) {
       ...(ep.tells ? { chapter: ep.id, is: Object.fromEntries(Object.entries(ep.tells).map(([k, list]) => [k, pick(list, s)])), hands: Object.keys(s.flags).filter((f) => ep.hands.includes(f)) } : {}),
       electrician: s.flags.letIn ? 'in' : 'out', count: s.values.count || 'unknown', trace: s.items.includes('tag23'),
       marked: known.filter((c) => s.marks[c.id] === proofOf(c)).length, known: known.length,
-      contacts: s.allContacts, rewinds: s.rewinds, minutes: Math.round(s.minutes + s.t / 60), notes: s.notes.length,
+      contacts: s.allContacts, rewinds: s.rewinds, minutes: Math.round(s.minutes + s.t / 60), notes: s.notes.length, marks: { ...s.marks }, found: [...s.notes],
       saved: Object.keys(s.people).filter((id) => s.flags['safe:' + id]), lost: Object.keys(s.people).filter((id) => s.flags['lost:' + id]), alone: Object.keys(s.people).filter((id) => s.people[id].mode === 'hide'), trust: { ...s.trust },
     };
     s.talk = null;

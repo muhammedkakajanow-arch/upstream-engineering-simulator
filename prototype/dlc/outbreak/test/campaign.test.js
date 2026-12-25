@@ -81,6 +81,20 @@ describe('what one chapter hands on', () => {
     expect(carryOf({}, TWO, TWO[2])).toEqual(['was:out']); // nothing known about it: it still begins
     expect(carryOf(all, TWO, TWO[0])).toEqual([]);
   });
+  it('the marks of the player go along to the next list, as far as somebody is on it', () => {
+    const g = createGame(EP);
+    g.mark('novy', 'suspected');
+    g.mark('saar', 'healthy');
+    const end = createGame({ ...EP, events: [{ id: 'z', when: [], do: [{ end: true }] }] }, g.state);
+    tick(end);
+    const r = end.state.over;
+    expect([r.marks, r.found]).toEqual([{ novy: 'suspected', saar: 'healthy' }, []]);
+    const carry = wayOf('below').hand({ ...r, count: '23' }), s = newState(packs.below.EPISODES.below, [...carry, 'mark:brandt=king']);
+    expect(s.marks).toEqual({ novy: 'suspected' });
+    expect(Object.keys(s.flags).some((f) => f.startsWith('mark:'))).toBe(false);
+    expect(s.flags['count:23']).toBe(true);
+    expect(wayOf('below').hand({ electrician: 'out', count: '22' })).toEqual(['rand:out', 'count:22']); // a result of an older version
+  });
   it('and the saves of the first version are saves of the first chapter', () => {
     const { saves } = JSON.parse(readFileSync(new URL('./saves/d2.json', import.meta.url), 'utf8'));
     for (const s of saves) expect(readSave(packs[wayOf('investigation').pack].EPISODES.investigation, partOf({ save: s }, wayOf('investigation')).save)).toBeTruthy();
