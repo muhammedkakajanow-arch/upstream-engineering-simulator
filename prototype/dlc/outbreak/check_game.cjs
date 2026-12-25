@@ -668,10 +668,17 @@ const { start, ok, parts, phone, failed } = require('../../tools/check_kit.cjs')
   await push(1);
   ok('up', await y('w.y > 2.2'), await W());
   await push(0);
-  await p.waitForTimeout(900);
-  const stop = (await W()).y;
+  // hands and feet find their rung first; counted in pictures, because on a busy machine the game is slower than the clock on the wall
+  const stop = await p.evaluate(() => new Promise((done) => {
+    const w = window.__USE_APP.outbreak.director.walker, from = w.y;
+    let last = w.y, same = 0, n = 0;
+    const look = () => { same = Math.abs(w.y - last) < 1e-6 ? same + 1 : 0; last = w.y; n += 1; if (same >= 10 || n > 900 || !w.ride) done({ y: w.y, from, pictures: n, pitch: w.ride && w.ride.ladder.pitch, foot: w.ride && w.ride.ladder.foot[1] }); else requestAnimationFrame(look); };
+    requestAnimationFrame(look);
+  }));
+  const rungs = (stop.y - stop.foot) / stop.pitch - 0.5; // at rest the feet are on two neighbouring rungs, so the body is half a step above the lower one
+  ok('a stop ends with both feet on a rung', Math.abs(rungs - Math.round(rungs)) < 0.02 && Math.abs(stop.y - stop.from) <= stop.pitch * 1.5, stop);
   await p.waitForTimeout(600);
-  ok('a stop holds on the rung', Math.abs((await W()).y - stop) < 0.02 && (await W()).phase === 'climb', [stop, await W()]);
+  ok('and holds there', Math.abs((await W()).y - stop.y) < 0.001 && (await W()).phase === 'climb', [stop, await W()]);
   await fits('ladder-stop');
   if (phone) await tap('[data-act="pause"]'); else await p.keyboard.press('Escape');
   ok('the pause on the ladder', await shown('pause') && (await W()).on === 'l-hatch', await W());
