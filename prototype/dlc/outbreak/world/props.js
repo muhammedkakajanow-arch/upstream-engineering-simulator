@@ -4,7 +4,7 @@ import { holds } from '../engine/rules.js';
 import { createShape } from './shapes.js';
 
 /** The board of the control room: 22 tags in four rows, each with a number and the colour of its mark. */
-const MARK = { healthy: '#3f9b62', ill: '#c9a63a', suspected: '#c4622d', isolated: '#4a86a8', missing: '#7d6aa0' };
+const MARK = { healthy: '#3f9b62', ill: '#c9a63a', suspected: '#c4622d', isolated: '#4a86a8', missing: '#7d6aa0', aboard: '#3f9b62', cabin: '#c9a63a' };
 export function createBoard(crew, at) {
   const canvas = Object.assign(document.createElement('canvas'), { width: 512, height: 320 });
   const texture = new THREE.CanvasTexture(canvas);

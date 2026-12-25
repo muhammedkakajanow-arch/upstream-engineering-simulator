@@ -4,6 +4,7 @@
     "investigation": { "name": "Investigation", "lead": "Look for evidence, decide whom to trust, hide. There is time, but nothing is certain." },
     "survival": { "name": "Survival", "lead": "The vessel waits ten minutes. Four people are still inside. Run, wedge doors, bring them out." },
     "below": { "name": "Investigation", "title": "Below the Deck", "lead": "Climb down to the emergency diesel. Six people wait behind a door, and seven answer the roll call." },
+    "signal": { "name": "Investigation", "title": "The Last Signal", "lead": "The vessel is back and wants names. Climb the mast, bring people together and decide who goes aboard." },
     "best": "Best result: {n} of {all} on board", "back": "Choose another way to play",
     "chapter": "chapter {n}", "shut": "Opens when chapter {n} is finished.", "next": "Chapter {n}"
   },

@@ -3,7 +3,7 @@
 import * as incident from './incident/index.js';
 
 /** Everything that belongs to one place: () -> its pack. The first one is always there. */
-export const PACKS = { incident: () => incident, below: () => import('./below/index.js') };
+export const PACKS = { incident: () => incident, below: () => import('./below/index.js'), signal: () => import('./signal/index.js') };
 
 /** What the second chapter gets to know about the first. Results of older versions tell less: then the flag is missing. */
 const afterTags = (r) => [
@@ -20,6 +20,7 @@ const afterTags = (r) => [
 export const WAYS = [
   { id: 'investigation', pack: 'incident', store: '', chapter: 1 },
   { id: 'below', pack: 'below', store: 'below', chapter: 2, after: 'investigation', hand: afterTags },
+  { id: 'signal', pack: 'signal', store: 'signal', chapter: 3, after: 'below', hand: (r) => r.hands || [] },
   { id: 'survival', pack: 'incident', store: 'survival' },
 ];
 export const wayOf = (id) => WAYS.find((w) => w.id === id);

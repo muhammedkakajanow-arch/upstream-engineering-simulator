@@ -28,6 +28,8 @@ export const POSES = {
   ward: pose({ lean: -0.10, curl: 0.06, shrug: 0.08, brow: 0.5, lid: -0.15, breath: 1.6, wide: 0.03, ...both(arm(0.95, 0.12, 0.25, 0.75, { palm: 1.5, wrist: -0.9, grip: 0.05 }), arm(1.05, 0.14, 0.25, 0.65, { palm: 1.5, wrist: -0.9, grip: 0.05 })) }),
   // stands too still
   still: pose({ curl: 0.02, pitch: 0.06, sway: 0.12, breath: 0.4, lid: -0.05, ...both(arm(0.0, 0.05, 0.03, 0.07, { grip: 0.12 })) }),
+  // a hand lifted beside the head and kept there
+  hail: pose({ curl: 0.02, sway: 0.12, breath: 0.4, left: arm(0.0, 0.05, 0.03, 0.07, { grip: 0.12 }), right: arm(1.0, 0.12, -0.5, 1.85, { palm: 1.2, grip: 0.02 }) }),
   // shows the palm of the left hand
   show: pose({ curl: 0.04, pitch: 0.10, sway: 0.12, breath: 0.4, lid: -0.05, left: arm(0.62, 0.10, 0.35, 0.95, { palm: -1.25, wrist: -0.25, grip: 0.0 }), right: arm(0.0, 0.05, 0.03, 0.07, { grip: 0.12 }) }),
   // lies in bed

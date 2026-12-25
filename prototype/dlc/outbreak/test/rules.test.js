@@ -2,14 +2,15 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { createGame, newState, readSave } from '../engine/game.js';
-import { layered } from '../engine/rules.js';
+import { holds, layered } from '../engine/rules.js';
 import { EPISODE as EP } from '../content/incident/episode1.js';
 import { SURVIVAL } from '../content/incident/survival.js';
 import { EPISODE as BELOW } from '../content/below/episode.js';
+import { EPISODE as SIGNAL } from '../content/signal/episode.js';
 import { createPlayer, DT } from './play.js';
 import { finish, untilPower } from './story.js';
 
-const words = (lang, name = 'incident') => JSON.parse(readFileSync(new URL(`../locales/${lang}/${name}.json`, import.meta.url), 'utf8')), MODES = { investigation: EP, survival: SURVIVAL, below: BELOW };
+const words = (lang, name = 'incident') => JSON.parse(readFileSync(new URL(`../locales/${lang}/${name}.json`, import.meta.url), 'utf8')), MODES = { investigation: EP, survival: SURVIVAL, below: BELOW, signal: SIGNAL };
 
 describe('saves', () => {
   it('a game goes on from a save as if it had not been left', () => {
@@ -52,6 +53,21 @@ describe('the board', () => {
   });
 });
 
+describe('conditions', () => {
+  it('ask for marks, chosen words and a number of things out of a list', () => {
+    const s = newState(SIGNAL), three = { atLeast: 2, of: ['mark:tan=cabin', 'mark:novy=cabin', ['word', 'value:word=b']] };
+    const see = () => [holds('mark:tan=cabin', s), holds('value:word=b', s), holds(three, s)];
+    expect(see()).toEqual([false, false, false]);
+    s.marks.tan = 'cabin';
+    s.values.word = 'b';
+    expect(see()).toEqual([true, true, false]);
+    s.flags.word = true;
+    expect(see()).toEqual([true, true, true]);
+    s.marks.tan = 'aboard';
+    expect([holds('mark:tan=cabin', s), holds('!mark:tan=cabin', s), holds(three, s)]).toEqual([false, true, false]);
+  });
+});
+
 describe('texts', () => {
   for (const lang of ['en', 'ru']) for (const [mode, EP] of Object.entries(MODES)) it(`${lang}, ${mode}: everything the episode names has its words`, () => {
     const w = mode === 'investigation' ? words(lang) : layered(words(lang), words(lang, mode)), own = words(lang, mode === 'investigation' ? 'incident' : mode), missing = []; // own: what the mode itself brings
@@ -84,7 +100,7 @@ describe('texts', () => {
     for (const [id, t] of Object.entries(EP.talks)) {
       const used = new Set();
       for (const node of Object.values(t.nodes)) { effects(node.do); for (const o of node.options) effects(o.do); }
-      for (const [n, node] of Object.entries(t.nodes)) { need(w, 'talk', id, n); need(w, 'who', node.by); used.add(n); for (const o of node.options) { need(w, 'talk', id, n + '_' + o.id); used.add(n + '_' + o.id); if (o.to && !t.nodes[o.to]) missing.push(id + ' leads to ' + o.to); } }
+      for (const [n, node] of Object.entries(t.nodes)) { need(w, 'talk', id, n); need(w, 'who', node.by); used.add(n); for (const o of node.options) { need(w, 'talk', id, n + '_' + o.id); used.add(n + '_' + o.id); for (const [to] of Array.isArray(o.to) ? o.to : o.to ? [[o.to]] : []) if (!t.nodes[to]) missing.push(id + ' leads to ' + to); } }
       for (const k of Object.keys(own.talk[id] || {})) if (!used.has(k)) missing.push('unused: talk.' + id + '.' + k);
       for (const s of t.start) if (!t.nodes[s.node]) missing.push(id + ' starts at ' + s.node);
     }

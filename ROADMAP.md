@@ -175,7 +175,7 @@ places, puzzles, pictures, sound or names; only the command `SYNC OUTBREAK DLC W
 - [x] D5 Campaign frame (choices, evidence and fates carried on; saves of D2 stay usable) and level 2 «Below the deck».
   - [x] D5a Campaign frame: chapters with places, saves and results of their own, loaded only when they are played; results of older versions count; what a chapter ends with is handed on to the next. Nothing new to see yet. Report: `prototype/dlc/outbreak/docs/D5.md`.
   - [x] D5b Level 2 «Below the deck»: the machinery module under the lower deck, eight rooms, walkways over the sea and two ladders; six people who no longer know who of them is real, an emergency diesel to be started, somebody who answers every telephone; choices that chapter 3 gets to know. Texts of all chapters packed, so the edition stays under 1.5 MB. Report: `prototype/dlc/outbreak/docs/D5.md`. Not yet played by a person, not yet device-verified.
-- [ ] D6 Level 3 «The last signal», endings of the campaign, final report.
+- [x] D6 Level 3 «The last signal», endings of the campaign, final report: the mast to be climbed and the vessel called, people brought together, a list with three cabins that says who goes on board, a word that proves who writes it; six ends, choices of chapters 1 and 2 count. Report, with a summary of the whole expansion: `prototype/dlc/outbreak/docs/D6.md`. Not yet played by a person, not yet device-verified.
 - [ ] D4 Separate APK on the owner's phone (**not authorized**).
 
 ## Later (not yet authorized)

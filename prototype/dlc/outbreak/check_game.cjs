@@ -5,7 +5,8 @@
 //   PART=a (to the power board), PART=b (from the comms cabinet to the end), PART=c (up a ladder), PART=d (down again, both cameras, the crane),
 //   PART=e (the people and the view from behind), PART=f, PART=g (the rooms of the quarters: light, what can be seen, what it costs; g also without power),
 //   PART=h (control room, switch room and the decks), PART=i (cameras, searching, wedges, whoever comes along), PART=j (the second mode, «Survival»),
-//   PART=k (chapter 2: from the start page down to the valve), PART=l (chapter 2: who walks there, the diesel, the end, back to chapter 1); L=en, Q=medium
+//   PART=k (chapter 2: from the start page down to the valve), PART=l (chapter 2: who walks there, the diesel, the end, back to chapter 1),
+//   PART=m (chapter 3: the word, the mast, the call), PART=n (chapter 3: where people gather, the list, the vessel, the end); L=en, Q=medium
 const { start, ok, parts, phone, failed } = require('../../tools/check_kit.cjs');
 
 (async () => {
@@ -37,7 +38,7 @@ const { start, ok, parts, phone, failed } = require('../../tools/check_kit.cjs')
   ok('the start page of the game is ready', await enter(), t.errors);
   await fits('start');
   await tap('[data-act="new"]');
-  const todo = parts('a,b,c,d,e,f,g,h,i,j,k,l');
+  const todo = parts('a,b,c,d,e,f,g,h,i,j,k,l,m,n');
   if (todo.includes('a')) await first();
   if (todo.includes('b')) await second();
   if (todo.includes('c') || todo.includes('d')) await ladders();
@@ -49,6 +50,8 @@ const { start, ok, parts, phone, failed } = require('../../tools/check_kit.cjs')
   if (todo.includes('j')) await survival();
   if (todo.includes('k')) await below();
   if (todo.includes('l')) await belowEnd();
+  if (todo.includes('m')) await signal();
+  if (todo.includes('n')) await signalEnd();
   ok('no errors', t.errors.length === 0 && !(await p.evaluate(() => window.__USE_DIAG.addonError)), [t.errors, await p.evaluate(() => window.__USE_DIAG.addonError)]);
   console.log(failed() ? failed() + ' failed' : 'all checks passed');
   process.exit(failed() ? 1 : 0);
@@ -354,10 +357,140 @@ const { start, ok, parts, phone, failed } = require('../../tools/check_kit.cjs')
   await leave();
   ok('the simulator again', await t.ready('onshore'), t.errors);
   }
+  /** Chapter 3 from the start page: it is open for whoever has finished the second. */
+  async function toSignal() {
+  await leave();
+  await t.ready('onshore');
+  await p.evaluate(() => localStorage.setItem('use.dlc.outbreak', JSON.stringify({ ...JSON.parse(localStorage.getItem('use.dlc.outbreak') || '{}'), best: { electrician: 'in', count: '23', trace: true }, below: { save: null, best: { is: { stays: 'demir' }, hands: ['has:tag', 'count:23', 'rand:in', 'safe:tarr', 'safe:santos', 'calm:demir', 'line:radio', 'line:heli'] } } })));
+  ok('the start page again', await enter());
+  ok('with a result of chapter 2 it offers chapter 3', await p.evaluate(() => [...document.querySelectorAll('.addon-root .ob-mode')].filter((m) => m.querySelector('[data-act="new"]')).map((m) => m.dataset.mode).join()) === 'investigation,below,signal,survival');
+  await fits('chapters3');
+  await tap('[data-mode="signal"] [data-act="new"]');
+  ok('chapter 3 begins at the control room, with the two lines of chapter 2', await t.until(() => { const O = window.__USE_APP.outbreak, s = O.game && O.game.state; return Boolean(s && s.episode === 'signal-1' && s.goal === 'toSaar' && s.power.radio && s.power.heli && s.t > 0.2); }, 40000) && await clear(), await S());
+  }
+  async function see(list, most, zone = 'deck') { for (const [name, at, yaw] of list) { await put(at, yaw, zone); await p.waitForTimeout(300); await t.shot('signal-' + name); const c = await costs(); most.calls = Math.max(most.calls, c.calls); most.triangles = Math.max(most.triangles, c.triangles); } }
+  function boatAt() { return p.evaluate(() => window.__USE_APP.outbreak.stage.boatAt); }
+  async function signal() {
+  await toSignal();
+  const push = await pusher(), top = { calls: 0, triangles: 0 }, R = 19.4, M = 26.5;
+  const y = (f, ms = 30000) => t.until(new Function('const O = window.__USE_APP.outbreak, w = O.director.walker, s = O.game.state; return Boolean(' + f + ')'), ms);
+  const off = await boatAt();
+  ok('the vessel lies off, in sight of the decks', off && off[2] > 60, off);
+  await p.evaluate(() => { const s = window.__USE_APP.outbreak.game.state, a = s.people.saar.at; window.__USE_APP.outbreak.put([a[0] - 1.2, a[1], a[2]], -1.57); });
+  await p.waitForTimeout(500);
+  ok('Saar waits for the player', (await S()).target?.id === 's-saar', await S());
+  await use();
+  ok('she asks for a word only the player knows', await options('learn', 'b', 'go') && await holds('s.flags.word && s.items.includes("wordb") && s.goal === "toMast"'), await S());
+  if (phone) await tap('[data-act="notebook"]'); else await p.keyboard.press('n');
+  ok('it is written on a slip in the notebook', await shown('notebook') && await p.evaluate(() => Boolean(document.querySelector('.addon-root [data-item="wordb"]'))), await S());
+  await fits('signal-notebook');
+  await tap('[data-act="ok"]');
+  await see([['top', [9.6, 14, 14.2], 3.3], ['roof', [22.5, R, 4.6], 2.2], ['dome', [21.0, R, -6.4], 1.8]], top);
+  await put([16.5, R, 8.35], Math.PI);
+  ok('the ladder of the mast', (await S()).target?.id === 'l-mast' && (await S()).target?.end === 'foot', await S());
+  await fits('signal-ladder');
+  await use();
+  ok('the player holds it', await y('w.ride && w.ride.phase === "climb"'), await S());
+  await push(1);
+  ok('and climbs to the platform', await y('!w.ride && Math.abs(w.y - ' + M + ') < 0.06'), await S());
+  await push(0);
+  ok('which is a place of its own', await holds('s.place === "mast"'), await S());
+  await see([['mast', [16.6, M, 10.3], 3.4]], top);
+  await put([16.75, M, 9.95], Math.PI / 2);
+  ok('the torn cable', (await S()).target?.id === 's-feeder', await S());
+  ok('is joined while the button is held', await work('s.flags.fed'), await S());
+  await put([16.75, M, 10.3], Math.PI / 2);
+  await holds('O.game.target() && O.game.target().id === "s-mast"');
+  await use();
+  ok('the vessel answers', await shown('talk'), await S());
+  await fits('signal-call');
+  ok('somebody of that name is on board already', await options('who', 'paper', 'list', 'go') && await holds('s.flags.contact && !s.flags.aloud && s.goal === "gather"'), await S());
+  ok('Tan stands at the foot of the ladder', await holds('s.people.tan.mode === "mast"'), await S());
+  await put([16.5, M, 9.75], 0);
+  ok('the way down', (await S()).target?.id === 'l-mast' && (await S()).target?.end === 'top', await S());
+  await use();
+  await y('w.ride && w.ride.phase === "climb"');
+  await push(-1);
+  ok('back on the roof', await y('!w.ride && Math.abs(w.y - ' + R + ') < 0.05'), await S());
+  await push(0);
+  await see([['tan', [16.7, R, 7.9], -2.4]], top);
+  ok('the roof and the mast are light enough for a phone: at most 110 draw calls and 330 000 triangles', top.calls > 3 && top.calls <= 110 && top.triangles <= 330000, top);
+  console.log('     ' + JSON.stringify(top));
+  await leave();
+  ok('back in the simulator', await t.ready('onshore') && await p.evaluate(() => !document.querySelector('.addon-root') && !window.__USE_APP.outbreak));
+  ok('chapter 3 goes on where it was', await enter() && await tap('[data-mode="signal"] [data-act="continue"]') && await holds('s.episode === "signal-1" && s.flags.contact && s.items.includes("wordb")', 40000), await S());
+  await leave();
+  ok('the simulator again', await t.ready('onshore'), t.errors);
+  }
+  async function signalEnd() {
+  await toSignal();
+  const first = await costs(), top = { calls: 0, triangles: 0 };
+  await p.evaluate(() => { const s = window.__USE_APP.outbreak.game.state; Object.assign(s.flags, { 'met:saar': true, word: true, fed: true, contact: true }); s.values.word = 'a'; s.items.push('worda'); Object.assign(s.people.tan, { mode: 'muster', zone: 'deck', at: [22.4, 0, 11.6] }); });
+  await see([['muster', [21.5, 0, 12.8], 0], ['muster2', [26.0, 0, 9.6], 1.35]], top);
+  ok('people stand at the muster', await holds('s.place === "muster" && s.flags["seen:muster"]') && await t.until(() => window.__USE_APP.outbreak.stage.people.cast.filter((a) => a.id !== 'player').length >= 9, 15000), await S());
+  ok('all of them together are light enough for a phone', top.calls > 3 && top.calls <= 110 && top.triangles <= 330000, top);
+  console.log('     ' + JSON.stringify(top));
+  await p.evaluate(() => { const s = window.__USE_APP.outbreak.game.state, a = s.people.idris.at; window.__USE_APP.outbreak.put([a[0] + 1.1, a[1], a[2]], 1.57); });
+  await holds('O.game.target() && O.game.target().id === "s-idris"');
+  await use();
+  ok('Idris can check whose voice it is', await options('check') && await shown('talk'), await S());
+  await fits('signal-idris');
+  ok('Tan is asked', await options('tan') && await shown('talk'), await S());
+  ok('and one can stop', await t.until(() => { const b = document.querySelector('.addon-root [data-option="go"]') || document.querySelector('.addon-root [data-option="more"]') || document.querySelector('.addon-root [data-option="none"]'); if (b) b.click(); return !window.__USE_APP.outbreak.ui.shown; }, 8000), await S());
+  // the list on the board of the control room
+  await put([8.4, 7.03, -7.6], Math.PI / 2);
+  ok('the board in the control room', (await S()).target?.id === 's-board', await S());
+  await use();
+  ok('shows whoever can be named', await shown('board') && await p.evaluate(() => document.querySelectorAll('.addon-root [data-person]').length) >= 12, await S());
+  await fits('signal-board');
+  const mark = async (who, m) => (await tap(`[data-person="${who}"]`)) && (await tap(`.ob-marks [data-mark="${m}"]`)) && (await holds(`s.marks.${who} === "${m}"`)) && tap('[data-act="back"]');
+  for (const [who, m] of [['brandt', 'aboard'], ['idris', 'aboard'], ['havlik', 'cabin']]) ok(`${who}: ${m}`, await mark(who, m), await p.evaluate(() => document.querySelector('.addon-root .ob-card').innerHTML.slice(0, 900)));
+  await fits('signal-marks');
+  await tap('[data-act="ok"]');
+  await put([11.0, 7.03, -9.6], -1.57);
+  await holds('O.game.target() && O.game.target().id === "s-radio"');
+  await use();
+  ok('the list goes out by radio', await options('read', 'yes', 'go') && await holds('s.flags.sent && s.goal === "toBoat"'), await S());
+  ok('and the vessel comes', await t.until(() => { const b = window.__USE_APP.outbreak.stage.boatAt; return b && b[2] < 60; }, 40000), await boatAt());
+  await see([['jetty', [2.4, -17.6, -13.8], 1.05]], top);
+  // whoever stands on her deck comes with her: at every moment within reach of her middle, never on the water
+  const along = await p.evaluate(() => new Promise((done) => {
+    const O = window.__USE_APP.outbreak, far = [];
+    const id = setInterval(() => {
+      const b = O.stage.boatAt, c = O.stage.people.cast.find((a) => a.id === 'norden');
+      if (b && c) far.push(Math.hypot(c.at[0] - b[0], c.at[2] - b[2]));
+      if (O.game.state.flags.berthed || far.length > 1500) { clearInterval(id); done([far.length, Math.max(...far)]); }
+    }, 60);
+  }));
+  ok('the one in blue comes with her, standing on her deck', along[0] > 3 && along[1] < 1.2, along);
+  ok('somebody in blue stands on her deck once she lies at the jetty', await t.until(() => { const O = window.__USE_APP.outbreak, b = O.stage.boatAt; return b && b[2] < -17 && O.stage.people.cast.some((a) => a.id === 'norden'); }, 120000), await boatAt());
+  await see([['quay', [-0.6, -17.6, -13.6], 0.75]], top);
+  ok('the jetty as well', top.calls <= 110 && top.triangles <= 330000, top);
+  await put([-3.4, -17.6, -13.9], 0.6);
+  await holds('O.game.target() && O.game.target().id === "s-boat"');
+  await use();
+  ok('the master asks for the word', await shown('talk'), await S());
+  await fits('signal-word');
+  ok('the right word, and a cabin', await options('a', 'cabin', 'yes') && await shown('end'), await S());
+  ok('the end tells what has become of everybody', await p.evaluate(() => { const e = document.querySelector('.addon-root .ob-card'), l = [...e.querySelectorAll('.ob-facts li')].map((x) => x.textContent); return l.length >= 4 && l.every((x) => x.length > 3) && !/[{}]|undefined|null/.test(e.textContent); }), await p.evaluate(() => document.querySelector('.addon-root .ob-card').textContent));
+  await fits('signal-end');
+  ok('and is kept', await p.evaluate(() => { const b = JSON.parse(localStorage.getItem('use.dlc.outbreak')).signal; return b.best && b.best.is.fate === 'cabin' && b.save === null; }), await p.evaluate(() => localStorage.getItem('use.dlc.outbreak')));
+  await tap('[data-act="modes"]');
+  await tap('[data-mode="investigation"] [data-act="new"]');
+  ok('chapter 1 stands again at once', await holds('s.episode !== "signal-1" && s.place === "jetty"', 40000) && await clear(), await S());
+  await leave();
+  await t.ready('onshore');
+  ok('and so does chapter 3', await enter() && await tap('[data-mode="signal"] [data-act="new"]') && await holds('s.episode === "signal-1" && s.goal === "toSaar"', 40000) && await clear(), await S());
+  await p.waitForTimeout(800);
+  const last = await costs();
+  ok('nothing is left behind in the memory of the pictures', last.geometries <= first.geometries + 6 && last.textures <= first.textures + 4, [first, last]);
+  await leave();
+  ok('the simulator again', await t.ready('onshore'), t.errors);
+  }
   async function survival() {
   await leave();
   ok('the start page again', await t.ready('onshore') && await enter());
-  ok('it offers both ways to play', await p.evaluate(() => [...document.querySelectorAll('.addon-root .ob-mode')].map((m) => m.dataset.mode).join()) === 'investigation,below,survival');
+  ok('it offers both ways to play', await p.evaluate(() => [...document.querySelectorAll('.addon-root .ob-mode')].map((m) => m.dataset.mode).join()) === 'investigation,below,signal,survival');
   const before = await p.evaluate(() => JSON.parse(localStorage.getItem('use.dlc.outbreak') || '{}').save || null);
   await tap('[data-mode="survival"] [data-act="new"]');
   ok('Survival begins in the control room with a clock that runs', await holds('s.episode === "incident-1-survival" && s.place === "control" && s.left < 599 && s.left > 560') && await clear(), await S());
@@ -535,10 +668,17 @@ const { start, ok, parts, phone, failed } = require('../../tools/check_kit.cjs')
   await push(1);
   ok('up', await y('w.y > 2.2'), await W());
   await push(0);
-  await p.waitForTimeout(900);
-  const stop = (await W()).y;
+  // hands and feet find their rung first; counted in pictures, because on a busy machine the game is slower than the clock on the wall
+  const stop = await p.evaluate(() => new Promise((done) => {
+    const w = window.__USE_APP.outbreak.director.walker, from = w.y;
+    let last = w.y, same = 0, n = 0;
+    const look = () => { same = Math.abs(w.y - last) < 1e-6 ? same + 1 : 0; last = w.y; n += 1; if (same >= 10 || n > 900 || !w.ride) done({ y: w.y, from, pictures: n, pitch: w.ride && w.ride.ladder.pitch, foot: w.ride && w.ride.ladder.foot[1] }); else requestAnimationFrame(look); };
+    requestAnimationFrame(look);
+  }));
+  const rungs = (stop.y - stop.foot) / stop.pitch - 0.5; // at rest the feet are on two neighbouring rungs, so the body is half a step above the lower one
+  ok('a stop ends with both feet on a rung', Math.abs(rungs - Math.round(rungs)) < 0.02 && Math.abs(stop.y - stop.from) <= stop.pitch * 1.5, stop);
   await p.waitForTimeout(600);
-  ok('a stop holds on the rung', Math.abs((await W()).y - stop) < 0.02 && (await W()).phase === 'climb', [stop, await W()]);
+  ok('and holds there', Math.abs((await W()).y - stop.y) < 0.001 && (await W()).phase === 'climb', [stop, await W()]);
   await fits('ladder-stop');
   if (phone) await tap('[data-act="pause"]'); else await p.keyboard.press('Escape');
   ok('the pause on the ladder', await shown('pause') && (await W()).on === 'l-hatch', await W());

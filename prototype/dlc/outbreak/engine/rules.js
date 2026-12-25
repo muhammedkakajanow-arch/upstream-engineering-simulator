@@ -4,13 +4,15 @@
 //   'left:120' (no more seconds than that until the end), 'aim:kool' (the one the player looks for)
 //   'threat:store' (the one who walks about is in that room)
 //   'done:s-lines' (that spot has been used up), 'lies:part' (dropped somewhere)
-//   '!...' is the opposite; a list means all of them; { any: [...] } means one of them.
+//   'mark:tan=aboard' (the player has marked that person so on the board), 'value:word=salt' (what an effect has written down)
+//   '!...' is the opposite; a list means all of them; { any: [...] } means one of them, { atLeast: 2, of: [...] } that many.
 
 export function holds(cond, s) {
   if (cond === undefined || cond === null || cond === true) return true;
   if (cond === false) return false;
   if (Array.isArray(cond)) return cond.every((c) => holds(c, s));
   if (cond.any) return cond.any.some((c) => holds(c, s));
+  if (cond.of) return cond.of.filter((c) => holds(c, s)).length >= cond.atLeast;
   if (cond[0] === '!') return !holds(cond.slice(1), s);
   if (cond.startsWith('power=')) return linesOn(s.power) === Number(cond.slice(6));
   if (cond === 'rings') return Boolean(s.fan && s.fan.id === 'ring');
@@ -31,6 +33,7 @@ export function holds(cond, s) {
   if (kind === 'done') return s.done.includes(rest);
   if (kind === 'lies') return Boolean(s.dropped[rest]);
   if (kind === 'hidden') return s.hidden === rest;
+  if (kind === 'mark' || kind === 'value') { const [id, want] = rest.split('='); return (kind === 'mark' ? s.marks : s.values)[id] === want; }
   if (kind === 'who') { const [id, want] = rest.split('='); return Boolean(s.people[id]) && s.people[id].mode === want; }
   if (kind === 'door') { const [id, want] = rest.split('='); return Boolean(s.doors[id]) && s.doors[id].state === want; }
   return Boolean(s.flags[cond]); // a flag may carry a colon of its own ('met:saar')

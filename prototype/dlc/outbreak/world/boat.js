@@ -28,7 +28,12 @@ function hull(s) {
   s.quad([[x, c[1], -c[0]], [x, c[1], c[0]], [x, t[1], t[0]], [x, t[1], -t[0]]], NAVY).quad([[x, k[1], -k[0]], [x, k[1], k[0]], [x, c[1], c[0]], [x, c[1], -c[0]]], RUST).quad([[x + 0.05, t[1], -t[0]], [x + 0.05, t[1], t[0]], [x + 0.05, DECK, r[0]], [x + 0.05, DECK, -r[0]]], CREAM, 0.8);
 }
 
-/** level: height of the sea. go(): it casts off and gets smaller; wait(): it lies alongside; stop(): it is away. */
+/** Where it lies off, in sight of the decks, and the way from there round the platform to the jetty: [x, z]. */
+export const OFF = [2, 84];
+const WAY = [OFF, [36, 74], [56, 40], [56, 4], [42, -17], [12, -18.12], [-5.2, -18.12]], LENGTHS = WAY.slice(1).map((p, i) => Math.hypot(p[0] - WAY[i][0], p[1] - WAY[i][1])), ALL = LENGTHS.reduce((a, b) => a + b, 0);
+const onWay = (d) => { let i = 0; while (i < LENGTHS.length - 1 && d > LENGTHS[i]) d -= LENGTHS[i++]; const [a, b] = [WAY[i], WAY[i + 1]], k = Math.min(1, d / LENGTHS[i]); return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]; };
+
+/** level: height of the sea. go(): it casts off and gets smaller; wait(): it lies alongside; off(): it lies off with its lights on; come(share): on the way from there to the jetty, 0 to 1 of the time it takes; the rules count it (episode.berth), so that a pause or a room without windows does not hold it up; stop(): it is away. */
 export function createBoat(material, level) {
   const s = createShape(), lit = createShape();
   hull(s);
@@ -48,12 +53,24 @@ export function createBoat(material, level) {
   for (const z of [1, -1]) { s.box([-0.95, DECK, Math.min(z * 1.05, z * 1.75)], [-0.1, 1.65, Math.max(z * 1.05, z * 1.75)], GREY).box([-0.95, 1.65, Math.min(z * 1.4, z * 1.98)], [-0.1, 2.15, Math.max(z * 1.4, z * 1.98)], GREY); for (const x of [-0.98, -0.07]) s.tube([[x, DECK, z * 1.0], [x, 2.35, z * 1.0], [x, 3.15, z * 1.6], [x, 3.15, z * 1.96], [x, 2.1, z * 1.98]], 0.028, ORANGE, { sides: 6 }); }
   const g = new THREE.Group(), lamp = new THREE.Mesh(lit.build(), new THREE.MeshBasicMaterial({ name: 'Outbreak_BoatLamp', color: 0xffe2b0, vertexColors: true }));
   lamp.material.color.multiplyScalar(2);
-  g.add(new THREE.Mesh(s.build(), material), lamp);
+  // out at sea a lamp is smaller than a pixel: three points of light that do not get smaller, only while it is not at the jetty
+  const far = new THREE.Points(new THREE.BufferGeometry().setFromPoints([[-3.2, 5.8, 0], [-1.6, 2.7, 1.3], [-4.4, 2.7, -1.3]].map((p) => new THREE.Vector3(...p))), new THREE.PointsMaterial({ name: 'Outbreak_BoatLights', color: 0xffe2b0, size: 4, sizeAttenuation: false }));
+  far.material.color.multiplyScalar(1.6);
+  g.add(new THREE.Mesh(s.build(), material), lamp, far);
   g.visible = false;
-  let t = -1, waits = false;
+  let t = -1, waits = false, sails = -1, gone = 0; // sails: share of the time it takes to come in, 0: it still lies off; gone: the same, smooth: the rules count in steps of 1/20 s
   return {
-    group: g, go() { t = waits ? 4 : 0; waits = false; }, stop() { t = -1; waits = g.visible = false; }, wait() { t = -1; waits = g.visible = true; },
+    group: g, go() { t = waits ? 4 : 0; waits = false; sails = -1; }, stop() { t = sails = -1; waits = g.visible = false; }, wait() { t = sails = -1; waits = g.visible = true; },
+    off() { t = -1; waits = false; sails = 0; g.visible = true; }, come(share = 0) { t = -1; waits = false; sails = Math.min(1, Math.max(1e-6, share)); g.visible = true; },
     update(dt, clock) {
+      far.visible = sails >= 0 || t > 12;
+      if (sails >= 0) {
+        gone = Math.abs(sails - gone) > 0.05 ? sails : gone + (sails - gone) * (1 - Math.exp(-dt * 8));
+        const d = (1 - (1 - gone) ** 2) * ALL, [x, z] = onWay(d), [u, v] = onWay(Math.min(ALL, d + 3)), going = sails > 0 && d < ALL - 3;
+        g.position.set(x, level + Math.sin(clock * 1.1) * 0.3, z);
+        g.rotation.set(Math.sin(clock * 0.9) * 0.06, going ? Math.atan2(z - v, u - x) : sails > 0 ? Math.PI : 0.12, Math.cos(clock * 1.1) * 0.035);
+        return;
+      }
       if (waits) { g.position.set(-5.2, level + Math.sin(clock * 1.1) * 0.22, -18.12 + Math.sin(clock * 0.7) * 0.07); g.rotation.set(Math.sin(clock * 0.9) * 0.035, Math.PI, Math.cos(clock * 1.1) * 0.025); return; }
       if (t < 0) return;
       t += dt;

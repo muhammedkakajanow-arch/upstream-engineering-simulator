@@ -8,7 +8,7 @@
 import { createLoadTracker, fetchWords, FILES, ownTasks, tasksOf } from './host.js';
 import { carryOf, isOpen as opens, nextUp, partOf, withPart } from './engine/campaign.js';
 import { createGame, readSave } from './engine/game.js';
-import { holds } from './engine/rules.js';
+import { holds, pick } from './engine/rules.js';
 import { PACKS, WAYS, wayOf } from './content/levels.js';
 import { createWorld } from './world/index.js';
 import { createSound } from './sound/index.js';
@@ -40,7 +40,7 @@ export async function open(host) {
   let air = null;
   const signs = () => ({ place: (r) => words().ep.place[r], sign: (k) => words().ui.sign[k], paper: words().ep.paper });
   let stage = null, game = null, closed = false, playing = false, busy = false, rest = 0, clock = 0, blackUntil = 0, afterDark = null;
-  let stride = 0, shadeSteps = 0, watchLeft = 0, watched = null, danger = 0, view = null, target = null, rungs = 0, foot = 1, bell = false, taught = false, behind = false;
+  let stride = 0, shadeSteps = 0, watchLeft = 0, watched = null, danger = 0, view = null, target = null, rungs = 0, foot = 1, bell = false, taught = false, behind = false, lies = null, light = null;
 
   // every way to play has a save and a result of its own (engine/campaign.js)
   const part = (m = mode) => partOf(host.store.read(), wayOf(m)), keep = (more) => host.store.write(withPart(host.store.read(), wayOf(mode), more)), isOpen = (w) => opens(host.store.read(), WAYS, w);
@@ -121,12 +121,21 @@ export async function open(host) {
     playing = true;
     watched = null;
     rest = 0;
-    stage.boat(episode.boat ? 'waits' : false);
+    lies = light = null;
+    outside(0);
     controls.release();
     const s = game.state;
     stage.show(s, holds, { at: s.at, yaw: s.yaw });
     tags();
     events();
+  }
+  /** How much of its way the boat has behind it. episode.berth: the event that says it is there, and the seconds until then. */
+  function onItsWay() { const { event, after } = episode.berth, due = game.state.waiting[event]; return due === undefined ? 0 : 1 - (due - game.state.t) / after; }
+  /** What the state changes far outside: where the boat is (episode.boat: true or a list for pick) and the morning (episode.dawn). */
+  function outside(seconds = 300) {
+    const dawn = Boolean(episode.dawn) && holds(episode.dawn, game.state), boat = Array.isArray(episode.boat) ? pick(episode.boat, game.state) : episode.boat ? 'waits' : false;
+    if (boat !== lies || boat === 'comes') { lies = boat; stage.boat(boat, boat === 'comes' ? onItsWay() : 0); }
+    if (dawn !== light) { light = dawn; host.scene.setTime(dawn ? 'sunset' : 'night', seconds); } // a low sun: the simulator has no morning of its own
   }
   /** The board on the wall of the control room shows the marks of the player. */
   const tags = () => stage.board(game.state.marks, game.state.items.includes('tag23'));
@@ -194,6 +203,7 @@ export async function open(host) {
         busy = false;
       }
     }
+    if (game && playing) outside();
     if (game && playing && !busy) stage.show(game.state, holds);
   }
 

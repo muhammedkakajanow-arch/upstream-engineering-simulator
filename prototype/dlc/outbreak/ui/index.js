@@ -87,10 +87,10 @@ export function createUi({ root, words, ways, reduced, on }) {
         view.replaceChildren(h('h2', { textContent: C[picked].name }), h('p', { className: 'ob-soft', textContent: C[picked].job }),
           known.length ? h('ul', { className: 'ob-facts' }, ...known.map((f) => h('li', { textContent: E().fact[f] }))) : h('p', { textContent: B.nothing }),
           h('p', { className: 'ob-soft', textContent: B.how, style: 'margin-top:12px' }),
-          h('div', { className: 'ob-marks' }, ...game.episode.marks.map((m) => h('button', { type: 'button', textContent: E().mark[m], data: { mark: m }, 'aria-pressed': String(marks[picked] === m), onclick: () => { onMark(picked, marks[picked] === m ? null : m); draw(); } }))),
+          h('div', { className: 'ob-marks' }, ...game.episode.marks.map((m) => h('button', { type: 'button', textContent: E().mark[m], disabled: game.full(m, picked), data: { mark: m }, 'aria-pressed': String(marks[picked] === m), onclick: () => { onMark(picked, marks[picked] === m ? null : m); draw(); } }))),
           btn(B.back, 'back', () => { picked = null; draw(); }, true));
       } else view.replaceChildren(h('h2', { textContent: B.title }), h('p', { className: 'ob-soft', textContent: B.hint }),
-        h('div', { className: 'ob-tags' }, ...game.episode.crew.map((c, i) => h('button', { type: 'button', className: 'ob-tag' + (facts(c.id).length && !marks[c.id] ? ' news' : ''), data: { person: c.id, mark: marks[c.id] || '' }, onclick: () => { picked = c.id; draw(); } }, h('i', { textContent: i + 1 }), h('span', { textContent: C[c.id].name }), h('small', { textContent: marks[c.id] ? E().mark[marks[c.id]] : C[c.id].job })))),
+        h('div', { className: 'ob-tags' }, ...game.crew().map((c) => h('button', { type: 'button', className: 'ob-tag' + (facts(c.id).length && !marks[c.id] ? ' news' : ''), data: { person: c.id, mark: marks[c.id] || '' }, onclick: () => { picked = c.id; draw(); } }, h('i', { textContent: game.episode.crew.indexOf(c) + 1 }), h('span', { textContent: C[c.id].name }), h('small', { textContent: marks[c.id] ? E().mark[marks[c.id]] : C[c.id].job })))),
         btn(U().close, 'ok', () => on.close(), true));
       view.closest('.ob-page')?.scrollTo(0, 0);
     };
@@ -132,7 +132,7 @@ export function createUi({ root, words, ways, reduced, on }) {
   function drawChapter(r, mode, next) {
     const T = E().end, row = (t) => h('li', { textContent: t });
     return card('', h('h2', { textContent: T.title }), h('p', { textContent: T.lead }),
-      h('ul', { className: 'ob-facts' }, ...Object.entries(r.is).map(([k, v]) => T[k] && T[k][v]).filter(Boolean).map(row), r.known > 0 && row(fill(T.marks, { n: r.marked, all: r.known })), row(fill(T.contacts, { n: r.contacts })), row(fill(T.time, { n: r.minutes }))),
+      h('ul', { className: 'ob-facts' }, ...Object.entries(r.is).map(([k, v]) => T[k] && T[k][v]).filter(Boolean).map(row), ...Object.entries(r.lists || {}).filter(([, ids]) => ids.length).map(([k, ids]) => row(fill(T.lists[k], { names: ids.map((id) => E().crew[id].name).join(', ') }))), r.known > 0 && row(fill(T.marks, { n: r.marked, all: r.known })), row(fill(T.contacts, { n: r.contacts })), row(fill(T.time, { n: r.minutes }))),
       T.after && h('p', { textContent: T.after }), after(mode, next));
   }
   function drawRescue(r, mode, next) {
