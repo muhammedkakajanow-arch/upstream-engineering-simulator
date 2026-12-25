@@ -57,6 +57,21 @@ export function withFloors(grid, floors) {
   const all = [...add, ...Array.from(grid.index, (c, k) => [c, grid.height[k]])].sort((a, b) => a[0] - b[0] || a[1] - b[1]); // the grid is searched by cell
   return { ...grid, index: Uint32Array.from(all, (a) => a[0]), height: Int16Array.from(all, (a) => a[1]) };
 }
+/** Does one of the boxes [[x, y, z], [x, y, z]], made larger by `room`, lie between a and b? */
+export function blocked(boxes, a, b, room = 0) {
+  return boxes.some(([p, q]) => {
+    let t0 = 0, t1 = 1;
+    for (let k = 0; k < 3; k++) {
+      const d = b[k] - a[k], lo = p[k] - room, hi = q[k] + room;
+      if (Math.abs(d) < 1e-9) { if (a[k] < lo || a[k] > hi) return false; continue; }
+      const u = (lo - a[k]) / d, v = (hi - a[k]) / d;
+      t0 = Math.max(t0, Math.min(u, v));
+      t1 = Math.min(t1, Math.max(u, v));
+      if (t0 > t1) return false;
+    }
+    return true;
+  });
+}
 /** What the ladders take out of the grid: the rungs, and the opening of a hatch that is open. */
 export function ladderBoxes(ladders, isOpen, shift = [0, 0]) {
   const out = [];

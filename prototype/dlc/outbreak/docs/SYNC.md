@@ -12,7 +12,7 @@ No schedule, no background run, no scheduled task. Approved by the owner on 25 D
 - `UPSTREAM.json`: the commit of the last check, the parts of the simulator the game uses, the version of the save format.
 - `host.js`: the only file that imports the simulator. Normally the only place that has to change.
 - `test/`: borders, contract with the simulator, rules, saves, texts. `npm run test:outbreak`.
-- `tools/check_editions.mjs`, `tools/check_addons.cjs`: the normal build has nothing of the game, a failure of the game stays in the game.
+- `tools/check_editions.mjs`, `tools/check_addons.cjs`: the normal build has nothing of the game, a failure of the game stays in the game. `vite.config.js` (`noAddons`) keeps the files of the game out of the normal build; it must survive every change of the build tool.
 
 ## Steps
 1. Fetch the latest `develop` and note its commit.
@@ -32,7 +32,7 @@ No schedule, no background run, no scheduled task. Approved by the owner on 25 D
 - a place or shared system is gone without which the episode cannot be finished;
 - approved story, characters or endings would have to change;
 - old saves cannot be carried over without a loss;
-- the simulator would have to change beyond the agreed connection points (list of add-ons, a world handed in, way in and out, and since D3.1 the `ride` of the walker in `src/nav/cameraDirector.js` for climbing);
+- the simulator would have to change beyond the agreed connection points (list of add-ons, a world handed in, way in and out, and since D3.1 the `ride` of the walker in `src/nav/cameraDirector.js` for climbing, since D3.2 the entry `noAddons` in `vite.config.js`);
 - the decision touches an ADR, Gate A or Stage 2.
 
 Describe the options then and choose none of them.

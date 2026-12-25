@@ -6,7 +6,7 @@
  "start": {
   "lead": "Norden is a comms technician. A platform at sea has been silent for six days. The vessel leaves, and nobody comes to meet you.",
   "touch": "Left thumb: walk. Drag anywhere: look around. The yellow button uses what is in front of you. There are no weapons: be quiet, close doors, hide.",
-  "keys": "W A S D: walk. Drag with the mouse: look around. E: use or hold. Shift: run. C: quiet. F: torch. N: notebook. Esc: pause. There are no weapons: be quiet, close doors, hide.",
+  "keys": "W A S D: walk. Drag with the mouse: look around. E: use or hold. Shift: run. C: quiet. F: torch. N: notebook. V: view from behind. Esc: pause. There are no weapons: be quiet, close doors, hide.",
   "loading": "Loading the platform: {n}%",
   "new": "Start the episode",
   "over": "Start from the beginning",
@@ -25,6 +25,8 @@
   "go": "Continue",
   "soundOn": "Sound on",
   "soundOff": "Sound off",
+  "behind": "View from behind",
+  "eyes": "First-person view",
   "saved": "Last save: minute {n} of the story. After leaving, the game goes on from there.",
   "unsaved": "Nothing has been saved yet. The first save comes after the talk in the control room."
  },

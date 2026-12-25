@@ -1,5 +1,6 @@
 // The connection of optional add-ons (ROADMAP, section OUTBREAK, D1): empty in the normal build, and
 // whatever goes wrong inside an add-on stays there.
+import config from '../vite.config.js';
 import { readFileSync, readdirSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ADDONS } from '../src/core/addons.js';
@@ -109,5 +110,19 @@ describe('the saves of an add-on', () => {
     const blocked = createAddonStore('x', { getItem() { throw new Error('no'); }, setItem() { throw new Error('no'); }, removeItem() { throw new Error('no'); } });
     expect([blocked.read(), blocked.write({}), blocked.clear()]).toEqual([null, false, false]);
     expect(createAddonStore('x', null).read()).toBe(null);
+  });
+});
+
+describe('the normal build', () => {
+  it('replaces everything in dlc/ by an empty module, also what a file there only names; the other edition keeps it', () => {
+    const plugin = config.plugins.flat().find((x) => x.name === 'use-no-addons');
+    expect(plugin.apply).toBe('build');
+    plugin.configResolved({ env: {} });
+    const empty = plugin.resolveId('../../dlc/outbreak/index.js');
+    expect(plugin.load(empty)).toBe('export default {};');
+    expect(plugin.resolveId('../../dlc/outbreak/card.json')).toBe(empty);
+    expect(plugin.resolveId('./shell.js')).toBe(null);
+    plugin.configResolved({ env: { VITE_OUTBREAK: '1' } });
+    expect(plugin.resolveId('../../dlc/outbreak/index.js')).toBe(null);
   });
 });

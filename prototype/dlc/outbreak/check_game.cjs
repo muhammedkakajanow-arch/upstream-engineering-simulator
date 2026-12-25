@@ -2,7 +2,8 @@
 // finger, every kind of thing that can be used, saving, being caught, the end, two languages, and that
 // nothing sticks out of the screen.
 //   npm run build:outbreak && USE_DIST=dist-outbreak node dlc/outbreak/check_game.cjs [phone|desktop] [folder for pictures]
-//   PART=a (to the power board), PART=b (from the comms cabinet to the end), PART=c (up a ladder), PART=d (down again, both cameras, the crane); L=en, Q=medium
+//   PART=a (to the power board), PART=b (from the comms cabinet to the end), PART=c (up a ladder), PART=d (down again, both cameras, the crane),
+//   PART=e (the people and the view from behind); L=en, Q=medium
 const { start, ok, parts, phone, failed } = require('../../tools/check_kit.cjs');
 
 (async () => {
@@ -24,10 +25,11 @@ const { start, ok, parts, phone, failed } = require('../../tools/check_kit.cjs')
   ok('the start page of the game is ready', await enter(), t.errors);
   await fits('start');
   await tap('[data-act="new"]');
-  const todo = parts('a,b,c,d');
+  const todo = parts('a,b,c,d,e');
   if (todo.includes('a')) await first();
   if (todo.includes('b')) await second();
   if (todo.includes('c') || todo.includes('d')) await ladders();
+  if (todo.includes('e')) await people();
   ok('no errors', t.errors.length === 0 && !(await p.evaluate(() => window.__USE_DIAG.addonError)), [t.errors, await p.evaluate(() => window.__USE_DIAG.addonError)]);
   console.log(failed() ? failed() + ' failed' : 'all checks passed');
   process.exit(failed() ? 1 : 0);
@@ -118,6 +120,45 @@ const { start, ok, parts, phone, failed } = require('../../tools/check_kit.cjs')
   ok('two lines get power', await tap('[data-act="apply"]') && await holds('s.flags.power && s.power.light && s.power.cams && !s.power.vent'), await S());
 
   }
+  /** The view is changed in the pause (or with V). */
+  async function fromBehind(on) {
+    if (phone) { await tap('[data-act="pause"]'); await shown('pause'); await fits('pause-view'); await tap('[data-act="view"]'); await tap('[data-act="ok"]'); } else await p.keyboard.press('v');
+    ok('the view ' + (on ? 'from behind' : 'through the own eyes'), await t.until((v) => window.__USE_APP.outbreak.director.third === v, 5000, on));
+  }
+  // the people (D3.2): who is there, what they do, the own figure
+  async function people() {
+  const cast = () => p.evaluate(() => Object.fromEntries(window.__USE_APP.outbreak.stage.people.cast.map((a) => [a.id, a])));
+  const does = (id, pose, ms = 8000) => t.until(([i, k]) => { const a = window.__USE_APP.outbreak.stage.people.cast.find((x) => x.id === i); return Boolean(a) && a.pose === k; }, ms, [id, pose]);
+  await put([9.9, 7.03, -5.4], 0, 'deck');
+  let c = await cast();
+  ok('the operator is at the desk, and the own body is there', c.saar && c.saar.pose === 'work' && c.saar.level < 2 && c.player && c.player.level === 3 && !c.rand && !c.thiel, c);
+  await put([9.9, 7.03, -6.4], 0);
+  await use();
+  ok('spoken to, she turns round and talks', await shown('talk') && await t.until(() => { const a = window.__USE_APP.outbreak.stage.people.cast.find((x) => x.id === 'saar'); return a && a.pose === 'talk' && Math.cos(a.yaw) > 0.9; }, 9000), (await cast()).saar);
+  await t.shot('people-talk');
+  await p.evaluate(() => { const O = window.__USE_APP.outbreak; O.game.state.talk = null; O.ui.close(); O.game.state.flags.line = true; });
+  await put([6.2, 7, 11.2], -1.3);
+  ok('the crane operator waits far from the player', await does('vild', 'ward') || await does('vild', 'wait', 1000), await cast());
+  await put([8.9, 7, -0.6], -0.2);
+  ok('the electrician stands at the door', await does('rand', 'still'), await cast());
+  await p.evaluate(() => { const O = window.__USE_APP.outbreak; O.game.step = () => {}; O.game.state.talk = { id: 'rand', node: 'hand' }; });
+  ok('and shows the hand', await does('rand', 'show'), await cast());
+  await p.waitForTimeout(900);
+  await t.shot('people-hand');
+  await p.evaluate(() => { const O = window.__USE_APP.outbreak, s = O.game.state; s.talk = null; Object.assign(s.threat, { mode: 'chase', x: 20.7, z: -3, yaw: 0.05, moved: 1 }); });
+  await put([20.7, 7, 0.4], 0, 'quarters');
+  ok('the one in the corridor has a body', await does('thiel', 'chase'), await cast());
+  await t.shot('people-corridor');
+  await p.evaluate(() => { window.__USE_APP.outbreak.game.state.threat.mode = 'away'; });
+  await fromBehind(true);
+  ok('the own figure is seen whole', await t.until(() => { const a = window.__USE_APP.outbreak.stage.people.cast.find((x) => x.id === 'player'); return a && a.level < 3; }, 5000), await cast());
+  await t.shot('people-behind');
+  await p.evaluate(() => { window.__USE_APP.outbreak.game.state.hidden = 'x'; });
+  ok('from a hiding place one looks through the own eyes', await t.until(() => { const O = window.__USE_APP.outbreak; return !O.director.third && !O.stage.people.cast.some((a) => a.id === 'player'); }, 5000), await cast());
+  await p.evaluate(() => { window.__USE_APP.outbreak.game.state.hidden = null; });
+  ok('and afterwards from behind again', await t.until(() => window.__USE_APP.outbreak.director.third, 5000));
+  await fromBehind(false);
+  }
   // ladders (D3.1): hatch, up and down with a stop, both cameras, and nothing is left behind
   async function ladders() {
   const W = () => p.evaluate(() => { const O = window.__USE_APP.outbreak, w = O.director.walker, c = O.director.controls.object, m = window.__USE_APP.scene.memory; return { y: w.y, phase: w.ride && w.ride.phase, on: O.game.ladder, back: Math.hypot(c.position.x - w.x, c.position.z - w.z), eye: c.position.y - w.y, memory: JSON.stringify(m) }; });
@@ -167,7 +208,7 @@ const { start, ok, parts, phone, failed } = require('../../tools/check_kit.cjs')
   if (!todo.includes('d')) return;
   await p.evaluate(() => { window.__USE_APP.outbreak.game.state.flags.hatchOpen = true; });
   for (const third of [false, true]) {
-    await p.evaluate((v) => window.__USE_APP.outbreak.director.setThird(v), third);
+    if (third) await fromBehind(true);
     await put([10.2, 7, -2.52], Math.PI);
     await use();
     ok('down from above' + (third ? ', seen from behind' : ''), await y('w.ride && w.ride.phase === "climb"'), await W());
@@ -178,7 +219,7 @@ const { start, ok, parts, phone, failed } = require('../../tools/check_kit.cjs')
     ok('  and back on the lower deck', await y('!w.ride && Math.abs(w.y) < 0.05'), await W());
     await push(0);
   }
-  await p.evaluate(() => window.__USE_APP.outbreak.director.setThird(false));
+  await fromBehind(false);
   // the same way without waiting for the pictures: times ways up and down, then where the player is
   const fast = (id, end, times = 1) => p.evaluate(([l, e, n]) => {
     const O = window.__USE_APP.outbreak, d = O.director;
