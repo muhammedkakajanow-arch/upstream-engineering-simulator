@@ -10,7 +10,7 @@ instruction. ROADMAP, section OUTBREAK. Off by default; the normal web build and
 | `node tools/check_editions.mjs` | builds both editions and compares them |
 | `USE_DIST=dist-outbreak node tools/check_addons.cjs` | way in and out, failures on purpose, memory (browser; `PART=faults` / `PART=game`) |
 | `NODE_PATH=$(npm root -g) node dlc/outbreak/tools/sound/measure.cjs [folder]` | loudness of every sound, voice and place; with a folder also as `.wav` files to listen to |
-| `USE_DIST=dist-outbreak node dlc/outbreak/check_game.cjs [phone\|desktop]` | the game from the start page to the end (browser; `PART=a` to `j`, `L=en`) |
+| `USE_DIST=dist-outbreak node dlc/outbreak/check_game.cjs [phone\|desktop]` | the game from the start page to the end (browser; `PART=a` to `l`, `L=en`) |
 
 | Folder | Content |
 |---|---|

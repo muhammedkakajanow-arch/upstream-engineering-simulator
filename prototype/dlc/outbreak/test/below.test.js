@@ -2,17 +2,23 @@
 import { describe, expect, it } from 'vitest';
 import * as below from '../content/below/index.js';
 import { PLAN_BOXES } from './below-place.js';
+import { EPISODE } from '../content/incident/episode1.js';
 import { WAYS } from '../content/levels.js';
 import { createGame, readSave } from '../engine/game.js';
 import { doorBox, ladderBoxes, without } from '../engine/floor.js';
 import { linksOf } from '../engine/graph.js';
 import { holds, spaceAt } from '../engine/rules.js';
-import { floorAt, makeLadder } from '../host.js';
-import { buildDecks, buildLater, buildPlace } from '../place/build.js';
+import { OWN, floorAt, makeLadder } from '../host.js';
+import { buildDecks, buildLater, buildPlace, printOf } from '../place/build.js';
 import { BEDS } from '../sound/index.js';
 import { EP, PLACE, cage, chapter, enter, live, lure, sneak, start, toDuty } from './below-story.js';
+import { unpacked } from './files.js';
 import { DT } from './play.js';
 import { route } from './route.js';
+import * as THREE from 'three';
+import { grids, volumeSize } from '../place/volume.js';
+import { createLadders } from '../world/ladders.js';
+import { readAir } from '../world/place.js';
 
 const { GRIDS } = PLACE, F = EP.plan.floor.y, doors = EP.doors.filter((d) => d.zone === 'quarters');
 const post = (g, x, z, room, more = {}) => Object.assign(g.state.threat, { mode: 'patrol', x, z, room, way: null, goal: null, pause: 999, calm: 0, alert: 0, yaw: 0, ...more });
@@ -87,6 +93,10 @@ describe('the ladders', () => {
     const l = makeLadder(EP.ladders.find((x) => x.id === 'l-valve'));
     expect(route(open, [l.land[0], l.top, l.land[1]], [l.stand[0], l.foot[1], l.stand[1]], 0.5)).toBe(null);
     expect(route(open, EP.start.at, [l.land[0], l.top, l.land[1]], 0.5)).toBe(null); // and to the walkway only the hatch
+  });
+  it('are whole shapes, wherever their foot stands', () => {
+    const material = new THREE.MeshBasicMaterial();
+    for (const e of [EP, EPISODE]) createLadders({ ladders: e.ladders.map(makeLadder), floors: e.floors, materials: { steel: material, grating: material } }).group.traverse((o) => { if (o.isMesh) expect([e.id, [...o.geometry.attributes.position.array].every(Number.isFinite)]).toEqual([e.id, true]); });
   });
   it('can be climbed again and again, up and down, with a stop on the way', () => {
     const p = start();
@@ -223,6 +233,19 @@ describe('the module', () => {
     const shut = without(GRIDS.deck, EP.doors.filter((d) => d.zone === 'deck').map((d) => doorBox(d)));
     expect(floorAt(shut, 12, 0, F, 0.2, 0.2)).toBe(null);
     for (const w of EP.ways) { const [x, y, z] = w.to.at; expect([w.id, floorAt(GRIDS[w.to.zone === 'deck' ? 'deck' : 'quarters'], x, z, y, 0.2, 0.2) !== null]).toEqual([w.id, true]); }
+  });
+});
+
+describe('the light of the module', () => {
+  it('was computed for exactly these rooms (otherwise: node tools/place/export.mjs <folder> below, bake.py)', () => {
+    const place = buildPlace(below.ROOMS, doors, EP.plan.floor), air = readAir(unpacked('below_air.bin')), grid = volumeSize(grids(below.ROOMS, EP.plan.floor));
+    expect(air.print).toBe(printOf(place));
+    expect(air.map).toEqual([place.atlas.width, place.atlas.height]);
+    expect(air.size).toEqual([grid.width, grid.height, grid.depth]);
+    expect([below.LIGHT, below.AIR].map((k) => OWN[k].of)).toEqual(['below', 'below']);
+  });
+  it('comes from lamps that hang in their rooms', () => {
+    for (const [x, z, , name] of below.LAMPS.rooms) expect(below.ROOMS.some((r) => (!name || r.id === name) && x > r.x[0] && x < r.x[1] && z > r.z[0] && z < r.z[1]), `${x} ${z}`).toBe(true);
   });
 });
 

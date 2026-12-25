@@ -27,11 +27,11 @@ export const OWN = {
   masks: { id: 'people_masks.webp', bytes: 100694, url: new URL('./assets/people_masks.webp', import.meta.url).href },
   light: { of: 'incident', id: 'place_light.webp', bytes: 188946, url: new URL('./assets/place_light.webp', import.meta.url).href },
   air: { of: 'incident', id: 'place_air.bin', packed: true, bytes: 77893, url: new URL('./assets/place_air.bin', import.meta.url).href },
-  lightBelow: { of: 'below', id: 'below_light.webp', bytes: 114086, url: new URL('./assets/below_light.webp', import.meta.url).href },
-  airBelow: { of: 'below', id: 'below_air.bin', packed: true, bytes: 35806, url: new URL('./assets/below_air.bin', import.meta.url).href },
+  lightBelow: { of: 'below', id: 'below_light.webp', bytes: 104440, url: new URL('./assets/below_light.webp', import.meta.url).href },
+  airBelow: { of: 'below', id: 'below_air.bin', packed: true, bytes: 36070, url: new URL('./assets/below_air.bin', import.meta.url).href },
   incident: { words: true, id: 'words_incident.bin', packed: true, bytes: 23844, url: new URL('./assets/words_incident.bin', import.meta.url).href },
   survival: { words: true, id: 'words_survival.bin', packed: true, bytes: 6958, url: new URL('./assets/words_survival.bin', import.meta.url).href },
-  below: { words: true, id: 'words_below.bin', packed: true, bytes: 17210, url: new URL('./assets/words_below.bin', import.meta.url).href },
+  below: { words: true, id: 'words_below.bin', packed: true, bytes: 17284, url: new URL('./assets/words_below.bin', import.meta.url).href },
 };
 export const tasksOf = (stage, files) => files.map((f) => ({ id: f, stage, bytes: size(f) }));
 /** pack: the place that is loaded; the light of the others stays where it is. */

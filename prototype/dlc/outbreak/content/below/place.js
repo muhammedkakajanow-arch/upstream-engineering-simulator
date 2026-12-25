@@ -73,7 +73,7 @@ export const ROOMS = [
     put('table', 15.25, 2.8, 1, { w: 1.4, d: 0.95 }); put('phone', 15.1, 3.2, 2, {}, 0.78, [-1.45, 0]); put('laptopon', 15.42, 2.75, 1, { picture: 7 }, 0.75); put('radio', 15.38, 2.42, 1, { w: 0.34 }, 0.75); put('papers', 15.02, 2.6, 1, { n: 5, spread: 0.16, seed: 14 }, 0.75); put('mug', 14.95, 2.2, 0, { color: 0x44606b }, 0.75); put('lantern', 15.5, 3.35, 0, {}, 0.75);
     put('chair', 14.45, 3.15, 1); put('chair', 16.05, 2.5, 3);
     put('bunk', 15.9, 4.0, 2, { seed: 4 }); put('counter', 13.56, 0.9, 0, { w: 1.28, d: 0.46, h: 0.92, doors: 3, color: 0x6d7c80 }); put('coffee', 13.2, 0.86, 0, {}, 0.92); put('mugs', 13.75, 0.9, 0, { n: 4, seed: 4 }, 0.92); put('togo', 13.98, 0.86, 0, { n: 1 }, 0.92);
-    put('board', 13.95, 4.53, 2, { w: 1.3, h: 0.85, color: 0x8d8a78 }, 1.55); put('clock', 14.6, 0.67, 0, {}, 2.15); put('bin', 13.15, 4.3, 0); put('rail', 16.92, 2.9, 3, { w: 0.9, clothes: 3, seed: 8 }, 1.72); put('helmet', 16.9, 2.75, 0, {}, 1.8); put('duffel', 16.76, 1.35, 1, { color: 0x4a4f3a }); put('bottle', 14.72, 3.6, 0, { h: 0.24 }); put('extinguisher', 12.98, 1.75, 1); put('towel', 16.98, 1.75, 3, {}, 1.35);
+    put('board', 13.95, 4.53, 2, { w: 1.3, h: 0.85, color: 0x8d8a78 }, 1.55); put('clock', 14.6, 0.67, 0, { time: [2, 0] }, 2.33); put('bin', 13.15, 4.3, 0); put('rail', 16.92, 2.9, 3, { w: 0.9, clothes: 3, seed: 8 }, 1.72); put('helmet', 16.9, 2.75, 0, {}, 1.8); put('duffel', 16.76, 1.35, 1, { color: 0x4a4f3a }); put('bottle', 14.72, 3.6, 0, { h: 0.24 }); put('extinguisher', 12.98, 1.75, 1); put('towel', 16.98, 1.75, 3, {}, 1.35);
   }),
 
   room('pumps', [6.9, 17.1], [4.6, 8.4], { ...STEEL, floor: [0x4d5a5c, 'paint'], wet: 0.85, dirt: 1 }, (put) => {

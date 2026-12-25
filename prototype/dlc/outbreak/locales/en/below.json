@@ -436,6 +436,7 @@
    "on": "A ring of lights burns on the helideck.",
    "off": ""
   },
+  "marks": "Marks on the list that the evidence supports: {n} of {all}",
   "after": "One hour until dawn. The vessel is asking for the list."
  }
 }
