@@ -8,7 +8,7 @@ Kinds: 0 lamps of the corridor and the lobby, 1 lamps of the rooms, 2 lamps with
 through an open door: in a room from the corridor, in the corridor from the rooms.
 Writes place_light.webp (the four kinds as four grey pictures) and place_air.bin (grid of place/volume.js).
 """
-import json, multiprocessing, sys, time
+import json, multiprocessing, sys, time, zlib
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 from PIL import Image
@@ -246,6 +246,6 @@ if __name__ == '__main__':
     b = np.zeros_like(vol, 'u1'); b[:4] = np.sqrt(np.clip(vol[:4] / sa, 0, 1)) * 255 + 0.5; b[4:] = (vol[4:] * 0.5 + 0.5) * 255 + 0.5
     head = json.dumps({'print': D['print'], 'map': [W, H], 'scale': [round(v, 5) for v in scale], 'air': [round(v, 5) for v in sa], 'size': [w, h, 16]}).encode()
     head += b' ' * (-(len(head) + 4) % 4)
-    open(out + '/place_air.bin', 'wb').write(len(head).to_bytes(4, 'little') + head + b.tobytes())
+    open(out + '/place_air.bin', 'wb').write(zlib.compress(len(head).to_bytes(4, 'little') + head + b.tobytes(), 9))
     import os
     print(head.decode(), 'files', os.path.getsize(out + '/place_light.webp'), os.path.getsize(out + '/place_air.bin'), 'points', len(P), 'under furniture', int(shut['bad'][:n].sum()), round(time.time() - t0, 1), 's')

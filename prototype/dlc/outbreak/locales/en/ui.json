@@ -25,6 +25,8 @@
   "go": "Continue",
   "soundOn": "Sound on",
   "soundOff": "Sound off",
+  "voicesOn": "Voices on",
+  "voicesOff": "Voices off",
   "behind": "View from behind",
   "eyes": "First-person view",
   "saved": "Last save: minute {n} of the story. After leaving, the game goes on from there.",

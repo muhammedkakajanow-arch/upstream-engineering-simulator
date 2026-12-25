@@ -6,7 +6,8 @@ import { CUTS, DECKS, PUDDLES, SIGNS } from '../content/incident/deck.js';
 import { LAMPS, LATER, ROOMS } from '../content/incident/place.js';
 import { blocked, doorBox, without } from '../engine/floor.js';
 import { linksOf } from '../engine/graph.js';
-import { OWN, floorAt } from '../host.js';
+import { OWN, floorAt, unpack } from '../host.js';
+import { unpacked } from './files.js';
 import { buildDecks, buildLater, buildPlace, printOf } from '../place/build.js';
 import { LAYERS, createMesh } from '../place/mesh.js';
 import { PARTS } from '../place/parts.js';
@@ -42,15 +43,17 @@ const place = buildPlace(ROOMS, doors, EP.plan.floor), later = LATER.flatMap((l)
 const inside = (b, x, z, more = 0) => x > b.x[0] - more && x < b.x[1] + more && z > b.z[0] - more && z < b.z[1] + more;
 
 describe('the light of the quarters', () => {
-  const file = readFileSync(asset('place_air.bin')), air = readAir(file.buffer.slice(file.byteOffset, file.byteOffset + file.length)), grid = volumeSize(grids(ROOMS, EP.plan.floor));
+  const air = readAir(unpacked('place_air.bin')), grid = volumeSize(grids(ROOMS, EP.plan.floor));
   it('was computed for exactly these rooms (otherwise: node tools/place/export.mjs, bake.py)', () => {
     expect(air.print).toBe(printOf(place));
     expect(air.map).toEqual([place.atlas.width, place.atlas.height]);
     expect(air.size).toEqual([grid.width, grid.height, grid.depth]);
     expect(air.data.length).toBe(grid.width * grid.height * grid.depth * 4);
   });
-  it('is named in host.js with its real size, so the loading bar is right', () => {
+  it('is named in host.js with its real size, so the loading bar is right', async () => {
     for (const f of Object.values(OWN)) expect([f.id, statSync(asset(f.id)).size]).toEqual([f.id, f.bytes]);
+    const file = readFileSync(asset(OWN.air.id));
+    expect(new Uint8Array(await unpack(file.buffer.slice(file.byteOffset, file.byteOffset + file.length)))).toEqual(new Uint8Array(unpacked(OWN.air.id)));
   });
   it('comes from lamps that hang in their rooms', () => {
     for (const [x, z, , name] of LAMPS.rooms) expect(ROOMS.some((r) => (!name || r.id === name) && x > r.x[0] && x < r.x[1] && z > r.z[0] && z < r.z[1]), `${x} ${z}`).toBe(true);

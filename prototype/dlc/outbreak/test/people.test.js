@@ -1,6 +1,6 @@
 // The figures (ROADMAP D3.2): who they are, how they walk, what they do. The pictures are looked at in the
 // browser; here is what can be counted.
-import { readFileSync, statSync } from 'node:fs';
+import { statSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { EPISODE as EP } from '../content/incident/episode1.js';
 import LOOKS from '../content/incident/looks.json';
@@ -8,9 +8,10 @@ import { OWN, limbs, makeLadder } from '../host.js';
 import { actOf, actOfThreat, climbing, lampHand, reaching, turnTo } from '../people/acting.js';
 import { len, sub, unit } from '../people/math.js';
 import { partsOf, readPeople, shapeOf } from '../people/model.js';
+import { unpacked } from './files.js';
 import { BONES, FLAT, createMotion, createRig, placeOf, solve, stepMotion } from '../people/motion.js';
 
-const bytes = readFileSync(new URL('../assets/people.bin', import.meta.url)), FILE = readPeople(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length));
+const FILE = readPeople(unpacked('people.bin'));
 const DT = 1 / 60, rigs = new Map(), rigOf = (id) => { if (!rigs.has(id)) rigs.set(id, createRig(FILE.jointsOf(id))); return rigs.get(id); };
 const all = (m) => { solve(m); return Array.from(m.bones); };
 /** Walks a figure along way(t) => { x, z, yaw } and calls see(m, t) after every step. */

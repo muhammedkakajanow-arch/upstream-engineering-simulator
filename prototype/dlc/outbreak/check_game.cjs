@@ -20,6 +20,9 @@ const { start, ok, parts, phone, failed } = require('../../tools/check_kit.cjs')
   const holds = (f, ms = 12000) => t.until(new Function('const O = window.__USE_APP.outbreak, s = O.game.state; return Boolean(' + f + ')'), ms);
   /** Presses the button of the game the way a finger or the key does. */
   const use = async (ms = 60) => { if (phone) { await p.evaluate(() => document.querySelector('.addon-root [data-act="use"]').dispatchEvent(new PointerEvent('pointerdown', { pointerId: 7, bubbles: true }))); await p.waitForTimeout(ms); await p.evaluate(() => document.querySelector('.addon-root [data-act="use"]').dispatchEvent(new PointerEvent('pointerup', { pointerId: 7, bubbles: true }))); } else { await p.keyboard.down('e'); await p.waitForTimeout(ms); await p.keyboard.up('e'); } };
+  /** The sound of the game: f gets n = { state, levels, room, danger, speaks }. */
+  const heard = (f, ms = 6000) => t.until(new Function('const n = window.__USE_APP.outbreak.sound.now; return Boolean(' + f + ')'), ms);
+  const N = () => p.evaluate(() => { const o = window.__USE_APP.outbreak; return o && o.sound.now; });
   const fits = async (name) => { const wide = await p.evaluate(() => [...document.querySelectorAll('.addon-root button, .addon-root h1, .addon-root h2, .addon-root p')].filter((e) => e.getClientRects().length).filter((e) => { const r = e.getBoundingClientRect(); return r.left < -1 || r.right > innerWidth + 1 || e.scrollWidth > e.clientWidth + 1; }).map((e) => e.textContent.slice(0, 40))); ok(name + ': everything fits the width', wide.length === 0, wide); await t.shot(name); };
   const options = async (...ids) => { for (const id of ids) { if (!(await shown('talk'))) return false; if (!(await tap(`[data-option="${id}"]`))) return false; await p.waitForTimeout(120); } return true; };
   /** How bright the picture is, 0..255. */
@@ -42,6 +45,7 @@ const { start, ok, parts, phone, failed } = require('../../tools/check_kit.cjs')
 
   async function first() {
   ok('the episode begins on the jetty', await holds('s.place === "jetty" && s.goal === "toControl"'), await S());
+  ok('wind and sea are heard on the jetty', await heard('n.state === "running" && n.levels.sea > 0.2 && n.levels.wind > 0.05 && !n.levels.vent'), await N());
   const a0 = (await S()).at;
   if (phone) {
     const c = await p.context().newCDPSession(p), r = await p.evaluate(() => { const b = document.querySelector('.ob-stick').getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2]; });
@@ -64,6 +68,7 @@ const { start, ok, parts, phone, failed } = require('../../tools/check_kit.cjs')
   ok('Saar can be spoken to', (await S()).target?.id === 's-saar', await S());
   await use();
   ok('the talk opens', await shown('talk'), await S());
+  ok('Saar is heard to speak, and the wind stays behind the door', await heard('n.speaks && n.levels.air > 0.05 && n.levels.wind < 0.1'), await N());
   await fits('talk');
   ok('the talk leads to the card and the first save', await options('line', 'part', 'ok') && await holds('s.items.includes("card") && s.goal === "toStore"') && await t.until(() => JSON.parse(localStorage.getItem('use.dlc.outbreak')).save, 3000), await S());
   await put([8.4, 7.03, -7.6], 1.57);
@@ -86,6 +91,7 @@ const { start, ok, parts, phone, failed } = require('../../tools/check_kit.cjs')
   await use();
   ok('the way into the quarters', await holds('s.zone === "quarters"') && await t.until(() => !document.querySelector('.ob-dark.on'), 5000), await S());
   await fits('lobby');
+  ok('inside: ventilation instead of the sea', await heard('n.levels.vent > 0.05 && n.levels.sea < 0.05 && n.room.small > 0.2'), await N());
   await put([20.5, 7, 10.6], 1.57);
   await use();
   ok('the card opens the store', await holds('s.doors["d-store"].state === "open"'), await S());
@@ -93,6 +99,7 @@ const { start, ok, parts, phone, failed } = require('../../tools/check_kit.cjs')
   ok('the module lies there', (await S()).target?.id === 's-part', await S());
   await use();
   ok('taking it puts out the lights', await holds('s.items.includes("part") && s.flags.dark'), await S());
+  ok('without power the ventilation falls silent', await heard('n.levels.vent === 0'), await N());
   const on0 = (await S()).torch;
   if (phone) await tap('[data-act="torch"]'); else await p.keyboard.press('f');
   await p.waitForTimeout(300);
@@ -347,8 +354,12 @@ const { start, ok, parts, phone, failed } = require('../../tools/check_kit.cjs')
   if (phone) await tap('[data-act="pause"]'); else await p.keyboard.press('Escape');
   ok('the pause', await shown('pause'), await S());
   await fits('pause');
+  const v0 = await p.evaluate(() => window.__USE_APP.outbreak.sound.voices);
+  ok('voices and sound can be switched off', await tap('[data-act="voices"]') && await p.evaluate((v) => window.__USE_APP.outbreak.sound.voices === !v, v0) && await tap('[data-act="voices"]') && await tap('[data-act="sound"]') && await p.evaluate(() => !window.__USE_APP.outbreak.sound.on && document.querySelector('.addon-root [data-act="voices"]').disabled) && await tap('[data-act="sound"]'));
+  await p.evaluate(() => { window.__snd = window.__USE_APP.outbreak.sound; });
   await tap('[data-act="exit"]');
   ok('back in the simulator', await t.ready('onshore') && await p.evaluate(() => !document.querySelector('.addon-root') && !window.__USE_APP.outbreak));
+  ok('and the sound of the game has ended', await p.evaluate(() => window.__snd.now.state === 'none'));
   ok('the game can be continued', await enter() && await tap('[data-act="continue"]') && await holds('s.flags.line && s.items.includes("card")'), await p.evaluate(() => localStorage.getItem('use.dlc.outbreak')));
 
   // the end

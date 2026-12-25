@@ -30,6 +30,12 @@ describe('borders of the game', () => {
       expect([f, /\b(document|window\.|localStorage|THREE|Math\.random|Date\.now|performance\b)/.test(read(f))]).toEqual([f, false]);
     }
   });
+  it('what is heard follows from the state alone: only sound/index.js knows Web Audio', () => {
+    for (const f of code.filter((x) => x.startsWith('sound/') && x !== 'sound/index.js')) {
+      expect([f, imports(f).filter((i) => !/^\.\/|^\.\.\/engine\//.test(i))]).toEqual([f, []]);
+      expect([f, /\b(document|window|AudioContext|localStorage|THREE|Math\.random|Date\.now|performance)\b/.test(read(f))]).toEqual([f, false]);
+    }
+  });
   it('saves go through the store of the add-on, nothing reaches the training progress', () => {
     expect(code.filter((f) => /localStorage|sessionStorage|indexedDB/.test(read(f)))).toEqual([]);
   });
