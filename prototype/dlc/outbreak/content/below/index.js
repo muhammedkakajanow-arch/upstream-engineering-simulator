@@ -4,17 +4,14 @@ import { layered } from '../../engine/rules.js';
 import { EPISODE } from './episode.js';
 import LOOKS from '../incident/looks.json';
 import * as SOUND from './sound.js';
-import enEp from '../../locales/en/incident.json';
-import ruEp from '../../locales/ru/incident.json';
-import enBelow from '../../locales/en/below.json';
-import ruBelow from '../../locales/ru/below.json';
 
 export * from './deck.js';
 export * from './papers.js';
 export { HALLS, LAMPS, LATER, ROOMS } from './place.js';
 export { LOOKS, SOUND };
 export const EPISODES = { below: EPISODE };
-export const TEXTS = { en: { below: layered(enEp, enBelow) }, ru: { below: layered(ruEp, ruBelow) } };
+export const WORDS = ['incident', 'below'];
+export const words = ({ incident, below }) => ({ below: layered(incident, below) });
 export const LIGHT = 'lightBelow', AIR = 'airBelow';
 /** The window that glows although the power is gone: the shift has lanterns. */
 export const LANTERN = 'duty';

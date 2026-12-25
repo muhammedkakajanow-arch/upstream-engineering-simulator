@@ -5,7 +5,7 @@
 //
 // This file connects the parts: engine/ decides, world/ shows the place, ui/ shows the page. The
 // walking itself is the simulator's.
-import { createLoadTracker, FILES, ownTasks, tasksOf } from './host.js';
+import { createLoadTracker, fetchWords, FILES, ownTasks, tasksOf } from './host.js';
 import { carryOf, isOpen as opens, nextUp, partOf, withPart } from './engine/campaign.js';
 import { createGame, readSave } from './engine/game.js';
 import { holds } from './engine/rules.js';
@@ -25,7 +25,14 @@ const turned = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
 export async function open(host) {
   // the places that have been fetched so far; the one that stands on the stage; the way that is played there
-  const packs = {}, fetchPack = async (id) => packs[id] || (packs[id] = await PACKS[id]());
+  const packs = {}, tables = {};
+  const wordsOf = (k) => tables[k] || (tables[k] = fetchWords(k).catch((e) => { delete tables[k]; throw e; }));
+  async function fetchPack(id) {
+    if (packs[id]) return packs[id];
+    const p = await PACKS[id](), all = await Promise.all(p.WORDS.map(wordsOf));
+    const TEXTS = Object.fromEntries(Object.keys(UI).map((l) => [l, p.words(Object.fromEntries(p.WORDS.map((k, i) => [k, all[i][l]])))]));
+    return packs[id] || (packs[id] = { ...p, TEXTS });
+  }
   let mode = null, episode = null, pack = null, standing = null;
   const words = (m = mode) => { const lang = UI[host.lang()] ? host.lang() : 'en', p = m && packs[wayOf(m).pack]; return { ui: UI[lang], ep: p ? p.TEXTS[lang][m] : null }; };
   const director = host.scene.director, thirdBefore = director.third;

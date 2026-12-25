@@ -5,10 +5,6 @@ import { EPISODE } from './episode1.js';
 import { SURVIVAL } from './survival.js';
 import LOOKS from './looks.json';
 import * as SOUND from './sound.js';
-import enEp from '../../locales/en/incident.json';
-import ruEp from '../../locales/ru/incident.json';
-import enSv from '../../locales/en/survival.json';
-import ruSv from '../../locales/ru/survival.json';
 
 export * from './deck.js';
 export * from './papers.js';
@@ -16,7 +12,9 @@ export { HALLS, LAMPS, LATER, ROOMS } from './place.js';
 export { LOOKS, SOUND };
 /** The ways this place is played. */
 export const EPISODES = { investigation: EPISODE, survival: SURVIVAL };
-export const TEXTS = { en: { investigation: enEp, survival: layered(enEp, enSv) }, ru: { investigation: ruEp, survival: layered(ruEp, ruSv) } };
+/** Its texts (locales/, packed by tools/words) and what every way makes of them. */
+export const WORDS = ['incident', 'survival'];
+export const words = ({ incident, survival }) => ({ investigation: incident, survival: layered(incident, survival) });
 /** Names of its light files in host.js. */
 export const LIGHT = 'light', AIR = 'air';
 /** The room whose window glows although the power is gone. */

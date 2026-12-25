@@ -7,6 +7,7 @@ import { createGame, newState, readSave } from '../engine/game.js';
 import { holds, pick } from '../engine/rules.js';
 import enUi from '../locales/en/ui.json';
 import ruUi from '../locales/ru/ui.json';
+import { textsOf } from './files.js';
 
 const { PACKS, WAYS, wayOf } = LEVELS;
 const packs = Object.fromEntries(await Promise.all(Object.entries(PACKS).map(async ([id, get]) => [id, await get()])));
@@ -21,8 +22,8 @@ describe('the ways to play', () => {
     expect(new Set(WAYS.map((w) => w.store)).size).toBe(WAYS.length);
     expect(WAYS.filter((w) => w.chapter).map((w) => w.chapter)).toEqual(WAYS.filter((w) => w.chapter).map((w, i) => i + 1));
     for (const w of WAYS) {
-      const p = packs[w.pack];
-      for (const [ui, T] of [[enUi, p.TEXTS.en[w.id]], [ruUi, p.TEXTS.ru[w.id]]]) { expect(T.title.length, w.id).toBeGreaterThan(3); for (const k of ['name', 'lead']) expect(ui.modes[w.id][k].length, w.id).toBeGreaterThan(3); }
+      const p = packs[w.pack], TEXTS = textsOf(p);
+      for (const [ui, T] of [[enUi, TEXTS.en[w.id]], [ruUi, TEXTS.ru[w.id]]]) { expect(T.title.length, w.id).toBeGreaterThan(3); for (const k of ['name', 'lead']) expect(ui.modes[w.id][k].length, w.id).toBeGreaterThan(3); }
       expect(p.EPISODES[w.id].plan, w.id).toBeTruthy();
       if (w.after) expect(WAYS.find((x) => x.id === w.after).chapter).toBe(w.chapter - 1);
     }
