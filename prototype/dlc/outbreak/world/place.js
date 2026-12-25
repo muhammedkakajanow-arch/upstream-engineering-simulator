@@ -23,13 +23,13 @@ export function readAir(buffer) {
 
 /** light: picture of tools/place/bake.py (ImageBitmap), air: readAir(). fx(material): what every material of the simulator gets. */
 export function createPlace({ renderer, episode, content, light, air, tierName, origin, fx }) {
-  const { floor } = episode.plan, { ROOMS, LAMPS, LATER } = content, doors = episode.doors.filter((d) => d.zone === 'quarters'), n = ROOMS.length;
+  const { floor } = episode.plan, { ROOMS, LAMPS, LATER, HALLS } = content, doors = episode.doors.filter((d) => d.zone === 'quarters'), n = ROOMS.length;
   const group = new THREE.Group(), fine = tierName !== 'minimal', made = buildPlace(ROOMS, doors, floor), grid = grids(ROOMS, floor);
   group.name = 'outbreak_place';
   const deck = ROOMS.map((r) => r.zone === 'deck'), floorOf = (r) => r.floor || floor;
   /** The room of a lamp: by its name, or by where it hangs. */
   const roomOf = (l) => ROOMS.find((r) => (typeof l[3] === 'string' ? r.id === l[3] : !r.floor && l[0] >= r.x[0] - 0.01 && l[0] <= r.x[1] + 0.01 && l[1] >= r.z[0] - 0.01 && l[1] <= r.z[1] + 0.01)), topOf = (l) => { const f = floorOf(roomOf(l)); return f.y + f.height; };
-  const hall = ROOMS.map((r) => (r.id === 'corridor' || r.id === 'lobby' ? 1 : 0)), index = Object.fromEntries(ROOMS.map((r, i) => [r.id, i]));
+  const hall = ROOMS.map((r) => (HALLS.includes(r.id) ? 1 : 0)), index = Object.fromEntries(ROOMS.map((r, i) => [r.id, i]));
 
   // ---- pictures
   const plain = { depthBuffer: false, stencilBuffer: false, colorSpace: THREE.NoColorSpace };
@@ -176,7 +176,7 @@ export function createPlace({ renderer, episode, content, light, air, tierName, 
       return;
     }
     let r = ROOMS.findIndex((q) => !q.floor && at[0] >= q.x[0] && at[0] < q.x[1] && at[2] >= q.z[0] && at[2] < q.z[1]);
-    if (r < 0) r = index.corridor;
+    if (r < 0) r = index[HALLS[0]];
     seen.clear();
     const go = (i) => {
       if (seen.has(i)) return;

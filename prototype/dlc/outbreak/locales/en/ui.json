@@ -3,7 +3,8 @@
   "modes": {
     "investigation": { "name": "Investigation", "lead": "Look for evidence, decide whom to trust, hide. There is time, but nothing is certain." },
     "survival": { "name": "Survival", "lead": "The vessel waits ten minutes. Four people are still inside. Run, wedge doors, bring them out." },
-    "best": "Best result: {n} of {all} on board", "back": "Choose another way to play"
+    "best": "Best result: {n} of {all} on board", "back": "Choose another way to play",
+    "chapter": "chapter {n}", "shut": "Opens when chapter {n} is finished.", "next": "Chapter {n}"
   },
   "rescue": { "title": "Whom to look for: the arrow shows the way", "safe": "on the way to the vessel", "lost": "did not come out", "now": "looking for them", "inside": "still there", "strength": "Strength: {n} of {all}" },
  "fiction": "This story is fiction. It is not training, not medical information and not a safety instruction.",
@@ -14,6 +15,7 @@
   "touch": "Left thumb: walk. Drag anywhere: look around. The yellow button uses what is in front of you. There are no weapons: be quiet, close doors, hide.",
   "keys": "W A S D: walk. Drag with the mouse: look around. E: use or hold. Q: wedge or powder. Shift: run. C: quiet. F: torch. N: notebook. V: view from behind. Esc: pause. There are no weapons: be quiet, close doors, hide.",
   "loading": "Loading the platform: {n}%",
+  "missing": "This chapter could not be loaded. The others can be played.",
   "goLeft": "Continue: {place}, {n} left",
   "new": "Start",
   "over": "Start from the beginning",

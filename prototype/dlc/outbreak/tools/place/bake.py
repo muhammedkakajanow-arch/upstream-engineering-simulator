@@ -29,7 +29,7 @@ def leaf(d, is_open):
     w, t, (x, z) = d['w'], 0.025, d['at']
     lo, hi = np.array([-t, 0.02, -w / 2]), np.array([t, 2.06, w / 2])
     if is_open:  # swung into the room, never into the corridor
-        side = -1 if x < 20.7 else 1
+        side = d['swing']
         if d['side'] == 'x': lo, hi = np.array([-w / 2 - t, 0.02, 0]), np.array([-w / 2 + t, 2.06, w])
         else: lo, hi = (np.array([0, 0.02, -w / 2 - t]), np.array([w, 2.06, -w / 2 + t])) if side > 0 else (np.array([-w, 0.02, -w / 2 - t]), np.array([0, 2.06, -w / 2 + t]))
     elif d['side'] == 'x': lo, hi = lo[[2, 1, 0]], hi[[2, 1, 0]]

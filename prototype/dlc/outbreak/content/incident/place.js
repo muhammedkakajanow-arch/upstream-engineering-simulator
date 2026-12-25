@@ -8,6 +8,8 @@ const VINYL = [0x7a8a8c, 'vinyl'], WALL = [0xc9ccc2, 'paint'], CABIN = { floor: 
 const HALL = { floor: VINYL, wall: WALL, dado: [0x5f8088, 'paint', 1.0], ceiling: 0xc4c8c2 };
 const room = (id, x, z, style, fill, more = {}) => ({ id, zone: 'quarters', x, z, style, fill, ...more });
 
+/** Rooms that are one space for the eye; the lamps there are a kind of their own. The first one is where one is when in doubt. */
+export const HALLS = ['corridor', 'lobby'];
 /** Ceiling lamps: [x, z], along z; those with their own supply: [x, z, wall side they hang on]. */
 export const LAMPS = {
   hall: [[20.7, -10.6], [20.7, -6.4], [20.7, -2.2], [20.7, 2.2], [20.7, 6.4], [20.7, 10.6], [16.6, 0]],

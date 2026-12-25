@@ -6,46 +6,44 @@
 // This file connects the parts: engine/ decides, world/ shows the place, ui/ shows the page. The
 // walking itself is the simulator's.
 import { createLoadTracker, FILES, ownTasks, tasksOf } from './host.js';
+import { carryOf, isOpen as opens, nextUp, partOf, withPart } from './engine/campaign.js';
 import { createGame, readSave } from './engine/game.js';
-import { holds, layered } from './engine/rules.js';
-import { EPISODE } from './content/incident/episode1.js';
-import { SURVIVAL } from './content/incident/survival.js';
+import { holds } from './engine/rules.js';
+import { PACKS, WAYS, wayOf } from './content/levels.js';
 import { createWorld } from './world/index.js';
-import * as SOUND from './content/incident/sound.js';
 import { createSound } from './sound/index.js';
 import { createScene } from './sound/scene.js';
 import { createUi } from './ui/index.js';
 import { createControls } from './ui/controls.js';
 import enUi from './locales/en/ui.json';
 import ruUi from './locales/ru/ui.json';
-import enEp from './locales/en/incident.json';
-import ruEp from './locales/ru/incident.json';
-import enSv from './locales/en/survival.json';
-import ruSv from './locales/ru/survival.json';
 
 export const MARKER = 'USE-OUTBREAK-CONTENT';
-/** Two ways to play the same place, each with rules, people and a save of its own. */
-const MODES = { investigation: EPISODE, survival: SURVIVAL };
-const TEXTS = {};
-for (const [lang, ui, ep, sv] of [['en', enUi, enEp, enSv], ['ru', ruUi, ruEp, ruSv]]) { const titles = { investigation: ep.title, survival: sv.title }; TEXTS[lang] = { investigation: { ui, ep, titles }, survival: { ui, ep: layered(ep, sv), titles } }; }
+const UI = { en: enUi, ru: ruUi };
 const STEP = 1 / 20; // the rules; the picture is as fast as it can be
 const turned = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
 export async function open(host) {
-  let mode = 'investigation', episode = EPISODE;
-  const words = () => (TEXTS[host.lang()] || TEXTS.en)[mode];
+  // the places that have been fetched so far; the one that stands on the stage; the way that is played there
+  const packs = {}, fetchPack = async (id) => packs[id] || (packs[id] = await PACKS[id]());
+  let mode = null, episode = null, pack = null, standing = null;
+  const words = (m = mode) => { const lang = UI[host.lang()] ? host.lang() : 'en', p = m && packs[wayOf(m).pack]; return { ui: UI[lang], ep: p ? p.TEXTS[lang][m] : null }; };
   const director = host.scene.director, thirdBefore = director.third;
   const sound = createSound(), reduced = host.reducedMotion;
-  let air = createScene(episode, SOUND);
+  let air = null;
   const signs = () => ({ place: (r) => words().ep.place[r], sign: (k) => words().ui.sign[k], paper: words().ep.paper });
   let stage = null, game = null, closed = false, playing = false, busy = false, rest = 0, clock = 0, blackUntil = 0, afterDark = null;
   let stride = 0, shadeSteps = 0, watchLeft = 0, watched = null, danger = 0, view = null, target = null, rungs = 0, foot = 1, bell = false, taught = false, behind = false;
 
-  // Investigation is kept where it always was, so that older saves go on; Survival has a place of its own
-  const part = (m = mode) => { const all = host.store.read() || {}; return (m === 'survival' ? all.survival : all) || {}; };
-  const keep = (more) => { const all = host.store.read() || {}; host.store.write(mode === 'survival' ? { ...all, survival: { ...(all.survival || {}), ...more } } : { ...all, ...more }); };
-  const readStore = (m = mode) => { const { save } = part(m); return (save && readSave(MODES[m], save)) || null; };
-  const saves = () => Object.fromEntries(Object.keys(MODES).map((m) => { const s = readStore(m); return [m, s && { place: s.place, minutes: minutesOf(s), left: s.left }]; }));
+  // every way to play has a save and a result of its own (engine/campaign.js)
+  const part = (m = mode) => partOf(host.store.read(), wayOf(m)), keep = (more) => host.store.write(withPart(host.store.read(), wayOf(mode), more)), isOpen = (w) => opens(host.store.read(), WAYS, w);
+  const episodeOf = (m) => { const p = packs[wayOf(m).pack]; return p && p.EPISODES[m]; };
+  const readStore = (m = mode) => { const { save } = part(m), ep = episodeOf(m); return (save && ep && readSave(ep, save)) || null; };
+  /** What the start page shows of every way to play. */
+  const ways = () => WAYS.map((w) => {
+    const s = readStore(w.id), T = words(w.id);
+    return { ...w, open: isOpen(w), title: T.ep ? T.ep.title : T.ui.modes[w.id].title, save: s && { place: T.ep.place[s.place] || '', minutes: minutesOf(s), left: s.left }, best: part(w.id).best };
+  });
   /** The time of the story. */
   const story = (s) => { const t = episode.begins * 60 + s.minutes * 60 + s.t; return [t / 3600 % 24, t / 60 % 60, t % 60].map((v) => String(Math.floor(v)).padStart(2, '0')).join(':'); };
   const minutesOf = (s) => Math.max(1, Math.round(s.minutes + s.t / 60));
@@ -58,9 +56,9 @@ export async function open(host) {
   const turnView = () => { behind = !behind; setOption('behind', behind); };
   const paused = () => !playing || busy || Boolean(ui.shown);
   const ui = createUi({
-    root: host.root, words, modes: Object.keys(MODES), reduced,
+    root: host.root, words, ways, reduced,
     on: {
-      start: (m, go) => begin(m, go ? readStore(m) : null), modes: () => { ui.close(); ui.start({ saves: saves(), best: part('survival').best }); }, aim: (id) => { if (game.aim(id)) events(); }, exit: () => host.exit(), close: () => { ui.close(); controls.release(); },
+      start: (m, go) => begin(m, go).catch((e) => { if (!closed) host.fail(e); }), modes: () => { ui.close(); ui.start(); }, aim: (id) => { if (game.aim(id)) events(); }, exit: () => host.exit(), close: () => { ui.close(); controls.release(); },
       pause: () => { if (playing && !busy && !ui.shown) { controls.release(); const s = readStore(); ui.pause({ sound: () => sound.on, voices: () => sound.voices, behind: () => behind, minutes: s ? minutesOf(s) : null }); } },
       notebook: () => { if (playing && !busy && !ui.shown) { controls.release(); ui.notebook(game); } },
       view: () => turnView(),
@@ -95,14 +93,16 @@ export async function open(host) {
   document.addEventListener('visibilitychange', awake);
 
   // ------------------------------------------------------------------ the course of the game
-  function begin(way, save) {
+  async function begin(way, go) {
     sound.start();
     sound.resume();
+    if (wayOf(way).pack !== standing && !await build(way)) return; // somebody has left meanwhile
     mode = way;
-    episode = MODES[mode];
-    air = createScene(episode, SOUND);
+    episode = pack.EPISODES[mode];
+    const save = go ? readStore(mode) : null;
+    air = createScene(episode, pack.SOUND);
     stage.play(episode);
-    game = createGame(episode, save);
+    game = createGame(episode, save, carryOf(host.store.read(), WAYS, wayOf(mode)));
     if (!save) keep({ save: null });
     ui.close();
     lift();
@@ -118,9 +118,11 @@ export async function open(host) {
     controls.release();
     const s = game.state;
     stage.show(s, holds, { at: s.at, yaw: s.yaw });
-    stage.board(s.marks, s.items.includes('tag23'));
+    tags();
     events();
   }
+  /** The board on the wall of the control room shows the marks of the player. */
+  const tags = () => stage.board(game.state.marks, game.state.items.includes('tag23'));
   /** A moment of darkness, then `then`, then light again. */
   function dark(then, stay = false) {
     busy = true;
@@ -149,7 +151,7 @@ export async function open(host) {
     for (const e of game.drain()) {
       const s = game.state;
       if (e.type === 'say') ui.say(e);
-      else if (e.type === 'note') { controls.release(); sound.play('paper'); ui.note(e.id); } else if (e.type === 'panel') { controls.release(); if (e.id === 'board') ui.board(game, (p, m) => { game.mark(p, m); stage.board(game.state.marks, game.state.items.includes('tag23')); }); else if (e.id === 'cams') game.watch(episode.cams[0].id); else ui.power(game); } else if (e.type === 'item') { if (target) touch(target.id, 0.7); ui.toast(T.ep.item[e.id].got); sound.play('take'); if (e.id === 'tag23') stage.board(s.marks, true); } else if (e.type === 'talk') { if (e.id) { controls.release(); ui.talk(e); say(e.by, T.ep.talk[e.id][e.node]); } else { ui.close(); sound.hush(); } } else if (e.type === 'goal') sound.play('take', here(0.6));
+      else if (e.type === 'note') { controls.release(); sound.play('paper'); ui.note(e.id); } else if (e.type === 'panel') { controls.release(); if (e.id === 'board') ui.board(game, (p, m) => { game.mark(p, m); tags(); }); else if (e.id === 'cams') game.watch(episode.cams[0].id); else ui.power(game); } else if (e.type === 'item') { if (target) touch(target.id, 0.7); ui.toast(T.ep.item[e.id].got); sound.play('take'); if (e.id === 'tag23') tags(); } else if (e.type === 'talk') { if (e.id) { controls.release(); ui.talk(e); say(e.by, T.ep.talk[e.id][e.node]); } else { ui.close(); sound.hush(); } } else if (e.type === 'goal') sound.play('take', here(0.6));
       else if (e.type === 'watch') { ui.cams(episode.cams, e.id, Boolean(s.fan)); if (e.id) sound.play('switch', here(0.4)); }
       else if (e.type === 'wedge') { const d = episode.doors.find((x) => x.id === e.id), at = hear(d.at[0], d.at[1], 24); if (!e.broken) touch(e.id, 0.8); sound.play(e.broken ? 'slip' : 'wedge', at); if (e.broken) ui.caption('slip', arrow(at)); }
       else if (e.type === 'trust') ui.toast(T.ui.trust[e.more ? 'more' : 'less'].replace('{name}', T.ep.crew[e.id].name));
@@ -175,11 +177,13 @@ export async function open(host) {
       } else if (e.type === 'caught') { sound.play('caught'); ui.hush(); dark(() => { put(e); ui.caught(e.lost ? T.ep.caught : null, e.contacts === episode.caught.limit - 1); }, true); } else if (e.type === 'rewind') { sound.play('caught'); ui.hush(); dark(() => { put(e); ui.rewind(); }, true); } else if (e.type === 'end') {
         playing = false;
         const last = part().best, r = e.result;
-        keep({ save: null, best: mode === 'survival' && last && (last.saved.length - r.saved.length || last.late - r.late) > 0 ? last : r });
+        keep({ save: null, best: r.mode === 'survival' && last && (last.saved.length - r.saved.length || last.late - r.late) > 0 ? last : r });
         if (r.how === 'boat') { stage.boat(true); sound.play('horn'); }
         ui.close();
         ui.hush();
-        dark(() => { ui.hud(false); ui.end(e.result); }, true);
+        const next = WAYS.find((w) => w.after === mode);
+        if (next) fetchPack(next.pack).catch(() => {}); // the next chapter is open now
+        dark(() => { ui.hud(false); ui.end(e.result, mode, next && next.id); }, true);
         busy = false;
       }
     }
@@ -210,9 +214,9 @@ export async function open(host) {
     if (key === marked) return;
     marked = key;
     if (!key) { host.scene.highlight(null); return; }
-    const d = episode.doors.find((x) => x.id === (t.id === 's-odell' ? 'd-medical' : t.id)), w = episode.ways.find((x) => x.id === t.id), p = episode.spots.find((x) => x.id === t.id), l = episode.ladders.find((x) => x.id === t.id);
+    const d = episode.doors.find((x) => x.id === ((episode.spots.find((q) => q.id === t.id) || {}).door || t.id)), w = episode.ways.find((x) => x.id === t.id), p = episode.spots.find((x) => x.id === t.id), l = episode.ladders.find((x) => x.id === t.id);
     let at, half;
-    if (l) { at = [l.foot[0], (t.end === 'top' ? l.top + (t.locked ? 0 : 0.5) : l.foot[1] + 1), l.foot[2]]; if (t.locked) { at[0] += (l.out[0] * l.hatch.deep) / 2; at[2] += (l.out[1] * l.hatch.deep) / 2; half = [0.5, 0.08, 0.5]; } else half = Math.abs(l.out[0]) > 0.5 ? [0.06, t.end === 'top' ? 0.5 : 1, 0.25] : [0.25, t.end === 'top' ? 0.5 : 1, 0.06]; } else if (d) { at = [d.at[0], (d.y === undefined ? 7 : d.y) + 1.03, d.at[1]]; half = t.open ? [0, 0, 0] : d.side === 'x' ? [0.55, 1.02, 0.05] : [0.05, 1.02, 0.55]; } else if (w) { at = [w.at[0], w.at[1] + 1.05, w.at[2]]; half = Math.abs(w.at[2]) < 1 ? [0.2, 1.05, 0.6] : [0.6, 1.05, 0.2]; } else if (p) { at = p.at; half = p.person ? [0, 0, 0] : p.hide ? [0.45, 0.8, 0.45] : [0.3, 0.3, 0.3]; } else { at = game.state.dropped.part ? game.state.dropped.part.at : game.state.at; half = [0.3, 0.35, 0.3]; }
+    if (l) { at = [l.foot[0], (t.end === 'top' ? l.top + (t.locked ? 0 : 0.5) : l.foot[1] + 1), l.foot[2]]; if (t.locked) { at[0] += (l.out[0] * l.hatch.deep) / 2; at[2] += (l.out[1] * l.hatch.deep) / 2; half = [0.5, 0.08, 0.5]; } else half = Math.abs(l.out[0]) > 0.5 ? [0.06, t.end === 'top' ? 0.5 : 1, 0.25] : [0.25, t.end === 'top' ? 0.5 : 1, 0.06]; } else if (d) { at = [d.at[0], (d.y === undefined ? 7 : d.y) + 1.03, d.at[1]]; half = t.open ? [0, 0, 0] : d.side === 'x' ? [0.55, 1.02, 0.05] : [0.05, 1.02, 0.55]; } else if (w) { at = [w.at[0], w.at[1] + 1.05, w.at[2]]; half = w.side === 'z' ? [0.2, 1.05, 0.6] : [0.6, 1.05, 0.2]; } else if (p) { at = p.at; half = p.person ? [0, 0, 0] : p.hide ? [0.45, 0.8, 0.45] : [0.3, 0.3, 0.3]; } else { at = (game.state.dropped[t.id.slice(5)] || game.state).at; half = [0.3, 0.35, 0.3]; }
     host.scene.highlight(half[0] || half[1] ? { bounds: stage.bounds(at, half) } : null);
   }
 
@@ -241,7 +245,7 @@ export async function open(host) {
     // the one in the corridor
     const t = s.threat, inside = s.zone === episode.threat.zone && t.mode !== 'away', far = inside ? Math.hypot(t.x - s.at[0], t.z - s.at[2]) : 99;
     if (inside && !still && Math.abs(t.moved - shadeSteps) > 0.82) {
-      if (Math.abs(t.moved - shadeSteps) < 2) { const p = hear(t.x, t.z, 24); sound.play('heavy', { ...p, v: p.v * (s.power.vent ? 0.7 : 1) }, { drag: Math.floor(t.moved / 0.82) % 2 === 0, floor: SOUND.FLOORS.places[t.room] }); if (far < 13) ui.caption(far < 4 ? 'near' : 'steps', arrow(p)); }
+      if (Math.abs(t.moved - shadeSteps) < 2) { const p = hear(t.x, t.z, 24); sound.play('heavy', { ...p, v: p.v * (s.power.vent ? 0.7 : 1) }, { drag: Math.floor(t.moved / 0.82) % 2 === 0, floor: pack.SOUND.FLOORS.places[t.room] }); if (far < 13) ui.caption(far < 4 ? 'near' : 'steps', arrow(p)); }
       shadeSteps = t.moved;
     }
     const close = inside ? Math.max(t.mode === 'chase' ? 1 : 0, t.alert, far < 6 ? (6 - far) / 8 : 0) : 0;
@@ -277,19 +281,52 @@ export async function open(host) {
   }
 
   // ------------------------------------------------------------------ loading
-  ui.start({ saves: saves(), best: part('survival').best });
-  const tracker = createLoadTracker(
-    [{ id: 'world', required: true }, { id: 'later', required: false }],
-    [{ id: 'world', stage: 'world' }, ...tasksOf('world', [...FILES.kits, ...FILES.platform]), ...ownTasks('world'), { id: 'build', stage: 'world' }, ...tasksOf('later', FILES.later)],
-  );
-  let share = -1;
-  const stopTracker = tracker.on((t) => { const n = Math.floor(t.requiredShare * 50) / 50; if (n !== share && !closed) { share = n; ui.start({ share: n }); } });
+  /** Puts the place of a way to play on the stage; what stood there before goes, with its memory. False: left meanwhile. */
+  async function build(way) {
+    const id = wayOf(way).pack, before = standing;
+    playing = false;
+    ui.close();
+    ui.start({ ready: false, share: 0, missing: false });
+    let next = null;
+    try { next = await fetchPack(id); } catch (e) {
+      if (!before) throw e;
+      console.error('chapter ' + way, e); // the others can still be played
+      if (!closed) ui.start({ ready: true, share: 1, missing: true });
+      return false;
+    }
+    if (closed) return false;
+    game = stage = standing = null;
+    host.scene.highlight(null);
+    mode = way;
+    pack = next;
+    episode = pack.EPISODES[way];
+    air = createScene(episode, pack.SOUND);
+    const tracker = createLoadTracker(
+      [{ id: 'world', required: true }, { id: 'later', required: false }],
+      [{ id: 'world', stage: 'world' }, ...tasksOf('world', [...FILES.kits, ...FILES.platform]), ...ownTasks('world', id), { id: 'build', stage: 'world' }, ...tasksOf('later', FILES.later)],
+    );
+    let share = -1;
+    const stopTracker = tracker.on((t) => { const n = Math.floor(t.requiredShare * 50) / 50; if (n !== share && !closed) { share = n; ui.start({ share: n }); } });
+    try {
+      host.scene.setTime('night', 0);
+      director.setThird(false);
+      const done = await host.scene.load({ environment: 'outbreak' + (id === 'incident' ? '' : '-' + id), guest: (shell, given) => createWorld(shell, { ...given, pack, episode, stories: Object.values(pack.EPISODES), words: signs(), reduced, onStage: (x) => { stage = x; } }), tracker });
+      if (done === false) throw new Error('the platform could not be loaded: ' + ((window.__USE_DIAG || {}).loadError || ''));
+      if (!done || closed) return false;
+      standing = id;
+      stage.words(signs());
+      ui.start({ ready: true, share: 1 });
+      return true;
+    } finally { stopTracker(); }
+  }
   try {
-    host.scene.setTime('night', 0);
-    director.setThird(false);
-    const done = await host.scene.load({ environment: 'outbreak', guest: (shell, given) => createWorld(shell, { ...given, episode, stories: Object.values(MODES), words: signs(), reduced, onStage: (x) => { stage = x; } }), tracker });
-    if (done === false) throw new Error('the platform could not be loaded: ' + ((window.__USE_DIAG || {}).loadError || ''));
-    if (done && !closed) { stage.words(signs()); ui.start({ ready: true, share: 1 }); }
-  } catch (e) { close(); throw e; } finally { stopTracker(); }
+    // the place of the chapter that is played now stands ready; a chapter that cannot be fetched leaves the others as they are
+    await Promise.all(WAYS.filter(isOpen).map((w) => fetchPack(w.pack).catch((e) => console.error('chapter ' + w.id, e))));
+    const at = nextUp(WAYS, { open: (w) => isOpen(w) && packs[w.pack], saved: (w) => readStore(w.id) });
+    if (closed) return {};
+    ui.words();
+    ui.start();
+    await build(at.id);
+  } catch (e) { close(); throw e; }
   return { step, frame, close, get game() { return game; } };
 }

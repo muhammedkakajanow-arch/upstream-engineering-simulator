@@ -35,18 +35,18 @@ const doors = [
   { id: 'd-medical', zone: 'quarters', at: [19.6, -3.7], side: 'z', rooms: ['medical', 'corridor'], lock: 'never' },
   { id: 'd-dry1', zone: 'quarters', at: [19.6, -7.3], side: 'z', rooms: ['drying', 'corridor'] },
   { id: 'd-dry2', zone: 'quarters', at: [19.6, -10.9], side: 'z', rooms: ['drying', 'corridor'] },
-  { id: 'd-cabin1', zone: 'quarters', at: [21.8, -9.2], side: 'z', rooms: ['cabin1', 'corridor'], open: true },
-  { id: 'd-cabin2', zone: 'quarters', at: [21.8, -4.6], side: 'z', rooms: ['cabin2', 'corridor'] },
-  { id: 'd-wash', zone: 'quarters', at: [23.2, -0.2], side: 'x', rooms: ['cabin2', 'cabin3'] },
-  { id: 'd-cabin3', zone: 'quarters', at: [21.8, 2.6], side: 'z', rooms: ['cabin3', 'corridor'] },
-  { id: 'd-cabin4', zone: 'quarters', at: [21.8, 8.9], side: 'z', rooms: ['cabin4', 'corridor'], lock: 'card', card: 'card' },
+  { id: 'd-cabin1', zone: 'quarters', at: [21.8, -9.2], side: 'z', swing: 1, rooms: ['cabin1', 'corridor'], open: true },
+  { id: 'd-cabin2', zone: 'quarters', at: [21.8, -4.6], side: 'z', swing: 1, rooms: ['cabin2', 'corridor'] },
+  { id: 'd-wash', zone: 'quarters', at: [23.2, -0.2], side: 'x', plain: true, rooms: ['cabin2', 'cabin3'] },
+  { id: 'd-cabin3', zone: 'quarters', at: [21.8, 2.6], side: 'z', swing: 1, rooms: ['cabin3', 'corridor'] },
+  { id: 'd-cabin4', zone: 'quarters', at: [21.8, 8.9], side: 'z', swing: 1, rooms: ['cabin4', 'corridor'], lock: 'card', card: 'card' },
 ];
 const passages = [{ id: 'p-lobby', zone: 'quarters', at: [19.65, 0], side: 'z', rooms: ['lobby', 'corridor'] }];
 
-/** Ways between the zones. to: where one stands afterwards; yaw 0 looks to -z, positive turns left. */
+/** Ways between the zones. side: the wall runs along x (nothing said) or z; to: where one stands afterwards; yaw 0 looks to -z, positive turns left. */
 const ways = [
-  { id: 'w-in', zone: 'deck', at: [14.0, 7, 0], reach: 1.7, to: { zone: 'quarters', at: [15.5, FLOOR, 0], yaw: -1.57 } },
-  { id: 'w-out', zone: 'quarters', at: [14.75, FLOOR, 0], reach: 1.5, to: { zone: 'deck', at: [13.4, 7, 0], yaw: 1.57 } },
+  { id: 'w-in', zone: 'deck', at: [14.0, 7, 0], side: 'z', reach: 1.7, to: { zone: 'quarters', at: [15.5, FLOOR, 0], yaw: -1.57 } },
+  { id: 'w-out', zone: 'quarters', at: [14.75, FLOOR, 0], side: 'z', reach: 1.5, to: { zone: 'deck', at: [13.4, 7, 0], yaw: 1.57 } },
   { id: 'w-fire-out', zone: 'quarters', at: [20.7, FLOOR, 12.55], reach: 1.6, opens: 'fireOpen', to: { zone: 'deck', at: [20.7, 7, 13.8], yaw: 1.57 } },
   { id: 'w-fire-in', zone: 'deck', at: [20.7, 7, 13.35], reach: 1.6, needs: 'fireOpen', to: { zone: 'quarters', at: [20.7, FLOOR, 11.8], yaw: 0 } },
 ];
@@ -76,7 +76,7 @@ const spots = [
   { id: 's-tarr', zone: 'deck', at: [1.2, 1.2, -7.75], reach: 2.3, talk: 'tarr', person: 'tarr' },
   { id: 's-tan', zone: 'quarters', at: [15.95, 8.2, 1.98], reach: 2.1, talk: 'tan', person: 'tan' },
   { id: 's-santos', zone: 'quarters', at: [25.45, 8.0, 1.55], reach: 1.9, talk: 'santos', person: 'santos', },
-  { id: 's-odell', zone: 'quarters', at: [19.75, 8.4, -3.7], reach: 1.5, talk: 'odell' },
+  { id: 's-odell', zone: 'quarters', at: [19.75, 8.4, -3.7], reach: 1.5, talk: 'odell', door: 'd-medical' },
   { id: 's-kool', zone: 'quarters', at: [25.6, 7.8, -11.4], reach: 2.4, talk: 'kool', when: 'in:cabin1' },
   { id: 's-rand', zone: 'deck', at: [9.6, 8.2, -3.2], reach: 2.6, talk: 'rand', person: 'rand', when: ['line', '!decided'] },
   // control room
@@ -365,5 +365,6 @@ export const EPISODE = {
   lines: ['light', 'locks', 'vent', 'cams'], choose: 2,
   noise: { walk: 6.5, run: 15, quiet: 1.6, door: 7, stride: 0.75 },
   torch: { minutes: 7, battery: 0.6, floor: 0.06 },
-  caught: { wake: { zone: 'quarters', at: [15.6, FLOOR, 0], yaw: 1.57 }, minutes: 12, calm: 16, limit: 3 },
+  caught: { wake: { zone: 'quarters', at: [15.6, FLOOR, 0], yaw: 1.57 }, minutes: 12, calm: 16, limit: 3, drops: ['part'] },
+  lamps: [['all', '!dark'], ['hall', 'power:light'], ['none']], mess: [[1, 'line'], [0.6, 'dark'], [0]],
 };

@@ -3,6 +3,8 @@
 
 const RADIUS = 0.22;
 export const doorWidth = (d) => d.w || 1.1;
+/** The side into which a leaf swings: rooms, never the corridor. 1: towards greater numbers. */
+export const swingOf = (d) => d.swing || (d.side === 'x' && d.zone !== 'deck' ? 1 : -1);
 
 /** plan: { floor, walls, boxes }; doors: the doors of this zone; gaps: open passages { at, side, w }. */
 export function makeFloor({ floor, walls, boxes }, doors, cell = 0.1) {

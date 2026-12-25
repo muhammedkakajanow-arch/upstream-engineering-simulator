@@ -6,10 +6,8 @@ import * as THREE from 'three';
 import {
   FILES, PLATFORM_AREA, PLATFORM_AT, PLATFORM_POSTS, SEA_LEVEL, applyWorldFx, clearPools, createPlatform, createPoolTexture, createSea, fetchOwn, limbs, makeLadder, setSea, startClimb,
 } from '../host.js';
+import { pick } from '../engine/rules.js';
 import { blocked, doorBox, doorWidth, ladderBoxes, makeFloor, solidBox, withFloors, without } from '../engine/floor.js';
-import LOOKS from '../content/incident/looks.json';
-import * as DECK from '../content/incident/deck.js';
-import * as ROOMS from '../content/incident/place.js';
 import { buildDecks } from '../place/build.js';
 import { cutHole } from './cut.js';
 import { createLadders } from './ladders.js';
@@ -31,7 +29,8 @@ export const PLACE = {
   reach: { minX: AX - 140, maxX: AX + 120, minZ: AZ - 120, maxZ: AZ + 180, minY: SEA_LEVEL, maxY: 60 },
 };
 
-export function createWorld(shell, { files, tracker, episode, stories = [episode], words, onStage, reduced = false }) {
+/** pack: everything that belongs to one place (content/levels.js): its rooms, what lies around, looks, light. stories: the episodes that are played in it. */
+export function createWorld(shell, { files, tracker, pack, episode, stories = [episode], words, onStage, reduced = false }) {
   const { scene, camera, director, surface, tier, hemi, sun, sky } = shell;
   const root = new THREE.Group(), deck = new THREE.Group();
   root.name = 'outbreak';
@@ -47,7 +46,7 @@ export function createWorld(shell, { files, tracker, episode, stories = [episode
   const text = (buf) => JSON.parse(new TextDecoder().decode(buf));
   async function build() {
     const get = (list) => Promise.all(list.map((f) => files.bytes(f)));
-    const [kitBytes, parts, buffer, colour, relief, masks, light, air] = await Promise.all([get(FILES.kits), get(FILES.platform), ...['buffer', 'colour', 'relief', 'masks', 'light', 'air'].map((k) => fetchOwn(k, tracker))]);
+    const [kitBytes, parts, buffer, colour, relief, masks, light, air] = await Promise.all([get(FILES.kits), get(FILES.platform), ...['buffer', 'colour', 'relief', 'masks', pack.LIGHT, pack.AIR].map((k) => fetchOwn(k, tracker))]);
     const here = () => { if (left) throw new Error('left'); };
     here();
     await tracker.run('build', async () => {
@@ -84,27 +83,28 @@ export function createWorld(shell, { files, tracker, episode, stories = [episode
   function makeGame(buffer, pictures, baked) {
     steel = new THREE.MeshStandardMaterial({ name: 'Outbreak_Steel', vertexColors: true, roughness: 0.78, metalness: 0.05 });
     const inDoors = episode.doors.filter((d) => d.zone === 'quarters');
-    place = createPlace({ ...baked, content: ROOMS, episode, renderer: shell.renderer, tierName: shell.tierName, origin: PLATFORM_AT, fx: applyWorldFx });
-    quarters = createQuarters({ episode, place, material: steel, fx: applyWorldFx });
-    const loose = buildDecks(DECK.DECKS);
-    dressing = createDecks({ built: loose, place, content: DECK, tierName: shell.tierName, fx: applyWorldFx });
+    place = createPlace({ ...baked, content: pack, episode, renderer: shell.renderer, tierName: shell.tierName, origin: PLATFORM_AT, fx: applyWorldFx });
+    quarters = createQuarters({ episode, place, content: pack, material: steel, fx: applyWorldFx });
+    const loose = buildDecks(pack.DECKS);
+    dressing = createDecks({ built: loose, place, content: pack, tierName: shell.tierName, fx: applyWorldFx });
     solids = [...place.solids, ...loose.flatMap((d) => d.solids)];
     for (const s of [quarters, dressing]) s.sign(words);
     floor = makeFloor(episode.plan, inDoors);
     floor.minX += AX;
     floor.minZ += AZ;
     doors = { quarters: quarters.leaves, deck: createDoors(episode.doors.filter((d) => d.zone === 'deck'), steel) };
-    items = createItems(steel, stories);
+    items = createItems(steel, stories, pack.ITEMS);
     walls = [...wallPieces(episode.plan, inDoors).map(([axis, at, a, b, lo, hi]) => (axis === 'x' ? [[a, lo, at - 0.09], [b, hi, at + 0.09]] : [[at - 0.09, lo, a], [at + 0.09, hi, b]])),
       ...episode.plan.boxes.filter((b) => b.y + b.h > 1.4).map((b) => [[b.x[0], episode.plan.floor.y + b.y, b.z[0]], [b.x[1], episode.plan.floor.y + b.y + b.h, b.z[1]]])];
-    cast = createPeople({ episode, looks: LOOKS, buffer, pictures, material: steel, tier, tierName: shell.tierName, fx: lit });
+    cast = createPeople({ episode, looks: pack.LOOKS, buffer, pictures, material: steel, tier, tierName: shell.tierName, fx: lit });
     root.add(cast.group);
-    blanket = createBlanket({ x: [24.735, 26.12], z: [-12.58, -11.6], y: 7.5, points: cast.pointsOf('kool') }, steel);
-    quarters.group.add(...items.meshes, blanket, items.dust);
+    const bed = pack.BLANKET;
+    if (bed) quarters.group.add(blanket = createBlanket({ ...bed, points: cast.pointsOf(bed.who) }, steel));
+    quarters.group.add(...items.meshes, items.dust);
     deck.add(...items.outside);
-    board = createBoard(episode.crew);
+    if (pack.BOARD) deck.add((board = createBoard(episode.crew, pack.BOARD)).mesh);
     boat = createBoat(steel, SEA_LEVEL);
-    deck.add(doors.deck.mesh, board.mesh, boat.group, dressing.group);
+    deck.add(doors.deck.mesh, boat.group, dressing.group);
     root.add(place.group, quarters.group);
     root.traverse((o) => { if (o.isMesh) { o.castShadow = false; if (o.material.isMeshStandardMaterial) { o.receiveShadow = false; applyWorldFx(o.material); place.lightUp(o.material); } } });
     place.paint();
@@ -126,7 +126,7 @@ export function createWorld(shell, { files, tracker, episode, stories = [episode
     let grating = steel;
     platform.group.traverse((o) => { if (o.isMesh && !o.isInstancedMesh && o.geometry.index) { parts.push(o); if (o.name === 'decks__Grating') grating = o.material; } });
     ladders = createLadders({ ladders: episode.ladders.map(makeLadder), floors: episode.floors, materials: { steel, grating } });
-    for (const box of [...ladders.holes, ...DECK.CUTS]) if (!cutHole(parts, box)) shell.diag.optionalErrors = [...(shell.diag.optionalErrors || []), 'outbreak: nothing to cut at ' + box[0].join()];
+    for (const box of [...ladders.holes, ...pack.CUTS]) if (!cutHole(parts, box)) shell.diag.optionalErrors = [...(shell.diag.optionalErrors || []), 'outbreak: nothing to cut at ' + box[0].join()];
     ladders.group.traverse((o) => { if (o.isMesh) o.receiveShadow = true; });
     ladders.update(() => false);
     deck.add(ladders.group);
@@ -144,9 +144,9 @@ export function createWorld(shell, { files, tracker, episode, stories = [episode
     ladders.update(hatch);
   }
   function lamps() {
-    const mode = !inside ? 'deck' : !state.flags.dark ? 'all' : state.power.light ? 'hall' : 'none';
+    const mode = !inside ? 'deck' : pick(episode.lamps, state);
     for (const p of episode.spots) if (p.takes && state.zone === p.zone) place.take(p.takes, state.done.includes(p.id));
-    place.follow(state.flags, state.flags.line ? 1 : state.flags.dark ? 0.6 : 0);
+    place.follow(state.flags, pick(episode.mess, state));
     dressing.follow(state.flags);
     if (mode === lights) return;
     lights = mode;
@@ -285,7 +285,7 @@ export function createWorld(shell, { files, tracker, episode, stories = [episode
       if (was !== inside || at) { const p = state.watch ? episode.cams.find((c) => c.id === state.watch).at : at ? at.at : [state.at[0], state.at[1], state.at[2]]; if (inside) quarters.update(0, { eye: p, open, calm: reduced }); else place.update(0, { eye: p, openness: () => 0, calm: reduced }); }
       grid();
       items.update(state);
-      blanket.visible = !state.people.kool || state.people.kool.mode === 'bed';
+      if (blanket) { const p = state.people[pack.BLANKET.who]; blanket.visible = !p || p.mode === 'bed'; }
       for (const d of Object.values(doors)) d.wedge(state.wedges);
       if (at) {
         director.clearAt = clearAt;
@@ -294,7 +294,7 @@ export function createWorld(shell, { files, tracker, episode, stories = [episode
         shell.redrawShadows();
       }
     },
-    board: (marks, more) => board.draw(marks, more),
+    board: (marks, more) => { if (board) board.draw(marks, more); },
     words: (w) => { quarters.sign(w); dressing.sign(w); },
     /** The rooms, for the checks. */
     get place() { return place; },
