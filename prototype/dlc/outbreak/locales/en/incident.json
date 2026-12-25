@@ -48,6 +48,12 @@
   "battery": { "name": "Battery", "got": "Battery: the torch lasts longer" },
   "tag23": { "name": "Tag 23", "got": "A tag without a name. Number 23" }
  },
+ "paper": {
+  "plan": "ESCAPE PLAN · QUARTERS", "here": "You are here", "quarantine": ["SICK BAY", "Isolation. Do not open.\nLeave food on the floor and knock twice.", "R. Odell"],
+  "boats": ["BOAT DRILL", "Sunday, after dinner. Everybody, no excuses."], "blanket": "Who took the grey blanket from the store? Bring it back. Reis", "crew": "All of us. Spring.", "watch": ["NIGHT WATCH"],
+  "menu": ["MENU", "Pea soup\nBread, cold cuts\nRice pudding\nTea", "One portion each!"], "poster": "Look after the one next to you",
+  "laundry": ["LAUNDRY", "Empty your pockets.\nClean the filter.\nTake your things out the same day.", "Whose are these boots?"], "month": "WE GO HOME ON THE 15TH", "waves": "Voice / picture, same tape"
+ },
  "note": {
   "log": { "title": "Shift log", "text": "18:10. Falk did not turn up to serve dinner. No answer from the cabin.\n18:40. Rand went to the switch room. Alone.\n19:05. Thiel says the line is “tired”. Asks us to let nobody near the comms cabinet.\n21:30. Rand did not check in.\n23:00. Thiel is not at the desk. Neither is the line.\n\nThe next entry is in another hand: “Count the people again.” Underlined twice." },
   "portions": { "title": "Dinner, served", "text": "Mess 9\nShift 7\nSick bay 4\nCabin 01 1\nTo take away 2\n\nTotal 23.\n\nIn pencil below: “Reis, why twenty-three again? There are twenty-two of us.” And the answer: “I cook as many as are taken.”" },

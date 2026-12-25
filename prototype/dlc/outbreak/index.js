@@ -27,7 +27,7 @@ export async function open(host) {
   const words = () => TEXTS[host.lang()] || TEXTS.en;
   const director = host.scene.director, thirdBefore = director.third;
   const sound = createSound(), reduced = host.reducedMotion;
-  const signs = () => ({ place: (r) => words().ep.place[r], sign: (k) => words().ui.sign[k] });
+  const signs = () => ({ place: (r) => words().ep.place[r], sign: (k) => words().ui.sign[k], paper: words().ep.paper });
   let stage = null, game = null, closed = false, playing = false, busy = false, rest = 0, clock = 0, blackUntil = 0, afterDark = null;
   let stride = 0, shadeSteps = 0, watchLeft = 0, watched = null, danger = 0, view = null, target = null, rungs = 0, taught = false, behind = false;
 
@@ -165,7 +165,7 @@ export async function open(host) {
     if (key === marked) return;
     marked = key;
     if (!key) { host.scene.highlight(null); return; }
-    const d = EPISODE.doors.find((x) => x.id === t.id), w = EPISODE.ways.find((x) => x.id === t.id), p = EPISODE.spots.find((x) => x.id === t.id), l = EPISODE.ladders.find((x) => x.id === t.id);
+    const d = EPISODE.doors.find((x) => x.id === (t.id === 's-odell' ? 'd-medical' : t.id)), w = EPISODE.ways.find((x) => x.id === t.id), p = EPISODE.spots.find((x) => x.id === t.id), l = EPISODE.ladders.find((x) => x.id === t.id);
     let at, half;
     if (l) { at = [l.foot[0], (t.end === 'top' ? l.top + (t.locked ? 0 : 0.5) : l.foot[1] + 1), l.foot[2]]; if (t.locked) { at[0] += (l.out[0] * l.hatch.deep) / 2; at[2] += (l.out[1] * l.hatch.deep) / 2; half = [0.5, 0.08, 0.5]; } else half = Math.abs(l.out[0]) > 0.5 ? [0.06, t.end === 'top' ? 0.5 : 1, 0.25] : [0.25, t.end === 'top' ? 0.5 : 1, 0.06]; } else if (d) { at = [d.at[0], (d.y === undefined ? 7 : d.y) + 1.03, d.at[1]]; half = t.open ? [0, 0, 0] : d.side === 'x' ? [0.55, 1.02, 0.05] : [0.05, 1.02, 0.55]; } else if (w) { at = [w.at[0], w.at[1] + 1.05, w.at[2]]; half = Math.abs(w.at[2]) < 1 ? [0.2, 1.05, 0.6] : [0.6, 1.05, 0.2]; } else if (p) { at = p.at; half = p.person ? [0, 0, 0] : p.hide ? [0.45, 0.8, 0.45] : [0.3, 0.3, 0.3]; } else { at = game.state.dropped.part ? game.state.dropped.part.at : game.state.at; half = [0.3, 0.35, 0.3]; }
     host.scene.highlight(half[0] || half[1] ? { bounds: stage.bounds(at, half) } : null);

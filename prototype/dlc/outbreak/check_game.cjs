@@ -3,7 +3,7 @@
 // nothing sticks out of the screen.
 //   npm run build:outbreak && USE_DIST=dist-outbreak node dlc/outbreak/check_game.cjs [phone|desktop] [folder for pictures]
 //   PART=a (to the power board), PART=b (from the comms cabinet to the end), PART=c (up a ladder), PART=d (down again, both cameras, the crane),
-//   PART=e (the people and the view from behind); L=en, Q=medium
+//   PART=e (the people and the view from behind), PART=f, PART=g (the rooms of the quarters: light, what can be seen, what it costs; g also without power); L=en, Q=medium
 const { start, ok, parts, phone, failed } = require('../../tools/check_kit.cjs');
 
 (async () => {
@@ -25,11 +25,13 @@ const { start, ok, parts, phone, failed } = require('../../tools/check_kit.cjs')
   ok('the start page of the game is ready', await enter(), t.errors);
   await fits('start');
   await tap('[data-act="new"]');
-  const todo = parts('a,b,c,d,e');
+  const todo = parts('a,b,c,d,e,f,g');
   if (todo.includes('a')) await first();
   if (todo.includes('b')) await second();
   if (todo.includes('c') || todo.includes('d')) await ladders();
   if (todo.includes('e')) await people();
+  if (todo.includes('f')) await rooms(['corridor', 'mess', 'drying', 'store', 'cabin1'], false);
+  if (todo.includes('g')) await rooms(['corridor', 'lobby', 'cabin2', 'cabin3', 'cabin4'], true);
   ok('no errors', t.errors.length === 0 && !(await p.evaluate(() => window.__USE_DIAG.addonError)), [t.errors, await p.evaluate(() => window.__USE_DIAG.addonError)]);
   console.log(failed() ? failed() + ' failed' : 'all checks passed');
   process.exit(failed() ? 1 : 0);
@@ -124,6 +126,45 @@ const { start, ok, parts, phone, failed } = require('../../tools/check_kit.cjs')
   async function fromBehind(on) {
     if (phone) { await tap('[data-act="pause"]'); await shown('pause'); await fits('pause-view'); await tap('[data-act="view"]'); await tap('[data-act="ok"]'); } else await p.keyboard.press('v');
     ok('the view ' + (on ? 'from behind' : 'through the own eyes'), await t.until((v) => window.__USE_APP.outbreak.director.third === v, 5000, on));
+  }
+  // the quarters (D3.3): every room by light and without, what can be seen, what it costs
+  async function rooms(ids, power) {
+  const spots = { corridor: [20.7, 9, 0], lobby: [15.6, 0.3, -1.57], mess: [18, 6.8, 0.7], store: [18.8, 9.1, 2.4], drying: [18.6, -7.2, 0.7], cabin1: [22.6, -8.6, -0.8], cabin2: [22.6, -4.2, -2.2], cabin3: [23.6, 1.2, -2.4], cabin4: [23, 8, -2.4] };
+  const light = async () => { const png = (await p.screenshot({ type: 'png' })).toString('base64'); return p.evaluate(async (b) => { const i = await createImageBitmap(await (await fetch('data:image/png;base64,' + b)).blob()), c = new OffscreenCanvas(48, 48), g = c.getContext('2d'); g.drawImage(i, 0, 0, 48, 48); const d = g.getImageData(0, 0, 48, 48).data; let s = 0; for (let k = 0; k < d.length; k += 4) s += d[k] * 0.3 + d[k + 1] * 0.6 + d[k + 2] * 0.1; return +(s / (d.length / 4)).toFixed(1); }, png); };
+  const cost = () => p.evaluate(() => { const D = window.__USE_DIAG.perf, m = window.__USE_APP.scene.memory; return { calls: D.calls, triangles: D.triangles, geometries: m.geometries, textures: m.textures }; });
+  const seen = () => p.evaluate(() => { const c = window.__USE_APP.outbreak.stage.place; return [...c.seen].map((i) => c.rooms[i].name.replace(/^.*_/, '')); });
+  await p.evaluate(() => { const O = window.__USE_APP.outbreak; O.game.step = () => {}; O.game.state.threat.mode = 'away'; });
+  const lit = {}, top = { calls: 0, triangles: 0 };
+  let first = null;
+  for (const id of ids) {
+    const [x, z, yaw] = spots[id];
+    await put([x, 7, z], yaw, 'quarters');
+    await p.waitForTimeout(700); // the counters are renewed twice a second
+    const c = await cost(), s = await seen();
+    first = first || c;
+    lit[id] = await light();
+    top.calls = Math.max(top.calls, c.calls); top.triangles = Math.max(top.triangles, c.triangles);
+    if (!s.includes(id) || s.length > 5 || lit[id] < 45) ok(`${id}: lit, and only what can be seen is drawn`, false, [lit[id], s]);
+    await t.shot('room-' + id);
+  }
+  ok('the rooms with their lamps on: ' + ids.join(', '), Object.keys(lit).length === ids.length, lit);
+  console.log('     ' + JSON.stringify({ light: lit, ...top }));
+  ok('they are light enough for a phone: at most 100 draw calls and 150 000 triangles', top.calls > 3 && top.calls <= 100 && top.triangles <= 150000, top);
+  if (power) {
+  await p.evaluate(() => { const s = window.__USE_APP.outbreak.game.state; s.flags.dark = true; s.power = {}; s.torch.on = false; });
+  const dark = {};
+  for (const id of ['corridor', 'cabin2']) { const [x, z, yaw] = spots[id]; await put([x, 7, z], yaw); dark[id] = await light(); await t.shot('dark-' + id); }
+  ok('without power it is dark', Object.entries(dark).every(([id, v]) => v < lit[id] * 0.45), dark);
+  await p.evaluate(() => { window.__USE_APP.outbreak.game.state.torch.on = true; });
+  await put([20.7, 7, 9], 0);
+  await p.waitForTimeout(600);
+  const torch = await light();
+  ok('and the torch helps', torch > dark.corridor * 1.25, [dark.corridor, torch]);
+  await t.shot('torch-corridor');
+  }
+  await p.waitForTimeout(600);
+  const last = await cost();
+  ok('nothing piles up on the way through the rooms', last.geometries <= first.geometries + 12 && last.textures <= first.textures + 2, [first, last]);
   }
   // the people (D3.2): who is there, what they do, the own figure
   async function people() {

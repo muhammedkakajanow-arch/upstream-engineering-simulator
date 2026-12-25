@@ -92,7 +92,7 @@ const spots = [
   { id: 's-portions', zone: 'quarters', at: [15.2, 8.3, 3.0], reach: 1.7, note: 'portions', when: 'in:mess' },
   { id: 's-diary', zone: 'quarters', at: [26.3, 7.9, -5.5], reach: 1.8, note: 'diary', when: 'in:cabin2' },
   { id: 's-bunks', zone: 'quarters', at: [26.0, 7.8, 11.4], reach: 2.0, note: 'bunks', when: 'in:cabin4' },
-  { id: 's-boot', zone: 'quarters', at: [22.5, 7.3, 12.0], reach: 1.5, item: 'tag23', when: ['in:cabin4', 'note:bunks'] },
+  { id: 's-boot', zone: 'quarters', at: [25.2, 7.3, 11.45], reach: 1.5, item: 'tag23', when: ['in:cabin4', 'note:bunks'] },
   { id: 's-battery1', zone: 'quarters', at: [26.3, 7.9, 0.5], reach: 1.7, item: 'battery', when: 'in:cabin3' },
   { id: 's-battery2', zone: 'quarters', at: [15.2, 7.9, -12.0], reach: 1.7, item: 'battery', when: 'in:drying' },
   { id: 's-part', zone: 'quarters', at: [15.3, 8.1, 10.6], reach: 1.8, item: 'part', when: ['in:store', 'met:saar', '!line'] },

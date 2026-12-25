@@ -1,4 +1,4 @@
-// The stage of the game: the simulator's platform at night, and the floor of the quarters as grey shapes.
+// The stage of the game: the simulator's platform at night, and the floor of the quarters (world/quarters.js).
 // It is handed to the simulator as a guest world (src/scene/shell.js) and only shows the state of the
 // rules; nothing is decided here. The rules count from the middle of the platform, the stage adds
 // PLATFORM_AT. ILLUSTRATIVE (Class C) scenery, fiction.
@@ -8,14 +8,18 @@ import {
 } from '../host.js';
 import { blocked, doorBox, doorWidth, ladderBoxes, makeFloor, withFloors, without } from '../engine/floor.js';
 import LOOKS from '../content/incident/looks.json';
+import * as ROOMS from '../content/incident/place.js';
 import { cutHole } from './cut.js';
 import { createLadders } from './ladders.js';
 import { createPeople, readPictures } from './people.js';
+import { readAir } from './place.js';
 import { createQuarters, wallPieces } from './quarters.js';
 import { createDoors } from './doors.js';
 import { createBlanket, createBoard, createBoat, createDeskThings, createItems } from './props.js';
 
-const [AX, , AZ] = PLATFORM_AT, AREA = { minX: AX + 12, maxX: AX + 30, minZ: AZ - 15, maxZ: AZ + 15 };
+const [AX, , AZ] = PLATFORM_AT;
+/** Light that comes from nowhere in the rooms: the eye gets used to the dark. */
+const FAINT = 0.05;
 const from = (x, y, z) => [AX + x, y, AZ + z];
 export const PLACE = {
   overview: { pos: from(-24, -11, -40), target: from(-5, 1, 0) }, portrait: { pos: from(-30, -14, -48), target: from(1, -9, -4) },
@@ -39,14 +43,17 @@ export function createWorld(shell, { files, tracker, episode, words, onStage, re
   const text = (buf) => JSON.parse(new TextDecoder().decode(buf));
   async function build() {
     const get = (list) => Promise.all(list.map((f) => files.bytes(f)));
-    const [kitBytes, parts, buffer, colour, relief, masks] = await Promise.all([get(FILES.kits), get(FILES.platform), ...['buffer', 'colour', 'relief', 'masks'].map((k) => fetchOwn(k, tracker))]);
-    if (left) throw new Error('left');
+    const [kitBytes, parts, buffer, colour, relief, masks, light, air] = await Promise.all([get(FILES.kits), get(FILES.platform), ...['buffer', 'colour', 'relief', 'masks', 'light', 'air'].map((k) => fetchOwn(k, tracker))]);
+    const here = () => { if (left) throw new Error('left'); };
+    here();
     await tracker.run('build', async () => {
       const [offshore, detail, crew] = await Promise.all(FILES.kits.map((f, i) => files.model(f, kitBytes[i])));
       for (const s of [offshore.scene, detail.scene]) shell.upgradeMaterials(s);
       Object.assign(kits, { offshore: offshore.scene, detail: detail.scene, crew: crew.scene });
       surface.add(root, torch, torch.target);
-      makeGame(buffer, await readPictures({ colour, relief, masks }));
+      const pictures = await readPictures({ colour, relief, masks }), sheet = await createImageBitmap(new Blob([light], { type: 'image/webp' }), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
+      here(); // whoever left in the meantime has been cleaned up after: nothing new may be made
+      makeGame(buffer, pictures, { light: sheet, air: readAir(air) });
       sea = createSea({ level: SEA_LEVEL, detail: tier.scenery, sky: sky.uniforms, posts: PLATFORM_POSTS });
       sea.group.visible = false;
       surface.add(sea.group);
@@ -54,11 +61,14 @@ export function createWorld(shell, { files, tracker, episode, words, onStage, re
       platform = createPlatform(shell, { files, kits: () => kits });
       platform.show(false, true); // hidden until everything stands
       await platform.build(parts);
+      here();
       platform.group.traverse((o) => { if (o.isMesh && /^rooms__/.test(o.name)) o.castShadow = false; if (o.name === 'crew') o.visible = false; }); // the game has people of its own
       makeLadders();
       shell.refreshTime();
       await shell.compile(root);
+      here();
       await shell.compile(sea.group);
+      here();
       platform.show(true, false);
       platform.group.visible = false;
       quarters.group.visible = true;
@@ -66,26 +76,27 @@ export function createWorld(shell, { files, tracker, episode, words, onStage, re
       quarters.group.visible = false;
     });
   }
-  function makeGame(buffer, pictures) {
+  function makeGame(buffer, pictures, baked) {
     steel = new THREE.MeshStandardMaterial({ name: 'Outbreak_Steel', vertexColors: true, roughness: 0.78, metalness: 0.05 });
     const inDoors = episode.doors.filter((d) => d.zone === 'quarters');
-    quarters = createQuarters({ plan: episode.plan, doors: inDoors, spaces: episode.spaces.filter((p) => p.zone === 'quarters'), material: steel });
+    quarters = createQuarters({ episode, material: steel, fx: applyWorldFx, rooms: { ...baked, content: ROOMS, renderer: shell.renderer, tierName: shell.tierName, origin: PLATFORM_AT } });
     quarters.sign(words);
     floor = makeFloor(episode.plan, inDoors);
     floor.minX += AX;
     floor.minZ += AZ;
-    doors = { quarters: createDoors(inDoors, steel), deck: createDoors(episode.doors.filter((d) => d.zone === 'deck'), steel) };
+    doors = { quarters: quarters.leaves, deck: createDoors(episode.doors.filter((d) => d.zone === 'deck'), steel) };
     items = createItems(steel);
     walls = [...wallPieces(episode.plan, inDoors).map(([axis, at, a, b, lo, hi]) => (axis === 'x' ? [[a, lo, at - 0.09], [b, hi, at + 0.09]] : [[at - 0.09, lo, a], [at + 0.09, hi, b]])),
       ...episode.plan.boxes.filter((b) => b.y + b.h > 1.4).map((b) => [[b.x[0], episode.plan.floor.y + b.y, b.z[0]], [b.x[1], episode.plan.floor.y + b.y + b.h, b.z[1]]])];
     cast = createPeople({ episode, looks: LOOKS, buffer, pictures, material: steel, tier, tierName: shell.tierName, fx: lit });
     root.add(cast.group);
-    quarters.group.add(doors.quarters.mesh, ...items.meshes, createBlanket({ x: [24.84, 26.12], z: [-12.58, -11.6], y: 7.5, points: cast.pointsOf('kool') }, steel));
+    quarters.group.add(...items.meshes, createBlanket({ x: [24.735, 26.12], z: [-12.58, -11.6], y: 7.5, points: cast.pointsOf('kool') }, steel));
     board = createBoard(episode.crew);
     boat = createBoat(steel, SEA_LEVEL);
     deck.add(doors.deck.mesh, createDeskThings(steel), board.mesh, boat.group);
     root.add(quarters.group);
-    root.traverse((o) => { if (o.isMesh) { o.castShadow = false; if (o.material.isMeshStandardMaterial) { o.receiveShadow = false; applyWorldFx(o.material); } } });
+    root.traverse((o) => { if (o.isMesh) { o.castShadow = false; if (o.material.isMeshStandardMaterial) { o.receiveShadow = false; applyWorldFx(o.material); quarters.place.lightUp(o.material); } } });
+    quarters.place.paint();
   }
 
   /** The lamps of the simulator shine on the people, but the mark around a door or a ladder does not colour a hand that takes it. */
@@ -95,6 +106,7 @@ export function createWorld(shell, { files, tracker, episode, words, onStage, re
     applyWorldFx(material);
     const patch = material.onBeforeCompile;
     material.onBeforeCompile = (shader, renderer) => { patch.call(material, shader, renderer); Object.assign(shader.uniforms, never); };
+    quarters.place.lightUp(material);
   }
 
   /** Ladders and what belongs to them; the platform was built for this visit, so its own copy may be cut. */
@@ -122,11 +134,11 @@ export function createWorld(shell, { files, tracker, episode, words, onStage, re
   }
   function lamps() {
     const mode = !inside ? 'deck' : !state.flags.dark ? 'all' : state.power.light ? 'hall' : 'none';
+    quarters.place.follow(state.flags, state.flags.line ? 1 : state.flags.dark ? 0.6 : 0);
     if (mode === lights) return;
     lights = mode;
-    const { lamps: list, area } = mode === 'deck' ? platform.lamps : { lamps: quarters.light(mode).map((l) => ({ ...l, pos: [l.pos[0] + AX, l.pos[1], l.pos[2] + AZ] })), area: AREA };
     clearPools();
-    createPoolTexture(list, area);
+    if (inside) quarters.place.light(mode); else createPoolTexture(platform.lamps.lamps, platform.lamps.area);
     shell.refreshTime();
   }
   /** Nothing stands between the player's head and a camera behind them. */
@@ -178,11 +190,10 @@ export function createWorld(shell, { files, tracker, episode, words, onStage, re
       sea.applyTime(s, false);
       if (inside) {
         // no moon and no sky in here: what the lamps do not reach stays dark
-        const lit = lights === 'all' ? 0.5 : lights === 'hall' ? 0.3 : 0.12;
         sun.intensity = 0;
         hemi.color.setRGB(0.6, 0.72, 0.86);
         hemi.groundColor.setRGB(0.3, 0.32, 0.34);
-        hemi.intensity = tier.lamps ? lit : lit * 1.8;
+        hemi.intensity = FAINT;
         scene.environmentIntensity = 0.02;
         scene.fog.color.copy(black);
         Object.assign(scene.fog, { near: 5, far: 34 });
@@ -205,14 +216,17 @@ export function createWorld(shell, { files, tracker, episode, words, onStage, re
       if (state && director.walker && director.walker.ride) { torch.position.copy(camera.position).addScaledVector(ahead, -0.35); torch.position.y += 0.18; torch.intensity *= 0.45; } // clipped to the shoulder, behind the own hands
       if (!inside) { sea.update(clock); platform.after(dt, clock); platform.rest(clock); boat.update(dt, clock); }
       if (!state) return;
-      doors[state.zone].update(dt, open);
+      if (inside) {
+        quarters.update(dt, { eye: [camera.position.x - AX, camera.position.y, camera.position.z - AZ], open, calm: reduced });
+        hemi.intensity = FAINT + 0.09 * torchNow; // what the torch throws back from the walls
+      } else doors.deck.update(dt, open);
       const who = player(), talk = state.talk && state.talk.node ? { ...state.talk, by: episode.talks[state.talk.id].nodes[state.talk.node].by } : null;
       cast.torch.value = torchNow;
       cast.update(dt, { state, here: (f) => f.zone === state.zone && holdsNow(f), eye: [camera.position.x - AX, camera.position.y, camera.position.z - AZ], talk, player: who, handle: inside ? handle() : null, move: (p) => [p[0] - AX, p[1], p[2] - AZ] });
       if (who && who.third && torchNow > 0.01) { const [x, y, z] = cast.lampAt(); torch.position.set(x + AX, y + 0.05, z + AZ); torch.target.position.copy(torch.position).addScaledVector(aim, 8); }
     },
     resize(h) { if (platform) platform.resize(h); },
-    dispose() { left = true; if (cast) cast.dispose(); scene.background = null; sky.mesh.visible = true; if (platform) platform.show(false, false); },
+    dispose() { left = true; if (cast) cast.dispose(); if (quarters) quarters.dispose(); scene.background = null; sky.mesh.visible = true; if (platform) platform.show(false, false); },
     get nav() { return platform && platform.nav; }, people: null,
   };
   /** Pictures of the surfaces and the sky; the game is played without them if they fail. */
@@ -236,13 +250,15 @@ export function createWorld(shell, { files, tracker, episode, words, onStage, re
       inside = state.zone === 'quarters';
       if (was !== inside || at) {
         quarters.group.visible = inside;
+        quarters.place.inside(inside);
         deck.visible = !inside;
         platform.group.visible = sea.group.visible = !inside;
         sky.mesh.visible = !inside;
         scene.background = inside ? black : null;
-        doors[state.zone].update(0, open);
+        if (!inside) doors.deck.update(0, open);
       }
       lamps();
+      if (inside && (was !== inside || at)) { const p = at ? at.at : [state.at[0], state.at[1], state.at[2]]; quarters.update(0, { eye: p, open, calm: reduced }); }
       grid();
       items.update(state);
       if (at) {
@@ -254,6 +270,8 @@ export function createWorld(shell, { files, tracker, episode, words, onStage, re
     },
     board: (marks, more) => board.draw(marks, more),
     words: (w) => quarters.sign(w),
+    /** The rooms, for the checks. */
+    get place() { return quarters && quarters.place; },
     boat: (go) => (go ? boat.go() : boat.stop()),
     /** Where the player stands, as the rules count. */
     player() { const w = director.walker; return w ? { x: w.x - AX, y: w.y, z: w.z - AZ, yaw: w.yaw } : null; },
