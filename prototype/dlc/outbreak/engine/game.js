@@ -6,7 +6,8 @@
 // so a save is its copy.
 //   input: { x, y, z, moving: '' | 'walk' | 'run', quiet, hold }   where the player stands and does
 //          climb                                              true while the player is on a ladder
-//   events: say, note, item, sound, goal, talk, panel, zone, doors, wedge, watch, trust, tip, climb, power, caught, rewind, checkpoint, end, ...
+//   ep.rules (none: everything stays as it is): how another mode plays the same place, see content/incident/survival.js
+//   events: say, note, item, sound, goal, talk, panel, zone, doors, wedge, spray, watch, trust, tip, climb, power, caught, hurt, winded, rewind, checkpoint, end, ...
 import { hindrance, holds, spaceAt } from './rules.js';
 import { linksOf, middle } from './graph.js';
 import { createThreat, stepThreat } from './threat.js';
@@ -15,10 +16,10 @@ import { createPerson, enter, stepPerson } from './people.js';
 export const FORMAT = 1;
 const copy = (v) => JSON.parse(JSON.stringify(v));
 /** What came later than the first saves: a save without it goes on with the values of a new game. */
-const LATER = ['kit', 'wedges', 'trust', 'people', 'lure', 'watch'];
-const WEDGE = 14; // seconds a wedge holds against somebody who pushes
+const LATER = ['kit', 'wedges', 'trust', 'people', 'lure', 'watch', 'breath', 'winded', 'health', 'aim', 'left', 'hunt'];
 
 export function newState(ep) {
+  const R = ep.rules || {}, first = ep.start.state || {};
   return {
     format: FORMAT, episode: ep.id, t: 0, minutes: 0,
     zone: ep.start.zone, place: null, at: [...ep.start.at], yaw: ep.start.yaw,
@@ -29,6 +30,7 @@ export function newState(ep) {
     threat: createThreat(), contacts: 0, allContacts: 0, rewinds: 0, entries: 0,
     goal: null, done: [], waiting: {}, talk: null, over: null,
     kit: {}, wedges: {}, trust: {}, people: Object.fromEntries(Object.entries(ep.movers || {}).map(([id, d]) => [id, createPerson(d)])), lure: null, watch: null,
+    breath: 1, winded: false, health: R.health || 0, aim: null, left: R.clock || null, hunt: 0, ...copy(first),
   };
 }
 
@@ -55,9 +57,9 @@ export function createGame(ep, saved = null) {
   let s = (saved && readSave(ep, saved)) || newState(ep);
   let out = [], stride = 0, held = 0, last = [...s.at], lastSeen = 99;
   let ladder = null, ground = [...s.at]; // the ladder the player is on; where the player last stood on a floor
-  let checkpoint = copy(s);
-  const noises = [], loud = [];
-  let trail = []; // the last steps of the player, for whoever follows
+  let checkpoint = copy(s), asked = -99;
+  const noises = [], loud = [], rules = ep.rules || {};
+  let trails = {}; // the last steps of the player, for everybody who follows
   const links = linksOf(ep, ep.threat.zone);
   const door = (id) => ep.doors.find((d) => d.id === id), way = (id) => ep.ways.find((w) => w.id === id);
   const emit = (type, more = {}) => out.push({ type, ...more });
@@ -109,7 +111,10 @@ export function createGame(ep, saved = null) {
   }
   // ---- people who walk
   const mover = (id) => ep.movers && ep.movers[id];
-  const friend = () => Object.entries(s.people).find(([id, p]) => p.zone === ep.threat.zone && mover(id).modes[p.mode].prey) || null;
+  const friend = () => Object.entries(s.people).filter(([id, p]) => p.zone === ep.threat.zone && mover(id).modes[p.mode].prey)
+    .map((e) => ({ e, far: Math.hypot(e[1].at[0] - s.threat.x, e[1].at[2] - s.threat.z) })).sort((a, b) => a.far - b.far).map((x) => x.e)[0] || null;
+  const rescue = () => rules.rescue || [];
+  const open_ = (id) => !s.flags['safe:' + id] && !s.flags['lost:' + id];
   /** A bell somewhere in the quarters: whoever hears it goes there. */
   function ring(id) {
     const at = ep.phones[id];
@@ -126,7 +131,7 @@ export function createGame(ep, saved = null) {
       if (e.if !== undefined && !holds(e.if, s)) continue;
       if (e.flag) { if (!s.flags[e.flag]) { s.flags[e.flag] = true; emit('flag', { id: e.flag }); } }
       if (e.set) s.values[e.set] = e.to;
-      if (e.item && !s.items.includes(e.item)) { s.items.push(e.item); emit('item', { id: e.item }); }
+      if (e.item === 'battery') { s.torch.charge = Math.min(1, s.torch.charge + ep.torch.battery); emit('item', { id: 'battery' }); } else if (e.item && !s.items.includes(e.item)) { s.items.push(e.item); emit('item', { id: e.item }); }
       if (e.take) s.items = s.items.filter((i) => i !== e.take);
       if (e.goal) { s.goal = e.goal; emit('goal', { id: e.goal }); }
       if (e.say) emit('say', { id: e.say, by: e.by });
@@ -139,16 +144,32 @@ export function createGame(ep, saved = null) {
       if (e.note) { if (!s.notes.includes(e.note)) s.notes.push(e.note); emit('note', { id: e.note }); }
       if (e.kit) { s.kit[e.kit] = (s.kit[e.kit] || 0) + (e.n || 1); emit('item', { id: e.kit }); }
       if (e.trust) { s.trust[e.trust] = (s.trust[e.trust] || 0) + e.add; emit('trust', { id: e.trust, more: e.add > 0 }); }
-      if (e.who) { const p = s.people[e.who]; if (e.to) Object.assign(p, { zone: e.zone || p.zone, at: [...e.to] }); enter(p, mover(e.who), e.mode); if (mover(e.who).modes[e.mode].follow) trail = []; }
+      if (e.who) { const p = s.people[e.who]; if (e.to) Object.assign(p, { zone: e.zone || p.zone, at: [...e.to] }); enter(p, mover(e.who), e.mode); if (mover(e.who).modes[e.mode].follow) trails[e.who] = []; }
       if (e.ring) ring(e.ring);
       if (e.hide) hideIn(e.hide);
       if (e.tip && s.threat.mode !== 'away') { const w = way(e.tip).to, post = farPost(w.at); s.lure = { room: post.room, at: [...post.at], until: s.t + 90 }; emit('tip', { by: e.by, room: post.room }); }
-      if (e.end) finish();
+      if (e.heal) heal(e.heal);
+      if (e.end) finish(e.end);
     }
   }
   /** The mark that the evidence supports; it may depend on what happened. */
   const proofOf = (c) => (Array.isArray(c.proof) ? c.proof.find((x) => holds(x.when, s)).is : c.proof);
-  function finish() {
+  /** Something to dress a wound with: at once, or kept for the next time. */
+  function heal(n) {
+    if (s.health < rules.health) { s.health = Math.min(rules.health, s.health + n); emit('heal', { health: s.health }); } else { s.kit.aid = (s.kit.aid || 0) + n; emit('item', { id: 'aid' }); }
+  }
+  /** The end of a night that is about getting people away. how: 'boat' or 'late'. */
+  function finishRescue(how) {
+    const is = (k) => rescue().filter((id) => s.flags[k + id]);
+    s.over = {
+      mode: ep.mode, how, saved: is('safe:'), lost: is('lost:'), left: rescue().filter(open_), all: rescue().length, late: Math.round(s.left || 0),
+      health: s.health, contacts: s.allContacts, rewinds: s.rewinds, minutes: Math.round(s.minutes + s.t / 60), flags: (ep.telling || []).filter((f) => s.flags[f]),
+    };
+    s.talk = null;
+    emit('end', { result: copy(s.over) });
+  }
+  function finish(how) {
+    if (rules.rescue) { finishRescue(how); return; }
     const known = ep.crew.filter((c) => c.proof && proofOf(c));
     s.over = {
       electrician: s.flags.letIn ? 'in' : 'out', count: s.values.count || 'unknown', trace: s.items.includes('tag23'),
@@ -188,7 +209,7 @@ export function createGame(ep, saved = null) {
     for (const p of ep.spots) if (spotAt(p) && !(p.item && (s.items.includes(p.item) && p.item !== 'battery')) && !s.done.includes(p.id) && holds(p.when, s)) near(p.id, p.hide ? 'hide' : p.talk ? 'talk' : p.note ? 'note' : p.panel ? 'panel' : p.save ? 'save' : p.item ? 'item' : p.fan ? 'fan' : p.hold ? 'work' : 'use', spotAt(p), p.reach, { search: Boolean(p.search), locked: Boolean(p.needs && !holds(p.needs, s)) });
     for (const [item, p] of Object.entries(s.dropped)) if (p.zone === s.zone) near('drop:' + item, 'item', p.at, 1.8);
     for (const w of ep.ways) if (w.zone === s.zone && (!w.opens || s.flags[w.opens])) near(w.id, 'way', w.at, w.reach, { locked: Boolean(w.needs && !s.flags[w.needs]) });
-    for (const d of ep.doors) if (d.zone === s.zone && (d.lock !== 'never')) near(d.id, 'door', [d.at[0], (d.y === undefined ? 7 : d.y) + 1.1, d.at[1]], 1.7, { open: s.doors[d.id].state === 'open', locked: s.doors[d.id].state !== 'open' && (hindrance(d, s) !== null || Boolean(s.wedges[d.id] && s.wedges[d.id].side !== sideOf(d))), wedged: Boolean(s.wedges[d.id] && s.wedges[d.id].side === sideOf(d)), alt: s.kit.wedge > 0 && wedgeable(d) ? 'wedge' : null });
+    for (const d of ep.doors) if (d.zone === s.zone && (d.lock !== 'never') && !s.doors[d.id].broken) near(d.id, 'door', [d.at[0], (d.y === undefined ? 7 : d.y) + 1.1, d.at[1]], 1.7, { open: s.doors[d.id].state === 'open', locked: s.doors[d.id].state !== 'open' && (hindrance(d, s) !== null || Boolean(s.wedges[d.id] && s.wedges[d.id].side !== sideOf(d))), wedged: Boolean(s.wedges[d.id] && s.wedges[d.id].side === sideOf(d)), alt: s.kit.wedge > 0 && wedgeable(d) ? 'wedge' : null });
     for (const l of ep.ladders) {
       if (l.zone !== s.zone) continue;
       const shut = Boolean(l.needs && !s.flags[l.needs]);
@@ -223,10 +244,11 @@ export function createGame(ep, saved = null) {
       if (t.locked) emit('refused', { id: t.id, why: 'hatch' }); else { ladder = { id: t.id, up: false, wait: 0 }; ground = [...s.at]; emit('climb', { id: t.id, end: t.end }); }
       return t;
     }
-    if (t.kind === 'way') { const w = way(t.id); if (t.locked) emit('refused', { id: t.id, why: 'bolt' }); else go(w.to, w.id); return t; }
+    if (t.kind === 'way') { const w = way(t.id); if (t.locked) emit('refused', { id: t.id, why: 'bolt' }); else if (rules.rescue && w.zone === ep.threat.zone && slow() && !(s.t - asked < 6)) { asked = s.t; emit('refused', { id: t.id, why: 'behind' }); } else go(w.to, w.id); return t; }
     if (t.id.startsWith('drop:')) { const item = t.id.slice(5); delete s.dropped[item]; apply([{ item }]); return t; }
     const p = ep.spots.find((x) => x.id === t.id);
     if (t.locked) emit('refused', { id: t.id, why: p.why });
+    else if (p.once) { s.done.push(p.id); apply(p.do); }
     else if (p.hide) hideIn(p.id);
     else if (p.talk) openTalk(p.talk);
     else if (p.note) { if (!s.notes.includes(p.note)) s.notes.push(p.note); emit('note', { id: p.note }); } else if (p.panel) emit('panel', { id: p.panel });
@@ -253,14 +275,31 @@ export function createGame(ep, saved = null) {
   }
   /** The second thing one can do with what is in front of one: a wedge under a door. */
   function useAlt() {
-    const t = target();
+    const t = second();
+    if (t && t.alt === 'spray') { spray(); return t; }
     if (!t || t.alt !== 'wedge') return null;
     s.kit.wedge -= 1;
-    s.wedges[t.id] = { side: sideOf(door(t.id)), left: WEDGE };
+    s.wedges[t.id] = { side: sideOf(door(t.id)), left: rules.wedge || 14 };
     emit('wedge', { id: t.id, on: true });
     noise(3, undefined, 'work');
     return t;
   }
+  /** The one in the corridor is near and in front: a cloud of powder takes its sight for a moment. No weapon, nobody is hurt. */
+  function canSpray() {
+    const t = s.threat;
+    if (!(s.kit.spray > 0) || t.mode === 'away' || t.calm > 0 || s.zone !== ep.threat.zone || s.hidden || s.talk || s.over || s.watch) return false;
+    const dx = t.x - s.at[0], dz = t.z - s.at[2], d = Math.hypot(dx, dz), a = room(t.room), b = room(s.place);
+    return d < 5.5 && (-Math.sin(s.yaw) * dx - Math.cos(s.yaw) * dz) / Math.max(d, 0.01) > 0.2 && Boolean(a && b) && (a === b || Boolean(a.open && a.open === b.open) || links.some((l) => l.rooms.includes(a.id) && l.rooms.includes(b.id) && (!l.door || s.doors[l.door].state === 'open')));
+  }
+  function spray() {
+    s.kit.spray -= 1;
+    Object.assign(s.threat, { mode: 'lost', wait: ep.threat.confused - rules.spray, calm: rules.spray, alert: 0, way: null, door: null, look: 0 });
+    emit('spray', { from: [...s.at], to: [s.threat.x, s.threat.z] });
+  }
+  /** The second button: { id, alt: 'wedge' | 'spray' } or null. */
+  function second() { if (canSpray()) return { id: 'spray', alt: 'spray' }; const t = target(); return t && t.alt ? t : null; }
+  /** Somebody who comes along is still too far away to go through the door together: said once, the second time one goes. */
+  const slow = () => Object.entries(s.people).some(([id, p]) => p.zone === s.zone && mover(id).modes[p.mode].follow && Math.hypot(p.at[0] - s.at[0], p.at[2] - s.at[2]) >= 6);
   /** Whoever walks with the player comes along if near enough, or stays behind and waits. */
   function company(wayId = null) {
     for (const [id, p] of Object.entries(s.people)) {
@@ -269,7 +308,7 @@ export function createGame(ep, saved = null) {
       const out = wayId && m.exits && m.exits[wayId];
       if (out && p.zone === s.zone && Math.hypot(p.at[0] - s.at[0], p.at[2] - s.at[2]) < 6) apply(out); else enter(p, def, m.left);
     }
-    trail = [];
+    trails = {};
   }
   function go(to, wayId) {
     company(wayId);
@@ -280,7 +319,7 @@ export function createGame(ep, saved = null) {
     s.hidden = null;
     ladder = null;
     placeNow();
-    if (s.zone === ep.threat.zone) farThreat(3);
+    if (s.zone === ep.threat.zone) { farThreat(3); if (rules.hunt) s.hunt = Math.max(s.hunt, s.t + rules.hunt / 2); }
     emit('zone', { zone: s.zone, at: [...s.at], yaw: s.yaw });
   }
 
@@ -308,16 +347,29 @@ export function createGame(ep, saved = null) {
   }
 
   // ---------------------------------------------------------------- one step
+  /** Got hold of, where the rules count wounds: one tears loose, a little weaker; at the end of the strength it goes on from the last save. */
+  function hurt() {
+    s.health -= 1;
+    if (s.health > 0 && s.kit.aid > 0) { s.kit.aid -= 1; s.health += 1; emit('item', { id: 'aidUsed' }); }
+    if (s.health <= 0) return false;
+    Object.assign(s.threat, { mode: 'lost', wait: ep.threat.confused - rules.shake, calm: rules.shake, alert: 0, way: null, door: null });
+    Object.assign(s, { breath: 1, winded: false });
+    for (const [id, p] of Object.entries(s.people)) { const m = mover(id).modes[p.mode]; if (m.follow) enter(p, mover(id), m.left); }
+    trails = {};
+    emit('hurt', { health: s.health });
+    return true;
+  }
   function caught() {
     s.contacts += 1;
     s.allContacts += 1;
     s.flags.contact = true;
-    if (s.contacts >= ep.caught.limit) {
+    if (rules.health && hurt()) return;
+    if (rules.health || s.contacts >= ep.caught.limit) {
       const rewinds = s.rewinds + 1, all = s.allContacts;
       s = copy(checkpoint);
       ladder = null;
-      Object.assign(s, { rewinds, allContacts: all });
-      trail = [];
+      Object.assign(s, { rewinds, allContacts: all, health: rules.health ? Math.max(2, s.health) : s.health });
+      trails = {};
       for (const [id, p] of Object.entries(s.people)) if (mover(id).modes[p.mode].follow) p.at = [...s.at];
       s.flags.contact = true;
       last = [...s.at];
@@ -353,14 +405,23 @@ export function createGame(ep, saved = null) {
   function step(dt, input = {}) {
     if (s.over || s.talk) return; // the story waits while people talk
     s.t += dt;
+    if (rules.clock) { s.left = Math.max(0, rules.clock - s.t); if (s.left <= 0) { finish('late'); return; } }
     if (s.watch) { if (!s.power.cams) watch(null); input = {}; }
     if (!s.hidden && input.x !== undefined) { s.at = [input.x, input.y, input.z]; if (input.yaw !== undefined) s.yaw = input.yaw; }
     if (ladder) { if (input.climb) ladder.up = true; else if (ladder.up || (ladder.wait += dt) > 1) ladder = null; } // the screen moves the player; it is over when it says so
     if (!ladder) ground = [...s.at];
     placeNow();
     // steps
-    const went = Math.hypot(s.at[0] - last[0], s.at[2] - last[2]), end = trail[trail.length - 1];
-    if (!end || Math.hypot(s.at[0] - end[0], s.at[2] - end[2]) > 0.3) { trail.push([...s.at]); if (trail.length > 400) trail.shift(); }
+    const went = Math.hypot(s.at[0] - last[0], s.at[2] - last[2]);
+    for (const [id, p] of Object.entries(s.people)) if (mover(id).modes[p.mode].follow) {
+      const trail = trails[id] || (trails[id] = []), end = trail[trail.length - 1];
+      if (!end || Math.hypot(s.at[0] - end[0], s.at[2] - end[2]) > 0.3) { trail.push([...s.at]); if (trail.length > 400) trail.shift(); }
+    }
+    if (rules.breath) {
+      const b = rules.breath, runs = input.moving === 'run' && went > 0.01;
+      s.breath = Math.max(0, Math.min(1, s.breath + dt * (runs ? -1 / (s.kit.spray > 0 ? b.loaded : b.run) : 1 / (input.moving ? b.walk : b.rest))));
+      if (s.breath <= 0 && !s.winded) { s.winded = true; emit('winded'); noise(b.reach, undefined, 'voice'); } else if (s.winded && s.breath > b.again) s.winded = false;
+    }
     last = [...s.at];
     if (went > 0.01 && went < 3 && input.moving) {
       stride += went;
@@ -384,11 +445,12 @@ export function createGame(ep, saved = null) {
     runEvents();
     if (s.over) return;
     // people with a mind of their own
+    let behind = 0;
     const run = input.moving === 'run', player = { zone: s.zone, at: s.at, quiet: Boolean(input.quiet), hidden: Boolean(s.hidden), run };
     for (const [id, p] of Object.entries(s.people)) {
       const def = mover(id), near = p.zone === ep.threat.zone && s.threat.mode !== 'away' ? Math.hypot(s.threat.x - p.at[0], s.threat.z - p.at[2]) : 99;
       const said = stepPerson(p, def, dt, {
-        player, loud, trail: def.modes[p.mode].follow ? trail : [], threat: near, chased: s.threat.mode === 'chase', trusts: (s.trust[id] || 0) > 0,
+        player, loud, trail: def.modes[p.mode].follow ? trails[id] || [] : [], gap: def.modes[p.mode].follow ? 1.15 + 0.95 * behind++ : 0, threat: near, chased: s.threat.mode === 'chase', trusts: (s.trust[id] || 0) > 0,
         blocked: (a, b) => { // a shut door between two steps: they open it, unless there is a wedge under it
           const d = ep.doors.find((x) => x.zone === p.zone && s.doors[x.id].state === 'closed' && Math.abs((x.y === undefined ? 7 : x.y) - a[1]) < 1 && Math.hypot(x.at[0] - a[0], x.at[1] - a[2]) < 1 && sideOf(x, a) !== sideOf(x, b));
           if (!d) return false;
@@ -400,10 +462,13 @@ export function createGame(ep, saved = null) {
       for (const n of said) { emit('sound', { id: n.id, at: [p.at[0], p.at[2]] }); noise(n.reach, [p.at[0], p.at[2]], 'voice', p.zone); }
     }
     loud.length = 0;
+    if (rules.rescue) follow();
     // the threat: only where the player is, or where a camera shows it
     lastSeen += dt;
     if ((s.zone === ep.threat.zone || s.watch) && s.threat.mode !== 'away') {
       const other = friend();
+      // where the rules want it, it does not only walk its round: from time to time it knows where to look
+      if (rules.hunt && s.zone === ep.threat.zone && !s.hidden && s.threat.mode === 'patrol' && s.t >= s.hunt) { s.hunt = s.t + rules.hunt; noises.push({ x: s.at[0], z: s.at[2], room: s.place, reach: 90, kind: 'scent' }); }
       const hide = s.hidden && ep.spots.find((p) => p.id === s.hidden);
       let prey = { x: hide ? hide.at[0] : s.at[0], z: hide ? hide.at[2] : s.at[2], room: s.place, hidden: Boolean(s.hidden), sawHiding: s.seenHiding, torch: s.torch.on, quiet: Boolean(input.quiet) || !input.moving }, taker = null;
       if (s.watch) prey = { x: 1e3, z: 1e3, room: null, hidden: true, sawHiding: false, torch: false, quiet: true }; // the player is somewhere else
@@ -412,6 +477,7 @@ export function createGame(ep, saved = null) {
       const r = stepThreat(s.threat, dt, {
         spec: ep.threat, spaces: ep.spaces, zone: ep.threat.zone, links, doors: s.doors, power: s.power, wedges: s.wedges, noises, player: prey,
         openDoor: (id) => { s.doors[id].free = true; setDoor(id, true); }, breakWedge: (id) => unwedge(id, true),
+        anger: rules.anger ? 1 + rules.anger * (s.t / rules.clock) : 1, breaks: rules.breaks, breakDoor: (id) => { s.doors[id].broken = true; emit('broken', { id }); },
       });
       if (r.seen) lastSeen = 0;
       if (!s.hidden) s.seenHiding = false;
@@ -419,6 +485,14 @@ export function createGame(ep, saved = null) {
       if (r.caught) { if (taker) taken(taker); else caught(); }
     }
     noises.length = 0;
+  }
+
+  /** Where the task leads in a night that is about people: out with whoever comes along, or to the one the player looks for. */
+  function follow() {
+    const along = Object.entries(s.people).some(([id, p]) => p.zone === s.zone && mover(id).modes[p.mode].follow), rest = rescue().filter(open_);
+    if (!s.aim || !rest.includes(s.aim)) s.aim = rest[0] || null;
+    const goal = along ? 'out' : s.aim ? 'p-' + s.aim : 'boat';
+    if (goal !== s.goal) { s.goal = goal; emit('goal', { id: goal }); }
   }
 
   /** A camera on the screen of the control room, or none. The time goes on meanwhile. */
@@ -437,7 +511,9 @@ export function createGame(ep, saved = null) {
   placeNow();
   if (saved && s.zone === ep.threat.zone) farThreat(8);
   return {
-    get state() { return s; }, get ladder() { return ladder && ladder.id; }, episode: ep, step, use, useAlt, target, choose, options, examine, watch, proofOf,
+    get state() { return s; }, get ladder() { return ladder && ladder.id; }, episode: ep, step, use, useAlt, second, target, choose, options, examine, watch, proofOf,
+    /** Whom the player looks for next. */
+    aim(id) { if (!rescue().filter(open_).includes(id)) return false; s.aim = id; follow(); return true; },
     /** Rings the bell under the camera that is on the screen. */
     ring() { return Boolean(s.watch) && ring(s.watch); },
     /** Where a spot is now: people walk about. */
@@ -459,6 +535,8 @@ export function createGame(ep, saved = null) {
       if (!list || s.over) return null;
       const g = list.find((x) => holds(x.when, s));
       if (g.dropped) return s.dropped[g.dropped] ? { at: s.dropped[g.dropped].at } : null;
+      if (g.who) return { at: [s.people[g.who].at[0], s.people[g.who].at[1] + 1.1, s.people[g.who].at[2]] };
+      if (g.exits) { const far = (w) => Math.hypot(w.at[0] - s.at[0], w.at[2] - s.at[2]); return { at: g.exits.map(way).filter((w) => !w.opens || s.flags[w.opens]).sort((a, b) => far(a) - far(b))[0].at }; }
       return { at: g.way ? way(g.way).at : g.at };
     },
   };

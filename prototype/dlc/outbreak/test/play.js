@@ -18,8 +18,8 @@ export const GRIDS = { deck: without(withFloors(deck, EP.floors), SOLIDS.map((s)
 export const DT = 0.1;
 const SPEED = { quiet: 1.2, walk: 2.6, run: 5.6 };
 
-export function createPlayer(saved = null) {
-  const game = createGame(EP, saved), log = [], cache = new Map();
+export function createPlayer(saved = null, ep = EP) {
+  const game = createGame(ep, saved), log = [], cache = new Map();
   const gridNow = () => {
     const s = game.state, closed = EP.doors.filter((d) => d.zone === s.zone && s.doors[d.id].state !== 'open');
     const here = EP.ladders.filter((l) => l.zone === s.zone), isOpen = (l) => Boolean(s.flags[l.needs]);
@@ -37,12 +37,13 @@ export function createPlayer(saved = null) {
     let i = 1;
     while (i < way.length) {
       const s = game.state, at = s.at, zone = s.zone;
-      let left = SPEED[gait] * DT, p = [...at];
+      const pace = typeof gait === 'function' ? gait() : gait;
+      let left = SPEED[pace] * DT, p = [...at];
       while (left > 0 && i < way.length) {
         const d = Math.hypot(way[i][0] - p[0], way[i][2] - p[2]);
         if (d <= left) { p = [...way[i]]; left -= d; i += 1; } else { p = [p[0] + ((way[i][0] - p[0]) * left) / d, way[i][1], p[2] + ((way[i][2] - p[2]) * left) / d]; left = 0; }
       }
-      game.step(DT, { x: p[0], y: p[1], z: p[2], moving: gait === 'run' ? 'run' : 'walk', quiet: gait === 'quiet' });
+      game.step(DT, { x: p[0], y: p[1], z: p[2], moving: pace === 'run' ? 'run' : 'walk', quiet: pace === 'quiet' });
       const jumped = game.state.zone !== zone || Math.hypot(game.state.at[0] - p[0], game.state.at[2] - p[2]) > 0.01;
       note();
       if (jumped) return 'moved';
@@ -54,7 +55,7 @@ export function createPlayer(saved = null) {
   const use = (id) => { const t = game.target(); if (!t || t.id !== id) return false; game.use(); note(); return true; };
   /** Goes close to a spot, a door or a way and uses it; closer when something else is nearer. */
   function goUse(id, opts = {}) {
-    const spot = EP.spots.find((s) => s.id === id) || EP.ways.find((w) => w.id === id), door = EP.doors.find((d) => d.id === id);
+    const spot = ep.spots.find((s) => s.id === id) || EP.ways.find((w) => w.id === id), door = EP.doors.find((d) => d.id === id);
     const now = () => { const a = spot && (spot.reach && game.where(id) || spot.at); return a ? [a[0], game.state.at[1], a[2]] : [door.at[0], game.state.at[1], door.at[1]]; }; // people walk about
     let at = now();
     const y = spot ? [-17.6, 0, 7, 14, ...EP.floors.map((f) => f.y)].filter((v) => v <= spot.at[1] - 0.2 || v === -17.6 || v === spot.at[1]).pop() : door.y === undefined ? 7 : door.y;

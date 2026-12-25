@@ -2,7 +2,7 @@
 // of the episode, `movers`: { zone, at, yaw, start, modes: { name: mode } }. A mode is one of
 //   { round: [{ at, yaw, pose, stay }], speed }    goes from place to place; stops while the player is near (mind)
 //   { path: [at, …], speed, then }                 goes along and then into the mode `then`
-//   { follow: true, speed }                        walks in the steps of the player
+//   { follow: true, pace, hum: seconds }           walks in the steps of the player; pace: the fastest they can; hum: how often one hears them
 //   { keep: metres, track: [at, …], home, speed }  steps aside along the track when somebody comes too near; home: metres from its start
 //   { pose, yaw, alone: { beyond, pose, yaw } }   stays; alone: how they stand while nobody is nearer than `beyond`
 // and may have pose, hears (how well, 0 not at all), low (crouches), prey (the one in the corridor may take them).
@@ -42,7 +42,7 @@ const lengthOf = (track) => track.slice(1).reduce((s, b, i) => s + flat(track[i]
 
 /**
  * One fixed step. ctx: { player: { zone, at, quiet, hidden, run }, loud: [{ zone, at, reach }], trail: [at, …] the steps of the player,
- * threat: distance to the one in the corridor, chased, trusts: does this person trust the player, blocked(from, to): a door in the way }
+ * gap: metres to the one in front, threat: distance to the one in the corridor, chased, trusts: does this person trust the player, blocked(from, to): a door in the way }
  * Returns what one hears of them: [{ id, reach }].
  */
 export function stepPerson(p, def, dt, ctx) {
@@ -84,7 +84,7 @@ export function stepPerson(p, def, dt, ctx) {
     p.low = player.quiet || player.hidden;
     const scared = ctx.threat < 6.5 || ctx.chased;
     const way = [p.at, ...ctx.trail], rest = lengthOf(way);
-    let left = Math.min((p.low ? 1.35 : player.run || rest > 3 ? 5 : 2.7) * dt, Math.max(0, rest - 1.15));
+    let left = Math.min(Math.min(m.pace || 9, p.low ? 1.35 : player.run || rest > 3 ? 5 : 2.7) * dt, Math.max(0, rest - (ctx.gap || 1.15)));
     while (left > 0 && ctx.trail.length && !player.hidden) {
       if (ctx.blocked(p.at, ctx.trail[0])) break;
       left = stride(p, ctx.trail[0], left);
@@ -93,7 +93,9 @@ export function stepPerson(p, def, dt, ctx) {
     }
     p.pose = p.low ? 'hide' : 'fear';
     if (p.go) p.pose = p.low ? 'sneak' : scared ? 'panic' : 'idle';
-    if (scared && !ctx.trusts) { p.pose = p.go ? 'panic' : 'fear'; if ((p.cry -= dt) <= 0) { p.cry = 5; out.push({ id: 'sob', reach: 9 }); } }
+    if (m.hum && (p.cry -= dt) <= 0) { p.cry = m.hum; out.push({ id: 'hum', reach: 9 }); }
+    if (m.steady) p.pose = p.go ? 'idle' : m.steady;
+    else if (scared && !ctx.trusts) { p.pose = p.go ? 'panic' : 'fear'; if ((p.cry -= dt) <= 0) { p.cry = 5; out.push({ id: 'sob', reach: 9 }); } }
   } else if (m.alone && d > m.alone.beyond) Object.assign(p, { pose: m.alone.pose, yaw: m.alone.yaw });
   else if (m.yaw !== undefined) p.yaw = m.yaw;
   if (m.low) p.low = true;
