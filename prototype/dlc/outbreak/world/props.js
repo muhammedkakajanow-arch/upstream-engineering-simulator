@@ -47,13 +47,13 @@ export function createItems(material) {
   return {
     meshes: Object.values(list),
     update(s) {
-      const q = s.zone === 'quarters';
+      const zone = s.watch ? 'quarters' : s.zone, q = zone === 'quarters';
       list.part.visible = q && !s.items.includes('part') && !s.dropped.part && !s.flags.dark;
       list.battery1.visible = q && !s.done.includes('s-battery1');
       list.battery2.visible = q && !s.done.includes('s-battery2');
       list.tag23.visible = q && s.notes.includes('bunks') && !s.items.includes('tag23');
       const d = s.dropped.part;
-      list['drop:part'].visible = Boolean(d) && d.zone === s.zone;
+      list['drop:part'].visible = Boolean(d) && d.zone === zone;
       if (d) list['drop:part'].position.set(d.at[0], d.at[1] - 0.28, d.at[2]);
     },
   };

@@ -16,7 +16,7 @@
 .ob-goal small { display: block; color: #a4b2b4; font-size: 12.5px; }
 .ob-top button { pointer-events: auto; min-width: 48px; min-height: 48px; border-radius: 10px; border: 0; background: var(--ink); padding: 0 12px; }
 .ob-icons { display: flex; gap: 8px; }
-.ob-watch { position: absolute; top: calc(76px + var(--t)); left: calc(12px + var(--l)); padding: 5px 10px; border-left: 3px solid #3fd0ff; background: var(--ink); font-size: 13.5px; border-radius: 0 8px 8px 0; pointer-events: none; }
+.ob-watch { position: absolute; top: calc(104px + var(--t)); left: calc(12px + var(--l)); padding: 5px 10px; border-left: 3px solid #3fd0ff; background: var(--ink); font-size: 13.5px; border-radius: 0 8px 8px 0; pointer-events: none; }
 
 .ob-stick { position: absolute; left: calc(14px + var(--l)); bottom: calc(22px + var(--b)); width: 124px; height: 124px; border-radius: 50%; border: 2px solid rgba(230, 235, 232, .28); background: rgba(9, 14, 17, .35); touch-action: none; }
 .ob-stick i { position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px; border-radius: 50%; background: rgba(230, 235, 232, .55); }
@@ -26,13 +26,23 @@
 .ob .ob-keys button[aria-pressed='true'], .ob .ob-keys button.down { background: #e6ebe8; color: #10181c; }
 .ob .ob-act { grid-column: 1 / -1; position: relative; overflow: hidden; background: var(--lamp); color: #211505; border: 0; font-size: 15.5px; font-weight: 650; padding: 8px 12px; min-height: 58px; line-height: 1.2; }
 .ob .ob-act.locked { background: #59656a; color: #e6ebe8; } .ob .ob-act.down { background: var(--lamp); }
+.ob .ob-alt { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 6px 12px; font-size: 14.5px; font-weight: 600; background: rgba(9, 14, 17, .82); border-color: var(--lamp); } .ob .ob-alt svg { width: 22px; height: 22px; margin: 0; color: var(--lamp); } .ob-alt b { font-weight: inherit; }
 .ob-act i { position: absolute; inset: 0; background: rgba(33, 21, 5, .28); transform-origin: left; transform: scaleX(0); } .ob-act b { position: relative; font-weight: inherit; }
 .ob-charge { position: absolute; left: 10px; right: 10px; bottom: 3px; height: 3px; border-radius: 2px; background: rgba(127, 140, 143, .5); } .ob-charge i { display: block; height: 100%; width: 100%; background: currentColor; transform-origin: left; border-radius: 2px; } .ob-keys button { position: relative; }
 
 .ob-say { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(158px + var(--b)); width: min(92vw, 620px); text-align: center; pointer-events: none; display: grid; gap: 6px; justify-items: center; }
 .ob-line { background: var(--ink); padding: 8px 14px; border-radius: 10px; font-size: 16px; text-align: left; } .ob-line b { display: block; font-size: 12.5px; color: var(--lamp); font-weight: 600; } .ob-line.self { font-style: italic; color: #ccd5d3; }
 .ob-cap { font-size: 13.5px; color: #d9dedb; background: rgba(2, 3, 4, .6); padding: 2px 10px; border-radius: 20px; }
-.ob-toast { position: absolute; left: 50%; top: calc(118px + var(--t)); transform: translateX(-50%); width: max-content; max-width: 88vw; background: #e6ebe8; color: #10181c; padding: 8px 14px; border-radius: 10px; font-size: 14.5px; pointer-events: none; }
+.ob-toast { position: absolute; left: 50%; top: calc(138px + var(--t)); transform: translateX(-50%); width: max-content; max-width: 88vw; background: #e6ebe8; color: #10181c; padding: 8px 14px; border-radius: 10px; font-size: 14.5px; pointer-events: none; }
+
+.ob-cams { position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(0, 0, 0, .2) 0 1px, transparent 1px 3px), radial-gradient(ellipse at center, transparent 45%, rgba(0, 0, 0, .55)); backdrop-filter: grayscale(1) contrast(1.08) brightness(.92); }
+.ob-camhead { position: absolute; top: calc(18px + var(--t)); left: calc(16px + var(--l)); right: calc(16px + var(--r)); display: flex; justify-content: space-between; gap: 12px; font: 600 15px/1.3 ui-monospace, 'Roboto Mono', monospace; color: #dfe9e4; text-shadow: 0 1px 3px #000; } .ob-camhead b { font-weight: 600; }
+.ob-camkeys { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(22px + var(--b)); width: min(calc(100% - 24px), 520px); display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.ob-camkeys button { min-height: 54px; border-radius: 10px; border: 1.5px solid rgba(230, 235, 232, .35); background: rgba(9, 14, 17, .82); font-size: 15px; } .ob .ob-camkeys button[aria-pressed='true'] { background: #e6ebe8; color: #10181c; } .ob-camkeys button:disabled { opacity: .5; }
+.ob-camkeys [data-act='ring'], .ob-camkeys [data-act='camsoff'] { grid-column: span 2; } .ob-camkeys [data-act='camsoff'] { background: var(--lamp); border-color: var(--lamp); } .ob .ob-camkeys [data-act='camsoff'] { color: #211505; font-weight: 650; }
+.ob.two .ob-say { bottom: calc(216px + var(--b)); }
+.ob.cam .ob-stick, .ob.cam .ob-keys, .ob.cam .ob-top, .ob.cam .ob-edge { display: none; }
+.ob-bag { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 6px; } .ob-bag > * { min-height: 48px; display: flex; align-items: center; padding: 6px 12px; border-radius: 8px; background: #1c272c; font-size: 14.5px; } .ob-bag button { border: 1.5px solid var(--lamp); }
 
 .ob-page { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; background: rgba(5, 8, 10, .8); padding: calc(20px + var(--t)) calc(16px + var(--r)) calc(20px + var(--b)) calc(16px + var(--l)); display: grid; align-content: safe center; justify-items: center; }
 .ob-page.start { background: linear-gradient(180deg, rgba(3, 5, 7, 0) 18%, rgba(3, 5, 7, .82) 52%, rgba(3, 5, 7, .94)); align-content: safe end; }

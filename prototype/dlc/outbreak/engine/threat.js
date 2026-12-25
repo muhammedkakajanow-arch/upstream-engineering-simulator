@@ -11,14 +11,15 @@ export const createThreat = () => ({ mode: 'away', x: 0, z: 0, yaw: 0, room: nul
 const turn = (from, to, step) => { const d = Math.atan2(Math.sin(to - from), Math.cos(to - from)); return from + Math.max(-step, Math.min(step, d)); };
 
 /**
- * One fixed step. ctx: { spec, spaces, zone, links, doors, power, player: { x, z, room, hidden, torch, quiet }, noises: [{ x, z, room, reach, kind }], openDoor(id) }
- * Returns what happened: { seen, caught, sounds: ['handle' | 'door' | 'chase' | 'listen' | 'lost'] }.
+ * One fixed step. ctx: { spec, spaces, zone, links, doors, power, wedges: { door: { left } }, breakWedge(id), player: { x, z, room, hidden, torch, quiet }, noises: [{ x, z, room, reach, kind }], openDoor(id) }
+ * Returns what happened: { seen, caught, sounds: ['handle' | 'push' | 'door' | 'chase' | 'listen' | 'lost'] }.
  */
 export function stepThreat(t, dt, ctx) {
   const { spec, player } = ctx, out = { seen: false, caught: false, sounds: [] };
   if (t.mode === 'away') return out;
   const closed = (l) => l.door && ctx.doors[l.door].state !== 'open';
-  const barred = (l) => closed(l) && ctx.power.locks; // with power on the locks a closed door holds
+  const wedges = ctx.wedges || {};
+  const barred = (l) => closed(l) && (ctx.power.locks || Boolean(wedges[l.door])); // with power on the locks a closed door holds, and so does a wedge
   const soundCost = (l) => (closed(l) ? spec.doorDamping : 0);
   const spaceOf = (id) => ctx.spaces.find((p) => p.id === id);
   const go = (mode, room, at) => { t.mode = mode; t.goal = { room, at }; t.way = null; t.door = null; t.wait = 0; };
@@ -75,7 +76,13 @@ export function stepThreat(t, dt, ctx) {
         t.yaw = turn(t.yaw, Math.atan2(x - t.x, z - t.z), dt * 6);
         if (t.door !== door) { t.door = door; t.wait = 0; out.sounds.push('handle'); }
         t.wait += dt;
-        if (ctx.power.locks) return t.wait > spec.giveUp ? 'barred' : 'door';
+        const w = !ctx.power.locks && wedges[door];
+        if (w && t.mode !== 'patrol') { // it knows that somebody is there: it pushes until the wedge gives way
+          if (Math.floor(w.left / 1.4) !== Math.floor((w.left - dt) / 1.4)) out.sounds.push('push');
+          w.left -= dt;
+          if (w.left > 0) return 'door';
+          ctx.breakWedge(door);
+        } else if (w || ctx.power.locks) return t.wait > spec.giveUp ? 'barred' : 'door';
         if (t.wait < spec.openDoor) return 'door';
         ctx.openDoor(door);
         out.sounds.push('door');

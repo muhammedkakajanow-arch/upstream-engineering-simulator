@@ -4,7 +4,7 @@
 //   npm run build:outbreak && USE_DIST=dist-outbreak node dlc/outbreak/check_game.cjs [phone|desktop] [folder for pictures]
 //   PART=a (to the power board), PART=b (from the comms cabinet to the end), PART=c (up a ladder), PART=d (down again, both cameras, the crane),
 //   PART=e (the people and the view from behind), PART=f, PART=g (the rooms of the quarters: light, what can be seen, what it costs; g also without power),
-//   PART=h (control room, switch room and the decks); L=en, Q=medium
+//   PART=h (control room, switch room and the decks), PART=i (cameras, searching, wedges, whoever comes along); L=en, Q=medium
 const { start, ok, parts, phone, failed } = require('../../tools/check_kit.cjs');
 
 (async () => {
@@ -31,7 +31,7 @@ const { start, ok, parts, phone, failed } = require('../../tools/check_kit.cjs')
   ok('the start page of the game is ready', await enter(), t.errors);
   await fits('start');
   await tap('[data-act="new"]');
-  const todo = parts('a,b,c,d,e,f,g,h');
+  const todo = parts('a,b,c,d,e,f,g,h,i');
   if (todo.includes('a')) await first();
   if (todo.includes('b')) await second();
   if (todo.includes('c') || todo.includes('d')) await ladders();
@@ -39,6 +39,7 @@ const { start, ok, parts, phone, failed } = require('../../tools/check_kit.cjs')
   if (todo.includes('f')) await rooms(['corridor', 'mess', 'drying', 'store', 'cabin1'], false);
   if (todo.includes('g')) await rooms(['corridor', 'lobby', 'cabin2', 'cabin3', 'cabin4'], true);
   if (todo.includes('h')) await decks();
+  if (todo.includes('i')) await react();
   ok('no errors', t.errors.length === 0 && !(await p.evaluate(() => window.__USE_DIAG.addonError)), [t.errors, await p.evaluate(() => window.__USE_DIAG.addonError)]);
   console.log(failed() ? failed() + ' failed' : 'all checks passed');
   process.exit(failed() ? 1 : 0);
@@ -209,6 +210,68 @@ const { start, ok, parts, phone, failed } = require('../../tools/check_kit.cjs')
   await p.waitForTimeout(600);
   const last = await cost();
   ok('nothing piles up on the way', last.geometries <= first.geometries + 14 && last.textures <= first.textures + 3, [first, last]);
+  }
+  // the place answers (D3.4b): the cameras, what can be searched, a wedge under a door, somebody who comes along
+  async function react() {
+  const cast = (id) => p.evaluate((i) => window.__USE_APP.outbreak.stage.people.cast.find((a) => a.id === i) || null, id);
+  const hold = async (on) => { if (phone) await p.evaluate((n) => document.querySelector('.addon-root [data-act="use"]').dispatchEvent(new PointerEvent(n, { pointerId: 7, bubbles: true })), on ? 'pointerdown' : 'pointerup'); else if (on) await p.keyboard.down('e'); else await p.keyboard.up('e'); };
+  const free = () => t.until(() => !window.__USE_APP.outbreak.ui.shown && !document.querySelector('.ob-dark.on'), 5000);
+  await p.evaluate(() => { const O = window.__USE_APP.outbreak, s = O.game.state; O.ui.hush(); s.flags['met:saar'] = true; s.items.push('card'); });
+  await put([12.0, 7.03, -9.7], -0.75, 'deck');
+  ok('the screens of the cameras can be used', (await S()).target?.id === 's-cams', await S());
+  await use();
+  ok('a camera shows the corridor', await holds('s.watch === "north" && O.stage.inside') && await p.evaluate(() => !document.querySelector('.ob-cams').hidden && !document.querySelector('.ob-stick').getClientRects().length), await S());
+  await p.waitForTimeout(700);
+  ok('and somebody who stands at the wall', Boolean(await cast('thiel')), await cast('thiel'));
+  await fits('cams');
+  const cost = await p.evaluate(() => { const i = window.__USE_DIAG.perf || {}; return { calls: i.calls, triangles: i.triangles }; });
+  ok('the picture of the camera costs no more than the rooms', cost.calls <= 100 && cost.triangles <= 150000, cost);
+  ok('then nobody any more', await holds('s.flags["cam:north"]', 20000) && await t.until(() => !window.__USE_APP.outbreak.stage.people.cast.some((a) => a.id === 'thiel'), 5000), await cast('thiel'));
+  ok('another camera', await tap('[data-cam="mess"]') && await holds('s.watch === "mess"'), await S());
+  ok('the telephone under it rings', await tap('[data-act="ring"]') && await holds('s.fan && s.fan.id === "ring"') && await p.evaluate(() => document.querySelector('.addon-root [data-act="ring"]').disabled), await S());
+  ok('away from the screen', await tap('[data-act="camsoff"]') && await holds('!s.watch && !O.stage.inside') && await t.until(() => { const O = window.__USE_APP.outbreak, w = O.director.walker, c = O.director.controls.object; return Math.hypot(c.position.x - w.x, c.position.z - w.z) < 0.6 && !document.querySelector('.ob.cam'); }, 5000), await S());
+
+  await put([16.5, 7, -11.6], 0.0, 'quarters');
+  ok('a locker can be searched', (await S()).target?.id === 'q-lockers', await S());
+  await hold(true);
+  ok('the button is held, then one has it', await holds('s.kit.wedge === 1', 25000), await S());
+  await hold(false);
+  await fits('search');
+  await put([18.5, 7, 10.6], -1.57);
+  ok('the wedge is offered at the shut door', (await S()).target?.alt === 'wedge' && await t.until(() => document.querySelector('.addon-root [data-act="alt"]').getClientRects().length > 0, 4000), await S());
+  await fits('wedge');
+  if (phone) await tap('[data-act="alt"]'); else await p.keyboard.press('q');
+  ok('it is under the door', await holds('s.wedges["d-store"] && !s.kit.wedge'), await S());
+  await p.waitForTimeout(400);
+  await use();
+  ok('and out again', await holds('!s.wedges["d-store"] && s.kit.wedge === 1'), await S());
+  if (phone) await tap('[data-act="notebook"]'); else await p.keyboard.press('n');
+  ok('what one carries can be looked at', await shown('notebook') && await tap('[data-item="card"]') && await holds('s.flags["seen:card"]'), await S());
+  await fits('examine');
+  await tap('[data-act="back"]');
+  await tap('[data-act="ok"]');
+  await free();
+
+  // the painter comes along, out through the lobby
+  await p.evaluate(() => { const O = window.__USE_APP.outbreak, s = O.game.state; Object.assign(s.flags, { dark: true, power: true, fireOpen: true }); s.power = { ...s.power, light: true }; s.threat.mode = 'away'; O.ui.hush(); });
+  await holds('s.people.santos.mode === "hide"');
+  await put([24.4, 7, 2.2], -1.05);
+  ok('somebody hides behind the bunk', (await S()).target?.id === 's-santos' && await t.until(() => window.__USE_APP.outbreak.stage.people.cast.some((a) => a.id === 'santos' && a.pose === 'hide'), 5000), [await S(), await cast('santos')]);
+  await t.shot('react-hide');
+  await use();
+  ok('spoken to gently, he comes along', await options('name', 'come', 'go') && await holds('s.people.santos.mode === "follow"'), await S());
+  await p.evaluate(() => { const s = window.__USE_APP.outbreak.game.state; s.threat.mode = 'away'; });
+  await put([20.7, 7, 5.2], 0);
+  await p.evaluate(() => { const s = window.__USE_APP.outbreak.game.state; s.people.santos.at = [20.7, 7, 6.4]; });
+  const push = await pusher(), z0 = await p.evaluate(() => window.__USE_APP.outbreak.stage.player().z);
+  await push(1);
+  await t.until((k) => window.__USE_APP.outbreak.stage.player().z < k - 3.6, 12000, z0);
+  await push(0);
+  ok('he walks in the steps of the player', await holds('Math.hypot(s.people.santos.at[0] - s.at[0], s.people.santos.at[2] - s.at[2]) < 2.6 && s.people.santos.at[2] < 5', 9000), await p.evaluate(() => { const s = window.__USE_APP.outbreak.game.state; return [s.at, s.people.santos]; }));
+  await put([15.2, 7, 0], 1.57);
+  await p.evaluate(() => { const s = window.__USE_APP.outbreak.game.state; s.people.santos.at = [16.4, 7, 0]; });
+  await use();
+  ok('and out onto the deck', await holds('s.zone === "deck" && s.people.santos.zone === "deck" && ((s.people.santos.at = [12.98, 7, 9]), (s.people.santos.i = 6), true)') && await holds('s.flags["safe:santos"]', 45000), await p.evaluate(() => window.__USE_APP.outbreak.game.state.people.santos));
   }
   // the people (D3.2): who is there, what they do, the own figure
   async function people() {

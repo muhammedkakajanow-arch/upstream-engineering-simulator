@@ -18,6 +18,9 @@ export function actOf(f, { talk = null, eye = null } = {}) {
   return { pose, talk: speaks, look: looks ? eye : null, yaw: with_ && !f.still && eye ? heading(f.at, eye) : f.yaw, rest: f.lie ? { kind: 'lie', y: f.lie } : null, eyes: f.stares ? 'stare' : '' };
 }
 
+/** The same for somebody with a will of their own (engine/people.js): def: entry of episode.movers, p: state.people[id]. */
+export const actOfPerson = (id, def, p, now) => actOf({ ...def, id, at: p.at, yaw: p.yaw, pose: p.pose }, now);
+
 const MODES = { patrol: 'stray', listen: 'hark', search: 'stray', chase: 'chase', lost: 'hark' };
 /** The one in the corridor. t: state.threat; handle: place of the door handle when it stands at a door. */
 export function actOfThreat(t, { eye = null, handle = null } = {}) {

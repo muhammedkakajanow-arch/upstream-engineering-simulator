@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { createBody, createDresser, pictureOf, readPeople } from '../people/model.js';
 import { BONES, createMotion, createRig, placeOf, solve, stepMotion } from '../people/motion.js';
-import { actOf, actOfThreat, climbing, lampAxis, lampHand, lampPlace, reaching, turnTo } from '../people/acting.js';
+import { actOf, actOfPerson, actOfThreat, climbing, lampAxis, lampHand, lampPlace, reaching, turnTo } from '../people/acting.js';
 import { add, cross, mul, unit } from '../people/math.js';
 import { createShape } from './shapes.js';
 
@@ -61,7 +61,7 @@ function cutShape(rig) {
 export function createPeople({ episode, looks, buffer, pictures, material, tier, tierName = 'medium', fx = () => {} }) {
   const group = new THREE.Group(), file = readPeople(buffer), torch = { value: 0 }, dresser = createDresser(file, pictures, { torch }), steps = LEVELS[tierName] || LEVELS.medium;
   group.name = 'outbreak_people';
-  const cast = new Map(), spots = createSpots(16);
+  const cast = new Map(), spots = createSpots(30);
   function join(id, { own = false, wear = {} } = {}) {
     if (cast.has(id)) return cast.get(id);
     const look = { ...looks.find((l) => l.id === id), ...wear }, m = createMotion(createRig(file.jointsOf(id)), { y: -500, seed: cast.size * 0.77 + 0.31 }), body = createBody(dresser, id, look, m, { own });
@@ -85,6 +85,7 @@ export function createPeople({ episode, looks, buffer, pictures, material, tier,
     return t;
   }
   for (const f of episode.people) join(f.id, { wear: f.wear });
+  for (const id of Object.keys(episode.movers)) join(id);
   for (const f of episode.people) if (f.cut) hang(cast.get(f.id), 'handL', cutShape(cast.get(f.id).m.rig), material, 0);
   const stray = join(episode.threat.figure);
   const neck = stray.m.rig.of('neck');
@@ -133,25 +134,37 @@ export function createPeople({ episode, looks, buffer, pictures, material, tier,
     /**
      * Once per picture. state: of the rules; here(f): is this entry on the stage now; eye: the player's eyes; talk: { id, node, by }.
      * player: { x, y, z, yaw, pitch, ride, limbs, run, quiet, third, view: { at, dir, up, side } } or null.
+     * zone: the one that is on the screen; watched: through a camera, which nobody looks at.
      */
-    update(dt, { state, here, eye, talk, player, handle, move }) {
+    update(dt, { state, zone = state.zone, watched = false, here, eye, talk, player, handle, move }) {
       spots.begin();
-      const seen = new Set();
+      const seen = new Set(), looks = watched ? null : eye;
+      for (const [id, def] of Object.entries(episode.movers)) {
+        const p = state.people[id], a = cast.get(id);
+        if (p.zone !== zone || def.modes[p.mode].gone) continue;
+        seen.add(id);
+        const act = (a.act = actOfPerson(id, def, p, { talk, eye: looks }));
+        if (!a.here || Math.hypot(a.m.x - p.at[0], a.m.z - p.at[2]) > 2) { a.yaw = act.yaw; show(a, true); }
+        a.yaw = turnTo(a.yaw, act.yaw, dt, p.go ? 6 : 3.2);
+        stepMotion(a.m, dt, { ...act, x: p.at[0], y: p.at[1], z: p.at[2], yaw: a.yaw, quick: p.go ? 8 : undefined });
+        a.body.ill(0);
+        draw(a, eye);
+      }
       for (const f of episode.people) {
         const a = cast.get(f.id);
         if (seen.has(f.id) || !here(f)) continue;
         seen.add(f.id);
-        const act = (a.act = actOf(f, { talk, eye }));
+        const act = (a.act = actOf(f, { talk, eye: looks }));
         if (!a.here || Math.hypot(a.m.x - f.at[0], a.m.z - f.at[2]) > 0.5) { a.yaw = act.yaw; show(a, true); }
         a.yaw = turnTo(a.yaw, act.yaw, dt);
         stepMotion(a.m, dt, { ...act, x: f.at[0], y: f.at[1], z: f.at[2], yaw: a.yaw });
         a.body.ill(f.ill || 0);
         draw(a, eye);
       }
-      const t = state.threat, there = t.mode !== 'away' && state.zone === episode.threat.zone;
+      const t = state.threat, there = t.mode !== 'away' && zone === episode.threat.zone;
       if (there) {
         seen.add(stray.id);
-        const act = (stray.act = actOfThreat(t, { eye: state.hidden ? null : eye, handle }));
+        const act = (stray.act = actOfThreat(t, { eye: state.hidden ? null : looks, handle }));
         if (!stray.here) show(stray, true);
         stepMotion(stray.m, dt, { ...act, x: t.x, y: episode.plan.floor.y, z: t.z });
         stray.body.ill(1);

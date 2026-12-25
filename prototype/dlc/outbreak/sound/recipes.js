@@ -42,6 +42,14 @@ export function createRecipes({ hit, chance }) {
     /** The heart: the lower tone for headphones, the upper one for a phone. */
     beat: (e) => { for (const [d, k] of [[0, 1], [0.21, 0.7]]) { hit({ tone: 58, to: 42, dur: 0.16, gain: 0.45 * k, delay: d }, e); hit({ freq: 430, type: 'bandpass', q: 1.2, dur: 0.09, gain: 0.8 * k, delay: d }, e); } },
     alarm: (e) => { hit({ tone: 640, dur: 0.42, gain: 0.07, wave: 'square', rise: 0.01 }, e); hit({ tone: 480, dur: 0.42, gain: 0.07, wave: 'square', delay: 0.45, rise: 0.01 }, e); },
+    rummage: (e) => { for (const d of [0, 0.21, 0.36]) hit({ freq: some(700, 1500), dur: some(0.1, 0.2), gain: 0.2, type: 'bandpass', delay: d, bright: true, rise: 0.04 }, e); hit({ freq: 380, dur: 0.08, gain: 0.3, delay: some(0.3, 0.6) }, e); },
+    /** The old bell of a wall telephone. */
+    ring: (e) => { for (let i = 0; i < 14; i++) { hit({ tone: 1180, dur: 0.09, gain: 0.06, delay: i * 0.055 }, e); hit({ tone: 1490, dur: 0.09, gain: 0.045, delay: i * 0.055 + 0.025 }, e); } },
+    push: (e) => { hit({ freq: 260, dur: 0.22, gain: 1.5 }, e); hit({ freq: 900, dur: 0.08, gain: 0.4, type: 'bandpass' }, e); hit({ freq: 340, to: 460, dur: 0.5, gain: 0.3, type: 'bandpass', q: 12, delay: 0.08, rise: 0.1 }, e); },
+    wedge: (e) => { hit({ freq: 700, dur: 0.14, gain: 0.5, type: 'bandpass', q: 1.5 }, e); hit({ freq: 420, dur: 0.07, gain: 0.7, delay: 0.16 }, e); hit({ freq: 420, dur: 0.07, gain: 0.8, delay: 0.36 }, e); },
+    slip: (e) => { hit({ freq: 900, to: 400, dur: 0.3, gain: 0.7, type: 'bandpass' }, e); hit({ freq: 300, dur: 0.3, gain: 1.4, delay: 0.22 }, e); },
+    static: (e) => { hit({ freq: 3200, dur: 0.9, gain: 0.3, type: 'bandpass', q: 0.6, bright: true, rise: 0.02 }, e); hit({ tone: 100, dur: 0.8, gain: 0.06, wave: 'square' }, e); },
+    sob: (e) => { for (const [d, f] of [[0, 430], [0.3, 470], [0.52, 440], [1.1, 390]]) { hit({ tone: f, to: f * 0.82, dur: 0.2, gain: 0.05, wave: 'triangle', delay: d, rise: 0.05 }, e); hit({ freq: 1300, dur: 0.16, gain: 0.2, type: 'bandpass', q: 1.2, delay: d + 0.12, rise: 0.05, bright: true }, e); } },
     // ---- far away
     clank: (e) => { hit({ freq: 700, dur: 0.12, gain: 0.5, type: 'bandpass' }, e); ring(e, some(190, 330), 0.09, 1.6); },
     thud: (e) => { hit({ freq: 300, dur: 0.5, gain: 1.2 }, e); ring(e, some(110, 150), 0.09, 1.3, 0.02); },

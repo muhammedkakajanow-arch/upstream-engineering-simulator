@@ -1,5 +1,6 @@
 // The small language of the episode data: conditions and door rules. Pure logic, no picture, no page.
 //   'flag'  'item:card'  'note:n2'  'power:light'  'door:d-1=open'  'in:mess'  'zone:quarters'  'power=2' (that many lines on)
+//   'kit:wedge' (at least one), 'trust:odell' (that person trusts the player), 'watch:c1' (this camera is on the screen), 'who:tarr=calm', 'rings'
 //   '!...' is the opposite; a list means all of them; { any: [...] } means one of them.
 
 export function holds(cond, s) {
@@ -9,6 +10,7 @@ export function holds(cond, s) {
   if (cond.any) return cond.any.some((c) => holds(c, s));
   if (cond[0] === '!') return !holds(cond.slice(1), s);
   if (cond.startsWith('power=')) return linesOn(s.power) === Number(cond.slice(6));
+  if (cond === 'rings') return Boolean(s.fan && s.fan.id === 'ring');
   const cut = cond.indexOf(':');
   if (cut < 0) return Boolean(s.flags[cond]);
   const kind = cond.slice(0, cut), rest = cond.slice(cut + 1);
@@ -17,6 +19,11 @@ export function holds(cond, s) {
   if (kind === 'power') return Boolean(s.power[rest]);
   if (kind === 'in') return s.place === rest;
   if (kind === 'zone') return s.zone === rest;
+  if (kind === 'kit') return (s.kit[rest] || 0) > 0;
+  if (kind === 'trust') return (s.trust[rest] || 0) > 0;
+  if (kind === 'watch') return s.watch === rest;
+  if (kind === 'hidden') return s.hidden === rest;
+  if (kind === 'who') { const [id, want] = rest.split('='); return Boolean(s.people[id]) && s.people[id].mode === want; }
   if (kind === 'door') { const [id, want] = rest.split('='); return Boolean(s.doors[id]) && s.doors[id].state === want; }
   return Boolean(s.flags[cond]); // a flag may carry a colon of its own ('met:saar')
 }

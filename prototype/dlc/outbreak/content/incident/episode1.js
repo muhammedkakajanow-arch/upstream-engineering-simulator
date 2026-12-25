@@ -73,17 +73,23 @@ const spots = [
   // people
   { id: 's-vild', zone: 'deck', at: [9.2, 8.2, 10.6], reach: 5.5, talk: 'vild', person: 'vild' },
   { id: 's-saar', zone: 'deck', at: [9.95, 8.2, -8.2], reach: 2.3, talk: 'saar', person: 'saar', when: 'in:control' },
+  { id: 's-tarr', zone: 'deck', at: [1.2, 1.2, -7.75], reach: 2.3, talk: 'tarr', person: 'tarr' },
+  { id: 's-tan', zone: 'quarters', at: [15.95, 8.2, 1.98], reach: 2.1, talk: 'tan', person: 'tan' },
+  { id: 's-santos', zone: 'quarters', at: [25.45, 8.0, 1.55], reach: 1.9, talk: 'santos', person: 'santos', },
   { id: 's-odell', zone: 'quarters', at: [19.75, 8.4, -3.7], reach: 1.5, talk: 'odell' },
   { id: 's-kool', zone: 'quarters', at: [25.6, 7.8, -11.4], reach: 2.4, talk: 'kool', when: 'in:cabin1' },
   { id: 's-rand', zone: 'deck', at: [9.6, 8.2, -3.2], reach: 2.6, talk: 'rand', person: 'rand', when: ['line', '!decided'] },
   // control room
   { id: 's-board', zone: 'deck', at: [7.3, 8.5, -7.6], reach: 1.8, panel: 'board', when: 'in:control' },
   { id: 's-log', zone: 'deck', at: [12.5, 7.9, -6.4], reach: 1.7, note: 'log', when: 'in:control' },
+  { id: 's-cams', zone: 'deck', at: [12.95, 8.75, -10.7], reach: 1.9, panel: 'cams', when: ['in:control', 'met:saar'], needs: 'power:cams', why: 'nocams' },
+  { id: 'q-binders', zone: 'deck', at: [7.25, 8.05, -11.75], reach: 1.5, hold: 2.5, search: true, noise: 2.5, when: ['in:control', 'met:saar'], do: [{ note: 'boats' }] },
   { id: 's-save', zone: 'deck', at: [7.4, 8.0, -10.4], reach: 1.8, save: true, when: ['in:control', 'met:saar'] },
   { id: 's-radio', zone: 'deck', at: [12.6, 8.0, -8.95], reach: 1.9, talk: 'call', when: ['in:control', 'line', 'decided'] },
   // switch room
   { id: 's-lines', zone: 'deck', at: [11.4, 1.45, -7.9], reach: 2.2, panel: 'power', when: ['in:switchroom', 'dark'] },
   { id: 's-paper', zone: 'deck', at: [15.1, 1.5, -7.9], reach: 1.9, note: 'paper', when: 'in:switchroom' },
+  { id: 'q-toolbox', zone: 'deck', at: [13.35, 0.35, -7.35], reach: 1.7, hold: 2.5, search: true, noise: 4, when: 'in:switchroom', do: [{ kit: 'wedge' }] },
   { id: 's-hatch', zone: 'deck', at: [10.62, 1.3, -1.9], reach: 1.7, when: '!hatchOpen', do: [{ flag: 'hatchOpen' }, { sound: 'hatch' }] },
   // up the ladders
   { id: 's-watch', zone: 'deck', at: [2.6, 20.6, 14.4], reach: 1.8, note: 'watch' },
@@ -99,6 +105,16 @@ const spots = [
   { id: 's-bolt', zone: 'quarters', at: [20.7, 8.0, 12.5], reach: 1.6, when: ['in:corridor', '!fireOpen'], do: [{ flag: 'fireOpen' }, { sound: 'bolt', reach: 9 }] },
   { id: 's-cabinet', zone: 'quarters', at: [20.7, 8.3, -12.5], reach: 1.5, hold: 6, when: ['in:corridor', 'item:part', 'power'], noise: 7, do: [{ take: 'part' }, { flag: 'line' }, { sound: 'line', reach: 5 }] },
   { id: 's-cabinet0', zone: 'quarters', at: [20.7, 8.3, -12.5], reach: 1.5, when: ['in:corridor', '!line', { any: ['!item:part', '!power'] }], do: [{ say: 'cabinet', by: 'self' }] },
+  { id: 's-phone', zone: 'quarters', at: [21.7, 8.3, -3.2], reach: 1.4, talk: 'phone', when: ['in:corridor', 'power', 'power:cams', '!rings'] },
+  // things one can search: the button is held, and it is not without a sound
+  { id: 'q-coats', zone: 'quarters', at: [16.1, 8.4, -1.25], reach: 1.4, hold: 2.5, search: true, noise: 2.5, when: 'in:lobby', do: [{ note: 'letter' }] },
+  { id: 'q-lockers', zone: 'quarters', at: [16.5, 8.2, -12.3], reach: 1.3, hold: 3, search: true, noise: 4.5, when: 'in:drying', do: [{ kit: 'wedge' }] },
+  { id: 'q-boxes', zone: 'quarters', at: [16.0, 7.95, 5.0], reach: 1.5, hold: 2, search: true, noise: 2.5, when: 'in:mess', do: [{ note: 'boxes' }] },
+  { id: 'q-freezer', zone: 'quarters', at: [16.35, 7.9, 8.78], reach: 1.5, hold: 3, search: true, noise: 4.5, when: 'in:store', do: [{ item: 'pills' }] },
+  { id: 'q-bag', zone: 'quarters', at: [19.9, 7.4, -2.0], reach: 1.35, hold: 2.5, search: true, noise: 3.5, when: 'in:corridor', do: [{ note: 'masks' }] },
+  { id: 'q-books', zone: 'quarters', at: [26.55, 8.6, -2.3], reach: 1.6, hold: 2.5, search: true, noise: 2.5, when: 'in:cabin2', do: [{ note: 'voices' }] },
+  { id: 'q-bag3', zone: 'quarters', at: [23.75, 7.6, 5.6], reach: 1.6, hold: 2.5, search: true, noise: 2.5, when: 'in:cabin3', do: [{ note: 'sketches' }] },
+  { id: 'q-wardrobe', zone: 'quarters', at: [22.3, 8.2, 10.75], reach: 1.5, hold: 3, search: true, noise: 4, when: 'in:cabin4', do: [{ note: 'coverall' }] },
   { id: 's-hood', zone: 'quarters', at: [15.2, 8.4, 7.2], reach: 1.7, fan: { reach: 30, seconds: 14 }, when: ['in:mess', 'power:vent'] },
   { id: 's-dryer', zone: 'quarters', at: [15.1, 8.4, -9.2], reach: 1.7, fan: { reach: 30, seconds: 14 }, when: ['in:drying', 'power:vent'] },
   // hiding places
@@ -106,6 +122,7 @@ const spots = [
   { id: 'h-counter', zone: 'quarters', at: [16.6, 7.5, 8.0], reach: 1.4, hide: true, when: 'in:mess' },
   { id: 'h-wardrobe', zone: 'quarters', at: [26.4, 8.0, 5.4], reach: 1.5, hide: true, when: 'in:cabin3' },
   { id: 'h-bunk', zone: 'quarters', at: [25.6, 7.4, -1.0], reach: 1.5, hide: true, when: 'in:cabin2' },
+  { id: 'h-medical', zone: 'quarters', at: [18.9, 8.2, -3.7], reach: 1, hide: true, behind: true, when: 'hidden:h-medical' }, // only the medic opens it
 ];
 
 /**
@@ -114,12 +131,54 @@ const spots = [
  * wear: other things than usual; cut: the sewn hand. Somebody without an entry is only heard.
  */
 const people = [
-  { id: 'saar', zone: 'deck', at: [9.95, 7.03, -8.2], yaw: 3.14, pose: 'work', hear: 'wait', sees: 2.6 },
-  { id: 'vild', zone: 'deck', at: [9.2, 7, 10.6], yaw: 1.4, pose: 'wait', near: { within: 4.4, pose: 'ward' }, nodes: { near: 'ward' }, sees: 14 },
   { id: 'rand', zone: 'deck', at: [9.6, 7, -3.2], yaw: 0.5, pose: 'still', talk: 'still', nodes: { hand: 'show', hand2: 'show' }, sees: 9, ill: 0.35, cut: true, when: ['line', '!decided'] },
   { id: 'rand', zone: 'deck', at: [11.9, 7.03, -12.3], yaw: 3.14, pose: 'wall', blind: true, still: true, ill: 0.5, when: 'letIn' }, // with the face to the wall
+  { id: 'thiel', zone: 'quarters', at: [21.2, 7, -5.9], yaw: 1.57, pose: 'wall', blind: true, still: true, when: ['watch:north', '!dark', '!cam:north'] }, // only the camera has seen it
   { id: 'kool', zone: 'quarters', at: [25.88, 7, -12.08], yaw: -1.5708, pose: 'bed', talk: 'bed', still: true, lie: 7.62, sees: 3, ill: 0.8, wear: { glove: null } },
 ];
+
+/**
+ * People with a mind of their own (engine/people.js): modes say what they can do, start is how the episode finds them.
+ * talk, hear, nodes, sees, ill, wear as above. taken: what follows when the one in the corridor gets hold of them.
+ */
+const UP = [[3.07, 0, -7.75], [3.07, 0, -1.18], [3.67, 0, -0.57], [5.17, 0, -0.57], [6.23, 0, 0.47], [6.23, 0, 3.47], [6.52, 0, 3.77], [6.52, 0, 6.93], [12.52, 0, 12.92], [12.52, 0, 13.38], [13.73, 0, 14.57], [13.73, 0, 15.63], [13.3, 0, 15.77], [8.92, 3.5, 15.77], [8.48, 3.5, 15.92], [8.48, 3.5, 16.82], [8.8, 3.5, 16.82], [13.13, 7, 16.82], [13.57, 7, 16.82], [13.57, 7, 14.57], [12.38, 7, 14.27], [7.73, 7, 14.27], [4.57, 7, 11.13], [4.57, 7, 3.63], [6.38, 7, 1.82], [8.6, 7, -0.13], [8.6, 7, -3.4], [8.15, 7, -3.9], [8.15, 7.03, -5.2], [10.4, 7.03, -5.25], [10.9, 7.03, -5.7]];
+const movers = {
+  saar: {
+    zone: 'deck', at: [9.95, 7.03, -8.2], yaw: 3.14, start: 'desk', hear: 'wait', sees: 2.6,
+    modes: {
+      desk: { round: [{ at: [9.95, 7.03, -8.2], yaw: 3.14, pose: 'work', stay: 34 }, { at: [9.95, 7.03, -7.2], stay: 0 }, { at: [8.2, 7.03, -7.3], yaw: -1.57, pose: 'idle', stay: 9 }, { at: [8.2, 7.03, -12.2], yaw: -1.57, pose: 'wait', stay: 7 }, { at: [8.2, 7.03, -7.2], stay: 0 }, { at: [9.95, 7.03, -7.2], stay: 0 }], speed: 1.1, hears: 0.5 },
+      door: { path: [[9.95, 7.03, -7.2], [8.9, 7.03, -5.7]], speed: 1.7, then: 'listen' }, listen: { pose: 'wait', yaw: -0.48, hears: 0 },
+      apart: { path: [[8.9, 7.03, -5.9], [9.6, 7.03, -5.5]], speed: 2.2, then: 'far' }, far: { pose: 'fear', yaw: 2.82, hears: 0 },
+      back: { path: [[8.9, 7.03, -5.9], [9.95, 7.03, -7.2], [9.95, 7.03, -8.2]], speed: 1.2, then: 'desk' },
+    },
+  },
+  vild: { zone: 'deck', at: [9.2, 7, 10.6], yaw: 1.4, start: 'post', nodes: { near: 'ward' }, sees: 14, modes: { post: { keep: 4.4, home: 2.42, track: [[6.8, 7, 10.9], [9.2, 7, 10.6], [12.4, 7, 11.2]], speed: 1.6, pose: 'wait', hears: 0.6 } } },
+  tarr: {
+    zone: 'deck', at: [1.2, 0, -7.75], yaw: 0, start: 'work', nodes: { dark: 'fear', wrong: 'panic' }, sees: 4,
+    modes: {
+      work: { round: [{ at: [1.2, 0, -7.75], yaw: 0, pose: 'work', stay: 16 }, { at: [3.1, 0, -7.75], yaw: 0.6, pose: 'idle', stay: 5 }, { at: [3.1, 0, -10.2], stay: 0 }, { at: [1.2, 0, -10.2], yaw: 0, pose: 'work', stay: 14 }, { at: [3.1, 0, -10.2], stay: 0 }, { at: [3.1, 0, -7.75], stay: 0 }], speed: 1.15, hears: 0.7 },
+      panic: { pose: 'fear', scared: 'panic', hears: 1.2 }, stays: { path: [[3.1, 0, -7.75], [1.2, 0, -7.75]], speed: 1.2, then: 'keeps' }, keeps: { pose: 'work', yaw: 0 },
+      up: { path: UP, speed: 2.3, then: 'safe' }, safe: { pose: 'spent', yaw: 3.14, hears: 0.4 },
+    },
+  },
+  tan: { zone: 'quarters', at: [15.95, 7, 1.98], yaw: 3.14, start: 'stands', sees: 9, talk: 'still', hear: 'still', modes: { stands: { pose: 'still', yaw: 0.9, hears: 0, alone: { beyond: 3.6, pose: 'wall', yaw: 3.14 } }, gone: { gone: true } } },
+  santos: {
+    zone: 'quarters', at: [25.45, 7, 1.55], yaw: -1.2, start: 'gone', hear: 'fear', nodes: { hide: 'hide', no: 'hide', stay: 'hide' }, sees: 6,
+    taken: [{ flag: 'lost:santos' }, { sound: 'cough' }, { say: 'santosGone', by: 'self' }],
+    modes: {
+      gone: { gone: true }, hide: { pose: 'hide', low: true, scared: 'hide', hears: 1 }, wait: { pose: 'fear', scared: 'panic', hears: 1, prey: true },
+      follow: { follow: true, prey: true, left: 'wait', exits: { 'w-out': [{ who: 'santos', mode: 'out', zone: 'deck', to: [13.3, 7, -0.3] }], 'w-fire-out': [{ who: 'santos', mode: 'aft', zone: 'deck', to: [20.5, 7, 13.82] }] } },
+      out: { path: [[13.3, 7, -0.3], [8.4, 7, -0.2], [6.38, 7, 1.82], [6.38, 7, 4.97], [12.07, 7, 4.97], [12.98, 7, 5.88], [12.98, 7, 11.2], [12.82, 7, 11.42], [12.82, 7, 12.6]], speed: 2.4, then: 'deck' },
+      aft: { path: [[20.5, 7, 13.82], [13.73, 7, 13.82], [12.82, 7, 12.92], [12.82, 7, 12.6]], speed: 2.4, then: 'deck' }, deck: { pose: 'spent', yaw: -2.4, hears: 0.5 },
+    },
+  },
+};
+/** Domes of the cameras: where they hang, where they look; phones: the bells that can be rung from the control room, beside each of them. */
+const cams = [
+  { id: 'north', at: [20.5, 9.34, -11.4], look: [20.85, 7.5, -4.4] }, { id: 'south', at: [20.5, 9.34, 11.9], look: [20.8, 7.5, 5.0] },
+  { id: 'lobby', at: [19.2, 9.34, 0.9], look: [15.9, 7.5, -0.3] }, { id: 'mess', at: [19.2, 9.34, 7.9], look: [16.6, 7.6, 3.6] },
+];
+const phones = { north: [20.7, -11.0], south: [20.7, 11.0], lobby: [16.6, 0], mess: [17.1, 5.5] };
 
 /** What happens by itself, once each, in this order. after: seconds between the condition and the effects. */
 const events = [
@@ -141,6 +200,20 @@ const events = [
   { id: 'e-decided', when: 'decided', do: [{ door: 'd-control', open: true }, { goal: 'toCall' }, { checkpoint: true }] },
   { id: 'e-knock', when: ['shutOut', 'in:control'], after: 5, do: [{ sound: 'knock', at: [8.1, -4] }, { say: 'knock', by: 'self' }] },
   { id: 'e-stands', when: ['letIn', 'in:control'], after: 5, do: [{ say: 'stands', by: 'saar' }] },
+  // the others
+  { id: 'e-cams', when: ['met:saar', 'in:control'], after: 9, do: [{ say: 'saarCams', by: 'saar' }] },
+  { id: 'e-ghost', when: ['watch:north', '!dark'], after: 3.4, do: [{ sound: 'static' }, { flag: 'cam:north' }] },
+  { id: 'e-ghost2', when: ['cam:north', 'in:control'], after: 2.5, do: [{ say: 'saarGhost', by: 'saar' }] },
+  { id: 'e-tan', when: 'dark', do: [{ who: 'tan', mode: 'gone' }] },
+  { id: 'e-tarr', when: 'dark', do: [{ who: 'tarr', mode: 'panic' }] },
+  { id: 'e-santos', when: 'dark', do: [{ who: 'santos', mode: 'hide' }] },
+  { id: 'e-breath', when: ['in:cabin3', 'who:santos=hide'], after: 1.5, do: [{ say: 'breath', by: 'self' }] },
+  { id: 'e-tarr2', when: 'who:tarr=safe', do: [{ flag: 'safe:tarr' }, { say: 'saarTarr', by: 'saar' }] },
+  { id: 'e-santos2', when: 'who:santos=deck', do: [{ flag: 'safe:santos' }, { say: 'vildSantos', by: 'vild' }] },
+  { id: 'e-tip', when: ['power', 'in:process', 'trust:vild'], after: 2.5, do: [{ tip: 'w-in', by: 'vild' }] },
+  { id: 'e-saar', when: ['line', '!decided'], do: [{ who: 'saar', mode: 'door' }] },
+  { id: 'e-saar2', when: 'letIn', do: [{ who: 'saar', mode: 'apart' }] },
+  { id: 'e-saar3', when: 'shutOut', do: [{ who: 'saar', mode: 'back' }] },
 ];
 
 /** Where to go; the first line that fits counts. */
@@ -159,10 +232,15 @@ const goals = {
  */
 const talks = {
   vild: {
-    start: [{ when: 'met:vild', node: 'again' }, { node: 'stay' }],
+    start: [{ when: 'safe:santos', node: 'santos' }, { when: 'met:vild', node: 'again' }, { node: 'stay' }],
     nodes: {
       stay: { by: 'vild', do: [{ flag: 'met:vild' }], options: [{ id: 'who', to: 'who' }, { id: 'near', to: 'near' }] },
-      who: { by: 'vild', options: [{ id: 'go' }] }, near: { by: 'vild', options: [{ id: 'who', to: 'who' }, { id: 'go' }] }, again: { by: 'vild', options: [{ id: 'go' }] },
+      who: { by: 'vild', options: [{ id: 'eyes', to: 'eyes', when: '!trust:vild' }, { id: 'go' }] },
+      near: { by: 'vild', do: [{ if: '!pushed:vild', trust: 'vild', add: -1 }, { flag: 'pushed:vild' }], options: [{ id: 'who', to: 'who' }, { id: 'go' }] },
+      again: { by: 'vild', options: [{ id: 'eyes', to: 'eyes', when: '!trust:vild' }, { id: 'where', to: 'where', when: ['power', 'trust:vild', '!line'] }, { id: 'go' }] },
+      eyes: { by: 'vild', do: [{ if: '!eyes:vild', trust: 'vild', add: 1 }, { flag: 'eyes:vild' }], options: [{ id: 'go' }] },
+      where: { by: 'vild', do: [{ tip: 'w-in', by: 'vild' }], options: [{ id: 'go' }] },
+      santos: { by: 'vild', options: [{ id: 'where', to: 'where', when: ['power', 'trust:vild', '!line'] }, { id: 'go' }] },
     },
   },
   saar: {
@@ -173,7 +251,7 @@ const talks = {
       ill: { by: 'saar', options: [{ id: 'line', to: 'line1' }] },
       line1: { by: 'saar', options: [{ id: 'part', to: 'card' }] },
       card: { by: 'saar', do: [{ flag: 'met:saar' }], options: [{ id: 'ok' }] },
-      again: { by: 'saar', options: [{ id: 'who', to: 'ill2' }, { id: 'go' }] }, ill2: { by: 'saar', options: [{ id: 'go' }] },
+      again: { by: 'saar', options: [{ id: 'who', to: 'ill2' }, { id: 'cams', to: 'cams' }, { id: 'go' }] }, cams: { by: 'saar', options: [{ id: 'go' }] }, ill2: { by: 'saar', options: [{ id: 'go' }] },
       dark: { by: 'saar', options: [{ id: 'go' }] }, wait: { by: 'saar', options: [{ id: 'go' }] }, line: { by: 'saar', options: [{ id: 'go' }] }, call: { by: 'saar', options: [{ id: 'go' }] },
     },
   },
@@ -181,13 +259,15 @@ const talks = {
     start: [{ when: 'line', node: 'late' }, { when: 'dark', node: 'dark' }, { when: 'met:odell', node: 'more' }, { node: 'hello' }],
     nodes: {
       hello: { by: 'odell', do: [{ flag: 'met:odell' }], options: [{ id: 'who', to: 'who' }, { id: 'open', to: 'open' }] },
-      who: { by: 'odell', options: [{ id: 'rand', to: 'rand' }, { id: 'count', to: 'count' }, { id: 'go' }] },
+      who: { by: 'odell', options: [{ id: 'rand', to: 'rand' }, { id: 'count', to: 'count' }, { id: 'need', to: 'need', when: ['!item:pills', '!helped'] }, { id: 'go' }] },
       open: { by: 'odell', options: [{ id: 'who', to: 'who' }, { id: 'go' }] },
       rand: { by: 'odell', do: [{ flag: 'med:rand' }], options: [{ id: 'count', to: 'count' }, { id: 'go' }] },
       count: { by: 'odell', do: [{ flag: 'med:count' }], options: [{ id: 'rand', to: 'rand', when: '!med:rand' }, { id: 'go' }] },
-      more: { by: 'odell', options: [{ id: 'rand', to: 'rand', when: '!med:rand' }, { id: 'count', to: 'count', when: '!med:count' }, { id: 'go' }] },
-      dark: { by: 'odell', options: [{ id: 'rand', to: 'rand', when: '!med:rand' }, { id: 'go' }] },
-      late: { by: 'odell', options: [{ id: 'rand', to: 'rand', when: '!med:rand' }, { id: 'go' }] },
+      more: { by: 'odell', options: [{ id: 'give', to: 'give', when: 'item:pills' }, { id: 'rand', to: 'rand', when: '!med:rand' }, { id: 'count', to: 'count', when: '!med:count' }, { id: 'need', to: 'need', when: ['!item:pills', '!helped'] }, { id: 'go' }] },
+      need: { by: 'odell', do: [{ flag: 'asked:pills' }], options: [{ id: 'go' }] },
+      give: { by: 'odell', do: [{ take: 'pills' }, { flag: 'helped' }, { trust: 'odell', add: 1 }], options: [{ id: 'go' }] },
+      dark: { by: 'odell', options: [{ id: 'in', do: [{ flag: 'odellIn' }, { hide: 'h-medical' }], when: ['trust:odell', '!odellIn'] }, { id: 'give', to: 'give', when: 'item:pills' }, { id: 'rand', to: 'rand', when: '!med:rand' }, { id: 'go' }] },
+      late: { by: 'odell', options: [{ id: 'in', do: [{ flag: 'odellIn' }, { hide: 'h-medical' }], when: ['trust:odell', '!odellIn'] }, { id: 'give', to: 'give', when: 'item:pills' }, { id: 'rand', to: 'rand', when: '!med:rand' }, { id: 'go' }] },
     },
   },
   kool: {
@@ -200,7 +280,10 @@ const talks = {
   rand: {
     start: [{ node: 'knock' }],
     nodes: {
-      knock: { by: 'rand', options: [{ id: 'hand', to: 'hand' }, { id: 'where', to: 'where' }, { id: 'decide', to: 'decide' }] },
+      knock: { by: 'rand', options: [{ id: 'hand', to: 'hand' }, { id: 'where', to: 'where' }, { id: 'song', to: 'song', when: ['told:song', '!asked:song'] }, { id: 'debt', to: 'debt', when: ['safe:tarr', '!asked:debt'] }, { id: 'decide', to: 'decide' }] },
+      song: { by: 'rand', do: [{ flag: 'asked:song' }], options: [{ id: 'more', to: 'knock' }, { id: 'decide', to: 'decide' }] },
+      debt: { by: 'tarr', options: [{ id: 'ask', to: 'owe' }] },
+      owe: { by: 'rand', do: [{ flag: 'asked:debt' }], options: [{ id: 'more', to: 'knock' }, { id: 'decide', to: 'decide' }] },
       hand: { by: 'rand', options: [{ id: 'press', to: 'hand2', when: { any: ['med:rand', 'note:log'] } }, { id: 'where', to: 'where', when: '!askedWhere' }, { id: 'decide', to: 'decide' }] },
       hand2: { by: 'rand', do: [{ flag: 'askedHand' }], options: [{ id: 'where', to: 'where', when: '!askedWhere' }, { id: 'decide', to: 'decide' }] },
       where: { by: 'rand', do: [{ flag: 'askedWhere' }], options: [{ id: 'hand', to: 'hand', when: '!askedHand' }, { id: 'decide', to: 'decide' }] },
@@ -208,6 +291,51 @@ const talks = {
       in: { by: 'saar', do: [{ flag: 'letIn' }, { flag: 'decided' }], options: [{ id: 'go' }] },
       out: { by: 'rand', do: [{ flag: 'shutOut' }, { flag: 'decided' }], options: [{ id: 'go' }] },
     },
+  },
+  tarr: {
+    start: [{ when: 'who:tarr=safe', node: 'safe' }, { when: 'who:tarr=up', node: 'going' }, { when: 'calm:tarr', node: 'stayed' }, { when: 'dark', node: 'dark' }, { when: 'met:tarr', node: 'again' }, { node: 'hello' }],
+    nodes: {
+      hello: { by: 'tarr', do: [{ flag: 'met:tarr' }], options: [{ id: 'who', to: 'who' }, { id: 'sleep', to: 'sleep' }, { id: 'go' }] },
+      who: { by: 'tarr', do: [{ flag: 'saw:coverall' }], options: [{ id: 'sleep', to: 'sleep', when: '!wedge:tarr' }, { id: 'go' }] },
+      sleep: { by: 'tarr', do: [{ if: '!wedge:tarr', kit: 'wedge' }, { flag: 'wedge:tarr' }], options: [{ id: 'who', to: 'who', when: '!saw:coverall' }, { id: 'go' }] },
+      again: { by: 'tarr', options: [{ id: 'who', to: 'who', when: '!saw:coverall' }, { id: 'sleep', to: 'sleep', when: '!wedge:tarr' }, { id: 'go' }] },
+      dark: { by: 'tarr', do: [{ flag: 'met:tarr' }], options: [{ id: 'hush', to: 'wrong' }, { id: 'name', to: 'calm' }] },
+      wrong: { by: 'tarr', do: [{ if: '!hushed:tarr', trust: 'tarr', add: -1 }, { flag: 'hushed:tarr' }], options: [{ id: 'name', to: 'calm' }, { id: 'go' }] },
+      calm: { by: 'tarr', options: [{ id: 'up', to: 'leaves', when: '!line' }, { id: 'stay', to: 'stays' }] },
+      leaves: { by: 'tarr', do: [{ flag: 'calm:tarr' }, { trust: 'tarr', add: 1 }, { who: 'tarr', mode: 'up' }], options: [{ id: 'go' }] },
+      stays: { by: 'tarr', do: [{ flag: 'calm:tarr' }, { who: 'tarr', mode: 'stays' }, { if: '!wedge:tarr', kit: 'wedge' }, { flag: 'wedge:tarr' }], options: [{ id: 'go' }] },
+      stayed: { by: 'tarr', options: [{ id: 'go' }] }, going: { by: 'tarr', options: [{ id: 'go' }] }, safe: { by: 'tarr', options: [{ id: 'go' }] },
+    },
+  },
+  // says again what one has said
+  tan: {
+    start: [{ when: 'met:tan', node: 'again' }, { node: 'hello' }],
+    nodes: {
+      hello: { by: 'tan', do: [{ flag: 'met:tan' }], options: [{ id: 'alone', to: 'alone' }, { id: 'falk', to: 'falk' }, { id: 'go' }] },
+      alone: { by: 'tan', options: [{ id: 'said', to: 'said' }, { id: 'falk', to: 'falk', when: '!asked:falk' }, { id: 'go' }] },
+      said: { by: 'tan', do: [{ flag: 'echo:tan' }], options: [{ id: 'falk', to: 'falk', when: '!asked:falk' }, { id: 'go' }] },
+      falk: { by: 'tan', do: [{ flag: 'asked:falk' }], options: [{ id: 'alone', to: 'alone', when: '!echo:tan' }, { id: 'go' }] },
+      again: { by: 'tan', options: [{ id: 'alone', to: 'alone', when: '!echo:tan' }, { id: 'go' }] },
+    },
+  },
+  santos: {
+    start: [{ when: 'zone:deck', node: 'deck' }, { when: 'who:santos=follow', node: 'along' }, { when: 'who:santos=wait', node: 'back' }, { when: 'calm:santos', node: 'back' }, { node: 'hide' }],
+    nodes: {
+      hide: { by: 'santos', do: [{ flag: 'met:santos' }], options: [{ id: 'name', to: 'calm' }, { id: 'loud', to: 'no' }, { id: 'go' }] },
+      no: { by: 'santos', do: [{ if: '!pushed:santos', trust: 'santos', add: -1 }, { flag: 'pushed:santos' }, { sound: 'sob', at: [25.45, 1.55], reach: 10 }], options: [{ id: 'name', to: 'calm' }, { id: 'go' }] },
+      calm: { by: 'santos', do: [{ flag: 'calm:santos' }], options: [{ id: 'come', to: 'come' }, { id: 'stay', to: 'stay' }] },
+      come: { by: 'santos', do: [{ if: '!led:santos', trust: 'santos', add: 1 }, { flag: 'led:santos' }, { who: 'santos', mode: 'follow' }], options: [{ id: 'go' }] },
+      stay: { by: 'santos', options: [{ id: 'go' }] },
+      along: { by: 'santos', options: [{ id: 'wait', do: [{ who: 'santos', mode: 'wait' }] }, { id: 'go' }] },
+      back: { by: 'santos', options: [{ id: 'come', to: 'come' }, { id: 'go' }] },
+      deck: { by: 'santos', options: [{ id: 'toivo', to: 'toivo', when: '!told:song' }, { id: 'go' }] },
+      toivo: { by: 'santos', do: [{ flag: 'told:song' }], options: [{ id: 'go' }] },
+    },
+  },
+  // the wall telephone: with power on the cameras Irina sees the corridor and can ring somewhere else
+  phone: {
+    start: [{ node: 'hello' }],
+    nodes: { hello: { by: 'saar', options: [{ id: 'north', do: [{ ring: 'north' }] }, { id: 'south', do: [{ ring: 'south' }] }, { id: 'mess', do: [{ ring: 'mess' }] }, { id: 'go' }] } },
   },
   call: {
     start: [{ node: 'hello' }],
@@ -233,7 +361,7 @@ export const EPISODE = {
   id: 'incident-1', crew: CREW, marks: MARKS, tags: 22,
   start: { zone: 'deck', at: [-3.6, -17.6, -14], yaw: -1.57 },
   plan: { floor: PLAN, walls: WALLS, boxes: BOXES },
-  spaces, doors, passages, ways, ladders, floors, spots, people, events, goals, talks, threat,
+  spaces, doors, passages, ways, ladders, floors, spots, people, movers, cams, phones, events, goals, talks, threat, examine: ['tag23', 'part', 'card', 'pills'],
   lines: ['light', 'locks', 'vent', 'cams'], choose: 2,
   noise: { walk: 6.5, run: 15, quiet: 1.6, door: 7, stride: 0.75 },
   torch: { minutes: 7, battery: 0.6, floor: 0.06 },
