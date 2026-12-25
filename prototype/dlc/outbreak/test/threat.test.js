@@ -3,17 +3,19 @@ import { describe, expect, it } from 'vitest';
 import { newState } from '../engine/game.js';
 import { holds, spaceAt } from '../engine/rules.js';
 import { EPISODE as EP } from '../content/incident/episode1.js';
+import { makeLadder } from '../host.js';
 import { GRIDS } from './play.js';
 import { route } from './route.js';
 import { finish, untilPower } from './story.js';
 
 describe('nobody can get stuck', () => {
-  it('every place that can be used is within reach on foot, with all doors open', () => {
+  it('every place that can be used is within reach on foot or by a ladder, with all doors open', () => {
     const start = { deck: EP.start.at, quarters: EP.ways.find((w) => w.id === 'w-in').to.at };
     for (const p of [...EP.spots, ...EP.ways]) {
       const ok = [0.5, 0.9, 1.3, 1.8, 2.4, 3.5, 5].filter((n) => n < p.reach).some((near) => {
         const y = [-17.6, 0, 7, 14].filter((v) => v <= p.at[1] + 0.1).pop();
-        const way = route(GRIDS[p.zone], start[p.zone], [p.at[0], y, p.at[2]], near);
+        const up = EP.ladders.find((l) => l.zone === p.zone && Math.abs(p.at[1] - 0.6 - l.top) < 0.6 && l.top > 14); // its floor begins where the ladder ends
+        const way = up ? route(GRIDS[p.zone], [...makeLadder(up).land.slice(0, 1), up.top, makeLadder(up).land[1]], [p.at[0], up.top, p.at[2]], near) : route(GRIDS[p.zone], start[p.zone], [p.at[0], y, p.at[2]], near);
         const end = way && way[way.length - 1];
         return end && Math.hypot(Math.hypot(end[0] - p.at[0], end[2] - p.at[2]), (p.at[1] - end[1] - 1.1) * 0.6) <= p.reach
           && (p.when === undefined || ![].concat(p.when).some((c) => typeof c === 'string' && c.startsWith('in:') && c.slice(3) !== spaceAt(EP.spaces, p.zone, ...end)));

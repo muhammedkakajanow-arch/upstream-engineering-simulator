@@ -32,7 +32,7 @@ No schedule, no background run, no scheduled task. Approved by the owner on 25 D
 - a place or shared system is gone without which the episode cannot be finished;
 - approved story, characters or endings would have to change;
 - old saves cannot be carried over without a loss;
-- the simulator would have to change beyond the three agreed connection points (list of add-ons, a world handed in, way in and out);
+- the simulator would have to change beyond the agreed connection points (list of add-ons, a world handed in, way in and out, and since D3.1 the `ride` of the walker in `src/nav/cameraDirector.js` for climbing);
 - the decision touches an ADR, Gate A or Stage 2.
 
 Describe the options then and choose none of them.

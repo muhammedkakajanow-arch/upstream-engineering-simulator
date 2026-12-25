@@ -2,7 +2,7 @@
 // finger, every kind of thing that can be used, saving, being caught, the end, two languages, and that
 // nothing sticks out of the screen.
 //   npm run build:outbreak && USE_DIST=dist-outbreak node dlc/outbreak/check_game.cjs [phone|desktop] [folder for pictures]
-//   PART=a (to the power board), PART=b (from the comms cabinet to the end); L=en, Q=medium
+//   PART=a (to the power board), PART=b (from the comms cabinet to the end), PART=c (up a ladder), PART=d (down again, both cameras, the crane); L=en, Q=medium
 const { start, ok, parts, phone, failed } = require('../../tools/check_kit.cjs');
 
 (async () => {
@@ -24,8 +24,10 @@ const { start, ok, parts, phone, failed } = require('../../tools/check_kit.cjs')
   ok('the start page of the game is ready', await enter(), t.errors);
   await fits('start');
   await tap('[data-act="new"]');
-  if (parts('a,b').includes('a')) await first();
-  if (parts('a,b').includes('b')) await second();
+  const todo = parts('a,b,c,d');
+  if (todo.includes('a')) await first();
+  if (todo.includes('b')) await second();
+  if (todo.includes('c') || todo.includes('d')) await ladders();
   ok('no errors', t.errors.length === 0 && !(await p.evaluate(() => window.__USE_DIAG.addonError)), [t.errors, await p.evaluate(() => window.__USE_DIAG.addonError)]);
   console.log(failed() ? failed() + ' failed' : 'all checks passed');
   process.exit(failed() ? 1 : 0);
@@ -115,6 +117,87 @@ const { start, ok, parts, phone, failed } = require('../../tools/check_kit.cjs')
   await tap('[data-line="cams"]');
   ok('two lines get power', await tap('[data-act="apply"]') && await holds('s.flags.power && s.power.light && s.power.cams && !s.power.vent'), await S());
 
+  }
+  // ladders (D3.1): hatch, up and down with a stop, both cameras, and nothing is left behind
+  async function ladders() {
+  const W = () => p.evaluate(() => { const O = window.__USE_APP.outbreak, w = O.director.walker, c = O.director.controls.object, m = window.__USE_APP.scene.memory; return { y: w.y, phase: w.ride && w.ride.phase, on: O.game.ladder, back: Math.hypot(c.position.x - w.x, c.position.z - w.z), eye: c.position.y - w.y, memory: JSON.stringify(m) }; });
+  const y = (f, ms = 20000) => t.until(new Function('const O = window.__USE_APP.outbreak, w = O.director.walker, s = O.game.state; return Boolean(' + f + ')'), ms);
+  const cdp = phone && await p.context().newCDPSession(p), touch = (type, touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
+  const stick = phone && await p.evaluate(() => { const b = document.querySelector('.ob-stick').getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2]; });
+  let held = false;
+  /** The left finger on the stick, or the key; dir 1: up, -1: down, 0: let go. */
+  const push = async (dir) => {
+    if (!phone) { await p.keyboard.up('w'); await p.keyboard.up('s'); if (dir) await p.keyboard.down(dir > 0 ? 'w' : 's'); return; }
+    if (held) await touch('touchEnd', []);
+    held = Boolean(dir);
+    if (dir) { await touch('touchStart', [{ x: stick[0], y: stick[1], id: 1 }]); await touch('touchMove', [{ x: stick[0], y: stick[1] - 45 * dir, id: 1 }]); }
+  };
+  if (todo.includes('c')) {
+  await put([10.4, 0, -1.0], -0.25);
+  ok('the lever of the hatch', (await S()).target?.id === 's-hatch', await S());
+  await use();
+  ok('the hatch opens', await holds('s.flags.hatchOpen'), await S());
+  await put([10.2, 0, -1.15], 0);
+  ok('the button offers the way up', (await S()).target?.id === 'l-hatch' && (await S()).target?.end === 'foot', await S());
+  await fits('ladder-foot');
+  await use();
+  ok('the player holds the ladder', await y('w.ride && w.ride.phase === "climb"'), await W());
+  await push(1);
+  ok('up', await y('w.y > 2.2'), await W());
+  await push(0);
+  await p.waitForTimeout(900);
+  const stop = (await W()).y;
+  await p.waitForTimeout(600);
+  ok('a stop holds on the rung', Math.abs((await W()).y - stop) < 0.02 && (await W()).phase === 'climb', [stop, await W()]);
+  await fits('ladder-stop');
+  if (phone) await tap('[data-act="pause"]'); else await p.keyboard.press('Escape');
+  ok('the pause on the ladder', await shown('pause') && (await W()).on === 'l-hatch', await W());
+  await tap('[data-act="ok"]');
+  await push(1);
+  ok('through the hatch onto the main deck', await y('!w.ride && Math.abs(w.y - 7) < 0.05'), await W());
+  await push(0);
+  await p.waitForTimeout(300);
+  const at = (await S()).at;
+  await push(-1);
+  await p.waitForTimeout(700);
+  await push(0);
+  const on = (await S()).at;
+  ok('and walks on', Math.hypot(on[0] - at[0], on[2] - at[2]) > 0.25 && Math.abs(on[1] - 7) < 0.1, [at, on]);
+  }
+  if (!todo.includes('d')) return;
+  await p.evaluate(() => { window.__USE_APP.outbreak.game.state.flags.hatchOpen = true; });
+  for (const third of [false, true]) {
+    await p.evaluate((v) => window.__USE_APP.outbreak.director.setThird(v), third);
+    await put([10.2, 7, -2.52], Math.PI);
+    await use();
+    ok('down from above' + (third ? ', seen from behind' : ''), await y('w.ride && w.ride.phase === "climb"'), await W());
+    await push(-1);
+    ok('  on the way down', await y('w.y < 3.6'), await W());
+    const c = await W();
+    ok('  the camera is ' + (third ? 'behind the climber' : 'in the eyes'), third ? c.back > 1 : c.back < 0.05 && Math.abs(c.eye - 1.6) < 0.1, c);
+    ok('  and back on the lower deck', await y('!w.ride && Math.abs(w.y) < 0.05'), await W());
+    await push(0);
+  }
+  await p.evaluate(() => window.__USE_APP.outbreak.director.setThird(false));
+  // the same way without waiting for the pictures: times ways up and down, then where the player is
+  const fast = (id, end, times = 1) => p.evaluate(([l, e, n]) => {
+    const O = window.__USE_APP.outbreak, d = O.director;
+    for (let i = 0, from = e; i < n; i++, from = from === 'foot' ? 'top' : 'foot') { O.stage.climb(l, from); for (let k = 0; d.walker.ride && k < 3000; k++) { Object.assign(d.input, { forward: from === 'foot' ? 1 : -1, right: 0, run: false }); d.update(1 / 60); } }
+    d.input.forward = 0;
+    return { y: d.walker.y, ride: d.walker.ride };
+  }, [id, end, times]);
+  await p.waitForTimeout(500);
+  const memory = (await W()).memory, many = await fast('l-hatch', 'foot', 40);
+  await p.waitForTimeout(500);
+  ok('forty climbs leave nothing in the memory of the pictures', many.ride === null && many.y === 0 && (await W()).memory === memory, [many, memory, (await W()).memory]);
+  await put([3.66, 14, 12.4], 1.57);
+  ok('the ladder of the crane', (await S()).target?.id === 'l-crane', await S());
+  ok('up to its landing', Math.abs((await fast('l-crane', 'foot')).y - 20.08) < 0.05, await W());
+  await put([3.25, 20.08, 13.9], 2.23);
+  await use();
+  ok('the notebook of the crane operator', await shown('note') && await holds('s.notes.includes("watch")'), await S());
+  await fits('watch');
+  await tap('[data-act="ok"]');
   }
   async function second() {
   // the cabinet, held

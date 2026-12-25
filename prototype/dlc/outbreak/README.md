@@ -9,19 +9,19 @@ instruction. ROADMAP, section OUTBREAK. Off by default; the normal web build and
 | `npm run test:outbreak` | tests of the game; `npm test` never runs them |
 | `node tools/check_editions.mjs` | builds both editions and compares them |
 | `USE_DIST=dist-outbreak node tools/check_addons.cjs` | way in and out, failures on purpose, memory (browser; `PART=faults` / `PART=game`) |
-| `USE_DIST=dist-outbreak node dlc/outbreak/check_game.cjs [phone\|desktop]` | the game from the start page to the end (browser; `PART=a` / `PART=b`, `L=en`) |
+| `USE_DIST=dist-outbreak node dlc/outbreak/check_game.cjs [phone\|desktop]` | the game from the start page to the end (browser; `PART=a`, `b`, `c` or `d`, `L=en`) |
 
 | Folder | Content |
 |---|---|
 | `index.js` | connects the parts; the simulator calls `open(host)` |
 | `engine/` | the rules: state, conditions, doors, noise, the one in the corridor. Fixed steps, no chance: the same actions give the same course |
 | `content/incident/` | episode 1 as data: people, rooms, doors, things, talks, events, goals |
-| `world/` | the stage: the simulator's platform at night, the floor of the quarters as grey shapes, sound made by the browser |
+| `world/` | the stage: the simulator's platform at night, the floor of the quarters as grey shapes, ladders and hatches, the player's arms, sound made by the browser |
 | `ui/`, `locales/` | screens and input; every word in English and Russian |
 | `test/` | a player without a screen that walks on the real walking grids and plays the episode to both ends |
 
 A new episode is a new folder in `content/` with its texts in `locales/*/`; the rules know nothing about one story, one illness or
-one enemy. State after D2: simple shapes, no finished interiors, cameras only as words of the radio. Notes and measurements: `docs/D2.md`.
+one enemy. Notes and measurements: `docs/D2.md` (episode 1), `docs/D3.md` (its upgrade, what is finished and what is not).
 
 Borders (kept by `test/boundaries.test.js`): only `host.js` imports the simulator; `engine/` knows neither the picture nor the page;
 saves go through the store given by the simulator. Synchronization with a newer simulator: `docs/SYNC.md`, only on the owner's command.

@@ -9,13 +9,14 @@
   "src/core/loadTracker.js": "createLoadTracker",
   "src/core/loadPlan.js": "planOf('offshore'): names and sizes of the files (host.js, FILES)",
   "src/nav/navGrid.js": "decodeNavGrid, floorAt; the shape of a walking grid { cell, minX, minZ, nx, nz, ... }",
+  "src/nav/climb.js": "startClimb, limbs, makeLadder; made for the game, the simulator itself does not use it",
   "src/scene/offshore/platform.js": "createPlatform: build, show, group, nav, lamps, figures (ids pf-crew-control-1, pf-crew-rigger-1, pf-crew-mechanic), applyTime, after, rest, resize, hero",
   "src/scene/offshore/sea.js": "createSea",
   "src/scene/offshore/layout.js": "PLATFORM_AT, PLATFORM_POSTS, SEA_LEVEL",
   "src/scene/crew.js": "createCrew for the one in the corridor",
   "src/scene/worldFx.js": "applyWorldFx, createPoolTexture, clearPools, setSea",
-  "src/nav/cameraDirector.js": "through scene.director: enterWalk, walker, input, look, setGrid, setThird, setFreeArea",
+  "src/nav/cameraDirector.js": "through scene.director: enterWalk, walker (walker.ride: a climb), input, look, setGrid, setThird, setFreeArea",
   "public/assets3d/offshore/": "platform_*.glb and .json, platform_nav.bin, offshore_kit.glb; models/crew.glb, crew_hero.glb, detail_kit.glb",
-  "places on the platform": "jetty, lower deck, control room, switch room, door of the quarters (content/incident/episode1.js counts from the middle of the lower deck)"
+  "places on the platform": "ladder of the crane pedestal at z 12.4 and of the process column with its ring platform (engine: ladders, floors), deck meshes decks__*, jetty, lower deck, control room, switch room, door of the quarters (content/incident/episode1.js counts from the middle of the lower deck)"
  }
 }

@@ -51,6 +51,23 @@ const ways = [
   { id: 'w-fire-in', zone: 'deck', at: [20.7, 7, 13.35], reach: 1.6, needs: 'fireOpen', to: { zone: 'quarters', at: [20.7, FLOOR, 11.8], yaw: 0 } },
 ];
 
+/**
+ * Vertical ladders (src/nav/climb.js). foot: middle of the ladder on the lower floor, top: height of the upper
+ * floor, out: side of the climber, end: upper end of the stiles, land: where one stands above. needs: the flag that
+ * opens the hatch at its top. rungs: height up to which the ladder has rungs; clear: the platform's ladder has rungs
+ * where one steps through above the landing, the game takes them out. The first two are the platform's own ladders, the third belongs to the game.
+ */
+const ladders = [
+  { id: 'l-crane', zone: 'deck', foot: [2.92, 14, 12.4], top: 20.08, end: 21.8, rungs: 21.8, out: [1, 0], land: [3.25, 13.3] },
+  { id: 'l-tower', zone: 'deck', foot: [-21.2, 14, -6.429], top: 21.4, end: 22.4, out: [0, 1], clear: true, turn: 1.5 },
+  { id: 'l-hatch', zone: 'deck', foot: [10.2, 0, -1.9], top: 7, end: 8, out: [0, 1], pitch: 7 / 22, needs: 'hatchOpen', hatch: { wide: 0.9, deep: 0.9 }, tight: [7] },
+];
+/** Floors that only a ladder leads to. */
+const floors = [
+  { id: 'crane', zone: 'deck', y: 20.08, x: [2.25, 4.3], z: [12.85, 14.75] },
+  { id: 'tower', zone: 'deck', y: 21.4, at: [-21.2, -8.2], ring: [0.78, 1.66] },
+];
+
 /** Things one can use. do: effects (engine/game.js). hold: seconds of work with the button pressed. */
 const spots = [
   // people
@@ -67,6 +84,10 @@ const spots = [
   // switch room
   { id: 's-lines', zone: 'deck', at: [11.0, 1.4, -7.6], reach: 2.2, panel: 'power', when: ['in:switchroom', 'dark'] },
   { id: 's-paper', zone: 'deck', at: [14.4, 1.4, -7.6], reach: 1.9, note: 'paper', when: 'in:switchroom' },
+  { id: 's-hatch', zone: 'deck', at: [10.62, 1.3, -1.9], reach: 1.7, when: '!hatchOpen', do: [{ flag: 'hatchOpen' }, { sound: 'hatch' }] },
+  // up the ladders
+  { id: 's-watch', zone: 'deck', at: [2.6, 20.6, 14.4], reach: 1.8, note: 'watch' },
+  { id: 's-battery3', zone: 'deck', at: [-20.35, 21.7, -9.1], reach: 1.6, item: 'battery' },
   // quarters
   { id: 's-portions', zone: 'quarters', at: [15.2, 8.3, 3.0], reach: 1.7, note: 'portions', when: 'in:mess' },
   { id: 's-diary', zone: 'quarters', at: [26.3, 7.9, -5.5], reach: 1.8, note: 'diary', when: 'in:cabin2' },
@@ -109,6 +130,7 @@ const events = [
   { id: 'e-steps2', when: ['dark', 'zone:quarters'], after: 20, do: [{ say: 'steps', by: 'self' }] },
   { id: 'e-power', when: 'power', do: [{ goal: 'toCabinet' }, { threat: 'drying', calm: 6, unless: true }, { checkpoint: true }] },
   { id: 'e-power2', when: 'power', after: 3, do: [{ say: 'saarPower', by: 'saar' }] },
+  { id: 'e-hatch', when: ['power', '!hatchOpen', { any: ['in:switchroom', 'in:lower'] }], after: 14, do: [{ say: 'saarHatch', by: 'saar' }] },
   { id: 'e-line', when: 'line', do: [{ goal: 'toRadio' }, { door: 'd-control', open: false }, { checkpoint: true }] },
   { id: 'e-line2', when: 'line', after: 3, do: [{ say: 'saarLine', by: 'saar' }] },
   { id: 'e-decided', when: 'decided', do: [{ door: 'd-control', open: true }, { goal: 'toCall' }, { checkpoint: true }] },
@@ -121,7 +143,7 @@ const goals = {
   toControl: [{ when: 'in:jetty', at: [8.6, -17, -16] }, { when: 'in:lower', at: [13.2, 0, 15] }, { when: 'zone:quarters', way: 'w-out' }, { at: [9.95, 8, -8.2] }],
   toStore: [{ when: 'zone:quarters', at: [19.6, 8, 10.6] }, { when: 'in:lower', at: [13.2, 0, 15] }, { when: 'in:jetty', at: [8.6, -17, -16] }, { at: [14.0, 8, 0] }],
   toSwitch: [{ when: 'in:switchroom', at: [11.0, 1.4, -7.6] }, { when: 'in:lower', at: [8.6, 1, -4.3] }, { when: 'zone:quarters', at: [20.7, 8, 12.5] }, { when: 'in:jetty', at: [8.6, -17, -16] }, { at: [13.6, 7.5, 15.4] }],
-  toCabinet: [{ when: ['zone:quarters', '!item:part'], dropped: 'part' }, { when: 'zone:quarters', at: [20.7, 8.3, -12.5] }, { when: { any: ['in:lower', 'in:switchroom'] }, at: [13.2, 0, 15] }, { when: 'in:jetty', at: [8.6, -17, -16] }, { at: [14.0, 8, 0] }],
+  toCabinet: [{ when: ['zone:quarters', '!item:part'], dropped: 'part' }, { when: 'zone:quarters', at: [20.7, 8.3, -12.5] }, { when: 'in:switchroom', at: [8.62, 1.1, -4.3] }, { when: 'in:lower', at: [10.2, 1.1, -1.9] }, { when: 'in:jetty', at: [8.6, -17, -16] }, { at: [14.0, 8, 0] }],
   toRadio: [{ when: 'zone:quarters', at: [14.8, 8, 0] }, { when: { any: ['in:lower', 'in:switchroom'] }, at: [13.2, 0, 15] }, { when: 'in:jetty', at: [8.6, -17, -16] }, { at: [9.0, 8.2, -3.2] }],
   toCall: [{ when: 'zone:quarters', at: [14.8, 8, 0] }, { when: { any: ['in:lower', 'in:switchroom'] }, at: [13.2, 0, 15] }, { when: 'in:jetty', at: [8.6, -17, -16] }, { at: [11.9, 8.1, -9.6] }],
 };
@@ -206,7 +228,7 @@ export const EPISODE = {
   id: 'incident-1', crew: CREW, marks: MARKS, tags: 22,
   start: { zone: 'deck', at: [-3.6, -17.6, -14], yaw: -1.57 },
   plan: { floor: PLAN, walls: WALLS, boxes: BOXES },
-  spaces, doors, passages, ways, spots, people, events, goals, talks, threat,
+  spaces, doors, passages, ways, ladders, floors, spots, people, events, goals, talks, threat,
   lines: ['light', 'locks', 'vent', 'cams'], choose: 2,
   noise: { walk: 6.5, run: 15, quiet: 1.6, door: 7, stride: 0.75 },
   torch: { minutes: 7, battery: 0.6, floor: 0.06 },

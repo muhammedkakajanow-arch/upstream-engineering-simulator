@@ -40,6 +40,34 @@ export function without(grid, boxes) {
   }
   return { ...grid, index: Uint32Array.from(keep, (k) => grid.index[k]), height: Int16Array.from(keep, (k) => grid.height[k]) };
 }
+/**
+ * The same grid with more floor: places that one reaches only by a ladder. floors: { y, x: [a, b], z: [a, b] }
+ * or { y, at: [x, z], ring: [inner, outer] }; the body needs RADIUS to every edge.
+ */
+export function withFloors(grid, floors) {
+  if (!floors.length) return grid;
+  const add = [];
+  for (const f of floors) {
+    const [x0, x1] = f.ring ? [f.at[0] - f.ring[1], f.at[0] + f.ring[1]] : f.x, [z0, z1] = f.ring ? [f.at[1] - f.ring[1], f.at[1] + f.ring[1]] : f.z;
+    for (let j = Math.max(0, Math.floor((z0 - grid.minZ) / grid.cell)); j <= Math.min(grid.nz - 1, (z1 - grid.minZ) / grid.cell); j++) for (let i = Math.max(0, Math.floor((x0 - grid.minX) / grid.cell)); i <= Math.min(grid.nx - 1, (x1 - grid.minX) / grid.cell); i++) {
+      const x = grid.minX + (i + 0.5) * grid.cell, z = grid.minZ + (j + 0.5) * grid.cell, r = f.ring && Math.hypot(x - f.at[0], z - f.at[1]);
+      if (f.ring ? r > f.ring[0] + RADIUS && r < f.ring[1] - RADIUS : x > x0 + RADIUS && x < x1 - RADIUS && z > z0 + RADIUS && z < z1 - RADIUS) add.push([j * grid.nx + i, Math.round(f.y * 100)]);
+    }
+  }
+  const all = [...add, ...Array.from(grid.index, (c, k) => [c, grid.height[k]])].sort((a, b) => a[0] - b[0] || a[1] - b[1]); // the grid is searched by cell
+  return { ...grid, index: Uint32Array.from(all, (a) => a[0]), height: Int16Array.from(all, (a) => a[1]) };
+}
+/** What the ladders take out of the grid: the rungs, and the opening of a hatch that is open. */
+export function ladderBoxes(ladders, isOpen, shift = [0, 0]) {
+  const out = [];
+  for (const l of ladders) {
+    const [x, y, z] = [l.foot[0] + shift[0], l.foot[1], l.foot[2] + shift[1]], along = Math.abs(l.out[0]) > 0.5;
+    const box = (a, b, w, lo, hi) => (along ? { x: [x + Math.min(a * l.out[0], b * l.out[0]), x + Math.max(a * l.out[0], b * l.out[0])], z: [z - w, z + w], y: [lo, hi] } : { x: [x - w, x + w], z: [z + Math.min(a * l.out[1], b * l.out[1]), z + Math.max(a * l.out[1], b * l.out[1])], y: [lo, hi] });
+    out.push(box(-0.2, 0.24, 0.42, y - 0.1, y + 0.1));
+    if (l.hatch && isOpen(l)) out.push(box(-0.24, l.hatch.deep + 0.2, l.hatch.wide / 2 + 0.2, l.top - 0.1, l.top + 0.1));
+  }
+  return out;
+}
 /** What a closed door takes out of the grid; shift: where the middle of the platform lies in the grid. */
 export function doorBox(d, shift = [0, 0]) {
   const w = doorWidth(d) / 2 + 0.15, y = d.y === undefined ? 7 : d.y, x = d.at[0] + shift[0], z = d.at[1] + shift[1];

@@ -148,7 +148,13 @@ Note (22 Dec 2026): Stage 1d delivers the visible part of both items as presenta
 
 Owner authorization: 25 Dec 2026, «Outbreak тоже одобряю» (Project Owner in Claude chat), answering the question whether to approve
 the proposed architecture and the first episode «Щит на 22 жетона» as a separate edition of the app, with a section of its own
-here, and simple shapes first without finished graphics. Authorized: D1 and D2. D3 and later need a new decision of the owner.
+here, and simple shapes first without finished graphics. This covered D1 and D2.
+
+Second owner authorization: 25 Dec 2026, «MASTER DEVELOPMENT DIRECTIVE — OUTBREAK EXPANSION» (Project Owner in Claude chat): the
+visual and gameplay upgrade of episode 1, believable people and animation, climbing vertical ladders, more interaction and sound, and
+two more campaign levels. Authorized: D3.1–D3.4, D5 and D6, each as its own pull request into `develop`, merged when CI is green.
+**Not authorized: D4** (separate APK), anything of `main`, Gate A, Stage 2 or PR #8, paid assets or services, firearms.
+Shared files of the simulator may only get opt-in additions to walking and animation, with a test that the simulator behaves as before.
 
 The simulator always comes first: this queue never holds up an item above. The game is fiction, not training and not a safety
 instruction. Binding rules: nothing of the game in the normal web build or APK; game code runs only after the player opens it; its
@@ -156,9 +162,14 @@ saves are separate from the training progress; no weapons; no third environment 
 places, puzzles, pictures, sound or names; only the command `SYNC OUTBREAK DLC WITH THE LATEST UPSTREAM PROJECT` starts a synchronization.
 
 - [x] D1 Connection: list of add-ons (`src/core/addons.js`, empty in the normal build), a world handed to the scene from outside (`scene.load({ guest })`), way in and out with every call guarded (`src/app/addons.js`). `tools/check_editions.mjs` proves that the normal build has no file and no word of the game; `tools/check_addons.cjs` that a failure of the game leaves the simulator running. Synchronization procedure: `prototype/dlc/outbreak/docs/SYNC.md`.
-- [x] D2 Grey-box episode 1 «Щит на 22 жетона» («Twenty-two tags»): playable from start to end in English and Russian, simple shapes, deterministic rules, save, two outcomes. Limits: at most 1.5 MB in the APK, interior on `medium` at most 100 draw calls and 150 000 triangles. Done: played to both ends by a test player and in the browser, on phone and desktop size; measurements and open questions in `prototype/dlc/outbreak/docs/D2.md`. Not yet played by a person on a phone.
-- [ ] D3 Picture and sound of episode 1 (**needs the owner's decision after playing D2**).
-- [ ] D4 Separate APK on the owner's phone, then the decision to continue, change or stop.
+- [x] D2 Grey-box episode 1 «Щит на 22 жетона» («Twenty-two tags»): playable from start to end in English and Russian, simple shapes, deterministic rules, save, two outcomes. Limits (they stay in force): at most 1.5 MB in the APK, interior on `medium` at most 100 draw calls and 150 000 triangles. Done: played to both ends by a test player and in the browser, on phone and desktop size; measurements and open questions in `prototype/dlc/outbreak/docs/D2.md`. Not yet played by a person on a phone.
+- [x] D3.1 Climbing vertical ladders: a movement of its own (`src/nav/climb.js`), switched on only where the game puts the player on a ladder; stop and go on, up and down, first and third person, finger and keys. Episode 1 gets the ladder of the crane with a landing, the ladder of the process column and a hatch between the switch room and the control room. Report: `prototype/dlc/outbreak/docs/D3.md`.
+- [ ] D3.2 Believable people: figures with faces, hair, work clothes and different builds, walking without sliding, more kinds of behaviour, own body of the player, near and far models; 22 crew members that always look the same.
+- [ ] D3.3 The place: quarters, control room, sick bay, mess and technical rooms as a real installation, from parts that later levels use again; light, wear, emergency light, traces of the people who lived there.
+- [ ] D3.4 Sound of the place, more things to use, and the two modes «Investigation» and «Survival» with rules of their own.
+- [ ] D5 Campaign frame (choices, evidence and fates carried on; saves of D2 stay usable) and level 2 «Below the deck».
+- [ ] D6 Level 3 «The last signal», endings of the campaign, final report.
+- [ ] D4 Separate APK on the owner's phone (**not authorized**).
 
 ## Later (not yet authorized)
 
