@@ -2,6 +2,8 @@
 //   'flag'  'item:card'  'note:n2'  'power:light'  'door:d-1=open'  'in:mess'  'zone:quarters'  'power=2' (that many lines on)
 //   'kit:wedge' (at least one), 'trust:odell' (that person trusts the player), 'watch:c1' (this camera is on the screen), 'who:tarr=calm', 'rings'
 //   'left:120' (no more seconds than that until the end), 'aim:kool' (the one the player looks for)
+//   'threat:store' (the one who walks about is in that room)
+//   'done:s-lines' (that spot has been used up), 'lies:part' (dropped somewhere)
 //   '!...' is the opposite; a list means all of them; { any: [...] } means one of them.
 
 export function holds(cond, s) {
@@ -24,12 +26,17 @@ export function holds(cond, s) {
   if (kind === 'trust') return (s.trust[rest] || 0) > 0;
   if (kind === 'left') return s.left !== null && s.left <= Number(rest);
   if (kind === 'aim') return s.aim === rest;
+  if (kind === 'threat') return s.threat.mode !== 'away' && s.threat.room === rest;
   if (kind === 'watch') return s.watch === rest;
+  if (kind === 'done') return s.done.includes(rest);
+  if (kind === 'lies') return Boolean(s.dropped[rest]);
   if (kind === 'hidden') return s.hidden === rest;
   if (kind === 'who') { const [id, want] = rest.split('='); return Boolean(s.people[id]) && s.people[id].mode === want; }
   if (kind === 'door') { const [id, want] = rest.split('='); return Boolean(s.doors[id]) && s.doors[id].state === want; }
   return Boolean(s.flags[cond]); // a flag may carry a colon of its own ('met:saar')
 }
+/** list: [[value, condition], ...]: the value of the first line that holds. */
+export const pick = (list, s) => (list.find(([, when]) => holds(when, s)) || [null])[0];
 export const linesOn = (power) => Object.values(power).filter(Boolean).length;
 
 /** What stands in the way of a door for the player: null, 'card', 'bolt' or 'never'. */

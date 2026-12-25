@@ -15,8 +15,8 @@ function icon(name) {
 
 const clock = (t) => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
 
-/** words(): { ui, ep, titles } of the present language and way to play. modes: [id]. on: what the buttons do. */
-export function createUi({ root, words, modes, reduced, on }) {
+/** words(): { ui, ep } of the present language and way to play. ways(): what the start page shows, [{ id, chapter, open, title, save, best }]. on: what the buttons do. */
+export function createUi({ root, words, ways, reduced, on }) {
   const U = () => words().ui, E = () => words().ep;
   const fill = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => v[k]);
   const el = {
@@ -52,22 +52,24 @@ export function createUi({ root, words, modes, reduced, on }) {
   const btn = (text, act, fn, main = false, more = {}) => h('button', { type: 'button', className: 'ob-btn' + (main ? ' main' : ''), textContent: text, data: { act }, onclick: fn, ...more });
   const card = (cls, ...kids) => h('div', { className: 'ob-page' + (cls === 'start' ? ' start' : '') }, h('div', { className: 'ob-card' + (cls === 'wide' ? ' wide' : ''), role: 'dialog', 'aria-modal': 'true' }, ...kids));
 
-  const start = { share: 0, ready: false, saves: {}, best: null };
+  const start = { share: 0, ready: false, missing: false };
   const drawStart = () => {
     const touch = matchMedia('(pointer: coarse)').matches, bar = h('i');
     bar.style.transform = `scaleX(${start.share})`;
-    // each way to play has a save of its own
-    const way = (m) => {
-      const s = start.saves[m], T = U().modes[m], best = m === 'survival' && start.best;
-      return h('section', { className: 'ob-mode', data: { mode: m } }, h('h2', {}, h('small', { textContent: T.name }), words().titles[m]), h('p', { textContent: T.lead }),
+    // each way to play has a save of its own; a chapter opens after the one before it
+    const all = ways(), story = all.filter((w) => w.chapter), number = (w) => (story.length > 1 && w.chapter ? ' · ' + fill(U().modes.chapter, { n: w.chapter }) : '');
+    const way = (w) => {
+      const s = w.save, T = U().modes[w.id], best = !w.chapter && w.best;
+      return h('section', { className: 'ob-mode' + (w.open ? '' : ' shut'), data: { mode: w.id } }, h('h2', {}, h('small', { textContent: T.name + number(w) }), w.title), h('p', { textContent: T.lead }),
         best && h('p', { className: 'ob-soft', textContent: fill(U().modes.best, { n: best.saved.length, all: best.all }) + (best.how === 'boat' ? ' · ' + clock(best.late) : '') }),
-        h('div', { className: 'ob-row' },
-          s && btn(fill(s.left === null ? U().start.go : U().start.goLeft, { place: E().place[s.place] || '', n: s.left === null ? s.minutes : clock(s.left) }), 'continue', () => on.start(m, true), true, { disabled: !start.ready }),
-          btn(s ? U().start.over : U().start.new, 'new', () => on.start(m, false), !s, { disabled: !start.ready })));
+        !w.open ? h('p', { className: 'ob-soft', textContent: fill(U().modes.shut, { n: w.chapter - 1 }) }) : h('div', { className: 'ob-row' },
+          s && btn(fill(s.left === null ? U().start.go : U().start.goLeft, { place: s.place, n: s.left === null ? s.minutes : clock(s.left) }), 'continue', () => on.start(w.id, true), true, { disabled: !start.ready }),
+          btn(s ? U().start.over : U().start.new, 'new', () => on.start(w.id, false), !s, { disabled: !start.ready })));
     };
     return card('start', h('h1', { textContent: U().title }), h('p', { textContent: U().start.lead }),
+      start.missing && h('p', { className: 'ob-soft', role: 'alert', textContent: U().start.missing }),
       !start.ready && h('div', {}, h('div', { className: 'ob-bar' }, bar), h('p', { className: 'ob-soft', textContent: fill(U().start.loading, { n: Math.round(start.share * 100) }) })),
-      h('div', { className: 'ob-modes' }, ...modes.map(way)),
+      h('div', { className: 'ob-modes' }, ...all.map(way)),
       h('div', { className: 'ob-row' }, btn(U().exit, 'exit', () => on.exit())),
       h('p', { className: 'ob-soft', textContent: touch ? U().start.touch : U().start.keys, style: 'margin-top:14px' }), h('p', { className: 'ob-soft', textContent: U().fiction }));
   };
@@ -117,17 +119,19 @@ export function createUi({ root, words, modes, reduced, on }) {
     list();
     return card('', view);
   }
-  function drawEnd(r) {
+  /** The buttons under an end: the next chapter, once more, all ways to play, out. */
+  const after = (mode, next) => h('div', { className: 'ob-row' }, next && btn(fill(U().modes.next, { n: ways().find((w) => w.id === next).chapter }), 'next', () => on.start(next, false), true), btn(E().end.again, 'new', () => on.start(mode, false), !next), btn(U().modes.back, 'modes', () => on.modes()), btn(U().exit, 'exit', () => on.exit()));
+  function drawEnd(r, mode, next) {
     const T = E().end, row = (t) => h('li', { textContent: t }), names = (list) => ({ names: list.map((id) => E().crew[id].name).join(', ') });
     return card('', h('h2', { textContent: T.title }), h('p', { textContent: T[r.electrician] }), h('p', { textContent: T['c' + r.count] }),
       h('ul', { className: 'ob-facts' }, row(r.trace ? T.trace : T.noTrace), r.saved.length > 0 && row(fill(T.saved, names(r.saved))), r.lost.length > 0 && row(fill(T.lost, names(r.lost))), r.alone.includes('santos') && row(T.alone), row(fill(T.marks, { n: r.marked, all: r.known })), row(fill(T.contacts, { n: r.contacts })), row(fill(T.time, { n: r.minutes }))),
-      h('div', { className: 'ob-row' }, btn(T.again, 'new', () => on.start('investigation', false), true), btn(U().modes.back, 'modes', () => on.modes()), btn(U().exit, 'exit', () => on.exit())));
+      after(mode, next));
   }
-  function drawRescue(r) {
+  function drawRescue(r, mode, next) {
     const T = E().end, row = (t) => h('li', { textContent: t }), names = (list) => ({ names: list.map((id) => E().crew[id].name).join(', ') }), late = r.how === 'late';
     return card('', h('h2', { textContent: late ? T.titleLate : T.title }), h('p', { textContent: late ? T.late : r.saved.length === r.all ? T.all : r.saved.length ? T.some : T.none }),
       h('ul', { className: 'ob-facts' }, r.saved.length > 0 && row(fill(T.saved, names(r.saved))), r.lost.length > 0 && row(fill(T.lost, names(r.lost))), r.left.length > 0 && row(fill(T.left, names(r.left))), r.flags.includes('told:odell') && row(T.odell), !late && row(fill(T.time, { n: clock(r.late) })), row(fill(T.contacts, { n: r.contacts })), r.rewinds > 0 && row(fill(T.rewinds, { n: r.rewinds }))),
-      h('div', { className: 'ob-row' }, btn(T.again, 'new', () => on.start('survival', false), true), btn(U().modes.back, 'modes', () => on.modes()), btn(U().exit, 'exit', () => on.exit())));
+      after(mode, next));
   }
 
   // ------------------------------------------------------------------ radio, captions, notices
@@ -146,7 +150,7 @@ export function createUi({ root, words, modes, reduced, on }) {
   const api = {
     el, buttons, page,
     get shown() { return shown; },
-    start(more) { Object.assign(start, more); if (shown === 'start') redraw(); else if (!shown) open('start', drawStart); },
+    start(more = {}) { Object.assign(start, more); if (shown === 'start') redraw(); else if (!shown) open('start', drawStart); },
     close,
     pause({ sound, voices, behind, minutes }) {
       open('pause', () => card('', h('h2', { textContent: U().pause.title }), h('p', { className: 'ob-soft', textContent: minutes === null ? U().pause.unsaved : fill(U().pause.saved, { n: minutes }) }),
@@ -156,7 +160,8 @@ export function createUi({ root, words, modes, reduced, on }) {
     board(game, onMark) { open('board', () => drawBoard(game, onMark)); },
     power(game) { open('power', () => drawPower(game)); },
     notebook(game) { open('notebook', () => drawNotebook(game)); },
-    end(r) { open('end', () => (r.mode === 'survival' ? drawRescue(r) : drawEnd(r))); },
+    /** mode: the way that has ended; next: the chapter that follows, if there is one. */
+    end(r, mode, next = null) { open('end', () => (r.mode === 'survival' ? drawRescue : drawEnd)(r, mode, next)); },
     /** Somebody has got hold of the player for a moment. */
     hurt() { el.edge.classList.remove('hit'); void el.edge.offsetWidth; el.edge.classList.add('hit'); },
     caught(lost, last) { const T = E().caught; open('caught', () => text(T.title, [T.text, lost && T.lost, last && T.again].filter(Boolean).join('\n\n'), T.go, () => on.wake())); },

@@ -1,10 +1,11 @@
 // Small things of the episode: the board with the tags, the things that can be taken, a cloud of powder, a blanket.
 import * as THREE from 'three';
+import { holds } from '../engine/rules.js';
 import { createShape } from './shapes.js';
 
 /** The board of the control room: 22 tags in four rows, each with a number and the colour of its mark. */
 const MARK = { healthy: '#3f9b62', ill: '#c9a63a', suspected: '#c4622d', isolated: '#4a86a8', missing: '#7d6aa0' };
-export function createBoard(crew) {
+export function createBoard(crew, at) {
   const canvas = Object.assign(document.createElement('canvas'), { width: 512, height: 320 });
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
@@ -28,7 +29,7 @@ export function createBoard(crew) {
     texture.needsUpdate = true;
   }
   draw();
-  const mesh = new THREE.Mesh(createShape().sign([7.03, 8.55, -7.6], 1.7, 1.06, 'x+', [0, 0, 1, 1]).build(), new THREE.MeshStandardMaterial({ name: 'Outbreak_Board', map: texture, roughness: 0.7 }));
+  const mesh = new THREE.Mesh(createShape().sign(at, 1.7, 1.06, 'x+', [0, 0, 1, 1]).build(), new THREE.MeshStandardMaterial({ name: 'Outbreak_Board', map: texture, roughness: 0.7 }));
   mesh.name = 'outbreak_board';
   return { mesh, draw };
 }
@@ -69,31 +70,31 @@ function createDust(n = 12, life = 5) {
   };
 }
 
-/** Things that can be taken: they are there until they are used up. stories: every episode that is played here, for the things only one of them has (`shows`). */
-export function createItems(material, stories = []) {
-  const make = (fill) => { const s = createShape(); fill(s); const m = new THREE.Mesh(s.build(), material); m.visible = false; return m; };
-  const part = (s) => s.box([-0.18, 0, -0.12], [0.18, 0.1, 0.12], 0x2f6d53).box([-0.15, 0.1, -0.09], [-0.03, 0.13, 0.09], 0xd8c25a).box([0.03, 0.1, -0.09], [0.15, 0.13, 0.02], 0x20292e).box([0.18, 0.02, -0.1], [0.2, 0.08, 0.1], 0xd9dcd8);
-  const battery = (s) => s.box([-0.09, 0, -0.05], [0.09, 0.11, 0.05], 0xc9a63a).box([-0.06, 0.11, -0.02], [-0.03, 0.13, 0.02], 0xd9dcd8).box([0.03, 0.11, -0.02], [0.06, 0.13, 0.02], 0xd9dcd8);
-  const aid = (s) => s.box([-0.15, 0, -0.1], [0.15, 0.17, 0.1], 0xdfe3dd).box([-0.02, 0.171, -0.06], [0.02, 0.174, 0.06], 0x2c8a57).box([-0.06, 0.171, -0.02], [0.06, 0.174, 0.02], 0x2c8a57).box([-0.05, 0.17, -0.012], [0.05, 0.19, 0.012], 0x59656a);
-  const extra = stories.flatMap((e) => e.spots.filter((p) => p.shows).map((p) => { const mesh = make(aid); mesh.position.set(p.at[0], p.y === undefined ? 7 : p.y, p.at[2]); mesh.rotation.y = p.turn || 0; return { mesh, p, story: e.id }; }));
-  const dust = createDust();
-  const list = { part: make(part), 'drop:part': make(part), battery1: make(battery), battery2: make(battery), tag23: make((s) => s.box([-0.05, 0, -0.03], [0.05, 0.012, 0.03], 0xd9d4c4)) };
-  const at = { part: [15.1, 8.012, 10.85], battery1: [26.35, 8.0, 0.5], battery2: [15.1, 8.0, -12.05], tag23: [25.135, 7.265, 11.48] };
-  for (const [id, m] of Object.entries(list)) if (at[id]) m.position.set(...at[id]);
-  list.part.rotation.y = 1.75;
-  list.tag23.rotation.set(0.25, 0, 1.4); // it sticks out of a boot
+/** How the things look that can be taken: the lower edge at 0. */
+const THINGS = {
+  part: (s) => s.box([-0.18, 0, -0.12], [0.18, 0.1, 0.12], 0x2f6d53).box([-0.15, 0.1, -0.09], [-0.03, 0.13, 0.09], 0xd8c25a).box([0.03, 0.1, -0.09], [0.15, 0.13, 0.02], 0x20292e).box([0.18, 0.02, -0.1], [0.2, 0.08, 0.1], 0xd9dcd8),
+  battery: (s) => s.box([-0.09, 0, -0.05], [0.09, 0.11, 0.05], 0xc9a63a).box([-0.06, 0.11, -0.02], [-0.03, 0.13, 0.02], 0xd9dcd8).box([0.03, 0.11, -0.02], [0.06, 0.13, 0.02], 0xd9dcd8),
+  aid: (s) => s.box([-0.15, 0, -0.1], [0.15, 0.17, 0.1], 0xdfe3dd).box([-0.02, 0.171, -0.06], [0.02, 0.174, 0.06], 0x2c8a57).box([-0.06, 0.171, -0.02], [0.06, 0.174, 0.02], 0x2c8a57).box([-0.05, 0.17, -0.012], [0.05, 0.19, 0.012], 0x59656a),
+  tag: (s) => s.box([-0.05, 0, -0.03], [0.05, 0.012, 0.03], 0xd9d4c4),
+};
+/**
+ * Things that can be taken: they are there until they are used up. list: those of the place, { id, look, zone, at, turn, when }: seen while
+ * `when` holds. stories: every episode that is played here, for the things only one of them has (`shows`).
+ */
+export function createItems(material, stories = [], list = []) {
+  const make = (look) => { const s = createShape(); THINGS[look](s); const m = new THREE.Mesh(s.build(), material); m.visible = false; return m; };
+  const extra = stories.flatMap((e) => e.spots.filter((p) => p.shows).map((p) => { const mesh = make(p.shows); mesh.position.set(p.at[0], p.y === undefined ? 7 : p.y, p.at[2]); mesh.rotation.y = p.turn || 0; return { mesh, p, story: e.id }; }));
+  const own = list.map((d) => { const mesh = make(d.look); mesh.position.set(...d.at); mesh.rotation.set(...(d.turn || [0, 0, 0])); return { ...d, mesh }; });
+  // what one has dropped lies where it happened
+  const lost = [...new Set(stories.flatMap((e) => e.caught.drops))].map((id) => ({ id, mesh: make((list.find((d) => d.id === id) || {}).look || 'part') }));
+  const dust = createDust(), all = [...own.map((d) => [d.zone, d.mesh]), ...extra.map((x) => [x.p.zone, x.mesh])], of = (q) => all.filter(([zone]) => (zone === 'quarters') === q).map(([, m]) => m);
   return {
-    meshes: [...Object.values(list), ...extra.filter((x) => x.p.zone === 'quarters').map((x) => x.mesh)], outside: extra.filter((x) => x.p.zone === 'deck').map((x) => x.mesh), dust: dust.mesh, cloud: dust.cloud, drift: dust.drift,
+    meshes: [...of(true), ...lost.map((d) => d.mesh)], outside: of(false), dust: dust.mesh, cloud: dust.cloud, drift: dust.drift,
     update(s) {
-      const zone = s.watch ? 'quarters' : s.zone, q = zone === 'quarters';
+      const zone = s.watch ? 'quarters' : s.zone;
       for (const x of extra) x.mesh.visible = s.episode === x.story && x.p.zone === zone && !s.done.includes(x.p.id);
-      list.part.visible = q && !s.items.includes('part') && !s.dropped.part && !s.flags.dark;
-      list.battery1.visible = q && !s.done.includes('s-battery1');
-      list.battery2.visible = q && !s.done.includes('s-battery2');
-      list.tag23.visible = q && s.notes.includes('bunks') && !s.items.includes('tag23');
-      const d = s.dropped.part;
-      list['drop:part'].visible = Boolean(d) && d.zone === zone;
-      if (d) list['drop:part'].position.set(d.at[0], d.at[1] - 0.28, d.at[2]);
+      for (const d of own) d.mesh.visible = d.zone === zone && holds(d.when, s);
+      for (const { id, mesh } of lost) { const d = s.dropped[id]; mesh.visible = Boolean(d) && d.zone === zone; if (d) mesh.position.set(d.at[0], d.at[1] - 0.28, d.at[2]); }
     },
   };
 }

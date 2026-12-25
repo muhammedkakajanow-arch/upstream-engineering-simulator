@@ -1,11 +1,9 @@
 // Door leaves: one drawing for all doors of a zone. They only follow the state of the rules.
 import * as THREE from 'three';
 import { createShape } from './shapes.js';
-import { doorWidth } from '../engine/floor.js';
+import { doorWidth, swingOf } from '../engine/floor.js';
 
 const HEIGHT = 2.06;
-/** The side into which a leaf swings: rooms, never the corridor. */
-const swing = (d) => (d.side === 'z' ? (d.at[0] < 20.7 ? -1 : 1) : d.zone === 'deck' ? -1 : 1);
 
 /** A leaf one metre wide; the instances make it as wide as its opening. */
 const LEAVES = {
@@ -77,7 +75,7 @@ export function createDoors(list, material, kind = 'deck', pane = material) {
         if (now[i] === want && !jolt[i]) return;
         jolt[i] = Math.max(0, jolt[i] - dt);
         now[i] = now[i] < 0 || !dt ? want : now[i] + Math.sign(want - now[i]) * Math.min(Math.abs(want - now[i]), dt * 3.2);
-        const w = doorWidth(d), y = d.y === undefined ? 7 : d.y, k = now[i] * now[i] * (3 - 2 * now[i]), side = swing(d);
+        const w = doorWidth(d), y = d.y === undefined ? 7 : d.y, k = now[i] * now[i] * (3 - 2 * now[i]), side = swingOf(d);
         // the hinge is at the smaller end of the opening
         const along = d.side === 'x' ? 0 : -Math.PI / 2, turn = d.side === 'x' ? -side : side;
         m.makeRotationY(along + turn * (k * 1.62 + (jolt[i] ? 0.03 * Math.abs(Math.sin(jolt[i] * 25)) * jolt[i] * 2 : 0)));

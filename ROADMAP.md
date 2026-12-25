@@ -173,6 +173,8 @@ places, puzzles, pictures, sound or names; only the command `SYNC OUTBREAK DLC W
   - [x] D3.4b More to use and people who react: cameras and bells, wedges under doors, 10 places to search, things to examine; five people with rounds of their own who hear, hide, panic and come along; trust with consequences; a painter who can be led out. Both endings and old saves stay. Report: `prototype/dlc/outbreak/docs/D3.md`. Not yet played by a person, not yet device-verified.
   - [x] D3.4c The two modes: «Investigation» as before, and «Survival» («Ten minutes»): the vessel waits ten minutes, four people have to be brought out, with breath, wounds, wedges, extinguishers and a clock, no weapon. Rules and saves are separate, older saves go on. Report: `prototype/dlc/outbreak/docs/D3.md`. Not yet played by a person, not yet device-verified.
 - [ ] D5 Campaign frame (choices, evidence and fates carried on; saves of D2 stay usable) and level 2 «Below the deck».
+  - [x] D5a Campaign frame: chapters with places, saves and results of their own, loaded only when they are played; results of older versions count; what a chapter ends with is handed on to the next. Nothing new to see yet. Report: `prototype/dlc/outbreak/docs/D5.md`.
+  - [ ] D5b Level 2 «Below the deck».
 - [ ] D6 Level 3 «The last signal», endings of the campaign, final report.
 - [ ] D4 Separate APK on the owner's phone (**not authorized**).
 

@@ -1,7 +1,7 @@
 // The floor of the quarters on the stage, besides the rooms themselves (world/place.js): the leaves of the doors, signs and papers.
 // Everything counts from the middle of the platform.
 import * as THREE from 'three';
-import { doorWidth } from '../engine/floor.js';
+import { doorWidth, swingOf } from '../engine/floor.js';
 import { createDoors } from './doors.js';
 import { createPapers } from './papers.js';
 import { createLabels, createShape } from './shapes.js';
@@ -21,10 +21,13 @@ export function wallPieces(plan, doors) {
   return out;
 }
 
-/** place: createPlace(); fx(material): the additions of the simulator. */
-export function createQuarters({ episode, place, material, fx }) {
-  const { floor } = episode.plan, y0 = floor.y, doors = episode.doors.filter((d) => d.zone === 'quarters'), group = new THREE.Group();
-  const pane = new THREE.MeshStandardMaterial({ name: 'Outbreak_Pane', color: 0x9aa5a3, roughness: 0.4 }), leaves = createDoors(doors, material, 'room', pane), papers = createPapers({ plan: episode.plan, doors });
+/**
+ * place: createPlace(); fx(material): the additions of the simulator. content: { PLATES, LANTERN, HALLS, PAPERS, pictures } of the level;
+ * PLATES: [word, at [x, height above the floor, z], width, height, side it looks to, does it shine].
+ */
+export function createQuarters({ episode, place, material, fx, content }) {
+  const { floor } = episode.plan, { PLATES, HALLS } = content, y0 = floor.y, doors = episode.doors.filter((d) => d.zone === 'quarters'), group = new THREE.Group();
+  const pane = new THREE.MeshStandardMaterial({ name: 'Outbreak_Pane', color: 0x9aa5a3, roughness: 0.4 }), leaves = createDoors(doors, material, 'room', pane), papers = createPapers({ plan: episode.plan, doors, content });
   group.name = 'outbreak_quarters';
   // frosted glass: the colour of an instance is the light behind it
   pane.onBeforeCompile = (shader) => { shader.fragmentShader = shader.fragmentShader.replace('#include <color_fragment>', 'vec3 paneColour = diffuseColor.rgb;\n#include <color_fragment>\n diffuseColor.rgb = paneColour;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  totalEmissiveRadiance += vColor;'); };
@@ -37,8 +40,8 @@ export function createQuarters({ episode, place, material, fx }) {
   group.add(leaves.mesh, papers.mesh);
 
   // signs: over the doors, over the ways out, on the cabinet
-  const named = [...new Set(doors.flatMap((d) => d.rooms).filter((r) => r !== 'corridor' && r !== 'lobby'))];
-  const texts = (words) => [...named.map((r) => ({ text: words.place(r), back: '#2c4452', ink: '#f1f3ee' })), { text: words.sign('cabinet'), back: '#20303a', ink: '#e8e6df' }, { text: words.sign('exit'), back: '#0f6b3c', ink: '#eafff2' }, { text: words.sign('fire'), back: '#0f6b3c', ink: '#eafff2' }, { text: words.sign('left'), back: '#d9dcd6' }, { text: words.sign('right'), back: '#d9dcd6' }];
+  const named = [...new Set(doors.flatMap((d) => d.rooms).filter((r) => !HALLS.includes(r)))], plates = [...new Set(PLATES.map(([k]) => k))], look = { left: ['#d9dcd6'], right: ['#d9dcd6'], exit: ['#0f6b3c', '#eafff2'], fire: ['#0f6b3c', '#eafff2'] };
+  const texts = (words) => [...named.map((r) => ({ text: words.place(r), back: '#2c4452', ink: '#f1f3ee' })), ...plates.map((k) => ({ text: words.sign(k), back: (look[k] || ['#20303a'])[0], ink: look[k] ? look[k][1] : '#e8e6df' }))];
   let labels = null, shine = null;
   function sign(words) {
     papers.draw(words);
@@ -46,15 +49,12 @@ export function createQuarters({ episode, place, material, fx }) {
     labels = createLabels(texts(words));
     const a = createShape(), b = createShape(), n = named.length;
     for (const d of doors) {
-      const r = d.rooms.find((x) => named.includes(x));
-      if (d.id === 'd-wash') continue;
-      if (d.side === 'z') a.sign([d.at[0] + (d.at[0] < 20.7 ? 0.085 : -0.085), y0 + 1.62, d.at[1] + 1.12], 1.0, 0.125, d.at[0] < 20.7 ? 'x+' : 'x-', labels.rect(named.indexOf(r)));
-      else a.sign([d.at[0] + 1.12, y0 + 1.62, d.at[1] - 0.085], 1.0, 0.125, 'z-', labels.rect(named.indexOf(r)));
+      const r = d.rooms.find((x) => named.includes(x)), k = -swingOf(d); // on the side of the corridor
+      if (d.plain) continue;
+      if (d.side === 'z') a.sign([d.at[0] + k * 0.085, y0 + 1.62, d.at[1] + 1.12], 1.0, 0.125, k > 0 ? 'x+' : 'x-', labels.rect(named.indexOf(r)));
+      else a.sign([d.at[0] + 1.12, y0 + 1.62, d.at[1] + k * 0.085], 1.0, 0.125, k > 0 ? 'z+' : 'z-', labels.rect(named.indexOf(r)));
     }
-    a.sign([20.7, y0 + 1.72, -12.27], 0.8, 0.1, 'z+', labels.rect(n));
-    a.sign([21.715, y0 + 1.72, 0], 2.2, 0.275, 'x-', labels.rect(n + 3)).sign([21.715, y0 + 1.42, 0], 2.2, 0.275, 'x-', labels.rect(n + 4));
-    b.sign([floor.x[0] + 0.075, y0 + 2.26, 0], 0.9, 0.115, 'x+', labels.rect(n + 1));
-    b.sign([20.7, y0 + 2.26, floor.z[1] - 0.075], 1.0, 0.125, 'z-', labels.rect(n + 2));
+    for (const [key, [x, up, z], w, high, side, lit] of PLATES) (lit ? b : a).sign([x, y0 + up, z], w, high, side, labels.rect(n + plates.indexOf(key)));
     const flat = new THREE.Mesh(a.build(), new THREE.MeshStandardMaterial({ name: 'Outbreak_Sign', map: labels.texture, roughness: 0.6 }));
     shine = new THREE.Mesh(b.build(), new THREE.MeshBasicMaterial({ name: 'Outbreak_Exit', map: labels.texture, color: 0xb0b0b0 }));
     fx(flat.material);
@@ -67,7 +67,7 @@ export function createQuarters({ episode, place, material, fx }) {
     update(dt, { eye, open, calm }) {
       leaves.update(dt, open);
       place.update(dt, { eye, openness: leaves.openness, calm });
-      if (place.now(1) !== bright) { bright = place.now(1); leaves.shine((d) => { behind.copy(warm).multiplyScalar(bright); return d.rooms.includes('medical') ? behind.add(lantern) : behind; }); }
+      if (place.now(1) !== bright) { bright = place.now(1); leaves.shine((d) => { behind.copy(warm).multiplyScalar(bright); return d.rooms.includes(content.LANTERN) ? behind.add(lantern) : behind; }); }
     },
   };
 }

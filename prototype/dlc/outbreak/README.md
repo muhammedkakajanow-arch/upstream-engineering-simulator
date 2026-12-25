@@ -15,8 +15,9 @@ instruction. ROADMAP, section OUTBREAK. Off by default; the normal web build and
 | Folder | Content |
 |---|---|
 | `index.js` | connects the parts; the simulator calls `open(host)` |
+| `content/levels.js` | the ways to play: chapters of the campaign and Survival; which place each one needs, where its save is, what it hands on |
 | `engine/` | the rules: state, conditions, doors, noise, the one in the corridor (`threat.js`), the others and what they do (`people.js`). Fixed steps, no chance: the same actions give the same course |
-| `content/incident/` | episode 1 as data: people, rooms, doors, things, talks, events, goals; `survival.js`: the same place as «Survival», with rules, people and a save of its own |
+| `content/incident/` | one place with all that belongs to it (`index.js`); in it episode 1 as data: people, rooms, doors, things, talks, events, goals; `survival.js`: the same place as «Survival», with rules, people and a save of its own |
 | `place/` | parts, surfaces and light of rooms as plain data: a level lists what stands where (`content/*/place.js`, `deck.js`), `tools/place/` computes its light |
 | `world/` | the stage: the simulator's platform at night, the quarters, the rooms and things on deck (`deck.js`, `screens.js`), ladders and hatches, who stands where (`people.js`) |
 | `sound/` | what is heard: what reaches the ear (`hear.js`), the sound of a moment (`scene.js`), voices without words (`voice.js`), single sounds (`recipes.js`); only `index.js` knows Web Audio. What a place sounds like is data of the episode (`content/*/sound.js`) |
@@ -24,8 +25,8 @@ instruction. ROADMAP, section OUTBREAK. Off by default; the normal web build and
 | `ui/`, `locales/` | screens and input; every word in English and Russian |
 | `test/` | a player without a screen that walks on the real walking grids and plays the episode to both ends |
 
-A new episode is a new folder in `content/` with its texts in `locales/*/`; the rules know nothing about one story, one illness or
-one enemy. Notes and measurements: `docs/D2.md` (episode 1), `docs/D3.md` (its upgrade, what is finished and what is not).
+A new chapter is a new folder in `content/` with its texts in `locales/*/` and a line in `content/levels.js`; the rules know nothing about one story, one illness or
+one enemy. Notes and measurements: `docs/D2.md` (episode 1), `docs/D3.md` (its upgrade), `docs/D5.md` (campaign).
 
 Borders (kept by `test/boundaries.test.js`): only `host.js` imports the simulator; `engine/` knows neither the picture nor the page;
 `place/` can be used without a screen, `sound/` (except `index.js`) without a loudspeaker; saves go through the store given by the simulator. Synchronization with a newer simulator: `docs/SYNC.md`, only on the owner's command.

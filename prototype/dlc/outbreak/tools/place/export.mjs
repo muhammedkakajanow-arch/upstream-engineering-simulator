@@ -1,13 +1,13 @@
-// Writes the rooms for the light tool: node tools/place/export.mjs <folder>   (see bake.py)
+// Writes the rooms for the light tool: node tools/place/export.mjs <folder> [level]   (see bake.py)
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { buildPlace, printOf } from '../../place/build.js';
 import { grids } from '../../place/volume.js';
-import { doorWidth } from '../../engine/floor.js';
+import { doorWidth, swingOf } from '../../engine/floor.js';
 
 const [, , out, name = 'incident'] = process.argv;
-if (!out) throw new Error('usage: node tools/place/export.mjs <folder>');
+if (!out) throw new Error('usage: node tools/place/export.mjs <folder> [name of the level in content/]');
 mkdirSync(out, { recursive: true });
-const { ROOMS, LAMPS } = await import(`../../content/${name}/place.js`), { EPISODE } = await import(`../../content/${name}/episode1.js`);
+const { ROOMS, LAMPS, HALLS } = await import(`../../content/${name}/place.js`), { EPISODE } = await import(`../../content/${name}/${name === 'incident' ? 'episode1' : 'episode'}.js`);
 const floor = EPISODE.plan.floor, doors = EPISODE.doors.filter((d) => d.zone === 'quarters'), place = buildPlace(ROOMS, doors, floor), { atlas } = place;
 
 // every point of the map: where it is and where it looks
@@ -47,7 +47,7 @@ write('texel_pos', P); write('texel_nor', NN); write('texel_room', space); write
 write('pos', Float32Array.from(pos)); write('col', Float32Array.from(col)); write('tri', Int32Array.from(tri)); write('tri_at', Float32Array.from(triAt)); write('tri_room', Int16Array.from(triRoom));
 writeFileSync(`${out}/place.json`, JSON.stringify({
   print: printOf(place), width: atlas.width, height: atlas.height, floor, lamps: LAMPS,
-  rooms: ROOMS.map((r) => ({ id: r.id, x: r.x, z: r.z, y: (r.floor || floor).y, top: (r.floor || floor).y + (r.floor || floor).height, hall: r.id === 'corridor' || r.id === 'lobby' })), grids: grids(ROOMS, floor),
-  doors: doors.map((d) => ({ id: d.id, at: d.at, side: d.side, w: doorWidth(d), hall: d.rooms.includes('corridor') || d.rooms.includes('lobby') })),
+  rooms: ROOMS.map((r) => ({ id: r.id, x: r.x, z: r.z, y: (r.floor || floor).y, top: (r.floor || floor).y + (r.floor || floor).height, hall: HALLS.includes(r.id) })), grids: grids(ROOMS, floor),
+  doors: doors.map((d) => ({ id: d.id, at: d.at, side: d.side, w: doorWidth(d), swing: swingOf(d), hall: d.rooms.some((r) => HALLS.includes(r)) })),
 }));
 console.log('rooms', ROOMS.length, 'triangles', tri.length / 3, 'map', atlas.width, atlas.height, 'print', printOf(place));

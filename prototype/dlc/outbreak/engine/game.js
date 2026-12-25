@@ -8,7 +8,7 @@
 //          climb                                              true while the player is on a ladder
 //   ep.rules (none: everything stays as it is): how another mode plays the same place, see content/incident/survival.js
 //   events: say, note, item, sound, goal, talk, panel, zone, doors, wedge, spray, watch, trust, tip, climb, power, caught, hurt, winded, rewind, checkpoint, end, ...
-import { hindrance, holds, spaceAt } from './rules.js';
+import { hindrance, holds, pick, spaceAt } from './rules.js';
 import { linksOf, middle } from './graph.js';
 import { createThreat, stepThreat } from './threat.js';
 import { createPerson, enter, stepPerson } from './people.js';
@@ -18,19 +18,19 @@ const copy = (v) => JSON.parse(JSON.stringify(v));
 /** What came later than the first saves: a save without it goes on with the values of a new game. */
 const LATER = ['kit', 'wedges', 'trust', 'people', 'lure', 'watch', 'breath', 'winded', 'health', 'aim', 'left', 'hunt'];
 
-export function newState(ep) {
+export function newState(ep, carry = []) {
   const R = ep.rules || {}, first = ep.start.state || {};
   return {
     format: FORMAT, episode: ep.id, t: 0, minutes: 0,
     zone: ep.start.zone, place: null, at: [...ep.start.at], yaw: ep.start.yaw,
-    flags: {}, items: [], notes: [], marks: {}, values: {}, dropped: {},
+    flags: Object.fromEntries(carry.map((f) => [f, true])), items: [], notes: [], marks: {}, values: {}, dropped: {},
     doors: Object.fromEntries(ep.doors.map((d) => [d.id, { state: d.open ? 'open' : 'closed', free: false }])),
     power: Object.fromEntries(ep.lines.map((l) => [l, true])),
     torch: { on: false, charge: 1 }, hidden: null, seenHiding: false, fan: null,
     threat: createThreat(), contacts: 0, allContacts: 0, rewinds: 0, entries: 0,
     goal: null, done: [], waiting: {}, talk: null, over: null,
     kit: {}, wedges: {}, trust: {}, people: Object.fromEntries(Object.entries(ep.movers || {}).map(([id, d]) => [id, createPerson(d)])), lure: null, watch: null,
-    breath: 1, winded: false, health: R.health || 0, aim: null, left: R.clock || null, hunt: 0, ...copy(first),
+    breath: 1, winded: false, health: R.health || 0, aim: null, left: R.clock || null, hunt: 0, ...copy(first), ...(first.flags ? { flags: { ...copy(first.flags), ...Object.fromEntries(carry.map((f) => [f, true])) } } : {}),
   };
 }
 
@@ -53,8 +53,9 @@ export function readSave(ep, save) {
   } catch (e) { return null; }
 }
 
-export function createGame(ep, saved = null) {
-  let s = (saved && readSave(ep, saved)) || newState(ep);
+/** carry: what an earlier chapter hands on, as flags; only a new game takes it, a save has it already. */
+export function createGame(ep, saved = null, carry = []) {
+  let s = (saved && readSave(ep, saved)) || newState(ep, carry);
   let out = [], stride = 0, held = 0, last = [...s.at], lastSeen = 99;
   let ladder = null, ground = [...s.at]; // the ladder the player is on; where the player last stood on a floor
   let checkpoint = copy(s), asked = -99;
@@ -139,7 +140,7 @@ export function createGame(ep, saved = null) {
       if (e.scene) emit('scene', { id: e.scene });
       if (e.power) { s.power = { ...s.power, ...e.power }; s.fan = null; emit('power', { power: { ...s.power } }); }
       if (e.door) setDoor(e.door, e.open);
-      if (e.threat && !(e.unless && s.threat.mode !== 'away')) startThreat(e.threat, e.calm || 0);
+      if (e.threat === false) s.threat = createThreat(); else if (e.threat && !(e.unless && s.threat.mode !== 'away')) startThreat(e.threat, e.calm || 0);
       if (e.checkpoint) save();
       if (e.note) { if (!s.notes.includes(e.note)) s.notes.push(e.note); emit('note', { id: e.note }); }
       if (e.kit) { s.kit[e.kit] = (s.kit[e.kit] || 0) + (e.n || 1); emit('item', { id: e.kit }); }
@@ -172,6 +173,7 @@ export function createGame(ep, saved = null) {
     if (rules.rescue) { finishRescue(how); return; }
     const known = ep.crew.filter((c) => c.proof && proofOf(c));
     s.over = {
+      ...(ep.tells ? { chapter: ep.id, is: Object.fromEntries(Object.entries(ep.tells).map(([k, list]) => [k, pick(list, s)])), hands: Object.keys(s.flags).filter((f) => ep.hands.includes(f)) } : {}),
       electrician: s.flags.letIn ? 'in' : 'out', count: s.values.count || 'unknown', trace: s.items.includes('tag23'),
       marked: known.filter((c) => s.marks[c.id] === proofOf(c)).length, known: known.length,
       contacts: s.allContacts, rewinds: s.rewinds, minutes: Math.round(s.minutes + s.t / 60), notes: s.notes.length,
@@ -381,7 +383,7 @@ export function createGame(ep, saved = null) {
     company();
     // it costs time, and what one carries for the task lies where it happened
     let lost = null;
-    for (const item of ['part']) if (s.items.includes(item)) { s.items = s.items.filter((i) => i !== item); s.dropped[item] = { zone: s.zone, at: [s.at[0], s.at[1] + 0.3, s.at[2]] }; lost = item; }
+    for (const item of ep.caught.drops) if (s.items.includes(item)) { s.items = s.items.filter((i) => i !== item); s.dropped[item] = { zone: s.zone, at: [s.at[0], s.at[1] + 0.3, s.at[2]] }; lost = item; }
     s.minutes += ep.caught.minutes;
     s.torch.charge = Math.max(ep.torch.floor, s.torch.charge - 0.2);
     s.torch.on = false;
