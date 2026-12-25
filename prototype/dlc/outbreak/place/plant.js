@@ -147,3 +147,90 @@ export const PLANT = {
   suitcase(m, { color = 0x5a2f33 }) { m.box([-0.32, 0.03, -0.12], [0.32, 0.47, 0.12], color, 'plain', { r: 0.035 }); for (const y of [0.13, 0.25, 0.37]) m.box([-0.3, y - 0.008, 0.12], [0.3, y + 0.008, 0.126], color, 'plain', { skip: 'z-' }); m.tube([[-0.08, 0.47, 0], [-0.08, 0.52, 0], [0.08, 0.52, 0], [0.08, 0.47, 0]], 0.01, DARK, 'plain', { sides: 7, bend: 0.02 }); for (const x of [-0.26, 0.26]) m.box([x - 0.02, 0, -0.09], [x + 0.02, 0.05, 0.09], 0x17191a, 'rubber', { r: 0.01 }); },
   jacket(m, { color = 0xc4521f, seed = 1 }) { m.sheet(18, 14, (u, v) => { const a = u * 2 - 1, b = v * 2 - 1, k = max(0, 1 - (a * a * a * a + b * b * b * b)); return [a * 0.36 * (0.85 + 0.15 * sin(v * 7 + seed)), 0.012 + 0.085 * k * (0.45 + 0.55 * sin(u * 9 + seed + sin(v * 6)) ** 2), -b * 0.27 * (0.85 + 0.15 * cos(u * 8 + seed))]; }, 0.72, 0.54, color, 'cloth', { light: false, tint: (u, v) => (abs(v - 0.55) < 0.05 ? 1.5 : 0.7 + 0.3 * sin(u * 9 + seed + sin(v * 6)) ** 2) }); },
 };
+
+/** Machines and steelwork of the module under the deck (level 2). The shapes are free ones: nothing here is a real machine. */
+Object.assign(PLANT, {
+  /** Engine and generator on one frame, along x: the engine to the left, the coupling, the generator, the radiator at the right end. */
+  genset(m, { w = 3.6, d = 1.1, color = 0x4c6b62 }) {
+    const x0 = -w / 2, x1 = w / 2, E = x0 + w * 0.56, z = d / 2;
+    for (const s of [-1, 1]) m.box([x0, 0.06, s * (z - 0.1) - 0.07], [x1, 0.24, s * (z - 0.1) + 0.07], 0x2f383b, 'paint', { r: 0.008 });
+    for (let i = 0; i < 5; i++) m.box([x0 + 0.1 + (i * (w - 0.3)) / 4, 0, -z], [x0 + 0.22 + (i * (w - 0.3)) / 4, 0.08, z], 0x2f383b, 'paint');
+    // block, sump, two rows of covers in a V, the pipes between them
+    m.box([x0 + 0.12, 0.24, -0.3], [E, 0.42, 0.3], 0x3a4a46, 'paint', { r: 0.02 }).box([x0 + 0.08, 0.42, -0.4], [E, 1.02, 0.4], color, 'paint', { r: 0.03, foot: 0.25 });
+    for (const s of [-1, 1]) for (let i = 0; i < 6; i++) { const x = x0 + 0.24 + i * 0.29; m.at(x, 1.02, s * 0.24, 0, () => m.box([-0.125, 0, -0.17], [0.125, 0.22, 0.17], color, 'paint', { r: 0.02 }).box([-0.105, 0.22, -0.14], [0.105, 0.26, 0.14], 0x8d979a, 'steel', { r: 0.01 }), [s * 0.42, 0]); m.tube([[x, 0.72, s * 0.4], [x, 0.72, s * 0.47]], 0.075, 0x2f3d39, 'paint', { sides: 12 }); m.tube([[x, 1.17, s * 0.42], [x, 1.32, s * 0.5], [x, 1.42, s * 0.34]], 0.032, RUST, 'grime', { sides: 7, bend: 0.05 }); }
+    m.tube([[x0 + 0.1, 1.44, 0.3], [E + 0.02, 1.44, 0.3]], 0.07, RUST, 'grime', { sides: 10 }).tube([[x0 + 0.1, 1.44, -0.3], [E + 0.02, 1.44, -0.3]], 0.07, RUST, 'grime', { sides: 10 });
+    m.box([x0 + 0.3, 1.2, -0.12], [E - 0.2, 1.34, 0.12], 0x6d787b, 'steel', { r: 0.03 });
+    // front of the engine: wheels and belt, filters beside it
+    for (const [y, q, r] of [[0.55, 0, 0.17], [0.92, 0.12, 0.09], [0.86, -0.18, 0.11]]) m.at(x0 + 0.06, y, q, 3, () => m.turn(0, 0, [[r, 0], [r, 0.05], [r * 0.4, 0.055], [0, 0.055]], 0x23292b, 'steel', { sides: 18 }), lie);
+    for (let i = 0; i < 3; i++) m.turn(x0 + 0.5 + i * 0.2, 0.52, [[0.06, 0.46], [0.065, 0.5], [0.065, 0.72], [0.05, 0.75], [0, 0.755]], [0xb9b3a2, 0x9d3b2c, 0xb9b3a2][i], 'plain', { sides: 14 });
+    // coupling and generator
+    m.at(E, 0.76, 0, 1, () => m.turn(0, 0, [[0.36, 0], [0.4, 0.03], [0.4, 0.14], [0.45, 0.18], [0.45, w * 0.3], [0.4, w * 0.32], [0.28, w * 0.335], [0, w * 0.335]], 0x59686c, 'paint', { sides: 24 }), lie);
+    m.box([E + 0.3, 1.18, -0.24], [E + w * 0.27, 1.5, 0.24], 0x59686c, 'paint', { r: 0.015 }).box([E + 0.36, 1.22, 0.24], [E + w * 0.25, 1.46, 0.246], 0x6b7a7e, 'paint'); danger(m, E + w * 0.15, 1.31, 0.247, 0.06);
+    for (let i = 0; i < 9; i++) m.box([E + 0.36 + i * 0.075, 0.42, 0.42], [E + 0.385 + i * 0.075, 0.78, 0.455], 0x3a4548, 'paint');
+    // radiator with its guard
+    m.box([x1 - 0.16, 0.24, -z + 0.02], [x1 - 0.02, 1.62, z - 0.02], 0x3a4548, 'paint', { r: 0.012 }); for (let i = 0; i < 12; i++) m.box([x1 - 0.02, 0.34 + i * 0.1, -z + 0.08], [x1 - 0.008, 0.37 + i * 0.1, z - 0.08], 0x8d979a, 'steel');
+    m.tube([[x0 + 0.4, 1.5, 0], [x1 - 0.3, 1.58, 0], [x1 - 0.12, 1.5, 0]], 0.045, 0x20272a, 'rubber', { sides: 9, bend: 0.06 });
+  },
+  /** Pipe for the fumes with its cloth of insulation, from the engine up and out through the wall. */
+  exhaust(m, { h = 1.1, run = 1.0 }) { m.tube([[0, 0, 0], [0, h, 0], [0, h, -run]], 0.13, 0x9b9484, 'cloth', { sides: 14, bend: 0.16 }); for (const y of [0.12, h * 0.5]) m.tube([[0, y, 0], [0, y + 0.03, 0]], 0.142, STEEL, 'steel', { sides: 14 }); for (const z of [-run * 0.45, -run * 0.85]) m.tube([[0, h, z], [0, h, z - 0.03]], 0.142, STEEL, 'steel', { sides: 14 }); },
+  /** Upright vessel for air, on a ring of steel. */
+  receiver(m, { r = 0.36, h = 2.0, color = 0x5c7f93 }) {
+    m.turn(0, 0, [[r * 0.8, 0], [r * 0.8, 0.22], [r * 0.6, 0.23]], 0x39464b, 'paint', { sides: 20 }).turn(0, 0, [[0.05, 0.16], [r * 0.7, 0.24], [r, 0.42], [r, h - 0.24], [r * 0.72, h - 0.07], [0.06, h]], color, 'paint', { sides: 24 });
+    m.box([-0.08, 1.05, r - 0.01], [0.08, 1.16, r + 0.012], WHITE, 'plain'); m.tube([[0, h - 0.02, 0], [0, h + 0.14, 0], [0, h + 0.14, -0.26]], 0.03, STEEL, 'steel', { sides: 8, bend: 0.04 }); gauge(m, 0, 1.42, r, 0.075, 0.9);
+  },
+  /** Compressor: a block with two heads, motor and belt guard. */
+  compressor(m, { color = 0x6b7f8a }) {
+    m.box([-0.8, 0.04, -0.42], [0.8, 0.18, 0.42], 0x2f383b, 'paint', { r: 0.01 }).box([-0.72, 0.18, -0.26], [-0.12, 0.66, 0.26], color, 'paint', { r: 0.03 });
+    for (const x of [-0.58, -0.26]) { m.turn(x, 0, [[0.12, 0.64], [0.12, 1.08], [0.14, 1.1], [0.14, 1.2], [0, 1.22]], color, 'paint', { sides: 14 }); for (let i = 0; i < 6; i++) m.turn(x, 0, [[0.12, 0.7 + i * 0.06], [0.175, 0.705 + i * 0.06], [0.175, 0.72 + i * 0.06], [0.12, 0.725 + i * 0.06]], 0x8a9599, 'steel', { sides: 14 }); }
+    m.tube([[-0.58, 1.22, 0], [-0.58, 1.38, 0], [-0.26, 1.38, 0], [-0.26, 1.22, 0]], 0.026, 0xa06a3c, 'steel', { sides: 8, bend: 0.06 });
+    m.at(0.16, 0.42, 0, 1, () => m.turn(0, 0, [[0, 0], [0.2, 0], [0.22, 0.02], [0.22, 0.5], [0.18, 0.55], [0, 0.55]], 0x3b5f86, 'paint', { sides: 20 }), lie); for (let i = 0; i < 7; i++) m.at(0.24, 0.42, 0, 0, () => m.box([0, 0.2, -0.012 - 0.0], [0.4, 0.245, 0.012], 0x3b5f86, 'paint'), [i * 0.45 - 1.35, 0]);
+    m.box([-0.1, 0.18, -0.36], [0.12, 0.92, 0.36], YELLOW, 'paint', { r: 0.04 }); for (let i = 0; i < 6; i++) m.box([0.12, 0.3 + i * 0.09, -0.26], [0.126, 0.33 + i * 0.09, 0.26], 0x23292b, 'plain');
+    gauge(m, -0.42, 0.52, 0.262, 0.05, -0.6);
+  },
+  /** Pump and motor on a frame, along x, with flanged pipes that go up. */
+  pump(m, { color = 0x3f6f8a, up = 1.7 }) {
+    m.box([-0.82, 0.02, -0.3], [0.82, 0.16, 0.3], 0x2f383b, 'paint', { r: 0.01 });
+    m.at(-0.5, 0.48, -0.16, 0, () => m.turn(0, 0, [[0.05, -0.02], [0.26, 0], [0.3, 0.05], [0.3, 0.24], [0.26, 0.29], [0.05, 0.31]], color, 'paint', { sides: 22 }), lie).box([-0.6, 0.16, -0.12], [-0.4, 0.3, 0.12], color, 'paint');
+    m.tube([[-0.2, 0.48, 0], [0.02, 0.48, 0]], 0.045, STEEL, 'steel', { sides: 10 }).box([-0.17, 0.3, -0.14], [-0.02, 0.62, 0.14], YELLOW, 'paint', { r: 0.03 });
+    m.at(0.02, 0.48, 0, 1, () => m.turn(0, 0, [[0, 0], [0.2, 0], [0.235, 0.03], [0.235, 0.62], [0.19, 0.7], [0, 0.7]], 0x55666c, 'paint', { sides: 20 }), lie).box([0.2, 0.16, -0.17], [0.6, 0.28, 0.17], 0x55666c, 'paint').box([0.26, 0.68, -0.1], [0.52, 0.84, 0.1], 0x55666c, 'paint', { r: 0.01 });
+    const P = (x, z) => { m.tube([[x, 0.66, z], [x, up, z]], 0.07, color, 'paint', { sides: 12, ends: false }); for (const y of [0.82, 1.24]) m.turn(x, z, [[0.07, y], [0.125, y], [0.125, y + 0.05], [0.07, y + 0.05]], STEEL, 'steel', { sides: 14 }); };
+    P(-0.5, 0);
+  },
+  /** The round pipe that reaches down into the sea, and the head of the pump in it. */
+  caisson(m, { r = 0.42, h = 2.7 }) {
+    m.turn(0, 0, [[r + 0.06, 0], [r + 0.06, 0.06], [r, 0.07], [r, 1.0], [r + 0.08, 1.01], [r + 0.08, 1.08], [0.3, 1.09]], 0x7f8f5a, 'paint', { sides: 26 }); for (let i = 0; i < 12; i++) { const a = (i / 12) * 2 * PI; m.turn((r + 0.045) * cos(a), (r + 0.045) * sin(a), [[0.018, 1.08], [0.018, 1.12], [0, 1.12]], STEEL, 'steel', { sides: 6 }); }
+    m.turn(0, 0, [[0.2, 1.08], [0.2, 1.3], [0.25, 1.32], [0.25, 1.94], [0.2, 2.0], [0, 2.02]], 0x3f6f8a, 'paint', { sides: 22 }); m.tube([[0.2, 1.2, 0], [0.62, 1.2, 0], [0.62, h, 0]], 0.085, 0x3f6f8a, 'paint', { sides: 12, bend: 0.12 }).box([-0.1, 1.45, 0.24], [0.1, 1.62, 0.33], 0x55666c, 'paint', { r: 0.01 });
+  },
+  /** A tank that lies on two saddles, along x, with a glass for its level. */
+  tank(m, { w = 2.5, r = 0.75, color = 0x8c8468 }) {
+    const y = r + 0.42; m.at(-w / 2, y, 0, 1, () => m.turn(0, 0, [[0.05, -0.04], [r * 0.7, 0.02], [r, 0.2], [r, w - 0.2], [r * 0.7, w - 0.02], [0.05, w + 0.04]], color, 'paint', { sides: 30 }), lie);
+    for (const x of [-w * 0.3, w * 0.3]) m.box([x - 0.08, 0, -r * 0.8], [x + 0.08, 0.62, r * 0.8], 0x39464b, 'paint', { r: 0.01 });
+    m.tube([[-w * 0.38, y - r * 0.6, r * 0.82], [-w * 0.38, y - r * 0.6, r + 0.08], [-w * 0.38, y + r * 0.5, r + 0.08], [-w * 0.38, y + r * 0.5, r * 0.86]], 0.014, 0xb9d2c4, 'plain', { sides: 7, bend: 0.03 });
+    m.turn(0, 0, [[0.2, y + r - 0.03], [0.2, y + r + 0.07], [0.25, y + r + 0.07], [0.25, y + r + 0.11], [0, y + r + 0.12]], STEEL, 'steel', { sides: 18 }); plate(m, 0.1, y + 0.1, r + 0.004, 0.5, 0.16, 0xd9d2bd);
+    m.tube([[w * 0.32, y - r, 0], [w * 0.32, 0.2, 0], [w * 0.32, 0.2, r + 0.1], [w * 0.32, 0.9, r + 0.1]], 0.04, 0x8f6b3a, 'paint', { sides: 9, bend: 0.08 });
+  },
+  /** Door of steel that keeps water out, with levers all round and a wheel; stands in its frame on a wall, both sides alike. */
+  hatchdoor(m, { w = 1.05, h = 2.05, color = 0x6f7f84, thick = 0.05 }) {
+    m.box([-w / 2 - 0.1, 0, 0], [-w / 2, h + 0.1, 0.07], 0x55636a, 'paint', { r: 0.008 }).box([w / 2, 0, 0], [w / 2 + 0.1, h + 0.1, 0.07], 0x55636a, 'paint', { r: 0.008 }).box([-w / 2, h, 0], [w / 2, h + 0.1, 0.07], 0x55636a, 'paint', { r: 0.008 }).box([-w / 2, 0, 0], [w / 2, 0.1, 0.09], 0x55636a, 'paint', { r: 0.008 });
+    m.box([-w / 2 + 0.01, 0.11, 0.0], [w / 2 - 0.01, h - 0.01, thick], color, 'paint', { r: 0.02, foot: 0.3 }).box([-w / 2 + 0.16, 0.3, thick], [w / 2 - 0.16, 0.36, thick + 0.03], color, 'paint').box([-w / 2 + 0.16, 1.02, thick], [w / 2 - 0.16, 1.08, thick + 0.03], color, 'paint');
+    for (const s of [-1, 1]) for (const y of [0.4, 1.05, 1.7]) m.at(s * (w / 2 - 0.02), y, thick + 0.02, 0, () => m.box([-0.1, -0.018, 0], [0.1, 0.018, 0.028], 0x9aa3a6, 'steel', { r: 0.006 }), [0, 0.5 * s]);
+    m.at(0, 1.38, thick + 0.1, 0, () => wheel(m, 0.17, 0x9c2f24));
+  },
+  /** Outside of the module: sheets with ribs, its frame, the hangers to the deck above. */
+  shell(m, { x = [-5.16, 5.16], z = [-8.46, 8.46], h = 2.86, color = 0x8b9396, up = 1.4 }) {
+    const [x0, x1] = x, [z0, z1] = z;
+    m.box([x0, -0.12, z0], [x1, h, z1], color, 'paint', { foot: 0.35 });
+    const rib = (p, q) => m.box(p, q, 0x7b8487, 'paint', { skip: 'y-y+' });
+    for (let i = 0; i <= Math.round((z1 - z0) / 0.42); i++) { const q = z0 + 0.05 + i * ((z1 - z0 - 0.1) / Math.round((z1 - z0) / 0.42)); rib([x1, -0.1, q - 0.04], [x1 + 0.045, h - 0.05, q + 0.04]); rib([x0 - 0.045, -0.1, q - 0.04], [x0, h - 0.05, q + 0.04]); }
+    for (let i = 0; i <= Math.round((x1 - x0) / 0.42); i++) { const q = x0 + 0.05 + i * ((x1 - x0 - 0.1) / Math.round((x1 - x0) / 0.42)); if (abs(q + 0.0) < 0.75) continue; rib([q - 0.04, -0.1, z1], [q + 0.04, h - 0.05, z1 + 0.045]); rib([q - 0.04, -0.1, z0 - 0.045], [q + 0.04, h - 0.05, z0]); }
+    for (const [a, b] of [[x0 - 0.06, z0 - 0.06], [x1 - 0.1, z0 - 0.06], [x0 - 0.06, z1 - 0.1], [x1 - 0.1, z1 - 0.1]]) m.box([a, -0.3, b], [a + 0.16, h + up, b + 0.16], YELLOW, 'paint', { r: 0.01 });
+    for (const q of [z0 * 0.5, 0, z1 * 0.5]) for (const s of [x0 - 0.06, x1 - 0.1]) m.box([s, -0.3, q - 0.08], [s + 0.16, h + up, q + 0.08], YELLOW, 'paint');
+    for (const s of [x0, x1 - 0.3]) m.box([s, -0.36, z0], [s + 0.3, -0.12, z1], 0x39464b, 'paint'); for (let i = 0; i < 7; i++) m.box([x0, -0.34, z0 + 0.4 + (i * (z1 - z0 - 1)) / 6], [x1, -0.14, z0 + 0.6 + (i * (z1 - z0 - 1)) / 6], 0x39464b, 'paint');
+  },
+  /** Grille for air in the wall of the module. */
+  louver(m, { w = 1.4, h = 1.0 }) { m.box([-w / 2, 0, 0], [w / 2, h, 0.03], 0x2b3336, 'paint'); const n = round(h / 0.09); for (let i = 0; i < n; i++) m.at(0, 0.05 + (i * (h - 0.06)) / n, 0.03, 0, () => m.box([-w / 2 + 0.03, 0, 0], [w / 2 - 0.03, 0.075, 0.01], 0x89939a, 'paint'), [0.5, 0]); for (const s of [-1, 1]) m.box([s * (w / 2) - 0.03, -0.03, 0], [s * (w / 2) + 0.03, h + 0.03, 0.08], 0x7b8487, 'paint'); },
+  /** Telephone against the wind: a hood with the handset in it. */
+  hoodphone(m) { m.box([-0.26, 0.0, 0], [0.26, 0.62, 0.02], YELLOW, 'paint').box([-0.28, 0, 0], [-0.26, 0.62, 0.3], YELLOW, 'paint').box([0.26, 0, 0], [0.28, 0.62, 0.3], YELLOW, 'paint').box([-0.28, 0.62, 0], [0.28, 0.64, 0.32], YELLOW, 'paint').box([-0.12, 0.12, 0.02], [0.12, 0.46, 0.12], 0x23292b, 'plain', { r: 0.012 }).tube([[-0.05, 0.4, 0.15], [-0.05, 0.2, 0.15]], 0.022, 0x15181a, 'plain', { sides: 9 }); for (let i = 0; i < 9; i++) m.box([0.02 + (i % 3) * 0.03, 0.28 - ((i / 3) | 0) * 0.035, 0.12], [0.04 + (i % 3) * 0.03, 0.3 - ((i / 3) | 0) * 0.035, 0.126], 0xb9b3a2, 'plain'); light(m, 0.07, 0.38, 0.12, 'green', 0.01); },
+  /** Mask of a welder, thrown down. */
+  weldmask(m) { m.sheet(12, 10, (u, v) => { const a = (u - 0.5) * 2.4; return [0.12 * sin(a), v * 0.3, 0.12 * cos(a) - 0.05 * (v - 0.5) ** 2]; }, 0.28, 0.3, 0x23292b, 'plain', { light: false, both: true }).box([-0.055, 0.17, 0.112], [0.055, 0.215, 0.122], 0x0f2a1c, 'plain'); },
+});

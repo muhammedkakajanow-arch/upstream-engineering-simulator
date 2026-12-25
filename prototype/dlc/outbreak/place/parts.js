@@ -371,7 +371,16 @@ Object.assign(PARTS, {
     m.box([-0.25, 0.1, -0.3], [0.25, 0.3, 0.3], color, 'leather', { r: 0.03, foot: 0.4 }).box([-0.235, 0.29, -0.2], [0.235, 0.43, 0.35], color, 'leather', { r: 0.055 }).at(0, 0.3, -0.31, 0, () => m.box([-0.25, 0, -0.07], [0.25, 0.56, 0.08], color, 'leather', { r: 0.06 }), [-0.16, 0]);
     for (const x of [-0.31, 0.31]) for (const z of [-0.28, 0.26]) m.tube([[x, 0, z], [x, 0.08, z]], 0.018, DARK, 'paint', { sides: 7 });
   },
-  clock(m, {}) { m.at(0, 0, 0, 0, () => m.turn(0, 0, [[0.14, 0], [0.145, 0.015], [0.135, 0.03], [0.128, 0.024], [0, 0.022]], 0x2a3236, 'plain', { sides: 24 }), [Math.PI / 2, 0]); },
+  /** time: [hours, minutes] the hands stand at. */
+  clock(m, { time = [11, 52] }) {
+    const hand = (turn, r, w) => { const a = turn * Math.PI * 2, [x, z] = [Math.sin(a), -Math.cos(a)]; m.tube([[-x * 0.02, 0.028, -z * 0.02], [x * r, 0.028, z * r]], w, 0x15181a, 'plain', { sides: 4 }); };
+    m.at(0, 0, 0, 0, () => {
+      m.turn(0, 0, [[0.14, 0], [0.145, 0.015], [0.135, 0.03], [0.128, 0.022]], 0x2a3236, 'plain', { sides: 24 }).turn(0, 0, [[0.129, 0.023], [0, 0.0231]], 0xe9e6da, 'plain', { sides: 24 });
+      for (let i = 0; i < 12; i++) { const a = (i * Math.PI) / 6, [x, z] = [Math.sin(a), -Math.cos(a)], r = i % 3 ? 0.108 : 0.098; m.tube([[x * r, 0.024, z * r], [x * 0.119, 0.024, z * 0.119]], i % 3 ? 0.002 : 0.0035, 0x2a3236, 'plain', { sides: 4 }); }
+      hand((time[0] + time[1] / 60) / 12, 0.062, 0.0045);
+      hand(time[1] / 60, 0.098, 0.003);
+    }, [Math.PI / 2, 0]);
+  },
   shelfboard(m, { w = 1.4, d = 0.22 }) { m.box([-w / 2, 0, 0], [w / 2, 0.022, d], WHITE, 'paint', { r: 0.005 }); for (const x of [-w / 2 + 0.12, w / 2 - 0.12]) m.box([x - 0.012, -0.12, 0], [x + 0.012, 0, 0.02], STEEL, 'steel').box([x - 0.008, -0.02, 0.02], [x + 0.008, 0, d - 0.04], STEEL, 'steel'); },
 });
 Object.assign(PARTS, PLANT);

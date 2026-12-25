@@ -4,7 +4,8 @@
 //   npm run build:outbreak && USE_DIST=dist-outbreak node dlc/outbreak/check_game.cjs [phone|desktop] [folder for pictures]
 //   PART=a (to the power board), PART=b (from the comms cabinet to the end), PART=c (up a ladder), PART=d (down again, both cameras, the crane),
 //   PART=e (the people and the view from behind), PART=f, PART=g (the rooms of the quarters: light, what can be seen, what it costs; g also without power),
-//   PART=h (control room, switch room and the decks), PART=i (cameras, searching, wedges, whoever comes along), PART=j (the second mode, «Survival»); L=en, Q=medium
+//   PART=h (control room, switch room and the decks), PART=i (cameras, searching, wedges, whoever comes along), PART=j (the second mode, «Survival»),
+//   PART=k (chapter 2: from the start page down to the valve), PART=l (chapter 2: who walks there, the diesel, the end, back to chapter 1); L=en, Q=medium
 const { start, ok, parts, phone, failed } = require('../../tools/check_kit.cjs');
 
 (async () => {
@@ -17,7 +18,7 @@ const { start, ok, parts, phone, failed } = require('../../tools/check_kit.cjs')
   const S = () => p.evaluate(() => { const O = window.__USE_APP.outbreak, s = O.game && O.game.state; return s && { zone: s.zone, place: s.place, at: s.at, goal: s.goal, items: s.items, notes: s.notes, flags: Object.keys(s.flags).filter((k) => s.flags[k]), hidden: s.hidden, torch: s.torch.on, contacts: s.contacts, target: O.game.target(), shown: O.ui.shown }; });
   const put = async (at, yaw, zone) => { await p.evaluate(([a, y, z]) => { const O = window.__USE_APP.outbreak; if (z) O.game.state.zone = z; O.put(a, y); }, [at, yaw, zone]); await p.waitForTimeout(500); };
   const shown = (k) => t.until((x) => window.__USE_APP.outbreak.ui.shown === x, 8000, k);
-  const holds = (f, ms = 12000) => t.until(new Function('const O = window.__USE_APP.outbreak, s = O.game.state; return Boolean(' + f + ')'), ms);
+  const holds = (f, ms = 12000) => t.until(new Function('const O = window.__USE_APP.outbreak, s = O && O.game && O.game.state; return Boolean(s && (' + f + '))'), ms); // no game while another place is loaded
   /** Presses the button of the game the way a finger or the key does. */
   const use = async (ms = 60) => { if (phone) { await p.evaluate(() => document.querySelector('.addon-root [data-act="use"]').dispatchEvent(new PointerEvent('pointerdown', { pointerId: 7, bubbles: true }))); await p.waitForTimeout(ms); await p.evaluate(() => document.querySelector('.addon-root [data-act="use"]').dispatchEvent(new PointerEvent('pointerup', { pointerId: 7, bubbles: true }))); } else { await p.keyboard.down('e'); await p.waitForTimeout(ms); await p.keyboard.up('e'); } };
   /** The sound of the game: f gets n = { state, levels, room, danger, speaks }. */
@@ -36,7 +37,7 @@ const { start, ok, parts, phone, failed } = require('../../tools/check_kit.cjs')
   ok('the start page of the game is ready', await enter(), t.errors);
   await fits('start');
   await tap('[data-act="new"]');
-  const todo = parts('a,b,c,d,e,f,g,h,i,j');
+  const todo = parts('a,b,c,d,e,f,g,h,i,j,k,l');
   if (todo.includes('a')) await first();
   if (todo.includes('b')) await second();
   if (todo.includes('c') || todo.includes('d')) await ladders();
@@ -46,6 +47,8 @@ const { start, ok, parts, phone, failed } = require('../../tools/check_kit.cjs')
   if (todo.includes('h')) await decks();
   if (todo.includes('i')) await react();
   if (todo.includes('j')) await survival();
+  if (todo.includes('k')) await below();
+  if (todo.includes('l')) await belowEnd();
   ok('no errors', t.errors.length === 0 && !(await p.evaluate(() => window.__USE_DIAG.addonError)), [t.errors, await p.evaluate(() => window.__USE_DIAG.addonError)]);
   console.log(failed() ? failed() + ' failed' : 'all checks passed');
   process.exit(failed() ? 1 : 0);
@@ -218,10 +221,143 @@ const { start, ok, parts, phone, failed } = require('../../tools/check_kit.cjs')
   ok('nothing piles up on the way', last.geometries <= first.geometries + 14 && last.textures <= first.textures + 3, [first, last]);
   }
   // the place answers (D3.4b): the cameras, what can be searched, a wedge under a door, somebody who comes along
+  /** Chapter 2 from the start page: it is open for whoever has finished the first. */
+  async function toBelow() {
+  await leave();
+  await t.ready('onshore');
+  await p.evaluate(() => localStorage.setItem('use.dlc.outbreak', JSON.stringify({ ...JSON.parse(localStorage.getItem('use.dlc.outbreak') || '{}'), best: { electrician: 'in', count: '23', trace: true } })));
+  ok('the start page again', await enter());
+  ok('with a result of chapter 1 it offers chapter 2', await p.evaluate(() => [...document.querySelectorAll('.addon-root .ob-mode')].filter((m) => m.querySelector('[data-act="new"]')).map((m) => m.dataset.mode).join()) === 'investigation,below,survival');
+  await fits('chapters');
+  await tap('[data-mode="below"] [data-act="new"]');
+  ok('chapter 2 begins on the lower deck', await t.until(() => { const O = window.__USE_APP.outbreak, s = O.game && O.game.state; return Boolean(s && s.episode === 'below-1' && s.place === 'lower' && s.goal === 'toHatch'); }, 40000) && await clear(), await S());
+  }
+  /** Holds the button until f is true: pictures without a graphics chip are slower than the time of the game. */
+  async function work(f, ms = 40000) {
+  const button = (type) => p.evaluate((n) => document.querySelector('.addon-root [data-act="use"]').dispatchEvent(new PointerEvent(n, { pointerId: 7, bubbles: true })), type);
+  if (phone) await button('pointerdown'); else await p.keyboard.down('e');
+  const done = await holds(f, ms);
+  if (phone) await button('pointerup'); else await p.keyboard.up('e');
+  return done;
+  }
+  function costs() { return p.evaluate(() => { const D = window.__USE_DIAG.perf, m = window.__USE_APP.scene.memory; return { calls: D.calls, triangles: D.triangles, geometries: m.geometries, textures: m.textures }; }); }
+  async function below() {
+  await toBelow();
+  const push = await pusher(), top = { calls: 0, triangles: 0 }, far = { calls: 0, triangles: 0 }, F = -4.4;
+  const y = (f, ms = 25000) => t.until(new Function('const O = window.__USE_APP.outbreak, w = O.director.walker, s = O.game.state; return Boolean(' + f + ')'), ms);
+  const look = async (list, most, zone) => { for (const [name, at, yaw] of list) { await put(at, yaw, zone); await t.shot('below-' + name); const c = await costs(); most.calls = Math.max(most.calls, c.calls); most.triangles = Math.max(most.triangles, c.triangles); } };
+  await put([20.5, 0, -2.52], Math.PI);
+  ok('the ladder in the open hatch', (await S()).target?.id === 'l-hatch', await S());
+  await use();
+  await y('w.ride && w.ride.phase === "climb"');
+  await push(-1);
+  ok('down it to the walkway below the deck', await y('!w.ride && Math.abs(w.y + 4.4) < 0.05'), await S());
+  await push(0);
+  ok('the way leads to the module', await holds('s.place === "under" && s.goal === "toNorth"'), await S());
+  await look([['walkway', [19.3, F, -6], 2.6], ['south', [19.3, F, 8.5], 0.3], ['north', [16.0, F, -10.3], 1.57]], far, 'deck');
+  await put([11.0, F, -9.7], Math.PI);
+  await use();
+  ok('the telephone at the door asks for a name', await shown('talk'), await S());
+  await fits('below-hood');
+  ok('and the door opens', await options('not', 'go') && await holds('s.flags.northOpen'), await S());
+  await put([12.0, F, -9.5], Math.PI);
+  await use();
+  ok('into the passage', await holds('s.zone === "quarters" && s.place === "trunk"') && await clear(), await S());
+  await put([12.0, F, 2.6], -1.57);
+  ok('one can knock', (await S()).target?.id === 's-knock', await S());
+  ok('and is let in', await work('s.flags.knocked'), await S());
+  await put([13.3, F, 2.6], -0.5);
+  await holds('s.place === "duty"');
+  await use();
+  ok('Brandt tells what is to be done', await options('diesel', 'ok') && await holds('s.flags["met:brandt"] && s.goal === "toWheel"'), await S());
+  await put([13.6, F, 3.8], Math.PI);
+  await use();
+  ok('the list of the shift has six names', await shown('board') && await p.evaluate(() => document.querySelectorAll('.addon-root [data-person]').length) === 6, await S());
+  await fits('below-list');
+  await tap('[data-act="ok"]');
+  await look([['duty', [13.2, F, 4.1], -0.8], ['trunk', [12.0, F, -7.0], Math.PI], ['generator', [10.6, F, -3.2], 0.6], ['electrical', [10.4, F, -1.6], 2.2], ['workshop', [10.6, F, 4.0], 0.9], ['tank', [13.4, F, -5.6], -0.9], ['compressor', [13.4, F, -1.4], -0.9], ['pumps', [7.6, F, 7.6], -1.35]], top, 'quarters');
+  ok('the rooms are light enough for a phone: at most 100 draw calls and 150 000 triangles', top.calls > 3 && top.calls <= 100 && top.triangles <= 150000, top);
+  // the valve below the walkway
+  await p.evaluate(() => { const O = window.__USE_APP.outbreak, s = O.game.state; O.game.state.items.push('wheel'); s.flags.southOpen = true; });
+  await put([14.6, F, 10.43], Math.PI, 'deck');
+  ok('the ladder to the valve', (await S()).target?.id === 'l-valve', await S());
+  await fits('below-ladder');
+  await use();
+  await y('w.ride && w.ride.phase === "climb"');
+  await push(-1);
+  ok('leads down to it', await y('!w.ride && Math.abs(w.y + 10) < 0.05'), await S());
+  await push(0);
+  await look([['valve', [15.6, -10, 12.5], 1.4]], far, 'deck');
+  ok('and so are the walkways: at most 110 and 330 000', far.calls > 3 && far.calls <= 110 && far.triangles <= 330000, far);
+  await put([14.6, -10, 12.6], 1.57);
+  ok('the wheel fits', (await S()).target?.id === 's-valve', await S());
+  ok('and opens the fuel', await work('s.flags.fuel && s.goal === "toAir" && !s.items.includes("wheel")'), await S());
+  await leave();
+  ok('back in the simulator', await t.ready('onshore') && await p.evaluate(() => !document.querySelector('.addon-root') && !window.__USE_APP.outbreak));
+  ok('chapter 2 goes on where it was, and chapter 1 has kept its result', await enter() && await tap('[data-mode="below"] [data-act="continue"]') && await holds('s.episode === "below-1" && s.flags.fuel && s.place === "valve"', 40000) && await p.evaluate(() => JSON.parse(localStorage.getItem('use.dlc.outbreak')).best.electrician === 'in'), await S());
+  await leave();
+  ok('the simulator again', await t.ready('onshore'), t.errors);
+  }
+  async function belowEnd() {
+  await toBelow();
+  const F = -4.4, first = await costs();
+  await p.evaluate(() => { Object.assign(window.__USE_APP.outbreak.game.state.flags, { knocked: true, northOpen: true, southOpen: true, 'met:brandt': true, 'calm:demir': true, 'told:bell': true }); });
+  await put([13.6, F, 3.4], -0.9, 'quarters');
+  ok('while one is with the shift, somebody begins to walk in the passage', await holds('s.threat.mode !== "away"', 40000), await S());
+  await put([12.0, F, 1.25], -1.57);
+  await use();
+  ok('the telephone in the passage rings in any room', await options('tank', 'go') && await holds('s.fan && s.t > 0'), await S());
+  await p.evaluate(() => { const O = window.__USE_APP.outbreak, s = O.game.state; Object.assign(s.threat, { mode: 'chase', x: 12.0, z: -1.2, room: 'trunk', calm: 0 }); O.put([12.0, -4.4, 0.6], 0); });
+  await p.waitForTimeout(350);
+  await t.shot('below-chase');
+  ok('being caught costs time', await shown('caught') && (await S()).contacts === 1, await S());
+  await fits('below-caught');
+  await tap('[data-act="ok"]');
+  ok('waking up with the shift', await holds('s.place === "duty"') && await clear(), await S());
+  // the diesel
+  await p.evaluate(() => { const s = window.__USE_APP.outbreak.game.state; Object.assign(s.flags, { fuel: true, air: true, barred: true }); });
+  await put([10.0, F, -4.2], 0.4);
+  await p.waitForTimeout(700);
+  const dark = await light();
+  await put([10.4, F, -6.75], 0);
+  ok('the lever of the diesel', (await S()).target?.id === 's-start2', await S());
+  ok('it runs, and the lamps burn', await work('s.flags.running && s.power.light'), await S());
+  await put([10.0, F, -4.2], 0.4);
+  await p.waitForTimeout(1500);
+  const bright = await light();
+  ok('the room is much brighter with them', bright > dark * 1.5, [dark, bright]);
+  await t.shot('below-lit');
+  await put([8.6, F, -0.9], 1.57);
+  await use();
+  ok('the panel offers four lines', await shown('power') && await p.evaluate(() => document.querySelectorAll('.addon-root [data-line]').length) === 4, await S());
+  await fits('below-power');
+  ok('two of them get power', await tap('[data-line="radio"]') && await tap('[data-line="heli"]') && await tap('[data-act="apply"]') && await holds('s.flags.power && s.power.radio && !s.power.crane && s.goal === "toBrandt"'), await S());
+  await put([13.3, F, 2.6], -0.5);
+  await holds('s.place === "duty"');
+  await use();
+  ok('Brandt asks who stays below', await shown('talk'), await S());
+  await fits('below-final');
+  ok('the end of the chapter', await options('novy', 'yes') && await shown('end'), await S());
+  ok('tells what has become of everybody', await p.evaluate(() => { const l = [...document.querySelectorAll('.addon-root .ob-facts li')].map((e) => e.textContent); return l.length >= 5 && l.every((x) => x.length > 3 && !/[{}]|undefined/.test(x)) && [...document.querySelectorAll('.addon-root .ob-card p')].every((e) => e.textContent.length > 3); }), await p.evaluate(() => document.querySelector('.addon-root .ob-card').textContent));
+  await fits('below-end');
+  ok('the result is kept for the next chapter', await p.evaluate(() => { const b = JSON.parse(localStorage.getItem('use.dlc.outbreak')).below; return b.best && b.best.is.stays === 'novy' && b.best.hands.includes('line:radio') && b.save === null; }), await p.evaluate(() => localStorage.getItem('use.dlc.outbreak')));
+  // from one place to the other and back: nothing of the first stays in the memory of the pictures
+  await tap('[data-act="modes"]');
+  await tap('[data-mode="investigation"] [data-act="new"]');
+  ok('chapter 1 stands again at once', await holds('s.episode !== "below-1" && s.place === "jetty"', 40000) && await clear(), await S());
+  await leave();
+  await t.ready('onshore');
+  ok('and so does chapter 2', await enter() && await tap('[data-mode="below"] [data-act="new"]') && await holds('s.episode === "below-1" && s.place === "lower"', 40000) && await clear(), await S());
+  await p.waitForTimeout(800);
+  const last = await costs();
+  ok('nothing is left behind in the memory of the pictures', last.geometries <= first.geometries + 6 && last.textures <= first.textures + 4, [first, last]);
+  await leave();
+  ok('the simulator again', await t.ready('onshore'), t.errors);
+  }
   async function survival() {
   await leave();
   ok('the start page again', await t.ready('onshore') && await enter());
-  ok('it offers both ways to play', await p.evaluate(() => [...document.querySelectorAll('.addon-root .ob-mode')].map((m) => m.dataset.mode).join()) === 'investigation,survival');
+  ok('it offers both ways to play', await p.evaluate(() => [...document.querySelectorAll('.addon-root .ob-mode')].map((m) => m.dataset.mode).join()) === 'investigation,below,survival');
   const before = await p.evaluate(() => JSON.parse(localStorage.getItem('use.dlc.outbreak') || '{}').save || null);
   await tap('[data-mode="survival"] [data-act="new"]');
   ok('Survival begins in the control room with a clock that runs', await holds('s.episode === "incident-1-survival" && s.place === "control" && s.left < 599 && s.left > 560') && await clear(), await S());

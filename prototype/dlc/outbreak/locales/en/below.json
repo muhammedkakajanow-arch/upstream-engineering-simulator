@@ -1,0 +1,442 @@
+{
+ "title": "Below the Deck",
+ "place": {
+  "under": "Walkways under the deck",
+  "valve": "Valve platform",
+  "module": "MACHINERY MODULE",
+  "trunk": "Passage of the module",
+  "generator": "Generator room",
+  "electrical": "Electrical room",
+  "workshop": "Workshop",
+  "tank": "Tank room",
+  "compressor": "Compressor room",
+  "duty": "Duty room",
+  "pumps": "Pump room"
+ },
+ "goal": {
+  "toHatch": "Climb down through the hatch, below the deck",
+  "toNorth": "Talk to the module: the telephone at the north door",
+  "toDuty": "Go to the duty room and knock",
+  "toWheel": "Find the spare handwheel in the workshop",
+  "toValve": "Open the fuel valve below the south walkway",
+  "toAir": "Open the starting air in the compressor room",
+  "toStart": "Start the diesel",
+  "toLines": "Choose in the electrical room what the deck gets",
+  "toBrandt": "Go back to Brandt and decide who comes up"
+ },
+ "who": {
+  "brandt": "Helge Brandt",
+  "idris": "Sana Idris",
+  "ilin": "Pavel Ilin",
+  "novy": "Karel Novy",
+  "ekdal": "Jonas Ekdal",
+  "demir": "Yusuf Demir",
+  "copy": "The voice of Ekdal"
+ },
+ "say": {
+  "saar1": "Norden, the batteries are at nine percent. The emergency diesel is down in the machinery module. Six people are with it, and they cannot start it.",
+  "saar2": "Every hour I ring them and they answer one by one. At two o'clock seven of them answered. The hatch on the east side is open. I did not open it.",
+  "saar3": "I can see power on the deck. Come up when you are done with the people. And count them, please. Out loud.",
+  "under": "Black water under the grating. Every step makes the whole walkway hum.",
+  "south": "Somebody on the south side is coughing and shifting from one foot to the other.",
+  "trunk": "Warm air, diesel oil, coffee. Somebody washed the floor not long ago.",
+  "walks": "Norden, he is in the passage again. He says hello to every door, by name.",
+  "copy1": "This is Ekdal. Please open the door. It is cold out here.",
+  "copy2": "Norden. The door has closed. That is all right. I will wait.",
+  "copy3": "Twenty-three. Is that right? Twenty-three.",
+  "ekdalLost": "Nobody is walking behind you any more. A knitted cap lies on the floor, still wet.",
+  "valve": "The fuel valve. A square stem, no handwheel.",
+  "fuel": "The valve turns hard, then easily. Something begins to rush in the pipe.",
+  "air": "The needle has reached the green. The bottle is full.",
+  "panel": "The board of the deck. Every lamp is dark: the diesel is not running.",
+  "light": "Light! Norden, we have light. And the kettle. Now the electrical room: choose what the deck gets."
+ },
+ "do": {
+  "s-hood": "Lift the receiver",
+  "s-ekdal": "Talk to the man",
+  "s-valve": "Hold: open the valve",
+  "s-valve0": "Look at the valve",
+  "s-tag": "Tag on the rail",
+  "s-knock": "Hold: knock",
+  "s-brandt": "Talk to Brandt",
+  "s-idris": "Talk to Idris",
+  "s-ilin": "Talk to Ilin",
+  "s-novy": "Talk to Novy",
+  "s-list": "List of the shift",
+  "s-hours": "Book of the roll calls",
+  "q-bin": "Hold: look into the bin",
+  "s-phone": "Ring Idris",
+  "s-bar": "Drop the bar",
+  "s-behind": "Talk through the door",
+  "s-wheel": "Take the handwheel",
+  "s-south": "Slide the bolt",
+  "s-air": "Hold: open the air",
+  "s-demir": "Speak quietly",
+  "s-start": "Hold: starting lever",
+  "s-start2": "Hold the lever: Demir works the pump",
+  "s-lines": "Board of the deck",
+  "s-lines0": "Look at the board",
+  "s-burn": "Welding log",
+  "q-medicine": "Hold: search the first-aid cabinet",
+  "q-shelf": "Hold: search the shelves",
+  "s-wall": "Look at the wall",
+  "s-battery1": "Take the battery",
+  "s-battery2": "Take the battery",
+  "h-lockers": "Hide in the locker",
+  "h-genset": "Hide behind the diesel",
+  "h-drum": "Hide behind the cable drum",
+  "h-caisson": "Hide between the caissons",
+  "w-north": "Enter the module",
+  "w-north-out": "Go out to the north walkway",
+  "w-south": "Enter the pump room",
+  "w-south-out": "Go out to the south walkway",
+  "drop:wheel": "Pick up the handwheel"
+ },
+ "refuse": {
+  "bar": "The bar is down. Let it stay that way.",
+  "gauges": "The needles are at zero: it needs both fuel and starting air."
+ },
+ "item": {
+  "wheel": {
+   "name": "Handwheel",
+   "got": "Spare handwheel: for the fuel valve",
+   "look": "A cast-iron handwheel, the paint worn off by palms. Chalked on the rim: \"Ekdal, bring it back.\" Next to it, in another chalk: \"I will.\" And once more, in the same hand, neater: \"I will.\""
+  },
+  "drops": {
+   "name": "Eye drops",
+   "got": "Drops from the first-aid cabinet",
+   "look": "A small bottle. Somebody has labelled it in capitals: \"FOR THOSE WHO LOOKED AT THE ARC\". It is almost full: it seems nobody ever owned up."
+  }
+ },
+ "paper": {
+  "plan": "MACHINERY MODULE",
+  "here": "You are here",
+  "coffee": [
+   "COFFEE",
+   "Whoever drinks the last mug makes the next pot.",
+   "Six mugs = six people!!!"
+  ],
+  "roster": [
+   "SHIFT",
+   "Brandt\nIlin\nIdris\nEkdal\nNovy\nDemir",
+   "answered"
+  ],
+  "weld": [
+   "SHIELD DOWN",
+   "You have one pair of eyes. There are no spares in the store."
+  ]
+ },
+ "note": {
+  "hours": {
+   "title": "Roll call by the hour",
+   "text": "\"00:00. Brandt, Ilin, Idris, Novy, Ekdal, Demir. Six.\n01:00. Six.\n02:00. Seven.\n03:00. Seven. Every voice was clear, nobody talked over anybody.\"\n\nUnder the last line, in another hand, carefully, letter by letter: \"Correct\"."
+  },
+  "valvetag": {
+   "title": "Tag on the rail",
+   "text": "\"SHUT 01:25. EKDAL.\"\n\nThe letters are crooked and the ink has run: written in the wind, with a wet hand. Below it: \"Dropped the handwheel into the sea. Don't laugh.\"\n\nAt twenty past one another Ekdal was already drinking coffee in the duty room."
+  },
+  "burn": {
+   "title": "Welding log",
+   "text": "\"21:05. Novy, pipe support. Burnt through the glove. Left hand, a blister the size of a coin. Would not go to the sick bay.\n21:20. Dressed it himself. Swore in three languages.\n23:50. Novy is working again. Without the glove.\"\n\nThe first lines climb the page like those of a man in a hurry. The last one is level, as if it had been printed."
+  },
+  "bandage": {
+   "title": "The bin by the wall",
+   "text": "Coffee grounds, paper cups, a bandage. On the outside it is black with soot and oil. On the inside it is white.\n\nSomebody has worn a dressing for a long time with no wound left under it."
+  },
+  "wall": {
+   "title": "The wall by the tank",
+   "text": "Somebody has written in the dust with a wet finger. Six names in a column, each of them many times, until the handwriting was right.\n\nThe seventh line is empty. A neat frame has been drawn around it, like a space for a photograph."
+  }
+ },
+ "talk": {
+  "hood": {
+   "hello": "Who is at the door? Your name. And tell me how many tags hang on the board in the control room.",
+   "hello_c22": "Norden, communications. Twenty-two",
+   "hello_c23": "Norden, communications. Twenty-three",
+   "hello_tag": "Twenty-two. The twenty-third is in my pocket",
+   "hello_not": "Norden. I do not count tags",
+   "good": "Twenty-two. Correct. The other one always says twenty-three. I am opening. Straight on, our door is at the end on the left. Knock hard.",
+   "good_go": "Coming",
+   "tag": "…In your pocket. Do not tell anybody in here. Nobody at all. I am opening. Straight on, at the end on the left, knock hard.",
+   "tag_go": "Coming",
+   "honest": "You do not count. He would have counted first of all. I am opening. Straight on, at the end on the left, knock hard.",
+   "honest_go": "Coming",
+   "bad": "That is what he says. Word for word. Prove to me that you are not him.",
+   "bad_cold": "I am cold, there is a sea under me and I want to go home",
+   "bad_back": "Then I am off. Mend it yourselves",
+   "angry": "There. He never complains. I am opening. Straight on, at the end on the left, knock hard.",
+   "angry_go": "Coming",
+   "stay": "Wait! He would not leave. He would stand there until morning, smiling. I am opening. Straight on, at the end on the left.",
+   "stay_go": "Coming"
+  },
+  "brandt": {
+   "hello": "Shut the door. Good. Brandt, installation manager. There are four of us in here: Idris, Ilin, Novy and me. Demir went to the diesel and has gone quiet. And there are two Ekdals.",
+   "hello_two": "Two of them?",
+   "hello_diesel": "What about the diesel?",
+   "twins": "At twenty past one he knocked and we let him in. He had coffee, he made a joke. At half past one he knocked again, at the south door. Angry and wet. While we were arguing, the first one got up and went out into the passage. By himself. Now we open to neither.",
+   "twins_which": "Which one is real?",
+   "twins_diesel": "What about the diesel?",
+   "which": "If I knew, one of them would be sitting here. Find proof and bring him. I no longer take anybody's word. Not even my own.",
+   "which_diesel": "What about the diesel?",
+   "diesel": "The fuel is shut off outside, below the south walkway. The valve has no handwheel; the spare is in the workshop, across the passage. Then the starting air, in the compressor room. Then the diesel itself. Three jobs. And that one in the passage.",
+   "diesel_how": "And you?",
+   "diesel_ok": "All right",
+   "stay": "We answer the telephone. If nobody answers at four, Irina is left with an empty board. If he comes after you, run back here: he does not step over a threshold until he is asked in.",
+   "stay_ok": "Understood",
+   "again": "Valve, air, diesel. No need to knock again: I can hear you breathe. Unevenly. He breathes evenly. Talk to Idris: she can ring any room, and he likes it when it rings.",
+   "again_ill": "Is anybody ill in here?",
+   "again_boat": "What happened in the lifeboat?",
+   "again_go": "On my way",
+   "ill": "Nobody complains. That is what frightens me. Ilin has been facing the wall for three hours. Novy is whistling. The list is on the wall; mark it as you see it. I need somebody else's eyes.",
+   "ill_boat": "What happened in the lifeboat?",
+   "ill_go": "I will look",
+   "boat": "Twenty-three people, and everyone answered to a name. I looked into the faces and found nobody who did not belong. I have known each of them for years. Do you see? I remember him. I remember his toothache. And I cannot tell you who it is.",
+   "boat_go": "I will keep it in mind",
+   "lines": "I can hear the diesel. It sings beautifully. Now the electrical room: it cannot carry everything, choose two lines.",
+   "lines_boat": "What happened in the lifeboat?",
+   "lines_go": "On my way",
+   "two": "Another one. Norden, whom have you brought?",
+   "two_tag": "He shut the valve at 01:25. His tag is there",
+   "two_tape": "On the tape the second one answers late. This one does not",
+   "two_word": "You have my word",
+   "two_leave": "I do not know. You decide",
+   "in": "…All right. Sit down, Jonas. The coffee is cold, sorry. The other one drank from your mug.",
+   "in_go": "Good",
+   "kept": "Then the compressor room. There will be a door between us. I am sorry, Jonas, if it is you.",
+   "kept_go": "So be it",
+   "final": "The deck has light. What is left is who goes up. Irina and the board are up there. Tell me honestly: whom would you leave down here, behind the door?",
+   "final_novy": "Novy",
+   "final_ilin": "Ilin",
+   "final_ekdal": "Ekdal",
+   "final_none": "Nobody. Everyone goes up",
+   "final_boat": "What happened in the lifeboat?",
+   "final_later": "I need to think",
+   "novy": "Me? Fine. I will sit here and listen to the diesel. Just count me, will you? Do not forget to count me.",
+   "novy_yes": "Novy stays",
+   "novy_no": "Wait",
+   "ilin": "Me. I see. You lock up the man who faces the wall. I suppose I would have done the same.",
+   "ilin_yes": "Ilin stays",
+   "ilin_no": "Wait",
+   "ekdal": "The second time tonight. Fine. By now I know that door from both sides.",
+   "ekdal_yes": "Ekdal stays",
+   "ekdal_no": "Wait",
+   "none": "Nobody. Good. We go one by one, and everyone says their name out loud. If there are more names than people, run.",
+   "none_yes": "We go up",
+   "none_no": "Wait"
+  },
+  "idris": {
+   "busy": "Brandt first. That is how we do it here: first him, then tea.",
+   "busy_go": "All right",
+   "hello": "Sana Idris, instruments. I record the roll call every hour. Listen to two o'clock and tell me I am not going mad.",
+   "hello_tape": "Play it",
+   "hello_bell": "Can you ring any room?",
+   "hello_go": "Later",
+   "tape": "Brandt. Ilin. Novy. Idris. Demir. Ekdal. And Ekdal again, seven tenths of a second later. In the very words the real one used yesterday. I compared them.",
+   "tape_bell": "Can you ring any room?",
+   "tape_go": "You are not going mad",
+   "bell": "Any of them. He goes to the bell: he always answers. The door of the tank room shuts by itself, and there is a bar on the outside. The telephone is in the passage, right outside our door. Tell me where, hide, then drop the bar.",
+   "bell_tape": "Play the tape",
+   "bell_go": "I will try",
+   "again": "The tape is here and so is the telephone. Which one?",
+   "again_tape": "Play the tape",
+   "again_bell": "How do I lock him in?",
+   "again_go": "Neither",
+   "lit": "The kettle is warming up. The first good sound in six days.",
+   "lit_tape": "Play the tape",
+   "lit_bell": "How do I lock him in?",
+   "lit_go": "I agree"
+  },
+  "phone": {
+   "where": "Idris. Where shall I ring?",
+   "where_tank": "The tank room",
+   "where_pumps": "The pump room",
+   "where_gen": "The generator room",
+   "where_go": "Nowhere yet",
+   "rings": "Ringing. Get out of there.",
+   "rings_go": "Going"
+  },
+  "ilin": {
+   "hello": "Who is that? I do not know the voice. Good. I trust the ones I know less at the moment.",
+   "hello_eyes": "Why are you facing the wall?",
+   "hello_give": "I have the drops",
+   "hello_go": "I will leave you to it",
+   "eyes": "The wall is dark. Novy was welding a support last evening and I looked at the arc without a shield, like a boy. Now my eyes are full of sand. There are drops in the workshop, but I will not feel my way there. Not with that one in the passage.",
+   "eyes_give": "Here they are",
+   "eyes_go": "I will look for them",
+   "again": "I am still here. So is the wall.",
+   "again_eyes": "Why are you facing the wall?",
+   "again_give": "I have the drops",
+   "again_go": "Hold on",
+   "give": "Oh. Oh, that is good. Now listen, while he is whistling. Novy burnt his hand last evening, I heard him yell. By midnight he had stopped groaning. And he has not sworn once all night. Karel. Not once.",
+   "give_go": "I will bear it in mind",
+   "thanks": "I can see outlines. I like yours: crooked and tired.",
+   "thanks_go": "Thank you"
+  },
+  "novy": {
+   "hello": "Karel Novy, welding. Would you like coffee? There is a mug left over, there is always a mug left over. How is it up there, is everyone present? How many did you count?",
+   "hello_c22": "Twenty-two",
+   "hello_c23": "Twenty-three",
+   "hello_hand": "Show me your left hand",
+   "hello_go": "Later",
+   "c22": "Twenty-two… No. Count again. Please do count again.",
+   "c22_hand": "Show me your left hand",
+   "c22_go": "I will",
+   "c23": "Twenty-three. There. You count well. It is nice when somebody counts well.",
+   "c23_hand": "Show me your left hand",
+   "c23_go": "Thank you",
+   "hand": "He takes off the glove. The skin is smooth and pink, not a mark on it. \"It healed,\" he says. \"Things heal well here.\"",
+   "hand_go": "I see",
+   "again": "A good shift, isn't it? Quiet. Everyone answers.",
+   "again_hand": "Show me your left hand",
+   "again_go": "Yes"
+  },
+  "ekdal": {
+   "hello": "Slowly! No, come here, I am past caring. Jonas Ekdal. I shut off the fuel before the storm, I came back, and they will not open. They say Ekdal is already in there. Having coffee.",
+   "hello_inside": "Who is in there?",
+   "hello_proof": "How can you prove that you are you?",
+   "hello_come": "Come inside",
+   "hello_go": "Wait here",
+   "inside": "The door opened a little and I saw him. My face. Tarr's coverall, because mine is on me. He nodded to me. Politely, like to a new neighbour.",
+   "inside_proof": "How can you prove that you are you?",
+   "inside_come": "Come inside",
+   "inside_go": "Wait here",
+   "proof": "I cannot. My hands will not bend, there is no coffee, and I dropped the handwheel into the sea. My tag hangs by the valve below, with the time: twenty-five past one. The ladder is behind me. That is all the proof there is.",
+   "proof_come": "Come inside",
+   "proof_go": "I will check",
+   "again": "I am still here. Where else would I be.",
+   "again_proof": "How can you prove that you are you?",
+   "again_come": "Come inside",
+   "again_go": "Wait here",
+   "come": "Coming. And remember: if there are two of us, I am the one who swears.",
+   "come_go": "Stay close",
+   "along": "Right behind you.",
+   "along_wait": "Wait here",
+   "along_go": "Good",
+   "back": "I am here. Where to?",
+   "back_come": "Follow me",
+   "back_go": "Wait",
+   "safe": "Thank you. I mean it. In their place I would not have let me in either.",
+   "safe_go": "Get warm",
+   "kept": "I can hear them argue about me. You know, I would argue too.",
+   "kept_go": "Bear with them"
+  },
+  "demir": {
+   "hide": "Do not call me by my name. He has done that already. So gently.",
+   "hide_number": "I will not. Just tell me how to start the diesel",
+   "hide_loud": "Come out of there, we need light!",
+   "hide_go": "I am leaving",
+   "no": "Hush! Please, hush. He hears it when people are loud.",
+   "no_number": "Sorry. Just tell me how to start the diesel",
+   "no_go": "I am leaving",
+   "calm": "…Fuel, air, then the lever, and hold it. It is quicker with two: I work the priming pump, you take the lever. Only shut the door.",
+   "calm_go": "Agreed",
+   "ready": "Is there fuel? Is there air? Then hold the lever and do not let go, whoever calls you.",
+   "ready_go": "All right",
+   "runs": "Do you hear that? Twelve cylinders, and all of them present. I will stay with it. At least it can be counted.",
+   "runs_go": "All right"
+  },
+  "copy": {
+   "hello": "Norden. It is dark in here. I am not angry. You just have not counted me yet.",
+   "hello_who": "Who are you?",
+   "hello_count": "There are twenty-two of us",
+   "hello_go": "Leave without a word",
+   "who": "Ekdal. Jonas Ekdal, production operator, cabin two-two. Tea without sugar. If that name is taken, give me another.",
+   "who_count": "There are twenty-two of us",
+   "who_go": "Leave",
+   "count": "Try again. Brandt managed it.",
+   "count_who": "Who are you?",
+   "count_go": "Leave",
+   "again": "I will wait. I am good at waiting.",
+   "again_who": "Who are you?",
+   "again_go": "Leave"
+  }
+ },
+ "fact": {
+  "brandt2": "Opens the door to neither of the two Ekdals.",
+  "brandt3": "Remembers the one too many as well as all the others. That is what torments him.",
+  "ekdal1": "Came twice: at 01:20 and at 01:30.",
+  "ekdal2": "Stands outside. He is cold, angry and swearing.",
+  "ekdal3": "Tag by the valve: 01:25. By then the other one was already in the duty room.",
+  "ekdal4": "On the tape the second Ekdal answers 0.7 seconds late, in yesterday's words.",
+  "ilin1": "Faces the wall and keeps his eyes shut.",
+  "ilin2": "Looked at the arc without a shield. With the drops he can see and joke again.",
+  "idris1": "Records the voices and compares them. Afraid of being wrong.",
+  "novy1": "Content with everything. Asks how many of us there are.",
+  "novy2": "Burnt his left hand at 21:05. At 23:50 he worked without a glove.",
+  "novy3": "The bandage in the bin is clean on the inside.",
+  "novy4": "There is no mark of the burn on his hand.",
+  "novy5": "Ilin: he has not sworn once all night.",
+  "demir1": "Went to the diesel and stopped answering.",
+  "demir2": "Hid behind the diesel: somebody was gently calling his name."
+ },
+ "line": {
+  "heli": {
+   "name": "Helideck",
+   "gives": "Lights all round. The deck can be seen from the air."
+  },
+  "flood": {
+   "name": "Floodlights",
+   "gives": "The upper deck is lit. Nobody comes near unseen."
+  },
+  "radio": {
+   "name": "Radio mast",
+   "gives": "The shore and the vessel hear you clearly."
+  },
+  "crane": {
+   "name": "Crane and lifeboat",
+   "gives": "The winches work. There is a second way off the platform."
+  }
+ },
+ "board": {
+  "title": "List of the shift",
+  "hint": "Six names. Mark the people as you see them. A dot means that you have learned something about that person.",
+  "back": "Back to the list"
+ },
+ "power": {
+  "title": "Board of the deck",
+  "hint": "The diesel carries two of the four lines. At dawn you will need what you choose now."
+ },
+ "caption": {
+  "engine": "the diesel turns over and catches",
+  "hiss": "air is hissing"
+ },
+ "caught": {
+  "text": "A hand on your shoulder. A polite one. \"Norden,\" says the voice of Ekdal. \"I have not written you down yet.\"\n\nYou come round in the duty room. Twelve minutes have passed, and nobody wants to say how you got in.",
+  "lost": "The handwheel is still where you were found."
+ },
+ "end": {
+  "title": "End of chapter two",
+  "lead": "At five in the morning Irina Saar rings down for the last time. They answer one by one.",
+  "stays": {
+   "novy": "Novy stayed below. Through the door one can hear him count: not aloud, but by knocking.",
+   "ilin": "Ilin stayed below, facing the wall. Novy went up with the others and held the door for him.",
+   "ekdal": "Ekdal was left behind the door a second time. This time he did not swear, and that is the worst of it.",
+   "none": "Everyone went up. There were as many names as people. You counted twice."
+  },
+  "ekdal": {
+   "in": "Jonas Ekdal drank coffee from somebody else's mug and grumbled.",
+   "kept": "Jonas Ekdal sat in the compressor room until morning. Nobody apologised.",
+   "lost": "Ekdal answered the roll call. The voice was right. The cap was still lying in the passage.",
+   "met": "Jonas Ekdal was left on the south walkway. By dawn the coughing had stopped.",
+   "out": "Somebody coughed on the south walkway until dawn. You never found out who."
+  },
+  "demir": {
+   "calm": "Yusuf Demir stayed with the diesel and counts its cylinders.",
+   "alone": "Somebody who will not answer to a name is still sitting behind the diesel."
+  },
+  "copy": {
+   "barred": "The bar on the tank room door holds. From behind it somebody politely asks the time.",
+   "free": "Down in the passage somebody goes from door to door and says hello."
+  },
+  "radio": {
+   "on": "The radio mast has power: the shore can hear you.",
+   "off": ""
+  },
+  "heli": {
+   "on": "A ring of lights burns on the helideck.",
+   "off": ""
+  },
+  "marks": "Marks on the list that the evidence supports: {n} of {all}",
+  "after": "One hour until dawn. The vessel is asking for the list."
+ }
+}

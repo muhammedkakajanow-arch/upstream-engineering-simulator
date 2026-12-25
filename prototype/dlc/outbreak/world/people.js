@@ -62,9 +62,9 @@ export function createPeople({ episode, looks, buffer, pictures, material, tier,
   const group = new THREE.Group(), file = readPeople(buffer), torch = { value: 0 }, dresser = createDresser(file, pictures, { torch }), steps = LEVELS[tierName] || LEVELS.medium;
   group.name = 'outbreak_people';
   const cast = new Map(), spots = createSpots(30);
-  function join(id, { own = false, wear = {} } = {}) {
+  function join(id, { own = false, wear = {}, of = id } = {}) {
     if (cast.has(id)) return cast.get(id);
-    const look = { ...looks.find((l) => l.id === id), ...wear }, m = createMotion(createRig(file.jointsOf(id)), { y: -500, seed: cast.size * 0.77 + 0.31 }), body = createBody(dresser, id, look, m, { own });
+    const look = { ...looks.find((l) => l.id === of), ...wear }, m = createMotion(createRig(file.jointsOf(of)), { y: -500, seed: cast.size * 0.77 + 0.31 }), body = createBody(dresser, of, look, m, { own });
     fx(body.mesh.material);
     body.mesh.visible = false;
     solve(m);
@@ -87,11 +87,12 @@ export function createPeople({ episode, looks, buffer, pictures, material, tier,
   for (const f of episode.people) join(f.id, { wear: f.wear });
   for (const id of Object.keys(episode.movers)) join(id);
   for (const f of episode.people) if (f.cut) hang(cast.get(f.id), 'handL', cutShape(cast.get(f.id).m.rig), material, 0);
-  const stray = join(episode.threat.figure);
+  // the one in the corridor; with `wear` it looks like somebody who may be on the stage at the same time
+  const { figure, wear: borrowed, ill: pale = 1 } = episode.threat, stray = borrowed ? join('stray', { of: figure, wear: borrowed }) : join(figure);
   const neck = stray.m.rig.of('neck');
   const cord = createShape().tube(Array.from({ length: 19 }, (_, i) => { const w = (i / 18) * Math.PI * 1.72 + Math.PI * 0.64; return [neck[0] + Math.cos(w) * 0.098, neck[1] - 0.012 - Math.max(0, Math.sin(w)) * 0.085, neck[2] + 0.012 + Math.sin(w) * (Math.sin(w) > 0 ? 0.128 : 0.098)]; }), 0.0055, 0xd8d2c0, { sides: 6 })
     .tube([[neck[0] + 0.045, neck[1] - 0.09, neck[2] + 0.138], [neck[0] + 0.052, neck[1] - 0.19, neck[2] + 0.158], [neck[0] + 0.04, neck[1] - 0.29, neck[2] + 0.155]], 0.004, 0xd8d2c0, { sides: 6 });
-  hang(stray, 'chest', cord.build());
+  if (!borrowed) hang(stray, 'chest', cord.build());
   const me = join('player', { own: true }), lamp = hang(me, 'handR', lampShape(me.m.rig), material, 3);
   group.add(spots.mesh);
   let grab = null, sunk = 0;
@@ -175,7 +176,7 @@ export function createPeople({ episode, looks, buffer, pictures, material, tier,
         const act = (stray.act = actOfThreat(t, { eye: state.hidden ? null : looks, handle }));
         if (!stray.here) show(stray, true);
         stepMotion(stray.m, dt, { ...act, x: t.x, y: episode.plan.floor.y, z: t.z });
-        stray.body.ill(1);
+        stray.body.ill(pale);
         draw(stray, eye);
       }
       // the player: the own body from inside, the whole figure from behind

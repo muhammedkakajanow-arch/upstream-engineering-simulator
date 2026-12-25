@@ -52,6 +52,8 @@ describe('the light of the quarters', () => {
   });
   it('is named in host.js with its real size, so the loading bar is right', async () => {
     for (const f of Object.values(OWN)) expect([f.id, statSync(asset(f.id)).size]).toEqual([f.id, f.bytes]);
+    // the packed texts are those of locales/ (otherwise: node tools/words/pack.mjs)
+    for (const [k, f] of Object.entries(OWN).filter(([, x]) => x.words)) expect([k, JSON.parse(new TextDecoder().decode(unpacked(f.id)))]).toEqual([k, Object.fromEntries(['en', 'ru'].map((l) => [l, JSON.parse(readFileSync(new URL(`../locales/${l}/${k}.json`, import.meta.url), 'utf8'))]))]);
     const file = readFileSync(asset(OWN.air.id));
     expect(new Uint8Array(await unpack(file.buffer.slice(file.byteOffset, file.byteOffset + file.length)))).toEqual(new Uint8Array(unpacked(OWN.air.id)));
   });

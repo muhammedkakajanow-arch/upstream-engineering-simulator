@@ -5,10 +5,11 @@ import { createGame, newState, readSave } from '../engine/game.js';
 import { layered } from '../engine/rules.js';
 import { EPISODE as EP } from '../content/incident/episode1.js';
 import { SURVIVAL } from '../content/incident/survival.js';
+import { EPISODE as BELOW } from '../content/below/episode.js';
 import { createPlayer, DT } from './play.js';
 import { finish, untilPower } from './story.js';
 
-const words = (lang, name = 'incident') => JSON.parse(readFileSync(new URL(`../locales/${lang}/${name}.json`, import.meta.url), 'utf8')), MODES = { investigation: EP, survival: SURVIVAL };
+const words = (lang, name = 'incident') => JSON.parse(readFileSync(new URL(`../locales/${lang}/${name}.json`, import.meta.url), 'utf8')), MODES = { investigation: EP, survival: SURVIVAL, below: BELOW };
 
 describe('saves', () => {
   it('a game goes on from a save as if it had not been left', () => {
@@ -53,7 +54,7 @@ describe('the board', () => {
 
 describe('texts', () => {
   for (const lang of ['en', 'ru']) for (const [mode, EP] of Object.entries(MODES)) it(`${lang}, ${mode}: everything the episode names has its words`, () => {
-    const w = mode === 'survival' ? layered(words(lang), words(lang, 'survival')) : words(lang), missing = [];
+    const w = mode === 'investigation' ? words(lang) : layered(words(lang), words(lang, mode)), own = words(lang, mode === 'investigation' ? 'incident' : mode), missing = []; // own: what the mode itself brings
     const need = (o, ...path) => { if (path.reduce((v, k) => (v === undefined ? v : v[k]), o) === undefined) missing.push(path.join('.')); };
     const known = Object.fromEntries(['if', 'flag', 'set', 'item', 'take', 'goal', 'say', 'by', 'sound', 'at', 'reach', 'scene', 'power', 'door', 'open', 'threat', 'unless', 'calm', 'checkpoint', 'note', 'kit', 'n', 'trust', 'add', 'who', 'mode', 'to', 'zone', 'ring', 'hide', 'tip', 'end', 'heal'].map((k) => [k, 1])); // what engine/game.js can do
     function effects(list) {
@@ -84,13 +85,13 @@ describe('texts', () => {
       const used = new Set();
       for (const node of Object.values(t.nodes)) { effects(node.do); for (const o of node.options) effects(o.do); }
       for (const [n, node] of Object.entries(t.nodes)) { need(w, 'talk', id, n); need(w, 'who', node.by); used.add(n); for (const o of node.options) { need(w, 'talk', id, n + '_' + o.id); used.add(n + '_' + o.id); if (o.to && !t.nodes[o.to]) missing.push(id + ' leads to ' + o.to); } }
-      for (const k of Object.keys(w.talk[id])) if (!used.has(k)) missing.push('unused: talk.' + id + '.' + k);
+      for (const k of Object.keys(own.talk[id] || {})) if (!used.has(k)) missing.push('unused: talk.' + id + '.' + k);
       for (const s of t.start) if (!t.nodes[s.node]) missing.push(id + ' starts at ' + s.node);
     }
     expect(missing).toEqual([]);
   });
   it('every step takes part in the story: no option leads nowhere, every conversation ends', () => {
-    for (const [id, t] of [EP, SURVIVAL].flatMap((e) => Object.entries(e.talks))) for (const [n, node] of Object.entries(t.nodes)) expect([id, n, node.options.some((o) => !o.when)]).toEqual([id, n, true]);
+    for (const [id, t] of Object.values(MODES).flatMap((e) => Object.entries(e.talks))) for (const [n, node] of Object.entries(t.nodes)) expect([id, n, node.options.some((o) => !o.when)]).toEqual([id, n, true]);
   });
   it('a fixed step of the test is a fixed step of the game', () => { expect(DT).toBeLessThanOrEqual(0.1); });
 });

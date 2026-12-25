@@ -23,7 +23,7 @@ No schedule, no background run, no scheduled task. Approved by the owner on 25 D
 6. Make a branch from the new `develop`. **Never overwrite files of the game with files of the simulator.**
 7. Adapt `host.js` and the references to models.
 8. Replace makeshift parts of the game by shared ones that have appeared in the simulator, where they fit.
-9. Check that story, missions and saves are the same: checksums of `content/`, old saves still open. **Never drop or change approved content silently.**
+9. Check that story, missions and saves are the same: checksums of `content/` and `locales/`, old saves still open. The game reads packed texts (`assets/words_*.bin`), made from `locales/` by `tools/words/pack.mjs`: compare `locales/`, never edit the packed files. **Never drop or change approved content silently.**
 10. Run the tests of the game, all tests of the simulator and both builds.
 11. Check that the simulator without the game works as before.
 12. Update `UPSTREAM.json`, open a PR into `develop`, report.
