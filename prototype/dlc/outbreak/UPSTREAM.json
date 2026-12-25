@@ -14,10 +14,10 @@
   "src/scene/offshore/platform.js": "createPlatform: build, show, group (its people are the object called crew, which the game hides), nav, lamps, clearAt, applyTime, after, rest, resize",
   "src/scene/offshore/sea.js": "createSea",
   "src/scene/offshore/layout.js": "PLATFORM_AT, PLATFORM_POSTS, SEA_LEVEL",
-  "src/scene/worldFx.js": "applyWorldFx (keeps the onBeforeCompile and customProgramCacheKey a material has), createPoolTexture, clearPools, setSea",
+  "src/scene/worldFx.js": "applyWorldFx (keeps the onBeforeCompile and customProgramCacheKey a material has), createPoolTexture, clearPools, setSea; the puddles (place/shader.js, patchPuddle) read its names fxPool, fxPoolRect, fxPoolColor, fxNight, vFxPos",
   "src/nav/cameraDirector.js": "through scene.director: enterWalk, walker (x, y, z, eyeY, yaw, pitch, moving, stride; walker.ride: a climb), input, look, setGrid, setThird, third, clearAt, setFreeArea",
   "vite.config.js": "noAddons: leaves every file of the game out of the normal build",
   "public/assets3d/offshore/": "platform_*.glb and .json, platform_nav.bin, offshore_kit.glb; models/crew.glb (the platform is built with it), detail_kit.glb",
-  "places on the platform": "ladder of the crane pedestal at z 12.4 and of the process column with its ring platform (engine: ladders, floors), deck meshes decks__*, jetty, lower deck, control room, switch room, door of the quarters (content/incident/episode1.js counts from the middle of the lower deck)"
+  "places on the platform": "ladder of the crane pedestal at z 12.4 and of the process column with its ring platform (engine: ladders, floors), deck meshes decks__*, jetty, lower deck, control room, switch room, door of the quarters (content/incident/episode1.js counts from the middle of the lower deck); what the platform has inside the control room and the switch room is cut out (content/incident/deck.js, CUTS), their doorways and windows are named in DECK_ROOMS (gaps)"
  }
 }

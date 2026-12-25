@@ -17,8 +17,7 @@ src, out = sys.argv[1], sys.argv[2]
 RAYS, LAMP, BOUNCES = int(sys.argv[3]) if len(sys.argv) > 3 else 96, 12, 6
 D = json.load(open(src + '/place.json'))
 rd = lambda f, t: np.fromfile(f'{src}/{f}.bin', t)
-W, H, FY, FH = D['width'], D['height'], D['floor']['y'], D['floor']['height']
-TOP = FY + FH
+W, H, FY = D['width'], D['height'], D['floor']['y']
 T_POS, T_NOR = rd('texel_pos', 'f4').reshape(-1, 3), rd('texel_nor', 'f4').reshape(-1, 3)
 T_ROOM, T_ALB = rd('texel_room', 'i2'), rd('texel_albedo', 'f4')
 POS, COL, TRI = rd('pos', 'f4').reshape(-1, 3), rd('col', 'f4').reshape(-1, 3), rd('tri', 'i4').reshape(-1, 3)
@@ -81,7 +80,9 @@ def lamps():
     for kind, name in enumerate(['hall', 'rooms', 'emergency']):
         for l in D['lamps'][name]:
             x, z = l[0], l[1]
-            room = next(i for i, r in enumerate(D['rooms']) if r['x'][0] <= x <= r['x'][1] and r['z'][0] <= z <= r['z'][1])
+            deck = l[3] if len(l) > 3 else None  # rooms above one another: the lamp names its room
+            room = next(i for i, r in enumerate(D['rooms']) if (r['id'] == deck if deck else r['x'][0] <= x <= r['x'][1] and r['z'][0] <= z <= r['z'][1]))
+            TOP = D['rooms'][room]['top']
             if kind < 2: L.append((kind, room, np.array([x, TOP - 0.05, z]), np.array([0.09, 0, 0]), np.array([0, 0, 0.68]), np.array([0, -1, 0]), l[2] if len(l) > 2 else 1.0))
             else:
                 n = {'x-': [1, 0, 0], 'x+': [-1, 0, 0], 'z-': [0, 0, 1], 'z+': [0, 0, -1]}[l[2]]; n = np.array(n, float)

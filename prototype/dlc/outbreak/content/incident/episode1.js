@@ -77,13 +77,13 @@ const spots = [
   { id: 's-kool', zone: 'quarters', at: [25.6, 7.8, -11.4], reach: 2.4, talk: 'kool', when: 'in:cabin1' },
   { id: 's-rand', zone: 'deck', at: [9.6, 8.2, -3.2], reach: 2.6, talk: 'rand', person: 'rand', when: ['line', '!decided'] },
   // control room
-  { id: 's-board', zone: 'deck', at: [7.6, 8.5, -7.6], reach: 1.8, panel: 'board', when: 'in:control' },
-  { id: 's-log', zone: 'deck', at: [11.9, 8.1, -6.4], reach: 1.7, note: 'log', when: 'in:control' },
-  { id: 's-save', zone: 'deck', at: [7.7, 8.1, -10.4], reach: 1.8, save: true, when: ['in:control', 'met:saar'] },
-  { id: 's-radio', zone: 'deck', at: [11.9, 8.1, -9.6], reach: 1.9, talk: 'call', when: ['in:control', 'line', 'decided'] },
+  { id: 's-board', zone: 'deck', at: [7.3, 8.5, -7.6], reach: 1.8, panel: 'board', when: 'in:control' },
+  { id: 's-log', zone: 'deck', at: [12.5, 7.9, -6.4], reach: 1.7, note: 'log', when: 'in:control' },
+  { id: 's-save', zone: 'deck', at: [7.4, 8.0, -10.4], reach: 1.8, save: true, when: ['in:control', 'met:saar'] },
+  { id: 's-radio', zone: 'deck', at: [12.6, 8.0, -8.95], reach: 1.9, talk: 'call', when: ['in:control', 'line', 'decided'] },
   // switch room
-  { id: 's-lines', zone: 'deck', at: [11.0, 1.4, -7.6], reach: 2.2, panel: 'power', when: ['in:switchroom', 'dark'] },
-  { id: 's-paper', zone: 'deck', at: [14.4, 1.4, -7.6], reach: 1.9, note: 'paper', when: 'in:switchroom' },
+  { id: 's-lines', zone: 'deck', at: [11.4, 1.45, -7.9], reach: 2.2, panel: 'power', when: ['in:switchroom', 'dark'] },
+  { id: 's-paper', zone: 'deck', at: [15.1, 1.5, -7.9], reach: 1.9, note: 'paper', when: 'in:switchroom' },
   { id: 's-hatch', zone: 'deck', at: [10.62, 1.3, -1.9], reach: 1.7, when: '!hatchOpen', do: [{ flag: 'hatchOpen' }, { sound: 'hatch' }] },
   // up the ladders
   { id: 's-watch', zone: 'deck', at: [2.6, 20.6, 14.4], reach: 1.8, note: 'watch' },

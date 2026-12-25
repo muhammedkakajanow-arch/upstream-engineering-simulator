@@ -25,8 +25,8 @@ export const OWN = {
   colour: { id: 'people_colour.webp', bytes: 82232, url: new URL('./assets/people_colour.webp', import.meta.url).href },
   relief: { id: 'people_relief.webp', bytes: 61070, url: new URL('./assets/people_relief.webp', import.meta.url).href },
   masks: { id: 'people_masks.webp', bytes: 100694, url: new URL('./assets/people_masks.webp', import.meta.url).href },
-  light: { id: 'place_light.webp', bytes: 133150, url: new URL('./assets/place_light.webp', import.meta.url).href },
-  air: { id: 'place_air.bin', bytes: 93728, url: new URL('./assets/place_air.bin', import.meta.url).href },
+  light: { id: 'place_light.webp', bytes: 188946, url: new URL('./assets/place_light.webp', import.meta.url).href },
+  air: { id: 'place_air.bin', bytes: 121248, url: new URL('./assets/place_air.bin', import.meta.url).href },
 };
 export const tasksOf = (stage, files) => files.map((f) => ({ id: f, stage, bytes: size(f) }));
 export const ownTasks = (stage) => Object.values(OWN).map(({ id, bytes }) => ({ id, stage, bytes }));

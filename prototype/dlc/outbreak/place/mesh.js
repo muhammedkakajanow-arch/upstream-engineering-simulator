@@ -15,8 +15,8 @@ export const chance = (n) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.545
 
 /** charts: false: nothing gets a place in the map of the light, everything takes the light of its place in the room. */
 export function createMesh({ charts: own = true } = {}) {
-  const pos = [], nor = [], col = [], uv = [], info = [], luv = [], index = [], charts = [];
-  let space = 0, m = [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0], shade = 1, mirrored = false;
+  const pos = [], nor = [], col = [], uv = [], info = [], luv = [], index = [], charts = [], sway = [], glow = [];
+  let space = 0, wind = 0, m = [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0], shade = 1, mirrored = false;
   /** Triangles; a mirrored part turns them round. */
   const tri = (...k) => { for (let i = 0; i < k.length; i += 3) index.push(k[i], k[i + (mirrored ? 2 : 1)], k[i + (mirrored ? 1 : 2)]); };
   const P = (p) => [m[0] * p[0] + m[1] * p[1] + m[2] * p[2] + m[9], m[3] * p[0] + m[4] * p[1] + m[5] * p[2] + m[10], m[6] * p[0] + m[7] * p[1] + m[8] * p[2] + m[11]];
@@ -25,7 +25,7 @@ export function createMesh({ charts: own = true } = {}) {
   function point(p, n, c, layer, u, v, chart, k = 1) {
     pos.push(...P(p)); nor.push(...N(n));
     for (let i = 0; i < 3; i++) col.push(Math.max(0, Math.min(1, Math.sqrt(c[i] * k * shade))));
-    uv.push(u, v); info.push(LAYER[layer], space); luv.push(...(chart || [-1, 0, 0]));
+    uv.push(u, v); sway.push(wind); info.push(LAYER[layer], space); luv.push(...(chart || [-1, 0, 0]));
     return pos.length / 3 - 1;
   }
   const tone = (c) => (Array.isArray(c) ? c : linear(c));
@@ -46,6 +46,12 @@ export function createMesh({ charts: own = true } = {}) {
     },
     /** Everything after this belongs to this room (number in the plan). */
     space(n) { space = n; return api; },
+    /** What fill() makes moves in the wind: k(x, y, z) -> 0..1, how much, in the measures of the part. Only out on deck. */
+    sway(k, fill) { const from = sway.length, old = m; fill(api); const M = old; for (let i = from; i < sway.length; i++) { const d = [pos[i * 3] - M[9], pos[i * 3 + 1] - M[10], pos[i * 3 + 2] - M[11]]; sway[i] = k(...[0, 1, 2].map((c) => M[c] * d[0] + M[3 + c] * d[1] + M[6 + c] * d[2])); } return api; },
+    /** Something that shines by itself: four corners like quad(). what: a picture of the screens (0..7) or the name of a light. */
+    glow(a, b, c, d, what) { glow.push({ at: (mirrored ? [b, a, d, c] : [a, b, c, d]).map(P), what, space }); return api; },
+    /** The box around what fill() makes. */
+    measure(fill) { const from = pos.length, lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; fill(api); for (let i = from; i < pos.length; i++) { const k = i % 3; lo[k] = Math.min(lo[k], pos[i]); hi[k] = Math.max(hi[k], pos[i]); } return [lo, hi]; },
     /** Darkens or lightens what fill() makes. */
     dim(k, fill) { const old = shade; shade *= k; fill(api); shade = old; return api; },
 
@@ -147,7 +153,7 @@ export function createMesh({ charts: own = true } = {}) {
     build() {
       const p = (k) => [pos[k * 3], pos[k * 3 + 1], pos[k * 3 + 2]], whole = []; // at the tip of a round body triangles have no area
       for (let i = 0; i < index.length; i += 3) { const a = p(index[i]); if (len(cross(sub(p(index[i + 1]), a), sub(p(index[i + 2]), a))) > 1e-9) whole.push(index[i], index[i + 1], index[i + 2]); }
-      return { pos: Float32Array.from(pos), nor: Float32Array.from(nor), col: Float32Array.from(col), uv: Float32Array.from(uv), info: Uint8Array.from(info), luv: Float32Array.from(luv), index: Uint32Array.from(whole), charts };
+      return { pos: Float32Array.from(pos), nor: Float32Array.from(nor), col: Float32Array.from(col), uv: Float32Array.from(uv), info: Uint8Array.from(info), luv: Float32Array.from(luv), index: Uint32Array.from(whole), charts, glow, sway: sway.some(Boolean) ? Float32Array.from(sway) : null };
     },
     get triangles() { return index.length / 3; },
   };
@@ -155,7 +161,7 @@ export function createMesh({ charts: own = true } = {}) {
   function copy(k, n, at) {
     pos.push(pos[k], pos[k + 1], pos[k + 2]); nor.push(...N(n)); col.push(col[k], col[k + 1], col[k + 2]); uv.push(...at);
     const p = k / 3;
-    info.push(info[p * 2], space); luv.push(-1, 0, 0);
+    info.push(info[p * 2], space); luv.push(-1, 0, 0); sway.push(sway[p]);
     return pos.length / 3 - 1;
   }
   return api;

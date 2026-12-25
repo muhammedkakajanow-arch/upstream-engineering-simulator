@@ -1,4 +1,4 @@
-// Small things of the episode: the board with the tags and what lies on the desks of the platform, the
+// Small things of the episode: the board with the tags, the
 // things that can be taken, and the boat that leaves (ROADMAP D2, grey shapes).
 import * as THREE from 'three';
 import { createShape } from './shapes.js';
@@ -29,23 +29,9 @@ export function createBoard(crew) {
     texture.needsUpdate = true;
   }
   draw();
-  const mesh = new THREE.Mesh(createShape().sign([7.42, 8.55, -7.6], 1.7, 1.06, 'x+', [0, 0, 1, 1]).build(), new THREE.MeshStandardMaterial({ name: 'Outbreak_Board', map: texture, roughness: 0.7 }));
+  const mesh = new THREE.Mesh(createShape().sign([7.03, 8.55, -7.6], 1.7, 1.06, 'x+', [0, 0, 1, 1]).build(), new THREE.MeshStandardMaterial({ name: 'Outbreak_Board', map: texture, roughness: 0.7 }));
   mesh.name = 'outbreak_board';
   return { mesh, draw };
-}
-
-/** What lies around on the platform. */
-export function createDeskThings(material) {
-  const s = createShape();
-  s.box([7.34, 7.98, -8.5], [7.41, 9.12, -6.7], 0x8d979b); // frame of the board
-  s.box([11.72, 7.84, -6.6], [12.06, 7.9, -6.18], 0x3a4d68).box([11.74, 7.9, -6.58], [12.04, 7.91, -6.2], 0xe6e2d5); // log
-  s.box([11.7, 7.84, -9.85], [12.05, 8.12, -9.4], 0x39444a).box([11.68, 7.95, -9.75], [11.7, 8.05, -9.55], 0x7be08f).box([11.62, 7.84, -9.36], [11.7, 7.9, -9.12], 0x1c2226); // radio
-  s.box([7.5, 7.84, -10.65], [7.85, 7.87, -10.2], 0x2a353c).box([7.46, 7.87, -10.65], [7.5, 8.15, -10.2], 0x2a353c).box([7.5, 7.9, -10.61], [7.505, 8.12, -10.24], 0x3fd0ff).box([7.44, 7.8, -10.75], [7.95, 7.84, -10.1], 0x8a7458).box([7.44, 7.03, -10.72], [7.9, 7.8, -10.68], 0x39444a).box([7.44, 7.03, -10.17], [7.9, 7.8, -10.13], 0x39444a); // terminal: save
-  s.box([14.2, 1.25, -7.62], [14.5, 1.65, -7.6], 0xe6e2d5); // paper on the board
-  s.box([10.7, 1.0, -7.66], [11.3, 1.85, -7.58], 0x2f3d45); for (let i = 0; i < 4; i++) s.box([10.77 + i * 0.13, 1.25, -7.58], [10.85 + i * 0.13, 1.5, -7.53], [0xc9a63a, 0x4fd07a, 0x3fd0ff, 0xa83a2c][i]); // the four lines
-  const m = new THREE.Mesh(s.build(), material);
-  m.name = 'outbreak_desk_things';
-  return m;
 }
 
 /** Things that can be taken: they are there until they are used up. */
