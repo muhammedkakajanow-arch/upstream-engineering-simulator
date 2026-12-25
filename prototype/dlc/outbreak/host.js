@@ -19,12 +19,14 @@ export const FILES = {
   platform: plan.filesOf('platform'),
   later: ['env/sky_1k.hdr', ...plan.filesOf('textures').filter((f) => /\/(paint|floor|grating)_/.test(f))],
 };
-/** The game's own files: the people (tools/people/build.py). Only the edition with the game has them. */
+/** The game's own files: the people (tools/people/build.py) and the light of the rooms (tools/place). Only the edition with the game has them. */
 export const OWN = {
   buffer: { id: 'people.bin', bytes: 486456, url: new URL('./assets/people.bin', import.meta.url).href },
   colour: { id: 'people_colour.webp', bytes: 82232, url: new URL('./assets/people_colour.webp', import.meta.url).href },
   relief: { id: 'people_relief.webp', bytes: 61070, url: new URL('./assets/people_relief.webp', import.meta.url).href },
   masks: { id: 'people_masks.webp', bytes: 100694, url: new URL('./assets/people_masks.webp', import.meta.url).href },
+  light: { id: 'place_light.webp', bytes: 133150, url: new URL('./assets/place_light.webp', import.meta.url).href },
+  air: { id: 'place_air.bin', bytes: 93728, url: new URL('./assets/place_air.bin', import.meta.url).href },
 };
 export const tasksOf = (stage, files) => files.map((f) => ({ id: f, stage, bytes: size(f) }));
 export const ownTasks = (stage) => Object.values(OWN).map(({ id, bytes }) => ({ id, stage, bytes }));

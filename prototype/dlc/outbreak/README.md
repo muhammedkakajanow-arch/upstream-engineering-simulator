@@ -9,14 +9,15 @@ instruction. ROADMAP, section OUTBREAK. Off by default; the normal web build and
 | `npm run test:outbreak` | tests of the game; `npm test` never runs them |
 | `node tools/check_editions.mjs` | builds both editions and compares them |
 | `USE_DIST=dist-outbreak node tools/check_addons.cjs` | way in and out, failures on purpose, memory (browser; `PART=faults` / `PART=game`) |
-| `USE_DIST=dist-outbreak node dlc/outbreak/check_game.cjs [phone\|desktop]` | the game from the start page to the end (browser; `PART=a` to `e`, `L=en`) |
+| `USE_DIST=dist-outbreak node dlc/outbreak/check_game.cjs [phone\|desktop]` | the game from the start page to the end (browser; `PART=a` to `g`, `L=en`) |
 
 | Folder | Content |
 |---|---|
 | `index.js` | connects the parts; the simulator calls `open(host)` |
 | `engine/` | the rules: state, conditions, doors, noise, the one in the corridor. Fixed steps, no chance: the same actions give the same course |
 | `content/incident/` | episode 1 as data: people, rooms, doors, things, talks, events, goals |
-| `world/` | the stage: the simulator's platform at night, the floor of the quarters as grey shapes, ladders and hatches, who stands where (`people.js`), sound made by the browser |
+| `place/` | parts, surfaces and light of rooms as plain data: a level lists what stands where (`content/*/place.js`), `tools/place/` computes its light |
+| `world/` | the stage: the simulator's platform at night, the quarters, ladders and hatches, who stands where (`people.js`), sound made by the browser |
 | `people/`, `assets/` | the people: mesh, movement, poses, what they do in a moment; made by `tools/people/` (needs Python and the CC0 data of MakeHuman) |
 | `ui/`, `locales/` | screens and input; every word in English and Russian |
 | `test/` | a player without a screen that walks on the real walking grids and plays the episode to both ends |
@@ -25,4 +26,4 @@ A new episode is a new folder in `content/` with its texts in `locales/*/`; the 
 one enemy. Notes and measurements: `docs/D2.md` (episode 1), `docs/D3.md` (its upgrade, what is finished and what is not).
 
 Borders (kept by `test/boundaries.test.js`): only `host.js` imports the simulator; `engine/` knows neither the picture nor the page;
-saves go through the store given by the simulator. Synchronization with a newer simulator: `docs/SYNC.md`, only on the owner's command.
+`place/` can be used without a screen; saves go through the store given by the simulator. Synchronization with a newer simulator: `docs/SYNC.md`, only on the owner's command.

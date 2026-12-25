@@ -24,6 +24,12 @@ describe('borders of the game', () => {
       expect([f, /\b(document|window|localStorage|THREE|Math\.random|Date\.now|performance)\b/.test(read(f))]).toEqual([f, false]);
     }
   });
+  it('the parts and rooms of the place are plain data: later levels and the light tool use them without a screen', () => {
+    for (const f of code.filter((x) => x.startsWith('place/'))) {
+      expect([f, imports(f).filter((i) => !i.startsWith('./'))]).toEqual([f, []]);
+      expect([f, /\b(document|window\.|localStorage|THREE|Math\.random|Date\.now|performance\b)/.test(read(f))]).toEqual([f, false]);
+    }
+  });
   it('saves go through the store of the add-on, nothing reaches the training progress', () => {
     expect(code.filter((f) => /localStorage|sessionStorage|indexedDB/.test(read(f)))).toEqual([]);
   });

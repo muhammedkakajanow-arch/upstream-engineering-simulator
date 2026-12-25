@@ -5,7 +5,7 @@
  "uses": {
   "src/core/addons.js": "entry of the add-on",
   "src/app/addons.js": "open(host), step, frame, close; the store under use.dlc.outbreak",
-  "src/scene/shell.js": "load({ environment, guest, tracker }), setTime, the world interface at the top of that file, tierName",
+  "src/scene/shell.js": "load({ environment, guest, tracker }), setTime, the world interface at the top of that file, tierName, renderer (the rooms draw their surfaces and light into pictures of their own; again after a lost context)",
   "src/core/loadTracker.js": "createLoadTracker",
   "src/core/fetchAsset.js": "fetchAsset(url, { onBytes, onRetry }) for the game's own files",
   "src/core/loadPlan.js": "planOf('offshore'): names and sizes of the files (host.js, FILES)",

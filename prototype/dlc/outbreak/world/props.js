@@ -54,9 +54,10 @@ export function createItems(material) {
   const part = (s) => s.box([-0.18, 0, -0.12], [0.18, 0.1, 0.12], 0x2f6d53).box([-0.15, 0.1, -0.09], [-0.03, 0.13, 0.09], 0xd8c25a).box([0.03, 0.1, -0.09], [0.15, 0.13, 0.02], 0x20292e).box([0.18, 0.02, -0.1], [0.2, 0.08, 0.1], 0xd9dcd8);
   const battery = (s) => s.box([-0.09, 0, -0.05], [0.09, 0.11, 0.05], 0xc9a63a).box([-0.06, 0.11, -0.02], [-0.03, 0.13, 0.02], 0xd9dcd8).box([0.03, 0.11, -0.02], [0.06, 0.13, 0.02], 0xd9dcd8);
   const list = { part: make(part), 'drop:part': make(part), battery1: make(battery), battery2: make(battery), tag23: make((s) => s.box([-0.05, 0, -0.03], [0.05, 0.012, 0.03], 0xd9d4c4)) };
-  const at = { part: [15.15, 8.0, 10.6], battery1: [26.35, 8.0, 0.5], battery2: [15.1, 8.0, -12.05], tag23: [22.62, 7.28, 12.34] };
+  const at = { part: [15.1, 8.012, 10.85], battery1: [26.35, 8.0, 0.5], battery2: [15.1, 8.0, -12.05], tag23: [25.135, 7.265, 11.48] };
   for (const [id, m] of Object.entries(list)) if (at[id]) m.position.set(...at[id]);
-  list.part.rotation.y = 0.4;
+  list.part.rotation.y = 1.75;
+  list.tag23.rotation.set(0.25, 0, 1.4); // it sticks out of a boot
   return {
     meshes: Object.values(list),
     update(s) {
