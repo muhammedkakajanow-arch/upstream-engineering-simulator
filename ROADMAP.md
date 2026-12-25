@@ -155,7 +155,7 @@ instruction. Binding rules: nothing of the game in the normal web build or APK; 
 saves are separate from the training progress; no weapons; no third environment in `environments.js`; no copied characters, story,
 places, puzzles, pictures, sound or names; only the command `SYNC OUTBREAK DLC WITH THE LATEST UPSTREAM PROJECT` starts a synchronization.
 
-- [ ] D1 Connection: three small extensions of the simulator, switched off by default (list of add-ons, a world handed to the scene from outside, way in and out). Proof that the normal build contains nothing of the game and that a failure of the game leaves the simulator running.
+- [x] D1 Connection: list of add-ons (`src/core/addons.js`, empty in the normal build), a world handed to the scene from outside (`scene.load({ guest })`), way in and out with every call guarded (`src/app/addons.js`). `tools/check_editions.mjs` proves that the normal build has no file and no word of the game; `tools/check_addons.cjs` that a failure of the game leaves the simulator running. Synchronization procedure: `prototype/dlc/outbreak/docs/SYNC.md`.
 - [ ] D2 Grey-box episode 1 «Щит на 22 жетона» («Twenty-two tags»): playable from start to end in English and Russian, simple shapes, deterministic rules, save, two outcomes. Limits: at most 1.5 MB in the APK, interior on `medium` at most 100 draw calls and 150 000 triangles.
 - [ ] D3 Picture and sound of episode 1 (**needs the owner's decision after playing D2**).
 - [ ] D4 Separate APK on the owner's phone, then the decision to continue, change or stop.

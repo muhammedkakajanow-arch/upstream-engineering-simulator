@@ -1,0 +1,38 @@
+# Checks of the optional game OUTBREAK (ROADMAP, section OUTBREAK). Runs only when the game or its
+# connection to the simulator changes, so it never holds up work on the simulator itself.
+name: OUTBREAK checks
+
+on:
+  pull_request:
+    paths:
+      - 'prototype/dlc/**'
+      - 'prototype/src/core/addons.js'
+      - 'prototype/src/app/addons.js'
+      - 'prototype/tools/check_editions.mjs'
+      - '.github/workflows/outbreak.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  game:
+    name: OUTBREAK tests and editions
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: prototype
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: prototype/package-lock.json
+      - run: npm ci
+      - run: npm run test:outbreak
+      - run: node tools/check_editions.mjs

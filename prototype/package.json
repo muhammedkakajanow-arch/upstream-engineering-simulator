@@ -9,6 +9,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",
+    "build:outbreak": "vite build --mode outbreak --outDir dist-outbreak",
+    "test:outbreak": "vitest run --config dlc/outbreak/vitest.config.js",
     "android:sync": "npm run build && cap sync android",
     "android:apk": "npm run android:sync && cd android && ./gradlew assembleDebug"
   },

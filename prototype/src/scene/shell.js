@@ -247,18 +247,18 @@ export function createScene(canvas) {
    * belongs to this visit. Leaving a world that is still loading ends its loading: its downloads
    * are let go, and nothing of it reaches the stage any more.
    */
-  async function enter(id, tracker) {
-    if (!WORLDS[id]) throw new Error('unknown environment ' + id);
+  async function enter(id, tracker, guest) {
+    if (!guest && !WORLDS[id]) throw new Error('unknown environment ' + id);
     const mine = ++entry;
     leave();
     const first = worldId === null;
     worldId = id;
     diag.environment = id;
     const files = assets.open(tracker);
-    const make = await WORLDS[id]();
+    const make = guest || await WORLDS[id]();
     if (mine !== entry) return false;
     world = make(shell, { files, tracker });
-    assets.keep(world.surfaces); // pictures of surfaces that only the other world has
+    assets.keep(world.surfaces || []); // pictures of surfaces that only the other world has
     director.setPlace(world.place);
     if (first && debugView.length === 6 && debugView.every(Number.isFinite)) { camera.position.fromArray(debugView); controls.target.fromArray(debugView, 3); } else director.overview(0);
     applyTime(timeNow);
@@ -268,13 +268,15 @@ export function createScene(canvas) {
    * Enters the environment if it is not on the stage yet and loads everything that is missing.
    * Resolves to true when no work is left, to false when something required failed, and to null
    * when the learner went elsewhere in the meantime; never rejects.
+   * guest: (shell, { files, tracker }) -> world, for a world that is handed in from outside (add-ons);
+   * environment is its name then. It comes and goes like the others.
    */
-  async function load({ environment = worldId || 'onshore', tracker, onInteractive: ready = () => {} } = {}) {
+  async function load({ environment = worldId || 'onshore', guest = null, tracker, onInteractive: ready = () => {} } = {}) {
     onInteractive = ready;
     diag.assets = 'loading';
     diag.loadError = null;
     if (!world || environment !== worldId) {
-      try { if (!await tracker.run('world', () => enter(environment, tracker))) return null; } catch (e) {
+      try { if (!await tracker.run('world', () => enter(environment, tracker, guest))) return null; } catch (e) {
         if (environment !== worldId) return null;
         diag.loadError = String((e && e.message) || e);
         diag.assets = 'error: ' + diag.loadError;

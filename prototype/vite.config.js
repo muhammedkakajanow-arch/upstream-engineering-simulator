@@ -24,4 +24,5 @@ export default defineConfig({
   base: './',
   plugins: [bootTexts()],
   build: { outDir: 'dist', chunkSizeWarningLimit: 1000 },
+  test: { include: ['test/**/*.test.js'] }, // the optional game has tests of its own: npm run test:outbreak
 });
