@@ -1,6 +1,7 @@
 // The rooms of the quarters as a real place (ROADMAP D3.3): surfaces, furniture, traces of six days without a line.
 // Data for place/; the walking grid is made of content/incident/rooms.js, so what stands on the floor here has its
 // box there. Metres, from the middle of the platform; heights count from the floor. Fiction, Class C shapes.
+import { DECK_LAMPS, DECK_ROOMS } from './deck.js';
 import { FLOOR } from './rooms.js';
 
 const VINYL = [0x7a8a8c, 'vinyl'], WALL = [0xc9ccc2, 'paint'], CABIN = { floor: [0x8d7a63, 'vinyl'], wall: [0xcfcbbb, 'paint'], ceiling: 0xcfd0c8, foot: 0x4a3d30 };
@@ -10,8 +11,8 @@ const room = (id, x, z, style, fill, more = {}) => ({ id, zone: 'quarters', x, z
 /** Ceiling lamps: [x, z], along z; those with their own supply: [x, z, wall side they hang on]. */
 export const LAMPS = {
   hall: [[20.7, -10.6], [20.7, -6.4], [20.7, -2.2], [20.7, 2.2], [20.7, 6.4], [20.7, 10.6], [16.6, 0]],
-  rooms: [[17.1, -9.4, 1.9], [17.1, -3.7, 1.5], [17.1, 3.2, 1.1], [17.1, 6.8, 1.1], [17.1, 10.5, 1.8], [24.3, -9.6, 1.7], [24.3, -3.3, 1.7], [24.3, 2.9, 1.7], [24.3, 9.3, 1.7]], // the third number: how strong
-  emergency: [[14.75, 0.95, 'x-'], [21.45, 12.6, 'z+'], [19.85, -12.6, 'z-']],
+  rooms: [[17.1, -9.4, 1.9], [17.1, -3.7, 1.5], [17.1, 3.2, 1.1], [17.1, 6.8, 1.1], [17.1, 10.5, 1.8], [24.3, -9.6, 1.7], [24.3, -3.3, 1.7], [24.3, 2.9, 1.7], [24.3, 9.3, 1.7], ...DECK_LAMPS.rooms], // the third number: how strong
+  emergency: [[14.75, 0.95, 'x-'], [21.45, 12.6, 'z+'], [19.85, -12.6, 'z-'], ...DECK_LAMPS.emergency],
 };
 
 /** put(kind, x, z, turn, options, height above the floor, tilt, mirrored) */
@@ -123,6 +124,7 @@ export const ROOMS = [
     put('rug', 24.1, 9.5, 1, { w: 2.1, d: 1.4 }); put('armchair', 26.3, 8.75, 3); put('stool', 22.35, 12.3, 0); put('lampdesk', 22.3, 12.35, 1, { color: 0x3f5c4c }, 0.45); put('books', 22.5, 12.25, 2, { n: 2, seed: 9 }, 0.45);
     put('pair', 25.2, 11.52, 0, { color: 0x3a2f22 }); put('pair', 25.62, 11.5, 2, {}); // the first pair looks to the wall, tag 23 is in it
   }),
+  ...DECK_ROOMS,
 ];
 
 /**

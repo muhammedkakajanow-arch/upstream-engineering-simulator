@@ -1,10 +1,9 @@
-// The floor of the quarters on the stage: the rooms (world/place.js), the leaves of the doors, signs and papers.
+// The floor of the quarters on the stage, besides the rooms themselves (world/place.js): the leaves of the doors, signs and papers.
 // Everything counts from the middle of the platform.
 import * as THREE from 'three';
 import { doorWidth } from '../engine/floor.js';
 import { createDoors } from './doors.js';
 import { createPapers } from './papers.js';
-import { createPlace } from './place.js';
 import { createLabels, createShape } from './shapes.js';
 
 const DOOR = 2.1, T = 0.06; // height of an opening, half a wall
@@ -22,10 +21,10 @@ export function wallPieces(plan, doors) {
   return out;
 }
 
-/** rooms: what createPlace needs besides the episode; fx(material): the additions of the simulator. */
-export function createQuarters({ episode, rooms, material, fx }) {
+/** place: createPlace(); fx(material): the additions of the simulator. */
+export function createQuarters({ episode, place, material, fx }) {
   const { floor } = episode.plan, y0 = floor.y, doors = episode.doors.filter((d) => d.zone === 'quarters'), group = new THREE.Group();
-  const place = createPlace({ ...rooms, episode, fx }), pane = new THREE.MeshStandardMaterial({ name: 'Outbreak_Pane', color: 0x9aa5a3, roughness: 0.4 }), leaves = createDoors(doors, material, 'room', pane), papers = createPapers({ plan: episode.plan, doors });
+  const pane = new THREE.MeshStandardMaterial({ name: 'Outbreak_Pane', color: 0x9aa5a3, roughness: 0.4 }), leaves = createDoors(doors, material, 'room', pane), papers = createPapers({ plan: episode.plan, doors });
   group.name = 'outbreak_quarters';
   // frosted glass: the colour of an instance is the light behind it
   pane.onBeforeCompile = (shader) => { shader.fragmentShader = shader.fragmentShader.replace('#include <color_fragment>', 'vec3 paneColour = diffuseColor.rgb;\n#include <color_fragment>\n diffuseColor.rgb = paneColour;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  totalEmissiveRadiance += vColor;'); };
@@ -35,7 +34,7 @@ export function createQuarters({ episode, rooms, material, fx }) {
   leaves.shine(() => lantern); // before the first picture: the shader is made for it
   fx(papers.mesh.material);
   place.lightUp(papers.mesh.material);
-  group.add(place.group, leaves.mesh, papers.mesh);
+  group.add(leaves.mesh, papers.mesh);
 
   // signs: over the doors, over the ways out, on the cabinet
   const named = [...new Set(doors.flatMap((d) => d.rooms).filter((r) => r !== 'corridor' && r !== 'lobby'))];
@@ -63,13 +62,12 @@ export function createQuarters({ episode, rooms, material, fx }) {
     group.add(flat, shine);
   }
   return {
-    group, sign, place, leaves,
+    group, sign, leaves,
     /** eye: camera from the middle of the platform; open(id) -> boolean; dt 0 puts everything there at once */
     update(dt, { eye, open, calm }) {
       leaves.update(dt, open);
       place.update(dt, { eye, openness: leaves.openness, calm });
       if (place.now(1) !== bright) { bright = place.now(1); leaves.shine((d) => { behind.copy(warm).multiplyScalar(bright); return d.rooms.includes('medical') ? behind.add(lantern) : behind; }); }
     },
-    dispose() { place.dispose(); },
   };
 }

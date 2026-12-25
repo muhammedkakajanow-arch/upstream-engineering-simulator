@@ -1,15 +1,20 @@
 // A player without a screen: walks on the same grids as the real one and presses the same button.
 import { readFileSync } from 'node:fs';
 import { createGame } from '../engine/game.js';
-import { doorBox, ladderBoxes, makeFloor, withFloors, without } from '../engine/floor.js';
+import { doorBox, ladderBoxes, makeFloor, solidBox, withFloors, without } from '../engine/floor.js';
 import { EPISODE as EP } from '../content/incident/episode1.js';
+import { DECKS } from '../content/incident/deck.js';
+import { ROOMS } from '../content/incident/place.js';
+import { buildDecks, buildPlace } from '../place/build.js';
 import { decodeNavGrid, makeLadder, startClimb } from '../host.js';
 import { route } from './route.js';
 
 const file = readFileSync(new URL('../../../public/assets3d/offshore/platform_nav.bin', import.meta.url));
 const deck = decodeNavGrid(file.buffer.slice(file.byteOffset, file.byteOffset + file.length));
 const quarters = makeFloor(EP.plan, EP.doors.filter((d) => d.zone === 'quarters'));
-export const GRIDS = { deck: withFloors(deck, EP.floors), quarters };
+/** What the game puts on the decks and into the rooms there stands in the way, as on the stage (world/index.js). */
+export const SOLIDS = [...buildPlace(ROOMS, EP.doors.filter((d) => d.zone === 'quarters'), EP.plan.floor).rooms, ...buildDecks(DECKS)].flatMap((r) => r.solids.map((b) => ({ at: r.id, b })));
+export const GRIDS = { deck: without(withFloors(deck, EP.floors), SOLIDS.map((s) => solidBox(s.b))), quarters, bare: deck };
 export const DT = 0.1;
 const SPEED = { quiet: 1.2, walk: 2.6, run: 5.6 };
 

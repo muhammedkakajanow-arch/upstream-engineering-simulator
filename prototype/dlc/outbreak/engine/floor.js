@@ -30,6 +30,8 @@ export function makeFloor({ floor, walls, boxes }, doors, cell = 0.1) {
   return { nx, nz, cell, minX, minZ, ground: none, open: none, index: Uint32Array.from(index), height: Int16Array.from(height) };
 }
 
+/** The box in which nobody can stand because of something there: [[x, y, z], [x, y, z]] made larger by the body. */
+export const solidBox = ([a, b], [ax, az] = [0, 0]) => ({ x: [a[0] - RADIUS + ax, b[0] + RADIUS + ax], z: [a[2] - RADIUS + az, b[2] + RADIUS + az], y: [a[1] - 1.75, b[1] - 0.05] });
 /** The same grid without the cells that lie in one of the boxes { x: [a, b], z: [a, b], y: [a, b] }. */
 export function without(grid, boxes) {
   if (!boxes.length) return grid;
@@ -38,7 +40,15 @@ export function without(grid, boxes) {
     const c = grid.index[k], x = grid.minX + ((c % grid.nx) + 0.5) * grid.cell, z = grid.minZ + (Math.floor(c / grid.nx) + 0.5) * grid.cell, y = grid.height[k] / 100;
     if (!boxes.some((b) => x > b.x[0] && x < b.x[1] && z > b.z[0] && z < b.z[1] && y > b.y[0] && y < b.y[1])) keep.push(k);
   }
-  return { ...grid, index: Uint32Array.from(keep, (k) => grid.index[k]), height: Int16Array.from(keep, (k) => grid.height[k]) };
+  // the lowest deck (height 0) is kept as one bit for every cell
+  let { ground } = grid;
+  for (const b of boxes) {
+    if (!ground || b.y[0] >= 0 || b.y[1] <= 0) continue;
+    if (ground === grid.ground) ground = ground.slice();
+    const span = ([lo, hi], min, n) => [Math.max(0, Math.ceil((lo - min) / grid.cell - 0.5)), Math.min(n - 1, Math.floor((hi - min) / grid.cell - 0.5))], [i0, i1] = span(b.x, grid.minX, grid.nx), [j0, j1] = span(b.z, grid.minZ, grid.nz);
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const c = j * grid.nx + i; ground[c >> 3] &= ~(1 << (c & 7)); }
+  }
+  return { ...grid, ground, index: Uint32Array.from(keep, (k) => grid.index[k]), height: Int16Array.from(keep, (k) => grid.height[k]) };
 }
 /**
  * The same grid with more floor: places that one reaches only by a ladder. floors: { y, x: [a, b], z: [a, b] }

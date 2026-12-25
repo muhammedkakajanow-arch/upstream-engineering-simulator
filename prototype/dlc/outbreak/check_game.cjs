@@ -3,7 +3,8 @@
 // nothing sticks out of the screen.
 //   npm run build:outbreak && USE_DIST=dist-outbreak node dlc/outbreak/check_game.cjs [phone|desktop] [folder for pictures]
 //   PART=a (to the power board), PART=b (from the comms cabinet to the end), PART=c (up a ladder), PART=d (down again, both cameras, the crane),
-//   PART=e (the people and the view from behind), PART=f, PART=g (the rooms of the quarters: light, what can be seen, what it costs; g also without power); L=en, Q=medium
+//   PART=e (the people and the view from behind), PART=f, PART=g (the rooms of the quarters: light, what can be seen, what it costs; g also without power),
+//   PART=h (control room, switch room and the decks); L=en, Q=medium
 const { start, ok, parts, phone, failed } = require('../../tools/check_kit.cjs');
 
 (async () => {
@@ -21,17 +22,20 @@ const { start, ok, parts, phone, failed } = require('../../tools/check_kit.cjs')
   const use = async (ms = 60) => { if (phone) { await p.evaluate(() => document.querySelector('.addon-root [data-act="use"]').dispatchEvent(new PointerEvent('pointerdown', { pointerId: 7, bubbles: true }))); await p.waitForTimeout(ms); await p.evaluate(() => document.querySelector('.addon-root [data-act="use"]').dispatchEvent(new PointerEvent('pointerup', { pointerId: 7, bubbles: true }))); } else { await p.keyboard.down('e'); await p.waitForTimeout(ms); await p.keyboard.up('e'); } };
   const fits = async (name) => { const wide = await p.evaluate(() => [...document.querySelectorAll('.addon-root button, .addon-root h1, .addon-root h2, .addon-root p')].filter((e) => e.getClientRects().length).filter((e) => { const r = e.getBoundingClientRect(); return r.left < -1 || r.right > innerWidth + 1 || e.scrollWidth > e.clientWidth + 1; }).map((e) => e.textContent.slice(0, 40))); ok(name + ': everything fits the width', wide.length === 0, wide); await t.shot(name); };
   const options = async (...ids) => { for (const id of ids) { if (!(await shown('talk'))) return false; if (!(await tap(`[data-option="${id}"]`))) return false; await p.waitForTimeout(120); } return true; };
+  /** How bright the picture is, 0..255. */
+  const light = async () => { const png = (await p.screenshot({ type: 'png' })).toString('base64'); return p.evaluate(async (b) => { const i = await createImageBitmap(await (await fetch('data:image/png;base64,' + b)).blob()), c = new OffscreenCanvas(48, 48), g = c.getContext('2d'); g.drawImage(i, 0, 0, 48, 48); const d = g.getImageData(0, 0, 48, 48).data; let s = 0; for (let k = 0; k < d.length; k += 4) s += d[k] * 0.3 + d[k + 1] * 0.6 + d[k + 2] * 0.1; return +(s / (d.length / 4)).toFixed(1); }, png); };
 
   ok('the start page of the game is ready', await enter(), t.errors);
   await fits('start');
   await tap('[data-act="new"]');
-  const todo = parts('a,b,c,d,e,f,g');
+  const todo = parts('a,b,c,d,e,f,g,h');
   if (todo.includes('a')) await first();
   if (todo.includes('b')) await second();
   if (todo.includes('c') || todo.includes('d')) await ladders();
   if (todo.includes('e')) await people();
   if (todo.includes('f')) await rooms(['corridor', 'mess', 'drying', 'store', 'cabin1'], false);
   if (todo.includes('g')) await rooms(['corridor', 'lobby', 'cabin2', 'cabin3', 'cabin4'], true);
+  if (todo.includes('h')) await decks();
   ok('no errors', t.errors.length === 0 && !(await p.evaluate(() => window.__USE_DIAG.addonError)), [t.errors, await p.evaluate(() => window.__USE_DIAG.addonError)]);
   console.log(failed() ? failed() + ' failed' : 'all checks passed');
   process.exit(failed() ? 1 : 0);
@@ -62,7 +66,7 @@ const { start, ok, parts, phone, failed } = require('../../tools/check_kit.cjs')
   ok('the talk opens', await shown('talk'), await S());
   await fits('talk');
   ok('the talk leads to the card and the first save', await options('line', 'part', 'ok') && await holds('s.items.includes("card") && s.goal === "toStore"') && await t.until(() => JSON.parse(localStorage.getItem('use.dlc.outbreak')).save, 3000), await S());
-  await put([9.0, 7.03, -7.6], 1.57);
+  await put([8.4, 7.03, -7.6], 1.57);
   await use();
   ok('the board opens', await shown('board'), await S());
   await fits('board');
@@ -130,7 +134,6 @@ const { start, ok, parts, phone, failed } = require('../../tools/check_kit.cjs')
   // the quarters (D3.3): every room by light and without, what can be seen, what it costs
   async function rooms(ids, power) {
   const spots = { corridor: [20.7, 9, 0], lobby: [15.6, 0.3, -1.57], mess: [18, 6.8, 0.7], store: [18.8, 9.1, 2.4], drying: [18.6, -7.2, 0.7], cabin1: [22.6, -8.6, -0.8], cabin2: [22.6, -4.2, -2.2], cabin3: [23.6, 1.2, -2.4], cabin4: [23, 8, -2.4] };
-  const light = async () => { const png = (await p.screenshot({ type: 'png' })).toString('base64'); return p.evaluate(async (b) => { const i = await createImageBitmap(await (await fetch('data:image/png;base64,' + b)).blob()), c = new OffscreenCanvas(48, 48), g = c.getContext('2d'); g.drawImage(i, 0, 0, 48, 48); const d = g.getImageData(0, 0, 48, 48).data; let s = 0; for (let k = 0; k < d.length; k += 4) s += d[k] * 0.3 + d[k + 1] * 0.6 + d[k + 2] * 0.1; return +(s / (d.length / 4)).toFixed(1); }, png); };
   const cost = () => p.evaluate(() => { const D = window.__USE_DIAG.perf, m = window.__USE_APP.scene.memory; return { calls: D.calls, triangles: D.triangles, geometries: m.geometries, textures: m.textures }; });
   const seen = () => p.evaluate(() => { const c = window.__USE_APP.outbreak.stage.place; return [...c.seen].map((i) => c.rooms[i].name.replace(/^.*_/, '')); });
   await p.evaluate(() => { const O = window.__USE_APP.outbreak; O.game.step = () => {}; O.game.state.threat.mode = 'away'; });
@@ -166,6 +169,40 @@ const { start, ok, parts, phone, failed } = require('../../tools/check_kit.cjs')
   const last = await cost();
   ok('nothing piles up on the way through the rooms', last.geometries <= first.geometries + 12 && last.textures <= first.textures + 2, [first, last]);
   }
+  // the rooms on deck and what lies outside (D3.3b)
+  async function decks() {
+  const cost = () => p.evaluate(() => { const D = window.__USE_DIAG.perf, m = window.__USE_APP.scene.memory; return { calls: D.calls, triangles: D.triangles, geometries: m.geometries, textures: m.textures }; });
+  const names = () => p.evaluate(() => { const c = window.__USE_APP.outbreak.stage.place; return [...c.seen].map((i) => c.rooms[i].name.replace(/^.*_/, '')); });
+  await p.evaluate(() => { const O = window.__USE_APP.outbreak; O.game.state.torch.on = false; });
+  const top = { calls: 0, triangles: 0 }, lit = {};
+  let first = null;
+  for (const [id, at, yaw, room] of [['control', [8.0, 7.03, -5.4], -0.6, 'control'], ['board', [9.7, 7.03, -6.9], 1.4, 'control'], ['switchroom', [8.7, 0.03, -5.4], -1.0, 'switchroom'], ['process', [9.0, 7, -0.4], -1.5, null], ['jetty', [5.4, -17.6, -14.2], 1.4, null]]) {
+    await put(at, yaw, 'deck');
+    await p.waitForTimeout(700);
+    const c = await cost(), s = await names();
+    first = first || c;
+    top.calls = Math.max(top.calls, c.calls); top.triangles = Math.max(top.triangles, c.triangles);
+    lit[id] = await light();
+    if (room ? !s.includes(room) || lit[id] < 60 : id === 'jetty' && s.length) ok(`${id}: the right rooms, with their lamps on`, false, [s, lit[id]]);
+    await t.shot('deck-' + id);
+  }
+  ok('the rooms on deck and the decks', Object.keys(lit).length === 5, lit);
+  console.log('     ' + JSON.stringify({ light: lit, ...top }));
+  ok('they are light enough for a phone: at most 110 draw calls and 330 000 triangles', top.calls > 3 && top.calls <= 110 && top.triangles <= 330000, top);
+  // a locked door on the lowest deck (it could be walked through before D3.3b)
+  await put([8.6, 0, -3.4], 0, 'deck');
+  const push = await pusher(), z = () => p.evaluate(() => window.__USE_APP.outbreak.stage.player().z);
+  const walk = async (to) => { await push(1); const there = await t.until((k) => window.__USE_APP.outbreak.stage.player().z < k, 9000, to); await p.waitForTimeout(1200); await push(0); return [there, +(await z()).toFixed(2)]; };
+  const before = await walk(-3.9);
+  ok('nobody walks through the locked door of the switch room', before[0] && before[1] > -4.4, before);
+  await p.evaluate(() => { const O = window.__USE_APP.outbreak; O.game.state.doors['d-switch'].state = 'open'; O.put([8.6, 0, -3.4], 0); });
+  await p.waitForTimeout(500);
+  const after = await walk(-4.9);
+  ok('and everybody through the open one', after[0], after);
+  await p.waitForTimeout(600);
+  const last = await cost();
+  ok('nothing piles up on the way', last.geometries <= first.geometries + 14 && last.textures <= first.textures + 3, [first, last]);
+  }
   // the people (D3.2): who is there, what they do, the own figure
   async function people() {
   const cast = () => p.evaluate(() => Object.fromEntries(window.__USE_APP.outbreak.stage.people.cast.map((a) => [a.id, a])));
@@ -200,20 +237,23 @@ const { start, ok, parts, phone, failed } = require('../../tools/check_kit.cjs')
   ok('and afterwards from behind again', await t.until(() => window.__USE_APP.outbreak.director.third, 5000));
   await fromBehind(false);
   }
-  // ladders (D3.1): hatch, up and down with a stop, both cameras, and nothing is left behind
-  async function ladders() {
-  const W = () => p.evaluate(() => { const O = window.__USE_APP.outbreak, w = O.director.walker, c = O.director.controls.object, m = window.__USE_APP.scene.memory; return { y: w.y, phase: w.ride && w.ride.phase, on: O.game.ladder, back: Math.hypot(c.position.x - w.x, c.position.z - w.z), eye: c.position.y - w.y, memory: JSON.stringify(m) }; });
-  const y = (f, ms = 20000) => t.until(new Function('const O = window.__USE_APP.outbreak, w = O.director.walker, s = O.game.state; return Boolean(' + f + ')'), ms);
+  async function pusher() {
   const cdp = phone && await p.context().newCDPSession(p), touch = (type, touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
   const stick = phone && await p.evaluate(() => { const b = document.querySelector('.ob-stick').getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2]; });
   let held = false;
   /** The left finger on the stick, or the key; dir 1: up, -1: down, 0: let go. */
-  const push = async (dir) => {
+  return async (dir) => {
     if (!phone) { await p.keyboard.up('w'); await p.keyboard.up('s'); if (dir) await p.keyboard.down(dir > 0 ? 'w' : 's'); return; }
     if (held) await touch('touchEnd', []);
     held = Boolean(dir);
     if (dir) { await touch('touchStart', [{ x: stick[0], y: stick[1], id: 1 }]); await touch('touchMove', [{ x: stick[0], y: stick[1] - 45 * dir, id: 1 }]); }
   };
+  }
+  // ladders (D3.1): hatch, up and down with a stop, both cameras, and nothing is left behind
+  async function ladders() {
+  const W = () => p.evaluate(() => { const O = window.__USE_APP.outbreak, w = O.director.walker, c = O.director.controls.object, m = window.__USE_APP.scene.memory; return { y: w.y, phase: w.ride && w.ride.phase, on: O.game.ladder, back: Math.hypot(c.position.x - w.x, c.position.z - w.z), eye: c.position.y - w.y, memory: JSON.stringify(m) }; });
+  const y = (f, ms = 20000) => t.until(new Function('const O = window.__USE_APP.outbreak, w = O.director.walker, s = O.game.state; return Boolean(' + f + ')'), ms);
+  const push = await pusher();
   if (todo.includes('c')) {
   await put([10.4, 0, -1.0], -0.25);
   ok('the lever of the hatch', (await S()).target?.id === 's-hatch', await S());

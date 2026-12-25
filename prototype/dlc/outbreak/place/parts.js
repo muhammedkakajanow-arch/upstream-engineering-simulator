@@ -2,6 +2,7 @@
 // middle of its footprint at the origin, on the floor or on what it lies on, its front looks to +z.
 // ILLUSTRATIVE (Class C) shapes: no real product, no dimension to build from. Fiction.
 import { chance } from './mesh.js';
+import { PLANT } from './plant.js';
 
 const { sin, cos, PI, max, min, abs } = Math;
 const STEEL = 0x9aa3a6, DARK = 0x2a3236, WHITE = 0xdcdcd4, WOOD = 0xa98a62, LIGHTWOOD = 0xc2a57c, RED = 0xa8281e, YELLOW = 0xd0a32c, GREEN = 0x2f7a55, BLUE = 0x3b5f86;
@@ -373,3 +374,4 @@ Object.assign(PARTS, {
   clock(m, {}) { m.at(0, 0, 0, 0, () => m.turn(0, 0, [[0.14, 0], [0.145, 0.015], [0.135, 0.03], [0.128, 0.024], [0, 0.022]], 0x2a3236, 'plain', { sides: 24 }), [Math.PI / 2, 0]); },
   shelfboard(m, { w = 1.4, d = 0.22 }) { m.box([-w / 2, 0, 0], [w / 2, 0.022, d], WHITE, 'paint', { r: 0.005 }); for (const x of [-w / 2 + 0.12, w / 2 - 0.12]) m.box([x - 0.012, -0.12, 0], [x + 0.012, 0, 0.02], STEEL, 'steel').box([x - 0.008, -0.02, 0.02], [x + 0.008, 0, d - 0.04], STEEL, 'steel'); },
 });
+Object.assign(PARTS, PLANT);

@@ -3,11 +3,12 @@
 // one picture, which has LEVELS heights. tools/place/bake.py fills it, place/shader.js reads it.
 export const LEVELS = 4, CELL = 0.6, EDGE = 0.14;
 
-/** For every room: number of points nx, nz, the place at, row of its first point in the picture, first point and distance of points. */
+/** A room may have a floor of its own ({ y, height }). For every room: number of points nx, nz, the place at, row of its first point in the picture, first point and distance of points. */
 export function grids(rooms, floor) {
   const list = rooms.map((r) => {
+    const f = r.floor || floor;
     const span = ([a, b]) => { const n = Math.max(2, Math.round((b - a - 2 * EDGE) / CELL) + 1); return [n, a + 0.06 + EDGE, (b - a - 0.12 - 2 * EDGE) / (n - 1)]; }, [nx, x0, dx] = span(r.x), [nz, z0, dz] = span(r.z);
-    return { nx, nz, at: 0, row: 0, x0, dx, z0, dz, y0: floor.y + 0.2, dy: (floor.height - 0.4) / (LEVELS - 1) };
+    return { nx, nz, at: 0, row: 0, x0, dx, z0, dz, y0: f.y + 0.2, dy: (f.height - 0.4) / (LEVELS - 1) };
   });
   // columns as high as the longest room, an empty row and column between two rooms
   const high = Math.max(...list.map((g) => g.nz)), columns = [];

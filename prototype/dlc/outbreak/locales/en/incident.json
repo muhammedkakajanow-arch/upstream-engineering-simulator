@@ -1,6 +1,6 @@
 {
  "title": "Twenty-two tags",
- "place": { "jetty": "Boat landing", "lower": "Lower deck", "process": "Process deck", "top": "Upper deck", "control": "Control room", "switchroom": "Switch room", "lobby": "Quarters lobby", "corridor": "Corridor", "medical": "Sick bay", "drying": "Drying room", "mess": "Mess", "store": "Store", "cabin1": "Cabin 01", "cabin2": "Cabin 02", "cabin3": "Cabin 03", "cabin4": "Cabin 04" },
+ "place": { "quarters": "Living quarters", "jetty": "Boat landing", "lower": "Lower deck", "process": "Process deck", "top": "Upper deck", "control": "Control room", "switchroom": "Switch room", "lobby": "Quarters lobby", "corridor": "Corridor", "medical": "Sick bay", "drying": "Drying room", "mess": "Mess", "store": "Store", "cabin1": "Cabin 01", "cabin2": "Cabin 02", "cabin3": "Cabin 03", "cabin4": "Cabin 04" },
  "goal": {
   "toControl": "Go up to the control room",
   "toStore": "Find the line module in the store of the quarters",

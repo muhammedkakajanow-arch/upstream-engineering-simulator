@@ -47,7 +47,7 @@ write('texel_pos', P); write('texel_nor', NN); write('texel_room', space); write
 write('pos', Float32Array.from(pos)); write('col', Float32Array.from(col)); write('tri', Int32Array.from(tri)); write('tri_at', Float32Array.from(triAt)); write('tri_room', Int16Array.from(triRoom));
 writeFileSync(`${out}/place.json`, JSON.stringify({
   print: printOf(place), width: atlas.width, height: atlas.height, floor, lamps: LAMPS,
-  rooms: ROOMS.map((r) => ({ id: r.id, x: r.x, z: r.z, hall: r.id === 'corridor' || r.id === 'lobby' })), grids: grids(ROOMS, floor),
+  rooms: ROOMS.map((r) => ({ id: r.id, x: r.x, z: r.z, y: (r.floor || floor).y, top: (r.floor || floor).y + (r.floor || floor).height, hall: r.id === 'corridor' || r.id === 'lobby' })), grids: grids(ROOMS, floor),
   doors: doors.map((d) => ({ id: d.id, at: d.at, side: d.side, w: doorWidth(d), hall: d.rooms.includes('corridor') || d.rooms.includes('lobby') })),
 }));
 console.log('rooms', ROOMS.length, 'triangles', tri.length / 3, 'map', atlas.width, atlas.height, 'print', printOf(place));
