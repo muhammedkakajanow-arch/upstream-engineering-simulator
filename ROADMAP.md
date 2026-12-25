@@ -46,7 +46,7 @@ Budget target: stable **60 FPS** on the owner's phone (Redmi Note 13 Pro+, tier 
 - [x] 1b.3 Lighting and atmosphere: day, sunset and night from one HDRI, light pools of the floodlights, lamp glow, contact shading on the pad, haze, exhaust smoke, dust. Decided against: bloom and screen-space ambient occlusion (full-screen passes, too costly for the phone target) and a flare flame (the flare does not burn in normal drilling). `prototype/docs/BENCHMARK-0.5.md` §7.
 - [x] 1b.4 Living scene: rotary table, travelling block, shaker, blinking obstruction lights, 15 crew figures with PPE and work, walk and signal poses, two driving vehicles, windsock; all purely visual.
 - [x] 1b.5 Camera and UX: a framed view for each of the 38 catalogue items, smooth flights, zoom bar, touch and keyboard control, layout for desktop, phone and landscape.
-- [ ] 1b.6 Owner device test (**waits for the owner**; now covers the whole site of Stage 1d, day and night, orbit and walking): APK from CI, frame-time report from the owner's phone; accept or adjust the budget.
+- [ ] 1b.6 Owner device test (day and night, orbit and walking, geology; APK from CI): accept or adjust the budget. **First part received 25 Dec 2026** (web version on the owner's phone): 48–57 frames per second in five views, below the target of 60. Still open: «Rocks under the seabed», the APK, warmth, voice. Values and what they do not say: `prototype/docs/BENCHMARK-0.5.md` §8.
 
 ## Stage 1c — Interactive learning layer (presentation only; Gate A not required)
 
@@ -76,7 +76,7 @@ Reference analysis and gap table: `prototype/docs/REFERENCE-ANALYSIS-1d.md`. Rep
 - [x] 1d.7 Interiors: driller's cabin and doghouse can be entered; two screens in the cabin show the illustrative model; «За пультом» with a five-step exercise. `prototype/docs/LEARN-1c.md` §8.
 - [x] 1d.10 Close-up detail outside: mud pumps, top drive, BOP, shaker (split off from 1d.7). Done as 1e.4.
 - [x] 1d.8 Component inspection, mud pump: «Насос в разрезе» with moving piston and valves, eight parts and a worn discharge valve. `prototype/docs/LEARN-1c.md` §7. Further equipment (BOP, shaker, top drive) as new items when needed.
-- [ ] 1d.9 Performance after the device test of 1b.6: levels of detail, fewer draw calls, texture sizes, as measured.
+- [ ] 1d.9 Performance after the first device test of 1b.6 (numbers are there since 25 Dec 2026): fewer draw calls and triangles where the pictures were slowest, a readable performance line for the next test, and the layout defects seen in the owner's pictures.
 
 ## Stage 1e — Reliability, two languages, realism, working equipment (presentation and prototype models; Gate A not required)
 
@@ -143,6 +143,22 @@ Note (22 Dec 2026): Stage 1d delivers the visible part of both items as presenta
 ## Stage 5 — Driller workflow and first scenario
 
 - [ ] Virtual crew (deterministic), SCN-DRL-MUD-001 reduced pump performance, Learn / Practice / Assess, scoring.
+
+## OUTBREAK — optional survival game (separate queue; Gate A not required)
+
+Owner authorization: 25 Dec 2026, «Outbreak тоже одобряю» (Project Owner in Claude chat), answering the question whether to approve
+the proposed architecture and the first episode «Щит на 22 жетона» as a separate edition of the app, with a section of its own
+here, and simple shapes first without finished graphics. Authorized: D1 and D2. D3 and later need a new decision of the owner.
+
+The simulator always comes first: this queue never holds up an item above. The game is fiction, not training and not a safety
+instruction. Binding rules: nothing of the game in the normal web build or APK; game code runs only after the player opens it; its
+saves are separate from the training progress; no weapons; no third environment in `environments.js`; no copied characters, story,
+places, puzzles, pictures, sound or names; only the command `SYNC OUTBREAK DLC WITH THE LATEST UPSTREAM PROJECT` starts a synchronization.
+
+- [ ] D1 Connection: three small extensions of the simulator, switched off by default (list of add-ons, a world handed to the scene from outside, way in and out). Proof that the normal build contains nothing of the game and that a failure of the game leaves the simulator running.
+- [ ] D2 Grey-box episode 1 «Щит на 22 жетона» («Twenty-two tags»): playable from start to end in English and Russian, simple shapes, deterministic rules, save, two outcomes. Limits: at most 1.5 MB in the APK, interior on `medium` at most 100 draw calls and 150 000 triangles.
+- [ ] D3 Picture and sound of episode 1 (**needs the owner's decision after playing D2**).
+- [ ] D4 Separate APK on the owner's phone, then the decision to continue, change or stop.
 
 ## Later (not yet authorized)
 

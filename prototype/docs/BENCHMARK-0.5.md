@@ -514,3 +514,30 @@ tier `medium`, overview of the whole site), software WebGL, see §1.
 The main pass stays inside the estimated 300–500 k triangles per frame. The counts do not show the cost per pixel: every lit
 material now reads one more texture at night and tests one box while something is selected. **Frame rate on the owner's phone is not
 measured** (1b.6). If it is too low, in this order: scenery level, weathering, shadow interval, then levels of detail (1d.9).
+
+## 8. First numbers from the owner's phone (item 1b.6, 25 Dec 2026)
+
+Five screenshots from the Project Owner's phone, web version of Stage 1g inside the Claude app, language English, ONSHORE and OFFSHORE by day.
+The value is the frame rate shown by the application itself. The pictures are not stored here.
+
+| View | Shown |
+|---|---|
+| OFFSHORE, drilling rig, overview | 48 |
+| OFFSHORE, on foot on the deck of the drilling rig | 51 |
+| OFFSHORE, under water at a leg of the drilling rig | 57 |
+| ONSHORE, overview of the whole site | 48 |
+| ONSHORE, on foot beside the truck crane | 54 |
+
+**The target of a stable 60 is not met.** The overviews are the slowest views on land and at sea.
+
+What the numbers do not say:
+
+- Picture quality and resolution were not visible in this mode, so it is unknown whether «Auto» had already lowered them. It starts phones
+  on `medium` and only steps in below 27 frames per second, so a rate near 50 stays as it is.
+- The status bar shows a recorder sign. A running recording costs time; how much is unknown.
+- A web view may be held to the rate of the display or to 60. Values just under 60 can therefore mean a few missed frames, not that every frame is slow.
+- The application averages the rate of single frames. With uneven frames this reads a little higher than frames counted per second.
+- No value for the geology view, for the night, for the APK, for warmth, battery or memory.
+
+The only earlier value from this phone was about 97–111 (18 Dec 2026, APK of prototype 0.4, `medium`): a much smaller scene, another way of
+running it. The two cannot be compared directly. Work on the speed is item 1d.9.
