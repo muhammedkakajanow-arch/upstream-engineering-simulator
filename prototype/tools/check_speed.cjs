@@ -2,10 +2,10 @@
 // again, the shadow pass is small, the speed test runs through all views and leaves everything as it was.
 //   npm run build && npx vite preview --port 4195 --strictPort
 //   NODE_PATH=$(npm root -g) node tools/check_speed.cjs [http://localhost:4195/]
-// PART=shadows|test runs one part. Software WebGL: the frame rates in the output mean nothing.
+// PART=onshore, offshore (the shadows there), en or ru (the speed test in that language): one part, so that they can run side by side. Software WebGL: the frame rates in the output mean nothing.
 const { chromium } = require('playwright');
 const base = process.argv[2] || 'http://localhost:4195/';
-const part = process.env.PART || '';
+const parts = (process.env.PART || 'onshore,offshore,en,ru').split(',');
 let bad = 0;
 const ok = (name, pass, note = '') => { if (!pass) bad += 1; console.log((pass ? 'ok   ' : 'FAIL ') + name + (note ? '  [' + note + ']' : '')); };
 
@@ -70,8 +70,7 @@ async function test(b, lang, size) {
 }
 (async () => {
   const b = await chromium.launch({ args: ['--ignore-gpu-blocklist', '--enable-unsafe-swiftshader'] });
-  if (part !== 'test') await Promise.all([shadows(b, 'onshore', 'medium'), shadows(b, 'offshore', 'medium')]);
-  if (part !== 'shadows') await Promise.all([test(b, 'en', [412, 800]), test(b, 'ru', [390, 800])]);
+  for (const p of parts) await (p === 'en' ? test(b, 'en', [412, 800]) : p === 'ru' ? test(b, 'ru', [390, 800]) : shadows(b, p, 'medium'));
   await b.close();
   console.log(bad ? bad + ' failed' : 'all fine');
   process.exit(bad ? 1 : 0);
