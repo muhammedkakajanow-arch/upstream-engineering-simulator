@@ -304,7 +304,8 @@ const talks = {
 const threat = {
   zone: 'quarters', figure: 'ekdal', wear: { suit: { colour: '#1d2b40', second: '#5d6468', bands: 1 } }, ill: 0,
   round: ['trunk', 'pumps', 'workshop', 'electrical', 'generator', 'trunk', 'compressor', 'tank'],
-  posts: [{ room: 'tank', at: [14.0, -7.9] }, { room: 'compressor', at: [14.3, -2.6] }, { room: 'generator', at: [10.0, -4.9] }, { room: 'pumps', at: [9.2, 6.6] }, { room: 'pumps', at: [14.4, 6.2] }, { room: 'trunk', at: [12.0, -7.0] }],
+  posts: [{ room: 'tank', at: [14.0, -7.9] }, { room: 'compressor', at: [14.3, -2.6] }, { room: 'generator', at: [10.0, -4.9] }, { room: 'pumps', at: [9.4, 5.5] }, { room: 'pumps', at: [14.3, 5.6] }, { room: 'trunk', at: [12.0, -7.0] }],
+  pillars: [[11, 6.2, 0.75], [13, 6.2, 0.75]], // the caissons
   speed: { patrol: 1.2, search: 1.9, chase: 3.8 },
   sight: { dark: 3.0, light: 5.5, torch: 5, quiet: 0.8, behind: 1.3 },
   doorDamping: 4, masking: 0.45, openDoor: 2.4, giveUp: 3.5, listen: 2.4, look: 5, confused: 3, pause: 2.6, follow: 3,

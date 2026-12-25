@@ -103,6 +103,10 @@ export function stepThreat(t, dt, ctx) {
       if (far > 0.01) t.yaw = turn(t.yaw, Math.atan2(x - t.x, z - t.z), dt * 7);
       t.x += (x - t.x) * k;
       t.z += (z - t.z) * k;
+      for (const [px, pz, r] of spec.pillars || []) { // a round thing in the middle of a room: it goes round it, always on the same side
+        const dx = t.x - px, dz = t.z - pz, off = Math.hypot(dx, dz);
+        if (off < r && off > 1e-6) { const a = Math.atan2(dz, dx) + (r - off) * 0.5; t.x = px + Math.cos(a) * r; t.z = pz + Math.sin(a) * r; }
+      }
       t.moved += far * k;
       left -= far * k;
       if (k >= 1) w.i += 1;
