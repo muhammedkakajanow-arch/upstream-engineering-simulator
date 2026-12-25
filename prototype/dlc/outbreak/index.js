@@ -10,7 +10,9 @@ import { createGame, readSave } from './engine/game.js';
 import { holds } from './engine/rules.js';
 import { EPISODE } from './content/incident/episode1.js';
 import { createWorld } from './world/index.js';
-import { createSound } from './world/sound.js';
+import * as SOUND from './content/incident/sound.js';
+import { createSound } from './sound/index.js';
+import { createScene } from './sound/scene.js';
 import { createUi } from './ui/index.js';
 import { createControls } from './ui/controls.js';
 import enUi from './locales/en/ui.json';
@@ -26,15 +28,16 @@ const turned = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 export async function open(host) {
   const words = () => TEXTS[host.lang()] || TEXTS.en;
   const director = host.scene.director, thirdBefore = director.third;
-  const sound = createSound(), reduced = host.reducedMotion;
+  const sound = createSound(), air = createScene(EPISODE, SOUND), reduced = host.reducedMotion;
   const signs = () => ({ place: (r) => words().ep.place[r], sign: (k) => words().ui.sign[k], paper: words().ep.paper });
   let stage = null, game = null, closed = false, playing = false, busy = false, rest = 0, clock = 0, blackUntil = 0, afterDark = null;
-  let stride = 0, shadeSteps = 0, watchLeft = 0, watched = null, danger = 0, view = null, target = null, rungs = 0, taught = false, behind = false;
+  let stride = 0, shadeSteps = 0, watchLeft = 0, watched = null, danger = 0, view = null, target = null, rungs = 0, foot = 1, taught = false, behind = false;
 
   const readStore = () => { const all = host.store.read(); return (all && all.save && readSave(EPISODE, all.save)) || null; };
   const minutesOf = (s) => Math.max(1, Math.round(s.minutes + s.t / 60));
   const setOption = (k, v) => host.store.write({ ...(host.store.read() || {}), [k]: v });
   if ((host.store.read() || {}).sound === false) sound.on = false;
+  if ((host.store.read() || {}).voices === false) sound.voices = false;
   behind = Boolean((host.store.read() || {}).behind);
 
   /** Seen from behind or through the own eyes; from inside a hiding place always through the own eyes. */
@@ -44,14 +47,15 @@ export async function open(host) {
     root: host.root, words, reduced,
     on: {
       start: (go) => begin(go ? readStore() : null), exit: () => host.exit(), close: () => { ui.close(); controls.release(); },
-      pause: () => { if (playing && !busy && !ui.shown) { controls.release(); const s = readStore(); ui.pause({ sound: () => sound.on, behind: () => behind, minutes: s ? minutesOf(s) : null }); } },
+      pause: () => { if (playing && !busy && !ui.shown) { controls.release(); const s = readStore(); ui.pause({ sound: () => sound.on, voices: () => sound.voices, behind: () => behind, minutes: s ? minutesOf(s) : null }); } },
       notebook: () => { if (playing && !busy && !ui.shown) { controls.release(); ui.notebook(game); } },
       view: () => turnView(),
       sound: () => { sound.on = !sound.on; setOption('sound', sound.on); },
+      voices: () => { sound.voices = !sound.voices; setOption('voices', sound.voices); },
       power: (lines) => { if (game.setPower(lines)) { ui.close(); events(); } },
       choose: (id) => { game.choose(id); events(); },
       wake: () => { ui.close(); lift(); },
-      radio: () => sound.play('radio'),
+      line: (n) => say(n.by, words().ep.say[n.id]),
     },
   });
   const controls = createControls({
@@ -61,7 +65,7 @@ export async function open(host) {
       if (k === 'escape') { if (['pause', 'note', 'board', 'power', 'notebook'].includes(ui.shown)) { ui.close(); controls.release(); } else if (!ui.shown) ui.page.querySelector('[data-act="pause"]').click(); return; }
       if (k === 'option') { if (ui.shown === 'talk') ui.option(n); return; }
       if (paused()) return;
-      if (k === 'torch') { game.torch(); sound.play('step', 0.5); }
+      if (k === 'torch') { game.torch(); sound.play('torch'); }
       if (k === 'view') turnView();
       if (k === 'notebook') { controls.release(); ui.notebook(game); }
     },
@@ -100,9 +104,12 @@ export async function open(host) {
   }
   function lift() { ui.dark(false); busy = false; }
   const put = (e) => { stage.show(game.state, holds, { at: e.at, yaw: e.yaw }); view = null; };
-  const side = (x, z) => { const s = game.state; return turned(Math.atan2(-(x - s.at[0]), -(z - s.at[2])) - s.yaw); }; // positive: to the left
-  const sideOf = (x, z) => { const a = side(x, z); return Math.abs(a) < 0.7 ? '↑' : Math.abs(a) > 2.4 ? '↓' : a > 0 ? '←' : '→'; };
-  const heard = (x, z, reach) => { const s = game.state, d = Math.hypot(x - s.at[0], z - s.at[2]); return { v: Math.max(0, 1 - d / reach) ** 1.4, pan: -Math.sin(side(x, z)) * 0.8 }; };
+  const arrow = (e) => { const a = e.side; return Math.abs(a) < 0.7 ? '↑' : Math.abs(a) > 2.4 ? '↓' : a > 0 ? '←' : '→'; }; // the captions point where the sound comes from
+  /** A sound at [x, y, z]: what of it reaches the player. Without a height: that of the player. */
+  const hear = (x, z, reach, y = game.state.at[1] + 1) => air.ear(game.state, { at: [x, y, z] }, reach);
+  const here = (v = 1) => ({ v, pan: 0, side: 0, cut: 16000 });
+  /** Somebody speaks: with a voice, or only the click of the radio. */
+  function say(who, text) { const v = game && air.voice(who, game.state); if (!v) return; if (sound.voices) sound.speak(text, v.who, v.by, v.ear); else if (v.by === 'radio') sound.play('click'); }
 
   /** The hand goes to a door, a switch or something on a table. */
   function touch(id, seconds) {
@@ -115,20 +122,20 @@ export async function open(host) {
     for (const e of game.drain()) {
       const s = game.state;
       if (e.type === 'say') ui.say(e);
-      else if (e.type === 'note') { controls.release(); ui.note(e.id); } else if (e.type === 'panel') { controls.release(); if (e.id === 'board') ui.board(game, (p, m) => { game.mark(p, m); stage.board(game.state.marks, game.state.items.includes('tag23')); }); else ui.power(game); } else if (e.type === 'item') { if (target) touch(target.id, 0.7); ui.toast(T.ep.item[e.id].got); sound.play('take'); if (e.id === 'tag23') stage.board(s.marks, true); } else if (e.type === 'talk') { if (e.id) { controls.release(); ui.talk(e); } else ui.close(); } else if (e.type === 'goal') sound.play('take', 0.6);
+      else if (e.type === 'note') { controls.release(); sound.play('paper'); ui.note(e.id); } else if (e.type === 'panel') { controls.release(); if (e.id === 'board') ui.board(game, (p, m) => { game.mark(p, m); stage.board(game.state.marks, game.state.items.includes('tag23')); }); else ui.power(game); } else if (e.type === 'item') { if (target) touch(target.id, 0.7); ui.toast(T.ep.item[e.id].got); sound.play('take'); if (e.id === 'tag23') stage.board(s.marks, true); } else if (e.type === 'talk') { if (e.id) { controls.release(); ui.talk(e); say(e.by, T.ep.talk[e.id][e.node]); } else { ui.close(); sound.hush(); } } else if (e.type === 'goal') sound.play('take', here(0.6));
       else if (e.type === 'zone') dark(() => put(e));
-      else if (e.type === 'climb') { stage.climb(e.id, e.end); rungs = 0; sound.play('rung', 0.8); if (!taught) { taught = true; ui.toast(T.ui.keys.climb, 5); } }
-      else if (e.type === 'doors') { const d = EPISODE.doors.find((x) => x.id === e.id), at = heard(d.at[0], d.at[1], 22); if (target && target.id === e.id) touch(e.id, 0.55); if (d.zone === s.zone) sound.play('door', at.v, at.pan); } else if (e.type === 'refused') { if (target) touch(target.id, 0.5); ui.toast(T.ep.refuse[e.why]); sound.play('handle', 0.4); } else if (e.type === 'saved') ui.toast(T.ui.saved);
+      else if (e.type === 'climb') { stage.climb(e.id, e.end); rungs = 0; sound.play('rung', here(0.8)); if (!taught) { taught = true; ui.toast(T.ui.keys.climb, 5); } }
+      else if (e.type === 'doors') { const d = EPISODE.doors.find((x) => x.id === e.id), at = hear(d.at[0], d.at[1], 22, (d.y === undefined ? 7 : d.y) + 1); if (target && target.id === e.id) touch(e.id, 0.55); if (d.zone === s.zone) sound.play('door', at, e.open); } else if (e.type === 'refused') { if (target) touch(target.id, 0.5); ui.toast(T.ep.refuse[e.why]); sound.play('handle', here(0.4)); } else if (e.type === 'saved') ui.toast(T.ui.saved);
       else if (e.type === 'checkpoint') host.store.write({ ...(host.store.read() || {}), save: e.save });
       else if (e.type === 'scene' && e.id === 'boat') stage.boat(true);
-      else if (e.type === 'sound') { const p = e.at ? heard(e.at[0], e.at[1], 40) : { v: 1, pan: 0 }; sound.play(e.id, p.v, p.pan); if (T.ep.caption[e.id]) ui.caption(e.id, e.at ? sideOf(...e.at) : ''); } else if (e.type === 'threat') {
-        const t = s.threat, p = heard(t.x, t.z, 26);
-        if (e.id === 'handle' || e.id === 'door') sound.play(e.id, p.v, p.pan); else if (e.id === 'chase' || e.id === 'lost') sound.play(e.id);
-        ui.caption(e.id, sideOf(t.x, t.z));
+      else if (e.type === 'sound') { const p = e.at ? hear(e.at[0], e.at[1], 40) : here(); sound.play(e.id, p); if (T.ep.caption[e.id]) ui.caption(e.id, e.at ? arrow(p) : ''); } else if (e.type === 'threat') {
+        const t = s.threat, p = hear(t.x, t.z, 26);
+        sound.play(e.id, e.id === 'chase' || e.id === 'lost' ? here() : p, true);
+        ui.caption(e.id, arrow(p));
       } else if (e.type === 'hide') {
         const spot = e.id && EPISODE.spots.find((p) => p.id === e.id);
         if (spot) { const room = EPISODE.spaces.find((p) => p.id === s.place); stage.peek(spot.at, Math.atan2(-((room.x[0] + room.x[1]) / 2 - spot.at[0]), -((room.z[0] + room.z[1]) / 2 - spot.at[2]))); } else stage.stand(s.at, s.yaw);
-        sound.play('step', 0.7);
+        sound.play('cloth', here(0.8));
       } else if (e.type === 'caught') { sound.play('caught'); ui.hush(); dark(() => { put(e); ui.caught(e.lost ? T.ep.caught : null, e.contacts === EPISODE.caught.limit - 1); }, true); } else if (e.type === 'rewind') { sound.play('caught'); ui.hush(); dark(() => { put(e); ui.rewind(); }, true); } else if (e.type === 'end') {
         playing = false;
         host.store.write({ ...(host.store.read() || {}), save: null, best: e.result });
@@ -190,20 +197,21 @@ export async function open(host) {
       if (!still && (want.dx || want.dy)) director.look(want.dx, want.dy);
     }
     // own steps
-    if (w && Math.abs(w.stride - stride) > (want.run ? 1.05 : 0.78)) { if (!still && Math.abs(w.stride - stride) < 3) sound.play('step', want.quiet ? 0.2 : want.run ? 1 : 0.55); stride = w.stride; }
-    if (w && w.ride) { if (w.ride.rungs !== rungs) { rungs = w.ride.rungs; sound.play('rung', want.quiet ? 0.3 : 0.7, rungs % 2 ? 0.2 : -0.2); } }
+    if (w && Math.abs(w.stride - stride) > (want.run ? 1.05 : 0.78)) { if (!still && Math.abs(w.stride - stride) < 3) { foot = -foot; sound.play('step', here(want.quiet ? 0.2 : want.run ? 1 : 0.55), { floor: air.floor(s), foot }); } stride = w.stride; }
+    if (w && w.ride) { if (w.ride.rungs !== rungs) { rungs = w.ride.rungs; sound.play('rung', { ...here(want.quiet ? 0.3 : 0.7), pan: rungs % 2 ? 0.2 : -0.2 }); } }
     // the one in the corridor
     const t = s.threat, inside = s.zone === EPISODE.threat.zone && t.mode !== 'away', far = inside ? Math.hypot(t.x - s.at[0], t.z - s.at[2]) : 99;
     if (inside && !still && Math.abs(t.moved - shadeSteps) > 0.82) {
-      if (Math.abs(t.moved - shadeSteps) < 2) { const p = heard(t.x, t.z, 20); sound.play('heavy', p.v * (s.power.vent ? 0.6 : 1), p.pan, Math.floor(t.moved / 0.82) % 2 === 0); if (far < 13) ui.caption(far < 4 ? 'near' : 'steps', sideOf(t.x, t.z)); }
+      if (Math.abs(t.moved - shadeSteps) < 2) { const p = hear(t.x, t.z, 24); sound.play('heavy', { ...p, v: p.v * (s.power.vent ? 0.7 : 1) }, { drag: Math.floor(t.moved / 0.82) % 2 === 0, floor: SOUND.FLOORS.places[t.room] }); if (far < 13) ui.caption(far < 4 ? 'near' : 'steps', arrow(p)); }
       shadeSteps = t.moved;
     }
     const close = inside ? Math.max(t.mode === 'chase' ? 1 : 0, t.alert, far < 6 ? (6 - far) / 8 : 0) : 0;
     danger += (close - danger) * Math.min(1, dt * 3);
     watchLeft -= dt;
     if (watchLeft <= 0) { watchLeft = 2; watched = inside && s.power.cams && s.flags.power ? t.room : null; }
-    const fanAt = s.fan && EPISODE.spots.find((p) => p.id === s.fan.id);
-    sound.update({ inside: s.zone === 'quarters', height: s.at[1], vent: s.power.vent, power: !s.flags.dark || s.flags.power, fan: fanAt ? heard(fanAt.at[0], fanAt.at[2], 30).v : 0, danger: still ? 0 : danger }, dt);
+    const fan = s.fan && EPISODE.spots.find((p) => p.id === s.fan.id), all = air.now(s, clock, still ? 0 : dt, fan && fan.at);
+    for (const [id, e, first] of all.play) { sound.play(id, e); if (first && words().ep.caption[id]) ui.caption(id, arrow(e)); }
+    sound.update({ levels: all.levels, room: all.room, danger: still ? 0 : danger }, dt);
     target = still ? null : look();
     mark(target);
     const g = playing && !still ? game.guide() : null;

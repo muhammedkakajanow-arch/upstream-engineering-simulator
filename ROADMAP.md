@@ -169,6 +169,9 @@ places, puzzles, pictures, sound or names; only the command `SYNC OUTBREAK DLC W
   - [x] D3.3a The quarters: nine rooms and the corridor furnished with about 80 parts of our own, computed light for lamps, emergency lamps and open doors, dirt and wear, papers in both languages, traces that appear as the story goes on. Report: `prototype/dlc/outbreak/docs/D3.md`. Not yet device-verified.
   - [x] D3.3b Control room and switch room as rooms with a light of their own, the decks with what people left there: equipment, screens, lit signs, warning lights, puddles, tape and tarpaulins in the wind; 39 more parts. Report: `prototype/dlc/outbreak/docs/D3.md`. Not yet device-verified.
 - [ ] D3.4 Sound of the place, more things to use, and the two modes «Investigation» and «Survival» with rules of their own.
+  - [x] D3.4a Sound: every place with its own wind, sea, machines and ventilation, steps that sound like the floor, sounds dulled by walls and shut doors and coming from the side of the open door, voices without words for everybody who speaks, alarm and captions; all made by the browser, no sound file, no service. Data files packed: the game is 212 kB smaller. Report: `prototype/dlc/outbreak/docs/D3.md`. Measured, not yet heard by a person, not yet device-verified.
+  - [ ] D3.4b More to use and people who react: searching, cameras, barricades, trust with consequences.
+  - [ ] D3.4c The two modes «Investigation» and «Survival».
 - [ ] D5 Campaign frame (choices, evidence and fates carried on; saves of D2 stay usable) and level 2 «Below the deck».
 - [ ] D6 Level 3 «The last signal», endings of the campaign, final report.
 - [ ] D4 Separate APK on the owner's phone (**not authorized**).

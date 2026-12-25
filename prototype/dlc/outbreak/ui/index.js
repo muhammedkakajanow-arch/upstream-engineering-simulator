@@ -113,16 +113,16 @@ export function createUi({ root, words, reduced, on }) {
     line = h('div', { className: 'ob-line' + (n.by === 'self' ? ' self' : '') }, E().who[n.by] && h('b', { textContent: E().who[n.by] }), h('span', { textContent: E().say[n.id] }));
     el.say.append(line);
     lineLeft = Math.max(3.2, 1.4 + E().say[n.id].length * 0.062);
-    if (n.by !== 'self') on.radio();
+    if (n.by !== 'self') on.line(n);
   }
   const api = {
     el, buttons, page,
     get shown() { return shown; },
     start(more) { Object.assign(start, more); if (shown === 'start') redraw(); else if (!shown) open('start', drawStart); },
     close,
-    pause({ sound, behind, minutes }) {
+    pause({ sound, voices, behind, minutes }) {
       open('pause', () => card('', h('h2', { textContent: U().pause.title }), h('p', { className: 'ob-soft', textContent: minutes === null ? U().pause.unsaved : fill(U().pause.saved, { n: minutes }) }),
-        h('div', { className: 'ob-row' }, btn(U().pause.go, 'ok', () => on.close(), true), btn(sound() ? U().pause.soundOff : U().pause.soundOn, 'sound', () => { on.sound(); redraw(); }), btn(behind() ? U().pause.eyes : U().pause.behind, 'view', () => { on.view(); redraw(); }), btn(U().exit, 'exit', () => on.exit()))));
+        h('div', { className: 'ob-row' }, btn(U().pause.go, 'ok', () => on.close(), true), btn(sound() ? U().pause.soundOff : U().pause.soundOn, 'sound', () => { on.sound(); redraw(); }), btn(voices() ? U().pause.voicesOff : U().pause.voicesOn, 'voices', () => { on.voices(); redraw(); }, false, { disabled: !sound() }), btn(behind() ? U().pause.eyes : U().pause.behind, 'view', () => { on.view(); redraw(); }), btn(U().exit, 'exit', () => on.exit()))));
     },
     note(id) { open('note', () => text(E().note[id].title, E().note[id].text, U().close, () => on.close())); },
     board(game, onMark) { open('board', () => drawBoard(game, onMark)); },

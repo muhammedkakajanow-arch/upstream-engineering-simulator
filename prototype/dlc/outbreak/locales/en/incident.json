@@ -139,7 +139,7 @@
   "cams": { "name": "Cameras", "gives": "Irina sees the corridor and tells you by radio." }
  },
  "watch": "Irina: he is here: {place}.",
- "caption": { "steps": "steps", "near": "steps very close", "handle": "somebody tries a door handle", "door": "a door opened", "chase": "he has seen you", "listen": "he is listening", "lost": "he has lost you", "fan": "a fan is humming", "cough": "a cough", "blackout": "the lights went out", "knock": "knocking" },
+ "caption": { "steps": "steps", "near": "steps very close", "handle": "somebody tries a door handle", "door": "a door opened", "chase": "he has seen you", "listen": "he is listening", "lost": "he has lost you", "fan": "a fan is humming", "cough": "a cough", "blackout": "the lights went out", "knock": "knocking", "alarm": "an alarm: the quarters have no power" },
  "caught": { "title": "Darkness", "text": "A hand on your shoulder. The smell of bleach. There is a headset cord around his neck.\n\nYou come round in the lobby. Twelve minutes have passed.", "lost": "The module is still where he caught you.", "again": "One more contact and you go back to the last save.", "go": "Get up" },
  "rewind": { "title": "Too many contacts", "text": "You do not remember the rest. The story goes on from the last save.", "go": "Continue" },
  "end": {

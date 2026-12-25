@@ -2,13 +2,14 @@
 
     python build.py <data folder of MakeHuman / mpfb2> <folder with man.npz and woman.npz from drape.py> <out folder>
 
-Out: people.bin (format: below, read by people/model.js) and people_colour / _relief / _masks.webp.
+Out: people.bin (format: below, packed with zlib, read by people/model.js) and people_colour / _relief / _masks.webp.
 Needs numpy, scipy, Pillow and meshoptimizer. Base mesh and shapes: MakeHuman, CC0 1.0 (assets/LICENSES.md)."""
 import ctypes
 import json
 import os
 import struct
 import sys
+import zlib
 
 import numpy as np
 from meshoptimizer import simplifier
@@ -171,7 +172,7 @@ def main(data, cloth, out):
     text = json.dumps(head, separators=(',', ':')).encode()
     text += b' ' * (-(len(text) + 8) % 4)
     with open(os.path.join(out, 'people.bin'), 'wb') as f:
-        f.write(b'USEP' + struct.pack('<I', len(text)) + text + blob)
+        f.write(zlib.compress(b'USEP' + struct.pack('<I', len(text)) + text + blob, 9))
     print('people.bin', 8 + len(text) + len(blob), {k: a.nbytes for k, a in sections.items()}, 'points', len(mean))
 
 
