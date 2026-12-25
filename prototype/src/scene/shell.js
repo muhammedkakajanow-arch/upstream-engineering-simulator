@@ -23,7 +23,8 @@ import { createOnshoreWorld } from './rig.js';
 import { createCameraDirector } from '../nav/cameraDirector.js';
 import { pickItem, rayBox } from '../nav/picking.js';
 import { createAssets, plainEnvironment, yieldNow } from './assets.js';
-import { QUALITY_TIERS, isSoftwareRenderer, pickTier, createGovernor, lowerTier, storedChoice, storedLearned, storeLearned } from '../core/quality.js';
+import { createShadowCache } from './shadowCache.js';
+import { QUALITY_TIERS, isSoftwareRenderer, pickTier, createGovernor, TRIAL, lowerTier, storedChoice, storedLearned, storeLearned } from '../core/quality.js';
 
 const WORLDS = {
   onshore: async () => createOnshoreWorld, // part of the application: the first start stays as quick as it was
@@ -54,7 +55,7 @@ export function createScene(canvas) {
   const tier = QUALITY_TIERS[tierName];
   setLampSlots(tier.lamps);
   diag.glRenderer = glRenderer;
-  const governor = createGovernor(tier, { enabled: choice === 'auto' && !tier.maxFps && !/[?&]quality=/.test(location.search) });
+  const governor = createGovernor(tier, { enabled: choice === 'auto' && !tier.maxFps && !/[?&]quality=/.test(location.search), wish: TRIAL.wish });
   let pixelRatio = Math.min(window.devicePixelRatio || 1, tier.pixelRatio);
   renderer.setPixelRatio(pixelRatio);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -238,6 +239,7 @@ export function createScene(canvas) {
     glowMats.lamps.length = glowMats.windows.length = 0;
     for (const k of Object.keys(lineMats)) delete lineMats[k];
     weathered = 0;
+    if (shadowCache) shadowCache.clear();
     renderer.renderLists.dispose();
   }
   /**
@@ -445,6 +447,7 @@ export function createScene(canvas) {
     lost = false;
     pmrem = new THREE.PMREMGenerator(renderer);
     updateEnvironment();
+    if (shadowCache) shadowCache.invalidate();
     renderer.shadowMap.needsUpdate = true;
     diag.contextRestored = (diag.contextRestored || 0) + 1;
     onContext('restored');
@@ -455,7 +458,8 @@ export function createScene(canvas) {
   hud.className = 'perf-hud';
   hud.setAttribute('aria-hidden', 'true');
   document.body.appendChild(hud);
-  const perf = { ema: 60, acc: 0, frames: 0, low: 0, lastHud: 0 };
+  const perf = { ema: 60, frame: 1 / 60, acc: 0, lastHud: 0 };
+  let measuring = null; // speed test (1d.9): told about every frame
   // three.js resets renderer.info AFTER the shadow-map pass, so info.render covers the main
   // pass only. Count the shadow pass separately for the benchmark (diag only, Stage 1b.1b).
   const shadowInfo = { calls: 0, triangles: 0, now: 0, nowTriangles: 0 };
@@ -464,6 +468,7 @@ export function createScene(canvas) {
   if (tier.ao && (!isSoftwareRenderer(glRenderer) || /[?&]ao=1\b/.test(location.search)) && !/[?&]ao=0\b/.test(location.search)) {
     import('./post.js').then((m) => { post = m.createPost(renderer, scene, camera); diag.ao = 'on'; }).catch((e) => { diag.ao = 'error: ' + ((e && e.message) || e); });
   }
+  const shadowCache = tier.shadows === 'off' || /[?&]shadowcache=0\b/.test(location.search) ? null : createShadowCache({ THREE, renderer, light: sun, diag }); // 1d.9
   const shadowRender = renderer.shadowMap.render;
   renderer.shadowMap.render = function (...args) {
     const r = renderer.info.render;
@@ -485,12 +490,14 @@ export function createScene(canvas) {
     }
   }
 
-  function updatePerf(frameDt) {
-    if (frameDt > 0 && frameDt < 1) perf.ema += (1 / frameDt - perf.ema) * 0.05;
+  function updatePerf(frameDt, began) {
+    // the mean length of a frame, not the mean of the rates: uneven frames must not read better than they are
+    if (frameDt > 0 && frameDt < 1) { perf.frame += (frameDt - perf.frame) * 0.05; perf.ema = 1 / perf.frame; }
+    if (measuring) { measuring(frameDt, performance.now() - began); return; } // the speed test holds the quality still
     perf.acc += frameDt;
     // quality "Auto": step by step less when the device cannot keep up, remembered for the next start
     if (diag.assets === 'ready' && !document.hidden) {
-      if (governor.step(perf.ema, frameDt)) {
+      if (governor.step(perf.ema, frameDt, worldId + stage + director.mode)) {
         pixelRatio = Math.min(window.devicePixelRatio || 1, governor.now.pixelRatio);
         renderer.setPixelRatio(pixelRatio);
       } else if (governor.exhausted && lowerTier(tierName)) storeLearned(store, lowerTier(tierName));
@@ -506,7 +513,7 @@ export function createScene(canvas) {
     }
   }
 
-  let skipped = 0;
+  let skipped = 0, shadowsHeld = false;
   let clock = 0;
   let frameNo = 0;
   const lampFocus = new THREE.Vector3(), lampAt = [0, 0, 0];
@@ -522,6 +529,7 @@ export function createScene(canvas) {
       skipped = 0;
     }
     if (!revealed || lost) return false;
+    const began = performance.now();
     resize();
     clock += frameDt;
     frameNo += 1;
@@ -544,11 +552,11 @@ export function createScene(canvas) {
     if (world.after) world.after(view, frameDt, clock);
     if (geology && underground) geology.update(stage, frameDt);
     const every = tier.shadowEvery * governor.now.shadow;
-    if (!underground && (every === 1 || frameNo % every === 0)) renderer.shadowMap.needsUpdate = true;
+    if (!underground && !shadowsHeld && (every === 1 || frameNo % every === 0)) renderer.shadowMap.needsUpdate = true;
     renderer.info.reset();
     shadowInfo.now = shadowInfo.nowTriangles = 0;
     if (post && !underground) post.render(); else renderer.render(scene, camera);
-    updatePerf(frameDt);
+    updatePerf(frameDt, began);
     drawn();
     return true;
   }
@@ -592,7 +600,7 @@ export function createScene(canvas) {
     diag, renderer, scene, camera, director, surface, sky, sun, hemi, tier, tierName, governor, anisotropy, weatherMap, lineMats,
     tex, applySet, upgradeMaterials, prepareEquipment, compile, reveal, arrive, loadSky, setStage, yieldNow,
     ready: () => onInteractive(),
-    redrawShadows() { renderer.shadowMap.needsUpdate = true; },
+    redrawShadows() { if (shadowCache) shadowCache.invalidate(); renderer.shadowMap.needsUpdate = true; },
     refreshTime() { applyTime(timeNow); },
     get stage() { return stage; }, get underground() { return underground; }, get weathered() { return weathered; },
   };
@@ -604,9 +612,18 @@ export function createScene(canvas) {
     get environment() { return worldId; }, get place() { return world ? world.place : null; },
     director, setTime, quality: { tier: tierName, choice, get level() { return governor.level; } }, get time() { return timeName; }, setUnderground, get underground() { return underground; }, setStage, get stage() { return stage; },
     /** Geology (1f): load() resolves to { block, bit, core, views, atlas, setDrill }; pick() names the rock under a screen point. */
-    geo: { load: loadGeology, get now() { return geology; }, draw() { renderer.render(scene, camera); }, // draw: at once, for tools/check_geology.cjs
+    geo: { load: loadGeology, get now() { return geology; }, draw() { renderer.shadowMap.needsUpdate = true; renderer.render(scene, camera); }, // draw: at once, for the checks in tools/
       pick: (px, py) => (geology && stage === 'geo' ? geology.pick(camera, (px / viewport.width) * 2 - 1, 1 - (py / viewport.height) * 2) : null) },
-    highlight, pick,
+    highlight, pick, shadowCache,
+    /** Speed test (1d.9): fn(seconds, ms of work in here) for every drawn frame, null = over; the automatic quality waits meanwhile. */
+    measure(fn, { ratio = null, shadows = true } = {}) {
+      measuring = fn;
+      shadowsHeld = Boolean(fn) && !shadows;
+      const want = Math.min(window.devicePixelRatio || 1, (fn && ratio) || governor.now.pixelRatio);
+      if (want !== renderer.getPixelRatio()) renderer.setPixelRatio(want);
+      return want;
+    },
+    get pixelRatio() { return renderer.getPixelRatio(); }, get size() { return [canvas.width, canvas.height]; }, gpu: glRenderer,
     // what only some worlds have
     /** Offshore (1g.2): puts the camera under water or back above it. */
     dive(on) { return world && world.dive ? world.dive(on) : false; }, get diving() { return Boolean(world && world.diving); }, get lift() { return (world && world.lift) || null; }, get marks() { return (world && world.marks) || []; },

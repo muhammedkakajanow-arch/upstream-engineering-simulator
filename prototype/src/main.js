@@ -134,6 +134,14 @@ $('guideAction').addEventListener('click', (e) => act(e.currentTarget.dataset.ac
 $('homeBtn').addEventListener('click', goHome);
 $('overlayHomeBtn').addEventListener('click', goHome);
 
+// Everything below the notice starts where it really ends: one line in English, often two in Russian (1d.9).
+const fitBanner = () => {
+  const el = $('banner'), top = parseFloat(getComputedStyle(el).paddingTop) - 6; // the part under the status bar
+  document.documentElement.style.setProperty('--banner-h', Math.max(24, Math.round(el.offsetHeight - (top > 0 ? top : 0))) + 'px');
+};
+fitBanner();
+if (typeof ResizeObserver === 'function') new ResizeObserver(() => { fitBanner(); if (explore) explore.layout(); }).observe($('banner'));
+
 // Input diagnostics for the Android smoke test: did a tap reach the page, and on which element?
 // Passive capture listeners only record; they never change or block input handling.
 const inputStamp = (e) => {

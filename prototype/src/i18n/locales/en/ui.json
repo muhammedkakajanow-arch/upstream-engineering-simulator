@@ -300,5 +300,47 @@
   "rig": "Drilling rig",
   "platform": "Production platform",
   "wait": "Still loading"
+ },
+ "speed": {
+  "start": "Speed test",
+  "about": "Nine views on land and at sea, about a minute. The result is one table for a screenshot. Nothing is stored or sent.",
+  "stop": "Stop",
+  "running": "Measuring {n} of {total}. Please leave the screen on and do not touch it.",
+  "kicker": "Settings",
+  "title": "Speed of this device",
+  "shoot": "Take a screenshot of this table.",
+  "trials": "The overview once more with less work",
+  "view": {
+   "landOverview": "Onshore, overview",
+   "landWalk": "Onshore, on foot",
+   "landNight": "Onshore, on foot at night",
+   "landRocks": "Onshore, rocks",
+   "seaOverview": "Offshore, overview",
+   "seaWalk": "Offshore, on foot",
+   "seaPlatform": "Offshore, platform",
+   "seaDive": "Offshore, under water",
+   "seaRocks": "Offshore, rocks",
+   "still": "Shadows at rest",
+   "coarse": "Lower resolution"
+  },
+  "col": {
+   "fps": "FPS",
+   "late": "late",
+   "slow": "slowest",
+   "work": "app"
+  },
+  "ms": "{n} ms",
+  "missing": "not measured",
+  "why": {
+   "shadows": "Less work on the shadows makes the picture smoother.",
+   "pixels": "A lower resolution makes the picture smoother.",
+   "both": "Both less work on the shadows and a lower resolution make the picture smoother.",
+   "other": "Neither shadows nor resolution hold the picture back. Other programs, a screen recording or a hot device can."
+  },
+  "device": "Quality: {quality}, resolution ×{ratio} ({size}), screen: {hz}. Graphics: {gpu}.",
+  "hz": "{n} pictures per second",
+  "hzUnknown": "rate unclear",
+  "legend": "FPS: pictures per second, the aim is 60. Late: share of pictures that came more than 25 ms after the one before. Slowest: 98 of 100 pictures were faster. App: work of the application per picture, without the graphics chip. Valid for this device and this moment only.",
+  "again": "Once more"
  }
 }

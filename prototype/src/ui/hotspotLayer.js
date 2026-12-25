@@ -39,7 +39,7 @@ export function createHotspotLayer({ state, onTap, doc = document, onChange = ()
   onLang(name);
 
   let active = false;
-  let blockers = [];
+  let blockers = [], texts = [];
   let filter = null;
 
   function sync() {
@@ -83,7 +83,7 @@ export function createHotspotLayer({ state, onTap, doc = document, onChange = ()
       };
     });
     const keep = declutter(items, MIN_MARKER_GAP_PX, state.open);
-    const text = placeLabels(items.filter((i) => keep.has(i.id)), state.open, viewport.width);
+    const text = placeLabels(items.filter((i) => keep.has(i.id)), state.open, viewport.width, texts.filter((e) => e.style.visibility !== 'hidden').map((e) => e.getBoundingClientRect()));
     items.forEach((it, i) => {
       const m = markers[i];
       const on1 = keep.has(it.id);
@@ -110,6 +110,8 @@ export function createHotspotLayer({ state, onTap, doc = document, onChange = ()
     rebuild() { build(); name(); toggle.hidden = !active || !state.list.length; sync(); },
     /** Screen rectangles of UI that markers must not show through. */
     setBlockers(rects) { blockers = rects.filter(Boolean).map((r) => ({ left: r.left, top: r.top, right: r.right, bottom: r.bottom })); },
+    /** Elements with words of their own on the picture; the name of a marker does not go behind them. */
+    setTexts(els) { texts = els; },
     /** (item, projected) => boolean; null restores the default (everything above ground). */
     setFilter(f) { filter = f; },
   };
