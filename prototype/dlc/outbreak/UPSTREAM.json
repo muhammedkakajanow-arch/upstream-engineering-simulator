@@ -1,0 +1,11 @@
+{
+ "about": "What the game uses of the simulator and the commit it was last checked against (docs/SYNC.md).",
+ "checkedAgainst": "33886d8dd505cd3e14bfd9e4df997a5b932baea3",
+ "saveFormat": 1,
+ "uses": {
+  "src/core/addons.js": "entry of the add-on",
+  "src/app/addons.js": "open(host), step, frame, close; the store under use.dlc.outbreak",
+  "src/scene/shell.js": "load({ environment, guest, tracker }), setTime, the world interface at the top of that file",
+  "src/core/loadTracker.js": "createLoadTracker"
+ }
+}

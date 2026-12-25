@@ -13,6 +13,8 @@ import { getEnvironment, onEnvironment, setEnvironment } from './core/environmen
 import { environmentSwitch } from './ui/environmentSwitch.js';
 import { createHotspotLayer } from './ui/hotspotLayer.js';
 import { createExplore } from './app/explore.js';
+import { ADDONS } from './core/addons.js';
+import { createAddons, createAddonStore } from './app/addons.js';
 
 /** Starts the application; called once by boot.js. tracker and screen belong to the loading screen. */
 export function start({ tracker, screen }) {
@@ -64,7 +66,7 @@ try {
 }
 // Loading (1e.1): the start buttons of the 3D site open as soon as the rig stands. Everything
 // else (driller panel, Guided Lab, Free Play) works without the 3D scene.
-const allow3d = (on) => { for (const el of document.querySelectorAll('[data-start]')) el.disabled = !on; };
+const allow3d = (on) => { for (const el of document.querySelectorAll('[data-start], [data-addon]')) el.disabled = !on; };
 allow3d(false);
 diag.load = () => tracker.snapshot();
 function load3d() {
@@ -78,6 +80,16 @@ function usePlaces(list) {
   anchors = list.map((h) => h.anchor);
   if (hotspotLayer) hotspotLayer.rebuild();
 }
+/** Loads the chosen environment behind the loading screen. */
+function toEnvironment(id) {
+  const plan = planOf(id);
+  tracker = createLoadTracker(plan.stages, plan.tasks);
+  tracker.done('app'); // the application itself is here already
+  document.body.classList.remove('no-scene');
+  allow3d(false);
+  screen.begin(tracker, id);
+  load3d();
+}
 // Another environment (1g.1): one application, one scene at a time. The language, the progress of
 // the lessons, the picture quality and the mode stay as they are; only the world is exchanged,
 // behind the same loading screen, with the same retry and ways out.
@@ -85,15 +97,7 @@ onEnvironment((id) => {
   document.body.dataset.environment = id;
   if (modes.current !== 'explore' && modes.current !== 'home') goHome();
   if (explore) explore.useEnvironment(); else usePlaces(contentOf(id).hotspots);
-  if (scene) {
-    const plan = planOf(id);
-    tracker = createLoadTracker(plan.stages, plan.tasks);
-    tracker.done('app'); // the application itself is here already
-    document.body.classList.remove('no-scene');
-    allow3d(false);
-    screen.begin(tracker, id);
-    load3d();
-  }
+  if (scene) toEnvironment(id);
   render(true);
 });
 document.body.dataset.environment = getEnvironment();
@@ -106,6 +110,58 @@ if (scene) {
   });
   load3d();
 } else screen.noGl();
+
+// Optional add-ons (src/core/addons.js): none in the normal build. While one runs, the page of the
+// simulator is hidden and its models stand still; afterwards the environment is loaded again.
+const addonRoot = document.createElement('div');
+addonRoot.className = 'addon-root';
+let addonNote = null, timeBefore = 'day'; // addonNote: the add-on that failed
+const addons = createAddons({
+  list: scene ? ADDONS : [],
+  makeHost: (item, { exit, fail }) => ({
+    root: addonRoot, exit, fail, scene, store: createAddonStore(item.id), lang: getLang, onLang,
+    reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
+  }),
+  onOpen() {
+    goHome();
+    addonNote = null;
+    timeBefore = scene.time;
+    document.body.classList.add('addon-open');
+    document.body.append(addonRoot);
+  },
+  onClose(item, error) {
+    const wasOpen = addonRoot.isConnected;
+    addonRoot.replaceChildren();
+    addonRoot.remove();
+    document.body.classList.remove('addon-open');
+    if (error) { addonNote = item; diag.addonError = item.id + ': ' + String((error && error.message) || error); }
+    if (wasOpen) {
+      scene.setTime(timeBefore, 0);
+      if (scene.environment !== getEnvironment()) { if (explore) explore.useEnvironment(); toEnvironment(getEnvironment()); }
+      if (explore) explore.layout();
+    }
+    drawAddons();
+    render(true);
+  },
+});
+function drawAddons() {
+  $('homeAddons').hidden = !addons.list.length;
+  $('homeAddons').replaceChildren(...addons.list.flatMap((a) => {
+    const b = document.createElement('button'), name = document.createElement('b'), about = document.createElement('span');
+    Object.assign(b, { type: 'button', className: 'mode-alt', onclick: () => addons.open(a.id) });
+    b.dataset.addon = a.id;
+    b.disabled = !scene || !scene.isReady();
+    name.textContent = a.title[getLang()];
+    about.textContent = addonNote === a ? t('ui.addonFailed') : a.about[getLang()];
+    b.append(name, ' ', about);
+    return [b];
+  }));
+}
+if (window.__USE_APP) window.__USE_APP.addons = addons;
+if (addons.list.length) {
+  drawAddons();
+  onLang(drawAddons);
+}
 
 function startMode(nextMode) {
   if (!selectMode(modes, nextMode)) return;
@@ -277,6 +333,12 @@ function frame(now) {
   }
   const dt = Math.min(gap / 1000, 0.25);
   last = now;
+  if (addons.active) {
+    addons.run(dt, () => { if (scene) scene.render({ ...snapshot(homeModel), strokesExact: homeModel.strokes }, dt); });
+    diag.frames += 1;
+    requestAnimationFrame(frame);
+    return;
+  }
   acc += dt;
   while (acc >= FIXED_DT) {
     if (modes.current === 'guided') tick(session);

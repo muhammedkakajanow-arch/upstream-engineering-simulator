@@ -2,7 +2,7 @@
 // purpose, a page of the size of a phone or a desktop, and what the page shows.
 const http = require('http'), fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
-const root = path.join(__dirname, '..', 'dist');
+const root = path.join(__dirname, '..', process.env.USE_DIST || 'dist'); // USE_DIST=dist-outbreak: the edition with the game
 const parts = (all) => (process.env.PART || all).split(',');
 const phone = process.argv[2] !== 'desktop', shots = process.argv[3];
 const TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.jpg': 'image/jpeg', '.webp': 'image/webp' };

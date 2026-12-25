@@ -412,3 +412,7 @@ body[data-step="explore"]:not(.walking) .station-bar:not([hidden]) { display: fl
 .station-bar button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .station-bar .ico { width: 18px; height: 18px; }
 body.has-stations:not(.walking)[data-step="explore"] .load-chip { top: calc(var(--banner-h) + var(--safe-t) + 122px); }
+
+/* an optional add-on has the screen (src/app/addons.js); the loading screen stays above it */
+.addon-open > :not(#scene, #boot, .addon-root, script) { display: none !important; }
+.addon-root { position: fixed; inset: 0; z-index: 20; } #home .home-addons { margin-top: 18px; }
