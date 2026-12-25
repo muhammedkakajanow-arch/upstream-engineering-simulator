@@ -101,7 +101,7 @@ export function createWorld(shell, { files, tracker, pack, episode, stories = [e
     const bed = pack.BLANKET;
     if (bed) quarters.group.add(blanket = createBlanket({ ...bed, points: cast.pointsOf(bed.who) }, steel));
     quarters.group.add(...items.meshes, items.dust);
-    deck.add(...items.outside);
+    if (items.outside.length) deck.add(...items.outside);
     if (pack.BOARD) deck.add((board = createBoard(episode.crew, pack.BOARD)).mesh);
     boat = createBoat(steel, SEA_LEVEL);
     deck.add(doors.deck.mesh, boat.group, dressing.group);

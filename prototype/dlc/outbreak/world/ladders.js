@@ -77,7 +77,7 @@ export function createLadders({ ladders, floors, materials }) {
     for (let i = 1; i * pitch < y - y0 - 0.1; i++) still.tube([[x - r, y0 + i * pitch, z], [x + r, y0 + i * pitch, z]], 0.014, C.yellow, { sides: 6, closed: false });
     // hoops around the climber
     const hoop = (h) => { const p = []; for (let i = 0; i <= 10; i++) { const q = (i / 10) * Math.PI; p.push([x + Math.cos(q) * 0.37, h, z + (0.24 + Math.sin(q) * 0.48) * o]); } return [[x + r, h, z], ...p, [x - r, h, z]]; };
-    const hoops = [2.4, 3.3, 4.2, 5.1, 6.0].filter((h) => h < y - 0.8).map((h) => y0 + h);
+    const hoops = [2.4, 3.3, 4.2, 5.1, 6.0].filter((h) => h < y - y0 - 0.8).map((h) => y0 + h);
     for (const h of hoops) still.tube(hoop(h), 0.012, C.yellow, { sides: 5, closed: false });
     for (const i of [2, 4, 6, 8, 10]) { const p = hoop(0)[i]; still.box([p[0] - 0.014, hoops[0] - 0.02, p[2] - 0.004], [p[0] + 0.014, hoops[hoops.length - 1] + 0.02, p[2] + 0.004], C.yellow); }
     // the frame in the deck and the lid: lying in it or standing open
