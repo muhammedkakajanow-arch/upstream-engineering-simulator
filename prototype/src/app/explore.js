@@ -25,6 +25,7 @@ import { PUMP_ANCHORS } from '../scene/pumpSection.js';
 import { PUMP_PARTS, STAGES, WORN, TRIPLEX, PUMP_NOTE } from '../learn/pumpSection.js';
 import { createTrainingUi } from './training.js';
 import { createGeologyUi } from './geology.js';
+import { createSpeedCheck } from './speedCheck.js';
 import { nearestFloor, floorAt, standBeside } from '../nav/navGrid.js';
 import { rayBox } from '../nav/picking.js';
 import { ROOMS, VIEW_HINTS } from '../nav/views.js';
@@ -598,6 +599,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
       choice(ui('set.quality'), CHOICES.map((id) => [id, ui('set.q.' + id)]), S.quality || scene.quality.choice, (v) => { S.quality = v; }),
       h('p', { class: 'note' }, ui('set.qNow', { tier: ui('set.q.' + scene.quality.tier) }) + ' ' + ui('set.qNote')),
       S.quality && S.quality !== scene.quality.choice ? btn(ui('set.qApply'), () => { storeChoice(localStore(), S.quality); location.reload(); }, 'main', 'check') : null,
+      btn(ui('speed.start'), () => speed.begin(), '', 'target'), h('p', { class: 'note' }, ui('speed.about')),
       choice(ui('set.sound'), [['on', ui('set.on')], ['off', ui('set.off')]], ambience.enabled ? 'on' : 'off', (v) => ambience.setEnabled(v === 'on')),
       h('h3', {}, ui('set.about')), h('p', { class: 'note' }, ui('set.aboutText')),
     ], [btn(ui('close'), closeSheet, 'main', 'check')], openSettings);
@@ -969,6 +971,19 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     atSea: () => getEnvironment() === 'offshore',
   });
 
+  const stand = () => { if (director.mode === 'walk') { director.leaveWalk(); afterWalk(); } };
+  const speed = scene && createSpeedCheck({
+    scene, diag, show, btn, enter, close: () => { if (!sheet.hidden) closeSheet(); },
+    goto: { // each returns true, or a function that tells when the view is there
+      clear() { leaveActivities(); if (scene.diving) scene.dive(false); stand(); },
+      overview() { director.overview(0); return true; },
+      walk() { director.enterWalk({ ...scene.place.startWalk }); afterWalk(); return true; },
+      dive() { scene.dive(true); return true; },
+      platform() { return () => Boolean(scene.stations.platform) && (scene.station === 'platform' || (changeStation('platform') && Boolean(director.overview(0) || true))); },
+      rocks() { geology.openBlock(); return () => scene.stage === 'geo'; },
+    },
+  });
+
   // static labels of the schematic well
   const wellEls = WELL_LABELS.map(([, , , key]) => { const el = h('span', { class: 'well-label' }, t('scene.well.' + key)); $('wellLabels').append(el); return el; });
   const wellPts = WELL_LABELS.map((l) => l.slice(0, 3));
@@ -1019,6 +1034,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     for (const [box, name] of [['wellLabels', 'well'], ['pumpLabels', 'pump']]) if ($(box).hidden === (scene.stage === name)) $(box).hidden = scene.stage !== name;
     if ($('seaLabels').hidden === scene.diving || (scene.diving && marksOf !== scene.station)) { $('seaLabels').hidden = !scene.diving; drawMarks(); }
     if (scene.diving) placeText(seaEls, seaPts, seaOut);
+    layer.setTexts(scene.diving ? seaEls : []);
     if (scene.stage === 'well') placeText(wellEls, wellPts, wellOut);
     if (scene.stage === 'pump') {
       placeText(pumpLabels, pumpPts, pumpOut);
@@ -1061,5 +1077,5 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
 
   for (const [id, name] of [['sheetClose', 'close'], ['xHome', 'menu'], ['xSearch', 'search'], ['xSettings', 'gear'], ['xMinus', 'minus'], ['xPlus', 'plus'], ['xAll', 'map'], ['xThird', 'person'], ['xNext', 'next'], ['xInspect', 'eye'], ['hotspotToggle', 'labels']]) setIcon(id, name);
   syncButtons();
-  return { useEnvironment, tick: (dt) => training.tick(dt), loop: () => training.loop(), update, reset, redraw, layout, markerTap, openItem, openCrew, openPump, training, geology, goInside, startTour, startGame, startQuiz, setWalk, run, enter, syncButtons, voice, ambience, state: S };
+  return { useEnvironment, tick: (dt) => training.tick(dt), loop: () => training.loop(), update, reset, redraw, layout, markerTap, openItem, openCrew, openPump, training, geology, speed, goInside, startTour, startGame, startQuiz, setWalk, run, enter, syncButtons, voice, ambience, state: S };
 }

@@ -76,7 +76,7 @@ Reference analysis and gap table: `prototype/docs/REFERENCE-ANALYSIS-1d.md`. Rep
 - [x] 1d.7 Interiors: driller's cabin and doghouse can be entered; two screens in the cabin show the illustrative model; «За пультом» with a five-step exercise. `prototype/docs/LEARN-1c.md` §8.
 - [x] 1d.10 Close-up detail outside: mud pumps, top drive, BOP, shaker (split off from 1d.7). Done as 1e.4.
 - [x] 1d.8 Component inspection, mud pump: «Насос в разрезе» with moving piston and valves, eight parts and a worn discharge valve. `prototype/docs/LEARN-1c.md` §7. Further equipment (BOP, shaker, top drive) as new items when needed.
-- [ ] 1d.9 Performance after the first device test of 1b.6 (numbers are there since 25 Dec 2026): fewer draw calls and triangles where the pictures were slowest, a readable performance line for the next test, and the layout defects seen in the owner's pictures.
+- [x] 1d.9 Performance after the first device test: shadows of still things are kept (heaviest frame of the overviews 40 % and 33 % smaller by triangles), «Auto» tries one careful step of resolution, a speed test for one tap and one screenshot, layout defects from the owner's pictures. The gain on the phone is not measured yet (1b.6). `prototype/docs/BENCHMARK-0.5.md` §9.
 
 ## Stage 1e — Reliability, two languages, realism, working equipment (presentation and prototype models; Gate A not required)
 

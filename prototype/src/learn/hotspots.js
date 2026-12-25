@@ -289,11 +289,12 @@ function byImportance(items, openId) {
 /**
  * Which of the shown markers get their text: a label is dropped when it would cover another
  * dot or label or run off the screen. items as in declutter() plus labelW (px, from the dot
- * centre to the end of the text). The open marker always keeps its label.
+ * centre to the end of the text). The open marker always keeps its label. others: rectangles of
+ * other words on the picture (depths under water).
  */
-export function placeLabels(items, openId = null, viewportWidth = Infinity) {
+export function placeLabels(items, openId = null, viewportWidth = Infinity, others = []) {
   const list = byImportance(items, openId);
-  const taken = list.map((i) => ({ id: i.id, x0: i.place.left - 10, x1: i.place.left + 10, y0: i.place.top - 10, y1: i.place.top + 10 }));
+  const taken = [...list.map((i) => ({ id: i.id, x0: i.place.left - 10, x1: i.place.left + 10, y0: i.place.top - 10, y1: i.place.top + 10 })), ...others.map((r) => ({ id: null, x0: r.left, x1: r.right, y0: r.top, y1: r.bottom }))];
   const out = new Set();
   for (const i of list) {
     const r = { x0: i.place.left + 11, x1: i.place.left + (i.labelW || 0), y0: i.place.top - 12, y1: i.place.top + 12 };

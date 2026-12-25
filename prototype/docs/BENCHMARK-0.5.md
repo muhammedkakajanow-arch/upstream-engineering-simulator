@@ -541,3 +541,35 @@ What the numbers do not say:
 
 The only earlier value from this phone was about 97–111 (18 Dec 2026, APK of prototype 0.4, `medium`): a much smaller scene, another way of
 running it. The two cannot be compared directly. Work on the speed is item 1d.9.
+
+## 9. Item 1d.9 — smoother picture after the first phone test (25 Dec 2026)
+
+**What stood out.** On `medium` every third frame drew the shadows of the whole installation again: almost twice the work of its two
+neighbours. A screen of 60 pictures per second that misses every third one shows about 45–50, which is what the phone reported in both
+overviews. That is a plausible cause, not a proven one: the phone itself was not measured in detail.
+
+**What changed**
+
+- `src/scene/shadowCache.js`: shadows of everything that stands still are drawn once and kept. An update copies them and draws only the
+  casters that moved. What moves is found out by comparison, nobody has to list it. The kept shadows are drawn again when the light, the lit
+  area or the set of still casters changes. A device that refuses the copy falls back to the old way.
+- The frame rate on the screen is now the mean length of a frame. The old reading was a little too friendly with uneven frames.
+- «Auto» tries one step less resolution when a view stays below 55 for a while, keeps it only if the rate gains at least 3, and never goes
+  below 1.25 for this reason.
+- Settings → «Speed test»: nine views and two comparisons, one table for one screenshot. Nothing is stored or sent.
+- From the owner's pictures: the yellow notice is only as high as its text, the frame rate no longer lies over a button or the map, and the
+  name of a marker no longer goes behind the depth marks under water.
+
+**Counts** (`medium`, phone upright, overview; valid for any device)
+
+| | ONSHORE before | after | OFFSHORE before | after |
+|---|---|---|---|---|
+| Main pass: calls / triangles | 199 / 329 k | 204 / 328 k | 169 / 382 k | 170 / 382 k |
+| Shadow update: calls / triangles | 166 / 280 k | **40 / 30 k** | 115 / 300 k | **52 / 72 k** |
+| Heaviest frame: calls / triangles | 365 / 609 k | **244 / 358 k** | 284 / 682 k | **222 / 454 k** |
+
+The heaviest frame leaves out the rare ones in which the kept shadows are drawn again, for example while the lit area follows a walker.
+`tools/check_speed.cjs` compares the picture with kept shadows with one in which every shadow is drawn: no pixel differs (day, low sun, on foot; both
+environments). The kept map costs one more picture of 2048 × 2048 in graphics memory (4096 × 4096 on `high`).
+
+**Not known:** what this gains on the owner's phone. The speed test is there to answer that.
