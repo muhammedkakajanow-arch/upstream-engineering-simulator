@@ -39,6 +39,7 @@ export const ALARM = { when: ['dark', '!power'], at: [14.4, 9.4, 1.05], place: '
 
 /** Voices: see sound/voice.js. by: how one hears somebody, the first line that holds; at: the place they speak from. */
 export const VOICES = {
+  master: { pitch: 94, span: 0.18, pace: 5.0, breath: 0.1, loud: 1.2, by: [['air', 'in:jetty'], ['radio']], at: [-5, -16, -17] }, // of the boat, in Survival
   dispatcher: { pitch: 124, span: 0.15, pace: 5.6, by: [['radio']] },
   saar: { pitch: 204, span: 0.2, pace: 5.3, by: [['air', 'in:control'], ['radio']] },
   odell: { pitch: 186, span: 0.12, pace: 4.5, breath: 0.2, by: [['door']], at: [19.0, 8.5, -3.7] },

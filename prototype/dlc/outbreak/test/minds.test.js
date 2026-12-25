@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { createGame, readSave } from '../engine/game.js';
 import { createPerson, enter, stepPerson } from '../engine/people.js';
 import { EPISODE as EP } from '../content/incident/episode1.js';
+import { SURVIVAL } from '../content/incident/survival.js';
 import { floorAt } from '../host.js';
 import { GRIDS, createPlayer } from './play.js';
 import { finish, untilPower } from './story.js';
@@ -14,7 +15,7 @@ const post = (g, x, z, more = {}) => Object.assign(g.state.threat, { mode: 'patr
 
 describe('people', () => {
   it('walk only where there is a floor: every way of theirs, stairs too', () => {
-    for (const [id, m] of Object.entries(EP.movers)) for (const [name, mode] of Object.entries(m.modes)) {
+    for (const [id, m] of [EP, SURVIVAL].flatMap((e) => Object.entries(e.movers))) for (const [name, mode] of Object.entries(m.modes)) {
       const way = mode.path || mode.track || (mode.round && [...mode.round.map((r) => r.at), mode.round[0].at]);
       if (!way) continue;
       const grid = GRIDS[m.zone === 'deck' || ['out', 'aft'].includes(name) ? 'deck' : 'quarters'], bad = [];

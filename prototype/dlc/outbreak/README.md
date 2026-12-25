@@ -10,13 +10,13 @@ instruction. ROADMAP, section OUTBREAK. Off by default; the normal web build and
 | `node tools/check_editions.mjs` | builds both editions and compares them |
 | `USE_DIST=dist-outbreak node tools/check_addons.cjs` | way in and out, failures on purpose, memory (browser; `PART=faults` / `PART=game`) |
 | `NODE_PATH=$(npm root -g) node dlc/outbreak/tools/sound/measure.cjs [folder]` | loudness of every sound, voice and place; with a folder also as `.wav` files to listen to |
-| `USE_DIST=dist-outbreak node dlc/outbreak/check_game.cjs [phone\|desktop]` | the game from the start page to the end (browser; `PART=a` to `i`, `L=en`) |
+| `USE_DIST=dist-outbreak node dlc/outbreak/check_game.cjs [phone\|desktop]` | the game from the start page to the end (browser; `PART=a` to `j`, `L=en`) |
 
 | Folder | Content |
 |---|---|
 | `index.js` | connects the parts; the simulator calls `open(host)` |
 | `engine/` | the rules: state, conditions, doors, noise, the one in the corridor (`threat.js`), the others and what they do (`people.js`). Fixed steps, no chance: the same actions give the same course |
-| `content/incident/` | episode 1 as data: people, rooms, doors, things, talks, events, goals |
+| `content/incident/` | episode 1 as data: people, rooms, doors, things, talks, events, goals; `survival.js`: the same place as «Survival», with rules, people and a save of its own |
 | `place/` | parts, surfaces and light of rooms as plain data: a level lists what stands where (`content/*/place.js`, `deck.js`), `tools/place/` computes its light |
 | `world/` | the stage: the simulator's platform at night, the quarters, the rooms and things on deck (`deck.js`, `screens.js`), ladders and hatches, who stands where (`people.js`) |
 | `sound/` | what is heard: what reaches the ear (`hear.js`), the sound of a moment (`scene.js`), voices without words (`voice.js`), single sounds (`recipes.js`); only `index.js` knows Web Audio. What a place sounds like is data of the episode (`content/*/sound.js`) |

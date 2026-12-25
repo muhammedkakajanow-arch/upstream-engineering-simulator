@@ -11,7 +11,7 @@ export const createThreat = () => ({ mode: 'away', x: 0, z: 0, yaw: 0, room: nul
 const turn = (from, to, step) => { const d = Math.atan2(Math.sin(to - from), Math.cos(to - from)); return from + Math.max(-step, Math.min(step, d)); };
 
 /**
- * One fixed step. ctx: { spec, spaces, zone, links, doors, power, wedges: { door: { left } }, breakWedge(id), player: { x, z, room, hidden, torch, quiet }, noises: [{ x, z, room, reach, kind }], openDoor(id) }
+ * One fixed step. ctx: { spec, spaces, zone, links, doors, power, wedges: { door: { left } }, breakWedge(id), anger: factor of its speed (1), breaks: seconds a locked door holds (none: for good), breakDoor(id), player: { x, z, room, hidden, torch, quiet }, noises: [{ x, z, room, reach, kind }], openDoor(id) }
  * Returns what happened: { seen, caught, sounds: ['handle' | 'push' | 'door' | 'chase' | 'listen' | 'lost'] }.
  */
 export function stepThreat(t, dt, ctx) {
@@ -69,20 +69,26 @@ export function stepThreat(t, dt, ctx) {
       t.way = { points: near.points, i: near.links.length && dist([t.x, t.z], near.points[0].at) < 0.7 ? 1 : 0 };
     }
     const w = t.way;
-    let left = speed * dt;
+    let left = speed * (ctx.anger || 1) * dt;
     while (left > 1e-6 && w.i < w.points.length) {
       const { door, at: [x, z] } = w.points[w.i], far = dist([t.x, t.z], [x, z]);
       if (door && ctx.doors[door].state !== 'open') {
         t.yaw = turn(t.yaw, Math.atan2(x - t.x, z - t.z), dt * 6);
         if (t.door !== door) { t.door = door; t.wait = 0; out.sounds.push('handle'); }
         t.wait += dt;
-        const w = !ctx.power.locks && wedges[door];
-        if (w && t.mode !== 'patrol') { // it knows that somebody is there: it pushes until the wedge gives way
-          if (Math.floor(w.left / 1.4) !== Math.floor((w.left - dt) / 1.4)) out.sounds.push('push');
+        const w = wedges[door], shut = ctx.power.locks;
+        if ((w || shut) && (t.mode === 'patrol' || (shut && !ctx.breaks))) return t.wait > spec.giveUp ? 'barred' : 'door';
+        const knock = (left) => { if (Math.floor(left / 1.4) !== Math.floor((left - dt) / 1.4)) out.sounds.push('push'); };
+        if (w) { // it knows that somebody is there: it pushes until the wedge gives way
+          knock(w.left);
           w.left -= dt;
           if (w.left > 0) return 'door';
           ctx.breakWedge(door);
-        } else if (w || ctx.power.locks) return t.wait > spec.giveUp ? 'barred' : 'door';
+        } else if (shut) { // and then until the lock does, where the rules let it
+          knock(ctx.breaks - t.wait);
+          if (t.wait < ctx.breaks) return 'door';
+          ctx.breakDoor(door);
+        }
         if (t.wait < spec.openDoor) return 'door';
         ctx.openDoor(door);
         out.sounds.push('door');

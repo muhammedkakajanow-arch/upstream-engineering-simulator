@@ -1,0 +1,94 @@
+{
+  "title": "Ten minutes",
+  "who": { "master": "Master of the vessel" },
+  "goal": {
+    "out": "Bring whoever follows you out on deck",
+    "p-santos": "Find Ivo Santos: cabin 03",
+    "p-tan": "Find Mei Tan: cabin 04",
+    "p-kool": "Get Bram Kool on his feet: cabin 01",
+    "p-tarr": "Find Owen Tarr at the pumps, lower deck",
+    "boat": "Go down to the vessel"
+  },
+  "say": {
+    "x-master": "Norden, we are back at the jetty. The swell is rising and I am holding on by a thread. Ten minutes. Then I leave, with you or without you.",
+    "x-saar": "The light is gone and so are the locks. Four have not come out: Santos, Tan, Kool and Tarr. Bring them out on deck, they will find the way down.",
+    "x-steps": "He is not wandering any more. He is searching.",
+    "x-santos": "The painter is on deck, running down. The real one: he tripped and swore.",
+    "x-tan": "Tan is out. Walks evenly, looks straight ahead. Norden, I do not know. Let them decide ashore.",
+    "x-kool": "Kool! On his own feet! Holds on to every rail, but he walks.",
+    "x-tarr": "I have the mechanic. Wants to know who listens to the pumps now.",
+    "koolGone": "There is no breathing behind you any more. Kool did not make it.",
+    "x-half": "Five minutes, Norden. I am counting waves. Each one is higher than the last.",
+    "x-faster": "The steps are quicker now. He no longer stops at the walls.",
+    "x-two": "Two minutes! Everybody on deck, down to me! The mooring lines are cracking.",
+    "x-last": "Letting go aft. If you are still up there, run!",
+    "x-all": "There is nobody left to wait for. Marek and I are going down. Norden, you too."
+  },
+  "do": {
+    "spray": "Take the extinguisher", "aid": "Take the bandage", "cloud": "Cloud of powder", "x-boat": "Go aboard"
+  },
+  "refuse": { "behind": "You are not alone: wait for whoever follows you. Press again to leave without them." },
+  "item": {
+    "spray": { "name": "Extinguisher", "got": "Extinguisher: a cloud of powder makes him lose you. It is heavy, you get out of breath sooner" },
+    "aid": { "name": "Bandage", "got": "A bandage for later" },
+    "aidUsed": { "name": "Bandage", "got": "You tore loose. The bandage went on your arm" },
+    "dose": { "name": "Dose for Kool", "got": "Ruth has measured a dose for Bram Kool", "look": "A small cup under foil. On the foil, in Ruth Odell's hand: “Bram. Drink all of it. Then walk, do not lie down.”" }
+  },
+  "caption": { "hum": "somebody is humming", "winded": "you are out of breath", "broken": "the lock gives way", "spray": "powder hisses", "horn": "the horn of the vessel" },
+  "hurt": { "text": "You tore loose. You will not be that lucky again.", "again": "You tore loose.", "heal": "Your arm is dressed. You feel stronger." },
+  "rewind": { "title": "He caught up with you", "text": "A hand on your shoulder, the smell of bleach, darkness. The story goes on from the last quiet moment, and so does the clock.", "go": "Get up" },
+  "end": {
+    "title": "The vessel has left", "titleLate": "The vessel is gone",
+    "all": "The master counted the people on deck. Then once more. Both times there was one too many.",
+    "some": "The vessel left without some of them. Irina Saar looked back until the platform was a spark.",
+    "none": "The vessel left almost empty. On deck nobody asked anything.",
+    "late": "The searchlight stayed on the jetty for another minute. “We will be back when the swell goes down,” said the master. He did not say when. You stayed.",
+    "saved": "On board: {names}", "lost": "Did not come out: {names}", "left": "Still inside: {names}",
+    "odell": "Ruth Odell stayed with the two who sleep. It was her own decision.",
+    "contacts": "He got hold of you: {n}", "rewinds": "Started over: {n}", "time": "Left before departure: {n}", "again": "Once more"
+  },
+  "talk": {
+    "x-saar": {
+      "hello": "Norden. I keep the door and the line. Go through the lobby, that is the shortest way. If you run he hears you, if you walk you run out of time. Your choice.", "hello_power": "Can we get the power back?", "hello_you": "Why are you not down there?", "hello_go": "Going",
+      "power": "The board is in the switch room, lower deck. Two lines of four. With the locks he is held up at every locked door, with the cameras I can see him. But it takes time.", "power_you": "Why are you not down there?", "power_go": "I see",
+      "you": "As long as my lamp is on they can see where to go. I go down when there are two minutes left. Not before.", "you_power": "Can we get the power back?", "you_go": "All right",
+      "again": "I am here. Mark in your notebook whom you want to find, and the radio shows you the way.", "again_power": "Can we get the power back?", "again_go": "Going",
+      "late": "That is it, I am going down. You go down too.", "late_go": "Going"
+    },
+    "x-vild": { "hello": "I stand in the light so that they can see where to run. Five metres, Norden, even tonight.", "hello_where": "Where is he now?", "hello_go": "Stay there" },
+    "x-tarr": {
+      "dark": "Keep off! Who is that? Yesterday somebody called me in my own voice!", "dark_hush": "Hush, he will hear", "dark_boat": "The vessel is at the jetty. They are waiting for you and swearing",
+      "wrong": "That is how he talked! Quiet and polite!", "wrong_boat": "The vessel is at the jetty. They are waiting for you and swearing", "wrong_go": "I will be right back",
+      "calm": "Swearing? Then they are people. I am going. Take my wedge, I do not need it any more. I am only sorry for the pumps.", "calm_go": "Run down"
+    },
+    "x-tan": {
+      "hello": "Good evening. Lene is resting. Please speak quietly.", "hello_come": "Come with me", "hello_falk": "There is nobody here. Where is Lene?", "hello_go": "I will be back",
+      "falk": "There is nobody here. Yes. They have already got up.", "falk_come": "Come with me", "falk_go": "I will be back",
+      "come": "Come with me. Come with me.", "come_go": "…Let us go",
+      "along": "We are going. He will not touch us. He never touches me.", "along_wait": "Stay here", "along_go": "Let us go"
+    },
+    "x-kool": {
+      "hello": "Ah, the loud one. I heard the horn. Go without me: when I get up, the floor gets up too.", "hello_how": "What would help you?", "hello_go": "I will be back",
+      "how": "Ruth knows. This morning she said something about a cold box. Ask her through the door.", "how_go": "I will ask",
+      "again": "I have not gone anywhere. That was a joke.", "again_go": "Soon",
+      "ready": "From Ruth? Bitter, I suppose.", "ready_up": "Drink it and get up", "ready_go": "In a moment",
+      "up": "Ugh. Bitter. All right, I am standing. I will not run, do not ask me to. You go first, I come behind.", "up_go": "Slowly, then",
+      "along": "Coming, coming. Only do not run.", "along_wait": "Wait here", "along_go": "A little further",
+      "back": "I thought you were on the vessel by now.", "back_come": "On we go", "back_go": "One more minute"
+    },
+    "x-odell": {
+      "hello": "Norden? I heard the horn. Speak.", "hello_kool": "Kool cannot get up", "hello_go": "I will be back",
+      "kool": "He can if I measure him a dose. I need the box with my name, it is in the freezer in the store. Push it under the door.", "kool_go": "I will bring it",
+      "again": "The freezer in the store. The box with my name.", "again_go": "I will bring it",
+      "give": "Here. One dose, for Kool. He has to drink all of it and walk at once. Listen: if he catches up with you here, knock. I will open once.", "give_go": "Thank you",
+      "waits": "Is Kool still not out? Do not lose time.", "waits_in": "Knocking! Open up!", "waits_go": "Running",
+      "last": "Is Kool on deck? Good. Perin and Lund cannot be carried down those stairs, and I will not leave them alone. Go, Norden.", "last_sure": "Are you sure?", "last_go": "Hold on",
+      "sure": "I have been sure in here for four days, all by myself. Tell them ashore: two patients and a medic. Three. Let them count carefully.", "sure_go": "I will tell them"
+    },
+    "x-boat": {
+      "hello": "Norden! Jump while I hold her. Or are we waiting for somebody?", "hello_more": "Wait. There are more people", "hello_leave": "Cast off",
+      "sure": "Without the others? Say it once and I let go of the lines.", "sure_more": "No. I am going back for them", "sure_yes": "Cast off",
+      "all": "Is that everybody? Then jump.", "all_leave": "Cast off", "all_more": "One more minute"
+    }
+  }
+}

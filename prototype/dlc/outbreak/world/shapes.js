@@ -54,6 +54,12 @@ export function createShape({ metric = 0 } = {}) {
       }
       return api;
     },
+    /** Four corners in any plane, counter-clockwise as one looks at it. */
+    quad(q, color, shade = 1) {
+      const u = q[1].map((v, i) => v - q[0][i]), w = q[2].map((v, i) => v - q[0][i]), n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]], l = Math.hypot(...n) || 1;
+      face(n.map((v) => v / l), q, color, () => shade);
+      return api;
+    },
     /** A picture on a wall. at: middle; w, h; n: 'x+', 'x-', 'z+', 'z-' (where it looks to); rect: [u0, v0, u1, v1]. */
     sign(at, w, h, n, rect, color = 0xffffff) {
       const [ux, uz] = { 'x+': [0, -1], 'x-': [0, 1], 'z+': [1, 0], 'z-': [-1, 0] }[n], norm = { 'x+': [1, 0, 0], 'x-': [-1, 0, 0], 'z+': [0, 0, 1], 'z-': [0, 0, -1] }[n];

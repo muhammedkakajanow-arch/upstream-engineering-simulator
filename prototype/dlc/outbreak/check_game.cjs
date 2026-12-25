@@ -4,7 +4,7 @@
 //   npm run build:outbreak && USE_DIST=dist-outbreak node dlc/outbreak/check_game.cjs [phone|desktop] [folder for pictures]
 //   PART=a (to the power board), PART=b (from the comms cabinet to the end), PART=c (up a ladder), PART=d (down again, both cameras, the crane),
 //   PART=e (the people and the view from behind), PART=f, PART=g (the rooms of the quarters: light, what can be seen, what it costs; g also without power),
-//   PART=h (control room, switch room and the decks), PART=i (cameras, searching, wedges, whoever comes along); L=en, Q=medium
+//   PART=h (control room, switch room and the decks), PART=i (cameras, searching, wedges, whoever comes along), PART=j (the second mode, «Survival»); L=en, Q=medium
 const { start, ok, parts, phone, failed } = require('../../tools/check_kit.cjs');
 
 (async () => {
@@ -28,10 +28,15 @@ const { start, ok, parts, phone, failed } = require('../../tools/check_kit.cjs')
   /** How bright the picture is, 0..255. */
   const light = async () => { const png = (await p.screenshot({ type: 'png' })).toString('base64'); return p.evaluate(async (b) => { const i = await createImageBitmap(await (await fetch('data:image/png;base64,' + b)).blob()), c = new OffscreenCanvas(48, 48), g = c.getContext('2d'); g.drawImage(i, 0, 0, 48, 48); const d = g.getImageData(0, 0, 48, 48).data; let s = 0; for (let k = 0; k < d.length; k += 4) s += d[k] * 0.3 + d[k + 1] * 0.6 + d[k + 2] * 0.1; return +(s / (d.length / 4)).toFixed(1); }, png); };
 
+  /** The picture is not dark any more. */
+  const clear = () => t.until(() => !document.querySelector('.ob-dark.on') && !window.__USE_APP.outbreak.ui.shown, 5000);
+  /** Back to the simulator by the pause. */
+  const leave = async () => { await clear(); await holds('O.game.state.t > 0.3'); if (phone) await tap('[data-act="pause"]'); else await p.keyboard.press('Escape'); await shown('pause'); return tap('[data-act="exit"]'); };
+
   ok('the start page of the game is ready', await enter(), t.errors);
   await fits('start');
   await tap('[data-act="new"]');
-  const todo = parts('a,b,c,d,e,f,g,h,i');
+  const todo = parts('a,b,c,d,e,f,g,h,i,j');
   if (todo.includes('a')) await first();
   if (todo.includes('b')) await second();
   if (todo.includes('c') || todo.includes('d')) await ladders();
@@ -40,6 +45,7 @@ const { start, ok, parts, phone, failed } = require('../../tools/check_kit.cjs')
   if (todo.includes('g')) await rooms(['corridor', 'lobby', 'cabin2', 'cabin3', 'cabin4'], true);
   if (todo.includes('h')) await decks();
   if (todo.includes('i')) await react();
+  if (todo.includes('j')) await survival();
   ok('no errors', t.errors.length === 0 && !(await p.evaluate(() => window.__USE_DIAG.addonError)), [t.errors, await p.evaluate(() => window.__USE_DIAG.addonError)]);
   console.log(failed() ? failed() + ' failed' : 'all checks passed');
   process.exit(failed() ? 1 : 0);
@@ -212,6 +218,62 @@ const { start, ok, parts, phone, failed } = require('../../tools/check_kit.cjs')
   ok('nothing piles up on the way', last.geometries <= first.geometries + 14 && last.textures <= first.textures + 3, [first, last]);
   }
   // the place answers (D3.4b): the cameras, what can be searched, a wedge under a door, somebody who comes along
+  async function survival() {
+  await leave();
+  ok('the start page again', await t.ready('onshore') && await enter());
+  ok('it offers both ways to play', await p.evaluate(() => [...document.querySelectorAll('.addon-root .ob-mode')].map((m) => m.dataset.mode).join()) === 'investigation,survival');
+  const before = await p.evaluate(() => JSON.parse(localStorage.getItem('use.dlc.outbreak') || '{}').save || null);
+  await tap('[data-mode="survival"] [data-act="new"]');
+  ok('Survival begins in the control room with a clock that runs', await holds('s.episode === "incident-1-survival" && s.place === "control" && s.left < 599 && s.left > 560') && await clear(), await S());
+  const strip = () => p.evaluate(() => { const e = document.querySelector('.ob-strip'); return !e || e.hidden ? null : { time: e.querySelector('b').textContent, hearts: e.querySelectorAll('.on').length, kit: [...e.querySelectorAll('[data-kit]')].map((k) => k.dataset.kit).join(), text: e.textContent }; });
+  const s0 = await strip();
+  ok('the strip shows the time, the strength, who is out and what one carries', s0 && /^9:\d\d$/.test(s0.time) && s0.hearts === 3 && s0.kit === 'wedge' && s0.text.includes('0/4'), s0);
+  await fits('survival-hud');
+  // whom to look for
+  if (phone) await tap('[data-act="notebook"]'); else await p.keyboard.press('n');
+  ok('the notebook names the four, and one can choose', await shown('notebook') && await p.evaluate(() => document.querySelectorAll('.addon-root [data-act="aim"]').length) === 4 && await tap('[data-person="kool"]') && await holds('s.aim === "kool"'), await S());
+  await fits('survival-people');
+  await tap('[data-act="ok"]');
+  ok('the task follows', await holds('s.goal === "p-kool"'), await S());
+  // the vessel waits
+  await put([-2.6, -17.6, -14.2], 0.3, 'deck');
+  await t.shot('survival-boat');
+  ok('the vessel lies at the jetty', await p.evaluate(() => window.__USE_APP.outbreak.stage.boatAt !== null), await p.evaluate(() => window.__USE_APP.outbreak.stage.boatAt));
+  // a red bottle, used
+  await p.evaluate(() => { const O = window.__USE_APP.outbreak, s = O.game.state; Object.assign(s.threat, { mode: 'patrol', x: 20.7, z: 12, room: 'corridor', pause: 999, calm: 60 }); s.hunt = 1e6; O.ui.hush(); });
+  await put([15.6, 7, 0.4], 2.4, 'quarters');
+  await holds('s.place === "lobby"');
+  ok('the red bottle in the lobby can be taken', (await S()).target?.id === 'x-spray1', await S());
+  await use();
+  ok('one has it, and it is gone from the wall', await holds('s.kit.spray === 1 && s.done.includes("x-spray1")') && await t.until(() => (document.querySelector('.ob-strip [data-kit="spray"]') || 0) && window.__USE_APP.outbreak.stage.place.gone.length === 1, 4000), await strip());
+  await p.evaluate(() => { const O = window.__USE_APP.outbreak, s = O.game.state; O.put([20.7, 7, 4], Math.PI); Object.assign(s.threat, { mode: 'chase', x: 20.7, z: 9, room: 'corridor', pause: 0, calm: 0 }); });
+  ok('with it close, the second button is the cloud', await t.until(() => { const b = document.querySelector('.addon-root [data-act="alt"]'); return b && b.getClientRects().length > 0 && b.dataset.kind === 'spray'; }, 6000), await S());
+  if (phone) await tap('[data-act="alt"]'); else await p.keyboard.press('q');
+  ok('it stands in the powder and loses the player', await holds('s.threat.mode === "lost" && !s.kit.spray', 4000), await p.evaluate(() => window.__USE_APP.outbreak.game.state.threat));
+  await p.waitForTimeout(250);
+  await t.shot('survival-cloud');
+  // caught: one tears loose
+  await p.evaluate(() => { const O = window.__USE_APP.outbreak, s = O.game.state; Object.assign(s.threat, { mode: 'chase', x: s.at[0], z: s.at[2] + 0.6, room: s.place, pause: 0, calm: 0, wait: 0 }); });
+  ok('one tears loose and is weaker', await holds('s.health === 2 && !O.ui.shown', 8000) && await t.until(() => document.querySelectorAll('.ob-strip .on').length === 2, 4000), await strip());
+  await fits('survival-hurt');
+  // out of breath
+  await p.evaluate(() => { const O = window.__USE_APP.outbreak; Object.assign(O.game.state.threat, { mode: 'patrol', x: 20.7, z: 12, room: 'corridor', pause: 999, calm: 60 }); O.game.state.breath = 0.02; O.put([9.0, 7, -1.2], 1.57); O.game.state.zone = 'deck'; });
+  // the end by boat
+  await put([-3.6, -17.6, -14.0], 0.4, 'deck');
+  await holds('s.place === "jetty"');
+  ok('one can go aboard', (await S()).target?.id === 'x-boat', await S());
+  await use();
+  ok('the master asks twice, then the vessel leaves', await options('leave', 'yes') && await shown('end'), await S());
+  await fits('survival-end');
+  const kept = await p.evaluate(() => JSON.parse(localStorage.getItem('use.dlc.outbreak')));
+  ok('the result is kept, and Investigation keeps its own', kept.survival.best.how === 'boat' && kept.survival.save === null && JSON.stringify(kept.save || null) === JSON.stringify(before), kept);
+  ok('once more: a new clock, and one sees it', await tap('[data-act="new"]') && await holds('s.left > 590 && !s.over && s.health === 3') && await clear(), await S());
+  await holds('Boolean(s.done.includes("x-start2"))', 20000);
+  await leave();
+  ok('the start page tells the best result and goes on with the time that was left', await t.ready('onshore') && await enter() && await p.evaluate(() => { const m = document.querySelector('[data-mode="survival"]'), b = m.querySelector('[data-act="continue"]'); return Boolean(b) && /9:\d\d/.test(b.textContent) && /0/.test(m.querySelector('.ob-soft').textContent); }), await p.evaluate(() => document.querySelector('[data-mode="survival"]').textContent));
+  await fits('survival-start');
+  ok('and Investigation is as it was', await tap('[data-mode="investigation"] [data-act="new"]') && await holds('s.episode === "incident-1" && s.left === null && s.place === "jetty"') && await clear() && await strip() === null && await p.evaluate(() => window.__USE_APP.outbreak.stage.place.gone.length === 0), await S());
+  }
   async function react() {
   const cast = (id) => p.evaluate((i) => window.__USE_APP.outbreak.stage.people.cast.find((a) => a.id === i) || null, id);
   const hold = async (on) => { if (phone) await p.evaluate((n) => document.querySelector('.addon-root [data-act="use"]').dispatchEvent(new PointerEvent(n, { pointerId: 7, bubbles: true })), on ? 'pointerdown' : 'pointerup'); else if (on) await p.keyboard.down('e'); else await p.keyboard.up('e'); };
@@ -435,7 +497,8 @@ const { start, ok, parts, phone, failed } = require('../../tools/check_kit.cjs')
   await use();
   ok('the call to the shore', await options('tell', 'n22', 'end') && await shown('end'), await S());
   await fits('end');
-  await tap('[data-act="exit"]');
+  ok('played once more it begins at the jetty, and one sees it', await tap('[data-act="new"]') && await holds('s.place === "jetty" && s.t < 20 && !s.over') && await clear(), await S());
+  await leave();
   ok('the simulator again', await t.ready('onshore'), t.errors);
   }
 })().catch((e) => { console.error(e); process.exit(1); });
