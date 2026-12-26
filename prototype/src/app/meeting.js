@@ -29,7 +29,7 @@ export function createMeeting({ scene, things, voice, sheet }) {
 
   function near(w) {
     if (on || w.ride) return null;
-    const p = personNear(things.folk().filter((q) => !q.figure.heed || q.figure.heed.kind !== 'check'), w);
+    const p = personNear(things.folk().filter(({ figure: f }) => !(f.heed && f.heed.kind === 'check') && !(f.duty && f.duty.busy)), w);
     return p && Math.abs(p.pos.y - w.y) < 0.6 && roomOf(p.pos.x, p.pos.y + 0.1, p.pos.z) === roomOf(w.x, w.y + 0.1, w.z) ? p : null;
   }
   function speak(line) { on.line = line; on.left = READ(line()); draw(); voice.narrate(line()); }

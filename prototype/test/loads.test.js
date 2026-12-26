@@ -29,6 +29,7 @@ const PLACE = {
   jackup: { nav: decodeNavGrid(bytes('offshore/jackup_nav.bin')), crew: CREW_OFFSHORE, start: point(SEA.rig[0].startWalk) },
   platform: { nav: decodeNavGrid(bytes('offshore/platform_nav.bin')), crew: CREW_PLATFORM, start: less(point(SEA.platform[0].startWalk)) },
 };
+const CARRIED = Object.keys(KINDS).filter((k) => !KINDS[k].stays);
 const things = Object.keys(THINGS).flatMap((place) => thingsOf(place).map((d) => [d.id, place]));
 const fresh = (place, id) => thingsOf(place).find((d) => d.id === id);
 const personOf = (place, id) => { const c = PLACE[place].crew.find((q) => q.id === id); return c && { id: c.id, pos: { x: c.place[0], y: c.place[1], z: c.place[2] } }; };
@@ -102,7 +103,7 @@ describe('taking, carrying, putting down', () => {
   const inFront = (d) => Object.assign(d, { at: [w.x - Math.sin(w.yaw) * 0.48, 0, w.z - Math.cos(w.yaw) * 0.48], yaw: w.yaw + (bothHands(d) ? Math.PI : Math.PI / 2) });
   const of = (kind) => thingsOf('site').find((d) => d.kind === kind);
 
-  it.each(Object.keys(KINDS).flatMap((k) => [[k, 60], [k, 4]]))('%s at %i pictures a second', (kind, fps) => {
+  it.each(CARRIED.flatMap((k) => [[k, 60], [k, 4]]))('%s at %i pictures a second', (kind, fps) => {
     const S = createCarrying(), d = inFront(of(kind)), start = [...d.at], dt = 1 / fps, events = [];
     expect(take(S, d)).toBe(true);
     expect(take(S, d)).toBe(false);
@@ -129,7 +130,7 @@ describe('taking, carrying, putting down', () => {
   });
   it('the hands stay on it from the floor to the hip', () => {
     const file = (() => { const p = inflateSync(readFileSync(new URL('../public/assets3d/' + PEOPLE[0], import.meta.url))); return readPeople(p.buffer.slice(p.byteOffset, p.byteOffset + p.byteLength)); })();
-    for (const kind of Object.keys(KINDS)) {
+    for (const kind of CARRIED) {
       const S = createCarrying(), d = inFront(of(kind)), m = createMotion(createRig(file.jointsOf('player')), { x: w.x, y: 0, z: w.z, yaw: person.yaw, seed: 0.3 }), me = { ...person, size: m.rig.height / 1.63 };
       const step = (act) => { stepMotion(m, 1 / 60, { pose: act.pose, hands: act.hands, stoop: true, bend: act.bend, x: w.x, y: 0, z: w.z, yaw: person.yaw, quick: 7 }); solve(m); };
       const off = (hands) => hands.map((h, i) => (h ? Math.hypot(...placeOf(m, i ? 'handR' : 'handL').map((v, k) => v - h.at[k])) : 0));
@@ -150,7 +151,7 @@ describe('taking, carrying, putting down', () => {
     }
   });
   it('is not carried through the legs or the floor, whichever way one looks', () => {
-    for (const kind of Object.keys(KINDS)) for (let yaw = 0; yaw < 6.3; yaw += 0.7) for (let step = 0; step < 3; step += 0.2) {
+    for (const kind of CARRIED) for (let yaw = 0; yaw < 6.3; yaw += 0.7) for (let step = 0; step < 3; step += 0.2) {
       const d = of(kind), now = carriedAt(d, { x: 0, y: 0, z: 0, yaw, size: 1 }, step), b = thingBody({ ...d, ...now });
       expect(now.at[1], kind).toBeGreaterThan(0.2);
       expect(overlap(b, 0, 0, 0.155), kind).toBeNull();
@@ -229,7 +230,7 @@ describe.each(LANGS.map((l) => l.id))('texts (%s)', (lang) => {
   it('there is one for every role, thing and errand, and nothing else', () => {
     expect(Object.keys(T.say).sort()).toEqual(Object.keys(ROLES).sort());
     expect(Object.keys(T.errand).sort()).toEqual(things.map(([id]) => id).sort());
-    for (const part of [T.take, T.what]) expect(Object.keys(part).sort()).toEqual(Object.keys(KINDS).sort());
+    for (const part of [T.take, T.what]) expect(Object.keys(part).sort()).toEqual(CARRIED.sort());
   });
   it('can be read aloud: whole short sentences without digits', () => {
     const lines = [...Object.entries(T.say).flatMap(([k, v]) => v.map((x) => [k, x])), ...Object.entries(T.errand).flatMap(([k, v]) => Object.values(v).map((x) => [k, x]))];

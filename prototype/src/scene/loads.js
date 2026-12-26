@@ -32,6 +32,13 @@ const SHAPES = {
       box(0.12, 0.045, 0.002, [0, 0.09, 0.1062], WHITE), box(0.09, 0.006, 0.003, [0, 0.098, 0.1062], DARK), box(0.07, 0.006, 0.003, [0, 0.084, 0.1062], DARK),
     ],
   }),
+  tools: () => ({ // open, the lid leans back
+    still: [
+      box(0.5, 0.01, 0.21, [0, 0.01, 0], DARK), ...[-1, 1].flatMap((s) => [soft(0.5, 0.15, 0.012, [0, 0.08, s * 0.1], RED, 0.004), soft(0.012, 0.15, 0.2, [s * 0.244, 0.08, 0], RED, 0.004)]), box(0.47, 0.004, 0.18, [0, 0.105, 0], 0x33383b),
+      box(0.5, 0.012, 0.21, [0, 0.105, 0], RED).rotateX(-1.95 + Math.PI).translate(0, 0.16, 0.20), rod('x', 0.0125, 0.13, [0, 0.19, 0.285], BLACK), ...[-0.16, 0.16].map((x) => box(0.032, 0.05, 0.008, [x, 0.13, -0.11], STEEL)),
+      ...[-0.17, -0.09, -0.02, 0.06, 0.13, 0.19].map((x, i) => box(0.018, 0.012, 0.13 + 0.012 * (i % 3), [x, 0.114, 0.006 * (i % 2)], i % 3 === 1 ? 0x7c8388 : STEEL)), box(0.03, 0.022, 0.1, [0.19, 0.122, -0.01], 0xc28a1c), box(0.028, 0.02, 0.09, [-0.17, 0.122, -0.02], BLACK),
+    ],
+  }),
   bucket: () => ({
     still: [
       tint(new THREE.CylinderGeometry(0.148, 0.128, 0.29, 20, 1, true).translate(0, 0.147, 0), BLACK), tint(new THREE.CylinderGeometry(0.139, 0.12, 0.28, 20, 1, true).scale(-1, 1, 1).translate(0, 0.152, 0), 0x2a2e31), tint(new THREE.CircleGeometry(0.129, 20).rotateX(Math.PI / 2).translate(0, 0.004, 0), BLACK),
@@ -54,16 +61,16 @@ const SHAPES = {
 };
 
 /**
- * list: thingsOf() of ../hands/loads.js, in the world; parent: group of the world; fx: light effects of the world.
+ * list: thingsOf() of ../hands/loads.js, in the world; others: crewThings() of ../people/company.js, which the crew moves and nobody is offered; parent: group of the world; fx: light effects of the world.
  * at(): { place, grid, traffic } where the player is now; bodiesOf(place): ../nav/bodies.js of a place, null while it is not there.
  */
-export function createLoads({ list, parent, at, bodiesOf, shadows = true, fx = () => {} }) {
+export function createLoads({ list, others = [], parent, at, bodiesOf, shadows = true, fx = () => {} }) {
   const group = new THREE.Group(), carrying = createCarrying(), kinds = {}, material = new THREE.MeshStandardMaterial({ name: 'Load', vertexColors: true, roughness: 0.52, metalness: 0.12 });
   group.name = 'loads';
   material.userData.noGrowth = true;
   fx(material);
   const mesh = (g, on) => { const m = new THREE.Mesh(g, material); m.castShadow = shadows; m.receiveShadow = true; on.add(m); return m; };
-  const views = list.map((d) => {
+  const views = [...list, ...others].map((d) => {
     if (!kinds[d.kind]) { const s = SHAPES[d.kind](); kinds[d.kind] = { ...s, still: mergeGeometries(s.still), swing: s.swing ? mergeGeometries(s.swing) : null }; }
     const s = kinds[d.kind], base = new THREE.Group(), parts = [mesh(s.still, base)];
     let bail = null;
@@ -78,7 +85,7 @@ export function createLoads({ list, parent, at, bodiesOf, shadows = true, fx = (
   const free = (x, y, z, r, h) => { const T = at().traffic; return !T || !T.bodies.hit(x, y, z, r, h, 'player'); };
 
   return {
-    group, list, carrying,
+    group, list, others, carrying,
     get held() { return carrying.held; }, get busy() { return Boolean(carrying.job); },
     /** An installation moves or the camera is under water: nothing of it is there. */
     set shown(on) { shown = on; }, get shown() { return shown; },
@@ -112,9 +119,9 @@ export function createLoads({ list, parent, at, bodiesOf, shadows = true, fx = (
     after(dt, { eye, walker = null, figure = null, from = [0, 0, 0] }) {
       if (walker && carrying.held && !carrying.job) stepCarrying(carrying, 0, figure ? { ...figure, x: figure.x + from[0], y: figure.y + from[1], z: figure.z + from[2] } : personOf(walker), walker.stride);
       for (const q of views) {
-        const { d, base } = q, up = carrying.held === d || (carrying.job && carrying.job.d === d && carrying.job.kind === 'take' && carrying.t > 0.45), bodies = bodiesOf(d.place), here = shown && Boolean(bodies);
+        const { d, base } = q, up = d.up || carrying.held === d || (carrying.job && carrying.job.d === d && carrying.job.kind === 'take' && carrying.t > 0.45), bodies = bodiesOf(d.place), here = shown && Boolean(bodies);
         base.visible = here && Math.hypot(eye.x - d.at[0], eye.y - d.at[1], eye.z - d.at[2]) < SEEN;
-        if (bodies) { if (carrying.held === d || !here) bodies.drop('load-' + d.id); else bodies.put('load-' + d.id, thingBody(d)); }
+        if (bodies) { if (d.up || carrying.held === d || !here) bodies.drop('load-' + d.id); else bodies.put('load-' + d.id, thingBody(d)); }
         if (q.bail) { q.fall = Math.max(0, Math.min(1, q.fall + (up ? -dt : dt) / MOVE)); q.bail.rotation.x = q.shut * q.fall * q.fall; }
         base.position.set(...d.at);
         base.rotation.y = d.yaw;

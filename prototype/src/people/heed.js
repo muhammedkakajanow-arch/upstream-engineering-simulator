@@ -1,10 +1,11 @@
 // Somebody of the crew who is spoken to (pure; ROADMAP 1h.5): stops working, turns to the player, looks over what was
 // brought and goes back to work. What the body does meanwhile is in ./acts.js; who says what is in ../app/meeting.js.
+// p.base: where that person looks at work, while ./company.js may have turned it to somebody else.
 import { turnTo } from './acts.js';
 
 const off = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
 /** p: figure of ../scene/crew.js. p.heed: { kind: 'face' | 'check' | 'back', home, yaw, left, speaks }; null: at work. */
-export function attend(p) { p.heed = { kind: 'face', home: p.heed ? p.heed.home : p.yaw, yaw: p.yaw, left: 0, speaks: false }; }
+export function attend(p) { p.heed = { kind: 'face', home: p.heed ? p.heed.home : p.base ?? p.yaw, yaw: p.yaw, left: 0, speaks: false }; }
 /** Looks something over that stands in the direction yaw, for so many seconds. */
 export function check(p, yaw, seconds) { if (!p.heed) attend(p); Object.assign(p.heed, { kind: 'check', yaw, left: seconds, speaks: false }); }
 /** Back to work; somebody on a round just walks on. */

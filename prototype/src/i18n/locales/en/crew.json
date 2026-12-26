@@ -83,5 +83,10 @@
   "title": "Officer on watch",
   "what": "Keeps the supply vessel in its place beside the platform.",
   "task": "Watches the distance, the weather and the cargo deck, and talks to the crane operator by radio."
+ },
+ "roustabout": {
+  "title": "Roustabout",
+  "what": "Helps wherever hands are needed: with the mechanics, on deck and at the store.",
+  "task": "Brings tools and parts, hands them over, carries boxes and keeps the place in order."
  }
 }

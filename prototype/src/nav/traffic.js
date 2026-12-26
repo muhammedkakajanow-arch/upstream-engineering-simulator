@@ -6,7 +6,7 @@
 import { floorAt } from './navGrid.js';
 import { createBodies, overlap, PERSON } from './bodies.js';
 
-export const WALKING = { speed: 1.15, look: 2.1, carrot: 1.3, room: 0.14, turn: 6, ease: 5, ahead: 1.3 };
+export const WALKING = { speed: 1.15, look: 2.1, carrot: 1.3, room: 0.14, turn: 6, spin: 4, ease: 5, ahead: 1.3 };
 export const DRIVING = { gap: 2.4, room: 0.5, soft: 1.5, brake: 4.5, pull: 1.0, look: 45, ahead: 1.1 };
 const STEP = 0.05; // longest piece of a frame, s: a slow picture must not let anybody jump over another
 
@@ -85,7 +85,7 @@ export function createTraffic({ grid = null, people = [], vehicles = [], things 
   }
 
   function walk(p, dt) {
-    if (p.heed) { // somebody speaks to this person
+    if (p.heed || p.stay) { // somebody speaks to this person, or there is something to do here (../people/company.js)
       p.go = Math.max(0, p.go - dt * WALKING.ease);
       p.vx = p.vz = 0;
       show(p);
@@ -101,7 +101,7 @@ export function createTraffic({ grid = null, people = [], vehicles = [], things 
       if (t === 0 && free >= WALKING.look && Math.abs(p.bias) < 0.2) break;
     }
     p.bias += (best.t - p.bias) * Math.min(1, dt * 4);
-    const speed = WALKING.speed * Math.max(0, Math.min(1, (best.free - 0.12) / 0.7));
+    const speed = WALKING.speed * (p.pace || 1) * Math.max(0, Math.min(1, (best.free - 0.12) / 0.7));
     p.go += (speed / WALKING.speed - p.go) * Math.min(1, dt * WALKING.ease);
     if (best.free < 0.13) p.go = 0;
     const a = want + best.t, s = p.go * WALKING.speed * dt;
@@ -122,7 +122,8 @@ export function createTraffic({ grid = null, people = [], vehicles = [], things 
         p.stride += s;
         p.vx = Math.sin(a) * p.go * WALKING.speed;
         p.vz = Math.cos(a) * p.go * WALKING.speed;
-        p.yaw += angle(a - p.yaw) * Math.min(1, dt * WALKING.turn);
+        const round = angle(a - p.yaw) * Math.min(1, dt * WALKING.turn), most = WALKING.spin * dt;
+        p.yaw += Math.max(-most, Math.min(most, round));
       } else p.go = 0;
     }
     // how far along the round that is: the nearest point of the piece that lies ahead

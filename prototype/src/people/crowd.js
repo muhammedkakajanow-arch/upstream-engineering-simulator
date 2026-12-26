@@ -97,6 +97,7 @@ export function createCrowd(kit, { people, looks, limit, shadows = true, fx = ()
     body.place();
     group.add(mesh);
     const a = { i, p, m, body, seed, size: m.rig.height / 1.63, yaw: m.yaw, tools: {}, act: null, wait: 0, late: 0 };
+    if (p) p.size = a.size;
     if (p) { // let the pose settle, so that nobody is seen getting into it
       const act = actOf(p, 0, seed, [m.x, m.y, m.z], m.yaw, null, a.size);
       for (let k = 0; k < 20; k++) stepMotion(m, 0.05, { ...act, rest: restOf({ act, m, size: a.size }), x: m.x, y: m.y, z: m.z, yaw: m.yaw });
@@ -112,7 +113,7 @@ export function createCrowd(kit, { people, looks, limit, shadows = true, fx = ()
     mesh.frustumCulled = false;
     mesh.castShadow = false;
     group.add(mesh);
-    return (a.tools[name] = { mesh, at: BONES.indexOf(bone) * 16 });
+    return (a.tools[name] = { mesh, at: BONES.indexOf(bone) * 16, along: a.m.rig.arm[bone.endsWith('R') ? 1 : 0].thumb }); // along: up its shaft
   }
   const show = (a, on) => { a.body.mesh.visible = on; if (!on) for (const t of Object.values(a.tools)) t.mesh.visible = false; };
 
@@ -128,7 +129,7 @@ export function createCrowd(kit, { people, looks, limit, shadows = true, fx = ()
     for (const name of wanted) tool(a, name);
     for (const [name, q] of Object.entries(a.tools)) {
       q.mesh.visible = wanted.includes(name) && (name !== 'spark' || Math.sin(t * 61) * Math.sin(t * 37 + 1) > -0.35);
-      if (q.mesh.visible) { q.mesh.matrix.fromArray(m.bones, q.at).premultiply(M.makeTranslation(m.x, m.y, m.z)); q.mesh.matrixWorldNeedsUpdate = true; }
+      if (q.mesh.visible) { q.mesh.matrix.fromArray(m.bones, q.at).premultiply(M.makeTranslation(m.x, m.y, m.z)); if (a.act.slip) q.mesh.matrix.multiply(M.makeTranslation(...q.along.map((v) => v * a.act.slip))); q.mesh.matrixWorldNeedsUpdate = true; }
     }
     const [hx, , hz] = placeOf(m, 'hips');
     spots.put(hx, m.y, hz, 0.78, 0.62, m.yaw);
