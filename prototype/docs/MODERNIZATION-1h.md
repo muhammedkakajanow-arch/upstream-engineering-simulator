@@ -272,3 +272,52 @@ Files: 0.64 MB for all 31 people (0.29 MB less for the figure that went). They a
 | Add-on | `npm run test:outbreak` 173 passed; `check_editions.mjs`: nothing of it in the normal build, 1477.6 kB as before; 30 runs in the browser through all three chapters, 649 checks, no failure |
 
 Not looked at from close by: the people at night, and the tier `low` near the camera.
+
+## 7. Hands on the machine (1h.4a)
+
+**What it is.** The player walks to a machine and works its controls with the hands: goes to the wheel, takes hold, turns it, lets go. The mud pumps are the first machine. The next ones and the things one holds in the hand (crane control unit, radio) are 1h.4b.
+
+**How one gets there.** Walk to a mud pump and tap "Work with your hands" (key G), or open the training of the pump and choose "On foot, with your hands". Every lesson of the pump in which one works can be done this way: guided, practice and assessment. The way with the buttons on the screen stays as it was.
+
+| Control | How the hands work it | What answers |
+|---|---|---|
+| Suction and discharge valve | both hands on the rim of the wheel, one grip after the other | the wheel turns, the valve travels, mud flows |
+| Bleed valve | one hand on the lever, a quarter turn | the line is relieved or shut |
+| Relief valve | reset handle | shuts again after it has opened; when it is shut there is nothing to do, and the lesson says so |
+| Control box, new model | the flap goes down first, then the buttons can be reached: start, slower, faster, stop | the button goes in, the lamp lights, the dial moves with the stroke rate, the pump runs up |
+
+**What helps.** Out of reach, a button leads the way ("Go to: …"). In a guided lesson the control that comes next is offered first and marked. The names of the controls stand beside them with the state they are in. Key E, or the button at the edge of the screen, does the first action offered. A covered button cannot be pressed, the player is told so. A wrong action gives the same answer as in the lesson on the screen, for example a pump that runs empty because the suction valve is shut.
+
+**What was reused.** No second state: every action is a command of the existing module `src/ops/modules/mudPump.js` and goes through the same lesson, points and feedback. New in that module is only the flap. Walking, grid, bodies and their movement are the ones of 1h.1 and 1h.5a.
+
+| New | Task |
+|---|---|
+| `src/hands/points.js` | which controls a machine has, which command each one gives, from where one works it |
+| `src/hands/grip.js` | where the hands take hold of a wheel, lever, button or flap |
+| `src/hands/reach.js` | reach, take hold, follow, let go; without scene and page, so that it can be tested |
+| `src/scene/handBinding.js`, `src/app/byHand.js` | the parts of the models; walking there, buttons, labels |
+| `build_controls.py`, `pump_control.glb` | control box, 1549 triangles, 87 KB, one at each pump |
+
+**Found and put right on the way**
+
+- The arms were too short for low controls: the hands ended 5 to 30 cm beside them. The body now bends by itself as far as it has to, and the own view goes along with the head. All nine controls are reached in the tests.
+- The arrows for slower and faster were swapped on the first version of the box.
+- With the camera behind the player the hands were hidden by the back. The camera now goes to the side while the hands work.
+
+**Not done here:** the other machines on land and at sea, things carried in the hand, the driller's desk (1h.4b). The tier `minimal` has no bodies: everything works there, only the hands are not drawn.
+
+![At the pump](modern-1h/1h4-hands.jpg)
+
+![Phone](modern-1h/1h4-phone.jpg)
+
+**Checked.** By programs, not on a phone.
+
+| Check | Result |
+|---|---|
+| `npm test` | 1546 passed, 21 more than before; new: `test/hands.test.js` (every control exists in the model and in the machine, the hands stay on it while it moves, everything within an arm's length, one hold after the other) and the control box in `test/equipmentModels.test.js` |
+| Browser, new | `tools/check_hands.cjs`: a guided lesson from beginning to end on foot and free practice at the second pump, on a phone and a desktop screen, also on the tier `minimal` |
+| Browser, all | 24 runs of the simulator on land and at sea, 613 checks, no failure |
+| Web build | 40.39 MB (40.24 MB before) |
+| Add-on | `npm run test:outbreak` 173 passed; `check_editions.mjs`: nothing of it in the normal build, 1477.6 kB as before; 30 runs in the browser, 649 checks. Four of the runs did not start within the time limit while other browsers were busy on the same computer; alone they passed |
+
+Not tried: a real phone, and the hands of somebody at night.
