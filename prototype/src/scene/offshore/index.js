@@ -1,18 +1,21 @@
 // The offshore world for ../shell.js (ROADMAP Stage 1g). Fetched only when the learner chooses
 // OFFSHORE. 1g.2: the sea with its horizon, buoys, the seabed and the view under water; 1g.3: the
 // jack-up rig (./jackup.js); 1g.4: the production platform (./platform.js); 1g.5: the supply vessel
-// beside it (./vessel.js) and moving cranes (./cranes.js, ./lifting.js).
-// Both installations stand in the same sea. The visitor is at one of them, the 'station': it has its
-// own views, walking grid and lamps, and it is drawn in full; of the other one the outside is drawn.
+// beside it (./vessel.js) and moving cranes (./cranes.js, ./lifting.js). 1h.3: the rig drills through a
+// slot of the wellhead platform (./wellhead.js), from which a bridge leads to the production platform.
+// The visitor is at one of the two large installations, the 'station': it has its own views, walking
+// grid and lamps, and it is drawn in full; of the other one the outside is drawn. Whoever walks over
+// the bridge comes from one to the other.
 // ILLUSTRATIVE (Class C) scenery; places and depths: ./layout.js.
 import * as THREE from 'three';
-import { SEA_LEVEL, SEABED, POSTS, HULL, LEGS, LEG_RADIUS, PLATFORM_AT, PLATFORM_POSTS, DECKS, DECK, DEPTH_MARKS, jacketLeg } from './layout.js';
+import { SEA_LEVEL, SEABED, SEA_POSTS, HULL, LEGS, LEG_RADIUS, PLATFORM_AT, DECKS, DECK, DEPTH_MARKS, WELLHEAD, WELLHEAD_DECKS, BRIDGE, jacketLeg } from './layout.js';
 import { createSea } from './sea.js';
 import { createSeabed, seabedAt } from './seabed.js';
 import { createSurroundings } from './buoys.js';
 import { MAX_WAVE } from './waves.js';
 import { createJackup } from './jackup.js';
 import { createPlatform } from './platform.js';
+import { createWellhead } from './wellhead.js';
 import { createVessel } from './vessel.js';
 import { createLifting, settleLoads } from './lifting.js';
 import { createCraneLesson } from './craneLesson.js';
@@ -26,20 +29,21 @@ function inside(outline, x, z) {
   return on;
 }
 export const OFFSHORE_PLACE = {
-  overview: { pos: [-44, 20, 76], target: [32, 6, 0] }, portrait: { pos: [-78, 34, 122], target: [34, 6, 0] },
+  overview: { pos: [-52, 26, 96], target: [16, 4, 0] }, portrait: { pos: [-84, 56, 158], target: [5, 2, 4] },
   startWalk: { x: 47, y: 0, z: -26, yaw: 1.2 },
   reach: { minX: -160, maxX: 180, minZ: -160, maxZ: 160, minY: SEA_LEVEL, maxY: 60 }, floor: SEA_LEVEL, far: 420,
   shadow: { half: 76, x: 36, y: 0, z: 0 },
   heightAt: () => SEA_LEVEL + MAX_WAVE + 0.4,
-  /** What a ray from o along d meets of the installation: a point on the main deck, or null. */
+  /** What a ray from o along d meets of the installation: a point on the main deck, the bridge or the wellhead platform, or null. */
   deckAt(o, d) {
     if (d[1] > -0.02) return null;
-    const t = -o[1] / d[1], x = o[0] + d[0] * t, z = o[2] + d[2] * t;
-    return t > 0 && inside(HULL, x, z) ? [x, 0, z] : null;
+    const on = (y, has) => { const t = (y - o[1]) / d[1], x = o[0] + d[0] * t, z = o[2] + d[2] * t; return t > 0 && has(x, z) ? [x, y, z] : null; };
+    return on(0, (x, z) => inside(HULL, x, z) || (x > BRIDGE.x[0] && x < BRIDGE.x[1] && Math.abs(z - BRIDGE.z) < BRIDGE.half))
+      || on(WELLHEAD_DECKS[1], (x, z) => x > WELLHEAD.minX && x < WELLHEAD.maxX && z > WELLHEAD.minZ && z < WELLHEAD.maxZ);
   },
 };
 export const UNDERWATER_PLACE = {
-  overview: { pos: [84, -50, 86], target: [28, -46, 26] }, portrait: { pos: [74, -48, 76], target: [26, -46, 24] },
+  overview: { pos: [-28, -48, 50], target: [8, -46, 4] }, portrait: { pos: [-26, -47, 62], target: [10, -46, 10] },
   startWalk: OFFSHORE_PLACE.startWalk,
   reach: { minX: -110, maxX: 110, minZ: -110, maxZ: 110, minY: SEABED, maxY: SEA_LEVEL - 3 }, floor: SEABED + 0.5, far: 120,
   shadow: OFFSHORE_PLACE.shadow, ceiling: SEA_LEVEL - MAX_WAVE - 0.8, polar: Math.PI * 0.72,
@@ -91,8 +95,8 @@ export function createOffshoreWorld(shell, { files, tracker }) {
   const { filesOf } = planOf('offshore');
   if (!tier.closeups.count) tracker.leaveOut(filesOf('equipment'));
   if (!tier.people) tracker.leaveOut(filesOf('extras'));
-  let sea = null, bed = null, around = null, run = 0, shown = false, diving = false, station = 'rig';
-  const rig = createJackup(shell, { files }), platform = createPlatform(shell, { files, kits: rig.kits });
+  let sea = null, bed = null, around = null, run = 0, shown = false, diving = false, close = false, station = 'rig';
+  const rig = createJackup(shell, { files }), platform = createPlatform(shell, { files, kits: rig.kits, bridge: true }), wellhead = createWellhead(shell, { files });
   const vessel = createVessel(shell, { files, kits: rig.kits });
   let lifting = null, lesson = null, working = 0, past = false; // working: how many load() have not ended yet; past: the present one goes on without the vessel
   const waiting = []; // lessons that wait for the crane and the vessel
@@ -107,7 +111,7 @@ export function createOffshoreWorld(shell, { files, tracker }) {
   setSea(SEA_LEVEL);
 
   function build() {
-    sea = createSea({ level: SEA_LEVEL, detail, sky: sky.uniforms, posts: POSTS });
+    sea = createSea({ level: SEA_LEVEL, detail, sky: sky.uniforms, posts: SEA_POSTS.rig });
     around = createSurroundings({ detail });
     bed = createSeabed({ applySet: shell.applySet, detail, pixelRatio: shell.renderer.getPixelRatio() });
     bed.group.add(around.below);
@@ -132,7 +136,7 @@ export function createOffshoreWorld(shell, { files, tracker }) {
       }
       const parts = await arriving;
       if (mine !== run) return false;
-      rigBuilt = rigBuilt || tracker.run('build-rig', () => rig.build(parts));
+      rigBuilt = rigBuilt || tracker.run('build-rig', async () => { await rig.build(parts); await wellhead.build(parts.slice(-2)); rig.group.add(wellhead.group); });
       try { await rigBuilt; } catch (e) { rigBuilt = null; throw e; }
       for (const f of filesOf('rig')) got.delete(f);
       if (mine !== run) return false;
@@ -159,7 +163,8 @@ export function createOffshoreWorld(shell, { files, tracker }) {
     await one('site', async () => {
       const parts = await all(filesOf('site'));
       if (mine !== run) return;
-      await tracker.run('build-site', () => rig.furnish(parts));
+      await tracker.run('build-site', async () => { await rig.furnish(parts); await wellhead.furnish(rig.kits().detail, parts[3], parts[4]); });
+      if (!wellhead.linked) rig.traffic.bodies.put('bridge', wellhead.barrier);
       if (station === 'rig') shell.director.setBodies(rig.traffic.bodies);
       for (const f of filesOf('site')) got.delete(f);
     });
@@ -172,7 +177,8 @@ export function createOffshoreWorld(shell, { files, tracker }) {
     await one('platform', async () => {
       const parts = await all(filesOf('platform'));
       if (mine !== run) return;
-      await tracker.run('build-platform', () => platform.build(parts));
+      await tracker.run('build-platform', async () => { await platform.build(parts); await wellhead.link(platform.kit); });
+      if (rig.traffic) rig.traffic.bodies.drop('bridge');
       for (const f of filesOf('platform')) got.delete(f);
     });
     if (mine !== run) return false;
@@ -212,6 +218,7 @@ export function createOffshoreWorld(shell, { files, tracker }) {
     if (!under) hemi.intensity += 0.55 * s.stars; // nothing but the moon lights the open sea
     around.applyTime(s);
     rig.applyTime(s, under);
+    wellhead.applyTime(s);
     platform.applyTime(s);
     vessel.applyTime(s);
     if (diving && !under) {
@@ -236,16 +243,24 @@ export function createOffshoreWorld(shell, { files, tracker }) {
     sea.applyTime(s, diving);
   }
   function showAll() {
-    for (const [id, s] of Object.entries(stations)) s.show(id === station, diving);
+    // under water the legs of both are seen; on the bridge both are drawn in full
+    for (const [id, s] of Object.entries(stations)) s.show(id === station, diving, diving || close);
+    wellhead.show(diving);
     vessel.show(station === 'platform', diving);
+  }
+  /** Somebody on the bridge or at its ends is near both installations. */
+  function lookAround() {
+    const { x, z } = shell.camera.position, was = close;
+    close = platform.ready && x > BRIDGE.x[0] - 4 && x < BRIDGE.x[1] + 3 && Math.abs(z - BRIDGE.z) < 14 && shell.camera.position.y < 14;
+    if (close !== was) showAll();
   }
   /** Everything that depends on the place of the visitor. */
   function settle() {
     showAll();
     clearPools();
     const { lamps, area } = now().lamps;
-    createPoolTexture(lamps, area);
-    sea.setPosts(station === 'rig' ? POSTS : PLATFORM_POSTS);
+    createPoolTexture(station === 'rig' ? [...lamps, ...wellhead.lamps] : lamps, area);
+    sea.setPosts(SEA_POSTS[station]);
     bed.group.position.set(station === 'rig' ? 0 : PX, 0, station === 'rig' ? 0 : PZ);
     around.below.visible = station === 'rig';
     shell.director.setGrid(now().nav);
@@ -267,16 +282,23 @@ export function createOffshoreWorld(shell, { files, tracker }) {
     const p = id.startsWith('sv-') && vessel.people.find((q) => q.id === id);
     return p ? [p.pos.x, p.pos.y + 2.15, p.pos.z] : now().crewAt(id);
   }
-  /** To the other installation; false while it is not there yet. */
-  function goTo(id) {
+  /** To the other installation; false while it is not there yet. onFoot: the visitor stays where they are, see `crossing`. */
+  function goTo(id, { onFoot = false } = {}) {
     if (!shown || id === station || !stations[id] || (id === 'platform' && !platform.ready) || shell.underground) return false;
     station = id;
     settle();
     shell.director.setPlace(placeNow());
     shell.refreshTime();
-    shell.director.overview(0);
+    if (!onFoot) shell.director.overview(0);
     shell.redrawShadows();
     return true;
+  }
+  /** The installation that somebody on foot reaches over the bridge in this moment, or null. Both walking grids hold the place. */
+  function crossing() {
+    const w = shell.director.mode === 'walk' ? shell.director.walker : null, edge = BRIDGE.x[0];
+    if (!w || diving || !platform.ready || Math.abs(w.y) > 1) return null;
+    if (station === 'rig') return w.x < edge - 1.9 ? 'platform' : null;
+    return w.x > edge - 0.95 && w.vx > 0.2 && Math.abs(w.z - BRIDGE.z) < 0.7 ? 'rig' : null;
   }
   function dive(on) {
     if (!shown || on === diving || shell.underground) return false;
@@ -294,14 +316,16 @@ export function createOffshoreWorld(shell, { files, tracker }) {
 
   return {
     get place() { return placeNow(); }, surfaces: ['paint', 'floor', 'grating', 'ground'],
-    load, applyTime, dive, before(view, dt, clock) { rig.before(view, dt, clock); if (lesson) lesson.before(dt); }, resize(h) { rig.resize(h); platform.resize(h); vessel.resize(h); },
-    goTo, get station() { return station; }, get stations() { return { rig: shown, platform: platform.ready }; },
+    load, applyTime, dive, before(view, dt, clock) { rig.before(view, dt, clock); if (lesson) lesson.before(dt); }, resize(h) { rig.resize(h); wellhead.resize(h); platform.resize(h); vessel.resize(h); },
+    goTo, get crossing() { return crossing(); }, get station() { return station; }, get stations() { return { rig: shown, platform: platform.ready }; },
     get diving() { return diving; }, get marks() { return diving ? LEG_MARKS[station]() : []; },
     after(view, dt, clock) {
       if (shell.underground) return;
       sea.update(clock);
       around.update(clock);
+      if (!diving) lookAround();
       rig.after(view, dt);
+      wellhead.after(clock);
       platform.after(dt, clock);
       if (vessel.ready) {
         vessel.update(clock);

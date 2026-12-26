@@ -2,6 +2,7 @@
 // az: azimuth of the camera around the target (0 = from +z / south, PI/2 = from +x / east);
 // el: elevation in radians; dist: metres (optional). Everything else is framed automatically.
 import OFFSHORE_VIEWS from './offshoreViews.json';
+import { PLATFORM_AT } from '../scene/offshore/layout.js';
 
 // At sea nearly everything has a deck above it or steel around it. offshoreViews.json is found by
 // tools/view_hints.mjs (lines of sight through the models); what is set by hand here comes last.
@@ -29,8 +30,8 @@ export const VIEW_HINTS = {
 export const ROOMS = {
   'hs-driller-cabin': { x: -5.2, y: 7.07, z: 4.57, yaw: -Math.PI / 2, pitch: -0.24, portrait: { x: -5.6 } },
   'hs-doghouse': { x: 3.0, y: 7.05, z: -9.45, yaw: 1.25, pitch: -0.12 },
-  // at sea (1g.6a); the platform stands at 120, -130
+  // at sea (1g.6a)
   'hs-ju-cabin': { x: -5.2, y: 7.07, z: 4.57, yaw: -Math.PI / 2, pitch: -0.24, portrait: { x: -5.6 } },
-  'hs-pf-control': { x: 127.9, y: 7, z: -135.4, yaw: -0.62, pitch: -0.16 },
-  'hs-pf-switch-room': { x: 127.9, y: 0, z: -135.6, yaw: -1.1, pitch: -0.06 },
+  'hs-pf-control': { x: PLATFORM_AT[0] + 7.9, y: 7, z: PLATFORM_AT[2] - 5.4, yaw: -0.62, pitch: -0.16 },
+  'hs-pf-switch-room': { x: PLATFORM_AT[0] + 7.9, y: 0, z: PLATFORM_AT[2] - 5.6, yaw: -1.1, pitch: -0.06 },
 };

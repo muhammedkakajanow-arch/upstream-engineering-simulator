@@ -200,7 +200,8 @@ def build_hull(a):
                 rail(a, (10.2, 0, s * 27.7), (10.2, 0, s * 11.4))
                 rail(a, (10.2, 0, s * 9.0), (10.2, 0, s * 8.4))
                 rail(a, (10.2, 0, s * 6.6), (10.2, 0, s * 1.3))
-            rail(a, (10.2, 0, -11.4), (10.2, 0, -9.0))
+            rail(a, (10.2, 0, -11.4), (10.2, 0, -10.95))  # open for the stair to the wellhead platform (1h.3)
+            rail(a, (10.2, 0, -9.45), (10.2, 0, -9.0))
             continue
         rail(a, (P[0][0], 0, P[0][1]), (P[1][0], 0, P[1][1]))
     # mooring bitts and vents

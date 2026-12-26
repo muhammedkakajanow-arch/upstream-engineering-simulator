@@ -69,9 +69,9 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
   useContent(true);
   let soon = null; // a lesson that waits for its installation, which is still loading: { station, begin }
   /** Changes the installation; what was going on there has ended before. */
-  function changeStation(id) {
+  function changeStation(id, how) {
     if (scene.diving) scene.dive(false);
-    if (!scene.goTo(id)) return false;
+    if (!scene.goTo(id, how)) return false;
     useContent();
     mapBase = null;
     return true;
@@ -1017,6 +1017,8 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     const turn = (keys.has('L') ? 1 : 0) - (keys.has('R') ? 1 : 0);
     const run = keys.has('run') || Math.hypot(stick.x, stick.y) > 0.97;
     if (director.mode === 'walk') {
+      const over = scene.crossing; // over the bridge to the other installation, without a break
+      if (over) { leaveActivities(); if (changeStation(over, { onFoot: true })) { syncButtons(); toast(ui('station.' + over)); } }
       Object.assign(director.input, { forward: ex ? f : 0, right: ex ? r : 0, run });
       if (turn) director.look(turn * dt * 1.7, 0);
       Object.assign(director.pan, { forward: 0, right: 0 });

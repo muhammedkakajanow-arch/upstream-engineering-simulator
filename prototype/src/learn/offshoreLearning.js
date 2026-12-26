@@ -7,13 +7,13 @@ import { bindText } from '../i18n/i18n.js';
 const stops = (list) => list.map(([id, item]) => ({ id, item }));
 
 export const SEA_TOURS = {
-  // both installations, the vessel between them and what carries the platform
+  // the rig over the wells, the bridge to the platform, the vessel and what carries the platform
   'sea-tour': {
     id: 'sea-tour',
     loop: false,
     stops: stops([
-      ['sea-01-rig', 'hs-ju-hull'], ['sea-02-legs', 'hs-ju-legs'], ['sea-03-jacking', 'hs-ju-jacking'], ['sea-04-cantilever', 'hs-ju-cantilever'],
-      ['sea-05-floor', 'hs-ju-drill-floor'], ['sea-06-quarters', 'hs-ju-quarters'], ['sea-07-helideck', 'hs-ju-helideck'], ['sea-08-lifeboats', 'hs-ju-lifeboats'],
+      ['sea-01-rig', 'hs-ju-hull'], ['sea-02-legs', 'hs-ju-legs'], ['sea-03-jacking', 'hs-ju-jacking'], ['sea-04-cantilever', 'hs-ju-cantilever'], ['sea-04b-slots', 'hs-wh-slots'],
+      ['sea-05-floor', 'hs-ju-drill-floor'], ['sea-06-quarters', 'hs-ju-quarters'], ['sea-07-helideck', 'hs-ju-helideck'], ['sea-08-lifeboats', 'hs-ju-lifeboats'], ['sea-08b-bridge', 'hs-wh-bridge'],
       ['sea-09-wells', 'hs-pf-wells'], ['sea-10-separators', 'hs-pf-separators'], ['sea-11-flare', 'hs-pf-flare'], ['sea-12-control', 'hs-pf-control'],
       ['sea-13-vessel', 'hs-supply-vessel'], ['sea-14-jacket', 'hs-pf-jacket'],
     ]),
@@ -42,7 +42,7 @@ export const SEA_TOURS = {
 };
 
 /** Hint of the game per area of the offshore catalogue. */
-export const SEA_AREA_HINTS = bindText({}, 'offshoreLearning.areaHints', ['drillfloor', 'cantilever', 'rigdeck', 'hull', 'living', 'lowerdeck', 'processdeck', 'topdeck', 'sea']);
+export const SEA_AREA_HINTS = bindText({}, 'offshoreLearning.areaHints', ['drillfloor', 'cantilever', 'wellhead', 'rigdeck', 'hull', 'living', 'lowerdeck', 'processdeck', 'topdeck', 'sea']);
 
 const clues = (ids) => Object.fromEntries(ids.map((id) => [id, bindText({}, 'offshoreLearning.clues.' + id, ['name', 'clue', 'hint'])]));
 /** Task texts of the game: it is played on one installation at a time. What stands under water is left out. */
@@ -50,6 +50,7 @@ export const RIG_CLUES = clues([
   'hs-ju-derrick', 'hs-ju-crown', 'hs-ju-drawworks', 'hs-ju-top-drive', 'hs-ju-cabin', 'hs-ju-standpipe', 'hs-ju-drill-floor', 'hs-ju-bop', 'hs-ju-cantilever', 'hs-ju-pipe-deck',
   'hs-ju-shaker', 'hs-ju-mud-pits', 'hs-ju-mud-pumps', 'hs-ju-bulk-tanks', 'hs-ju-choke', 'hs-ju-accumulator', 'hs-ju-separator', 'hs-ju-burner', 'hs-ju-engines', 'hs-ju-hull', 'hs-ju-legs',
   'hs-ju-jacking', 'hs-ju-crane', 'hs-ju-quarters', 'hs-ju-control', 'hs-ju-helideck', 'hs-ju-lifeboats',
+  'hs-wh-platform', 'hs-wh-slots', 'hs-wh-trees', 'hs-wh-panel', 'hs-wh-bridge',
 ]);
 export const PLATFORM_CLUES = clues([
   'hs-pedestal-crane', 'hs-landing-area', 'hs-supply-vessel', 'hs-pf-wells', 'hs-pf-well-panel', 'hs-pf-manifold', 'hs-pf-test-separator', 'hs-pf-water', 'hs-pf-export-pumps', 'hs-pf-metering',
@@ -64,6 +65,7 @@ export const SEA_QUESTIONS = [
   { id: 'sq-jackup-stands', kind: 'choice', topic: 'stand', review: ['hs-ju-legs', 'hs-ju-hull'], key: 0 },
   { id: 'sq-jacking', kind: 'choice', topic: 'stand', review: ['hs-ju-jacking'], key: 0 },
   { id: 'sq-cantilever', kind: 'choice', topic: 'offdrill', review: ['hs-ju-cantilever'], key: 0 },
+  { id: 'sq-slots', kind: 'choice', topic: 'offdrill', review: ['hs-wh-slots', 'hs-ju-cantilever'], key: 0 },
   { id: 'sq-bop-place', kind: 'choice', topic: 'offdrill', review: ['hs-ju-bop', 'hs-ju-conductor'], key: 0 },
   { id: 'sq-conductor', kind: 'choice', topic: 'offdrill', review: ['hs-ju-conductor'], key: 0 },
   { id: 'sq-jacket', kind: 'choice', topic: 'stand', review: ['hs-pf-jacket', 'hs-pf-piles'], key: 0 },

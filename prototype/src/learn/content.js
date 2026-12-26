@@ -3,7 +3,7 @@
 // so an id belongs to exactly one environment.
 import { HOTSPOTS, AREAS } from './equipmentCatalogue.js';
 import { OFFSHORE_HOTSPOTS, PLATFORM_HOTSPOTS, RIG_HOTSPOTS, OFFSHORE_AREAS } from './offshoreCatalogue.js';
-import { SEA_LEVEL, PLATFORM_AT } from '../scene/offshore/layout.js';
+import { SEA_LEVEL, PLATFORM_AT, WELLHEAD_DECKS } from '../scene/offshore/layout.js';
 import { SOURCES } from '../audio/ambience.js';
 
 const list = (ids) => new Set(ids);
@@ -33,12 +33,12 @@ export const CONTENT = {
     tours: ['sea-tour', 'sea-mud', 'oil-path'], game: 'rig',
     asked: { site: 'sea-tour', mud: 'sea-mud', oil: 'oil-path', platform: 'oil-path' }, // which tour the helper starts
     offers: ['tour', 'find-game', 'quiz', 'geology'], // what the helper can start
-    rock: { 'hs-ju-seabed': 'rocks', 'hs-ju-conductor': 'well', 'hs-pf-conductors': 'well', 'hs-ju-bop': 'hole', 'hs-pf-wells': 'hole' },
+    rock: { 'hs-ju-seabed': 'rocks', 'hs-ju-conductor': 'well', 'hs-pf-conductors': 'well', 'hs-ju-bop': 'hole', 'hs-pf-wells': 'hole', 'hs-wh-slots': 'hole' },
     wells: false, flat: list([]),
-    see: list(['hs-ju-derrick', 'hs-ju-hull', 'hs-ju-cantilever', 'hs-ju-legs', 'hs-ju-drill-floor', 'hs-ju-helideck', 'hs-pf-flare', 'hs-pf-helideck', 'hs-pf-firewall']),
+    see: list(['hs-ju-derrick', 'hs-ju-hull', 'hs-ju-cantilever', 'hs-ju-legs', 'hs-ju-drill-floor', 'hs-ju-helideck', 'hs-wh-platform', 'hs-wh-bridge', 'hs-wh-slots', 'hs-pf-flare', 'hs-pf-helideck', 'hs-pf-firewall']),
     noWalk: list(['hs-ju-derrick', 'hs-ju-crown', 'hs-ju-top-drive', 'hs-ju-burner', 'hs-ju-control', 'hs-pf-flare', 'hs-supply-vessel']),
-    around: list(['hs-ju-derrick', 'hs-ju-hull', 'hs-ju-drill-floor', 'hs-ju-cantilever', 'hs-ju-helideck', 'hs-landing-area', 'hs-pf-helideck']),
-    floorOf: (y) => (y > 5.6 ? 7 : y > 3 ? 4.4 : y < -3 ? -7 : 0), walkBelow: 9,
+    around: list(['hs-ju-derrick', 'hs-ju-hull', 'hs-ju-drill-floor', 'hs-ju-cantilever', 'hs-ju-helideck', 'hs-wh-platform', 'hs-wh-slots', 'hs-wh-bridge', 'hs-landing-area', 'hs-pf-helideck']),
+    floorOf: (y) => (y > 5.6 ? 7 : y > 3 ? 4.4 : y < -9 ? WELLHEAD_DECKS[0] : y < -3 ? -7 : 0), walkBelow: 9,
     stations: {
       platform: { hotspots: PLATFORM_HOTSPOTS, tours: ['oil-path', 'sea-tour', 'sea-mud'], game: 'platform', machines: { gens: [PLATFORM_AT[0] + 9.7, 8.5, PLATFORM_AT[2] + 5.4], pumps: null }, floorOf: (y) => (y > 12.5 ? 14 : y > 5.5 ? 7 : 0), walkBelow: 18 },
     },

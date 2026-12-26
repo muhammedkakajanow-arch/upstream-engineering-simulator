@@ -10,12 +10,15 @@ import { fileURLToPath } from 'node:url';
 import * as THREE from 'three';
 import { buildNavGrid, encodeNavGrid } from '../src/nav/navGrid.js';
 import { PROP_PLACEMENTS, FLOOR_TOOLS } from '../src/scene/props.js';
+import { BRIDGE, PLATFORM_AT } from '../src/scene/offshore/layout.js';
 
 export const MODELS = fileURLToPath(new URL('../public/assets3d/models/', import.meta.url));
 export const SOURCES = ['rig_main.glb', 'detail_kit.glb', 'rig_details.json', 'site_main.glb', 'site_kit.glb', 'site_details.json'];
 export const START = [4, 44]; // inside the gate
 export const OFFSHORE = fileURLToPath(new URL('../public/assets3d/offshore/', import.meta.url));
-export const JACKUP_SOURCES = ['offshore/jackup_main.glb', 'offshore/offshore_kit.glb', 'offshore/jackup_details.json', 'models/detail_kit.glb', 'offshore/jackup_fittings.json'];
+const WELLHEAD_SOURCES = ['offshore/wellhead_main.glb', 'offshore/wellhead_details.json', 'offshore/wellhead_fittings.json'];
+export const JACKUP_SOURCES = ['offshore/jackup_main.glb', 'offshore/offshore_kit.glb', 'offshore/jackup_details.json', 'models/detail_kit.glb', 'offshore/jackup_fittings.json', ...WELLHEAD_SOURCES,
+  'offshore/platform_main.glb', 'offshore/platform_kit.glb', 'offshore/platform_details.json', 'offshore/platform_fittings.json'];
 export const JACKUP_START = [48, -26]; // main deck beside the forward leg
 export const PLATFORM_SOURCES = ['offshore/platform_main.glb', 'offshore/platform_kit.glb', 'offshore/platform_details.json', 'offshore/offshore_kit.glb', 'offshore/platform_shared.json', 'models/detail_kit.glb', 'offshore/platform_fittings.json'];
 export const PLATFORM_START = [5.2, -13.9]; // lane along the edge of the lower deck
@@ -30,7 +33,7 @@ export function sourceDigest(dir = MODELS) {
 export function jackupDigest(root = MODELS + '../') {
   const h = createHash('sha256');
   for (const f of JACKUP_SOURCES) h.update(f).update(readFileSync(root + f));
-  h.update(JSON.stringify(FLOOR_TOOLS));
+  h.update(JSON.stringify([FLOOR_TOOLS, PLATFORM_AT, BRIDGE]));
   return h.digest('hex');
 }
 
@@ -79,9 +82,9 @@ export function readGlbTriangles(path) {
 }
 
 /** Triangles of the models and of the repeated parts: mains: files, kits: [[kit file, placements]]. */
-function modelTriangles(dir, mains, kits) {
+function modelTriangles(dir, mains, kits, without = null) {
   const parts = [];
-  for (const f of mains) for (const m of readGlbTriangles(dir + f)) parts.push(m.tris);
+  for (const f of mains) for (const m of readGlbTriangles(dir + f)) if (!without || !without.test(m.name)) parts.push(m.tris);
   const V = new THREE.Vector3();
   for (const [kitFile, plan] of kits) {
     const byKit = {};
@@ -133,9 +136,30 @@ export function collectJackup(root = MODELS + '../') {
   parts.push(...floorTools());
   return join(parts);
 }
-/** The jack-up rig: from the pump room in the hull to the helideck; there is no ground outside it. */
+/** The wellhead platform beside the rig, with its bridge (1h.3). */
+export function collectWellhead(root = MODELS + '../') {
+  return join(modelTriangles(root, ['offshore/wellhead_main.glb'], [['offshore/platform_kit.glb', 'offshore/wellhead_details.json'], ['models/detail_kit.glb', 'offshore/wellhead_fittings.json']]));
+}
+/** The strip of the production platform where the bridge ends, with its rail open there. */
+export function collectBridgeEnd(root = MODELS + '../') {
+  const [ax, , az] = PLATFORM_AT, from = BRIDGE.x[0] - 5;
+  const parts = modelTriangles(root, ['offshore/platform_main.glb'], [['offshore/platform_kit.glb', 'offshore/platform_details.json'], ['models/detail_kit.glb', 'offshore/platform_fittings.json']], /^bridge_gate/);
+  const near = [];
+  for (const t of parts) {
+    for (let k = 0; k < t.length; k += 9) {
+      if (Math.max(t[k], t[k + 3], t[k + 6]) + ax < from) continue;
+      for (let i = 0; i < 9; i += 3) near.push(t[k + i] + ax, t[k + i + 1], t[k + i + 2] + az);
+    }
+  }
+  return Float32Array.from(near);
+}
+/**
+ * The jack-up rig: from the pump room in the hull to the helideck, over the wellhead platform and its bridge up to the
+ * first metres of the production platform; there is no ground outside it.
+ */
 export function buildJackupNav(root = MODELS + '../') {
-  return buildNavGrid(collectJackup(root), { start: JACKUP_START, ground: () => false, minFloor: -7.4, minX: -12, maxX: 96, minZ: -36, maxZ: 36 });
+  const triangles = join([collectJackup(root), collectWellhead(root), collectBridgeEnd(root)]);
+  return buildNavGrid(triangles, { start: JACKUP_START, ground: () => false, minFloor: -10.8, minX: BRIDGE.x[0] - 4.05, maxX: 96, minZ: -36, maxZ: 36 });
 }
 
 /** Counted from the middle of the lower deck, as the model is. */

@@ -49,8 +49,8 @@ function createFlame(at, size) {
   return { mesh, uniforms };
 }
 
-/** kits(): parts that came with the rig: { offshore, detail, crew }, already set up. */
-export function createPlatform(shell, { files, kits }) {
+/** kits(): parts that came with the rig: { offshore, detail, crew }, already set up. bridge: the bridge to the wellhead platform is there, so the rail is open for it. */
+export function createPlatform(shell, { files, kits, bridge = false }) {
   const { diag, camera, director, surface, tier, upgradeMaterials, compile, reveal, yieldNow } = shell;
   const group = new THREE.Group(), dry = new THREE.Group(), near = new THREE.Group(), wet = new THREE.Group();
   group.name = 'platform';
@@ -60,17 +60,18 @@ export function createPlatform(shell, { files, kits }) {
   surface.add(group);
   dry.add(near); // what only counts when one is there
   const text = (buf) => JSON.parse(new TextDecoder().decode(buf));
-  let layout = null, nav = null, crew = null, traffic = null, cranes = null, sock = null, smoke = null, glow = null, beams = null, flame = null, lamps = [], here = false, under = false, built = false, ready = false;
+  let layout = null, nav = null, crew = null, traffic = null, cranes = null, sock = null, smoke = null, glow = null, beams = null, flame = null, lamps = [], here = false, under = false, close = false, built = false, ready = false, kitScene = null;
 
-  /** here: the visitor is on this installation; under: the camera is in the water. */
-  function show(isHere, isUnder) {
+  /** here: the visitor is on this installation; under: the camera is in the water; close: near enough to see everything of it. */
+  function show(isHere, isUnder, isClose = false) {
     here = isHere;
     under = isUnder;
+    close = isClose;
     if (!built) return;
-    group.visible = here || !under;
+    group.visible = here || !under || close;
     dry.visible = !under;
     wet.visible = under;
-    near.visible = here;
+    near.visible = here || close;
   }
 
   async function build([main, kit, plan, lent, fit, lay, grid]) {
@@ -78,6 +79,7 @@ export function createPlatform(shell, { files, kits }) {
     if (!detail || !figures) throw new Error('the shared parts of the rig are missing');
     const mainGlb = await files.model('offshore/platform_main.glb', main), kitGlb = await files.model('offshore/platform_kit.glb', kit);
     layout = text(lay);
+    kitScene = kitGlb.scene;
     nav = decodeNavGrid(grid);
     nav.minX += AX;
     nav.minZ += AZ;
@@ -91,6 +93,7 @@ export function createPlatform(shell, { files, kits }) {
     });
     for (const s of [mainGlb.scene, kitGlb.scene]) upgradeMaterials(s);
     dry.add(mainGlb.scene);
+    if (bridge) for (const o of mainGlb.scene.children) if (o.name.startsWith('bridge_gate')) o.visible = false;
     // the jacket reaches from the deck into the water: seen from above and from below
     for (const o of mainGlb.scene.children.filter((k) => /^(jacket|pipes_sea|landing)(__|$)/.test(k.name))) group.add(o);
     for (const o of mainGlb.scene.children.filter((k) => /^piles(__|$)/.test(k.name))) wet.add(o);
@@ -122,7 +125,7 @@ export function createPlatform(shell, { files, kits }) {
     shell.refreshTime();
     await compile(group);
     built = true;
-    show(here, under);
+    show(here, under, close);
     const on = group.visible;
     group.visible = false;
     if (on) await reveal([group]);
@@ -151,6 +154,8 @@ export function createPlatform(shell, { files, kits }) {
 
   return {
     group, build, show,
+    /** Its own small parts, which the wellhead platform uses as well. */
+    get kit() { return kitScene; },
     /** The figures themselves: a lesson lets some of them walk. */
     get figures() { return crew ? crew.people : []; },
     get cranes() { return cranes; }, get craneList() { return layout.cranes; },
@@ -172,7 +177,7 @@ export function createPlatform(shell, { files, kits }) {
     after(dt, clock) {
       if (!built || under) return;
       glow.uniforms.time.value = flame.uniforms.time.value = clock;
-      if (!here) return;
+      if (!here && !close) return;
       const walker = director.mode === 'walk' ? director.walker : null, w = director.third ? walker : null;
       traffic.refresh(); // a lesson may lead some of them
       traffic.step(dt, walker);
