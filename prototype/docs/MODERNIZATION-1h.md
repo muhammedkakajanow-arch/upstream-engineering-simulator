@@ -502,8 +502,8 @@ Two requests now lead elsewhere than before: "Why do you need drilling mud?" is 
 
 | Check | Result |
 |---|---|
-| `npm test` | @@T@@ |
-| `check_desk.cjs`: phone Russian, desktop English, at sea, tier `minimal` | @@A@@ |
-| Everything else in a browser | @@R@@ |
-| Add-on (the game) | @@G@@ |
-| Size | @@S@@ |
+| `npm test` | 1628 passed |
+| `check_desk.cjs`: phone Russian, desktop English, at sea, tier `minimal` | 73 checks in 4 runs, all passed |
+| Everything else in a browser | 385 checks in 13 runs, all passed (work by hand on the phone and on a wide screen, crane on foot, training, explore, languages, both environments, startup, assistant on foot, the sea on tier `low`) |
+| Add-on (the game) | 173 passed; nothing of it in the normal build |
+| Size | `dist` 40.83 MB (40.64 MB before). The APK is measured by the CI job, not here |
