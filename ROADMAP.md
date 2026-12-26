@@ -151,7 +151,7 @@ Priority 4 — equipment
 - [ ] 1h.7 Equipment and instruments in coherent groups after a gap list: hoisting and pipe handling, fluids, well control, power, production, safety; new exercises.
 
 Priority 5 — voice
-- [ ] 1h.8 Voice assistant: explains what is on the screen, answers prepared questions, understands a set of spoken commands, guides exercises; free and on the device.
+- [x] 1h.8 Voice assistant: explains what is on the screen, answers prepared questions, understands a set of spoken commands, guides exercises; free and on the device.
 
 Priority 6 — graphics and identity
 - [ ] 1h.9 Materials, light, water, weathering and interiors of all worlds within the phone budget.

@@ -406,3 +406,57 @@ It is put together from the results the application already kept (`src/ops/progr
 | Languages (phone and desktop, land and sea), geology, training, startup, both environments | 326 checks in 10 runs. One failed at first: the list of activities on the start page now has the report, which that check did not know. The check was corrected and run again, 33 of 33 |
 | Add-on (the game): tests, separate edition | 173 passed; nothing of it in the normal build |
 | Size | `dist` 40.59 MB (40.58 MB before). The APK is measured by the CI job, not here |
+
+## 10. The helper that speaks and listens (1h.8)
+
+**What was there.** Reading aloud through the engines of the device (the plugin `UesVoice` on Android, Web Speech in a browser), a microphone button in the search panel, and a set of rules that turned a request into an action. There is still only one speech layer and one set of rules; both were extended.
+
+**What it is now.** A button with a microphone opens a small window over the picture. One speaks or types, the answer is written there and, when the question was spoken, also said. The window stands beside a lesson without ending it. On foot its button is in the lines of the lesson.
+
+| One can | Examples |
+|---|---|
+| have something shown | "Show me the BOP", "Find the drill bit", "Show me the geology", "Take me under water" |
+| have it explained | "Explain the mud pump", "What is this equipment?", "What is it for?", "Who works with it?" |
+| ask about drilling | thirty prepared questions: what a kick is, why a well gets casing, where oil comes from, why the pressure may fall |
+| learn | "Start the training exercise", "What do I do now?", "What did I do wrong?", "Next", "Repeat the explanation" |
+| set the voice | on, off, slower, faster, stop |
+
+"What can I ask?" lists all of it; a tap asks it. A test takes every line of that list, in both languages, on land and on both installations at sea, and makes sure that it is understood.
+
+**It knows what is going on.** The machine whose card is open or that the player stands at, the lesson, the step, what is missing in it, the last thing that was refused and why, the instruments. In a lesson "what is it?" means the part of this step, and the parts of this machine come before the catalogue.
+
+**In a lesson it speaks by itself when the voice is on:** a new step, at once why something was refused, warnings of the machine, and other news of the machine when nothing else is being read.
+
+**What it does not do**
+
+- It is no artificial intelligence that can talk about anything. It answers prepared questions and says so when it does not understand.
+- It gives no figures and no steps for real work, not for a kick and not for anything else.
+- It never ends an exercise because of a word. It says that the request would end it and offers a button for leaving. A bare "stop" stops the voice only.
+- It operates no machine. In a lesson the learner does that.
+- The microphone opens only when its button is tapped, for one question. Nothing listens in the background. The speech service of the phone or of the browser may send the recording to its provider; the window says so.
+
+**Settings:** voice on or off, language of the voice, slow, normal or fast with an example, what this device can do, the rule for the microphone. Without voices or without a recogniser everything still works by typing and reading.
+
+| New | Task |
+|---|---|
+| `src/learn/coach.js` | what is going on, as ready sentences; what is read aloud in a lesson; what would end a lesson |
+| `src/learn/questions.js`, `answers` and `commands` in `assistant.json` | the prepared questions and answers, what can be shown with them, the list of commands |
+| `src/app/talk.js` | the window |
+| `tools/check_assistant.cjs` | the whole in a browser, with a stand-in for the voices and the microphone |
+
+![Window, answer, lesson, list on the phone](modern-1h/1h8-phone.jpg)
+![Beside a lesson on foot, phone held sideways](modern-1h/1h8-foot.jpg)
+
+Two requests now lead elsewhere than before: "Why do you need drilling mud?" is answered directly (it was the purpose of the mud tanks), and in Russian "Начни упражнение" opens the list of exercises as in English (it was the driller's cabin; "sit at the console" still leads there).
+
+**Not verified:** real voices, real speech recognition and how well it hears beside a machine. That needs the owner's phone. All answers are ILLUSTRATIVE (Class C) and were written for this application; no expert has reviewed them.
+
+**Checked.** By programs, not on a phone.
+
+| Check | Result |
+|---|---|
+| `npm test` | @@T@@ |
+| `check_assistant.cjs`: phone English and Russian, desktop, at sea, on foot, also 360 px wide and sideways | @@A@@ |
+| Everything else in a browser | @@R@@ |
+| Add-on (the game) | @@G@@ |
+| Size | @@S@@ |

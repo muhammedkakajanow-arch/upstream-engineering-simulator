@@ -65,6 +65,16 @@ function speech() {
     const hud = await ev(() => { const bs = [...document.querySelectorAll('#taskHud button')].map((e) => { const r = e.getBoundingClientRect(); return [e.innerText || e.getAttribute('aria-label'), Math.round(r.left), Math.round(r.right), Math.round(r.top), r.height]; }), t = document.querySelector('#taskHud [data-talk]'); const r = t.getBoundingClientRect(), at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { bs, hit: Boolean(at && at.closest('[data-talk]')), out: bs.filter((x) => x[1] < 0 || x[2] > innerWidth).length }; });
     ok('its lines carry the helper', hud.hit && !hud.out, hud);
     await shot('foot');
+    if (phone) for (const [width, height] of [[360, 740], [844, 390]]) {
+      await p.setViewportSize({ width, height });
+      await p.waitForTimeout(400);
+      const n = await ev(() => { const box = document.getElementById('taskHud').getBoundingClientRect(), bad = [...document.querySelectorAll('#taskHud button')].filter((e) => { const r = e.getBoundingClientRect(); return r.right > box.right - 4 || r.width < 41 || e.scrollWidth > e.clientWidth + 1; }).map((e) => e.innerText || e.className); window.__USE_APP.explore.talk.show(); return { bad, box: [box.left, box.right, box.top, box.bottom] }; });
+      ok(`the lines and the window fit at ${width} x ${height}`, !n.bad.length && n.box[0] >= 0 && n.box[1] <= width && tidy(await layout()), [n, await layout()]);
+      await shot('foot-' + width);
+      await ev(() => window.__USE_APP.explore.talk.close());
+    }
+    if (phone) await p.setViewportSize({ width: 390, height: 844 });
+    await p.waitForTimeout(300);
     await ev(() => document.querySelector('#taskHud [data-talk]').click());
     let f = await talk();
     ok('the window opens over it', f.open && f.lesson, f);

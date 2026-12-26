@@ -207,7 +207,7 @@
  },
  "walk": {
   "touch": "Walk with the stick on the left, look around by dragging on the screen.",
-  "keys": "Walk: W A S D, run: Shift, look: drag with the mouse, inspect: E.",
+  "keys": "Walk: W A S D, run: Shift, look: drag with the mouse, inspect: E. Ask the helper: T.",
   "on": "On foot",
   "off": "Fly",
   "first": "First person",
@@ -217,7 +217,7 @@
  },
  "fly": {
   "touch": "Turn the view with one finger, zoom with two. Tap any equipment.",
-  "keys": "Turn with the mouse, zoom with the wheel, move with W A S D. Click any equipment."
+  "keys": "Turn with the mouse, zoom with the wheel, move with W A S D. Click any equipment. Ask the helper: T."
  },
  "time": {
   "label": "Time of day: {name}",
@@ -229,11 +229,6 @@
   "label": "Site sounds",
   "on": "Site sounds on",
   "off": "Site sounds off"
- },
- "voice": {
-  "label": "Read aloud",
-  "on": "Voice on: cards and tours are read aloud",
-  "off": "Voice off"
  },
  "set": {
   "title": "Settings",

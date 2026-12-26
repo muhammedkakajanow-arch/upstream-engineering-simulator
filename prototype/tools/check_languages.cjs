@@ -109,6 +109,7 @@ function scan(lang) {
       ])),
       game: explore(() => window.__USE_APP.explore.startGame('normal')), 'game hint': land['game hint'], 'game end': land['game end'],
       quiz: explore(() => window.__USE_APP.explore.startQuiz()),
+      helper: land.helper, 'helper answer': land['helper answer'], 'helper list': land['helper list'],
       walking: land.walking,
       ...Object.fromEntries(Object.entries(land).filter(([k]) => /^(training|lessons)/.test(k))),
     };
