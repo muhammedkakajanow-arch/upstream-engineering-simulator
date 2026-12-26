@@ -16,6 +16,9 @@ import { MAX_WAVE } from './waves.js';
 import { createJackup } from './jackup.js';
 import { createCarryBinding } from '../carryBinding.js';
 import { laddersOf } from '../../nav/ladders.js';
+import { doorsOf } from '../../nav/doors.js';
+import { CABIN_ROOM } from '../../nav/cameraDirector.js';
+import { createDoorways } from '../doorways.js';
 import { createPlatform } from './platform.js';
 import { createWellhead } from './wellhead.js';
 import { createVessel } from './vessel.js';
@@ -32,6 +35,7 @@ function inside(outline, x, z) {
   return on;
 }
 export const OFFSHORE_PLACE = {
+  rooms: [CABIN_ROOM],
   overview: { pos: [-52, 26, 96], target: [16, 4, 0] }, portrait: { pos: [-84, 56, 158], target: [5, 2, 4] },
   startWalk: { x: 47, y: 0, z: -26, yaw: 1.2 },
   reach: { minX: -160, maxX: 180, minZ: -160, maxZ: 160, minY: SEA_LEVEL, maxY: 60 }, floor: SEA_LEVEL, far: 420,
@@ -57,6 +61,7 @@ const [PX, , PZ] = PLATFORM_AT;
 const ladders = { jackup: laddersOf('jackup'), platform: laddersOf('platform', PLATFORM_AT) };
 const from = (x, y, z) => [PX + x, y, PZ + z];
 export const PLATFORM_PLACE = {
+  rooms: [[7.07, 17.13, 0, 3.4, -13.33, -4.67], [6.97, 13.13, 7, 10.3, -13.33, -4.47]].map(([x0, x1, y0, y1, z0, z1]) => ({ x: [PX + x0, PX + x1], y: [y0, y1], z: [PZ + z0, PZ + z1], filled: true })), // switch room, control room
   overview: { pos: from(-62, 27, 76), target: from(5, 2, 9) }, portrait: { pos: from(-92, 40, 118), target: from(3, 2, 10) },
   startWalk: { x: PX + 5.2, y: 7, z: PZ - 13.6, yaw: 1.35 },
   reach: { minX: PX - 140, maxX: PX + 120, minZ: PZ - 120, maxZ: PZ + 180, minY: SEA_LEVEL, maxY: 60 }, floor: SEA_LEVEL, far: 420,
@@ -100,7 +105,7 @@ export function createOffshoreWorld(shell, { files, tracker }) {
   if (!tier.closeups.count) tracker.leaveOut(filesOf('equipment'));
   if (!tier.people.count) tracker.leaveOut(PEOPLE);
   let sea = null, bed = null, around = null, run = 0, shown = false, diving = false, close = false, station = 'rig';
-  const rig = createJackup(shell, { files }), platform = createPlatform(shell, { files, kits: rig.kits, bridge: true, carrying: createCarryBinding }), wellhead = createWellhead(shell, { files });
+  const rig = createJackup(shell, { files }), platform = createPlatform(shell, { files, kits: rig.kits, bridge: true, carrying: createCarryBinding, doors: (o) => createDoorways({ list: doorsOf('platform', PLATFORM_AT), ...o }) }), wellhead = createWellhead(shell, { files });
   const vessel = createVessel(shell, { files, kits: rig.kits });
   let lifting = null, lesson = null, working = 0, past = false; // working: how many load() have not ended yet; past: the present one goes on without the vessel
   let moving = null, active = null; // the exercise with the whole rig; the exercise that runs
@@ -376,7 +381,7 @@ export function createOffshoreWorld(shell, { files, tracker }) {
       if (diving) { diving = false; sky.mesh.visible = true; scene.background = null; }
     },
     crowds: () => [...crowds.values()],
-    areas: [], get people() { return aboard(now().people); }, crewAt, get nav() { return now().nav; }, get ladders() { return ladders[now() === rig ? 'jackup' : 'platform']; }, get traffic() { return now().traffic; }, get equipment() { return rig.equipment; },
+    areas: [], get people() { return aboard(now().people); }, crewAt, get nav() { return now().nav; }, get ladders() { return ladders[now() === rig ? 'jackup' : 'platform']; }, get doors() { return now().doors; }, get traffic() { return now().traffic; }, get equipment() { return rig.equipment; },
     /** What the learner can take, carry and use: the control unit of the crane and a radio (../carryBinding.js). */
     get hands() { return platform.carry; },
     /** The working crane, for checks and pictures; null while the vessel is not there. */

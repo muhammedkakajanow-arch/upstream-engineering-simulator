@@ -554,3 +554,53 @@ The body does it as a body does: one hand and the opposite foot move together, t
 | Everything else in a browser | 464 checks in 18 runs (walking, lessons, work by hand, desk, radio, geology, sea, traffic, languages, start), all passed |
 | Add-on (the game) | `npm run test:outbreak` 173 passed; `check_editions.mjs`: nothing of it in the normal build, 1474.1 kB |
 | Size | `dist` 40.95 MB (40.83 MB before). The APK is measured by the CI job, not here |
+
+## 13. Doors (1h.5c)
+
+**What was there.** Five rooms one can enter. Their doors were painted boards that stood open for good; one walked through a hole in the wall.
+
+**What it is now.** The doors are shut. In front of one the button "Open the door" appears (key G). The player steps beside the swing, takes the handle, pulls the leaf from outside or pushes it from inside, and lets go. The closer above shuts it again. Whoever simply walks against a shut door opens it too, so nobody is ever locked in. It works from behind and from one's own eyes.
+
+| Door | Place |
+|---|---|
+| Driller's cabin | drill floor, on land and on the jack-up |
+| Crew room (doghouse) | beside the drill floor on land |
+| Switch room, with a sign of electrical danger | lower deck of the platform |
+| Control room | process deck of the platform |
+
+**How it behaves**
+
+- The leaf is something solid: one cannot walk through it, and it does not swing through people. It waits for whoever stands in the way.
+- After opening, walking forward leads to the middle of the opening and not into the wall beside it.
+- With the door shut it is quieter inside; the latch and the door falling shut can be heard.
+- The camera behind the player stays inside the room. Before, it could stand outside the wall in the doghouse, the switch room and the control room.
+
+**Found on the way.** A brace of the platform's deck ran right through the switch room, behind its door. It is gone. The driller stood where the cabin's door is opened from inside; both drillers now stand one step aside.
+
+**What was reused.** Reaching, closing the fingers, following a moving part and letting go: `src/hands/reach.js` of 1h.4. Solid things and who touches them: `src/nav/bodies.js` of 1h.1. The body: 1h.5a. New:
+
+| New | Task |
+|---|---|
+| `src/nav/doors.js` | where the doors are, how a leaf moves, when it waits; no picture, no page |
+| `src/scene/doorways.js` | frame, leaf, handle, closer; made in code, no new model file |
+| `src/app/doorHand.js` | the way to the handle, the hand, the view |
+| `test/doors.test.js`, `tools/check_doors.cjs` | all of it by rule and in a browser with stick and keys |
+
+**Cost.** No new file and no texture. Two doors take 15 draw calls and 3,100 triangles when one is near them, 5 draw calls and 700 triangles from afar. Nothing is calculated for a shut door.
+
+The add-on (OUTBREAK) keeps the open leaves of the platform's model as they were.
+
+![On land and at sea](modern-1h/1h5c-doors.jpg)
+![Phone](modern-1h/1h5c-phone.jpg)
+
+**Not done here:** other people do not use these doors; nobody of the crew walks through one yet. There are no locks. A door is made for the picture: no make, no fire rating, no rule for escape routes. ILLUSTRATIVE (Class C).
+
+**Checked.** By programs, not on a phone.
+
+| Check | Result |
+|---|---|
+| `npm test` | 1675 passed |
+| `check_doors.cjs`: phone Russian, desktop English, tier `minimal` | 225 checks in 3 runs, all passed. The phone and the `minimal` run used the final build |
+| Everything else in a browser | 511 checks in 19 runs, all passed: ladders, machines by hand, crane with its unit, lessons, exploring, vehicles, both environments, languages, start, geology |
+| Add-on (the game) | 173 tests passed; the normal build has no file and no word of it |
+| Size | `dist` 40.96 MB (40.95 MB before); the three models are a little smaller, because the leaves are drawn separately now. The APK is measured by the CI job, not here |

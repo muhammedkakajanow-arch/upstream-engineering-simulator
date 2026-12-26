@@ -97,30 +97,32 @@ export function createAmbience(win = window) {
       g.connect(nodes.master);
       for (const f of [392, 494]) { const o = ctx.createOscillator(); o.type = 'triangle'; o.frequency.value = f; o.connect(g); o.start(t); o.stop(t + 0.9); }
     },
-    /** What a hand does: 'wheel' | 'lever' | 'flap' | 'button' | 'radio' | 'rung', and 'clunk' for a part that does not give way. */
-    hand(what) {
+    /** What a hand does: 'wheel' | 'lever' | 'flap' | 'button' | 'radio' | 'rung' | 'latch' | 'shut', and 'clunk' for a part that does not give way; near: 0..1 for something farther off. */
+    hand(what, near = 1) {
       if (!on || !ctx) return;
       const later = (s, freq, dur, gain, type = 'lowpass') => burst(freq, dur, gain, type, s);
       if (what === 'button') { burst(2600, 0.035, 0.22, 'bandpass'); later(0.09, 1900, 0.03, 0.12, 'bandpass'); }
       else if (what === 'clunk') { burst(260, 0.12, 0.5); burst(1300, 0.05, 0.12, 'bandpass'); }
       else if (what === 'radio') { burst(2100, 0.05, 0.16, 'bandpass'); later(0.07, 1700, 0.28, 0.05, 'bandpass'); later(1.5, 1900, 0.16, 0.07, 'bandpass'); } // the key of a radio: a click, a little hiss, and off
+      else if (what === 'latch') { burst(1500, 0.05, 0.2, 'bandpass'); later(0.08, 700, 0.09, 0.22, 'bandpass'); }
+      else if (what === 'shut') { burst(210, 0.2, 0.55 * near); burst(950, 0.09, 0.2 * near, 'bandpass'); later(0.05, 1700, 0.04, 0.12 * near, 'bandpass'); }
       else if (what === 'rung') { burst(1750, 0.05, 0.13, 'bandpass'); burst(420, 0.09, 0.16); }
       else if (what === 'flap') { burst(1500, 0.06, 0.14, 'bandpass'); later(0.55, 620, 0.1, 0.3, 'bandpass'); }
       else if (what === 'lever') { burst(900, 0.07, 0.14, 'bandpass'); later(0.35, 700, 0.22, 0.07, 'bandpass'); later(1.4, 420, 0.1, 0.3); }
       else for (let i = 0; i < 9; i++) later(0.05 + i * 0.165, 1500 + 260 * Math.sin(i * 2.1), 0.12, 0.05 + 0.02 * (i % 2), 'bandpass');
     },
-    /** s: { pos: [x, y, z], strokes, stride, walking, underground (or under water), sea: height of the sea or null, machines: { gens, pumps }, where the diesels and mud pumps stand (null: none) } */
+    /** s: { pos: [x, y, z], strokes, stride, walking, underground (or under water), sea: height of the sea or null, machines: { gens, pumps }, where the diesels and mud pumps stand (null: none), quiet: 0..1, how much a shut door keeps out } */
     update(s) {
       if (!on || !ctx) return;
       const t = ctx.currentTime;
       const dist = (p) => Math.hypot(s.pos[0] - p[0], s.pos[1] - p[1], s.pos[2] - p[2]);
-      const k = s.underground ? 0.12 : 1;
+      const shut = s.quiet || 0, k = (s.underground ? 0.12 : 1) * (1 - 0.68 * shut), air = k * (1 - 0.6 * shut);
       nodes.diesel.gain.setTargetAtTime(0.36 * loudness(dist((s.machines || SOURCES).gens), 11) * k, t, 0.3);
-      nodes.wind.g.gain.setTargetAtTime((0.05 + Math.min(0.12, s.pos[1] * 0.0022)) * (1 + 0.4 * Math.sin(t * 0.37)) * k, t, 0.5);
+      nodes.wind.g.gain.setTargetAtTime((0.05 + Math.min(0.12, s.pos[1] * 0.0022)) * (1 + 0.4 * Math.sin(t * 0.37)) * air, t, 0.5);
       nodes.wind.f.frequency.setTargetAtTime(380 + 140 * Math.sin(t * 0.23), t, 0.5);
       // waves: two slow swells against each other; quieter from high up, dull under water
       const sea = s.sea === null || s.sea === undefined ? 0 : 0.3 * loudness(Math.max(0, s.pos[1] - s.sea), 14) * (0.62 + 0.24 * Math.sin(t * 0.55) + 0.14 * Math.sin(t * 0.83 + 1));
-      nodes.surf.g.gain.setTargetAtTime(sea * (s.underground ? 0.45 : 1), t, 0.4);
+      nodes.surf.g.gain.setTargetAtTime(sea * (s.underground ? 0.45 : 1) * (1 - 0.85 * shut), t, 0.4);
       nodes.surf.f.frequency.setTargetAtTime(s.underground ? 130 : 520, t, 0.4);
       const beat = Math.floor((s.strokes || 0) * 3); // three pistons
       if (beat !== lastStroke) { lastStroke = beat; const at = (s.machines || SOURCES).pumps; if (at) burst(150, 0.16, 0.5 * loudness(dist(at), 9) * k); }

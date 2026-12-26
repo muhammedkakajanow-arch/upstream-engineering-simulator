@@ -33,12 +33,13 @@ import { createQuizMemory } from '../learn/report.js';
 import { nearestFloor, floorAt, standBeside } from '../nav/navGrid.js';
 import { startClimb } from '../nav/climb.js';
 import { ladderNear } from '../nav/ladders.js';
+import { createDoorHand } from './doorHand.js';
 import { machineNear } from '../hands/points.js';
 import { CARRY, atCabinet } from '../hands/carry.js';
 import { rayBox } from '../nav/picking.js';
 import { ROOMS, VIEW_HINTS } from '../nav/views.js';
 import { createVoice } from '../voice/voice.js';
-import { createAmbience } from '../audio/ambience.js';
+import { createAmbience, loudness } from '../audio/ambience.js';
 
 const $ = (id) => document.getElementById(id);
 const localStore = () => { try { return window.localStorage; } catch (e) { return null; } };
@@ -103,6 +104,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
   const voice = createVoice({ onChange: () => { syncButtons(); talk.refresh(); if (S.view === 'settings') openSettings(); }, onSpeaking: (on) => document.body.classList.toggle('speaking', on) });
   const talk = createTalk({ el: $('talk'), voice, ask: (text, how) => run(text, how), hints: () => hintsNow(), read: () => readAgain(), onToggle(on) { document.body.classList.toggle('talking', on); syncButtons(); } });
   const ambience = createAmbience();
+  const doorHand = scene ? createDoorHand({ scene, ambience }) : null; // doors opened by hand
   let training = null; // lessons on the machines (./training.js)
   let geology = null; // the ground below the rig (./geology.js)
 
@@ -778,7 +780,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     if (e.repeat) return;
     if (training.onFoot && training.hands.key && training.hands.key(e.code)) { e.preventDefault(); return; }
     if (e.code === 'KeyE') { if (training.onFoot) training.hands.best(); else if (S.near) openItem(S.near.id); }
-    if (e.code === 'KeyG') { if (S.machine) workByHand(); else if (S.ladder) climb(); }
+    if (e.code === 'KeyG') { if (S.machine) workByHand(); else pass(); }
     if (e.code === 'KeyT' && !$('xTalk').hidden) { talk.toggle(); e.preventDefault(); }
     if (e.code === 'KeyN') setTime(nextTime(scene.time));
     if (e.code === 'KeyV') setThird(!director.third);
@@ -904,7 +906,9 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
   on('xGeo', () => geology.openBlock());
   on('xInspect', () => { if (S.near) openItem(S.near.id); });
   on('xHands', () => workByHand());
-  on('xClimb', () => climb());
+  on('xPass', () => pass());
+  /** Through the door or onto the ladder in front of the learner. */
+  function pass() { if (S.door) { doorHand.use(S.door); noOffers(); } else if (S.ladder) climb(); }
   /** Up or down the ladder in front of the learner (1h.5); from then on ../nav/climb.js moves the walker. */
   function climb() {
     const w = director.walker;
@@ -912,11 +916,11 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     startClimb(w, S.ladder.ladder, S.ladder.end);
     S.ladder = S.way = null;
     S.rung = 0;
-    $('xClimb').hidden = true;
+    $('xPass').hidden = true;
     if (!S.climbed) { S.climbed = true; toast(ui(touch ? 'climb.touch' : 'climb.keys')); }
   }
   /** Nothing to do by hand here any more. */
-  function noOffers() { S.near = S.machine = S.ladder = S.way = null; $('xInspect').hidden = $('xHands').hidden = $('xClimb').hidden = true; }
+  function noOffers() { S.near = S.machine = S.ladder = S.door = S.way = null; $('xInspect').hidden = $('xHands').hidden = $('xPass').hidden = true; }
   function workByHand() { const m = S.machine; if (m) training.beginByHand(m.module, m.item); }
   for (const el of document.querySelectorAll('[data-start]')) el.addEventListener('click', () => {
     const w = el.dataset.start;
@@ -1095,6 +1099,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
       if (over) { leaveActivities(); if (changeStation(over, { onFoot: true })) { syncButtons(); toast(ui('station.' + over)); } }
       Object.assign(director.input, { forward: ex ? f : 0, right: ex ? r : 0, run });
       if (training.onFoot) training.hands.frame(dt, director.input);
+      if (doorHand) doorHand.frame(dt, director.input, !training.onFoot || !training.hands.busy);
       if (turn) director.look(turn * dt * 1.7, 0);
       const { ride } = director.walker;
       if (ride && ride.rungs !== S.rung) { S.rung = ride.rungs; ambience.hand('rung'); }
@@ -1107,18 +1112,20 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
       if (soon && scene.stations[soon.station]) { const { station, begin } = soon; soon = null; fade(() => { if (scene.station === station || changeStation(station)) begin(); }); }
       if (S.live.length) updateLive();
       if (director.mode === 'walk') {
-        const w = director.walker, n = w.ride ? null : findNear();
-        const m = scene.hands && !w.ride && !training.running && !S.tour ? workNear(w) : null;
+        const w = director.walker, still = !w.ride && !(doorHand && doorHand.busy), n = still ? findNear() : null;
+        const free = still && !training.running && !S.tour, d = free && doorHand ? doorHand.near(w) : null, m = scene.hands && free && !d ? workNear(w) : null;
         if ((m && m.item) !== (S.machine && S.machine.item)) { S.machine = m; $('xHands').hidden = !m; }
-        const l = scene.ladders && !m && !w.ride && !training.running && !S.tour ? ladderNear(scene.ladders, w) : null, way = l && l.ladder.id + l.end;
-        if (way !== S.way) { S.way = way; $('xClimb').hidden = !l; if (l) $('xClimb').lastChild.textContent = ui(l.end === 'top' ? 'climb.down' : 'climb.up'); }
+        const l = scene.ladders && free && !m && !d ? ladderNear(scene.ladders, w) : null, way = d ? 'door.open' : l ? (l.end === 'top' ? 'climb.down' : 'climb.up') : null;
+        if (way !== S.way) { S.way = way; $('xPass').hidden = !way; if (way) $('xPass').lastChild.textContent = ui(way); }
         S.ladder = l;
+        S.door = d;
         if (n !== S.near) { S.near = n; $('xInspect').hidden = !n; if (n) $('xInspect').lastChild.textContent = n.label; }
         drawMap(false);
         heed();
-      } else if (S.near || S.machine || S.ladder) noOffers();
+      } else if (S.near || S.machine || S.ladder || S.door) noOffers();
       const c = director.controls.object.position;
-      ambience.update({ pos: c.toArray(), strokes: s.strokes, stride: director.walker ? director.walker.stride : 0, walking: director.mode === 'walk' && director.walker.moving, underground: scene.underground || scene.diving, sea: content.sea === undefined ? null : content.sea, machines: content.machines });
+      if (scene.doors) for (const e of scene.doors.heard()) if (e.what === 'latch') ambience.hand('shut', loudness(Math.hypot(c.x - e.at[0], c.y - e.at[1], c.z - e.at[2]), 3));
+      ambience.update({ pos: c.toArray(), strokes: s.strokes, stride: director.walker ? director.walker.stride : 0, walking: director.mode === 'walk' && director.walker.moving, underground: scene.underground || scene.diving, quiet: scene.doors ? scene.doors.quiet(c.x, c.y, c.z) : 0, sea: content.sea === undefined ? null : content.sea, machines: content.machines });
     }
     for (const [box, on] of [['wellLabels', scene.stage === 'well' && !geology.running], ['pumpLabels', scene.stage === 'pump']]) if ($(box).hidden === on) $(box).hidden = !on;
     if ($('seaLabels').hidden === scene.diving || (scene.diving && marksOf !== scene.station)) { $('seaLabels').hidden = !scene.diving; drawMarks(); }
@@ -1158,6 +1165,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     geology.drawBar();
     S.pumpWas = '';
     if (S.near) $('xInspect').lastChild.textContent = S.near.label;
+    if (S.way) $('xPass').lastChild.textContent = ui(S.way);
     const top = body.scrollTop, open = Boolean(body.querySelector('details[open]'));
     if (S.game) drawGame();
     else if (S.quiz) drawQuiz();

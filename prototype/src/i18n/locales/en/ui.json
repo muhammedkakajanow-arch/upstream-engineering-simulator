@@ -396,6 +396,9 @@
    "detach": "Take off the slings."
   }
  },
+ "door": {
+  "open": "Open the door"
+ },
  "climb": {
   "up": "Climb up",
   "down": "Climb down",

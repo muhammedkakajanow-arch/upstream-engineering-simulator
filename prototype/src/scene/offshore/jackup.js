@@ -21,6 +21,8 @@ import { CREW_OFFSHORE } from '../../learn/crewCatalogue.js';
 import { decodeNavGrid, floorAt } from '../../nav/navGrid.js';
 import { createTraffic, drillString } from '../../nav/traffic.js';
 import { eyesOf, ownFigure } from '../ownFigure.js';
+import { createDoorways } from '../doorways.js';
+import { doorsOf } from '../../nav/doors.js';
 import { MACHINES, DECK_AREA } from './layout.js';
 import { createJackupMove } from './jackupMove.js';
 
@@ -34,7 +36,7 @@ export function createJackup(shell, { files }) {
   dry.add(near); // what only counts when one is there
   surface.add(rig);
   const text = (buf) => JSON.parse(new TextDecoder().decode(buf));
-  let layout = null, nav = null, far = null, topDrive = null, equipment = null, hoist = null, cranes = null, machines = null, flow = null, console_ = null;
+  let layout = null, nav = null, far = null, topDrive = null, equipment = null, hoist = null, cranes = null, machines = null, flow = null, console_ = null, doorways = null;
   const kits = { offshore: null, detail: null, crew: null }; // for the platform, which uses the same parts
   let lamps = [], here = true, close = false;
   let glow = null, beams = null, smoke = null, sock = null, crew = null, traffic = null, clock = 0, phase = 0;
@@ -95,10 +97,11 @@ export function createJackup(shell, { files }) {
     near.add(flow.mesh);
     console_ = createConsole(layout.screens || [], layout.floorY + 0.77);
     near.add(console_.group);
+    doorways = createDoorways({ list: doorsOf('jackup'), parent: near, shadows: tier.shadows !== 'off' });
     rig.traverse((o) => { if (o.isMesh && o.material.isMeshStandardMaterial) applyWorldFx(o.material); });
     makeLamps();
     const spuds = wet.children.filter((o) => o.name.includes('spudcan'));
-    move = createJackupMove({ dry, wet, near, far, root: () => mainGlb.scene, sets: () => sets, legs: () => [...legs, ...spuds], onFloor: () => [hung, console_.group],
+    move = createJackupMove({ dry, wet, near, far, root: () => mainGlb.scene, sets: () => sets, legs: () => [...legs, ...spuds], onFloor: () => [hung, console_.group, doorways.group],
       idle: () => [flow.mesh, crew && crew.group, sock && sock.mesh, smoke && smoke.mesh, beams && beams.mesh] });
   }
 
@@ -156,7 +159,7 @@ export function createJackup(shell, { files }) {
   return {
     group: rig, build, furnish, show, kits: () => kits,
     get lamps() { return { lamps, area: DECK_AREA }; }, clearAt: (x, y, z) => floorAt(nav, x, z, y - 1.4, 1.6, 9) !== null,
-    get nav() { return nav; }, get traffic() { return traffic; }, get equipment() { return equipment; }, get people() { return crew ? crew.people : null; }, get flow() { return flow; },
+    get nav() { return nav; }, get traffic() { return traffic; }, get equipment() { return equipment; }, get people() { return crew ? crew.people : null; }, get flow() { return flow; }, get doors() { return doorways; },
     machines: Object.keys(MACHINES),
     /** The rig in parts, for the positioning exercise: start(), pose(metres, slot, set), stop(). */
     move: {
@@ -205,6 +208,7 @@ export function createJackup(shell, { files }) {
       if (crew && (here || close)) {
         const walker = director.mode === 'walk' ? director.walker : null, me = ownFigure(walker, { third: director.third });
         traffic.step(dt, walker);
+        doorways.update(dt, { bodies: traffic.bodies, walker, eye: camera.position });
         if (here) director.setLean(eyesOf(me, crew.bodies));
         crew.update(clock, dt, me, camera.position, walker && !walker.ride ? [walker.x, walker.eyeY, walker.z] : null);
         sock.update(clock);
