@@ -9,6 +9,9 @@ const surfaces = (sets) => sets.flatMap((s) => ['diff', 'nor', 'arm'].map((k) =>
 const equipment = (ids) => ids.flatMap((n) => ['.glb', '.json'].map((e) => 'equipment/' + n + e));
 const steps = (stage, ids) => ids.map((id) => ({ id, stage }));
 
+/** The figures with a skeleton (1h.5): one mesh for all bodies and three pictures; ../people/crowd.js. */
+export const PEOPLE = ['people/people.bin', 'people/people_colour.webp', 'people/people_relief.webp', 'people/people_masks.webp'];
+
 const PLANS = {
   onshore: {
     stages: [
@@ -20,7 +23,7 @@ const PLANS = {
       rig: ['models/rig_main.glb', 'models/top_drive.glb', 'models/rig_layout.json', 'models/site_layout.json', 'models/site_nav.bin'],
       site: ['models/detail_kit.glb', 'models/rig_details.json', 'models/site_main.glb', 'models/site_kit.glb', 'models/site_details.json', 'models/crew.glb'],
       textures: ['env/sky_1k.hdr', ...surfaces(['paint', 'floor', 'grating', 'pad', 'ground', 'container', 'concrete'])],
-      extras: ['models/crew_hero.glb', ...['korean_fire_extinguisher_01', 'metal_jerrycan', 'industrial_pastic_container', 'wooden_crate_01', 'propane_tank', 'utility_box_01', 'barrel_03'].map((p) => 'props/' + p + '.glb')],
+      extras: [...PEOPLE, ...['korean_fire_extinguisher_01', 'metal_jerrycan', 'industrial_pastic_container', 'wooden_crate_01', 'propane_tank', 'utility_box_01', 'barrel_03'].map((p) => 'props/' + p + '.glb')],
       // close-up models (1e.4), shown instead of the simple 'far_...' machines of rig_main.glb and site_main.glb
       equipment: equipment(['drill_floor', 'mud_pump', 'shale_shaker', 'bop_stack', 'bop_cut', 'accumulator', 'drawworks', 'top_drive', 'crown_block', 'standpipe_manifold', 'tank_fittings', 'choke_manifold']),
     },
@@ -37,7 +40,7 @@ const PLANS = {
       textures: ['env/sky_1k.hdr', ...surfaces(['paint', 'floor', 'grating', 'ground'])],
       platform: ['offshore/platform_main.glb', 'offshore/platform_kit.glb', 'offshore/platform_details.json', 'offshore/platform_shared.json', 'offshore/platform_fittings.json', 'offshore/platform_layout.json', 'offshore/platform_nav.bin'],
       vessel: ['offshore/vessel_main.glb', 'offshore/vessel_fittings.json', 'offshore/vessel_layout.json'],
-      extras: ['models/crew_hero.glb'],
+      extras: [...PEOPLE],
       // the same machines as on land (1e.4), standing where this rig has them
       equipment: equipment(['drill_floor', 'mud_pump', 'shale_shaker', 'bop_stack', 'accumulator', 'drawworks', 'top_drive', 'crown_block', 'standpipe_manifold', 'choke_manifold']),
     },

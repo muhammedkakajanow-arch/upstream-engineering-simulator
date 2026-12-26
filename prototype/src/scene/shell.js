@@ -661,6 +661,8 @@ export function createScene(canvas) {
     /** Offshore (1g.4): the installation where the visitor is, which ones are ready, and the way to another one. */
     get station() { return (world && world.station) || null; }, get stations() { return (world && world.stations) || {}; }, goTo: (id, how) => (world && world.goTo ? world.goTo(id, how) : false), get crossing() { return (world && world.crossing) || null; },
     get nav() { return world ? world.nav : null; }, get traffic() { return (world && world.traffic) || null; }, crewAt: (id) => (world && world.crewAt ? world.crewAt(id) : null),
+    /** For checks (1h.5): the people of the place, and who of them is drawn with a skeleton now. */
+    get people() { return (world && world.people) || []; }, get bodies() { return world && world.crowds ? world.crowds().flatMap((c) => c.shown) : []; },
     get ops() { return world && world.ops; }, get equipment() { return world && world.equipment; }, showFlow(on) { if (world && world.showFlow) world.showFlow(on); },
     get pumpRun() { return world && world.pumpRun; }, markPumpPart(id) { if (world && world.markPumpPart) world.markPumpPart(id); }, get PUMP_VIEW() { return world && world.PUMP_VIEW; }, get WELL_VIEW() { return world && world.WELL_VIEW; },
   };

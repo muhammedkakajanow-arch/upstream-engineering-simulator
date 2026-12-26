@@ -98,7 +98,9 @@ export function createVessel(shell, { files, kits }) {
       if (tilt) g.quaternion.copy(tilt).multiply(YAW); else g.quaternion.copy(YAW);
     },
     get figures() { return crew ? crew.people : []; },
-    get people() { return crew && ready ? crew.people.map((p) => { const [x, y, z] = onVessel(pose, [p.pos.x, p.pos.y, p.pos.z]); return { id: p.id, pos: { x, y, z } }; }) : []; },
+    get figuresReady() { return ready; },
+    embody: (give) => give(crew, CREW_VESSEL, { fx: (m) => { m.userData.ship = true; applyWorldFx(m); } }),
+    get people() { return crew && ready ? crew.people.map((p) => { const [x, y, z] = onVessel(pose, [p.pos.x, p.pos.y, p.pos.z]); return { id: p.id, yaw: p.yaw + pose.yaw, pos: { x, y, z } }; }) : []; },
     applyTime(s) {
       if (!glow) return;
       glow.uniforms.night.value = s.lamps;

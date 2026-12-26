@@ -20,7 +20,7 @@ import { createVessel } from './vessel.js';
 import { createLifting, settleLoads } from './lifting.js';
 import { createCraneLesson } from './craneLesson.js';
 import { createJackupLesson } from './jackupLesson.js';
-import { planOf } from '../../core/loadPlan.js';
+import { PEOPLE, planOf } from '../../core/loadPlan.js';
 import { applyWorldFx, fxUniforms, setSea, createPoolTexture, clearPools } from '../worldFx.js';
 
 /** Is the point inside the outline [[x, z], ...]? */
@@ -95,7 +95,7 @@ export function createOffshoreWorld(shell, { files, tracker }) {
   const detail = tier.scenery;
   const { filesOf } = planOf('offshore');
   if (!tier.closeups.count) tracker.leaveOut(filesOf('equipment'));
-  if (!tier.people) tracker.leaveOut(filesOf('extras'));
+  if (!tier.people.count) tracker.leaveOut(PEOPLE);
   let sea = null, bed = null, around = null, run = 0, shown = false, diving = false, close = false, station = 'rig';
   const rig = createJackup(shell, { files }), platform = createPlatform(shell, { files, kits: rig.kits, bridge: true }), wellhead = createWellhead(shell, { files });
   const vessel = createVessel(shell, { files, kits: rig.kits });
@@ -199,7 +199,7 @@ export function createOffshoreWorld(shell, { files, tracker }) {
     });
     if (mine !== run) return false;
     if (!lesson) { past = true; giveUp(); }
-    for (const f of filesOf('extras')) await one(f, async () => { const model = (await files.model(f)).scene; await rig.hero(model); await platform.hero(model); });
+    if (tier.people.count && [rig, platform, vessel].some((p) => p.figuresReady && !crowds.has(p))) { done.delete('people'); await one('people', loadPeople); }
     // detailed machines last, one after the other
     if (tier.closeups.count > 0) for (const id of rig.machines) { if (mine !== run) return false; await one('machine ' + id, () => rig.equipment.load(id)); }
     if (mine !== run) return false;
@@ -210,6 +210,22 @@ export function createOffshoreWorld(shell, { files, tracker }) {
     diag.assets = 'ready';
     shell.redrawShadows();
     return true;
+  }
+
+  // figures with a skeleton for the people around the camera (1h.5), the nearest crew first
+  let kit = null, gone = false;
+  const crowds = new Map();
+  async function loadPeople() {
+    const [{ createKit, giveBodies }, bytes] = await Promise.all([import('../../people/crowd.js'), kit ? null : all(PEOPLE)]);
+    if (gone) return;
+    kit = kit || await createKit(bytes);
+    for (const place of station === 'rig' ? [rig, platform, vessel] : [platform, vessel, rig]) {
+      if (gone || crowds.has(place) || !place.figuresReady) continue;
+      const crowd = await place.embody((crew, list, { player, ...o }) => giveBodies(kit, crew, [...list.map((c) => c.look), ...(player ? ['player'] : [])], { shell, ...o, left: () => gone }));
+      if (crowd) crowds.set(place, crowd);
+    }
+    if (gone) { kit.dispose(); return; }
+    for (const f of PEOPLE) got.delete(f);
   }
 
   /** The water around the camera: brighter near the surface, darker and bluer below. */
@@ -347,7 +363,14 @@ export function createOffshoreWorld(shell, { files, tracker }) {
       if (diving) { bed.update(clock); tintWater(); sea.applyWater(water); }
     },
     stage(name) { if (name !== 'surface' && diving) dive(false); },
-    dispose() { run += 1; if (diving) { diving = false; sky.mesh.visible = true; scene.background = null; } },
+    dispose() {
+      run += 1;
+      gone = true;
+      for (const c of crowds.values()) c.dispose();
+      if (crowds.size) kit.dispose();
+      if (diving) { diving = false; sky.mesh.visible = true; scene.background = null; }
+    },
+    crowds: () => [...crowds.values()],
     areas: [], get people() { return aboard(now().people); }, crewAt, get nav() { return now().nav; }, get traffic() { return now().traffic; }, get equipment() { return rig.equipment; },
     /** The working crane, for checks and pictures; null while the vessel is not there. */
     get lift() { return lifting; },

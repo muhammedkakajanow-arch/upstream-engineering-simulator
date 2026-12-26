@@ -2,6 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { MODELS, START, buildSiteNav, sourceDigest } from '../tools/build_nav.mjs';
 import { buildNavGrid, encodeNavGrid, decodeNavGrid, floorAt, nearestFloor, openGround } from '../src/nav/navGrid.js';
+import * as THREE from 'three';
+import { createCameraDirector, groundBehind } from '../src/nav/cameraDirector.js';
 import { createWalker, stepWalker, look, freeRun, openHeading, WALK } from '../src/nav/walker.js';
 import { rayBox, pickItem, frameBox, overlapShare } from '../src/nav/picking.js';
 import { VIEW_HINTS } from '../src/nav/views.js';
@@ -125,6 +127,33 @@ describe('walker', () => {
     look(w, 10, 9);
     expect(w.pitch).toBe(WALK.pitchMax);
     expect(Math.abs(w.yaw)).toBeLessThanOrEqual(Math.PI);
+  });
+});
+
+describe('camera behind the shoulder', () => {
+  const canvas = () => ({ style: {}, addEventListener() {}, removeEventListener() {}, setPointerCapture() {}, getRootNode: () => canvas(), clientWidth: 400, clientHeight: 700 });
+  it('knows how high the steps behind the back are', () => {
+    expect(groundBehind(nav, { x: 20, y: 0, z: 20 }, 0, 1, 3)).toBe(0);
+    const [x, y, z] = nearestFloor(nav, 7.1, -14.6, 2, 2, 0.1), w = { x, y, z };
+    expect(groundBehind(nav, w, 0, 1, 1.8)).toBeGreaterThan(w.y + 0.9);
+  });
+  it('stays above the steps all the way down the stair of the drill floor', () => {
+    const camera = new THREE.PerspectiveCamera(), d = createCameraDirector(camera, canvas());
+    d.setGrid(nav);
+    d.clearAt = (x, y, z) => floorAt(nav, x, z, y - 1.4, 1.6, 9) !== null;
+    d.setThird(true);
+    expect(d.enterWalk({ x: 7.1, y: 5, z: -9.6, yaw: 0, faceItem: true })).toBe(true);
+    d.input.forward = 1;
+    let least = 9, far = 0;
+    for (let i = 0; i < 260; i++) {
+      d.update(1 / 60);
+      const p = camera.position, under = floorAt(nav, p.x, p.z, p.y, 0.3, 9);
+      if (under !== null) least = Math.min(least, p.y - under);
+      far = Math.max(far, Math.hypot(p.x - d.walker.x, p.z - d.walker.z));
+    }
+    expect(d.walker.y).toBeLessThan(1);
+    expect(least).toBeGreaterThan(0.3);
+    expect(far).toBeGreaterThan(1.5);
   });
 });
 

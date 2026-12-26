@@ -16,7 +16,7 @@ export function createCasterWatch(rest = REST) {
   const moving = [], still = [];
   function look(o) {
     const g = o.geometry, p = g && g.attributes && g.attributes.position, m = o.matrixWorld.elements;
-    const version = (o.instanceMatrix ? o.instanceMatrix.version * 4099 + o.count : 0) + ((p && p.version) || 0) * 65537 + (g && g.drawRange && Number.isFinite(g.drawRange.count) ? g.drawRange.count : 0);
+    const version = (o.instanceMatrix ? o.instanceMatrix.version * 4099 + o.count : 0) + ((p && p.version) || 0) * 65537 + (g && g.drawRange && Number.isFinite(g.drawRange.count) ? g.drawRange.count : 0) + (o.userData.motion || 0) * 0.5;
     let r = seen.get(o);
     if (!r) { r = { m: Float64Array.from(m), version, geometry: g, rested: Infinity }; seen.set(o, r); return { r, changed: false }; }
     let changed = r.version !== version || r.geometry !== g;
