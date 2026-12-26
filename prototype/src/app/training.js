@@ -127,8 +127,8 @@ export function createTrainingUi({ scene, syncButtons, show, hide, hud, toast, a
       syncButtons();
       drawSide(def.side);
       draw(true);
-      if (def.room) goInside(def.room); else look(def.follow && R.view.step ? R.view.step.part : null, 0);
-      document.body.classList.toggle('at-console', Boolean(def.room));
+      if (def.room && !R.foot) goInside(def.room); else look(def.follow && R.view.step ? R.view.step.part : null, 0);
+      document.body.classList.toggle('at-console', Boolean(def.room && !R.foot));
       layout();
     };
     fade(begin);

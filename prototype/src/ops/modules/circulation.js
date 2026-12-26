@@ -143,7 +143,7 @@ export const circulationReadouts = [
 export function circulationScene(v) {
   const full = PARAMS.spmMax * PARAMS.displacementGalPerStroke;
   return {
-    moves: { standpipe_valve: v.valve, needle: round(clamp(v.sppPsi / P.scalePsi, 0, 1), 3), drive: v.spm, shaker: v.shakerOn ? 1 : 0, relief: v.relief ? 1 : 0 },
+    moves: { standpipe_valve: v.valve, needle: round(clamp(v.sppPsi / P.scalePsi, 0, 1), 3), drive: v.spm, shaker: v.shakerOn ? 1 : 0, relief: v.relief ? 1 : 0, pump_knob: round(v.targetSpm / PARAMS.spmMax, 3), pump_lamp: v.pumpOn ? 1 : 0 },
     effects: { flowIn: round(v.flowInGpm / full, 3), flowOut: round(v.flowOutGpm / full, 3), pit: round(clamp(v.pitBbl / (2 * PARAMS.initialPitBbl), 0, 1), 4), overflow: v.over ? 1 : 0 },
   };
 }

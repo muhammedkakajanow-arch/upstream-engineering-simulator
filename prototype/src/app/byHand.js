@@ -4,12 +4,15 @@
 import { h, icon } from '../ui/dom.js';
 import { t } from '../i18n/i18n.js';
 import { answer, begin, busy, createHands, letGo, standFor, stepHands, withinReach } from '../hands/reach.js';
-import { HANDS, actionOf, beginAt, pointOf } from '../hands/points.js';
+import { gripOf } from '../hands/grip.js';
+import { HANDS, actionOf, actionsOf, beginAt, pointOf, wantedOf } from '../hands/points.js';
+import { moduleById } from '../ops/index.js';
+import { commandName } from '../ops/training.js';
 import { floorAt } from '../nav/navGrid.js';
 import { turnTo } from '../people/acts.js';
 
 const FAR = 4.2; // m: so far somebody goes by himself to a control that was tapped
-const SOUND = { wheel: 'wheel', lever: 'lever', pull: 'lever', flap: 'flap', press: 'button' };
+const SOUND = { wheel: 'wheel', lever: 'lever', pull: 'lever', flap: 'flap', press: 'button', knob: 'button' };
 const flat = (a, b) => Math.hypot(a[0] - b.x, a[2] - b.z);
 /** The view from behind while the hands work: this far round to the side and down, in radians. */
 const BESIDE = 0.9, DOWN = -0.55;
@@ -29,29 +32,31 @@ export function clearWay(grid, w, to) {
 export function createByHand({ scene, ambience, act, view, wanted, walking, say, touch }) {
   const bar = document.getElementById('handBar'), director = scene.director, H = createHands();
   let on = null; // { module, n }
+  let held = null; // the lever that a hand stays on while the other one works or the eyes go elsewhere: { id, side }
   let go = null; // on the way to a control: { id, side, to, t, last, only: to go there and no more }
   let offer = [], goal = null, way = null, drawn = null, list = [], calm = 0;
   const grip = (id) => list.find((g) => g.id === id);
-  const label = (point, a) => a.label || t('ops.' + on.module + '.controls.' + a.cmd);
+  const label = (point, a) => a.label || commandName(moduleById(on.module), a.cmd);
   /** Name of a control, with the state it is in. */
   function nameOf(point, v, state = true) {
     const c = point.control && v.controls.find((x) => x.id === point.control);
-    return c ? c.name + (state && c.valueText ? ' · ' + c.valueText : '') : t('ops.' + on.module + '.controls.' + point.cmd);
+    return c ? c.name + (state && c.valueText ? ' · ' + c.valueText : '') : commandName(moduleById(on.module), point.cmd);
   }
   /** The control that the next step of a guided lesson asks for; behind a closed flap that is the flap. */
   function goalOf(v) {
-    const hint = wanted(), cmd = hint && hint.cmd, goal = cmd && HANDS[on.module].points.find((p) => { const a = actionOf(p, v.controls); return a && a.cmd === cmd && !a.idle; });
+    const hint = wanted(), goal = hint && HANDS[on.module].points.find((p) => wantedOf(actionsOf(p, v.controls), hint));
     return goal ? (goal.behind && !v.machine[goal.behind] ? goal.opener : goal.id) : null;
   }
 
   function start(module, n) {
     on = { module, n };
     go = null;
-    drawn = null;
+    drawn = held = null;
     letGo(H);
     list = scene.hands.list(module, n);
     const w = director.mode === 'walk' ? director.walker : null, at = beginAt(module, n);
     if (!w || Math.abs(w.y - at.y) > 0.3 || Math.hypot(w.x - at.x, w.z - at.z) > 1.6) director.enterWalk(at);
+    if (at.pitch && director.walker) director.walker.pitch = at.pitch; // straight at the panel
     walking();
     document.body.classList.add('by-hand');
   }
@@ -59,7 +64,7 @@ export function createByHand({ scene, ambience, act, view, wanted, walking, say,
     if (!on) return;
     if (H.job) scene.hands.press(on.module, on.n, H.job.id, 0);
     Object.assign(H, createHands());
-    on = go = null;
+    on = go = held = null;
     offer = [];
     goal = way = null;
     bar.hidden = true;
@@ -68,13 +73,21 @@ export function createByHand({ scene, ambience, act, view, wanted, walking, say,
     document.body.classList.remove('by-hand');
   }
 
-  /** Somebody wants to work a control: go there if need be, reach out. Returns false when it cannot be done from here. */
-  function use(id, only = false) {
+  /** Somebody wants to work a control: go there if need be, reach out. what: one of its actions, or none for the obvious one.
+   *  Returns false when it cannot be done from here. */
+  function use(id, only = false, what = null) {
     if (!on || go || busy(H)) return false;
     const point = pointOf(on.module, id), g = grip(id), w = director.walker, v = view();
     if (!g || !w || !v) return false;
     if (!v.can.act && !only) { act(actionOf(point, v.controls) ? actionOf(point, v.controls).cmd : point.cmd); return false; } // the lesson says why not
-    if (!actionOf(point, v.controls) && !only) { say(t('ui.hands.notNow')); return false; }
+    const all = actionsOf(point, v.controls), todo = what || wantedOf(all, wanted()) || (all.length > 1 ? all.find((a) => a.arg === 0) : all[0]);
+    if (!all.length && !only) { say(t('ui.hands.notNow')); return false; }
+    if (held && held.id === id && todo && !only) { // the hand is there already
+      const r = act(todo.cmd, todo.arg), ok = Boolean(r && r.ok);
+      ambience.hand(ok ? SOUND[point.how] : 'clunk');
+      return ok;
+    }
+    if (!todo) only = true; // several ways to go: first go there and choose
     if (point.behind && !v.machine[point.behind] && !only) { say(t('ui.hands.covered')); ambience.hand('clunk'); return false; }
     const from = g.part.from, one = point.how !== 'wheel', side = one ? point.side : null, d = flat(g.at, w);
     // where the feet are is good enough, or a place an arm's length in front of the control
@@ -85,7 +98,8 @@ export function createByHand({ scene, ambience, act, view, wanted, walking, say,
       to = [0, 0.06, -0.06, 0.12].map((more) => standFor(g.at, from, side, best + more)).find((p) => floorAt(scene.nav, p[0], p[2], w.y) !== null);
       if (!to || flat(to, w) > FAR || !clearWay(scene.nav, w, to)) { say(t('ui.hands.closer')); return false; }
     }
-    go = { id, side: point.side === undefined ? 1 : point.side, to, t: 0, last: Infinity, stuck: 0, only };
+    if (held && (to || held.side === point.side || !one)) held = null;
+    go = { id, side: point.side === undefined ? 1 : point.side, to, t: 0, last: Infinity, stuck: 0, only, todo };
     return true;
   }
   const facing = (g, w) => Math.atan2(-(g.at[0] - w.x), -(g.at[2] - w.z));
@@ -94,9 +108,8 @@ export function createByHand({ scene, ambience, act, view, wanted, walking, say,
     const v = view(), w = director.walker, idle = !go && !busy(H);
     if (idle && v && v.can.act) {
       offer = withinReach(list.map((g) => ({ id: g.id, at: g.at })), w, { pitch: w.pitch, keep: offer[0] && offer[0].id }).filter((p) => {
-        const point = pointOf(on.module, p.id);
-        const a = actionOf(point, v.controls);
-        return a && !a.idle && (!point.behind || v.machine[point.behind]); // a tap on the control itself can still be tried
+        const point = pointOf(on.module, p.id), all = actionsOf(point, v.controls);
+        return all.length && !all[0].idle && (!point.behind || v.machine[point.behind]); // a tap on the control itself can still be tried
       });
     } else if (idle) offer = [];
     // the control that the lesson waits for comes first; out of reach, the button leads there
@@ -104,21 +117,28 @@ export function createByHand({ scene, ambience, act, view, wanted, walking, say,
     const there = offer.findIndex((p) => p.id === goal);
     if (there > 0) offer.unshift(...offer.splice(there, 1));
     way = goal && there < 0 ? goal : null;
-    const now = idle ? offer.map((p) => { const point = pointOf(on.module, p.id), a = actionOf(point, v.controls); return a && { id: p.id, text: label(point, a) }; }).filter(Boolean) : []; // nothing to choose while the hands are at work
+    const hint = goal ? wanted() : null, now = idle ? offer.map((p) => { // nothing to choose while the hands are at work
+      const point = pointOf(on.module, p.id), all = actionsOf(point, v.controls), best = p.id === goal ? wantedOf(all, hint) : null;
+      return all.length > 1 ? { id: p.id, text: nameOf(point, v), ways: all.map((a) => ({ sign: a.sign, text: label(point, a), cmd: a.cmd, arg: a.arg, main: a === best })) } : all.length ? { id: p.id, text: label(point, all[0]) } : null;
+    }).filter(Boolean) : [];
     if (way) now.unshift({ id: way, way: true, text: t('ui.hands.goTo', { name: nameOf(pointOf(on.module, way), v, false) }) });
     now.splice(touch ? 3 : 4);
     const key = JSON.stringify(now);
     if (key === drawn) return;
     drawn = key;
     bar.hidden = now.length === 0;
-    bar.replaceChildren(...now.map((x, i) => h('button', { type: 'button', class: 'act' + (i ? '' : ' main'), data: { hand: x.id }, onclick: () => use(x.id, Boolean(x.way)) }, i ? null : icon(x.way ? 'walk' : 'hand'), h('span', {}, x.text), i || touch ? null : h('kbd', {}, 'E'))));
+    bar.replaceChildren(...now.map((x, i, all) => (x.ways ? row(x, all.find((y) => y.ways)) : h('button', { type: 'button', class: 'act' + (i ? '' : ' main'), data: { hand: x.id }, onclick: () => use(x.id, Boolean(x.way)) }, i ? null : icon(x.way ? 'walk' : 'hand'), h('span', {}, x.text), i || touch ? null : h('kbd', {}, 'E')))));
   }
+  /** A lever or a knob: its name with the place it is in, and a button for every way it can go. */
+  const row = (x, first) => h('div', { class: 'way-row' + (x.id === goal ? ' main' : ''), role: 'group', 'aria-label': x.text, data: { row: x.id } }, h('span', {}, x.text),
+    h('div', {}, x.ways.map((w, i) => h('button', { type: 'button', class: 'act' + (w.main ? ' main' : ''), 'aria-label': w.text, title: w.text, data: { hand: x.id, way: w.sign }, onclick: () => use(x.id, false, w) }, w.sign, touch || x !== first ? null : h('kbd', {}, String(i + 1))))));
 
   /** Every drawn picture, before the walker moves. input: what the player asks of the feet; it is changed here. */
   function frame(dt, input) {
     if (!on || !director.walker) return;
-    const w = director.walker;
+    const w = director.walker, def = HANDS[on.module];
     list = scene.hands.list(on.module, on.n);
+    if (held && Math.hypot(input.forward, input.right) > 0.3) held = null;
     if (go) {
       const g = grip(go.id), wants = Math.hypot(input.forward, input.right) > 0.3;
       go.t += dt;
@@ -133,7 +153,7 @@ export function createByHand({ scene, ambience, act, view, wanted, walking, say,
           go.there = (go.there || 0) + dt;
           if (go.there > 0.9 || (!director.third && Math.abs(Math.atan2(Math.sin(facing(g, w) - w.yaw), Math.cos(facing(g, w) - w.yaw))) < 0.08)) go = null;
         } else {
-          const point = pointOf(on.module, go.id), a = actionOf(point, view().controls);
+          const point = pointOf(on.module, go.id), a = go.todo;
           Object.assign(input, { forward: 0, right: 0, run: false });
           if (!a || flat(g.at, w) > 0.95) { say(t('ui.hands.closer')); go = null; } else { begin(H, { id: go.id, part: g.part, side: go.side, from: g.part.from, cmd: a.cmd, arg: a.arg, how: point.how }); go = null; }
         }
@@ -151,26 +171,37 @@ export function createByHand({ scene, ambience, act, view, wanted, walking, say,
         ambience.hand(ok || job.how === 'press' ? SOUND[job.how] : 'clunk');
       }
       if (job.how === 'press') scene.hands.press(on.module, on.n, job.id, out.pressed);
-      scene.hands.pose({ pose: out.pose, hands: out.hands, look: out.look, yaw: facing(g, w) + Math.PI, moves: true });
+      if (H.phase === 'back' && H.ok && pointOf(on.module, job.id).keep) { held = { id: job.id, side: job.side }; Object.assign(H, createHands()); }
+      scene.hands.pose({ pose: 'work', hands: withHeld(held && held.id === job.id ? [null, null] : out.hands), look: out.look, yaw: bodyYaw(def, g, w), moves: true });
       calm = 0.4;
-    } else { calm -= dt; scene.hands.pose(calm > 0 ? { pose: 'idle', moves: true } : { pose: 'idle' }); }
+    } else if (held) scene.hands.pose({ pose: 'work', hands: withHeld([null, null]), look: null, yaw: bodyYaw(def, grip(held.id), w), moves: true });
+    else { calm -= dt; scene.hands.pose(calm > 0 ? { pose: 'idle', moves: true } : { pose: 'idle' }); }
+  }
+  const bodyYaw = (def, g, w) => (def.square ? def.begin.yaw : facing(g, w)) + Math.PI;
+  /** The hand on the lever goes along with it, whatever the other one does. */
+  function withHeld(hands) {
+    if (!held) return hands;
+    const g = grip(held.id), q = gripOf(g.part, g.value, { from: g.part.from, side: held.side });
+    return hands.map((x, i) => x || q[i]);
   }
   /** The eyes follow the hands. The camera behind the player goes to the side of the working hand and looks down on it. */
   function turnView(w, g, dt) {
     const third = director.third, side = (go ? go.side : H.job && H.job.side) === 0 ? -1 : 1;
     w.yaw = turnTo(w.yaw, facing(g, w) + (third ? BESIDE * side : 0), dt, 2.6);
     if (third) { w.pitch += (DOWN - w.pitch) * (1 - Math.exp(-dt * 5)); return; }
-    w.pitch += (Math.atan2(g.at[1] - w.eyeY, Math.max(0.3, flat(g.at, w))) * 0.8 - w.pitch) * (1 - Math.exp(-dt * 5));
+    w.pitch += (Math.atan2(g.at[1] - w.eyeY, Math.max(0.3, flat(g.at, w))) * (HANDS[on.module].glance || 0.8) - w.pitch) * (1 - Math.exp(-dt * 5));
   }
 
   return {
     start, stop, use, frame, drawBar,
     best() { return way ? use(way, true) : offer.length ? use(offer[0].id) : false; },
+    /** Digits work the lever or the knob that is offered first. */
+    key(code) { const n = /^Digit([1-3])$/.exec(code), row = n && bar.querySelector('.way-row'), b = row && row.querySelectorAll('button')[n[1] - 1]; if (b) b.click(); return Boolean(b); },
     /** Names beside the controls: [[id, { at, text, focus }]]. */
     labels() {
-      const v = view(), aim = goalOf(v);
-      return HANDS[on.module].points.filter((p) => !p.behind || v.machine[p.behind]).map((p) => { const g = grip(p.id), a = actionOf(p, v.controls); return g && a && [p.id, { at: g.at, text: nameOf(p, v), focus: p.id === aim }]; }).filter(Boolean);
+      const v = view(), aim = goalOf(v), few = HANDS[on.module].square; // a panel full of controls: only what is offered and what the step is about
+      return HANDS[on.module].points.filter((p) => (few ? p.id === aim || (offer[0] && p.id === offer[0].id) : !p.behind || v.machine[p.behind])).map((p) => { const g = grip(p.id), a = actionOf(p, v.controls); return g && a && [p.id, { at: g.at, text: nameOf(p, v), focus: p.id === aim }]; }).filter(Boolean);
     },
-    get on() { return Boolean(on); }, get busy() { return Boolean(go) || busy(H); }, get state() { return { on, go: go && go.id, phase: H.phase, id: H.job && H.job.id, offer: offer.map((p) => p.id), goal }; },
+    get on() { return Boolean(on); }, get busy() { return Boolean(go) || busy(H); }, get state() { return { on, held: held && held.id, go: go && go.id, phase: H.phase, id: H.job && H.job.id, offer: offer.map((p) => p.id), goal }; },
   };
 }

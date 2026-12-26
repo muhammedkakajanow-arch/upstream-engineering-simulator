@@ -116,7 +116,7 @@ export const hoistReadouts = [
   { id: 'height', field: 'heightPercent', max: 100 }, { id: 'block', words: 'block' }, { id: 'load', field: 'loadPercent', max: 100 }, { id: 'rpm', max: P.rpmMax }, { id: 'limit', field: 'limitWord', words: 'limit' },
 ];
 export const hoistScene = (v) => ({
-  moves: { drum: round(v.v / P.speeds[2], 3), brake: v.brakePos, block: v.height, quill: v.rpm, slips: v.slipsPos },
+  moves: { drum: round(v.v / P.speeds[2], 3), brake: v.brakePos, block: v.height, quill: v.rpm, slips: v.slipsPos, lever: v.lever / 2, slips_switch: v.slips ? 1 : 0, connect_switch: v.connected ? 1 : 0, drive_knob: round(v.rpmTarget / P.rpmMax, 3), drive_lamp: v.rotating ? 1 : 0 },
   effects: { load: v.load, connected: v.connected ? 1 : 0, stringHeight: v.connected ? v.height : round(v.height - v.clear, 4), limit: v.limit },
 });
 
@@ -131,6 +131,7 @@ export const hoist = {
   controls: hoistControls, readouts: hoistReadouts,
   /**
    * moves   drum -1..1 speed (up is positive); brake 0 released .. 1 set; block 0..1 height; quill turns per minute; slips 0 out .. 1 set
+   *         on the desk of the driller: lever -1 down .. 1 up; slips_switch, connect_switch, drive_lamp 0 | 1; drive_knob 0..1
    * effects load 0..1 share of the string on the hook; connected 0 | 1; stringHeight 0..1 height of the pipe end (same scale as
    *         block); limit null | 'crown' | 'floor' | 'pipe' | 'slips'
    */

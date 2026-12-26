@@ -258,7 +258,15 @@ export function createOpsView({ parent, equipment, floorY, setStage, desk = () =
       run.block = run.block === null ? blockY(m.block) : ease(run.block, blockY(m.block), dt, 14);
       part(place('drawworks'), 'brake', m.brake);
       slips.set(m.slips, dt);
-      if (run.module === 'cabin' && desk()) desk().set({ lever: m.drum, brake: m.brake, rotation: Math.min(1, m.quill / 120), pump: m.drive > 0.5 ? 1 : 0 }, dt);
+      if (desk()) desk().set({ lever: m.lever, brake: m.brake, rotation: m.drive_lamp, pump: m.pump_lamp || 0 }, dt);
+      const d = place('driller_desk'), move = (name, to, perSecond) => part(d, name, run.at[name] = glide(run.at[name], to, dt, perSecond));
+      move('lever', 0.5 + m.lever / 2, 1.5);
+      move('brake', m.brake, 2.2);
+      move('slips', m.slips_switch, 3.5);
+      move('connection', m.connect_switch, 3.5);
+      move('drive_rate', m.drive_knob, 0.9);
+      move('pumps_rate', m.pump_knob || 0, 0.9);
+      for (const [name, on] of [['drive_lamp', m.drive_lamp], ['pumps_lamp', m.pump_lamp], ['lamp_slips', m.slips > 0.98], ['lamp_limit', Boolean(fx.limit)], ['lamp_relief', m.relief]]) part(d, name, on ? 1 : 0);
       spin.quill -= (m.quill / 60) * Math.PI * 2 * dt;
       around = { block: run.block, quill: spin.quill, string: fx.connected ? run.block : blockY(fx.stringHeight), connected: Boolean(fx.connected) };
     }
