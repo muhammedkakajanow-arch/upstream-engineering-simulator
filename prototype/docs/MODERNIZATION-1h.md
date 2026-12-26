@@ -455,8 +455,8 @@ Two requests now lead elsewhere than before: "Why do you need drilling mud?" is 
 
 | Check | Result |
 |---|---|
-| `npm test` | @@T@@ |
-| `check_assistant.cjs`: phone English and Russian, desktop, at sea, on foot, also 360 px wide and sideways | @@A@@ |
-| Everything else in a browser | @@R@@ |
-| Add-on (the game) | @@G@@ |
-| Size | @@S@@ |
+| `npm test` | 1609 passed |
+| `check_assistant.cjs`: phone English and Russian, desktop, at sea, on foot, also 360 px wide and sideways | 128 checks in 5 runs, all passed |
+| Everything else in a browser | 506 checks in 14 runs (explore, languages on land and at sea, geology, training, startup, both environments, work by hand, crane on foot). Two runs failed at first. One was a defect of the application: at a low frame rate the player could stop a few centimetres too far from the crane cabinet and was then not offered to put the unit back. The cabinet now answers from 1.8 m instead of 1.5 m. The other was a defect of the check itself, which counted a hidden button as one outside the panel. Both were corrected and run again |
+| Add-on (the game) | 173 passed; nothing of it in the normal build |
+| Size | `dist` 40.64 MB (40.59 MB before). The APK is measured by the CI job, not here |

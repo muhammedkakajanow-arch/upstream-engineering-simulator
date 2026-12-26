@@ -19,7 +19,7 @@ export const CARRY = {
     /** The cabinet in the frame of the platform, and in it the middle of the unit on its hook and of the radio in its charger. */
     cabinet: [-5.2, 14, 14.62], unitAt: [0.14, 1.24, 0], radioAt: [-0.17, 1.27, 0.035],
     /** So near (m) the work on foot is offered; so near things are taken and hung back. */
-    near: 3, reach: 1.5,
+    near: 3, reach: 1.8,
     /** Which of the two carries out a command. */
     unit: ['slew', 'boom', 'hoist', 'goFast', 'goSlow', 'halt'],
     radio: ['choose', 'callIn', 'sendAway', 'attach', 'detach'],
