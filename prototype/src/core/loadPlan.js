@@ -42,7 +42,7 @@ const PLANS = {
       vessel: ['offshore/vessel_main.glb', 'offshore/vessel_fittings.json', 'offshore/vessel_layout.json'],
       extras: [...PEOPLE],
       // the same machines as on land (1e.4), standing where this rig has them
-      equipment: equipment(['drill_floor', 'mud_pump', 'shale_shaker', 'bop_stack', 'accumulator', 'drawworks', 'top_drive', 'crown_block', 'standpipe_manifold', 'choke_manifold']),
+      equipment: equipment(['drill_floor', 'mud_pump', 'shale_shaker', 'bop_stack', 'accumulator', 'drawworks', 'top_drive', 'crown_block', 'standpipe_manifold', 'choke_manifold', 'crane_station', 'crane_unit']),
     },
     steps: [...steps('app', ['world']), ...steps('marine', ['build-marine']), ...steps('rig', ['build-rig']), ...steps('graphics', ['compile-marine', 'first-picture']), ...steps('site', ['build-site']), ...steps('vessel', ['build-vessel']), ...steps('platform', ['build-platform'])],
   },

@@ -255,9 +255,12 @@ body:not([data-step="explore"]) .sheet { right: auto; left: calc(10px + var(--sa
 .hand-bar { position: fixed; z-index: 3; left: var(--free-x, 50%); bottom: calc(76px + var(--safe-b)); transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: max-content; max-width: calc(100% - 24px); }
 .hand-bar[hidden] { display: none; } .hand-bar .act { white-space: normal; line-height: 1.2; text-align: left; font-size: 14.5px; padding: 6px 14px; }
 .hand-bar kbd { font: inherit; font-size: 12px; padding: 1px 7px; border-radius: 6px; background: rgba(0,0,0,.22); }
+.hand-bar.remote { left: auto; right: calc(12px + var(--safe-r)); transform: none; flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 6px; width: 340px; padding: 8px; border-radius: 14px; background: rgba(12,20,28,.82); }
+.hand-bar.remote .act { min-height: 44px; padding: 4px 6px; gap: 6px; font-size: 14px; justify-content: center; text-align: center; } .hand-bar.remote .act[aria-pressed="true"] { background: #245a74; border-color: var(--accent); font-weight: 700; } .hand-bar.remote .act.hint { box-shadow: 0 0 0 3px var(--accent); animation: pulse 1.4s ease-in-out infinite; }
+.rm-row { display: grid; grid-template-columns: 78px 1fr 1fr; gap: 6px; align-items: center; } .rm-row > span { font-size: 13.5px; color: var(--muted); } .rm-row.two { grid-template-columns: 1fr 1fr; } .hand-bar.remote .act.stop { background: var(--halt); color: #fff; font-weight: 700; } .rm-t { margin: 2px 4px; font-size: 13.5px; color: var(--muted); }
 .hud-n { margin-top: 6px !important; font-size: 14px; font-weight: 600; color: var(--accent); font-variant-numeric: tabular-nums; }
 body.by-hand .minimap, .by-hand #xInspect, .by-hand #xHands { display: none; } .by-hand.sheet-open .hand-bar { display: none; }
-@media (pointer: coarse) { .hands-in { left: auto; right: calc(10px + var(--safe-r)); transform: none; } .hand-bar { left: auto; right: calc(10px + var(--safe-r)); bottom: calc(132px + var(--safe-b)); transform: none; flex-direction: column-reverse; align-items: stretch; max-width: min(230px, calc(100% - 158px)); } }
+@media (pointer: coarse) { .hands-in { left: auto; right: calc(10px + var(--safe-r)); transform: none; } .hand-bar { left: auto; right: calc(10px + var(--safe-r)); bottom: calc(132px + var(--safe-b)); transform: none; flex-direction: column-reverse; align-items: stretch; max-width: min(230px, calc(100% - 158px)); } .hand-bar.remote { flex-direction: column; width: 240px; max-width: calc(100% - 144px); } .hand-bar.remote .rm-row { grid-template-columns: 54px 1fr 1fr; gap: 4px; } .rm-row > span { font-size: 11.5px; } .hand-bar.remote .rm-row.two { grid-template-columns: 1fr 1fr; } .hand-bar.remote .act { font-size: 13px; padding: 3px 2px; } }
 .walking .minimap { display: block; }
 .minimap { position: fixed; z-index: 2; left: calc(12px + var(--safe-l)); top: calc(var(--banner-h) + var(--safe-t) + 64px); width: 168px; height: auto; border-radius: 12px; border: 1px solid rgba(255,255,255,.18); cursor: pointer; opacity: .93; }
 .walking .crosshair { display: block; } .at-console #xInspect, .at-console .crosshair, .at-console .stick, .at-console #dock, .at-console .minimap { display: none !important; } .crosshair { position: fixed; z-index: 1; left: var(--free-x, 50%); top: 50%; width: 6px; height: 6px; margin: -3px; border-radius: 50%; background: rgba(255,255,255,.75); box-shadow: 0 0 3px #000; pointer-events: none; }
@@ -269,7 +272,9 @@ body.by-hand .minimap, .by-hand #xInspect, .by-hand #xHands { display: none; } .
   position: fixed; z-index: 3; left: var(--free-x, 50%); bottom: calc(76px + var(--safe-b)); transform: translateX(-50%); margin: 0; padding: 10px 16px; border-radius: 12px; max-width: min(520px, calc(100% - 32px)); width: max-content;
   background: rgba(13,18,25,.93); color: var(--fg); font-size: 14.5px; line-height: 1.4; text-align: center; pointer-events: none;
 }
-.walking .toast { bottom: calc(140px + var(--safe-b)); }
+/* a narrow window with a mouse: the task beside the control unit, not under it */
+@media (min-width: 701px) and (max-width: 1190px) and (pointer: fine) { .carrying .task-hud { left: calc(50% - 176px); top: calc(var(--banner-h) + var(--safe-t) + 62px); width: min(480px, calc(100vw - 392px)); } }
+.walking .toast { bottom: calc(140px + var(--safe-b)); } .carrying .toast { left: calc(12px + var(--safe-l)); right: calc(364px + var(--safe-r)); transform: none; margin: 0 auto; }
 .fade { position: fixed; inset: 0; z-index: 2; background: #07090c; opacity: 0; pointer-events: none; transition: opacity .24s ease; } .fade.on { opacity: 1; }
 
 /* ---------------------------------------------------------------- start screen */
@@ -301,6 +306,7 @@ body[data-step="home"] .card h2 { font-size: 34px; line-height: 1.1; margin-bott
   .by-hand:not(.sheet-open) .topbar { visibility: hidden; } /* the lines of the lesson stand there */
   .minimap { width: 128px; } .inspect { bottom: calc(76px + var(--safe-b)); } .hands-in { bottom: calc(130px + var(--safe-b)); }
   .walking .stick { bottom: calc(132px + var(--safe-b)); left: calc(16px + var(--safe-l)); width: 116px; height: 116px; }
+  .carrying .toast { left: 10px; right: 10px; bottom: calc(142px + var(--bar-h, 0px) + var(--safe-b)); }
 }
 @media (max-height: 520px) and (orientation: landscape) {
   body.sheet-open:not(.walking) .dock { display: none; }
@@ -308,6 +314,9 @@ body[data-step="home"] .card h2 { font-size: 34px; line-height: 1.1; margin-bott
   body:not([data-step="explore"]) .sheet { width: min(330px, calc(52vw - 24px)); top: calc(var(--banner-h) + var(--safe-t) + 6px); max-height: none; bottom: 0; }
   .minimap { width: 112px; } .walking .stick { bottom: calc(64px + var(--safe-b)); width: 104px; height: 104px; }
   .inspect { bottom: calc(66px + var(--safe-b)); } .hands-in { bottom: calc(118px + var(--safe-b)); } .hand-bar { bottom: calc(66px + var(--safe-b)); } .task-hud { width: min(480px, 60vw); padding: 8px 12px; } .hud-p { font-size: 15px; }
+  /* the control unit of the crane takes the right side from top to bottom */
+  .hand-bar.remote { bottom: calc(10px + var(--safe-b)); width: 240px; max-width: none; } .carrying:not(.sheet-open) .topbar { visibility: hidden; }
+  .carrying:not(.sheet-open) .dock, .carrying .task-hud { left: calc(50% - 128px); } .carrying .task-hud { width: min(480px, calc(100vw - 280px)); } .carrying .toast { right: calc(262px + var(--safe-r)); bottom: calc(66px + var(--safe-b)); }
 }
 @media (prefers-reduced-motion: reduce) { .fade { transition: none; } }
 

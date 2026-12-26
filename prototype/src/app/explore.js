@@ -28,6 +28,7 @@ import { createGeologyUi } from './geology.js';
 import { createSpeedCheck } from './speedCheck.js';
 import { nearestFloor, floorAt, standBeside } from '../nav/navGrid.js';
 import { machineNear } from '../hands/points.js';
+import { CARRY, atCabinet } from '../hands/carry.js';
 import { rayBox } from '../nav/picking.js';
 import { ROOMS, VIEW_HINTS } from '../nav/views.js';
 import { createVoice } from '../voice/voice.js';
@@ -725,6 +726,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     if (KEY[e.code]) { keys.add(KEY[e.code]); e.preventDefault(); }
     if (e.key === 'Shift') keys.add('run');
     if (e.repeat) return;
+    if (training.onFoot && training.hands.key && training.hands.key(e.code)) { e.preventDefault(); return; }
     if (e.code === 'KeyE') { if (training.onFoot) training.hands.best(); else if (S.near) openItem(S.near.id); }
     if (e.code === 'KeyG' && S.machine) workByHand();
     if (e.code === 'KeyN') setTime(nextTime(scene.time));
@@ -1039,7 +1041,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
       if (S.live.length) updateLive();
       if (director.mode === 'walk') {
         const n = findNear();
-        const m = scene.hands && !training.running && !S.tour ? machineNear(director.walker.x, director.walker.y, director.walker.z) : null;
+        const m = scene.hands && !training.running && !S.tour ? workNear(director.walker) : null;
         if ((m && m.item) !== (S.machine && S.machine.item)) { S.machine = m; $('xHands').hidden = !m; }
         if (n !== S.near) { S.near = n; $('xInspect').hidden = !n; if (n) $('xInspect').lastChild.textContent = n.label; }
         drawMap(false);
@@ -1060,10 +1062,16 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     }
   }
   /** On foot: a vehicle that has to wait for the walker sounds its horn, and nobody stands below a load. */
+  /** Where the hands could begin to work: a machine, or a cabinet with things to take. */
+  function workNear(w) {
+    const { carries } = scene.hands;
+    if (!carries) return machineNear(w.x, w.y, w.z);
+    return atCabinet(carries, w, CARRY[carries].near) ? { module: carries, item: CARRY[carries].item } : null;
+  }
   function heed() {
     const T = scene.traffic, w = director.walker;
     if (!T || !w) return;
-    const v = T.waiting, load = T.bodies.above(w.x, w.y, w.z), now = load ? 'walk.load' : v && v.seconds > 1.2 ? 'walk.car' : '';
+    const v = T.waiting, load = T.bodies.above(w.x, w.y, w.z), now = load && training.onFoot ? '' : load ? 'walk.load' : v && v.seconds > 1.2 ? 'walk.car' : '';
     if (now && now !== S.heed) {
       toast(ui(now));
       if (!load) { const b = T.bodies.get(v.id); ambience.horn(Math.hypot(b.x - w.x, b.z - w.z)); }

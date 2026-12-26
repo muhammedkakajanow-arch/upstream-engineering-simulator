@@ -14,6 +14,7 @@ import { createSeabed, seabedAt } from './seabed.js';
 import { createSurroundings } from './buoys.js';
 import { MAX_WAVE } from './waves.js';
 import { createJackup } from './jackup.js';
+import { createCarryBinding } from '../carryBinding.js';
 import { createPlatform } from './platform.js';
 import { createWellhead } from './wellhead.js';
 import { createVessel } from './vessel.js';
@@ -97,7 +98,7 @@ export function createOffshoreWorld(shell, { files, tracker }) {
   if (!tier.closeups.count) tracker.leaveOut(filesOf('equipment'));
   if (!tier.people.count) tracker.leaveOut(PEOPLE);
   let sea = null, bed = null, around = null, run = 0, shown = false, diving = false, close = false, station = 'rig';
-  const rig = createJackup(shell, { files }), platform = createPlatform(shell, { files, kits: rig.kits, bridge: true }), wellhead = createWellhead(shell, { files });
+  const rig = createJackup(shell, { files }), platform = createPlatform(shell, { files, kits: rig.kits, bridge: true, carrying: createCarryBinding }), wellhead = createWellhead(shell, { files });
   const vessel = createVessel(shell, { files, kits: rig.kits });
   let lifting = null, lesson = null, working = 0, past = false; // working: how many load() have not ended yet; past: the present one goes on without the vessel
   let moving = null, active = null; // the exercise with the whole rig; the exercise that runs
@@ -202,6 +203,8 @@ export function createOffshoreWorld(shell, { files, tracker }) {
     if (tier.people.count && [rig, platform, vessel].some((p) => p.figuresReady && !crowds.has(p))) { done.delete('people'); await one('people', loadPeople); }
     // detailed machines last, one after the other
     if (tier.closeups.count > 0) for (const id of rig.machines) { if (mine !== run) return false; await one('machine ' + id, () => rig.equipment.load(id)); }
+    if (mine !== run) return false;
+    if (tier.closeups.count > 0 && platform.carry) await one('machine crane_station', () => platform.carry.load());
     if (mine !== run) return false;
     if (!done.has('bed')) { done.add('bed'); await compile(bed.group); } // so that the first dive does not wait for the graphics card
     if (mine !== run) return false;
@@ -372,6 +375,8 @@ export function createOffshoreWorld(shell, { files, tracker }) {
     },
     crowds: () => [...crowds.values()],
     areas: [], get people() { return aboard(now().people); }, crewAt, get nav() { return now().nav; }, get traffic() { return now().traffic; }, get equipment() { return rig.equipment; },
+    /** What the learner can take, carry and use: the control unit of the crane and a radio (../carryBinding.js). */
+    get hands() { return platform.carry; },
     /** The working crane, for checks and pictures; null while the vessel is not there. */
     get lift() { return lifting; },
     /** The lifting exercise (1g.5b) and the one with the whole rig (1h.3b), the same calls as for the machines of the land rig. */

@@ -97,12 +97,13 @@ export function createAmbience(win = window) {
       g.connect(nodes.master);
       for (const f of [392, 494]) { const o = ctx.createOscillator(); o.type = 'triangle'; o.frequency.value = f; o.connect(g); o.start(t); o.stop(t + 0.9); }
     },
-    /** What a hand does: 'wheel' | 'lever' | 'flap' | 'button', and 'clunk' for a part that does not give way. */
+    /** What a hand does: 'wheel' | 'lever' | 'flap' | 'button' | 'radio', and 'clunk' for a part that does not give way. */
     hand(what) {
       if (!on || !ctx) return;
       const later = (s, freq, dur, gain, type = 'lowpass') => burst(freq, dur, gain, type, s);
       if (what === 'button') { burst(2600, 0.035, 0.22, 'bandpass'); later(0.09, 1900, 0.03, 0.12, 'bandpass'); }
       else if (what === 'clunk') { burst(260, 0.12, 0.5); burst(1300, 0.05, 0.12, 'bandpass'); }
+      else if (what === 'radio') { burst(2100, 0.05, 0.16, 'bandpass'); later(0.07, 1700, 0.28, 0.05, 'bandpass'); later(1.5, 1900, 0.16, 0.07, 'bandpass'); } // the key of a radio: a click, a little hiss, and off
       else if (what === 'flap') { burst(1500, 0.06, 0.14, 'bandpass'); later(0.55, 620, 0.1, 0.3, 'bandpass'); }
       else if (what === 'lever') { burst(900, 0.07, 0.14, 'bandpass'); later(0.35, 700, 0.22, 0.07, 'bandpass'); later(1.4, 420, 0.1, 0.3); }
       else for (let i = 0; i < 9; i++) later(0.05 + i * 0.165, 1500 + 260 * Math.sin(i * 2.1), 0.12, 0.05 + 0.02 * (i % 2), 'bandpass');

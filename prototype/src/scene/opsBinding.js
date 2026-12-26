@@ -19,7 +19,7 @@ export const JACKUP_PARTS = ['hull', 'legs', 'feet', 'jacks', 'tanks', 'gap', 'c
 // parts: position, and optionally its own camera (used when a step is about this part).
 export const OPS_VIEWS = {
   mudPump: {
-    models: ['mud_pump', 'pump_control'], view: { model: 'mud_pump', wide: 1.12 },
+    models: ['mud_pump', 'pump_control'], view: { model: 'mud_pump', wide: 1.12 }, hud: ['spm', 'psi'],
     parts: {
       motor: 'mud_pump:motors', power_end: 'mud_pump:power_end', fluid_end: 'mud_pump:valve_covers', suction_line: 'mud_pump:suction_manifold', strainer: [-11.28, 0.95, 20.25],
       suction_valve: 'mud_pump:suction_valve', discharge_valve: 'mud_pump:discharge_valve', dampener: 'mud_pump:dampener', gauge: 'mud_pump:gauge', relief: 'mud_pump:relief_valve', bleed_valve: 'mud_pump:bleed_valve',
@@ -62,7 +62,7 @@ export const OPS_VIEWS = {
   // offshore (1g.5b): the crane with its load and the people is one moving scene; src/scene/offshore/craneLesson.js
   // knows where every part is just now. whole: without it the lesson cannot be shown.
   crane: {
-    models: [], station: 'platform', whole: true, follow: true, view: { live: true },
+    models: [], station: 'platform', whole: true, follow: true, view: { live: true }, hud: ['height', 'swing'],
     parts: Object.fromEntries(CRANE_PARTS.map((p) => [p, 'crane:' + p])),
   },
   // offshore (1h.3b): the whole rig moves; src/scene/offshore/jackupLesson.js. side: a drawing of the rig from the side
