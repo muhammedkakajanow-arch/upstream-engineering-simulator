@@ -11,7 +11,9 @@ import { createProgress } from '../ops/progress.js';
 import { OPS_VIEWS } from '../scene/opsBinding.js';
 import { createJackupSide } from '../ui/jackupSide.js';
 import { HANDS } from '../hands/points.js';
+import { CARRY } from '../hands/carry.js';
 import { createByHand } from './byHand.js';
+import { createCarried } from './carried.js';
 
 const tr = (key, p) => t('ui.train.' + key, p);
 const DRAW_EVERY = 0.12; // s between two updates of the text part
@@ -61,9 +63,11 @@ export function createTrainingUi({ scene, syncButtons, show, hide, hud, toast, a
   const progress = createProgress(storage);
   const R = { run: null, module: null, item: null, lesson: null, view: null, els: null, since: 0, strokes: 0, camera: null, said: '', recorded: false, token: 0, touched: null, labels: new Map(), points: [], out: [], side: null, foot: false, byHand: false };
   /** Work on foot: at a machine whose controls the hands can reach, while there are ways to walk. */
-  const machineOf = (moduleId, itemId) => (HANDS[moduleId] && scene.hands && scene.nav ? Math.max(0, HANDS[moduleId].machines.findIndex((m) => m.item === itemId)) : -1);
-  const hands = createByHand({ scene, ambience, touch, act: (cmd, arg) => doAct(cmd, arg), view: () => R.view, walking, say: toast,
-    wanted() { const hint = R.view && R.view.mode === 'guided' && R.run.helpKey ? R.module.hints[R.run.helpKey] : null; return hint && hint.cmd; } });
+  const machineOf = (moduleId, itemId) => (CARRY[moduleId] ? (scene.hands && scene.hands.carries === moduleId ? 0 : -1) : HANDS[moduleId] && scene.hands && scene.hands.list && scene.nav ? Math.max(0, HANDS[moduleId].machines.findIndex((m) => m.item === itemId)) : -1);
+  const forHands = { scene, ambience, touch, act: (cmd, arg) => doAct(cmd, arg), view: () => R.view, walking, say: toast, speak: (text) => voice.narrate(text),
+    wanted() { const hint = R.view && R.view.mode === 'guided' && R.run.helpKey ? R.module.hints[R.run.helpKey] : null; return hint && hint.cmd ? hint : null; } };
+  const atMachine = createByHand(forHands), carried = createCarried(forHands); // hands on the machine itself, or on things one takes along
+  let hands = atMachine;
   const fly = (s) => (reducedMotion ? 0 : s);
   const stars = (n) => h('span', { class: 'mini-stars', 'aria-label': tr('stars', { n }) }, [1, 2, 3].map((k) => h('i', { class: k <= n ? 'on' : '' }, icon('star', true))));
 
@@ -103,6 +107,7 @@ export function createTrainingUi({ scene, syncButtons, show, hide, hud, toast, a
     syncButtons();
     let missing = false;
     try { await scene.ops.load(def.models, moduleId); } catch (e) { missing = true; }
+    if (foot && CARRY[moduleId] && !missing) try { await scene.hands.load(); } catch (e) { R.foot = false; toast(tr('loadFailed')); } // then the buttons on the screen remain
     if (mine !== R.token) return; // left meanwhile
     if (missing && def.whole) { // without its machine there is nothing to operate
       show('ops', t('ops.' + moduleId + '.title'), [h('p', { class: 'reply', role: 'status' }, tr('notThere'))], [btn(tr('leave'), leave, '', 'close'), btn(t('boot.retry'), () => start(moduleId, lessonId, itemId, seed), 'main', 'orbit')], () => {});
@@ -117,7 +122,7 @@ export function createTrainingUi({ scene, syncButtons, show, hide, hud, toast, a
       visit(def.station);
       scene.ops.set(sceneOf(run));
       scene.ops.start(moduleId, R.item);
-      if (R.foot) { hide(); hands.start(moduleId, n); } else build(missing);
+      if (R.foot) { hide(); hands = CARRY[moduleId] ? carried : atMachine; hands.start(moduleId, n); } else { if (director.mode === 'walk' && foot) prepare(); build(missing); }
       syncButtons();
       drawSide(def.side);
       draw(true);
@@ -170,7 +175,8 @@ export function createTrainingUi({ scene, syncButtons, show, hide, hud, toast, a
   function closeDetails() { R.els = null; hide(); R.hud = ''; draw(true); syncButtons(); }
   function drawHud(v) {
     const f = v.feedback && v.feedback.text, warn = f && (!v.feedback.ok || v.feedback.kind === 'mistake'), last = v.comments[0];
-    const line = warn ? f : v.help || (last && last.text) || v.task || '', num = (id) => v.readouts.find((r) => r.id === id);
+    const said = warn ? f : v.help || (last && last.text) || v.task || '', bare = (s) => s.replace(/[.!]$/, '');
+    const line = v.step && bare(said) === bare(v.step.title) ? '' : said, num = (id) => v.readouts.find((r) => r.id === id);
     const key = JSON.stringify([v.title, v.step && v.step.title, line, warn, v.phase, v.can.handIn, v.question && v.question.open]);
     if (key !== R.hud) {
       R.hud = key;
@@ -178,7 +184,7 @@ export function createTrainingUi({ scene, syncButtons, show, hide, hud, toast, a
       hud([h('p', { class: 'hud-k' }, v.modeName + (v.step ? ' · ' + tr('stepOf', { n: v.step.index + 1, total: v.step.count }) : '')), h('p', { class: 'hud-p' }, v.step ? v.step.title : v.title), line ? h('p', { class: 'hud-f' + (warn ? ' bad' : ''), role: 'status' }, line) : null, R.nums],
         [btn(tr(v.question && v.question.open ? 'toAnswer' : 'more'), details, v.question && v.question.open ? 'main' : '', 'search'), v.can.handIn && !v.question ? btn(tr('handIn'), () => { handIn(R.run); draw(true); }, 'main', 'check') : null, btn(tr('leave'), leave, '', 'close')].filter(Boolean));
     }
-    R.nums.textContent = ['spm', 'psi'].map(num).filter(Boolean).map((r) => r.name + ': ' + r.text).join(' · ');
+    R.nums.textContent = (OPS_VIEWS[v.module].hud || []).map(num).filter(Boolean).map((r) => r.name + ': ' + r.text).join(' · ');
   }
 
   function build(missing) {
@@ -245,7 +251,7 @@ export function createTrainingUi({ scene, syncButtons, show, hide, hud, toast, a
   // ------------------------------------------------------------ controls: built once, then updated
   function drawControls(v) {
     const e = R.els;
-    if (R.foot) v = { ...v, controls: v.controls.filter((c) => !HANDS[v.module].points.some((p) => p.control === c.id || (p.cmd && c.actions.some((a) => a.cmd === p.cmd)))) }; // those are worked at the machine
+    if (R.foot) v = { ...v, controls: v.controls.filter((c) => !CARRY[v.module] && !HANDS[v.module].points.some((p) => p.control === c.id || (p.cmd && c.actions.some((a) => a.cmd === p.cmd)))) }; // those are worked at the machine
     e.controls.hidden = !v.can.act && v.mode !== 'learn' ? true : v.controls.length === 0 || v.mode === 'learn';
     if (e.controls.hidden) return;
     const ids = v.controls.map((c) => c.id).join();
@@ -410,7 +416,7 @@ export function createTrainingUi({ scene, syncButtons, show, hide, hud, toast, a
     get training() { return R.run; },
     get view() { return R.view; },
     /** The learner stands at the machine. */
-    get onFoot() { return Boolean(R.foot && R.run); }, hands, closeDetails,
+    get onFoot() { return Boolean(R.foot && R.run); }, get hands() { return hands; }, closeDetails,
     /** The few lines on the screen again, after a change of language. */
     redrawHud() { R.hud = ''; draw(true); },
     /** Free practice at the machine the visitor stands in front of. */

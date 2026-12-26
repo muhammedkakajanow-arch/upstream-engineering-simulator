@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import LOOKS from './looks.json';
 import { BONES, createMotion, createRig, placeOf, solve, stepMotion } from './motion.js';
 import { createBody, createDresser, pictureOf, readPeople } from './model.js';
-import { TOOLS, actOf, turnTo } from './acts.js';
+import { TOOLS, actOf, placed, turnTo } from './acts.js';
 import { toolShape } from './tools.js';
 
 const unpack = async (buf) => new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer();
@@ -124,7 +124,7 @@ export function createCrowd(kit, { people, looks, limit, shadows = true, fx = ()
     body.place();
     body.mesh.castShadow = shadows && lv < 2;
     if (acts && lv < 2) body.mesh.userData.motion += 1; // hands move while the place stays the same (../scene/shadowCache.js)
-    const wanted = lv < 2 && a.act && a.act.tools ? a.act.tools : [];
+    const wanted = (lv < 2 || a.own) && a.act && a.act.tools ? a.act.tools : [];
     for (const name of wanted) tool(a, name);
     for (const [name, q] of Object.entries(a.tools)) {
       q.mesh.visible = wanted.includes(name) && (name !== 'spark' || Math.sin(t * 61) * Math.sin(t * 37 + 1) > -0.35);
@@ -144,6 +144,8 @@ export function createCrowd(kit, { people, looks, limit, shadows = true, fx = ()
     figure: (i) => cast[i] || null,
     /** How far the player's own head has moved from where it is when one stands upright: [x, y, z] or null (first person). */
     get head() { return head; },
+    /** Where the player's own figure stands: { x, y, z, yaw, size }, or null while it is not drawn. For what it carries. */
+    get frame() { const me = cast[people.length]; return me && me.body.mesh.visible ? { x: me.m.x, y: me.m.y, z: me.m.z, yaw: me.yaw, size: me.size } : null; },
     /** t, dt: seconds; eye: camera; player: null or the figure of the player (third person). Returns the indices drawn here. */
     update(t, dt, eye, player = null, visitor = null) {
       const dist = people.map((p, i) => (cast[i] ? Math.hypot(p.pos.x - eye.x, p.pos.y + 1 - eye.y, p.pos.z - eye.z) : Infinity));
@@ -169,7 +171,10 @@ export function createCrowd(kit, { people, looks, limit, shadows = true, fx = ()
           const own = Boolean(player.own), back = own ? 0.1 : 0;
           me.own = own;
           me.yaw = me.body.mesh.visible ? turnTo(me.yaw, player.yaw, dt, 9) : player.yaw;
-          stepMotion(me.m, dt, { pose: me.act.pose, hands: me.act.hands, stoop: true, x: player.x - Math.sin(me.yaw) * back, y: player.y, z: player.z - Math.cos(me.yaw) * back, yaw: me.yaw, look: me.act.look || null, quick: 7, ground });
+          // local: hands given from the person, for what is carried; hands: places that do not go along
+          const px = player.x - Math.sin(me.yaw) * back, pz = player.z - Math.cos(me.yaw) * back, mine = me.act.local ? placed({ hands: me.act.local }, [px, player.y, pz], me.yaw, me.size).hands : null;
+          const hands = mine ? mine.map((h, i) => (me.act.hands && me.act.hands[i]) || h) : me.act.hands;
+          stepMotion(me.m, dt, { pose: me.act.pose, hands, stoop: true, x: px, y: player.y, z: pz, yaw: me.yaw, look: me.act.look || null, quick: 7, ground });
           if (!me.body.mesh.visible) show(me, true);
           draw(me, Math.hypot(player.x - eye.x, player.y + 1 - eye.y, player.z - eye.z), t);
           if (!own) chosen.push(people.length);

@@ -65,9 +65,10 @@ const ok = (name, cond, info) => { if (!cond) failed += 1; console.log((cond ? '
     const isWay = !s.hands.offer.includes(id);
     if (isWay) walked += 1;
     if (!phone && !isWay) await p.keyboard.press('KeyE'); else await press(id);
-    const holds = await wait(() => ['follow', 'press'].includes(window.__USE_APP.explore.training.hands.state.phase) || !window.__USE_APP.explore.training.hands.busy, 15000);
-    const now = await state();
-    if (holds && ['follow', 'press'].includes(now.hands.phase)) {
+    // seen in the page itself: pressing a button is over before a second question gets there
+    await ev(() => { window.__held = false; });
+    await wait(() => { const h = window.__USE_APP.explore.training.hands; window.__held = window.__held || ['follow', 'press'].includes(h.state.phase); return window.__held || !h.busy; }, 15000);
+    if (await ev(() => window.__held)) {
       held += 1;
       bodySeen = bodySeen || await ev(() => window.__USE_APP.scene.bodies.some((b) => b.id === 'player'));
       if (held === 1) await shot('valve');

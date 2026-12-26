@@ -366,7 +366,29 @@
   "covered": "The flap covers this button. Open the flap first.",
   "closer": "You cannot reach that from here. Walk closer.",
   "notNow": "There is nothing to do here in this lesson.",
-  "goTo": "Go to: {name}"
+  "goTo": "Go to: {name}",
+  "takeUnit": "Take the control unit",
+  "takeRadio": "Take the radio",
+  "putBack": "Put it back",
+  "cabinet": "the cabinet",
+  "unit": "Crane control unit",
+  "radio": "Radio",
+  "call": "Say over the radio",
+  "toLevers": "To the levers",
+  "stop": "Stop",
+  "space": "Space",
+  "choose": "Load wanted: {name}",
+  "said": "Over the radio: “{text}”",
+  "latched": "A lever stays where you put it. The same button again brings it back to the middle.",
+  "hangs": "The load hangs on the hook. Set it down first, then put the control unit back.",
+  "under": "A load hangs above you. The crane has stopped. Step aside and you can go on.",
+  "phrases": {
+   "choose": "Get the load ready: {name}.",
+   "callIn": "The crane stands still. Come to the load.",
+   "sendAway": "Step away from the load.",
+   "attach": "Attach the load.",
+   "detach": "Take off the slings."
+  }
  },
  "report": {
   "title": "Training report",
