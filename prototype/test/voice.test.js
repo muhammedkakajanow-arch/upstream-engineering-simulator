@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
-import { VOICE_LANG_KEY, VOICES_WAIT_MS, androidProvider, createVoice, silentProvider, speakable, splitForSpeech, statusText, textLang, webProvider } from '../src/voice/voice.js';
+import { SPEEDS, VOICE_LANG_KEY, VOICE_SPEED_KEY, VOICES_WAIT_MS, androidProvider, createVoice, silentProvider, speakable, splitForSpeech, statusText, textLang, webProvider } from '../src/voice/voice.js';
 import { DEFAULT_LANG, LANGS, setLang } from '../src/i18n/i18n.js';
 import { HOTSPOTS } from '../src/learn/equipmentCatalogue.js';
 
@@ -156,7 +156,7 @@ describe('voice: Android plugin', () => {
     expect(await a.speak('Mast.', 'en')).toBe(false);
     expect(await a.speak('Насос № 2', 'ru')).toBe(true);
     expect(await a.listen('ru')).toBe('насос');
-    expect(p.calls).toEqual([['speak', { text: 'Насос номер 2', lang: 'ru' }], ['listen', { prompt: 'Спросите об оборудовании', lang: 'ru' }]]);
+    expect(p.calls).toEqual([['speak', { text: 'Насос номер 2', lang: 'ru', rate: SPEEDS.normal }], ['listen', { prompt: 'Спросите об оборудовании', lang: 'ru' }]]);
     expect([a.status().ru.listen, changes]).toEqual(['yes', 1]);
   });
 });
@@ -217,13 +217,55 @@ describe('voice: the layer the application uses', () => {
     expect((await started(win)).voiceLang).toBe('auto');
   });
 
+  it('reads at the chosen speed and remembers it', async () => {
+    const box = {};
+    vi.stubGlobal('localStorage', { getItem: (k) => box[k] ?? null, setItem: (k, x) => { box[k] = x; } });
+    const win = browser({ voices: [EN] }), rates = [];
+    const speak = win.speechSynthesis.speak;
+    win.speechSynthesis.speak = (u) => { rates.push(u.rate); speak(u); };
+    const v = await started(win);
+    await v.say('Mast.');
+    expect([v.speed, v.setSpeed('slow'), v.setSpeed('very fast'), v.speed, box[VOICE_SPEED_KEY]]).toEqual(['normal', true, false, 'slow', 'slow']);
+    await v.say('Mast.');
+    v.setSpeed('fast');
+    await v.say('Mast.');
+    expect(rates).toEqual([SPEEDS.normal, SPEEDS.slow, SPEEDS.fast]);
+    expect(SPEEDS.slow).toBeLessThan(SPEEDS.normal);
+    expect((await started(win)).speed).toBe('fast');
+    box[VOICE_SPEED_KEY] = 'xx';
+    expect((await started(win)).speed).toBe('normal');
+  });
+
+  it('knows whether something is being read and what was to be read last, also while it is off', async () => {
+    const seen = [], win = browser({ voices: [EN, RU] });
+    const v = await started(win, { onSpeaking: (on) => seen.push(on) });
+    v.narrate('Mast.');
+    expect([v.last, v.speaking, win.said.length]).toEqual(['Mast.', false, 0]);
+    v.setEnabled(true);
+    win.hold = true;
+    v.narrate('Bit.');
+    expect([v.last, v.speaking]).toEqual(['Bit.', true]);
+    v.narrate('Pump.'); // the new sentence takes over: no gap that would show as silence
+    await null;
+    expect([v.speaking, seen]).toEqual([true, [true]]);
+    v.stop();
+    expect([v.speaking, v.last, seen]).toEqual([false, 'Pump.', [true, false]]);
+    // the microphone never hears the own voice, and a new language has nothing to repeat yet
+    v.say('Bit.');
+    const heard = v.listen();
+    expect(v.speaking).toBe(false);
+    await heard;
+    setLang('ru', { persist: false });
+    expect(v.last).toBe(null);
+  });
+
   it('survives without speech and without storage', async () => {
     vi.stubGlobal('localStorage', { getItem: () => { throw new Error('blocked'); }, setItem: () => { throw new Error('blocked'); } });
     const v = createVoice({ win: browser({ synth: false, rec: false }) });
     expect(v.status().en).toEqual({ speak: 'unknown', listen: 'unknown' });
     await v.ready;
     expect(v.status()).toEqual(silentProvider.status());
-    expect([v.setEnabled(true), v.setVoiceLang('ru'), v.voiceLang, await v.say('x'), await v.say(''), await v.listen()]).toEqual([false, true, 'ru', false, false, '']);
+    expect([v.setEnabled(true), v.setVoiceLang('ru'), v.voiceLang, v.setSpeed('slow'), await v.say('x'), await v.say(''), await v.listen()]).toEqual([false, true, 'ru', true, false, false, '']);
     v.narrate('x');
     v.stop();
   });

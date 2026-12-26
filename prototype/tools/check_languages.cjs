@@ -76,7 +76,10 @@ function scan(lang) {
       'game end': () => x(() => { const e = window.__USE_APP.explore; for (let i = 0; i < 14 && e.state.game; i++) e.markerTap(e.state.game.tasks[e.state.game.index].item); }),
       quiz: () => x(() => window.__USE_APP.explore.startQuiz()),
       console: async () => { await x(() => { document.getElementById('xHome').click(); document.querySelector('[data-start="console"]').click(); }); await p.waitForFunction(() => window.__USE_APP.explore.training.running, null, { timeout: 60000 }); },
-      walking: async () => { await reset(); await wait(300); },
+      helper: () => x(() => window.__USE_APP.explore.talk.show()),
+      'helper answer': () => x(() => { const T = window.__USE_APP.explore.talk; T.show(); T.put(document.documentElement.lang === 'ru' ? 'Что такое шлам?' : 'What are cuttings?'); }),
+      'helper list': () => x(() => { const T = window.__USE_APP.explore.talk; T.show(); T.list(); }),
+      walking: async () => { await x(() => window.__USE_APP.explore.talk.close()); await reset(); await wait(300); },
       'training menu': () => x(() => window.__USE_APP.explore.training.openMenu()),
       'training report': () => x(() => document.querySelector('#sheetActions button').click()),
       ...Object.fromEntries(modules.flatMap((m) => [

@@ -256,7 +256,17 @@
   },
   "qNow": "In use now: {tier}.",
   "qNote": "Auto starts with a level that suits the device and lowers it step by step when the picture is not smooth.",
-  "qApply": "Apply and reload the site"
+  "qApply": "Apply and reload the site",
+  "speed": "Reading speed",
+  "speeds": {
+   "slow": "Slow",
+   "normal": "Normal",
+   "fast": "Fast"
+  },
+  "sample": "Listen to an example",
+  "sampleText": "This is how I read the texts of the lessons.",
+  "mic": "The microphone opens only when you tap its button, and only for one question. Nothing is recorded in the background.",
+  "commands": "What can I ask?"
  },
  "train": {
   "kicker": "Training",
@@ -403,5 +413,56 @@
   "copied": "The report has been copied.",
   "copyFailed": "Copying does not work on this device.",
   "note": "Kept only on this device. A self-check for yourself: no examination, no certificate, no permission to work. All models and values are illustrative (Class C)."
+ },
+ "talk": {
+  "open": "Ask the helper",
+  "title": "Helper",
+  "placeholder": "Ask or type a command",
+  "hello": "Ask me about what you see, or tell me what to do.",
+  "said": "You: “{text}”",
+  "cancel": "Stop listening",
+  "read": "Read aloud or stop",
+  "voiceOn": "Voice on",
+  "voiceOff": "Voice off",
+  "list": "What can I ask?",
+  "back": "Back",
+  "questions": "Questions about drilling",
+  "about": "The answers are prepared, general and illustrative (Class C). They are no instruction for real work.",
+  "near": "In front of you: {name}.",
+  "place": {
+   "onshore": "This is a land drilling rig with everything it needs around it."
+  },
+  "task": "Tap a machine to read about it, start a tour, or try an exercise. You can also just ask me.",
+  "taskItem": "You can ask what it is for, what it is made of or who works with it.",
+  "taskOperate": "You can also practise with it: say “start the training exercise”.",
+  "taskTour": "Listen and look around. Say “next” to go on.",
+  "hints": {
+   "item": [
+    "What is it for?",
+    "Who works with it?"
+   ],
+   "exercise": "Start the training exercise",
+   "lesson": [
+    "What do I do now?",
+    "What did I do wrong?",
+    "Repeat the explanation"
+   ],
+   "tour": [
+    "Next",
+    "Repeat the explanation"
+   ],
+   "place": {
+    "onshore": [
+     "Show me the geology",
+     "Explain the mud pump",
+     "Start the tour"
+    ],
+    "offshore": [
+     "Show me the geology",
+     "Take me under water",
+     "Start the tour"
+    ]
+   }
+  }
  }
 }

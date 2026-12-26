@@ -7,12 +7,15 @@
 //
 // parseRequest(text, context) -> { intent, itemId?, value?, reply, suggestions? }
 //   intent     one of INTENTS; the caller performs the action, the helper only names it
+//              now and part answer from what is on the screen (context.now), answer from the prepared questions
 //   itemId     catalogue id for show, explain, who, operate (and for a refused question about an item)
 //   value      explain: 'about' | 'purpose' | 'parts' | 'connects'; tour: tour id;
 //              geology: 'block' | 'well' | 'hole' | 'bit' | 'core' | a structure of src/app/geology.js;
 //              station: 'rig' | 'platform'; dive: 'down' | 'up' (both only at sea);
 //              find-game: 'easy' | 'normal' when the level was named; operate: 'none' when the item
 //              has no training mode (show its card instead); unknown: the reason
+//              answer: id in ./questions.js; now: 'screen' | 'task' | 'why'; part: id of the part;
+//              next, prev during an exercise: 'open' when that is not possible yet;
 //              ('empty' | 'no-item' | 'not-here' | 'numbers' | 'procedure' | 'control' | 'smalltalk' | 'not-understood')
 //   reply      ready text to show and to speak
 //   suggestions  two or three phrases that do work (intent 'unknown' and 'help')
@@ -21,6 +24,7 @@
 //            list?: the catalogue of the environment (default: land),
 //            station?: the installation where the visitor is; given only at sea,
 //            offers?: which of tour, find-game, quiz, console, geology there are here (default: all),
+//            now?: what is going on (./coach.js): { lesson, screen, task, why, next, back, part, parts },
 //            tours?: { site, mud, oil?, platform? }, tour ids: around everything, along the mud, along the
 //            oil and gas, on the platform (default: the tours on land) }
 // Replies whose text would be wrong at sea have a second one there, with the key sea-….
@@ -37,16 +41,18 @@
 import { HOTSPOTS } from './equipmentCatalogue.js';
 import { spokenTitle } from './hotspots.js';
 import { CLUES } from './findGame.js';
-import { searchCatalogue, tokenize } from './search.js';
+import { searchCatalogue, stem, tokenize } from './search.js';
+import { seeOf } from './questions.js';
 import { bindText, getLang, has, raw, t } from '../i18n/i18n.js';
 import en from './assistant/en.js';
 import ru from './assistant/ru.js';
 
-export const INTENTS = ['show', 'explain', 'who', 'operate', 'next', 'prev', 'stop', 'tour', 'find-game', 'quiz', 'walk', 'console', 'overview', 'geology',
-  'station', 'dive', 'night', 'day', 'sound-on', 'sound-off', 'voice-on', 'voice-off', 'lang-en', 'lang-ru', 'repeat', 'help', 'unknown'];
+export const INTENTS = ['show', 'explain', 'who', 'answer', 'now', 'part', 'exercises', 'operate', 'next', 'prev', 'stop', 'tour', 'find-game', 'quiz', 'walk', 'console', 'overview', 'geology',
+  'station', 'dive', 'night', 'day', 'sound-on', 'sound-off', 'voice-on', 'voice-off', 'voice-slower', 'voice-faster', 'lang-en', 'lang-ru', 'repeat', 'help', 'unknown'];
 
 /** Fixed replies, always in the selected language. */
 export const REPLIES = bindText({}, 'assistant.replies', ['next', 'prev', 'noTour', 'stop', 'mud-path', 'site-tour', 'find-game', 'quiz', 'walk', 'console', 'noTraining', 'overview', 'sea-tour', 'sea-mud', 'oil-path', 'geology', 'geology-hole', 'geology-bit', 'geology-core',
+  'exercises', 'noMistake', 'notNow', 'stepOpen', 'endsLesson', 'quiet', 'lessonDone', 'voice-slower', 'voice-faster',
   'night', 'day', 'sound-on', 'sound-off', 'voice-on', 'voice-off', 'lang-en', 'lang-ru', 'nothingToRepeat', 'help', 'hello', 'thanks', 'empty', 'noItem', 'noSuchItem', 'numbers', 'procedure',
   'control', 'notUnderstood', 'station-rig', 'station-platform', 'about-rig', 'about-platform', 'dive-down', 'dive-up', 'notHere', 'sea-hello', 'sea-help', 'sea-geology', 'sea-overview', 'sea-control', 'sea-notUnderstood']);
 
@@ -124,6 +130,22 @@ function operate(item, canOperate) {
   return { intent: 'operate', itemId: item.id, reply: t('assistant.say.operate', { title: lowerFirst(spokenTitle(item)) }) };
 }
 
+/** The prepared question that this line asks, or null. */
+export const questionIn = (line, rules) => { const s = ' ' + line + ' ', at = rules === en ? line : s; const q = rules.questions.find(([, ...all]) => all.every((re) => re.test(at))); return q ? q[0] : null; };
+/** A phrase that shows something fitting to the answer of a prepared question. */
+export function seePhrase(id, list, station) {
+  const see = seeOf(id, Boolean(station)), it = see && see.item && list.find((h) => h.id === see.item);
+  return it ? suggest('show', it) : see && see.geology ? t('assistant.suggest.geology.' + see.geology) : null;
+}
+/** A part of the machine of the present exercise that the words name; null when none or when several fit equally. */
+function partIn(subject, parts) {
+  const said = [...new Set(subject.map(stem))];
+  if (!said.length) return null;
+  const found = parts.map((p) => { const own = [...new Set(tokenize(p.name).map(stem))], hits = said.filter((w) => own.includes(w)).length; return { p, fits: hits === said.length, part: hits / own.length }; })
+    .filter((x) => x.fits).sort((a, b) => b.part - a.part);
+  return found.length && (found.length === 1 || found[0].part > found[1].part) ? { ...found[0].p, whole: found[0].part === 1 } : null;
+}
+
 const phrases = (kind, station) => raw('assistant.suggest.' + (station ? 'sea-' : '') + kind);
 function answerUnknown(station, value, reply, item, suggestions) {
   const out = { intent: 'unknown', value, reply };
@@ -163,6 +185,7 @@ export function parseRequest(text, context) {
   const open = place.list.find((h) => h.id === ctx.openItem) || null;
   const item = named || (subject.length ? null : open);
   const canOperate = typeof ctx.canOperate === 'function' ? ctx.canOperate : () => true;
+  const now = ctx.now || {};
   const simple = (intent, reply = say(intent), value) => (value === undefined ? { intent, reply } : { intent, value, reply });
   const noItem = () => unknown('no-item', subject.length ? REPLIES.noSuchItem : REPLIES.noItem);
 
@@ -171,13 +194,23 @@ export function parseRequest(text, context) {
     const to = s.language === 'other' ? (getLang() === 'en' ? 'ru' : 'en') : s.language;
     return simple('lang-' + to, t('assistant.replies.lang-' + to, null, to));
   }
+  if (s.slower) return simple('voice-slower');
+  if (s.faster) return simple('voice-faster');
+  if (ctx.now) {
+    if (s.why) return simple('now', !now.lesson ? REPLIES.notNow : now.why || REPLIES.noMistake, 'why');
+    if (s.now && now.task) return simple('now', now.task, 'task');
+    if (s.screen && now.screen) return simple('now', now.screen, 'screen');
+  }
   if (s.repeats) return simple('repeat', ctx.lastReply || REPLIES.nothingToRepeat);
   if (s.voice) return simple(s.off || s.quieter ? 'voice-off' : 'voice-on');
   if (s.sound) return simple(s.off || s.quieter ? 'sound-off' : 'sound-on');
+  if (s.quits && now.lesson && !s.training && !s.exercises) return simple('stop', REPLIES.quiet, 'reading'); // a bare "stop" ends no exercise
   if (s.quits && (s.tour || s.game || s.walk || s.card || s.training || (!named && !s.asks))) return simple('stop');
   if ((!s.asks || s.sets) && !named && (s.night || s.day)) return simple(s.day !== s.off ? 'day' : 'night');
   if (s.quiz) return offers('quiz') ? simple('quiz') : notHere();
   if (s.game) return offers('find-game') ? simple('find-game', REPLIES['find-game'], s.level) : notHere();
+
+  const question = s.procedure ? null : questionIn(line, rules); // "what to do when the well kicks" gets no steps, only the refusal below
 
   // ---- tours
   const tours = ctx.tours || LAND_TOURS;
@@ -188,12 +221,23 @@ export function parseRequest(text, context) {
 
   // ---- at sea: under water and up again, to the other installation
   if (station) {
-    if (s.dive) return simple('dive', REPLIES['dive-' + s.dive], s.dive);
+    if (s.dive && !(s.asks && question)) return simple('dive', REPLIES['dive-' + s.dive], s.dive);
     const where = subject.length && subject.every(rules.stationWords) ? rules.stationOf(subject) : null;
     if (where && !s.who && !s.numbers && !s.walk) {
       const tells = s.wantsStory || s.purpose || s.parts ? REPLIES['about-' + where] : null;
       return where === station ? simple('overview', tells || say('overview')) : simple('station', tells || REPLIES['station-' + where], where);
     }
+  }
+
+  // ---- the machine of the exercise and its parts
+  if (now.lesson && !s.who && !s.procedure) {
+    const part = subject.length ? partIn(subject, now.parts || []) : (s.wantsStory || s.purpose) && !s.connects && !s.parts ? now.part : null;
+    if (part && (!s.numbers || part.whole)) return simple('part', part.name + '. ' + part.text, part.id);
+  }
+  // ---- prepared questions about drilling
+  if (question) {
+    const see = seePhrase(question, place.list, station), out = { intent: 'answer', value: question, reply: t(`assistant.answers.${question}.text`) };
+    return see ? { ...out, suggestions: [see] } : out;
   }
 
   // ---- questions that must not be answered with a guess
@@ -206,7 +250,7 @@ export function parseRequest(text, context) {
   if (s.trains) {
     if (item && (named || s.pointsAt || item.id !== CABIN)) return operate(item, canOperate);
     if (s.pointsAt || (subject.length && !subject.every((w) => rules.isMud(w) || rules.isRig(w)))) return noItem();
-    return offers('console') ? simple('console') : notHere();
+    return (s.exercises && !subject.length) || !offers('console') ? simple('exercises') : simple('console');
   }
   if (named && (s.controls || (s.opens && named.system === 'wellcontrol')) && !s.console) return unknown('control', say('control'), named, tryIt);
 
@@ -215,7 +259,7 @@ export function parseRequest(text, context) {
   if (s.console || (s.inside && named && named.id === CABIN)) return offers('console') ? simple('console') : notHere();
   const wholeRig = subject.length > 0 && subject.every(rules.isRig);
   if (s.whole || (wholeRig && s.shows)) return simple('overview');
-  const step = (intent) => simple(intent, ctx.inTour === false ? REPLIES.noTour : REPLIES[intent]);
+  const step = (intent) => now.lesson ? (now[intent === 'next' ? 'next' : 'back'] ? simple(intent) : simple(intent, (intent === 'next' ? REPLIES.stepOpen + ' ' : '') + now.task, 'open')) : simple(intent, ctx.inTour === false ? REPLIES.noTour : REPLIES[intent]);
   if (!named && !s.mud) {
     if (s.next) return step('next');
     if (s.back) return step('prev');

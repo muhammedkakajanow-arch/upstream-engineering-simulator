@@ -16,16 +16,57 @@
   "unknown": "{language}: whether spoken questions work is known only after the first try."
  },
  "words": [
-  ["BOP", "B O P"],
-  ["VFD", "V F D"],
-  ["TDS", "T D S"],
-  ["MGS", "M G S"],
-  ["SPP", "S P P"],
-  ["SPM", "strokes per minute"],
-  ["ROP", "R O P"],
-  ["WOB", "weight on bit"],
-  ["BHA", "B H A"],
-  ["PRV", "P R V"],
-  ["3D", "three D"]
+  [
+   "BOP",
+   "B O P"
+  ],
+  [
+   "VFD",
+   "V F D"
+  ],
+  [
+   "TDS",
+   "T D S"
+  ],
+  [
+   "MGS",
+   "M G S"
+  ],
+  [
+   "SPP",
+   "S P P"
+  ],
+  [
+   "SPM",
+   "strokes per minute"
+  ],
+  [
+   "ROP",
+   "R O P"
+  ],
+  [
+   "WOB",
+   "weight on bit"
+  ],
+  [
+   "BHA",
+   "B H A"
+  ],
+  [
+   "PRV",
+   "P R V"
+  ],
+  [
+   "3D",
+   "three D"
+  ],
+  [
+   "gpm",
+   "gallons per minute"
+  ],
+  [
+   "psi",
+   "P S I"
+  ]
  ]
 }

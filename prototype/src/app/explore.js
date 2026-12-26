@@ -13,10 +13,12 @@ import { createTour, tourOf, tourView, toursWith, nextStop, prevStop, goToStop, 
 import { createFindGame, answer, askHint, gameView, GAME_NOTE } from '../learn/findGame.js';
 import { createQuiz, quizView, answerQuiz, nextQuestion, quizSummary, RESULT_NOTE } from '../learn/quiz.js';
 import { searchCatalogue } from '../learn/search.js';
-import { parseRequest } from '../learn/assistant.js';
+import { parseRequest, REPLIES } from '../learn/assistant.js';
+import { endsLesson } from '../learn/coach.js';
+import { createTalk, readButton } from './talk.js';
 import { crewCard } from '../learn/crewCatalogue.js';
-import { t, setLang, getLang, LANGS } from '../i18n/i18n.js';
-import { statusText } from '../voice/voice.js';
+import { raw, t, setLang, getLang, LANGS } from '../i18n/i18n.js';
+import { SPEEDS, statusText } from '../voice/voice.js';
 import { CHOICES, storeChoice } from '../core/quality.js';
 import { nextTime } from '../scene/timeOfDay.js';
 import { fxUniforms } from '../scene/worldFx.js';
@@ -96,7 +98,8 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
   const S = { view: null, tour: null, game: null, quiz: null, order: null, crew: null, near: null, machine: null, hint: '', lastReply: '', model: null, live: [], redraw: null };
   const fly = (s) => (reducedMotion ? 0 : s);
 
-  const voice = createVoice({ onChange: () => { syncButtons(); if (S.view === 'settings') openSettings(); } });
+  const voice = createVoice({ onChange: () => { syncButtons(); talk.refresh(); if (S.view === 'settings') openSettings(); }, onSpeaking: (on) => document.body.classList.toggle('speaking', on) });
+  const talk = createTalk({ el: $('talk'), voice, ask: (text, how) => run(text, how), hints: () => hintsNow(), read: () => readAgain(), onToggle(on) { document.body.classList.toggle('talking', on); syncButtons(); } });
   const ambience = createAmbience();
   let training = null; // lessons on the machines (./training.js)
   let geology = null; // the ground below the rig (./geology.js)
@@ -141,6 +144,13 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     layer.sync();
   }
   const btn = (text, onclick, cls = '', ic = null) => h('button', { type: 'button', class: 'act ' + cls, onclick }, ic ? icon(ic) : null, h('span', {}, text));
+  /** «Read aloud» on a card; while something is being read the same button stops it. */
+  function sayBtn(text) {
+    if (!voice.canSpeak()) return null;
+    const b = btn(ui('card.say'), () => (voice.speaking ? voice.stop() : voice.say(text())), 'read', 'sound');
+    b.append(icon('stop'));
+    return b;
+  }
   const sec = (title, text) => (text ? [h('h3', {}, title), h('p', {}, text)] : null);
 
   // ------------------------------------------------------------ camera helpers
@@ -185,7 +195,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     S.live = [];
     const v = hotspotView(hotspots);
     const live = LIVE[id] && S.model ? liveBlock(LIVE[id]) : null;
-    const listen = voice.canSpeak() ? btn(ui('card.say'), () => voice.say(cardSpeech(item)), '', 'voice') : null;
+    const listen = sayBtn(() => cardSpeech(item));
     show('item', whereIs(item), [
       h('h2', {}, item.title), live,
       sec(ui('card.what'), item.what), sec(ui('card.purpose'), item.purpose), sec(ui('card.who'), item.who),
@@ -241,7 +251,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     S.crew = id;
     const speech = () => { const k = crewCard(id); return k.title + '. ' + k.what + ' ' + k.task; };
     show('crew', ui('crew.kicker'), [h('h2', {}, c.title), sec(ui('crew.what'), c.what), sec(ui('crew.task'), c.task), h('p', { class: 'note' }, ui('crew.note'))],
-      [voice.canSpeak() ? btn(ui('card.say'), () => voice.say(speech()), '', 'voice') : null], () => openCrew(id, false));
+      [sayBtn(() => speech())], () => openCrew(id, false));
     layer.sync();
     if (speak) voice.narrate(speech());
   }
@@ -340,7 +350,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
       h('p', { class: 'progress' }, ui('tour.class', { progress: v.progressText })),
     ], [
       btn(ui('tour.back'), () => turnStop(prevStop), v.isFirst ? 'off' : '', 'prev'),
-      voice.canSpeak() ? btn(ui('card.say'), () => voice.say(stopSpeech(stop)), '', 'voice') : null,
+      sayBtn(() => stopSpeech(stop)),
       btn(ui(v.isLast ? 'tour.finish' : 'tour.next'), advance, 'main', v.isLast ? 'check' : 'next'),
     ], () => showStop(true));
     if (v.isFirst) actions.firstChild.disabled = true;
@@ -559,11 +569,40 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     refresh();
     if (matchMedia('(pointer: fine)').matches) input.focus();
   }
-  function run(text) {
-    const r = parseRequest(text, { openItem: hotspots.open, inTour: Boolean(S.tour), lastReply: S.lastReply, canOperate: training.canOperate, list: allPlaces(content), station: scene && scene.station, offers: content.offers, tours: content.asked });
+  /** What the helper knows about the present moment, in ready sentences (src/learn/coach.js). */
+  function present() {
+    const lesson = training.now();
+    if (lesson) return lesson;
+    const it = byId.get(hotspots.open) || null, near = S.near || null, place = content.search && scene.station ? REPLIES['about-' + scene.station] : ui('talk.place.onshore'), last = asText(voice.last);
+    if (S.tour && !S.tour.done) return { lesson: false, screen: stopSpeech(tourView(S.tour).stop), task: ui('talk.taskTour') };
+    if (it) return { lesson: false, screen: cardSpeech(it), task: ui('talk.taskItem') + (training.canOperate(it.id) ? ' ' + ui('talk.taskOperate') : '') };
+    if (/^(geo|pump)/.test(S.view) && last) return { lesson: false, screen: last, task: ui('talk.task') };
+    if (near) return { lesson: false, screen: ui('talk.near', { name: spokenTitle(near) }) + ' ' + near.what, task: ui('talk.taskItem') };
+    return { lesson: false, screen: place, task: ui('talk.task') };
+  }
+  const asText = (x) => String((typeof x === 'function' ? x(voice.lang) : x) || '');
+  function readAgain() { voice.say(voice.last || (training.running ? training.now().task : present().screen)); }
+  function hintsNow() {
+    const all = raw('ui.talk.hints');
+    if (training.running) return all.lesson;
+    if (S.tour && !S.tour.done) return all.tour;
+    const id = hotspots.open || (S.near && S.near.id);
+    return id ? [...all.item, ...(training.canOperate(id) ? [all.exercise] : [])] : all.place[getEnvironment()];
+  }
+  /** Carries out a request. aloud: it was spoken, so the answer is spoken too, even while reading aloud is off. */
+  function run(text, { aloud = false } = {}) {
+    const lesson = training.running, now = present();
+    let r = parseRequest(text, { openItem: hotspots.open || (lesson ? training.item : S.near && S.near.id), now, inTour: Boolean(S.tour), lastReply: asText(voice.last) || S.lastReply, canOperate: training.canOperate, list: allPlaces(content), station: scene && scene.station, offers: content.offers, tours: content.asked });
+    if (lesson && endsLesson(r.intent)) r = { intent: 'unknown', value: 'ends-lesson', reply: REPLIES.endsLesson, suggestions: [raw('assistant.commands.lesson').land[3]] }; // an exercise is never lost by a word
     S.lastReply = r.reply;
-    toast(r.reply);
-    const speak = () => voice.narrate(r.reply);
+    r.brief = !lesson && !['answer', 'now', 'part', 'who', 'unknown', 'help', 'repeat', 'operate', 'exercises'].includes(r.intent) && !(r.intent === 'explain' && r.value !== 'about');
+    if (!talk.open) toast(r.reply);
+    const speak = () => (aloud ? voice.say(r.reply) : voice.narrate(r.reply));
+    if (lesson) {
+      if (r.intent === 'stop') { if (r.value === 'reading') { voice.stop(); return r; } training.leave(); speak(); syncButtons(); return r; }
+      if (/^(next|prev)$/.test(r.intent) && r.value !== 'open') { training.go(r.intent === 'next'); return { ...r, reply: training.now().task }; }
+      if (/^(next|prev|explain|who)$/.test(r.intent)) { speak(); return r; }
+    }
     switch (r.intent) {
       case 'show': case 'explain': case 'who': if (r.itemId) openItem(r.itemId, { speak: false }); speak(); break;
       case 'next': if (S.tour) advance(); break;
@@ -581,6 +620,8 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
       case 'station': if (scene.stations[r.value]) goTo(r.value); else toast(ui('station.wait')); break;
       case 'dive': if (scene.diving !== (r.value === 'down')) dive(r.value === 'down'); break;
       case 'night': case 'day': setTime(r.intent); break;
+      case 'exercises': training.openMenu(); speak(); break;
+      case 'voice-slower': case 'voice-faster': { const ids = Object.keys(SPEEDS), i = ids.indexOf(voice.speed) + (r.intent === 'voice-faster' ? 1 : -1); voice.setSpeed(ids[Math.max(0, Math.min(ids.length - 1, i))]); speak(); break; }
       case 'sound-on': case 'sound-off': ambience.setEnabled(r.intent === 'sound-on'); break;
       case 'voice-on': case 'voice-off': voice.setEnabled(r.intent === 'voice-on'); break;
       default: speak();
@@ -602,6 +643,9 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
       choice(ui('set.voice'), [['on', ui('set.on')], ['off', ui('set.off')]], voice.enabled ? 'on' : 'off', (v) => voice.setEnabled(v === 'on')),
       h('p', { class: 'note' }, st.speak + ' ' + st.listen),
       choice(ui('set.voiceLang'), [['auto', ui('set.auto')], ...LANGS.map((l) => [l.id, l.name])], voice.voiceLang, (v) => voice.setVoiceLang(v)),
+      choice(ui('set.speed'), Object.keys(SPEEDS).map((id) => [id, ui('set.speeds.' + id)]), voice.speed, (v) => { voice.setSpeed(v); }),
+      h('div', { class: 'row' }, voice.canSpeak() ? btn(ui('set.sample'), () => voice.say(ui('set.sampleText')), '', 'sound') : null, btn(ui('set.commands'), () => { talk.show(); talk.list(); }, '', 'hint')),
+      h('p', { class: 'note' }, ui('set.mic')),
       choice(ui('set.quality'), CHOICES.map((id) => [id, ui('set.q.' + id)]), S.quality || scene.quality.choice, (v) => { S.quality = v; }),
       h('p', { class: 'note' }, ui('set.qNow', { tier: ui('set.q.' + scene.quality.tier) }) + ' ' + ui('set.qNote')),
       S.quality && S.quality !== scene.quality.choice ? btn(ui('set.qApply'), () => { storeChoice(localStore(), S.quality); location.reload(); }, 'main', 'check') : null,
@@ -725,7 +769,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
   window.addEventListener('keydown', (e) => {
     if (typing(e)) { if (e.key === 'Escape') e.target.blur(); return; }
     if (getMode() === 'home' || e.ctrlKey || e.metaKey || e.altKey) return;
-    if (e.key === 'Escape') { if (!sheet.hidden) closeSheet(); else if (S.game) stopGame(); else if (S.quiz) stopQuiz(); else if (director && director.mode === 'walk') setWalk(false); return; }
+    if (e.key === 'Escape') { if (talk.open) talk.close(); else if (!sheet.hidden) closeSheet(); else if (S.game) stopGame(); else if (S.quiz) stopQuiz(); else if (director && director.mode === 'walk') setWalk(false); return; }
     if (getMode() !== 'explore') return;
     if (KEY[e.code]) { keys.add(KEY[e.code]); e.preventDefault(); }
     if (e.key === 'Shift') keys.add('run');
@@ -733,6 +777,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     if (training.onFoot && training.hands.key && training.hands.key(e.code)) { e.preventDefault(); return; }
     if (e.code === 'KeyE') { if (training.onFoot) training.hands.best(); else if (S.near) openItem(S.near.id); }
     if (e.code === 'KeyG' && S.machine) workByHand();
+    if (e.code === 'KeyT' && !$('xTalk').hidden) { talk.toggle(); e.preventDefault(); }
     if (e.code === 'KeyN') setTime(nextTime(scene.time));
     if (e.code === 'KeyV') setThird(!director.third);
     if (e.code === 'KeyF') setWalk(director.mode !== 'walk');
@@ -814,19 +859,14 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
   function setThird(on) { director.setThird(on); syncButtons(); }
   const on = (id, fn) => $(id).addEventListener('click', fn);
   on('sheetClose', closeSheet);
-  on('xHome', () => goHome());
+  on('xHome', () => { talk.close(); goHome(); });
   on('xSearch', () => (S.view === 'search' ? closeSheet() : openSearch()));
   on('xSettings', () => (S.view === 'settings' ? closeSheet() : openSettings()));
   on('xEnv', () => (S.view === 'settings' ? closeSheet() : openSettings()));
   on('xTime', () => setTime(nextTime(scene.time)));
   on('xSound', () => { ambience.setEnabled(!ambience.enabled); syncButtons(); toast(ui(ambience.enabled ? 'sound.on' : 'sound.off')); });
-  on('xVoice', () => {
-    if (!voice.canSpeak()) { toast(voiceStatus().speak); return; }
-    voice.setEnabled(!voice.enabled);
-    toast(ui(voice.enabled ? 'voice.on' : 'voice.off'));
-    if (voice.enabled && S.tour) voice.narrate(stopSpeech(tourView(S.tour).stop));
-    syncButtons();
-  });
+  on('xTalk', () => talk.toggle());
+  $('sheetRead').append(readButton(voice, readAgain));
   on('xMinus', () => director.zoom(1.45));
   on('xPlus', () => director.zoom(0.69));
   on('xAll', () => { if (geology.running) { geology.lookAgain(); return; } if (training.running) { training.lookAgain(); return; } if (S.view === 'pump') { framePump(fly(0.8)); return; } if (S.tour || S.view) closeSheet(); if (scene.underground) surfaceAgain(); else director.overview(fly(1.8)); });
@@ -892,9 +932,11 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     $('xTime').setAttribute('aria-label', ui('time.label', { name: ui('time.' + scene.time) }));
     setIcon('xSound', ambience.enabled ? 'sound' : 'mute');
     $('xSound').setAttribute('aria-pressed', String(ambience.enabled));
-    setIcon('xVoice', 'voice');
-    $('xVoice').setAttribute('aria-pressed', String(voice.enabled));
-    $('xVoice').classList.toggle('dim', !voice.canSpeak());
+    setIcon('xTalk', voice.canListen() ? 'mic' : 'voice');
+    $('xTalk').setAttribute('aria-pressed', String(talk.open));
+    $('xTalk').hidden = !content.search || Boolean(S.game || S.quiz);
+    if ($('xTalk').hidden) talk.close();
+    $('sheetRead').hidden = !voice.canSpeak() || !/^(pump|order|quiz|ops|geo.*)$/.test(S.view);
     $('xEnv').lastChild.textContent = ui('env.' + getEnvironment());
     $('xEnv').setAttribute('aria-label', ui('env.label') + ': ' + ui('env.' + getEnvironment()));
     setIcon('xEnv', ENVIRONMENT_ICON[getEnvironment()]);
@@ -980,6 +1022,8 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     visit(station) { if (station && scene.station !== station) changeStation(station); if (scene.diving) scene.dive(false); },
     onLeave(itemId) { hideSheet(); layer.sync(); syncButtons(); const it = byId.get(itemId); if (it && director.mode !== 'walk') lookAt(it, null, 0.9); },
     openCutaway: () => openPump(),
+    /** On foot the lines of the lesson carry the helper too: the bar above is hidden there. */
+    hudButtons: () => [h('button', { type: 'button', class: 'round', 'aria-label': ui('talk.open'), data: { talk: '1' }, onclick: () => talk.toggle() }, icon(voice.canListen() ? 'mic' : 'voice')), voice.canSpeak() ? readButton(voice, readAgain) : null],
   });
 
   const report = createReport({ show, btn, toast, progress: training.progress, quiz: quizMemory, close: () => closeSheet(), openModule: (id) => training.openMenu(id), startQuiz: () => startQuiz() });
@@ -1111,6 +1155,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     syncButtons();
   }
   function reset() {
+    talk.close();
     leaveActivities();
     if (scene && scene.diving) scene.dive(false);
     if (director && director.mode === 'walk') { director.leaveWalk(); afterWalk(); }
@@ -1121,5 +1166,5 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
 
   for (const [id, name] of [['sheetClose', 'close'], ['xHome', 'menu'], ['xSearch', 'search'], ['xSettings', 'gear'], ['xMinus', 'minus'], ['xPlus', 'plus'], ['xAll', 'map'], ['xThird', 'person'], ['xNext', 'next'], ['xInspect', 'eye'], ['xHands', 'hand'], ['hotspotToggle', 'labels']]) setIcon(id, name);
   syncButtons();
-  return { useEnvironment, tick: (dt) => training.tick(dt), loop: () => training.loop(), update, reset, redraw, layout, markerTap, openItem, openCrew, openPump, training, geology, speed, goInside, startTour, startGame, startQuiz, setWalk, run, enter, syncButtons, voice, ambience, state: S };
+  return { talk, useEnvironment, tick: (dt) => training.tick(dt), loop: () => training.loop(), update, reset, redraw, layout, markerTap, openItem, openCrew, openPump, training, geology, speed, goInside, startTour, startGame, startQuiz, setWalk, run, enter, syncButtons, voice, ambience, state: S };
 }
