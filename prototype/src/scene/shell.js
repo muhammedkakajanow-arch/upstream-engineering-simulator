@@ -660,7 +660,7 @@ export function createScene(canvas) {
     dive(on) { return world && world.dive ? world.dive(on) : false; }, get diving() { return Boolean(world && world.diving); }, get lift() { return (world && world.lift) || null; }, get marks() { return (world && world.marks) || []; },
     /** Offshore (1g.4): the installation where the visitor is, which ones are ready, and the way to another one. */
     get station() { return (world && world.station) || null; }, get stations() { return (world && world.stations) || {}; }, goTo: (id, how) => (world && world.goTo ? world.goTo(id, how) : false), get crossing() { return (world && world.crossing) || null; },
-    get nav() { return world ? world.nav : null; }, get traffic() { return (world && world.traffic) || null; }, crewAt: (id) => (world && world.crewAt ? world.crewAt(id) : null),
+    get nav() { return world ? world.nav : null; }, get ladders() { return (world && world.ladders) || null; }, get traffic() { return (world && world.traffic) || null; }, crewAt: (id) => (world && world.crewAt ? world.crewAt(id) : null),
     /** For checks (1h.5): the people of the place, and who of them is drawn with a skeleton now. */
     get people() { return (world && world.people) || []; }, get bodies() { return world && world.crowds ? world.crowds().flatMap((c) => c.shown) : []; },
     get ops() { return world && world.ops; }, get hands() { return world && world.hands; }, get equipment() { return world && world.equipment; }, showFlow(on) { if (world && world.showFlow) world.showFlow(on); },

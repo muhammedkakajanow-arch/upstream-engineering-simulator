@@ -13,6 +13,7 @@ import { restCranes } from './lifting.js';
 import { CREW_PLATFORM } from '../../learn/crewCatalogue.js';
 import { decodeNavGrid, floorAt } from '../../nav/navGrid.js';
 import { createTraffic } from '../../nav/traffic.js';
+import { eyesOf, ownFigure } from '../ownFigure.js';
 import { PLATFORM_AT, PLATFORM_AREA } from './layout.js';
 
 const [AX, , AZ] = PLATFORM_AT;
@@ -60,7 +61,7 @@ export function createPlatform(shell, { files, kits, bridge = false, carrying = 
   surface.add(group);
   dry.add(near); // what only counts when one is there
   const text = (buf) => JSON.parse(new TextDecoder().decode(buf));
-  let layout = null, nav = null, crew = null, traffic = null, cranes = null, sock = null, smoke = null, glow = null, beams = null, flame = null, lamps = [], here = false, under = false, close = false, built = false, ready = false, leaning = false, kitScene = null;
+  let layout = null, nav = null, crew = null, traffic = null, cranes = null, sock = null, smoke = null, glow = null, beams = null, flame = null, lamps = [], here = false, under = false, close = false, built = false, ready = false, kitScene = null;
 
   // the control unit of the crane and the radio, in a cabinet at the rail (1h.4)
   const carry = carrying && carrying({ files, parent: dry, prepare: prepareEquipment, compile, origin: PLATFORM_AT, carries: 'crane', onShown: () => shell.redrawShadows(), onLoaded: ([x, y, z], [hx, h, hz]) => traffic.bodies.put('crane_station', { kind: 'thing', x, y, z, hx, hz, h, yaw: 0 }) });
@@ -184,16 +185,15 @@ export function createPlatform(shell, { files, kits, bridge = false, carrying = 
       if (!built || under) return;
       glow.uniforms.time.value = flame.uniforms.time.value = clock;
       if (!here && !close) return;
-      const walker = director.mode === 'walk' ? director.walker : null, act = carry && here ? carry.act : null, w = director.third || act ? walker : null; // one's own body is seen while the hands work
+      const walker = director.mode === 'walk' ? director.walker : null, act = carry && here ? carry.act : null, me = ownFigure(walker, { third: director.third, act, at: PLATFORM_AT }); // one's own body is seen while the hands work
       traffic.refresh(); // a lesson may lead some of them
       traffic.step(dt, walker);
       eye.copy(camera.position).sub(group.position);
-      crew.update(clock, dt, w ? { x: w.x - AX, y: w.eyeY - 1.68, z: w.z - AZ, yaw: act && act.yaw !== undefined ? act.yaw : w.yaw + Math.PI, stride: w.stride, moving: w.moving, act, own: !director.third } : null, eye, walker && !walker.ride ? [walker.x - AX, walker.eyeY, walker.z - AZ] : null);
+      crew.update(clock, dt, me, eye, walker && !walker.ride ? [walker.x - AX, walker.eyeY, walker.z - AZ] : null);
+      if (here) director.setLean(eyesOf(me, crew.bodies));
       if (carry && here) {
         carry.approach(walker && [walker.x, walker.eyeY - 1.68, walker.z]);
         const body = crew.bodies && crew.bodies.frame;
-        if (act || leaning) director.setLean(act && crew.bodies ? crew.bodies.head : null);
-        leaning = Boolean(act);
         carry.place(act && walker ? { ...(body || { x: walker.x - AX, y: walker.eyeY - 1.68, z: walker.z - AZ, yaw: walker.yaw + Math.PI, size: 1 }), own: !director.third } : null, dt);
         carry.look(camera.position, 34, dt);
       }

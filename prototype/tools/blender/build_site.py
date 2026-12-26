@@ -200,13 +200,14 @@ def guard(a, p, q, h=1.05, col='yellow', step=1.6, toe=True):
         beam(a, col, (P.x, P.y + 0.06, P.z), (Q.x, Q.y + 0.06, Q.z), 0.012, 0.1)
 
 
-def ladder(a, foot, top, out, w=0.42, col='yellow', pitch=0.32):
-    """Ladder in the vertical plane whose climber side is 'out' (horizontal)."""
+def ladder(a, foot, top, out, w=0.42, col='yellow', pitch=0.32, landing=None):
+    """Ladder in the vertical plane whose climber side is 'out' (horizontal). landing: height of the floor one steps
+    onto between the stiles; there are no rungs above it (1h.5)."""
     P, Q, O = Vector(foot), Vector(top), Vector(out).normalized()
     s = O.cross(Vector(Y)).normalized() * (w / 2)
     for k in (-1, 1):
         beam(a, col, tuple(P + s * k), tuple(Q + s * k), 0.05, 0.03, up=tuple(O))
-    n = int((Q - P).length / pitch)
+    n = int(((Q - P).length if landing is None else landing - P.y + 0.02) / pitch)
     for i in range(1, n + 1):
         c = P.lerp(Q, i * pitch / (Q - P).length)
         rod(a, col, tuple(c - s), tuple(c + s), 0.014, 4)

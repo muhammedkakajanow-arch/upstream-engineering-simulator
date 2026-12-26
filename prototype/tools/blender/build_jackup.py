@@ -157,6 +157,24 @@ def plate(a, mat, outer, holes, y, step=2.0, up=True):
     bmesh.ops.reverse_faces(bm, faces=[f for f in bm.faces if (f.normal.z > 0) != up])
 
 
+CRANE_LANDING = 8.0  # ring platform below a crane; ILLUSTRATIVE, room for a person below the turning house
+
+
+def landing(a, x, z, y, r, R, n=12):
+    """Ring platform around a column of radius r; its rail is open towards +x, where a ladder comes up (1h.5)."""
+    pts = [(x + R * math.cos(2 * PI * (k + 0.5) / n), z + R * math.sin(2 * PI * (k + 0.5) / n)) for k in range(n)]
+    plate(a, 'Grating', pts, [[(x + r * math.cos(2 * PI * k / 24), z + r * math.sin(2 * PI * k / 24)) for k in range(24)]], y, 6.0)
+    for k in range(n):
+        p, q = pts[k], pts[(k + 1) % n]
+        beam(a, 'dgrey', (p[0], y - 0.09, p[1]), (q[0], y - 0.09, q[1]), 0.06, 0.16)
+        if k != n - 1:
+            rail(a, (p[0], y, p[1]), (q[0], y, q[1]))
+        if k % 2 == 0:  # bracket on the column
+            c, s = math.cos(2 * PI * (k + 0.5) / n), math.sin(2 * PI * (k + 0.5) / n)
+            beam(a, 'dgrey', (x + r * c, y - 0.09, z + r * s), (x + (R - 0.05) * c, y - 0.09, z + (R - 0.05) * s), 0.09, 0.12)
+            beam(a, 'dgrey', (x + r * c, y - 1.05, z + r * s), (x + (R - 0.15) * c, y - 0.14, z + (R - 0.15) * s), 0.08)
+
+
 def leg_hole(leg, r=7.3, spread=0.27):
     x, z, yaw = leg
     out = []
@@ -808,7 +826,8 @@ def build_deck(a):
         cyl(a, 'white', (x, 5.0, z), 1.5, 10.0, seg=24)
         cyl(a, 'white', (x, 0.4, z), 2.1, 0.8, seg=24, r2=1.5)
         cyl(a, 'dgrey', (x, 10.15, z), 1.75, 0.3, seg=24)
-        site.ladder(a, (x + 1.62, 0, z), (x + 1.62, 9.8, z), (1, 0, 0))
+        landing(a, x, z, CRANE_LANDING, 1.5, 2.55)
+        site.ladder(a, (x + 2.62, 0, z), (x + 2.62, CRANE_LANDING + 1.0, z), (1, 0, 0), landing=CRANE_LANDING)
     # life rings, raft canisters, floodlights
     for x, z in ((46, -30.4), (46, 30.4), (74, -16.6), (74, 16.6), (14, -31.4)):
         rig.ring(a, 'orange', (x, 0.75, z), 0.32, 0.07, axis='z', seg=12)

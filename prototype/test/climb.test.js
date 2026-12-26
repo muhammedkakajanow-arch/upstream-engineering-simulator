@@ -188,11 +188,11 @@ describe('the camera on a ladder', () => {
   });
 });
 
-describe('the simulator without ladders', () => {
-  it('walks as before: the walking code does not know climbing, and nothing of the simulator uses it', () => {
+describe('away from the ladders', () => {
+  it('one walks as before: the walking code does not know climbing; only the explorer, the list of ladders and the own figure use it', () => {
     const src = new URL('../src/', import.meta.url).pathname;
     const files = readdirSync(src, { recursive: true }).map(String).filter((f) => f.endsWith('.js'));
-    expect(files.filter((f) => /nav\/climb\.js|\/climb\.js'/.test(readFileSync(src + f, 'utf8')) && f !== 'nav/climb.js')).toEqual([]);
+    expect(files.filter((f) => /nav\/climb\.js|\/climb\.js'/.test(readFileSync(src + f, 'utf8')) && f !== 'nav/climb.js').sort()).toEqual(['app/explore.js', 'nav/ladders.js', 'people/onLadder.js']);
     const a = createWalker(-3, 0, 3, 0.3), b = createWalker(-3, 0, 3, 0.3), grid = twoFloors(), camera = new THREE.PerspectiveCamera(), d = createCameraDirector(camera, canvas());
     d.setGrid(grid);
     d.enterWalk({ x: -3, y: 0, z: 3, yaw: 0.3, faceItem: true });

@@ -15,6 +15,7 @@ import { createSurroundings } from './buoys.js';
 import { MAX_WAVE } from './waves.js';
 import { createJackup } from './jackup.js';
 import { createCarryBinding } from '../carryBinding.js';
+import { laddersOf } from '../../nav/ladders.js';
 import { createPlatform } from './platform.js';
 import { createWellhead } from './wellhead.js';
 import { createVessel } from './vessel.js';
@@ -53,6 +54,7 @@ export const UNDERWATER_PLACE = {
 };
 
 const [PX, , PZ] = PLATFORM_AT;
+const ladders = { jackup: laddersOf('jackup'), platform: laddersOf('platform', PLATFORM_AT) };
 const from = (x, y, z) => [PX + x, y, PZ + z];
 export const PLATFORM_PLACE = {
   overview: { pos: from(-62, 27, 76), target: from(5, 2, 9) }, portrait: { pos: from(-92, 40, 118), target: from(3, 2, 10) },
@@ -374,7 +376,7 @@ export function createOffshoreWorld(shell, { files, tracker }) {
       if (diving) { diving = false; sky.mesh.visible = true; scene.background = null; }
     },
     crowds: () => [...crowds.values()],
-    areas: [], get people() { return aboard(now().people); }, crewAt, get nav() { return now().nav; }, get traffic() { return now().traffic; }, get equipment() { return rig.equipment; },
+    areas: [], get people() { return aboard(now().people); }, crewAt, get nav() { return now().nav; }, get ladders() { return ladders[now() === rig ? 'jackup' : 'platform']; }, get traffic() { return now().traffic; }, get equipment() { return rig.equipment; },
     /** What the learner can take, carry and use: the control unit of the crane and a radio (../carryBinding.js). */
     get hands() { return platform.carry; },
     /** The working crane, for checks and pictures; null while the vessel is not there. */

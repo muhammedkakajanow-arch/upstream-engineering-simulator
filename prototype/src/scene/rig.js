@@ -23,11 +23,23 @@ import { createSmoke, createGlow, createBeams, createWater, createWindsock } fro
 import { createCrew } from './crew.js';
 import { createVehicles, wheelTracks } from './vehicles.js';
 import { createTraffic, drillString } from '../nav/traffic.js';
+import { gateOpen, laddersOf } from '../nav/ladders.js';
+import { eyesOf, ownFigure } from './ownFigure.js';
 import { WELL_VIEW } from './subsurface.js';
 import { createPumpSection, PUMP_VIEW } from './pumpSection.js';
 import { createConsole } from './console.js';
 /** Lessons that work the desk of the driller; otherwise it follows the state of the site. */
 const DESK_LESSONS = ['cabin', 'hoist'];
+const GATE_AT = [-26, 2.77, 14.25]; // hinge of the gate at the head of the tank ladder (build_rig.py: build_access)
+/** Parts of a model that turn about a point: a group there which holds them. */
+function hinge(root, parts, at) {
+  const g = new THREE.Group();
+  g.name = 'hinge';
+  g.position.fromArray(at);
+  for (const o of parts) { o.position.sub(g.position); g.add(o); }
+  root.add(g);
+  return g;
+}
 import { CREW } from '../learn/crewCatalogue.js';
 import { decodeNavGrid, floorAt } from '../nav/navGrid.js';
 import { ONSHORE_PLACE } from '../nav/cameraDirector.js';
@@ -63,7 +75,8 @@ export function createOnshoreWorld(shell, { files, tracker }) {
   let layout = null;
   let hoist = null, flow = null, machines = null; // ropes and pipe, markers, moving parts of the machines
   const wireMat = new THREE.MeshStandardMaterial({ color: 0x3a3b3d, metalness: 0.9, roughness: 0.45 });
-  const moving = { rotary: [], shaker: [] };
+  const moving = { rotary: [], shaker: [], gate: [] };
+  let ladderGate = null, gateAt = 0; // at the head of the tank ladder (1h.5): the group and how far it is open
   const site = { layout: null, nav: null, smoke: null, glow: null, water: null, sock: null, crew: null, vehicles: null, traffic: null, pump: null, dust: null, console: null, far: null, farLoose: null };
 
   // ------------------------------------------------------------ loading (1e.1)
@@ -109,7 +122,9 @@ export function createOnshoreWorld(shell, { files, tracker }) {
         if (m && o.isMesh) rods.push({ obj: o, baseX: o.position.x, phase: (Number(m[2]) - 1) / 3 });
         if (o.isMesh && /^rotary__/.test(o.name)) moving.rotary.push(o);
         if (o.isMesh && /^shaker_deck__/.test(o.name)) moving.shaker.push(o);
+        if (o.isMesh && /^ladder_gate__/.test(o.name)) moving.gate.push(o);
       });
+      ladderGate = hinge(mainGlb.scene, moving.gate, GATE_AT);
       topDrive = new THREE.Group();
       topDrive.add(tdGlb.scene);
       rig.add(topDrive);
@@ -377,10 +392,12 @@ export function createOnshoreWorld(shell, { files, tracker }) {
   function after(view, frameDt) {
     const flowFrac = Math.min(view.flowInGpm / 480, 1), flowing = flowFrac > 0.01, underground = shell.underground;
     if (site.ready && !underground) {
-      const walker = director.mode === 'walk' ? director.walker : null, w = director.third || hands ? walker : null; // one's own body is seen while the hands work
+      const walker = director.mode === 'walk' ? director.walker : null, me = ownFigure(walker, { third: director.third, act: hands }); // one's own body is seen while the hands work
       site.traffic.step(frameDt, walker);
-      site.crew.update(clock, frameDt, w ? { x: w.x, y: w.eyeY - 1.68, z: w.z, yaw: hands && hands.yaw !== undefined ? hands.yaw : w.yaw + Math.PI, stride: w.stride, moving: w.moving, act: hands, own: !director.third } : null, camera.position, walker && !walker.ride ? [walker.x, walker.eyeY, walker.z] : null);
-      director.setLean(hands && site.crew.bodies ? site.crew.bodies.head : null);
+      gateAt = Math.max(gateOpen(walker && walker.ride), gateAt - frameDt / 0.7);
+      ladderGate.rotation.y = -1.75 * gateAt;
+      site.crew.update(clock, frameDt, me, camera.position, walker && !walker.ride ? [walker.x, walker.eyeY, walker.z] : null);
+      director.setLean(eyesOf(me, site.crew.bodies));
       site.vehicles.update(frameDt);
       site.vehicles.list.forEach((v, i) => {
         const c = Math.cos(v.yaw), sn = Math.sin(v.yaw);
@@ -414,6 +431,7 @@ export function createOnshoreWorld(shell, { files, tracker }) {
     areas: ['hs-mast', 'hs-camp'],
     get people() { return site.crew ? site.crew.people : null; },
     crewAt(id) { const c = site.crew && site.crew.people.find((p) => p.id === id); return c ? [c.pos.x, c.pos.y + 2.15, c.pos.z] : null; },
+    ladders: laddersOf('site'),
     get nav() { return site.nav; }, get equipment() { return equipment; }, get traffic() { return site.traffic; },
     /** Training on the detailed machines: load the models, start, feed { moves, effects }, stop. */
     ops: {

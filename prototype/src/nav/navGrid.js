@@ -44,7 +44,7 @@ function clipPoly(poly, axis, value, keepGreater) {
 /**
  * triangles: Float32Array / array, 9 numbers per triangle (world coordinates, m).
  * opts.ground: (x, z) => boolean, true where the flat pad (y = 0) exists.
- * opts.start: [x, z] on the ground or main deck (y = 0), seed of the reachable region.
+ * opts.start: [x, z] on the ground or main deck (y = 0), seed of the reachable region; opts.seeds: more of them, [x, y, z].
  */
 export function buildNavGrid(triangles, opts = {}) {
   const o = { ...NAV_DEFAULTS, ...opts };
@@ -147,7 +147,14 @@ export function buildNavGrid(triangles, opts = {}) {
   };
   const s0 = sj * nx + si;
   if (!safe[s0]) throw new Error('nav: the start point is not walkable');
-  visit(s0, safe[s0].reduce((best, y, k) => (Math.abs(y) < Math.abs(safe[s0][best]) ? k : best), 0));
+  const near = (c, h) => safe[c].reduce((best, y, k) => (Math.abs(y - h) < Math.abs(safe[c][best] - h) ? k : best), 0);
+  visit(s0, near(s0, 0));
+  // floors nobody reaches on foot: the landing of a ladder (./ladders.js)
+  for (const [x, y, z] of o.seeds || []) {
+    const c = Math.floor((z - o.minZ) / o.cell) * nx + Math.floor((x - o.minX) / o.cell);
+    if (!safe[c] || Math.abs(safe[c][near(c, y)] - y) > 0.2) throw new Error(`nav: no floor at ${x}, ${y}, ${z}`);
+    visit(c, near(c, y));
+  }
   for (let q = 0; q < queue.length; q += 2) {
     const c = queue[q];
     const y = safe[c][queue[q + 1]];

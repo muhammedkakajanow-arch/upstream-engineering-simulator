@@ -1,9 +1,9 @@
-// Climbing a vertical ladder, for add-ons that need it (ROADMAP D3.1). Pure logic: no DOM, no three.js.
+// Climbing a vertical ladder (ROADMAP D3.1, in the simulator since 1h.5). Pure logic: no DOM, no three.js.
 //
 // The walking grid treats a ladder as an obstacle, and that stays so. Climbing is a movement of its own:
 // startClimb() puts a "ride" on the walker, and as long as it is there the camera director lets the ride
 // move the walker instead of stepWalker() (cameraDirector.js). Where nothing calls startClimb(), walking
-// is what it always was; the simulator itself does not import this file.
+// is what it always was. The ladders of the simulator are in ./ladders.js.
 //
 // ladder: { id, foot: [x, y, z], top, out: [x, z], pitch, width, end, land: [x, z], stand: [x, z], tight }
 //   foot   middle of the ladder at the lower floor        top    height of the upper floor
@@ -45,7 +45,7 @@ export function startClimb(w, ladder, end) {
   const l = ladder, yaw = facing(l), p = l.pitch;
   const hold = (s) => [l.foot[0] + l.out[0] * CLIMB.gap, l.foot[1] + s, l.foot[2] + l.out[1] * CLIMB.gap];
   const low = p / 2, high = l.rise - p / 2; // one foot on the floor and one on the first rung; both on the highest two
-  const c = { ladder: l, phase: 'on', end: null, t: 0, s: end === 'foot' ? low : high, v: 0, way: end === 'foot' ? 1 : -1, yaw, grip: 0, rungs: 0, arm: CLIMB.arm, step };
+  const c = { ladder: l, from: end, phase: 'on', end: null, t: 0, s: end === 'foot' ? low : high, v: 0, way: end === 'foot' ? 1 : -1, yaw, grip: 0, rungs: 0, arm: CLIMB.arm, step };
   const here = { at: [w.x, w.y, w.z], body: w.yaw };
   const [lx, lz] = l.land, [hx, , hz] = hold(0);
   let keys = end === 'foot'

@@ -190,7 +190,7 @@ def vessel_v(a, x, z, y, h, r, col, seg=20, deck=None, ladder=1):
         p, q = pts[gap], pts[(gap + 1) % n]
         m = ((p[0] + q[0]) / 2, (p[1] + q[1]) / 2)
         out = Vector((m[0] - x, 0, m[1] - z)).normalized()
-        site.ladder(a, (m[0] + out.x * 0.1, y, m[1] + out.z * 0.1), (m[0] + out.x * 0.1, yy + 1.0, m[1] + out.z * 0.1), tuple(out))
+        site.ladder(a, (m[0] + out.x * 0.1, y, m[1] + out.z * 0.1), (m[0] + out.x * 0.1, yy + 1.0, m[1] + out.z * 0.1), tuple(out), landing=yy)
 
 
 def esd(x, y, z, yaw=0.0, s=1.0):
