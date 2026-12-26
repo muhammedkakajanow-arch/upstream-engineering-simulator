@@ -137,7 +137,8 @@ Priority 1 — fundamental defects
 - [x] 1h.3b Positioning exercise: bring the rig beside the platform, legs down, test the ground, raise the hull, extend the cantilever, move the drill floor over the selected slot, lock it. Learn, two guided lessons, practice and assessment.
 
 Priority 2 — physical interaction
-- [ ] 1h.4 Hands-on operation: reach, press, turn and pull; portable control unit and radio in the hand; the machine models of `src/ops` answer.
+- [x] 1h.4a Hands on the mud pumps: walk there, turn wheels, move levers, open the flap, press buttons; every action is a command of the existing machine model. All lessons of the pump on foot, phone and desktop.
+- [ ] 1h.4b The other machines on land and at sea; portable control unit and radio as real objects: take, hold, use, hang back.
 
 Priority 3 — human realism
 - [x] 1h.5a People with a skeleton on all installations: bodies, faces, hands, workwear and PPE; walking and stairs without sliding, work with both hands, tools, radio; the player's figure in the view from behind. Came before 1h.4, because a hand that presses a button needs a body.
