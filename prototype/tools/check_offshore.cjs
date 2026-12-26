@@ -1,9 +1,9 @@
 // Browser check of what can be done in the offshore environment (ROADMAP 1g.2 onwards).
 //   npm run build && node tools/check_offshore.cjs [phone|desktop] [shots-dir]
 // The parts can run side by side: PART=dive, PART=back, PART=walk, PART=platform, PART=vessel, PART=bridge, PART=places,
-// PART=search, PART=learn, PART=lift, PART=repair, PART=low, PART=medium, PART=high (default: all).
+// PART=search, PART=learn, PART=tours, PART=games, PART=lift, PART=repair, PART=low, PART=medium, PART=high (default: all).
 const { start, ok, parts: chosen, failed } = require('./check_kit.cjs');
-const parts = chosen('dive,back,walk,platform,vessel,bridge,places,search,learn,lift,repair,low,medium,high');
+const parts = chosen('dive,back,walk,platform,vessel,bridge,places,search,learn,tours,games,lift,repair,low,medium,high');
 
 (async () => {
   const { open, close } = await start();
@@ -81,7 +81,7 @@ const parts = chosen('dive,back,walk,platform,vessel,bridge,places,search,learn,
     await t.p.waitForTimeout(900);
     let a = await on();
     ok('on a deck, not on the sea', a.at[1] > -7.5 && a.at[1] < 17, a);
-    const map = await t.p.evaluate(() => { const m = document.getElementById('miniMap'), q = (u, v) => [...m.getContext('2d').getImageData(Math.floor(m.width * u), Math.floor(m.height * v), 1, 1).data].slice(0, 3); return { shown: m.getClientRects().length > 0, sea: q(0.02, 0.02), deck: q(0.31, 0.08) }; });
+    const map = await t.p.evaluate(() => { const m = document.getElementById('miniMap'), g = window.__USE_APP.scene.nav, q = (u, v) => [...m.getContext('2d').getImageData(Math.floor(m.width * u), Math.floor(m.height * v), 1, 1).data].slice(0, 3); return { shown: m.getClientRects().length > 0, sea: q(0.02, 0.02), deck: q((47 - g.minX) / (g.nx * g.cell), (-26 - g.minZ) / (g.nz * g.cell)) }; });
     ok('the map tells the sea from the deck', map.shown && map.sea[2] > map.sea[0] * 3 && map.deck.join() !== map.sea.join(), map);
     await t.shot('walk');
     // over the deck, then against the rail: always on board
@@ -310,8 +310,8 @@ const parts = chosen('dive,back,walk,platform,vessel,bridge,places,search,learn,
     ok('no errors in the search', errorsOf().length === 0, errorsOf());
     await t.end();
   }
-  if (parts.includes('learn')) { // tours, game and self-check (1g.6b)
-    let slow = true;
+  for (const lesson of ['learn', 'tours', 'games'].filter((x) => parts.includes(x))) { // tours, game and self-check (1g.6b)
+    let slow = lesson === 'learn', v, bad;
     t = await open({ 'platform_main': () => (slow ? 'stall' : null) }, { 'use.environment': 'offshore' });
     const ev = (f, a) => t.p.evaluate(f, a);
     const E = () => ev(() => {
@@ -332,7 +332,8 @@ const parts = chosen('dive,back,walk,platform,vessel,bridge,places,search,learn,
       return !out[0].behind && cx > 0 && cx < innerWidth && cy > 60 && cy < innerHeight && !(cx > s.left && cx < s.right && cy > s.top && cy < s.bottom);
     });
     await t.ready('offshore');
-    let v = await t.state();
+    if (lesson === 'learn') {
+    v = await t.state();
     ok('the start page offers lessons, practice and the self-check', v.starts.join() === 'explore,sea-tour,sea-mud,oil-path,geology,bit,lift,game,quiz' && v.wide <= 0, v);
     await t.shot('learn-home');
     await t.p.click('[data-start="oil-path"]');
@@ -349,6 +350,7 @@ const parts = chosen('dive,back,walk,platform,vessel,bridge,places,search,learn,
     ok('it begins by itself as soon as the platform is there, under water', await t.until(() => { const s = window.__USE_APP.scene, x = window.__USE_APP.explore.state; return s.station === 'platform' && s.diving && x.tour && x.tour.tourId === 'oil-path'; }), await E());
     await t.p.waitForTimeout(700);
     await t.shot('tour-oil');
+    }
     const walkThrough = async (id, n) => {
       const bad = [];
       for (let i = 0; i < n; i++) {
@@ -363,19 +365,22 @@ const parts = chosen('dive,back,walk,platform,vessel,bridge,places,search,learn,
       return bad;
     };
     const shotAt = ['oil-path3', 'oil-path10', 'sea-tour1', 'sea-tour8', 'sea-tour12', 'sea-mud0', 'sea-mud4', 'sea-mud6'];
-    let bad = await walkThrough('oil-path', 12);
+    if (lesson === 'learn') {
+    bad = await walkThrough('oil-path', 12);
     ok('every stop of the way of oil and gas is in the picture', bad.length === 0, bad);
     ok('the end of the tour is above the water and leads to the exercise', await t.until(() => !window.__USE_APP.scene.diving) && await press('Put'), await E());
     const order = async () => { const task = await ev(() => { const o = window.__USE_APP.explore.state.order; return o && o.solution.map((id) => o.cards.find((c) => c.id === id).title); }); for (const x of task || []) await ev((y) => { [...document.querySelectorAll('.pick')].find((b) => b.textContent.replace(/^\d*/, '') === y).click(); }, x); return Boolean(task); };
     ok('the order can be put together', await order() && await press('Check') && /goes|pressure|shore/.test(await ev(() => document.querySelector('.feedback.ok').textContent)), await E());
     await t.shot('order');
     await press('Done');
+    }
 
-    await ev(() => window.__USE_APP.explore.run('go to the drilling rig'));
-    await t.until(() => window.__USE_APP.scene.station === 'rig');
+    if (lesson === 'tours') {
+    await t.until(() => window.__USE_APP.scene.stations.platform, 60000);
+    await t.p.click('[data-start="explore"]');
     await t.p.waitForTimeout(400);
     await ev(() => window.__USE_APP.explore.run('start the tour'));
-    bad = await walkThrough('sea-tour', 14);
+    bad = await walkThrough('sea-tour', 16);
     ok('the tour of both installations changes over by itself and shows every stop', bad.length === 0, bad);
     v = await E();
     ok('it ends with the next tour', v.view === 'tour' && v.buttons.some((x) => /oil and gas/i.test(x)) && await t.until(() => !window.__USE_APP.scene.diving), v);
@@ -395,7 +400,11 @@ const parts = chosen('dive,back,walk,platform,vessel,bridge,places,search,learn,
     await t.p.waitForTimeout(500);
     v = await E();
     ok('and starts there', v.tour === 'oil-path' && v.stop === 3, v);
+    }
 
+    if (lesson === 'games') {
+    await t.until(() => window.__USE_APP.scene.stations.platform, 60000);
+    await t.p.click('[data-start="explore"]');
     for (const at of ['platform', 'rig']) {
       await ev((x) => window.__USE_APP.explore.run(x === 'rig' ? 'go to the drilling rig' : 'go to the platform'), at);
       await t.until((x) => window.__USE_APP.scene.station === x, 9000, at);
@@ -435,7 +444,8 @@ const parts = chosen('dive,back,walk,platform,vessel,bridge,places,search,learn,
     ok('the self-check asks on the right installation', wrongPlace.length === 0, wrongPlace);
     ok('and counts ten right answers, in Russian', v.view === 'summary' && /10 из 10/.test(v.title) && kinds.size === 4 && !v.raw, { v, kinds: [...kinds] });
     await t.shot('summary');
-    ok('no errors in the lessons', errorsOf().length === 0, errorsOf());
+    }
+    ok('no errors in the lessons: ' + lesson, errorsOf().length === 0, errorsOf());
     await t.end();
   }
   if (parts.includes('lift')) { // the lifting exercise beside the platform (1g.5b)

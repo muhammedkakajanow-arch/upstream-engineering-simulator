@@ -36,6 +36,7 @@ src/scene/shell.js            the stage: renderer, camera, light, time of day, s
 src/scene/rig.js              onshore world  (in the main program file)
 src/scene/offshore/index.js   offshore world (own program file, fetched on demand)
 src/scene/offshore/jackup.js  the drilling rig: machines, light, people, motion
+src/scene/offshore/wellhead.js the wellhead platform under the derrick, and the bridge (1h.3)
 src/scene/offshore/platform.js the production platform: light, people, flame
 src/scene/offshore/vessel.js  the supply vessel; vesselMotion.js: how it rides the waves (pure logic)
 src/scene/offshore/cranes.js  pedestal cranes and ropes; cranePose.js: their geometry (pure logic); lifting.js: a load on its way
@@ -44,7 +45,7 @@ src/ops/modules/crane.js      the lifting exercise: model, lessons, refusals (in
 src/learn/offshoreCatalogue.js places of the offshore environment, same structure as the land catalogue
 src/scene/hoist.js, mudFlow.js, machineDrive.js   ropes, mud markers, moving machines: used by both rigs
 public/assets3d/offshore/     offshore models
-tools/blender/build_jackup.py, build_platform.py, build_vessel.py  generators of the models
+tools/blender/build_jackup.py, build_wellhead.py, build_platform.py, build_vessel.py  generators of the models
 tools/check_environments.cjs  browser check of everything in sections 3 and 4
 ```
 
@@ -182,7 +183,7 @@ Checks: `test/jackup.test.js` (21), `tools/check_offshore.cjs` (now with a walk:
 ![On the phone: overview, walk past the driller's cabin, pump room in the hull](offshore-1g/1g3-phone.jpg)
 
 ### 1g.4 Fixed production platform
-Both installations stand in one sea, about 180 m apart. The visitor is at one of them, the *station*; a pair of buttons at the top (*Drilling rig* / *Production platform*) leads to the other.
+Both installations stand in one sea, about 180 m apart (since 1h.3 they stand side by side, see `MODERNIZATION-1h.md`, section 4). The visitor is at one of them, the *station*; a pair of buttons at the top (*Drilling rig* / *Production platform*) leads to the other.
 A station has its own overview, walking grid, lamps, mini-map, sounds and depth marks. Of the other installation only the outside is drawn.
 
 | Part | File | How |
