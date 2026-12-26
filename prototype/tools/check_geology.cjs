@@ -30,9 +30,27 @@ const ok = (name, cond, info) => { if (!cond) failed += 1; console.log((cond ? '
 
   // ---- the block
   if (sea) await p.waitForFunction(() => window.__USE_APP.scene.environment === 'offshore');
+  // the way in from the running simulator is in sight, large enough for a finger, and leads there (1h.2)
+  const seen = () => ev(() => { const b = document.getElementById('xGeo'), r = b.getBoundingClientRect(), top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { hidden: b.hidden, w: Math.round(r.width), h: Math.round(r.height), free: b.contains(top), text: b.textContent }; });
+  await ev(() => document.querySelector('[data-start=explore]').click());
+  const way = await seen();
+  ok('the running simulator shows the way to the geology', !way.hidden && way.free && way.h >= 44 && way.w >= 90 && /Geology|Геология/.test(way.text), way);
+  await shot('geo-way-in');
+  await ev(() => document.getElementById('xWalk').click());
+  await p.waitForFunction(() => window.__USE_APP.scene.director.mode === 'walk', null, { timeout: 20000 });
+  await p.waitForTimeout(500);
+  const foot = await seen();
+  ok('on foot as well', !foot.hidden && foot.free, foot);
+  await shot('geo-way-in-on-foot');
+  await ev(() => document.getElementById('xGeo').click());
+  ok('it opens the block', (await stage('geo')) && (await ev(() => document.getElementById('xGeo').hidden)));
+  ok('four files are fetched', late.length === 4, late);
+  await ev(() => document.getElementById('sheetClose').click());
+  await p.waitForFunction(() => window.__USE_APP.scene.stage === 'surface');
+  await ev(() => document.getElementById('xHome').click());
   await ev(() => document.querySelector('[data-start=geology]').click());
   ok('the start screen opens the block', await stage('geo'));
-  ok('four files are fetched', late.length === 4, late);
+  ok('nothing is fetched twice', late.length === 4, late);
   await shot('geo-block');
   if (sea) {
     const w = await ev(() => { const a = window.__USE_APP, m = a.scene.geo.now.groups.geo.getObjectByName('water'); return { there: Boolean(m && m.visible), high: m && m.scale.y, labels: [...document.querySelectorAll('.geo-label')].map((e) => e.textContent), title: document.querySelector('#sheetBody h2').textContent, first: document.querySelector('[data-rock=alluvium]').textContent }; });
@@ -112,9 +130,47 @@ const ok = (name, cond, info) => { if (!cond) failed += 1; console.log((cond ? '
   ok('the well panel draws rocks and curves', log.colors > 50 && log.rows === 12 && log.md === 1100, log);
   await shot('geo-well');
 
-  // ---- the bit
+  await ev(() => document.querySelector('#sheetBody .row .act').click()); // ride down from here
+  const at0 = (await state()).md;
+  await ev(() => { for (let i = 0; i < 20; i++) window.__USE_APP.explore.geology.frame(0.05); });
+  const rode = await state();
+  ok('the ride goes down the well', rode.dive && rode.md > at0 + 60, [at0, rode.md]);
+  await ev(() => document.querySelector('#sheetBody .row .act').click());
+  ok('and can be stopped', !(await state()).dive);
+  await slide(0, 1100);
+
+  // ---- the well from inside (1h.2)
   await ev(() => document.querySelector('#sheetActions .main').click());
-  ok('drilling opens from the well', await stage('bit'));
+  ok('the well can be looked at from inside', await stage('well'));
+  const hole = () => ev(() => { const a = window.__USE_APP, w = a.scene.well; return { md: a.explore.geology.state.md, depth: w.depth, bit: w.bitDepth, y: w.sizes.bitBottom, cased: w.sizes.cased, dig: a.explore.geology.state.dig, on: document.querySelector('#underBar [aria-pressed=true]').dataset.level, note: document.querySelector('#underBar p').textContent, names: [...document.querySelectorAll('button.geo-label')].filter((e) => e.style.visibility !== 'hidden').length, event: (document.querySelector('.event:not([hidden])') || { textContent: '' }).textContent }; });
+  await p.waitForTimeout(400);
+  const h1 = await hole();
+  ok('it stands at the depth of the block and says that it is not to scale', h1.md === 1100 && h1.depth === 1100 && h1.on === 'hole' && /scale|масштаб/.test(h1.note) && h1.names >= 4, h1);
+  await shot('hole');
+  for (const id of ['casing', 'cement', 'open', 'pipe', 'collars', 'bit', 'annulus', 'mud', 'cuttings']) {
+    await ev((n) => document.querySelector(`[data-part=${n}]`).click(), id);
+    const v = await ev(() => [document.querySelector('#sheetBody .live p + p').textContent.length, window.__USE_APP.explore.geology.state.part]);
+    if (v[0] < 40 || v[1] !== id) ok('part ' + id, false, v);
+  }
+  ok('every part is explained', true);
+  await shot('hole-part');
+  await slide(0, 740);
+  const h2 = await hole();
+  ok('higher up there is no casing yet', !h2.cased && h2.y > h1.y + 4, h2);
+  await ev(() => document.querySelector('[data-part=casing]').click());
+  ok('which is said when it is asked for', /[Cc]asing|колонны/.test((await hole()).event), await hole());
+  await ev(() => document.querySelector('#sheetActions .main').click());
+  await ev(() => { for (let i = 0; i < 200; i++) window.__USE_APP.explore.geology.frame(0.05); });
+  await p.waitForTimeout(400);
+  const h3 = await hole();
+  ok('drilling goes deeper and the casing is run', h3.dig && h3.md > 850 && h3.cased && h3.y < h2.y - 1 && h3.names >= 3, h3);
+  await shot('hole-drilled');
+  await slide(0, 1100);
+  ok('the slider stops the drilling', !(await hole()).dig);
+
+  // ---- the bit
+  await ev(() => document.querySelector('#underBar [data-level=bit]').click());
+  ok('the switch leads on to the bit', await stage('bit'));
   const drill = () => ev(() => { const g = window.__USE_APP.explore.geology, d = g.drill; return { md: d.md, running: d.running, lifted: d.lifted, bit: d.bit, waiting: g.state.waiting, event: (document.querySelector('.event:not([hidden])') || { textContent: '' }).textContent }; });
   const act = (n) => ev((i) => document.querySelectorAll('#sheetActions .act')[i].click(), n);
   const pass = (s) => ev((t) => { const g = window.__USE_APP.explore.geology; for (let i = 0; i < t * 20; i++) g.frame(0.05); }, s);
@@ -167,6 +223,8 @@ const ok = (name, cond, info) => { if (!cond) failed += 1; console.log((cond ? '
   const wide = await ev(() => { const s = document.getElementById('sheet'); return [s.scrollWidth <= s.clientWidth + 1, document.documentElement.scrollWidth <= innerWidth, [...document.querySelectorAll('#sheetActions .act')].every((x) => x.scrollWidth <= x.clientWidth + 1)]; });
   ok('nothing is wider than the screen', wide.every(Boolean), wide);
   // ---- back
+  await ev(() => document.querySelector('#underBar [data-level=block]').click());
+  ok('and back to the region, at the same depth', (await stage('geo')) && (await state()).tab === 'well', await state());
   await ev(() => document.getElementById('sheetClose').click());
   const back = await p.waitForFunction(() => window.__USE_APP.scene.stage === 'surface' && !window.__USE_APP.explore.geology.running, null, { timeout: 20000 }).then(() => true, () => false);
   ok('closing leads back to the surface', back);
@@ -195,6 +253,13 @@ const ok = (name, cond, info) => { if (!cond) failed += 1; console.log((cond ? '
     const land = await ev(() => { const a = window.__USE_APP, g = a.scene.geo.now; return { water: Boolean(g.groups.geo.getObjectByName('water')), level: g.block.state.level, shown: a.explore.geology.state.level, title: document.querySelector('#sheetBody h2').textContent }; });
     ok('on land the block has no sea and is whole again', !land.water && land.level === 0 && land.shown === 0 && !/seabed|дном/.test(land.title), land);
   }
+  await ev((id) => window.__USE_APP.explore.openItem(id), 'hs-wellhead');
+  await ev(() => [...document.querySelectorAll('#sheetActions .act')].find((b) => /inside|изнутри/.test(b.textContent)).click());
+  ok('the card of the wellhead leads into the well', await stage('well'));
+  await ev((id) => window.__USE_APP.explore.openItem(id), 'hs-annulus');
+  await p.waitForTimeout(500);
+  ok('the plain view of the tours is whole again', await ev(() => { const s = window.__USE_APP.scene; return s.stage === 'well' && s.well.run === null && s.well.depth === s.well.bitDepth && s.well.sizes.cased && !document.getElementById('wellLabels').hidden && document.getElementById('underBar').hidden; }));
+  await shot('well-tour');
   await ev((id) => window.__USE_APP.explore.openItem(id), 'hs-bit');
   ok('a card of the site ends the geology', !(await ev(() => window.__USE_APP.explore.geology.running)));
   ok('no missing text', (await ev(() => [...window.__USE_APP.i18n.missing])).length === 0);

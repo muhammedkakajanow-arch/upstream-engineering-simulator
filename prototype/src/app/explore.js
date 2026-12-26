@@ -20,7 +20,7 @@ import { statusText } from '../voice/voice.js';
 import { CHOICES, storeChoice } from '../core/quality.js';
 import { nextTime } from '../scene/timeOfDay.js';
 import { fxUniforms } from '../scene/worldFx.js';
-import { WELL_LABELS } from '../scene/subsurface.js';
+import { WELL_LABELS, WELL_VIEW } from '../scene/subsurface.js';
 import { PUMP_ANCHORS } from '../scene/pumpSection.js';
 import { PUMP_PARTS, STAGES, WORN, TRIPLEX, PUMP_NOTE } from '../learn/pumpSection.js';
 import { createTrainingUi } from './training.js';
@@ -157,8 +157,8 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     if (!scene || !item) return;
     if (item.underground) {
       const inWell = scene.stage === 'well';
-      const go = () => { const w = scene.WELL_VIEW; director.flyTo(item.id === 'hs-bit' ? { pos: [4.5, -25.4, 10.5], target: [0, -27.2, 0] } : { pos: [5.5, -12.5, 13], target: [0, -14.5, 0] }, fly(seconds)); void w; };
-      if (!inWell) fade(() => { scene.setUnderground(true); director.flyTo(scene.WELL_VIEW, 0); go(); });
+      const go = () => { director.flyTo(item.id === 'hs-bit' ? { pos: [4.5, -25.4, 10.5], target: [0, -27.2, 0] } : { pos: [5.5, -12.5, 13], target: [0, -14.5, 0] }, fly(seconds)); };
+      if (!inWell) fade(() => { scene.setUnderground(true); director.flyTo(WELL_VIEW, 0); go(); });
       else go();
       return;
     }
@@ -190,7 +190,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
       h('div', { class: 'links' }, item.connects.map((c) => h('button', { type: 'button', class: 'link', onclick: () => openItem(c.to) }, icon('next'), h('span', {}, h('b', {}, byId.get(c.to).title), c.how)))),
       onTours(id),
       h('p', { class: 'note' }, CLASS_NOTE), h('p', { class: 'progress' }, ui('card.progress', { n: v.viewed, total: v.total })),
-    ], [training && getMode() === 'explore' && training.canOperate(id) ? btn(ui('card.train'), () => training.openMenu(training.moduleFor(id).id, id), 'main', 'gear') : null, btn(ui('card.show'), () => lookAt(item), training && training.canOperate(id) ? '' : 'main', 'target'), LIVE[id] && LIVE[id].pumps && getMode() === 'explore' ? btn(ui('card.inside'), () => openPump(), '', 'eye') : null, ROOMS[id] && getMode() === 'explore' ? btn(ui('card.enter'), () => goInside(id), '', 'walk') : null, listen, getMode() !== 'explore' || !content.rock[id] ? null : content.rock[id] === 'bit' ? btn(ui('card.rock'), () => geology.openDrill(), 'main', 'eye') : btn(ui('card.below'), () => geology.openBlock(content.rock[id]), '', 'eye'), canWalkTo(item) && !ROOMS[id] ? btn(ui('card.walk'), () => walkTo(item), '', 'walk') : null], () => openItem(id, { fly: false, speak: false }));
+    ], [training && getMode() === 'explore' && training.canOperate(id) ? btn(ui('card.train'), () => training.openMenu(training.moduleFor(id).id, id), 'main', 'gear') : null, btn(ui('card.show'), () => lookAt(item), training && training.canOperate(id) ? '' : 'main', 'target'), LIVE[id] && LIVE[id].pumps && getMode() === 'explore' ? btn(ui('card.inside'), () => openPump(), '', 'eye') : null, ROOMS[id] && getMode() === 'explore' ? btn(ui('card.enter'), () => goInside(id), '', 'walk') : null, listen, getMode() !== 'explore' || !content.rock[id] ? null : content.rock[id] === 'bit' ? btn(ui('card.rock'), () => geology.openDrill(), 'main', 'eye') : content.rock[id] === 'hole' ? btn(ui('card.hole'), () => geology.openHole(null, { zoom: 'whole' }), '', 'layers') : btn(ui('card.below'), () => geology.openBlock(content.rock[id]), '', 'eye'), canWalkTo(item) && !ROOMS[id] ? btn(ui('card.walk'), () => walkTo(item), '', 'walk') : null], () => openItem(id, { fly: false, speak: false }));
     if (S.live.length) updateLive();
     mark(item);
     layer.sync();
@@ -569,7 +569,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
       case 'walk': setWalk(true); break;
       case 'lang-en': case 'lang-ru': setLang(r.intent.slice(5)); break;
       case 'console': training.start('cabin', 'console', 'hs-driller-cabin'); break;
-      case 'geology': if (r.value === 'bit') geology.openDrill(); else if (r.value === 'core') geology.openCore(); else if (r.value === 'block' || r.value === 'well') geology.openBlock(r.value === 'well' ? 'well' : 'rocks'); else geology.openShape(r.value); break;
+      case 'geology': if (r.value === 'bit') geology.openDrill(); else if (r.value === 'hole') geology.openHole(); else if (r.value === 'core') geology.openCore(); else if (r.value === 'block' || r.value === 'well') geology.openBlock(r.value === 'well' ? 'well' : 'rocks'); else geology.openShape(r.value); break;
       case 'operate': if (r.value === 'none') openItem(r.itemId, { speak: false }); else training.openMenu(training.moduleFor(r.itemId).id, r.itemId); speak(); break;
       case 'overview': setWalk(false); director.overview(fly(1.8)); break;
       case 'station': if (scene.stations[r.value]) goTo(r.value); else toast(ui('station.wait')); break;
@@ -850,6 +850,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
   }
   on('xThird', () => setThird(!director.third));
   on('xNext', () => { if (S.tour) advance(); else if (content.tours.length) startTour(content.tours[0]); });
+  on('xGeo', () => geology.openBlock());
   on('xInspect', () => { if (S.near) openItem(S.near.id); });
   for (const el of document.querySelectorAll('[data-start]')) el.addEventListener('click', () => {
     const w = el.dataset.start;
@@ -862,6 +863,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     if (w === 'lift') training.openMenu('crane');
     if (w === 'geology') geology.openBlock();
     if (w === 'bit') geology.openDrill();
+    if (w === 'hole') geology.openHole();
   });
 
   function enter() {
@@ -899,6 +901,8 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     setIcon('xDive', scene.diving ? 'surface' : 'dive');
     $('dock').classList.toggle('six', ['xDive', 'xWalk', 'xNext'].every((id) => !$(id).hidden)); // three words beside the three icons
     syncStations();
+    setIcon('xGeo', 'layers');
+    $('xGeo').hidden = Boolean(S.tour || S.game || S.quiz || S.order || scene.underground || /^(pump|ops|geo)/.test(S.view));
     const under = Boolean(geology && geology.running);
     $('xTime').disabled = under;
     $('xAll').lastChild.textContent = under ? t('geology.again') : ui('wholeSite');
@@ -912,7 +916,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
   // markers per situation: without labels in the easy game, none in the harder game and the quiz
   layer.setFilter((item, p) => {
     if (!scene) return false;
-    if (scene.underground) return scene.stage === 'well' && Boolean(item.underground);
+    if (scene.underground) return scene.stage === 'well' && Boolean(item.underground) && !(geology && geology.running);
     if (item.underground || Boolean(item.wet) !== Boolean(scene.diving)) return false;
     if (S.quiz) return false;
     if (S.game) return S.game.level === 'easy' && item.priority < 3;
@@ -931,7 +935,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     const sh = sheet.hidden ? null : sheet.getBoundingClientRect();
     const ex = document.body.dataset.step === 'explore';
     const dock = ex ? $('dock').getBoundingClientRect() : null;
-    const bar = rect(stationBar), top = bar && ex ? bar.bottom : $('banner').getBoundingClientRect().bottom;
+    const bar = rect(stationBar) || ($('underBar').hidden ? null : rect($('underBar').lastElementChild)), way = rect($('xGeo')), top = bar && ex ? bar.bottom : $('banner').getBoundingClientRect().bottom;
     const f = { left: 0, top, right: W, bottom: H };
     for (const r of [panel, sh]) {
       if (!r) continue;
@@ -951,7 +955,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     document.body.classList.toggle('sheet-open', Boolean(sh));
     document.documentElement.style.setProperty('--free-x', Math.round((f.left + f.right) / 2) + 'px');
     const hudR = rect($('taskHud'));
-    layer.setBlockers([panel, sh, dock, hudR, ex ? $('topBar').getBoundingClientRect() : null, ex ? bar : null]);
+    layer.setBlockers([panel, sh, dock, hudR, ex ? $('topBar').getBoundingClientRect() : null, ex ? bar : null, ex ? way : null]);
   }
   window.addEventListener('resize', () => requestAnimationFrame(layout));
 
@@ -1032,7 +1036,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
       const c = director.controls.object.position;
       ambience.update({ pos: c.toArray(), strokes: s.strokes, stride: director.walker ? director.walker.stride : 0, walking: director.mode === 'walk' && director.walker.moving, underground: scene.underground || scene.diving, sea: content.sea === undefined ? null : content.sea, machines: content.machines });
     }
-    for (const [box, name] of [['wellLabels', 'well'], ['pumpLabels', 'pump']]) if ($(box).hidden === (scene.stage === name)) $(box).hidden = scene.stage !== name;
+    for (const [box, on] of [['wellLabels', scene.stage === 'well' && !geology.running], ['pumpLabels', scene.stage === 'pump']]) if ($(box).hidden === on) $(box).hidden = !on;
     if ($('seaLabels').hidden === scene.diving || (scene.diving && marksOf !== scene.station)) { $('seaLabels').hidden = !scene.diving; drawMarks(); }
     if (scene.diving) placeText(seaEls, seaPts, seaOut);
     layer.setTexts(scene.diving ? seaEls : []);
@@ -1061,6 +1065,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     wellEls.forEach((el, i) => { el.textContent = t('scene.well.' + WELL_LABELS[i][3]); });
     pumpLabels.forEach((el, i) => { el.textContent = PUMP_PARTS[i].name; });
     if (scene) drawMarks();
+    geology.drawBar();
     S.pumpWas = '';
     if (S.near) $('xInspect').lastChild.textContent = S.near.label;
     const top = body.scrollTop, open = Boolean(body.querySelector('details[open]'));

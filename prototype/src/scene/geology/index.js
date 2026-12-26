@@ -1,6 +1,7 @@
 // The three geological stages of the scene, loaded when first needed (ROADMAP 1f): 'geo' the block
 // below the rig, 'bit' the bottom of the hole, 'core' samples. Presentation only: rocks, depths and
-// the state of the bit come from src/geo. At sea (1g.7) the same block has water on top.
+// the state of the bit come from src/geo. At sea (1g.7) the same block has water on top. The fourth
+// view, 'well', is ../subsurface.js: it gets its rock from here (1h.2).
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { fetchAsset } from '../../core/fetchAsset.js';
@@ -11,6 +12,7 @@ import { BLOCK_VIEWS, createBlockView } from './blockView.js';
 import { BIT_VIEWS, createBitView } from './bitView.js';
 import { CORE_VIEWS, createCoreView } from './coreView.js';
 import { SEA_VIEWS, WATER, createSeaPlace } from './sea.js';
+import { createWellRock } from './wellRock.js';
 
 // picture size per rock, relief and second layer of detail, cells of the block, chips behind the bit and in the dish
 export const GEO_TIERS = {
@@ -24,6 +26,7 @@ export const GEO_REACH = {
   geo: { minY: -48, near: 9, far: 170, side: 1.45, polar: [0.35, Math.PI * 0.6] },
   bit: { minY: -2, near: 4.6, far: 30, side: 0.95, polar: [0.55, Math.PI * 0.56] },
   core: { minY: 0, near: 2.6, far: 24, side: 1.3, polar: [0.15, 1.35] },
+  well: { minY: -35, near: 3.4, far: 120, side: 0.95, polar: [0.7, Math.PI * 0.6] },
 };
 
 export async function createGeologyScene({ tier = 'medium', anisotropy = 4, sea = false } = {}) {
@@ -49,7 +52,7 @@ export async function createGeologyScene({ tier = 'medium', anisotropy = 4, sea 
   let drill = null;
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
   return {
-    groups, block, bit, core, water: sea ? WATER : 0, atlas: pictures.small, views: { geo: sea ? { ...BLOCK_VIEWS, ...SEA_VIEWS } : BLOCK_VIEWS, bit: BIT_VIEWS, core: CORE_VIEWS },
+    groups, block, bit, core, wellRock: createWellRock({ rocks, rich: T.rich }), water: sea ? WATER : 0, atlas: pictures.small, views: { geo: sea ? { ...BLOCK_VIEWS, ...SEA_VIEWS } : BLOCK_VIEWS, bit: BIT_VIEWS, core: CORE_VIEWS },
     /** State of src/geo/drill.js that the bit shows. */
     setDrill(s) { drill = s; bit.reset(); },
     show(stage) { for (const [id, g] of Object.entries(groups)) g.visible = id === stage; },

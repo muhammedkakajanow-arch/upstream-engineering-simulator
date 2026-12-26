@@ -64,7 +64,7 @@ describe('pictures and models', () => {
     expect(Object.keys(GEO_TIERS)).toEqual(Object.keys(QUALITY_TIERS));
     const list = Object.values(GEO_TIERS);
     for (let i = 1; i < list.length; i++) { expect(list[i].chips).toBeLessThan(list[i - 1].chips); expect(list[i].cells[0]).toBeLessThan(list[i - 1].cells[0]); expect(list[i].tile).toBeLessThanOrEqual(list[i - 1].tile); }
-    expect(Object.keys(GEO_REACH)).toEqual(['geo', 'bit', 'core']);
+    expect(Object.keys(GEO_REACH)).toEqual(['geo', 'bit', 'core', 'well']);
   });
   it('are not part of the start', () => {
     for (const id of ['onshore', 'offshore']) for (const f of ON_DEMAND) expect(planOf(id).files).not.toContain(f);

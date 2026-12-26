@@ -132,7 +132,7 @@ One item per PR; a green PR may be merged into `develop` and the next item start
 
 Priority 1 — fundamental defects
 - [x] 1h.1 Collision: player, people, vehicles, loads on a crane and small things that were not in the walking grid; vehicles stop, people go around.
-- [ ] 1h.2 Geology that is easy to find and visible in the main simulator, onshore and offshore; block and wellbore cutaway clearly told apart.
+- [x] 1h.2 Geology that is easy to find and visible in the main simulator, onshore and offshore; block and wellbore cutaway clearly told apart.
 - [ ] 1h.3 Jack-up beside the fixed platform: cantilever over the platform, drilling package and string in line with the selected well slot; positioning exercise.
 
 Priority 2 — physical interaction

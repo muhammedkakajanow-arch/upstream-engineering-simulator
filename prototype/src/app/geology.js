@@ -5,14 +5,18 @@
 import { h, icon } from '../ui/dom.js';
 import { t, has, getLang } from '../i18n/i18n.js';
 import { BLOCK, INTERVALS, TRACKS, UNITS, WELL_LENGTH, intervalAt, logAt, wellAt } from '../geo/model.js';
-import { DRILL, advanceDrill, beforeNext, createDrill, drillView, jumpTo, setBit, setLifted, setRunning, windowAt } from '../geo/drill.js';
+import { DRILL, advanceDrill, beforeNext, createDrill, drillView, jumpTo, paceAt, setBit, setLifted, setRunning, windowAt } from '../geo/drill.js';
 import { shuffle } from '../learn/rng.js';
 import { WATER_DEPTH } from '../scene/offshore/layout.js';
+import { PARTS, SHOE, WELL as TUBE, WELL_VIEW, mdAt, yAt } from '../scene/subsurface.js';
 
 export const SHAPES = ['anticline', 'syncline', 'fault', 'unconformity', 'trap'];
 const TABS = ['rocks', 'shapes', 'well'];
 const DRAW_EVERY = 0.15; // s between two updates of the numbers
 const CUT_STEP = 20;
+// the four views below the ground, from the widest to the closest: name of the text and stage of the scene
+export const LEVELS = [['block', 'geo'], ['hole', 'well'], ['bit', 'bit'], ['core', 'core']];
+const DIVE = 95, DIG = 26; // metres along the hole per second: the ride down the well, drilling in the view from inside
 /** Word for a relative value 0 .. 1. */
 export const levelOf = (v) => (v < 0.06 ? 'none' : v < 0.35 ? 'low' : v < 0.65 ? 'medium' : 'high');
 /** Shows as many labels as fit without covering each other; the first ones in the list win. */
@@ -37,7 +41,7 @@ export function createGeologyUi({ scene, show, btn, voice, fade, enter, prepare,
   const metres = (n, digits = 0) => tr('metres', { n: n.toFixed(digits) });
   const $ = (id) => document.getElementById(id);
   const director = scene.director;
-  const R = { on: false, token: 0, tab: 'rocks', unit: -1, tapped: null, shape: null, md: INTERVALS[3].to - DRILL.before, view: 'whole', level: 0, cut: 0, k: 0, quiz: null, since: 0, waiting: null, els: null, spin: 0 };
+  const R = { on: false, token: 0, tab: 'rocks', unit: -1, tapped: null, shape: null, md: INTERVALS[3].to - DRILL.before, view: 'whole', level: 0, cut: 0, k: 0, quiz: null, since: 0, waiting: null, els: null, spin: 0, dive: false, dig: false, near: false, part: null, zoom: 'whole' };
   const drill = createDrill();
   const box = $('geoLabels');
   const fly = (s) => (reducedMotion ? 0 : s);
@@ -75,8 +79,11 @@ export function createGeologyUi({ scene, show, btn, voice, fade, enter, prepare,
     R.on = true;
     fade(() => {
       if (mine !== R.token) return;
+      R.dive = R.dig = false;
+      if (scene.well) scene.well.run = null;
       scene.setStage(stage);
       labels([]);
+      drawBar(); // first: it takes a part of the screen
       draw();
       syncButtons();
     });
@@ -87,9 +94,28 @@ export function createGeologyUi({ scene, show, btn, voice, fade, enter, prepare,
     R.on = false;
     R.els = null;
     R.quiz = null;
+    R.dive = R.dig = false;
+    if (scene.well) { scene.well.run = null; scene.well.setDepth(); } // as the tour of the mud shows it
     setRunning(drill, false);
     labels([]);
     voice.stop();
+    drawBar();
+  }
+  /** Which of the four views is open, always in sight. */
+  function drawBar() {
+    const bar = $('underBar');
+    bar.hidden = !R.on;
+    if (!R.on) return;
+    bar.setAttribute('aria-label', tr('levels.label'));
+    bar.replaceChildren(...LEVELS.map(([id, stage]) => h('button', { type: 'button', data: { level: id }, 'aria-pressed': String(scene.stage === stage), onclick: () => { if (scene.stage !== stage) toLevel(id); } }, tr('levels.' + id))),
+      h('p', {}, tr('levels.about.' + LEVELS.find(([, stage]) => stage === scene.stage)[0], { w: ((BLOCK.x1 - BLOCK.x0) / 1000).toFixed(1), d: (BLOCK.depth / 1000).toFixed(1) })));
+  }
+  /** The same place of the well in another view. */
+  function toLevel(id) {
+    if (id === 'hole') openHole(R.md);
+    else if (id === 'bit') openDrill(R.md);
+    else if (id === 'core') openCore(INTERVALS.indexOf(intervalAt(R.md)));
+    else openBlock('well');
   }
   function leave() { halt(); onLeave(); }
   const raised = ([x, y, z], by) => [x, y + by, z];
@@ -116,6 +142,7 @@ export function createGeologyUi({ scene, show, btn, voice, fade, enter, prepare,
     R.shape = shape;
     R.tapped = null;
     const b = geo().block;
+    R.dive = false;
     if (tab !== 'rocks' || unit >= 0) { R.level = Math.min(R.level, unit < 0 ? 0 : unit); if (tab !== 'rocks') R.cut = 0; b.setCut(R.cut); b.setLevel(R.level); }
     b.setUnit(unit);
     b.setStructure(shape);
@@ -125,6 +152,7 @@ export function createGeologyUi({ scene, show, btn, voice, fade, enter, prepare,
     aim(seconds);
   }
   function aim(seconds = 1.4) {
+    if (scene.stage === 'well') { holeView(seconds); return; }
     const v = geo().views[scene.stage];
     if (scene.stage === 'core') { geo().core.setTall(tall()); look(tall() ? v.tall : v.wide, seconds); return; }
     if (scene.stage === 'bit') { look(v[drill.lifted ? 'bottom' : R.near ? 'close' : 'front'], seconds); return; }
@@ -220,18 +248,146 @@ export function createGeologyUi({ scene, show, btn, voice, fade, enter, prepare,
     const move = (md) => {
       R.md = Math.max(0, Math.min(WELL_LENGTH, md));
       geo().block.setMd(R.md);
+      const at = words.find((w) => w.key === 'bit'), shoe = words.find((w) => w.key === 'shoe');
+      if (at) { const p = geo().block.pointAt(R.md); at.pos = [p[0] + 0.9, p[1], p[2] + 0.3]; }
+      if (shoe) shoe.off = R.md <= SHOE;
       readouts(R.md).forEach(([, v], n) => { cells[n].b.textContent = v; });
       mark.style.top = (R.md / WELL_LENGTH) * 100 + '%';
     };
     const s = slider(tr('well.slider'), { min: 0, max: Math.floor(WELL_LENGTH), step: 5, value: Math.round(R.md), text: (v) => metres(v) }, move);
-    canvas.addEventListener('click', (e) => { const r = canvas.getBoundingClientRect(); move(((e.clientY - r.top) / r.height) * WELL_LENGTH); s.el.value = R.md; s.out.textContent = metres(R.md); });
-    move(R.md);
+    const jump = (md) => { move(md); s.el.value = R.md; s.out.textContent = metres(R.md); };
+    canvas.addEventListener('click', (e) => { const r = canvas.getBoundingClientRect(); jump(((e.clientY - r.top) / r.height) * WELL_LENGTH); });
+    R.jump = jump;
+    jump(R.md);
+    s.el.addEventListener('pointerdown', () => setDive(false));
+    R.diveBtn = btn('', () => setDive(!R.dive), '', 'dive');
+    setDive(R.dive);
     requestAnimationFrame(() => { if (canvas.isConnected) drawLogs(canvas); });
-    return [[h('h2', {}, tr('tabs.well')), h('p', { class: 'lead' }, tr('well.lead')), atSea() ? h('p', { class: 'live-n' }, tr('well.datum')) : null, s.box, h('div', { class: 'ops-read' }, cells.map((c) => c.el)),
+    return [[h('h2', {}, tr('tabs.well')), h('p', { class: 'lead' }, tr('well.lead')), atSea() ? h('p', { class: 'live-n' }, tr('well.datum')) : null, h('div', { class: 'row' }, R.diveBtn), s.box, h('div', { class: 'ops-read' }, cells.map((c) => c.el)),
+      h('ul', { class: 'legend' }, ['real', 'planned', 'lined', 'open', 'heavy'].map((k) => h('li', { class: 'lg-' + k }, tr('well.key.' + k)))),
       h('h3', {}, tr('well.logs')), h('div', { class: 'log-names' }, TRACKS.map((id) => h('span', { style: `color:${INK[id]}` }, tr(`tracks.${id}.name`)))), h('div', { class: 'log-box' }, canvas, mark), h('p', { class: 'live-n' }, tr('well.logsNote')),
       h('details', {}, h('summary', {}, tr('well.logs') + ': ' + tr('well.low') + ' – ' + tr('well.high')), h('dl', {}, TRACKS.map((id) => [h('dt', {}, tr(`tracks.${id}.name`)), h('dd', {}, tr(`tracks.${id}.text`))]))),
       h('h3', {}, tr('well.table')), h('table', { class: 'tops' }, INTERVALS.map((v) => h('tr', {}, h('td', {}, pic(v.i)), h('td', {}, unitText(v.i, 'short')), h('td', {}, metres(v.top)))))],
-    [btn(tr('well.core'), () => openCore(INTERVALS.indexOf(intervalAt(R.md))), '', 'eye'), btn(tr('well.drill'), () => openDrill(R.md), 'main', 'next')]];
+    [btn(tr('surface'), leave, '', 'prev'), btn(tr('well.inside'), () => openHole(R.md), 'main', 'next')]];
+  }
+  /** Down the well from the rig to the bit: the camera rides along the hole. */
+  function setDive(on) {
+    if (on && !R.dive && R.md > WELL_LENGTH - 5) R.jump(0);
+    const was = R.dive;
+    R.dive = on;
+    R.diveBtn.lastChild.textContent = tr(on ? 'well.pause' : 'well.ride');
+    if (on && !was) voice.narrate(tr('well.rideText'));
+    if (was && !on) aim();
+  }
+  function ride(dt) {
+    const was = intervalAt(R.md);
+    R.jump(R.md + dt * DIVE);
+    const [x, y, z] = geo().block.pointAt(R.md), now = intervalAt(R.md);
+    if (now !== was) voice.narrate(unitText(now.i, 'name'));
+    if (R.md >= WELL_LENGTH) { setDive(false); return; }
+    // from the whole picture close to the well and along with it
+    const k = Math.min(1, R.md / 160), e = k * k * (3 - 2 * k), v = geo().views.geo.section, mix = (a, b) => a + (b - a) * e, target = [mix(v.target[0], x), mix(v.target[1], y - 1), 0];
+    director.flyFit({ pos: [target[0] - 5 * e + mix(v.pos[0] - v.target[0], 0), target[1] + 2.5 * e, target[2] + z + 30], target, w: mix(v.w, 20), h: mix(v.h, 17) }, 0);
+  }
+
+  // ------------------------------------------------------------ the well from inside
+  // One hole, drawn straight and far too wide; rocks, depths and the bit are those of the block.
+  const STAYS = new Set(['casing', 'cement', 'open', 'pipe']);
+  const shoeAt = Math.round(SHOE / 10) * 10;
+  const deepEnough = (md) => Math.max(8, Math.min(WELL_LENGTH, md));
+  function openHole(md = null, { zoom = 'whole', part = null } = {}) {
+    const first = () => {
+      R.md = deepEnough(md !== null && md > 1 ? md : R.md > 1 ? R.md : WELL_LENGTH);
+      Object.assign(R, { zoom: part ? 'whole' : zoom, part, dig: false, said: null, holeKey: '' });
+      scene.well.run = { flow: 1, turning: false };
+      scene.well.setDepth(R.md);
+      drawHole();
+      aim(0);
+      if (part) { showPart(part); return; }
+      voice.narrate(tr('hole.lead'));
+      // on an upright phone the whole well is a thin line: from there on to the bit
+      if (tall() && zoom === 'whole') { R.zoom = 'bit'; drawHole(); aim(2.6); }
+    };
+    if (geo() && R.on) go('well', first); else open('well', first);
+  }
+  function holeView(seconds) {
+    const v = scene.well.sizes, p = R.part && scene.well.points()[R.part];
+    if (p) look({ pos: [p[0] + 3.2, p[1] + 1.6, 12], target: [p[0] * 0.4, p[1], 0], w: 5.6, h: 6.4 }, seconds);
+    else if (R.zoom === 'bit') look({ pos: [3.4, v.bitBottom + 5, 13], target: [0, v.bitBottom + 2.4, 0], w: 6.5, h: 9 }, seconds);
+    else if (R.zoom === 'top') look({ pos: [3.4, -5.4, 15], target: [0, -8.2, 0], w: 7, h: 12 }, seconds);
+    else look({ pos: WELL_VIEW.pos, target: WELL_VIEW.target, w: 12, h: 30 }, seconds);
+  }
+  const partText = (id, field) => tr(`hole.parts.${id}.${field}`);
+  function showPart(id) {
+    R.part = id;
+    const p = scene.well.points()[id] || id === 'mud' || id === 'cuttings';
+    if (!p) { R.part = null; drawHole(); holeSay(() => tr('hole.notYet', { n: shoeAt })); return; }
+    drawHole();
+    if (scene.well.points()[id]) aim(); else { R.zoom = 'bit'; const keep = R.part; R.part = null; aim(); R.part = keep; }
+    $('sheetBody').scrollTop = 0;
+    voice.narrate(partText(id, 'name') + '. ' + partText(id, 'text'));
+  }
+  function holeCells(md) {
+    const p = wellAt(md);
+    return [[tr('drill.rock'), unitText(intervalAt(md - 1e-6).i, 'short')], [tr('well.along'), metres(md)], [tr('well.below'), metres(p.d)], [tr('hole.section'), tr(md > SHOE + 1 ? 'hole.cased' : 'hole.wide')]];
+  }
+  function drawHole() {
+    const cells = holeCells(R.md).map(([name, v]) => { const b = h('b', {}, v); return { b, el: h('div', { class: 'rd' }, h('span', {}, name), b) }; });
+    const e = { say: h('p', { class: 'event', role: 'status', hidden: true }) };
+    const s = slider(tr('hole.slider'), { min: 10, max: Math.floor(WELL_LENGTH), step: 5, value: Math.round(R.md), text: (v) => metres(v) }, (v) => { setDig(false); moveHole(v); });
+    R.els = null;
+    R.hole = { ...e, cells, s };
+    e.run = btn('', () => setDig(!R.dig), 'main', 'next');
+    R.hole.run = e.run;
+    const card = R.part ? h('div', { class: 'live' }, h('p', { class: 'live-t' }, partText(R.part, 'name')), h('p', { style: 'margin:0' }, partText(R.part, 'text'))) : null;
+    show('geohole', tr('hole.kicker'), [e.say, card, s.box, h('div', { class: 'ops-read' }, cells.map((c) => c.el)),
+      seg(tr('views.label'), [['whole', tr('hole.views.whole')], ['top', tr('hole.views.top')], ['bit', tr('hole.views.bit')]], R.part ? '' : R.zoom, (id) => { R.zoom = id; R.part = null; drawHole(); aim(); }),
+      R.part ? null : h('h2', {}, tr('hole.title')), R.part ? null : h('p', { class: 'lead' }, tr('hole.lead')),
+      h('h3', {}, tr('hole.list')), h('div', { class: 'links' }, PARTS.map((id) => h('button', { type: 'button', class: 'link', data: { part: id }, 'aria-pressed': String(id === R.part), onclick: () => showPart(id) }, icon('eye'), h('span', {}, h('b', {}, partText(id, 'name')), partText(id, 'short'))))),
+      h('h3', {}, tr('hole.order')), h('p', {}, tr('hole.orderText')), h('p', { class: 'note' }, tr('hole.scale', { n: Math.round(mdAt(TUBE.top - 1)) }) + ' ' + tr('note'))],
+    [btn(tr('hole.block'), () => openBlock('well'), '', 'prev'), e.run], drawHole);
+    if (R.said) { const make = R.said; e.say.textContent = make(); e.say.hidden = false; }
+    setDig(R.dig);
+    holeLabels();
+    syncButtons();
+  }
+  function moveHole(md) {
+    const was = R.md, y = scene.well.sizes.bitBottom;
+    R.md = deepEnough(md);
+    scene.well.setDepth(R.md);
+    // what hangs near the bit goes along with it, and so does the camera
+    if (R.part ? !STAYS.has(R.part) : R.zoom === 'bit') director.lift(scene.well.sizes.bitBottom - y);
+    holeCells(R.md).forEach(([, v], n) => { if (R.hole.cells[n].b.textContent !== v) R.hole.cells[n].b.textContent = v; });
+    return was;
+  }
+  const holeSay = (make) => { R.said = make; if (R.hole) { R.hole.say.textContent = make(); R.hole.say.hidden = false; $('sheetBody').scrollTop = 0; } voice.narrate(make()); };
+  function setDig(on) {
+    if (on && R.md >= WELL_LENGTH - 0.5) moveHole(10);
+    R.dig = on;
+    if (scene.well.run) scene.well.run.turning = on;
+    R.hole.run.lastChild.textContent = tr(on ? 'drill.pause' : 'drill.run');
+  }
+  function dig(dt) {
+    const was = moveHole(R.md + dt * DIG * paceAt(drill.bit, R.md)), a = intervalAt(was), b = intervalAt(R.md);
+    R.hole.s.el.value = R.md;
+    R.hole.s.out.textContent = metres(R.md);
+    if (was <= SHOE + 1 && R.md > SHOE + 1) holeSay(() => tr('hole.casingRun', { n: shoeAt }));
+    else if (a !== b) holeSay(() => tr('hole.entered', { name: unitText(b.i, 'name'), n: Math.round(b.from) }));
+    if (R.md >= WELL_LENGTH) { setDig(false); holeSay(() => tr('drill.end')); }
+  }
+  function holeLabels() {
+    const at = scene.well.points(), v = scene.well.sizes, key = Object.keys(at).join() + R.part + getLang();
+    const spot = { rock: (q) => [-14, Math.max(yAt(q.to), -33.5) / 2 + yAt(q.from) / 2, 0.1], depth: (q) => [12, yAt(q.from), 0.1] };
+    if (key !== R.holeKey || !words.length) {
+      R.holeKey = key;
+      labels([
+        { text: tr(atSea() ? 'hole.fromSeabed' : 'hole.fromHead'), key: 'head', pos: [0, TUBE.top + 0.5, 0], cls: 'mid' },
+        ...Object.keys(at).map((id) => ({ text: partText(id, 'name'), key: 'p-' + id, pos: at[id], cls: id === R.part ? 'strong' : '', tap: () => showPart(id), left: id === 'casing' || id === 'cement' || id === 'open' || id === 'annulus' })),
+        ...INTERVALS.map((q) => ({ text: unitText(q.i, 'short'), pos: spot.rock(q), cls: 'rock' + (tall() ? ' edge' : ''), tap: () => openBlock('rocks', { unit: q.i }) })),
+        ...INTERVALS.slice(1).map((q) => ({ text: metres(q.from), pos: spot.depth(q), cls: 'rock' + (tall() ? ' far' : '') })),
+      ]);
+    } else for (const w of words) if (w.key && w.key.startsWith('p-')) w.pos = at[w.key.slice(2)];
+    return v;
   }
 
   // ------------------------------------------------------------ the bit
@@ -368,6 +524,10 @@ export function createGeologyUi({ scene, show, btn, voice, fade, enter, prepare,
       if (!R.shape) for (const c of b.column(-1480).sort((p, q) => (q.i === R.unit) - (p.i === R.unit) || q.to - q.from - (p.to - p.from))) list.push({ text: unitText(c.i, 'short'), pos: [-1480 / M, -c.d / M, -(R.cut - 6) / M], cls: c.i === R.unit ? 'strong' : '', tap: () => setTab('rocks', c.i) });
       for (let d = 0; d <= BLOCK.depth; d += 500) list.push({ text: metres(d), pos: [BLOCK.x0 / M - 1.9, -d / M, 0], cls: 'scale' });
     }
+    if (R.tab === 'well' && !R.shape) {
+      const p = b.pointAt, up = ([x, y, z], dx, dy = 0) => [x + dx, y + dy, z + 0.3];
+      list.unshift({ text: tr('well.bitHere'), key: 'bit', pos: up(p(R.md), 0.9), cls: 'strong' }, { text: tr('well.shoe'), key: 'shoe', pos: up(p(SHOE), 0.9) }, { text: tr('well.planned'), key: 'plan', pos: up(p(1290, true), 0.6, -0.2), cls: 'plan' });
+    }
     labels(list);
   }
   function bitLabels() {
@@ -387,17 +547,20 @@ export function createGeologyUi({ scene, show, btn, voice, fade, enter, prepare,
   function placeLabels() {
     if (!words.length) return;
     scene.project(words.map((w) => w.pos), out);
-    const { width, height } = scene.viewport, top = $('topBar').getBoundingClientRect().bottom + 4, sh = $('sheet').getBoundingClientRect(), below = sh.width > width * 0.7;
+    const { width, height } = scene.viewport, top = $('underBar').lastElementChild.getBoundingClientRect().bottom + 4, sh = $('sheet').getBoundingClientRect(), below = sh.width > width * 0.7;
     const right = below ? width : sh.left, bottom = below ? sh.top : height; // the panel covers the rest
     const items = words.map((w, i) => { const p = out[i], at = ((p.x + 1) / 2) * width, y = ((1 - p.y) / 2) * height, c = w.cls || '';
-      const x = /edge/.test(c) ? 8 : /mid/.test(c) ? Math.max(4, Math.min(right - w.w - 4, at - w.w / 2)) : c === 'scale' ? at - w.w : Math.max(4, at);
+      if (w.off) return { ok: false };
+      const x = /edge/.test(c) ? 8 : /far/.test(c) ? right - w.w - 8 : w.left ? Math.max(4, at - w.w - 6) : /mid/.test(c) ? Math.max(4, Math.min(right - w.w - 4, at - w.w / 2)) : c === 'scale' ? at - w.w : Math.max(4, at);
       return { x, y, w: w.w, ok: !p.behind && y > top && y < bottom - 8 && at > -20 && at < right + 20 }; });
     const free = keepApart(items);
     items.forEach((q, i) => { words[i].el.style.transform = `translate(${q.x.toFixed(1)}px,${(q.y - 11).toFixed(1)}px)`; words[i].el.style.visibility = free[i] ? '' : 'hidden'; });
   }
 
   return {
-    openBlock, openDrill, openCore, openShape: (id) => openBlock('shapes', { shape: id }), halt, leave,
+    openBlock, openHole, openDrill, openCore, openShape: (id) => openBlock('shapes', { shape: id }), halt, leave,
+    /** The switch in the language that was just chosen. */
+    drawBar,
     get running() { return R.on; }, get loading() { return !geo(); }, state: R, drill,
     /** Camera back to the standard view of what is open. */
     lookAgain() { if (R.on) aim(0.9); },
@@ -426,6 +589,8 @@ export function createGeologyUi({ scene, show, btn, voice, fade, enter, prepare,
         if (R.since > DRAW_EVERY) { R.since = 0; R.md = drill.md; drillEvents(); update(); }
         bitLabels();
       }
+      if (scene.stage === 'geo' && R.dive) ride(dt);
+      if (scene.stage === 'well' && R.hole) { if (R.dig) dig(dt); holeLabels(); }
       placeLabels();
     },
   };
