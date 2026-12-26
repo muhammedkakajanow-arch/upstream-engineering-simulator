@@ -19,6 +19,10 @@ export const POSES = {
   // over something that stands low
   bend: pose({ crouch: 0.10, lean: 0.42, curl: 0.30, pitch: 0.10, wide: 0.08, brow: -0.2, ...both(arm(0.80, 0.14, 0.30, 0.40, { grip: 0.7 })) }),
   squat: pose({ crouch: 0.40, lean: 0.36, curl: 0.34, pitch: 0.05, wide: 0.09, ...both(arm(0.75, 0.16, 0.35, 0.7, { grip: 0.5 })) }),
+  // lifts from the floor with bent knees; carries beside the leg, or with both arms before the body
+  lift: pose({ crouch: 0.46, lean: 0.4, curl: 0.16, pitch: 0.20, wide: 0.07, ...both(arm(0.70, 0.16, 0.3, 0.5, { grip: 0.4 })) }),
+  load: pose({ side: -0.07, lean: 0.03, shrug: 0.02, swingArms: 0.7 }),
+  loadBoth: pose({ lean: -0.05, curl: 0.02, wide: 0.02, swingArms: 0, sway: 0.4 }),
   talk: pose({ gesture: 1, ...both(arm(0.10, 0.12, 0.25, 0.62, { grip: 0.25 }), arm(0.16, 0.14, 0.3, 0.85, { grip: 0.2 })) }),
   // arms folded over the chest
   wait: pose({ curl: 0.06, wide: 0.03, ...both(arm(0.42, 0.10, 1.0, 1.72, { grip: 0.3 }), arm(0.36, 0.12, 1.05, 1.80, { grip: 0.3 })) }),

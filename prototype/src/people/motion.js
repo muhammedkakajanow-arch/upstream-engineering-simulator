@@ -51,7 +51,8 @@ const share = (v, limp = 0) => ({ duty: mix(0.62, 0.36, ramp(1.3, 3.6, v)), stri
 
 /**
  * want: { x, y, z, yaw, pose, look: [x, y, z] or null, talk, hands: [target, target], feet: the same } in the world.
- * stoop: true lets the body bend towards what the hands take hold of, as far as the arms are too short for it.
+ * stoop: true lets the body bend towards what the hands take hold of, as far as the arms are too short for it; bend: 0..1,
+ * at least so far, for somebody who knows that it goes down to the floor.
  * ground(x, z, y): height of the floor there or null; with it every foot finds its own step of a stair.
  */
 export function stepMotion(m, dt, want) {
@@ -79,7 +80,9 @@ export function stepMotion(m, dt, want) {
   m.talk += ((want.talk ? 1 : 0) - m.talk) * (1 - Math.exp(-dt * 9));
   SIDES.forEach((_, i) => { const h = want.hands && want.hands[i]; if (h) m.held[i] = h; m.hands[i] += ((h ? 1 : 0) - m.hands[i]) * (1 - Math.exp(-dt * 10)); });
   const lack = want.stoop ? Math.max(-1, ...m.lack.filter((_, i) => want.hands && want.hands[i])) : -1;
+  const was = m.stoop;
   m.stoop = lack === -1 ? m.stoop * Math.exp(-dt * 4) : clamp(m.stoop + clamp((lack + 0.02) * 16, -2.2, 2.2) * dt, 0, 1);
+  if (want.bend && m.stoop < want.bend) m.stoop = Math.min(want.bend, m.stoop + 2.2 * dt + (was - m.stoop));
   m.fixed = want.feet || null;
   m.ground = want.ground || null;
   m.rest = want.rest || null; // { kind: 'lie' | 'sit', y: height of the hips }

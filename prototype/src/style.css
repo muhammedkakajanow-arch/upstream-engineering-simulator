@@ -157,6 +157,10 @@ button:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); 
   background: rgba(240,236,226,.9); color: #1a1612;
 }
 
+.well-label.goal { background: #ffb21e; margin: -26px 0 0 -40px; }
+.well-label.goal::after { content: ''; position: absolute; left: 36px; bottom: -6px; border: 7px solid transparent; border-top-color: #ffb21e; border-bottom: 0; }
+.well-label.goal.aside::after { display: none; }
+.speech { font-size: 17px; line-height: 1.45; }
 button.well-label { border: 0; font-family: inherit; cursor: pointer; pointer-events: auto; margin: -14px 0 0 -30px; min-height: 28px; } button.well-label:hover, button.well-label.on { background: var(--accent); color: #052430; }
 .link[aria-pressed="true"] { background: rgba(63,208,255,.2); box-shadow: inset 3px 0 0 var(--accent); }
 

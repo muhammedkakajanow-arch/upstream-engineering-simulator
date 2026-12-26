@@ -146,7 +146,8 @@ Priority 3 — human realism
 - [x] 1h.5a People with a skeleton on all installations: bodies, faces, hands, workwear and PPE; walking and stairs without sliding, work with both hands, tools, radio; the player's figure in the view from behind. Came before 1h.4, because a hand that presses a button needs a body.
 - [x] 1h.5b Ladders with this body: onto the mud tanks, onto the landings of both cranes of the jack-up and onto the gas dehydration column of the platform; hands and feet on the rungs, a gate that swings, the walkway past the shaker.
 - [x] 1h.5c Doors opened by hand, pulled from outside and pushed from inside, that fall shut by themselves: driller's cabin on both rigs, crew room on land, switch room and control room of the platform.
-- [ ] 1h.5d Carrying and putting down, people who talk to and help each other.
+- [x] 1h.5d Lifting with bent knees, carrying and putting down: toolbox, bucket, box for two hands; talking to everybody of the crew, bringing seven of them what they ask for. On land, on the jack-up and on the platform.
+- [ ] 1h.5e The crew among themselves: pairs who talk and listen, stops on a round, somebody who carries, somebody who hands things over.
 - OUTBREAK can take over the shared people at its next explicit synchronization, not before.
 - [ ] 1h.6 The player's own figure from the owner's photographs. Waits for the photographs; they stay private and never enter the repository.
 

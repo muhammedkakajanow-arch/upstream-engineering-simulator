@@ -16,6 +16,7 @@ import enOps from './en/ops.json';
 import enGeology from './en/geology.json';
 import enOffshore from './en/offshore.json';
 import enOffshoreLearning from './en/offshoreLearning.json';
+import enTalk from './en/talk.json';
 import ruBoot from './ru/boot.json';
 import ruUi from './ru/ui.json';
 import ruCatalogue from './ru/catalogue.json';
@@ -33,12 +34,13 @@ import ruOps from './ru/ops.json';
 import ruGeology from './ru/geology.json';
 import ruOffshore from './ru/offshore.json';
 import ruOffshoreLearning from './ru/offshoreLearning.json';
+import ruTalk from './ru/talk.json';
 
 export const LOCALES = {
   en: {
-    boot: enBoot, ui: enUi, catalogue: enCatalogue, crew: enCrew, tours: enTours, game: enGame, quiz: enQuiz, pump: enPump, console: enConsole, assistant: enAssistant, voice: enVoice, lab: enLab, scene: enScene, ops: enOps, geology: enGeology, offshore: enOffshore, offshoreLearning: enOffshoreLearning,
+    boot: enBoot, ui: enUi, catalogue: enCatalogue, crew: enCrew, tours: enTours, game: enGame, quiz: enQuiz, pump: enPump, console: enConsole, assistant: enAssistant, voice: enVoice, lab: enLab, scene: enScene, ops: enOps, geology: enGeology, offshore: enOffshore, offshoreLearning: enOffshoreLearning, talk: enTalk,
   },
   ru: {
-    boot: ruBoot, ui: ruUi, catalogue: ruCatalogue, crew: ruCrew, tours: ruTours, game: ruGame, quiz: ruQuiz, pump: ruPump, console: ruConsole, assistant: ruAssistant, voice: ruVoice, lab: ruLab, scene: ruScene, ops: ruOps, geology: ruGeology, offshore: ruOffshore, offshoreLearning: ruOffshoreLearning,
+    boot: ruBoot, ui: ruUi, catalogue: ruCatalogue, crew: ruCrew, tours: ruTours, game: ruGame, quiz: ruQuiz, pump: ruPump, console: ruConsole, assistant: ruAssistant, voice: ruVoice, lab: ruLab, scene: ruScene, ops: ruOps, geology: ruGeology, offshore: ruOffshore, offshoreLearning: ruOffshoreLearning, talk: ruTalk,
   },
 };
