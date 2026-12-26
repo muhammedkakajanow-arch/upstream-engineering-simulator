@@ -29,7 +29,7 @@ import { createConsole } from './console.js';
 import { CREW } from '../learn/crewCatalogue.js';
 import { decodeNavGrid, floorAt } from '../nav/navGrid.js';
 import { ONSHORE_PLACE } from '../nav/cameraDirector.js';
-import { planOf } from '../core/loadPlan.js';
+import { PEOPLE, planOf } from '../core/loadPlan.js';
 import { joinFarParts } from './farParts.js';
 import { createEquipment, EQUIPMENT } from './equipment.js';
 import { createHoist } from './hoist.js';
@@ -43,7 +43,7 @@ const { filesOf } = planOf('onshore');
 export function createOnshoreWorld(shell, { files, tracker }) {
   const { diag, scene, camera, director, surface, tier, governor, anisotropy, weatherMap, lineMats, tex, applySet, upgradeMaterials, prepareEquipment, compile, reveal, setStage, yieldNow } = shell;
   if (!tier.closeups.count) tracker.leaveOut(filesOf('equipment'));
-  if (!tier.people) tracker.leaveOut(['models/crew_hero.glb']);
+  if (!tier.people.count) tracker.leaveOut(PEOPLE);
 
   // ------------------------------------------------------------ rig assets
   const rig = new THREE.Group();
@@ -178,7 +178,8 @@ export function createOnshoreWorld(shell, { files, tracker }) {
       ...filesOf('textures').filter((f) => f.startsWith('textures/')).map((f) => one(f, () => files.picture(f.slice(9, -4)))),
     ]);
     if (!diag.sky) diag.sky = 'missing';
-    await Promise.all(filesOf('extras').map((f) => one(f, () => (f.startsWith('props/') ? loadProp(f) : loadHero(f)))));
+    await Promise.all(filesOf('extras').filter((f) => f.startsWith('props/')).map((f) => one(f, () => loadProp(f))));
+    if (tier.people.count && site.crew && !crowd) await soft(loadPeople());
     // detailed machines last, one after the other; on software graphics only when a lesson needs one
     if (tier.closeups.count > 0) for (const id of EQUIPMENT) await soft(equipment.load(id));
     ensureStages();
@@ -294,11 +295,15 @@ export function createOnshoreWorld(shell, { files, tracker }) {
     rig.add(flow.mesh);
   }
 
-  // detailed figure for the people next to the camera
-  async function loadHero(file) {
-    if (!tier.people || !site.crew) return;
-    const mat = site.crew.addHero((await files.model(file)).scene, tier.people);
-    if (mat) await compile(site.crew.group); // the light effects come with the material of the simple figure
+  // figures with a skeleton for the people around the camera (1h.5)
+  let kit = null, crowd = null, gone = false;
+  async function loadPeople() {
+    const [{ createKit, giveBodies }, bytes] = await Promise.all([import('../people/crowd.js'), all(PEOPLE.map(need))]);
+    if (gone) return;
+    kit = kit || await createKit(bytes);
+    crowd = await giveBodies(kit, site.crew, [...CREW.map((c) => c.look), 'player'], { shell, fx: applyWorldFx, ground: (x, z, y) => floorAt(site.nav, x, z, y), left: () => gone });
+    if (gone) { kit.dispose(); return; }
+    for (const f of PEOPLE) got.delete(f);
   }
 
   // CC0 props dressing (positions illustrative)
@@ -368,7 +373,7 @@ export function createOnshoreWorld(shell, { files, tracker }) {
     if (site.ready && !underground) {
       const walker = director.mode === 'walk' ? director.walker : null, w = director.third ? walker : null;
       site.traffic.step(frameDt, walker);
-      site.crew.update(clock, frameDt, w ? { x: w.x, y: w.eyeY - 1.68, z: w.z, yaw: w.yaw + Math.PI, stride: w.stride, moving: w.moving } : null, camera.position);
+      site.crew.update(clock, frameDt, w ? { x: w.x, y: w.eyeY - 1.68, z: w.z, yaw: w.yaw + Math.PI, stride: w.stride, moving: w.moving } : null, camera.position, walker && !walker.ride ? [walker.x, walker.eyeY, walker.z] : null);
       site.vehicles.update(frameDt);
       site.vehicles.list.forEach((v, i) => {
         const c = Math.cos(v.yaw), sn = Math.sin(v.yaw);
@@ -396,7 +401,8 @@ export function createOnshoreWorld(shell, { files, tracker }) {
     place: { ...ONSHORE_PLACE, heightAt: terrainHeight }, surfaces: ['paint', 'floor', 'grating', 'pad', 'ground', 'container', 'concrete'],
     load, before, after, applyTime, stage,
     roots: () => [site.pump && site.pump.group, ...(equipment && equipment.stage('bop_cut') ? [equipment.stage('bop_cut').group] : [])].filter(Boolean),
-    dispose() { run += 1; endMarkings(); if (terrain) terrain.dispose(); },
+    crowds: () => (crowd ? [crowd] : []),
+    dispose() { run += 1; gone = true; if (crowd) { crowd.dispose(); kit.dispose(); } endMarkings(); if (terrain) terrain.dispose(); },
     resize(h) { if (site.glow) site.glow.uniforms.scale.value = h; },
     areas: ['hs-mast', 'hs-camp'],
     get people() { return site.crew ? site.crew.people : null; },

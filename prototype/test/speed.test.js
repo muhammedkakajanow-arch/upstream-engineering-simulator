@@ -39,6 +39,16 @@ describe('kept shadows: what moves and what stands still', () => {
     expect(seen).toEqual([false, false, true, false]);
     expect(w.moving).toEqual([]);
   });
+  it('sees hands that move while the person stays in place (1h.5)', () => {
+    const { truck, scan } = build(), w = createCasterWatch(3);
+    truck.userData.motion = 0;
+    scan(w);
+    expect(scan(w)).toEqual({ fresh: false, moved: false });
+    truck.userData.motion = 1;
+    expect(scan(w)).toEqual({ fresh: true, moved: true });
+    truck.userData.motion = 2;
+    expect(scan(w)).toEqual({ fresh: false, moved: true });
+  });
   it('notices what appears, disappears or gets another shape, and a change of the light', () => {
     const { root, house, scan } = build(), w = createCasterWatch(5);
     scan(w, 'a');

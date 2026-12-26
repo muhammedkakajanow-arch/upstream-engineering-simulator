@@ -140,7 +140,8 @@ Priority 2 — physical interaction
 - [ ] 1h.4 Hands-on operation: reach, press, turn and pull; portable control unit and radio in the hand; the machine models of `src/ops` answer.
 
 Priority 3 — human realism
-- [ ] 1h.5 People with a skeleton: bodies, faces, hands, workwear and PPE; walking, stairs, ladders and work without sliding.
+- [x] 1h.5a People with a skeleton on all installations: bodies, faces, hands, workwear and PPE; walking and stairs without sliding, work with both hands, tools, radio; the player's figure in the view from behind. Came before 1h.4, because a hand that presses a button needs a body.
+- [ ] 1h.5b Ladders with this body, carrying and putting down, doors, people who talk to and help each other. OUTBREAK can take over the shared people at its next explicit synchronization, not before.
 - [ ] 1h.6 The player's own figure from the owner's photographs. Waits for the photographs; they stay private and never enter the repository.
 
 Priority 4 — equipment

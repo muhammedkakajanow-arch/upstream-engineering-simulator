@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { createWalker, stepWalker, look, openHeading, WALK } from './walker.js';
-import { nearestFloor } from './navGrid.js';
+import { floorAt, nearestFloor } from './navGrid.js';
 import { frameBox } from './picking.js';
 
 export const OVERVIEW = { pos: [68, 46, 82], target: [0, 6, 6] };
@@ -22,6 +22,21 @@ export const ONSHORE_PLACE = { overview: OVERVIEW, portrait: OVERVIEW_PORTRAIT, 
 
 const LOW = Math.PI * 0.488; // the camera stays a little above its target
 const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+
+/**
+ * How high the ground behind the walker w is, along (dx, dz) for L metres: on the way down a stair the
+ * steps behind the back are higher than the walker, and the camera must stay above them.
+ */
+export function groundBehind(grid, w, dx, dz, L) {
+  let y = w.y, top = w.y;
+  for (let d = 0.15; d <= L + 0.3; d += 0.15) {
+    const f = floorAt(grid, w.x + dx * d, w.z + dz * d, y);
+    if (f === null) break;
+    y = f;
+    top = Math.max(top, f);
+  }
+  return top;
+}
 
 export function createCameraDirector(camera, canvas, place = ONSHORE_PLACE) {
   const controls = new OrbitControls(camera, canvas);
@@ -147,9 +162,13 @@ export function createCameraDirector(camera, canvas, place = ONSHORE_PLACE) {
         // over the shoulder; the arm shortens when it would leave walkable space
         const side = 0.42 * (armLength / 3.1);
         const cx = Math.cos(walker.yaw) * side, cz = -Math.sin(walker.yaw) * side;
+        const sx = Math.sin(walker.yaw), sz = Math.cos(walker.yaw);
+        const height = (l) => Math.max((walker.ride || !grid ? walker.y : groundBehind(grid, walker, sx, sz, l)) + 0.35, walker.eyeY + 0.25 - d.y * l);
+        // between two floors there is no room for a camera in the upper one
+        const inFloor = (x, y, z) => !walker.ride && grid && floorAt(grid, x, z, y, 0.3, 0.1) !== null;
         let L = armLength;
-        for (; L > 0.7; L -= 0.35) if (roomFor(walker.x + cx - d.x * L, walker.eyeY + 0.25 - d.y * L, walker.z + cz - d.z * L)) break;
-        camera.position.set(walker.x + cx - d.x * L, Math.max(walker.y + 0.35, walker.eyeY + 0.25 - d.y * L), walker.z + cz - d.z * L);
+        for (; L > 0.7; L -= 0.35) { const x = walker.x + cx - d.x * L, y = height(L), z = walker.z + cz - d.z * L; if (roomFor(x, y, z) && !inFloor(x, y, z)) break; }
+        camera.position.set(walker.x + cx - d.x * L, height(L), walker.z + cz - d.z * L);
       }
       camera.lookAt(q.copy(camera.position).add(d));
       return;

@@ -176,7 +176,9 @@ export function createJackup(shell, { files }) {
         show(here, false, close);
       },
     },
-    async hero(model) { if (tier.people && crew && crew.addHero(model, tier.people)) await compile(crew.group); },
+    get figuresReady() { return Boolean(crew); },
+    /** Bodies for the crew: give = giveBodies() of ../../people/crowd.js. */
+    embody: (give) => give(crew, CREW_OFFSHORE, { fx: applyWorldFx, player: true, ground: (x, z, y) => floorAt(nav, x, z, y) }),
     crewAt(id) { const c = crew && crew.people.find((p) => p.id === id); return c ? [c.pos.x, c.pos.y + 2.15, c.pos.z] : null; },
     applyTime(s, under) {
       if (glow) glow.uniforms.night.value = s.lamps;
@@ -202,7 +204,7 @@ export function createJackup(shell, { files }) {
       if (crew && (here || close)) {
         const walker = director.mode === 'walk' ? director.walker : null, w = director.third ? walker : null;
         traffic.step(dt, walker);
-        crew.update(clock, dt, w ? { x: w.x, y: w.eyeY - 1.68, z: w.z, yaw: w.yaw + Math.PI, stride: w.stride, moving: w.moving } : null, camera.position);
+        crew.update(clock, dt, w ? { x: w.x, y: w.eyeY - 1.68, z: w.z, yaw: w.yaw + Math.PI, stride: w.stride, moving: w.moving } : null, camera.position, walker && !walker.ride ? [walker.x, walker.eyeY, walker.z] : null);
         sock.update(clock);
         if (smoke) smoke.uniforms.time.value = clock;
       }

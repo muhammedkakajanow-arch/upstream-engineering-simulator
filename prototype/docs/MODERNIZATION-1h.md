@@ -208,3 +208,67 @@ The generator `build_jackup.py` writes for every repeated part on what it rides,
 | The slot from close by | 90 / 264 k | 106 / 237 k |
 
 While the rig moves its shadows cannot be kept and are drawn again with it. On the tiers `low` and `minimal` there are none.
+
+## 6. People with a skeleton (1h.5a)
+
+**What was wrong.** Everybody was one stiff figure in five parts; up to eight near the camera had bent elbows and knees, one face and one kind of overall. Hands touched nothing.
+
+**What stands there now.** 31 invented people (30 of the crews and the player) with a body, a face, hair and clothes of their own.
+
+| Part | What it is |
+|---|---|
+| Body | 38 bones, among them fingers, thumb, jaw, eyes, eyelids and brows. Heights, builds, ages and faces differ |
+| Clothes | overalls in the colours of the trades with folds and reflective stripes, boots, gloves; helmet, muffs, glasses, gas meter, harness, welding shield or headset where the work asks for it |
+| Lettering | "YAZ Energy" as plain type on the back, no logo |
+| Walking | a foot on the ground stays where it is until the next step, also in a curve; steps of a stair are found one by one; walking and running follow the real speed |
+| Hands | go to a place by themselves (inverse kinematics), the fingers close around a handle |
+| Attention | people breathe, shift their weight and blink; whoever is spoken to by coming close looks at the visitor |
+
+**What they do.** Twelve kinds of work, each a function of the time alone, so that it can be tested: standing at ease, waiting, handles of the slips on the drill floor, a wrench on a nut, a panel, a desk with keyboard (sitting), writing on a clipboard, crane signals, welding, a hand radio, looking over a machine, walking a round.
+Wrench, clipboard, pen, welding torch and radio are real objects in the hand.
+
+**What was reused.** The figures of the add-on had shown the way; their code was brought into `src/people/` and cleaned up there, and the add-on keeps its own copy until it is synchronized. Crew list, routes, collision, cards and the exercises that lead people (crane signals) are the old ones. The stiff figures are still there, for people far away and for the tier `minimal`.
+The detailed figure of 1f.2 (`crew_hero.glb`) is no longer needed and was removed together with its generator.
+
+**Found and put right on the way**
+
+- The camera behind the shoulder went into the steps when one walked down a stair. It now stays above them and never ends inside a floor.
+- The kept shadows did not notice hands that move while the person stands still.
+- Two mechanics turned their wrench in the air; both now stand at a pump. The operator of the control room sits at the desk.
+
+**Cost.** Nobody pays for people who are not near: only the nearest get a body, with less detail further away.
+
+| Tier | People with a body at the same time | Reach |
+|---|---|---|
+| high | 10 | 45 m |
+| medium | 7 | 32 m |
+| low | 3 | 16 m |
+| minimal | none, the simple figures | – |
+
+Counted in the browser on a phone-sized screen, tier `medium`, main pass; no frame rate of a phone follows from it:
+
+| View on land | Before: draw calls / triangles | Now | Shadows before / now |
+|---|---|---|---|
+| Drill floor from behind the player | 106 / 323 k | 111 / 312 k | 63 k / 33 k |
+| Drill floor | 103 / 320 k | 107 / 306 k | 63 k / 42 k |
+| From the camp | 169 / 306 k | 165 / 292 k | 40 k / 25 k |
+| Beside the pumps | 121 / 299 k | 123 / 275 k | 59 k / 32 k |
+
+Files: 0.64 MB for all 31 people (0.29 MB less for the figure that went). They are fetched after the site is ready to use. The movement of eight bodies takes 0.2 ms per frame, measured in Node on the build machine; a phone needs longer.
+
+**Not done here:** ladders with this body, doors, carrying and putting down, people who talk to and help each other (1h.5b). The player's hands on controls are 1h.4. The player's own likeness waits for photographs (1h.6).
+
+![On land and at sea](modern-1h/1h5-people.jpg)
+
+![Phone](modern-1h/1h5-phone.jpg)
+
+**Checked.** By programs, not on a phone.
+
+| Check | Result |
+|---|---|
+| `npm test` | 1525 passed, 17 more than before; new: `test/people.test.js` (proportions, feet that stay on the floor, hands that hold what they hold, choice of the people with a body, size of the files) |
+| Browser, existing | offshore on three tiers, both installations on foot and under water, vessel, bridge, search, places, crane lesson, repair, jack-up exercise on a phone and a desktop screen, environments, geology, traffic, exploration, all lessons on land: 334 checks. One failed once: the traffic check read the message on the screen before the busy browser had shown it. The check now waits for the text and passed |
+| Web build | 40.24 MB (39.87 MB before) |
+| Add-on | `npm run test:outbreak` 173 passed; `check_editions.mjs`: nothing of it in the normal build, 1477.6 kB as before; 30 runs in the browser through all three chapters, 649 checks, no failure |
+
+Not looked at from close by: the people at night, and the tier `low` near the camera.

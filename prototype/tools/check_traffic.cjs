@@ -32,6 +32,7 @@ const parts = chosen('site,sea');
     const at = await t.p.evaluate(() => { const v = window.__USE_APP.scene.traffic.vehicles[0], q = v.way.at(v.dist + 22); return [q.x, q.z, q.tx, q.tz]; });
     await put(at[0], 0, at[1], Math.atan2(at[2], at[3]));
     ok('the pickup stops for the walker', await t.until(() => { const w = window.__USE_APP.scene.traffic.waiting; return w && w.id === 'pickup' && w.seconds > 1.5; }, 90000), await t.p.evaluate(() => window.__USE_APP.scene.traffic.vehicles[0].v));
+    await t.until(() => /Машина ждёт/.test(document.getElementById('toast').textContent) && !document.getElementById('toast').hidden, 20000); // the page looks a few times a second
     const s = await t.p.evaluate(() => { const T = window.__USE_APP.scene.traffic, w = window.__USE_APP.scene.director.walker, b = T.bodies.get('pickup'); return { v: T.vehicles[0].v, gap: Math.hypot(b.x - w.x, b.z - w.z) - b.hx, text: document.getElementById('toast').hidden ? '' : document.getElementById('toast').textContent }; });
     ok('at a distance, and it says so in Russian', s.v === 0 && s.gap > 1.2 && s.gap < 5 && /Машина ждёт/.test(s.text), s);
     await t.shot('car');

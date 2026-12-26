@@ -164,9 +164,10 @@ export function createPlatform(shell, { files, kits, bridge = false }) {
     get ready() { return ready; }, get nav() { return nav; }, get traffic() { return traffic; }, get lamps() { return { lamps, area: PLATFORM_AREA }; },
     clearAt: (x, y, z) => floorAt(nav, x, z, y - 1.4, 1.6, 9) !== null,
     /** Where the people stand in the world. */
-    get people() { return crew ? crew.people.map((p) => ({ id: p.id, pos: { x: p.pos.x + AX, y: p.pos.y, z: p.pos.z + AZ } })) : null; },
+    get people() { return crew ? crew.people.map((p) => ({ id: p.id, yaw: p.yaw, pos: { x: p.pos.x + AX, y: p.pos.y, z: p.pos.z + AZ } })) : null; },
     crewAt(id) { const c = crew && crew.people.find((p) => p.id === id); return c ? toWorld([c.pos.x, c.pos.y + 2.15, c.pos.z]) : null; },
-    async hero(model) { if (tier.people && crew && crew.addHero(model, tier.people)) await compile(crew.group); },
+    get figuresReady() { return ready; },
+    embody: (give) => give(crew, CREW_PLATFORM, { fx: applyWorldFx, player: true, ground: (x, z, y) => floorAt(nav, x + AX, z + AZ, y) }),
     applyTime(s) {
       if (!glow) return;
       glow.uniforms.night.value = s.lamps;
@@ -182,7 +183,7 @@ export function createPlatform(shell, { files, kits, bridge = false }) {
       traffic.refresh(); // a lesson may lead some of them
       traffic.step(dt, walker);
       eye.copy(camera.position).sub(group.position);
-      crew.update(clock, dt, w ? { x: w.x - AX, y: w.eyeY - 1.68, z: w.z - AZ, yaw: w.yaw + Math.PI, stride: w.stride, moving: w.moving } : null, eye);
+      crew.update(clock, dt, w ? { x: w.x - AX, y: w.eyeY - 1.68, z: w.z - AZ, yaw: w.yaw + Math.PI, stride: w.stride, moving: w.moving } : null, eye, walker && !walker.ride ? [walker.x - AX, walker.eyeY, walker.z - AZ] : null);
       sock.update(clock);
       if (smoke) smoke.uniforms.time.value = clock;
     },

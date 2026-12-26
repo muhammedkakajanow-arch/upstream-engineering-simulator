@@ -47,7 +47,7 @@ reproduce any manufacturer's product. All shapes, sizes, routes and positions ar
 `tools/blender/build_equipment_a.py` and `tools/blender/equip_solid.py`; `drawworks`, `top_drive`,
 `crown_block`, `standpipe_manifold`, `tank_fittings` and `choke_manifold` by
 `tools/blender/build_equipment_b.py` and `tools/blender/hero_mesh.py`; `drill_floor` by
-`tools/blender/build_equipment_c.py`; the detailed crew figure `models/crew_hero.glb` by `tools/blender/build_crew_hero.py`. Generic machines of their type: no
+`tools/blender/build_equipment_c.py`. Generic machines of their type: no
 third-party geometry, no names or logos, no manufacturer's design, no real dimension, rating or setting.
 **ILLUSTRATIVE (Class C)**.
 
@@ -59,6 +59,12 @@ and all numbers are invented: **ILLUSTRATIVE (Class C)**.
 **Offshore environment (project-generated, not third-party):** all files in `offshore/`. The jack-up drilling rig is produced by `tools/blender/build_jackup.py` from code in
 this repository, the fixed production platform by `tools/blender/build_platform.py`, the supply vessel by `tools/blender/build_vessel.py`. A generic rig, a generic platform and a generic vessel: no third-party geometry, no names, numbers, logos or colours of a company, no copy of a unit in the reference photographs, no real dimension or rating.
 **ILLUSTRATIVE (Class C)**.
+
+**People of the simulator (partly third-party, CC0 1.0):** all files in `people/` (`people.bin`, `people_colour.webp`, `people_relief.webp`, `people_masks.webp`). Made by `tools/people/build.py`
+from `src/people/looks.json`. Source of the bare body, its shape targets, its rig and its weights: MakeHuman base mesh, https://github.com/makehumancommunity/mpfb2, commit `30c159e4632ce72a6c0c6ec9650987cf432608cc`,
+folder `src/mpfb/data`, licence **CC0 1.0** (`LICENSE.md`, section C, and `LICENSE.ASSETS.md`). Changes: 31 shapes mixed from the targets, joints and weights reduced to 38 bones, points reduced to three levels of
+detail. Overalls, boots, helmets, gloves, hair, glasses, headsets, welding shield and all three pictures are made by code of this repository without a photograph; the overall is draped by an own cloth simulation. No
+program code of MPFB is used (it has another licence). The people are invented and show nobody; the lettering "YAZ Energy" is plain type and no logo. **ILLUSTRATIVE (Class C)**.
 
 **People of the optional game (partly third-party, CC0 1.0):** all files in `dlc/outbreak/assets/` (`people.bin`, `people_colour.webp`, `people_relief.webp`,
 `people_masks.webp`); they are only in the edition with the game. Made by `dlc/outbreak/tools/people/build.py`. Source of the bare body, its shape targets, its rig and

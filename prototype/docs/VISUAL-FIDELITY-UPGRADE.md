@@ -21,7 +21,7 @@ Everything is **ILLUSTRATIVE (Class C)**: generic tools, no manufacturer's desig
 | Part | Content | Files |
 |---|---|---|
 | Drill floor | iron roughneck, two manual tongs on lines, slips, air winch, anti-slip mats, bucket with brush, rack with subs and safety valve, elevator, wash-down hose, shoes of the mast legs. 32 240 triangles, 8 materials, 1.1 MB. Tools have collision boxes and are part of the walking grid | `tools/blender/build_equipment_c.py`, `src/scene/props.js`, `tools/build_nav.mjs` |
-| People | body from a signed-distance field: folds, harness, belt, helmet with muffs, glasses, gloves with fingers, boots. 14 680 triangles, 0.3 MB, drawn as one instanced mesh; elbows and knees bend in the shader, also in the shadow | `tools/blender/build_crew_hero.py`, `src/scene/crew.js` |
+| People | body from a signed-distance field: folds, harness, belt, helmet with muffs, glasses, gloves with fingers, boots. 14 680 triangles, 0.3 MB, drawn as one instanced mesh; elbows and knees bend in the shader, also in the shadow. Replaced in 1h.5a by people with a skeleton (`MODERNIZATION-1h.md`, section 6) | `src/scene/crew.js` |
 | Weathering | see the audit | `src/scene/weathering.js` |
 | Lamps | nearest floodlights as real light with a physically based highlight; light cones in dusty air | `src/scene/worldFx.js`, `src/scene/effects.js` |
 | Light of the day | lower sun, clearer distance, darker night | `src/scene/timeOfDay.js` |
