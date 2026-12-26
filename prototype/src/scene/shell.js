@@ -226,6 +226,7 @@ export function createScene(canvas) {
     highlight(null);
     if (director.mode === 'walk') director.leaveWalk();
     director.setGrid(null);
+    director.setBodies(null);
     director.clearAt = () => true;
     const roots = [...(world && world.roots ? world.roots() : []), ...(geology ? Object.values(geology.groups) : []), ...surface.children];
     if (world && world.dispose) world.dispose();
@@ -631,7 +632,7 @@ export function createScene(canvas) {
     dive(on) { return world && world.dive ? world.dive(on) : false; }, get diving() { return Boolean(world && world.diving); }, get lift() { return (world && world.lift) || null; }, get marks() { return (world && world.marks) || []; },
     /** Offshore (1g.4): the installation where the visitor is, which ones are ready, and the way to another one. */
     get station() { return (world && world.station) || null; }, get stations() { return (world && world.stations) || {}; }, goTo: (id) => (world && world.goTo ? world.goTo(id) : false),
-    get nav() { return world ? world.nav : null; }, crewAt: (id) => (world && world.crewAt ? world.crewAt(id) : null),
+    get nav() { return world ? world.nav : null; }, get traffic() { return (world && world.traffic) || null; }, crewAt: (id) => (world && world.crewAt ? world.crewAt(id) : null),
     get ops() { return world && world.ops; }, get equipment() { return world && world.equipment; }, showFlow(on) { if (world && world.showFlow) world.showFlow(on); },
     get pumpRun() { return world && world.pumpRun; }, markPumpPart(id) { if (world && world.markPumpPart) world.markPumpPart(id); }, get PUMP_VIEW() { return world && world.PUMP_VIEW; }, get WELL_VIEW() { return world && world.WELL_VIEW; },
   };

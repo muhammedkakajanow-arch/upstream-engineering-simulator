@@ -1,7 +1,8 @@
 // Driving vehicles (ROADMAP 1b.4): a pickup on its round through the pad and a tanker on the
-// field road. Visual only; routes are ILLUSTRATIVE (Class C), not a traffic plan.
+// field road. How far they are on their way, and when they stop for somebody, says ../nav/traffic.js (1h.1). Visual only; routes are ILLUSTRATIVE (Class C), not a traffic plan.
 import * as THREE from 'three';
 import { FIELD_ROAD, terrainHeight } from './terrain.js';
+import { createWay } from '../nav/traffic.js';
 
 // closed round on the pad (x, z); test/site.test.js checks that it stays clear of equipment
 export const PAD_LOOP = [
@@ -25,6 +26,18 @@ export function wheelTracks() {
   return [a, b];
 }
 
+/** What drives: its way through the site, speed in m/s, where it begins; side: metres beside the middle of the road. */
+export const DRIVERS = [
+  { id: 'pickup', kit: 'pickup', points: PAD_LOOP, closed: true, cruise: 3.6, start: 40, side: 0 },
+  { id: 'tanker', kit: 'tanker_truck', points: FIELD_ROAD, closed: false, cruise: 11, start: 520, side: 2.2 },
+];
+/** The same as a vehicle for the traffic; size: [length, height, width] of the model. */
+export function driverOf({ id, points, closed, cruise, start, side }, size) {
+  const curve = curveOf(points, closed), p = new THREE.Vector3(), t = new THREE.Vector3();
+  const way = createWay((u) => { curve.getPointAt(u, p); curve.getTangentAt(u, t); return [p.x - t.z * side, p.z + t.x * side]; }, curve.getLength(), closed);
+  return { id, way, cruise, dist: start, half: [size[0] / 2, size[2] / 2], h: size[1] };
+}
+
 const beamMaterial = () => new THREE.ShaderMaterial({
   uniforms: { night: { value: 0 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
   vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
@@ -41,8 +54,8 @@ export function createVehicles(kits, layout, { shadows = true, groundAt = () => 
   group.name = 'vehicles';
   const beamMat = beamMaterial();
   const beamGeo = new THREE.PlaneGeometry(13, 7).rotateX(-Math.PI / 2).translate(6.5, 0, 0);
-  const make = (kit, curve, speed, start, heightAt) => {
-    const g = new THREE.Group();
+  const make = (driver, heightAt) => {
+    const g = new THREE.Group(), kit = driver.kit;
     for (const k of kits.get(kit) || []) {
       const m = new THREE.Mesh(k.geometry, k.material);
       m.castShadow = shadows;
@@ -55,27 +68,21 @@ export function createVehicles(kits, layout, { shadows = true, groundAt = () => 
     beam.renderOrder = 4;
     g.add(beam);
     group.add(g);
-    return { kit, obj: g, curve, len: curve.getLength(), speed, dist: start, heightAt, heads: layout.headlights[kit], yaw: 0, pos: g.position };
+    return { kit, obj: g, heightAt, heads: layout.headlights[kit], yaw: 0, pos: g.position, ...driverOf(driver, layout.vehicleSizes[kit]) };
   };
   const list = [
-    make('pickup', curveOf(PAD_LOOP, true), 3.6, 40, groundAt), // follows the ramp over the flare line
-    make('tanker_truck', curveOf(FIELD_ROAD, false), 11, 520, (x, z) => Math.max(0, terrainHeight(x, z)) + 0.03),
+    make(DRIVERS[0], groundAt), // follows the ramp over the flare line
+    make(DRIVERS[1], (x, z) => Math.max(0, terrainHeight(x, z)) + 0.03),
   ];
-  const p = new THREE.Vector3(), t = new THREE.Vector3();
   let settle = 1;
   return {
     group, list, beam: beamMat.uniforms,
     update(dt) {
       for (const v of list) {
-        v.dist = (v.dist + v.speed * dt) % v.len;
-        const u = v.dist / v.len;
-        v.curve.getPointAt(u, p);
-        v.curve.getTangentAt(u, t);
-        const side = v.kit === 'tanker_truck' ? 2.2 : 0;
-        const y = v.heightAt(p.x, p.z);
-        const old = v.obj.position.y;
-        v.obj.position.set(p.x - t.z * side, settle ? y : old + (y - old) * Math.min(1, dt * 6), p.z + t.x * side);
-        v.yaw = Math.atan2(-t.z, t.x);
+        const q = v.way.at(v.dist), y = v.heightAt(q.x, q.z), old = v.obj.position.y;
+        v.obj.position.set(q.x, settle ? y : old + (y - old) * Math.min(1, dt * 6), q.z);
+        v.y = v.obj.position.y;
+        v.yaw = Math.atan2(-q.tz, q.tx);
         v.obj.rotation.y = v.yaw;
       }
       settle = 0;

@@ -19,6 +19,7 @@ import { createMudFlow } from '../mudFlow.js';
 import { createMachineDrive } from '../machineDrive.js';
 import { CREW_OFFSHORE } from '../../learn/crewCatalogue.js';
 import { decodeNavGrid, floorAt } from '../../nav/navGrid.js';
+import { createTraffic, drillString } from '../../nav/traffic.js';
 import { MACHINES, DECK_AREA } from './layout.js';
 
 export function createJackup(shell, { files }) {
@@ -34,7 +35,7 @@ export function createJackup(shell, { files }) {
   let layout = null, nav = null, topDrive = null, equipment = null, hoist = null, cranes = null, machines = null, flow = null, console_ = null;
   const kits = { offshore: null, detail: null, crew: null }; // for the platform, which uses the same parts
   let lamps = [], here = true;
-  let glow = null, beams = null, smoke = null, sock = null, crew = null, clock = 0, phase = 0;
+  let glow = null, beams = null, smoke = null, sock = null, crew = null, traffic = null, clock = 0, phase = 0;
   const rotary = [];
   let legs = []; // bays of the legs, the uppermost first
   /** The sea is opaque: from above, the lower bays of the legs are left out; from below, everything on the hull. */
@@ -127,6 +128,8 @@ export function createJackup(shell, { files }) {
     await yieldNow();
     crew = createCrew(crewGlb.scene, layout.crewPivots, CREW_OFFSHORE, { shadows: tier.shadows !== 'off' });
     applyWorldFx(crew.material);
+    traffic = createTraffic({ grid: nav, people: crew.people, things: [drillString(layout.floorY)] });
+    crew.guided = true;
     sock = createWindsock(layout.windsock);
     applyWorldFx(sock.mesh.material);
     part.add(crew.group, sock.mesh);
@@ -142,7 +145,7 @@ export function createJackup(shell, { files }) {
   return {
     group: rig, build, furnish, show, kits: () => kits,
     get lamps() { return { lamps, area: DECK_AREA }; }, clearAt: (x, y, z) => floorAt(nav, x, z, y - 1.4, 1.6, 9) !== null,
-    get nav() { return nav; }, get equipment() { return equipment; }, get people() { return crew ? crew.people : null; }, get flow() { return flow; },
+    get nav() { return nav; }, get traffic() { return traffic; }, get equipment() { return equipment; }, get people() { return crew ? crew.people : null; }, get flow() { return flow; },
     machines: Object.keys(MACHINES),
     async hero(model) { if (tier.people && crew && crew.addHero(model, tier.people)) await compile(crew.group); },
     crewAt(id) { const c = crew && crew.people.find((p) => p.id === id); return c ? [c.pos.x, c.pos.y + 2.15, c.pos.z] : null; },
@@ -167,7 +170,8 @@ export function createJackup(shell, { files }) {
       if (!topDrive) return;
       const share = Math.min(view.flowInGpm / 480, 1);
       if (crew && here) {
-        const w = director.mode === 'walk' && director.third ? director.walker : null;
+        const walker = director.mode === 'walk' ? director.walker : null, w = director.third ? walker : null;
+        traffic.step(dt, walker);
         crew.update(clock, dt, w ? { x: w.x, y: w.eyeY - 1.68, z: w.z, yaw: w.yaw + Math.PI, stride: w.stride, moving: w.moving } : null, camera.position);
         sock.update(clock);
         if (smoke) smoke.uniforms.time.value = clock;

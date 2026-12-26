@@ -4,6 +4,9 @@
 // 1f.2: the people next to the camera are drawn with a detailed figure (crew_hero.glb, same parts
 // and pivots) whose elbows and knees bend; everybody else keeps the simple one.
 import * as THREE from 'three';
+import { routePoint, WALKING } from '../nav/traffic.js';
+
+export { routePoint };
 
 export const PARTS = ['crew_torso', 'crew_armL', 'crew_armR', 'crew_legL', 'crew_legR'];
 
@@ -54,17 +57,12 @@ export function nearestPeople(list, eye, n, reach = 16) {
     .filter((x) => x.d < reach).sort((a, b) => a.d - b.d).slice(0, n).map((x) => x.i);
 }
 
-/** Position on a closed way-point route after `dist` metres: { x, z, yaw, length }. */
-export function routePoint(route, dist) {
-  const n = route.length;
-  const seg = route.map((a, i) => Math.hypot(route[(i + 1) % n][0] - a[0], route[(i + 1) % n][1] - a[1]));
-  const length = seg.reduce((a, b) => a + b, 0);
-  let d = ((dist % length) + length) % length;
-  let i = 0;
-  while (d > seg[i]) { d -= seg[i]; i = (i + 1) % n; }
-  const a = route[i], b = route[(i + 1) % n];
-  const f = d / seg[i];
-  return { x: a[0] + (b[0] - a[0]) * f, z: a[1] + (b[1] - a[1]) * f, yaw: Math.atan2(b[0] - a[0], b[1] - a[1]), length };
+/** Between two poses; k: 0 the first, 1 the second. */
+export function mixPose(a, b, k) {
+  if (k <= 0) return a;
+  if (k >= 1) return b;
+  const m = (x, y) => x + (y - x) * k, pair = (x, y) => [m(x[0], y[0]), m(x[1], y[1])];
+  return { lean: m(a.lean, b.lean), bob: m(a.bob, b.bob), armL: pair(a.armL, b.armL), armR: pair(a.armR, b.armR), legL: m(a.legL, b.legL), legR: m(a.legR, b.legR) };
 }
 
 export function createCrew(root, pivots, list, { shadows = true } = {}) {
@@ -104,7 +102,7 @@ export function createCrew(root, pivots, list, { shadows = true } = {}) {
     return im;
   });
   const P = PARTS.map((k) => new THREE.Vector3(...pivots[k]));
-  const people = list.map((c, i) => ({ id: c.id, role: c.role, anim: c.anim, route: c.route || null, dist: i * 3.1, pos: new THREE.Vector3(...(c.place || [0, 0, 0])), yaw: c.yaw || 0, phase: (i * 0.618) % 1 }));
+  const people = list.map((c, i) => ({ id: c.id, role: c.role, anim: c.anim, route: c.route || null, dist: i * 3.1, stride: i * 3.1, go: 0, pos: new THREE.Vector3(...(c.place || [0, 0, 0])), yaw: c.yaw || 0, phase: (i * 0.618) % 1 }));
   const base = new THREE.Matrix4(), m = new THREE.Matrix4(), l = new THREE.Matrix4(), e = new THREE.Euler();
   const hidden = new THREE.Matrix4().makeScale(0, 0, 0);
   const write = (i, x, y, z, yaw, p) => {
@@ -120,7 +118,6 @@ export function createCrew(root, pivots, list, { shadows = true } = {}) {
       im.setMatrixAt(i, m.multiplyMatrices(base, l));
     });
   };
-  const speed = 1.15;
 
   // ---- detailed figures near the camera
   let hero = null; // { meshes, bend, cloth, count, busy }
@@ -182,22 +179,28 @@ export function createCrew(root, pivots, list, { shadows = true } = {}) {
     for (const { im, joint } of hero.set) { im.count = who.length; im.instanceMatrix.needsUpdate = true; joint.needsUpdate = true; }
   }
 
+  let guided = false;
   return {
     group, people, material, addHero,
+    /** Somebody else moves the people on their rounds from now on (../nav/traffic.js). */
+    set guided(on) { guided = Boolean(on); }, get guided() { return guided; },
     get heroes() { return hero ? hero.set[0].im.count : 0; },
     /** player: null, or { x, y, z, yaw, stride, moving } to draw the player's own figure. */
     update(t, dt, player = null, eye = null) {
       const poses = [];
       people.forEach((c, i) => {
-        if (c.route) {
-          c.dist += dt * speed;
+        if (c.route && !guided) { // nobody leads the walk (../nav/traffic.js): along the round, whatever is there
+          c.dist += dt * WALKING.speed;
+          c.stride += dt * WALKING.speed;
+          c.go = 1;
           const r = routePoint(c.route, c.dist);
           c.pos.set(r.x, 0, r.z);
           const d = Math.atan2(Math.sin(r.yaw - c.yaw), Math.cos(r.yaw - c.yaw));
           c.yaw += d * Math.min(1, dt * 5);
         }
-        const p = poseWorker(c.anim, t, c.phase, c.dist);
-        poses[i] = bendOf(p, c.anim === 'walk');
+        // who stops on a round comes to rest; a lesson that leads a figure sets its way itself (dist)
+        const p = c.route ? mixPose(poseWorker('idle', t, c.phase), poseWorker('walk', t, c.phase, c.stride), c.go) : poseWorker(c.anim, t, c.phase, c.dist);
+        poses[i] = bendOf(p, c.route ? c.go > 0.5 : c.anim === 'walk');
         write(i, c.pos.x, c.pos.y, c.pos.z, c.yaw, p);
       });
       if (player) {

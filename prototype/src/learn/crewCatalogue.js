@@ -53,14 +53,14 @@ export const CREW_OFFSHORE = [
   { id: 'of-crew-deck-1', role: 'slinger', place: [33.6, 0, -23.0], yaw: 2.9, anim: 'work', cloth: ORANGE },
   { id: 'of-crew-deck-2', role: 'slinger', place: [36.9, 0, 22.3], yaw: 1.5, anim: 'idle', cloth: ORANGE },
   { id: 'of-crew-welder', role: 'welder', place: [33.5, 0, 18.3], yaw: 0, anim: 'work', cloth: GREY },
-  { id: 'of-crew-toolpusher', role: 'toolpusher', yaw: 0, anim: 'walk', cloth: RED, route: [[58, -14.8], [48.6, -23.4], [44.3, -23.6], [44.2, -26.8], [49.4, -25.6], [60.5, -17]] },
+  { id: 'of-crew-toolpusher', role: 'toolpusher', yaw: 0, anim: 'walk', cloth: RED, route: [[58.5, -15.2], [58.5, -19], [54, -21], [51.5, -23.2], [47, -24.6], [44.2, -26.6], [43.8, -23.4], [50.2, -22.6], [50.2, -15.6]] },
 ];
 
 /** The people on the production platform (1g.4), counted from the middle of its lower deck. */
 export const CREW_PLATFORM = [
   { id: 'pf-crew-wells', role: 'operator', place: [-19.3, 0, 0.5], yaw: -1.57, anim: 'work', cloth: ORANGE },
   { id: 'pf-crew-separator', role: 'operator', place: [-13.2, 7, 8.95], yaw: 3.14, anim: 'note', cloth: ORANGE },
-  { id: 'pf-crew-round', role: 'operator', yaw: 0, anim: 'walk', cloth: ORANGE, route: [[-24, -13.6], [-10, -13.9], [2, -13.9], [2, -13.3], [-10, -13.4], [-24, -13.2]] },
+  { id: 'pf-crew-round', role: 'operator', yaw: 0, anim: 'walk', cloth: ORANGE, route: [[-24, -14.2], [2, -14.2], [2.4, -13.4], [1.4, -13.2], [0.5, -13.85], [-23.4, -13.85], [-24.4, -13.4]] },
   { id: 'pf-crew-control-1', role: 'controlroom', place: [9.95, 7.03, -8.2], yaw: 3.14, anim: 'work', cloth: BLUE },
   { id: 'pf-crew-control-2', role: 'controlroom', place: [11.25, 7.03, -10.6], yaw: 3.14, anim: 'idle', cloth: BLUE },
   { id: 'pf-crew-mechanic', role: 'platmechanic', place: [-8.3, 7.3, -4.7], yaw: 2.5, anim: 'work', cloth: BLUE },

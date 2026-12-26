@@ -102,6 +102,7 @@ export function createOffshoreWorld(shell, { files, tracker }) {
   const all = async (list) => { const r = await Promise.allSettled(list.map(need)); const bad = r.find((x) => x.status === 'rejected'); if (bad) throw bad.reason; return r.map((x) => x.value); };
   const done = new Set(); // optional parts that are in place
   let rigBuilt = null;
+  const turned = new THREE.Euler();
   const water = { color: new THREE.Color(), near: 2, far: 112 }, light = new THREE.Color(), deep = new THREE.Color(), high = new THREE.Color();
   setSea(SEA_LEVEL);
 
@@ -159,6 +160,7 @@ export function createOffshoreWorld(shell, { files, tracker }) {
       const parts = await all(filesOf('site'));
       if (mine !== run) return;
       await tracker.run('build-site', () => rig.furnish(parts));
+      if (station === 'rig') shell.director.setBodies(rig.traffic.bodies);
       for (const f of filesOf('site')) got.delete(f);
     });
     if (mine !== run) return false;
@@ -247,7 +249,17 @@ export function createOffshoreWorld(shell, { files, tracker }) {
     bed.group.position.set(station === 'rig' ? 0 : PX, 0, station === 'rig' ? 0 : PZ);
     around.below.visible = station === 'rig';
     shell.director.setGrid(now().nav);
+    shell.director.setBodies(now().traffic ? now().traffic.bodies : null);
     shell.director.clearAt = now().clearAt;
+  }
+  /** What the crane carries or has put down on the platform cannot be walked through. */
+  function loadsInTheWay() {
+    const { bodies } = platform.traffic;
+    for (const [name, { group, size }] of Object.entries(vessel.loads)) {
+      const { x, y, z } = group.position;
+      turned.setFromQuaternion(group.quaternion, 'YXZ');
+      bodies.put(name, { kind: 'load', x, y, z, hx: size[0] / 2, hz: size[2] / 2, h: size[1], yaw: turned.y, hanging: name === (lesson.load || lifting.name) && y > DECKS[2] + 0.4 });
+    }
   }
   /** The people of the vessel can be met from the platform. */
   const aboard = (people) => (people && station === 'platform' && !diving ? [...people, ...vessel.people] : people);
@@ -297,6 +309,7 @@ export function createOffshoreWorld(shell, { files, tracker }) {
         if (!diving) {
           if (lesson.running) lesson.update(dt, clock); else lifting.update(clock, lesson.fade(dt));
           settleLoads(vessel, lesson.load || lifting.name);
+          loadsInTheWay();
         }
         vessel.after(dt, clock);
       } else platform.rest(clock);
@@ -304,7 +317,7 @@ export function createOffshoreWorld(shell, { files, tracker }) {
     },
     stage(name) { if (name !== 'surface' && diving) dive(false); },
     dispose() { run += 1; if (diving) { diving = false; sky.mesh.visible = true; scene.background = null; } },
-    areas: [], get people() { return aboard(now().people); }, crewAt, get nav() { return now().nav; }, get equipment() { return rig.equipment; },
+    areas: [], get people() { return aboard(now().people); }, crewAt, get nav() { return now().nav; }, get traffic() { return now().traffic; }, get equipment() { return rig.equipment; },
     /** The working crane, for checks and pictures; null while the vessel is not there. */
     get lift() { return lifting; },
     /** The lifting exercise (1g.5b), the same calls as for the machines of the land rig. */
