@@ -559,6 +559,8 @@ export function createGeologyUi({ scene, show, btn, voice, fade, enter, prepare,
 
   return {
     openBlock, openHole, openDrill, openCore, openShape: (id) => openBlock('shapes', { shape: id }), halt, leave,
+    /** The switch in the language that was just chosen. */
+    drawBar,
     get running() { return R.on; }, get loading() { return !geo(); }, state: R, drill,
     /** Camera back to the standard view of what is open. */
     lookAgain() { if (R.on) aim(0.9); },

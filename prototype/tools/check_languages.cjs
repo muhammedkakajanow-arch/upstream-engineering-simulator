@@ -119,7 +119,10 @@ function scan(lang) {
       'geology hole': geo(() => window.__USE_APP.explore.geology.openHole(1200)),
       'geology hole part': geo(() => window.__USE_APP.explore.geology.openHole(1200, { part: 'collars' })),
       'geology hole top': geo(() => window.__USE_APP.explore.geology.openHole(400, { zoom: 'top' })),
-      'geology bit': geo(() => { window.__USE_APP.explore.geology.openDrill(409.7); document.querySelector('#sheetBody details').open = true; for (let i = 0; i < 90; i++) window.__USE_APP.explore.geology.frame(0.05); }),
+      'geology bit': async () => {
+        await geo(() => window.__USE_APP.explore.geology.openDrill(409.7))();
+        await x(() => { document.querySelector('#sheetBody details').open = true; for (let i = 0; i < 90; i++) window.__USE_APP.explore.geology.frame(0.05); });
+      },
       'geology core': geo(() => window.__USE_APP.explore.geology.openCore(8)),
       'geology question': geo(() => document.querySelectorAll('#sheetBody .links .link')[0].click()),
     });

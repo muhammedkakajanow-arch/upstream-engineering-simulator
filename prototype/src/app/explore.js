@@ -1065,6 +1065,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     wellEls.forEach((el, i) => { el.textContent = t('scene.well.' + WELL_LABELS[i][3]); });
     pumpLabels.forEach((el, i) => { el.textContent = PUMP_PARTS[i].name; });
     if (scene) drawMarks();
+    geology.drawBar();
     S.pumpWas = '';
     if (S.near) $('xInspect').lastChild.textContent = S.near.label;
     const top = body.scrollTop, open = Boolean(body.querySelector('details[open]'));
