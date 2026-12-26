@@ -20,7 +20,7 @@ function scan(lang) {
   const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   while (w.nextNode()) {
     const el = w.currentNode.parentElement, s = w.currentNode.data.trim();
-    if (!s || /^(SCRIPT|STYLE)$/.test(el.tagName) || !seen(el) || el.closest('.lang, .perf-hud, .seg')) continue;
+    if (!s || /^(SCRIPT|STYLE)$/.test(el.tagName) || !seen(el) || el.closest('.lang, .perf-hud, .seg, .yaz')) continue; // .yaz: a name, the same in every language
     if (lang === 'en' && /[А-Яа-яЁё]/.test(s)) wrong.push(s.slice(0, 60));
     if (lang === 'ru' && /[A-Za-z]{3,}/.test(s.replace(/Upstream Engineering Simulator|WebGL|Shift|psi/g, '')) && !/[А-Яа-яЁё]/.test(s)) wrong.push(s.slice(0, 60));
   }
@@ -78,6 +78,7 @@ function scan(lang) {
       console: async () => { await x(() => { document.getElementById('xHome').click(); document.querySelector('[data-start="console"]').click(); }); await p.waitForFunction(() => window.__USE_APP.explore.training.running, null, { timeout: 60000 }); },
       walking: async () => { await reset(); await wait(300); },
       'training menu': () => x(() => window.__USE_APP.explore.training.openMenu()),
+      'training report': () => x(() => document.querySelector('#sheetActions button').click()),
       ...Object.fromEntries(modules.flatMap((m) => [
         ['lessons ' + m, () => x((id) => window.__USE_APP.explore.training.openMenu(id), m)],
         ...['learn', 'guided', 'practice', 'assess'].map((mode) => ['training ' + m + ' ' + mode, async () => {

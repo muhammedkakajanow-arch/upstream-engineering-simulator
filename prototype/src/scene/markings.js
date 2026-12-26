@@ -7,6 +7,7 @@
 // for operations.
 import * as THREE from 'three';
 import { t, onLang } from '../i18n/i18n.js';
+import { drawBrand } from '../ui/brand.js';
 
 // flat stains: [x, y, z, size_x, size_z, yaw] in metres (y = surface height + small lift)
 export const STAINS = [
@@ -45,6 +46,8 @@ export const PLATES = [
   { id: 'sign_pressure', key: 'pressure', pos: [-0.8, 1.45, 24.6], yaw: 0, w: 1.3, h: 0.7, style: 'warning', post: true },
   { id: 'sign_nosmoking', key: 'nosmoking', pos: [-23.8, 1.45, 20.2], yaw: Math.PI / 2, w: 1.1, h: 0.7, style: 'prohibit', post: true },
   { id: 'sign_helmet', key: 'helmet', pos: [5.6, 1.45, -18.5], yaw: Math.PI, w: 1.2, h: 0.7, style: 'mandatory', post: true },
+  // whose training site this is: beside the entrance, read by those who come in (1h.10)
+  { id: 'sign_site', key: 'site', pos: [11.6, 1.85, 53.9], yaw: 0, w: 2.6, h: 1.46, style: 'company', post: true },
 ];
 
 /** The signs that stand on a post, as something one cannot walk through (../nav/bodies.js). */
@@ -59,6 +62,7 @@ const STYLE = {
   warning: { bg: '#f2c318', fg: '#14181d', band: '#14181d' },
   prohibit: { bg: '#f4f2ec', fg: '#a5161c', band: '#a5161c' },
   mandatory: { bg: '#1f5ea8', fg: '#ffffff', band: '#ffffff' },
+  company: { bg: '#143246', fg: '#ffffff', band: null },
 };
 
 /** Atlas cell [col, row] per plate, then one cell for stripes and one plain grey for posts. */
@@ -76,6 +80,17 @@ function cellUv([col, row]) {
   return [(col * CELL_W + e) / ATLAS, 1 - ((row + 1) * CELL_H - e) / ATLAS, ((col + 1) * CELL_W - e) / ATLAS, 1 - (row * CELL_H + e) / ATLAS];
 }
 
+/** The name in plain letters, below it what the place is. */
+function drawCompany(g, p, x, y) {
+  g.fillStyle = '#3fd0ff';
+  g.fillRect(x, y + CELL_H - 12, CELL_W, 12);
+  drawBrand(g, x + CELL_W - 24, y + 68, 38, '#ffffff');
+  g.fillStyle = '#c9dbe6';
+  g.textAlign = 'right';
+  g.textBaseline = 'alphabetic';
+  g.font = '600 22px sans-serif';
+  g.fillText(t('scene.sign.' + p.key), x + CELL_W - 24, y + 104);
+}
 function drawAtlas(canvas, plates, cells) {
   const g = canvas.getContext('2d');
   for (const p of plates) {
@@ -90,6 +105,7 @@ function drawAtlas(canvas, plates, cells) {
       g.lineWidth = 10;
       g.strokeRect(x + 9, y + 9, CELL_W - 18, CELL_H - 18);
     }
+    if (p.style === 'company') { drawCompany(g, p, x, y); continue; }
     g.fillStyle = s.fg;
     g.textAlign = 'center';
     g.textBaseline = 'middle';

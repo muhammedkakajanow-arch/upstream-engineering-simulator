@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { PARAMS } from '../sim/circulation.js';
 import { t, getLang } from '../i18n/i18n.js';
+import { drawBrand } from '../ui/brand.js';
 
 const W = 640, H = 360;
 export const TREND = { every: 0.5, keep: 120 }; // seconds of model time between points, points kept
@@ -45,6 +46,7 @@ function page(g, title, state = null) {
   g.fillStyle = C.dim;
   g.font = '16px sans-serif';
   g.fillText(T('note'), 24, H - 14);
+  drawBrand(g, W - 24, H - 14, 18, C.dim);
 }
 function value(g, x, y, name, v, unit, color = C.text, size = 62) {
   g.fillStyle = C.dim;

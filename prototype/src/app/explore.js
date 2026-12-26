@@ -26,6 +26,8 @@ import { PUMP_PARTS, STAGES, WORN, TRIPLEX, PUMP_NOTE } from '../learn/pumpSecti
 import { createTrainingUi } from './training.js';
 import { createGeologyUi } from './geology.js';
 import { createSpeedCheck } from './speedCheck.js';
+import { createReport } from './report.js';
+import { createQuizMemory } from '../learn/report.js';
 import { nearestFloor, floorAt, standBeside } from '../nav/navGrid.js';
 import { machineNear } from '../hands/points.js';
 import { rayBox } from '../nav/picking.js';
@@ -500,12 +502,14 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     voice.narrate(v.feedback);
     drawQuiz();
   }
+  const quizMemory = createQuizMemory(localStore());
   function endQuiz(quiz = S.quiz) {
     const s = quizSummary(quiz);
+    if (S.quiz) quizMemory.record(getEnvironment(), s); // not again when only the language changes
     S.quiz = null;
     hud(null);
     show('summary', ui('quiz.summary'), [h('h2', {}, s.scoreText), h('p', {}, s.text), h('div', { class: 'topics' }, s.byTopic.map((x) => h('div', {}, h('span', {}, x.title), h('b', {}, ui('quiz.of', { n: x.correct, total: x.total }))))),
-      s.review.length ? [h('h3', {}, ui('quiz.review')), reviewLinks(s.review)] : null, h('p', { class: 'note' }, s.note)], [btn(ui('again'), startQuiz, 'main'), btn(ui('close'), closeSheet)], () => endQuiz(quiz));
+      s.review.length ? [h('h3', {}, ui('quiz.review')), reviewLinks(s.review)] : null, h('p', { class: 'note' }, s.note)], [btn(ui('again'), startQuiz, 'main'), btn(ui('report.title'), () => report.open()), btn(ui('close'), closeSheet)], () => endQuiz(quiz));
     syncButtons();
   }
   function stopQuiz() { S.quiz = null; hud(null); mark(null); hideSheet(); syncButtons(); }
@@ -865,6 +869,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     if (w === 'quiz') startQuiz();
     if (w === 'console') training.start('cabin', 'console', 'hs-driller-cabin');
     if (w === 'ops') training.openMenu();
+    if (w === 'report') { leaveActivities(); enter(); report.open(); }
     if (w === 'lift') training.openMenu('crane');
     if (w === 'place') training.openMenu('jackup');
     if (w === 'geology') geology.openBlock();
@@ -966,7 +971,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
   window.addEventListener('resize', () => requestAnimationFrame(layout));
 
   training = createTrainingUi({
-    scene, syncButtons, show, hud, toast, ambience, touch, walking: () => afterWalk(), layout, btn, voice, fade, goInside, enter, reducedMotion, storage: localStore(),
+    scene, syncButtons, show, hud, toast, ambience, touch, walking: () => afterWalk(), layout, btn, voice, fade, goInside, enter, reducedMotion, storage: localStore(), openReport: () => report.open(),
     hide() { S.view = null; S.redraw = null; sheet.hidden = true; layout(); },
     prepare({ walking = false } = {}) { leaveActivities(); if (director.mode === 'walk' && !walking) { director.leaveWalk(); afterWalk(); } },
     /** A lesson that belongs to another installation (or above the water) begins there. */
@@ -975,6 +980,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     openCutaway: () => openPump(),
   });
 
+  const report = createReport({ show, btn, toast, progress: training.progress, quiz: quizMemory, close: () => closeSheet(), openModule: (id) => training.openMenu(id), startQuiz: () => startQuiz() });
   geology = createGeologyUi({
     scene, syncButtons, show, layout, btn, voice, fade, enter, reducedMotion,
     prepare() { leaveActivities(); if (director.mode === 'walk') { director.leaveWalk(); afterWalk(); } },

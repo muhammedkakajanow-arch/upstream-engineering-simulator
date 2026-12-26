@@ -27,7 +27,8 @@
  "sign": {
   "pressure": "HIGH PRESSURE",
   "nosmoking": "NO SMOKING",
-  "helmet": "HARD HAT AREA"
+  "helmet": "HARD HAT AREA",
+  "site": "TRAINING RIG SITE"
  },
  "sea": {
   "top": "Sea level",
