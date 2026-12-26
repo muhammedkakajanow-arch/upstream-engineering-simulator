@@ -38,4 +38,15 @@ Defects found:
 
 **Not done here:** the people of the vessel cannot be met on foot, since nobody can walk there. Hands do not touch anything yet (1h.4).
 
-CHECKS
+**Checked.** All of it by programs, nothing on a phone yet.
+
+| Check | Result |
+|---|---|
+| `npm test` | 1458 passed in 45 files, 15 of them new (`test/traffic.test.js`): among other things a quarter of an hour on every installation without anybody inside anybody, with everybody getting on |
+| `npm run test:outbreak` | 173 passed in 13 files, unchanged |
+| `node tools/check_editions.mjs` | the normal build contains nothing of the add-on; the add-on adds 1477.6 kB as before |
+| Browser, new: `check_traffic.cjs` | site on a phone screen 7 checks, sea on a desktop screen 5: a person and a vehicle are walked into, the pickup stops and waits |
+| Browser, existing: exploration, environments, geology, offshore on all four tiers | 264 checks, no failure |
+| Add-on in the browser | 30 runs through all three chapters on a phone and a desktop screen, 649 checks, no failure |
+| Web build | 38.77 MB (38.76 MB before) |
+| Cost per frame | about 0.1 ms for people and vehicles of the site, measured in Node on the build machine; not a phone value |
