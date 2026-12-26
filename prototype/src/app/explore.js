@@ -861,6 +861,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     if (w === 'console') training.start('cabin', 'console', 'hs-driller-cabin');
     if (w === 'ops') training.openMenu();
     if (w === 'lift') training.openMenu('crane');
+    if (w === 'place') training.openMenu('jackup');
     if (w === 'geology') geology.openBlock();
     if (w === 'bit') geology.openDrill();
     if (w === 'hole') geology.openHole();
@@ -904,7 +905,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     setIcon('xGeo', 'layers');
     $('xGeo').hidden = Boolean(S.tour || S.game || S.quiz || S.order || scene.underground || /^(pump|ops|geo)/.test(S.view));
     const under = Boolean(geology && geology.running);
-    $('xTime').disabled = under;
+    $('xTime').disabled = under || scene.timeHeld; // held: an exercise keeps its own light
     $('xAll').lastChild.textContent = under ? t('geology.again') : ui('wholeSite');
     $('xAll').setAttribute('aria-label', $('xAll').lastChild.textContent);
     const g = $('hotspotLayer');

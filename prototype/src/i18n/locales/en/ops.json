@@ -2354,5 +2354,415 @@
     "why": "Some commands came at the wrong moment and were refused."
    }
   }
+ },
+ "jackup": {
+  "title": "Put the rig in place",
+  "purpose": "Bring the jack-up rig to the wellhead platform, stand it on its legs and move the derrick over a well slot.",
+  "note": "Training model (Class C): distances, speeds and the sinking of the feet are illustrative, and everything runs much faster than in reality. Tugs, weights, soil and weather are not modelled. The refusals belong to this model. A real rig move follows its own approved procedure.",
+  "parts": {
+   "hull": {
+    "name": "Hull",
+    "text": "The floating body of the rig. Later it climbs up the legs."
+   },
+   "legs": {
+    "name": "Legs",
+    "text": "Three lattice legs that go down through the hull to the seabed."
+   },
+   "feet": {
+    "name": "Spud cans",
+    "text": "The wide feet of the legs. They sink into the seabed a little."
+   },
+   "jacks": {
+    "name": "Jacking system",
+    "text": "Moves the legs through the hull. When the feet stand, it lifts the hull."
+   },
+   "tanks": {
+    "name": "Preload tanks",
+    "text": "They are filled with sea water to test the ground below the feet."
+   },
+   "gap": {
+    "name": "Gap above the sea",
+    "text": "The free space between the water and the bottom of the hull."
+   },
+   "cantilever": {
+    "name": "Cantilever",
+    "text": "Slides out on rails and carries the drill floor over the platform."
+   },
+   "floor": {
+    "name": "Drill floor",
+    "text": "Moves sideways on top of the cantilever."
+   },
+   "slot": {
+    "name": "Chosen slot",
+    "text": "The place in the platform where the next well begins."
+   },
+   "string": {
+    "name": "Well centre",
+    "text": "The line of the drill string. It has to point exactly into the slot."
+   }
+  },
+  "names": {
+   "slot": "Well slot",
+   "tow": "Rig to the platform",
+   "jack": "Legs",
+   "tanks": "Preload tanks",
+   "reach": "Cantilever",
+   "side": "Drill floor",
+   "speed": "Speed",
+   "lock": "Skid locks",
+   "halt": "Stop everything"
+  },
+  "controls": {
+   "choose": "Choose the slot",
+   "tow": "Move the rig",
+   "jack": "Move the legs",
+   "fill": "Fill the tanks",
+   "drain": "Drain the tanks",
+   "reach": "Move the cantilever",
+   "skid": "Move the drill floor",
+   "goFast": "Switch to fast",
+   "goSlow": "Switch to slow",
+   "lock": "Lock",
+   "unlock": "Unlock",
+   "halt": "Stop"
+  },
+  "options": {
+   "slot": {
+    "slot1": "No. 1",
+    "slot2": "No. 2",
+    "slot5": "No. 5"
+   },
+   "tow": {
+    "in": "Closer",
+    "stop": "Stop",
+    "out": "Away"
+   },
+   "jack": {
+    "down": "Down",
+    "stop": "Stop",
+    "up": "Up"
+   },
+   "reach": {
+    "out": "Out",
+    "stop": "Stop",
+    "in": "In"
+   },
+   "side": {
+    "aside": "Aside",
+    "stop": "Stop",
+    "back": "Back"
+   }
+  },
+  "readouts": {
+   "wanted": {
+    "name": "Wanted slot"
+   },
+   "away": {
+    "name": "Way to the place",
+    "unit": "m"
+   },
+   "feet": {
+    "name": "Feet"
+   },
+   "load": {
+    "name": "Weight on the legs",
+    "unit": "%"
+   },
+   "gap": {
+    "name": "Gap above the sea",
+    "unit": "m"
+   },
+   "water": {
+    "name": "Water in the tanks",
+    "unit": "%"
+   },
+   "along": {
+    "name": "Missing along",
+    "unit": "m"
+   },
+   "across": {
+    "name": "Missing across",
+    "unit": "m"
+   },
+   "line": {
+    "name": "Well centre"
+   }
+  },
+  "states": {
+   "slot": {
+    "1": "No. 1",
+    "2": "No. 2",
+    "5": "No. 5"
+   },
+   "wanted": {
+    "none": "any",
+    "1": "No. 1",
+    "2": "No. 2",
+    "5": "No. 5"
+   },
+   "feet": {
+    "up": "pulled up",
+    "hang": "above the seabed",
+    "touch": "on the seabed",
+    "carry": "not tested yet",
+    "firm": "stand firmly"
+   },
+   "line": {
+    "off": "beside the slot",
+    "line": "in line",
+    "locked": "locked in line"
+   },
+   "tanks": {
+    "on": "filling",
+    "off": "open to drain"
+   },
+   "speed": {
+    "on": "fast",
+    "off": "slow"
+   },
+   "lock": {
+    "on": "locks closed",
+    "off": "locks open"
+   }
+  },
+  "lessons": {
+   "works": {
+    "title": "How a rig gets over a well",
+    "intro": "A jack-up rig comes floating, stands up on its own legs and reaches over the platform. Watch the whole way once.",
+    "outro": "First the place, then firm ground, then height, and only then the cantilever. Every step makes the next one safe.",
+    "steps": {
+     "tow": {
+      "title": "The rig comes floating",
+      "text": "The legs are pulled up and stand high above the deck. Near the platform the rig moves slowly and stops at its marked place. The tugs that hold it are not shown."
+     },
+     "legs": {
+      "title": "The legs go down",
+      "text": "The jacking system lowers all three legs until the feet reach the seabed. Until then the hull carries everything, because it floats."
+     },
+     "lift": {
+      "title": "The hull leaves the water",
+      "text": "The legs stand, so now the hull climbs up along them. At first it stops low above the sea."
+     },
+     "test": {
+      "title": "Testing the ground",
+      "text": "The tanks are filled with sea water. The extra weight presses the feet deeper until the ground holds them. After that the water runs out again."
+     },
+     "work": {
+      "title": "Up to working height",
+      "text": "Now the ground is tested, and the hull climbs higher. There the waves pass below it."
+     },
+     "reach": {
+      "title": "The cantilever slides out",
+      "text": "Two long beams carry the drill floor and the derrick over the platform. In slow speed they stop exactly at the row of the chosen slot."
+     },
+     "side": {
+      "title": "The drill floor moves sideways",
+      "text": "The slot lies beside the middle. So the drill floor slides across the beams until it stands above it."
+     },
+     "line": {
+      "title": "In line and locked",
+      "text": "The locks hold the drill floor. Under it the blowout preventer is put on the well, and the drill string can go straight down."
+     }
+    }
+   },
+   "stand": {
+    "title": "Stand on firm ground",
+    "intro": "The rig floats near the platform with its legs up. Bring it in and make it stand safely.",
+    "outro": "The rig stands at its working height on tested ground. Now the cantilever may move.",
+    "steps": {
+     "tow": {
+      "title": "Bring the rig in",
+      "text": "Move the rig closer in slow speed. It stops by itself at its place beside the platform.",
+      "why": "The gap to the platform is small. Close to it, a rig is moved slowly and stopped early."
+     },
+     "legs": {
+      "title": "Lower the legs",
+      "text": "Lower the legs until the feet reach the seabed.",
+      "why": "While the feet hang free, the rig is still a ship. When they stand, it cannot drift any more."
+     },
+     "lift": {
+      "title": "Lift the hull a little",
+      "text": "Go on in the same direction. The hull climbs out of the water and stops low above the sea.",
+      "why": "The ground is tested with a small gap. If a foot sinks suddenly, the hull does not fall far."
+     },
+     "test": {
+      "title": "Test the ground",
+      "text": "Fill the preload tanks and watch the feet. Wait until they no longer sink.",
+      "why": "The ground has to hold more now than it will ever have to hold later. That shows that the rig will not sink while it works."
+     },
+     "drain": {
+      "title": "Drain the tanks",
+      "text": "Let the water out again and wait until the tanks are empty.",
+      "why": "The water was needed only for the test. The rig must not climb with this extra weight."
+     },
+     "work": {
+      "title": "Up to working height",
+      "text": "Raise the hull until the jacking system stops by itself.",
+      "why": "The hull has to be clear of the highest waves, and the cantilever has to pass above the platform."
+     }
+    }
+   },
+   "over": {
+    "title": "Reach over the platform",
+    "intro": "The rig stands firmly. Now bring the drill floor exactly over slot number one.",
+    "outro": "The well centre points into the slot, the locks hold it, and the blowout preventer stands on the well.",
+    "steps": {
+     "slot": {
+      "title": "Choose the slot",
+      "text": "The next well belongs to slot number one. Choose it.",
+      "why": "Everybody has to mean the same well. The number is agreed before anything moves."
+     },
+     "reach": {
+      "title": "Move the cantilever out",
+      "text": "Push the cantilever out in slow speed. It stops by itself at the right row.",
+      "why": "One of the two directions is right now. The other one is still missing."
+     },
+     "side": {
+      "title": "Move the drill floor",
+      "text": "Slide the drill floor sideways until the well centre is in line with the slot.",
+      "why": "The drill string hangs plumb. If it is not in line, it rubs against the pipe below."
+     },
+     "lock": {
+      "title": "Lock it",
+      "text": "Close the skid locks and wait until the blowout preventer stands on the well.",
+      "why": "The drill floor must not move while pipe goes down into the well."
+     }
+    }
+   },
+   "practice": {
+    "title": "Free practice",
+    "intro": "Move the rig as you like. The model stops what cannot be done and says why.",
+    "outro": "You have found out everything that can be found out here."
+   },
+   "drill": {
+    "title": "Put the rig over a well",
+    "intro": "Bring the rig to its place and the drill string over the wanted slot. There are no hints this time.",
+    "task": "Look at the wanted slot in the readouts. Stand the rig on tested ground at working height, bring the well centre over that slot and lock it. Then hand in.",
+    "outro": "The rig is ready for the well."
+   }
+  },
+  "discover": {
+   "nearStop": "Where does the model stop a rig that comes in fast?",
+   "feetDown": "What stops the legs on their way down?",
+   "sinks": "What do the feet do when the tanks are filled?",
+   "floats": "How does the rig become a ship again?",
+   "reachLine": "Where does the slow cantilever stop by itself?",
+   "centred": "How do you know that the well centre is in line?"
+  },
+  "help": {
+   "towIn": "Move the rig closer to the platform.",
+   "towStop": "Stop the rig.",
+   "jackDown": "Lower the legs.",
+   "jackRaise": "Lower the legs further. They stand on the seabed, so the hull goes up.",
+   "jackUp": "Pull the legs up.",
+   "jackStop": "Stop the legs.",
+   "reachOut": "Move the cantilever out.",
+   "reachIn": "Pull the cantilever in.",
+   "reachStop": "Stop the cantilever.",
+   "sideOut": "Move the drill floor aside.",
+   "sideBack": "Move the drill floor back.",
+   "sideStop": "Stop the drill floor.",
+   "goSlow": "Switch to slow speed.",
+   "fill": "Fill the preload tanks.",
+   "drain": "Drain the preload tanks.",
+   "lock": "Close the skid locks.",
+   "unlock": "Open the skid locks.",
+   "chooseOne": "Choose slot number one.",
+   "comesIn": "The rig is on its way. It stops by itself at its place.",
+   "legsGo": "The legs are moving. Watch the feet.",
+   "hullGoes": "The hull is moving. Watch the gap above the sea.",
+   "waitSink": "The feet still sink. Wait until they hold.",
+   "waitDrain": "The water is running out. Wait until the tanks are empty.",
+   "goesOver": "The cantilever is moving. In slow speed it stops by itself in line.",
+   "goesAside": "The drill floor is moving. In slow speed it stops by itself in line.",
+   "waitStill": "Everything is coming to rest. Wait a moment."
+  },
+  "reject": {
+   "legsDown": "The legs are down. A rig is not moved with its feet at or near the seabed. Pull the legs up first.",
+   "stillMoves": "Something else is still moving. In this model only one kind of movement is allowed at a time.",
+   "endOfWay": "It is already at the end of its way in this direction.",
+   "nearFast": "The rig is close to the platform. From here on it moves in slow speed only.",
+   "cantileverOut": "The cantilever is out over the platform. Unlock it and pull everything in before you move the hull.",
+   "waterIn": "There is still water in the preload tanks. Let it run out before you move the legs.",
+   "untested": "The ground has not been tested yet. Fill the preload tanks before you go higher.",
+   "raiseFirst": "The hull is still too low. Lift it a little out of the water before you fill the tanks.",
+   "testedNow": "This ground has been tested already. The tanks are not needed again here.",
+   "lockedNow": "The drill floor is locked in its place. Open the locks before you move it.",
+   "hullLow": "The hull is not at its working height yet. The cantilever would hit the platform.",
+   "notInLine": "The well centre is not in line with the slot yet. Bring it there before you close the locks.",
+   "standsStill": "Everything already stands still."
+  },
+  "wrong": {
+   "lowerFar": "The rig is not at its place yet. Pull the legs up again and bring the rig in first.",
+   "drainEarly": "The feet were still sinking. The test counts only when the tanks are full and the feet hold.",
+   "passFast": "This is fast speed. The cantilever will run past the slot. Switch to slow near the end."
+  },
+  "effects": {
+   "chosen": "Another slot is wanted now. The line of the target has moved there.",
+   "comesIn": "The rig moves toward the platform.",
+   "goesOut": "The rig moves away from the platform.",
+   "towStops": "The rig slows down and stops.",
+   "legsDown": "The legs go down through the hull.",
+   "hullUp": "The feet stand on the seabed, so the hull climbs up.",
+   "hullDown": "The hull comes down along the legs.",
+   "legsRise": "The hull floats, and the legs are pulled up.",
+   "jackStops": "The jacking system stops.",
+   "clear": "The hull is clear of the water. The legs carry the whole weight now.",
+   "wet": "The hull touches the water again. The sea carries a part of the weight.",
+   "fills": "Sea water runs into the preload tanks.",
+   "sinks": "Under the extra weight the feet sink deeper, and the whole rig sinks with them.",
+   "tested": "The tanks are full, and the feet do not sink any more. The ground is tested.",
+   "drains": "The water runs out of the tanks.",
+   "empty": "The tanks are empty.",
+   "goesOver": "The cantilever slides out over the platform.",
+   "pulledIn": "The cantilever is pulled back over the hull.",
+   "reachStops": "The cantilever stops.",
+   "goesAside": "The drill floor slides sideways.",
+   "goesBack": "The drill floor slides back to the middle.",
+   "sideStops": "The drill floor stops.",
+   "fastOn": "Fast speed: nothing stops by itself in line with the slot now.",
+   "slowOn": "Slow speed: the cantilever and the drill floor stop by themselves in line with the slot.",
+   "halted": "Everything is stopped at once.",
+   "atPlace": "The rig is at its place beside the platform.",
+   "nearStop": "The model stops the rig near the platform. The last metres are done in slow speed.",
+   "farAway": "The rig is as far away as this exercise allows.",
+   "legsUp": "The legs are pulled up. The rig can be moved.",
+   "floats": "The hull floats again. The feet have lost the ground.",
+   "feetDown": "The feet have reached the seabed. The jacking system stops.",
+   "lowGap": "The hull is a little above the sea. Here the ground is tested first.",
+   "atWork": "The hull is at its working height.",
+   "reachLine": "The cantilever has stopped by itself at the row of the slot.",
+   "reachIn": "The cantilever is pulled in completely.",
+   "reachEnd": "The cantilever is out as far as it goes.",
+   "sideLine": "The drill floor has stopped by itself in line with the slot.",
+   "sideBack": "The drill floor is back in the middle.",
+   "sideEnd": "The drill floor is at the end of its rails.",
+   "centred": "The well centre points exactly into the slot.",
+   "lockedIn": "The locks are closed. The blowout preventer moves over the well.",
+   "bopStands": "The blowout preventer stands on the well. The way for the drill string is free.",
+   "released": "The locks are open. The blowout preventer is taken off the well."
+  },
+  "criteria": {
+   "rightSlot": {
+    "name": "Locked over the wanted slot",
+    "why": "The well begins in the slot that the readout names, and the drill floor has to be locked above it."
+   },
+   "firm": {
+    "name": "Stands on tested ground",
+    "why": "The rig has to be at its place and at its working height, with the ground tested and the tanks empty."
+   },
+   "careful": {
+    "name": "No careless step",
+    "why": "The legs were lowered too early, the test was broken off, or the cantilever went fast toward the slot."
+   },
+   "exact": {
+    "name": "Stopped before the end of the way",
+    "why": "The cantilever or the drill floor ran on to the end of its rails."
+   },
+   "noRefusal": {
+    "name": "No refused commands",
+    "why": "Some commands came at the wrong moment and were refused."
+   }
+  }
  }
 }

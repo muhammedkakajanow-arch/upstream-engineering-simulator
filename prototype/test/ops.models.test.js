@@ -5,6 +5,7 @@ import { MODULES, moduleById, moduleFor, modulesOf } from '../src/ops/index.js';
 import { HOTSPOTS } from '../src/learn/equipmentCatalogue.js';
 import { contentOf } from '../src/learn/content.js';
 import { LOADS, MARKS, HEIGHTS, EDGE } from '../src/ops/modules/crane.js';
+import { PLACE, STANDING, TARGETS, WAYS, hullOf, legsOf, metersOf } from '../src/ops/modules/jackup.js';
 import { LOCALES } from '../src/i18n/locales/index.js';
 import { seededRng } from '../src/learn/rng.js';
 
@@ -44,7 +45,7 @@ describe('machine', () => {
   it('gives the same state for the same commands at the same steps', () => {
     for (const mod of MODULES) {
       const names = Object.keys(mod.machine.commands);
-      const args = { lever: [-2, -1, 0, 1, 2], setCondition: ['healthy', 'airInSuction'], setAnomaly: ['none', 'influx'], setHole: ['pipe', 'empty'], choose: Object.keys(LOADS), slew: [-1, 0, 1], boom: [-1, 0, 1], hoist: [-1, 0, 1] };
+      const args = { lever: [-2, -1, 0, 1, 2], setCondition: ['healthy', 'airInSuction'], setAnomaly: ['none', 'influx'], setHole: ['pipe', 'empty'], choose: mod.id === 'jackup' ? Object.keys(TARGETS) : Object.keys(LOADS), ...Object.fromEntries(['slew', 'boom', 'hoist', 'tow', 'jack', 'reach', 'skid'].map((k) => [k, [-1, 0, 1]])) };
       const once = () => {
         const rng = seededRng(5), m = createMachine(mod.machine);
         for (let k = 0; k < 400; k++) { const c = names[Math.floor(rng() * names.length)]; dispatch(m, c, args[c] && args[c][Math.floor(rng() * args[c].length)]); run(m, rng() * 2); }
@@ -57,10 +58,10 @@ describe('machine', () => {
 
 describe('modules', () => {
   it('belong to entries of the catalogue and have unique ids', () => {
-    const items = MODULES.flatMap((m) => m.items), offshore = Object.values(contentOf('offshore').stations).flatMap((s) => s.hotspots);
+    const items = MODULES.flatMap((m) => m.items), offshore = [contentOf('offshore'), ...Object.values(contentOf('offshore').stations)].flatMap((s) => s.hotspots || []);
     for (const [environment, list] of [['onshore', HOTSPOTS], ['offshore', offshore]]) for (const m of modulesOf(environment)) for (const id of m.items) expect(list.some((h) => h.id === id), id).toBe(true);
     expect(modulesOf('onshore').length + modulesOf('offshore').length).toBe(MODULES.length);
-    expect(modulesOf('offshore').map((m) => m.id)).toEqual(['crane']);
+    expect(modulesOf('offshore').map((m) => m.id)).toEqual(['jackup', 'crane']);
     expect(new Set(items).size).toBe(items.length);
     expect(moduleFor('hs-mud-pump-2').id).toBe('mudPump');
     expect(moduleFor('hs-bop-accumulator').id).toBe('bop');
@@ -122,6 +123,11 @@ describe('every reason to refuse', () => {
     crane: {
       already: [{}, 'goSlow'], unknown: [{}, 'choose', 'whale'], slungNow: [SLUNG, 'choose', 'tank'], hookLow: [{ slew: 0.2, reach: 0.8, height: 0.06 }, 'choose', 'tank'], peopleNear: [{ ...SLUNG, crew: true, crewPos: 1 }, 'hoist', 1], loadStands: [SLUNG, 'slew', 1],
       standsStill: [{}, 'halt'], loadHangs: [HANGING, 'callIn'], craneMoves: [{ ...SLUNG, vh: 0.02 }, 'callIn'], hookHigh: [{}, 'callIn'], slingsTight: [{ ...SLUNG, height: LOADS.box.hook + 0.008 }, 'callIn'], nobodyThere: [{ ...SLUNG, slung: false }, 'attach'],
+    },
+    jackup: {
+      unknown: [{}, 'choose', '3'], already: [{}, 'goSlow'], legsDown: [{ ext: 20 }, 'tow', -1], stillMoves: [{ vt: 0.4 }, 'jack', 1], endOfWay: [{}, 'jack', -1], nearFast: [{ away: PLACE.near, fast: true }, 'tow', -1],
+      cantileverOut: [{ ...STANDING, reach: 5 }, 'jack', -1], waterIn: [{ ...STANDING, water: 0.5 }, 'jack', -1], untested: [{ away: 0, ext: 51.5, sunk: 0.9 }, 'jack', 1], raiseFirst: [{ away: 0, ext: 44 }, 'fill'], testedNow: [STANDING, 'fill'],
+      lockedNow: [{ ...STANDING, reach: 16, locked: true }, 'reach', 1], hullLow: [{ away: 0, ext: 50 }, 'reach', 1], notInLine: [STANDING, 'lock'], standsStill: [{}, 'halt'],
     },
     cabin: { openEnd: [{}, 'start'], mudInString: [{ connected: true, sppPsi: 400, spm: 0 }, 'disconnect'] },
   };
@@ -460,5 +466,77 @@ describe('crane', () => {
       if (x.crewPos > 0) expect(Math.abs(m.s.vs) + Math.abs(m.s.vr) + Math.abs(m.s.vh), 'nothing moves beside people').toBeLessThan(1e-9);
       if (!x.place) expect(x.height, 'never between the rails or the cargo').toBeGreaterThan((m.s.slew < EDGE ? HEIGHTS.cargo : HEIGHTS.rails) - 1e-3);
     }
+  });
+});
+
+describe('jackup', () => {
+  const low = { away: 0, ext: PLACE.legs + PLACE.dry + PLACE.low - 1.5, sunk: PLACE.sink[0] }; // a little above the sea, not tested yet
+  it('floats until the feet carry it, then the hull climbs instead of the legs', () => {
+    const m = make('jackup', { away: 0 });
+    expect([v(m).floats, v(m).hull, v(m).feet]).toEqual([true, PLACE.afloat, 'up']);
+    play(m, ['jack', 1], 20);
+    expect(v(m)).toMatchObject({ hull: PLACE.afloat, feet: 'hang', load: 0 });
+    const legs = v(m).legs;
+    play(m, 40);
+    expect(v(m)).toMatchObject({ hit: 'feetDown', touches: true, still: true, hull: PLACE.afloat });
+    expect(v(m).legs).toBeLessThan(legs);
+    play(m, ['jack', 1], 30);
+    expect(v(m)).toMatchObject({ hit: 'lowGap', clear: true, loadPercent: 100, feet: 'carry', tested: false });
+    expect(v(m).gap).toBeCloseTo(PLACE.low, 1);
+  });
+  it('lets the feet settle under the ballast, and the hull goes down with them', () => {
+    const m = make('jackup', low), before = hullOf(m.s), legs = legsOf(m.s);
+    play(m, 'fill', 4);
+    expect(v(m).tested).toBe(false);
+    play(m, 8);
+    expect(v(m)).toMatchObject({ tested: true, feet: 'firm', full: true });
+    expect(before - hullOf(m.s)).toBeCloseTo(PLACE.sink[1], 5);
+    expect(legs - legsOf(m.s)).toBeCloseTo(PLACE.sink[1], 5); // legs and hull are one piece while nothing is jacked
+    play(m, 'drain', 8);
+    expect(v(m)).toMatchObject({ dry: true, tested: true, settled: PLACE.sink[0] + PLACE.sink[1] }); // the ground does not come back
+    play(m, ['jack', 1], 30);
+    expect(v(m)).toMatchObject({ atWork: true, hull: 0, legs: 0, hit: 'atWork' });
+  });
+  it('forgets the test when the feet leave the ground', () => {
+    const m = play(make('jackup', STANDING), 'goFast', ['jack', -1], 40);
+    expect(v(m)).toMatchObject({ hit: 'floats', floats: true, tested: true });
+    play(m, ['jack', -1], 3);
+    expect(v(m)).toMatchObject({ tested: false, settled: 0, hull: PLACE.afloat });
+    play(m, 30);
+    expect(v(m)).toMatchObject({ legsUp: true, hit: 'legsUp' });
+  });
+  it('stops by itself in line with the slot in slow speed, and runs past it in fast speed', () => {
+    for (const [slot, { x, side }] of Object.entries(TARGETS)) {
+      const m = play(make('jackup', { ...STANDING, slot }), ['reach', 1], 60);
+      expect(v(m)).toMatchObject({ along: 0, still: true, hit: 'reachLine' });
+      expect(v(m).reach).toBe(PLACE.package - x);
+      if (side) { expect(v(m).inLine).toBe(false); play(m, ['skid', 1], 25); expect(v(m)).toMatchObject({ across: 0, hit: 'sideLine' }); }
+      expect(v(m).inLine, slot).toBe(true);
+      play(m, 'lock', 5);
+      expect(v(m)).toMatchObject({ locked: true, bopSet: true, line: 'locked' });
+    }
+    expect(v(play(make('jackup', { ...STANDING, slot: '2', fast: true }), ['reach', 1], 40))).toMatchObject({ hit: 'reachEnd', reach: PLACE.reach, inLine: false });
+  });
+  it('keeps every value inside its range whatever is done', () => {
+    const rng = seededRng(78), m = make('jackup'), cmds = moduleById('jackup').machine.commands, args = { choose: Object.keys(TARGETS), tow: [-1, 0, 1], jack: [-1, 0, 1], reach: [-1, 0, 1], skid: [-1, 0, 1] };
+    const was = { settled: 0, away: PLACE.far, legsUp: true };
+    let worked = 0;
+    for (let k = 0; k < 9000; k++) {
+      const c = Object.keys(cmds)[Math.floor(rng() * Object.keys(cmds).length)];
+      if (c !== 'halt' || rng() < 0.2) dispatch(m, c, args[c] && args[c][Math.floor(rng() * args[c].length)]);
+      run(m, rng() * 6);
+      const x = v(m), moves = moduleById('jackup').scene(x).moves, back = metersOf(moves);
+      for (const [name, share] of Object.entries(moves)) expect(share >= 0 && share <= 1, `${name} ${share}`).toBe(true);
+      expect(Math.abs(back.hull - x.hull) + Math.abs(back.legs - x.legs) + Math.abs(back.away - x.away), 'the scene shows the same').toBeLessThan(0.01);
+      if (x.reach > 0 || x.side > 0) expect(x.hull, 'the cantilever is out only high above the platform').toBeCloseTo(0, 1);
+      if (x.away !== was.away) expect(x.legsUp || was.legsUp, 'the rig is moved only with its legs up').toBe(true);
+      if (x.water > 0) expect(x.load, 'ballast only while the legs carry').toBe(1);
+      if (x.locked) expect(x.inLine).toBe(true);
+      if (x.ext > PLACE.touch) expect(x.settled).toBeGreaterThanOrEqual(was.settled - 1e-9);
+      Object.assign(was, { settled: x.ext > PLACE.touch ? x.settled : 0, away: x.away, legsUp: x.legsUp });
+      if (x.atWork) worked += 1;
+    }
+    expect(worked).toBeGreaterThan(20);
+    expect(WAYS.hull).toBe(-PLACE.afloat);
   });
 });

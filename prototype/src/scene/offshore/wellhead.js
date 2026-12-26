@@ -21,6 +21,11 @@ export function createWellhead(shell, { files }) {
   group.add(dry, wet);
   const text = (buf) => JSON.parse(new TextDecoder().decode(buf));
   let layout = null, glow = null, lamps = [], under = false, plans = null;
+  const gangway = []; // the stair to the hull of the rig
+  const posts = []; // its rail posts, which are drawn together with those of the decks: { mesh, at, matrix }
+  let stair = true;
+  /** Posts on the flight; those of the railing at its foot stand on the deck. */
+  const onStair = ([x, y, z]) => { const [x0, x1, z0] = layout.gangway, top = WELLHEAD_DECKS[1]; return x > x0 - 0.2 && x < x1 + 0.7 && Math.abs(z - z0) < 0.68 && y > top - 0.01; };
 
   /** The platform itself: it stands before the first picture, because the walking grid of the rig leads over it. */
   async function build([main, lay]) {
@@ -31,6 +36,7 @@ export function createWellhead(shell, { files }) {
     for (const o of [...scene.children]) {
       if (/^(jacket|conductors)(__|$)/.test(o.name)) group.add(o); // from the decks into the water
       else if (/^piles(__|$)/.test(o.name)) wet.add(o);
+      else if (/^gangway(__|$)/.test(o.name)) gangway.push(o);
       else if (/^gear(__|$)/.test(o.name) && !tier.scenery) near.add(o);
     }
     wet.visible = false;
@@ -61,7 +67,10 @@ export function createWellhead(shell, { files }) {
       scene.traverse((o) => { if (o.isMesh && o.material.isMeshStandardMaterial) applyWorldFx(o.material); });
       bridge.add(scene);
       await compile(bridge);
-      const parts = buildInstancedDetails(detail, text(fit)); await add(parts.group);
+      const places = text(fit), parts = buildInstancedDetails(detail, places), at = places.kits.rail_post.instances.flatMap((p, i) => (onStair(p) ? [i] : []));
+      for (const mesh of parts.group.children) for (const i of at) { const matrix = new THREE.Matrix4(); mesh.getMatrixAt(i, matrix); posts.push({ mesh, at: i, matrix }); }
+      if (!stair) this.gangway(false);
+      await add(parts.group);
       return parts.stats;
     },
     /** The trees of the finished wells and the bridge come with the production platform; kit: of that platform. */
@@ -70,6 +79,12 @@ export function createWellhead(shell, { files }) {
       await reveal([bridge]);
     },
     get lamps() { return lamps; }, get linked() { return bridge.visible; },
+    /** The stair is only there while the rig stands beside it. */
+    gangway(on) {
+      stair = on;
+      for (const o of gangway) o.visible = on;
+      for (const { mesh, at, matrix } of posts) { mesh.setMatrixAt(at, on ? matrix : NOWHERE); mesh.instanceMatrix.needsUpdate = true; }
+    },
     show(isUnder) { under = isUnder; dry.visible = !under; wet.visible = under; },
     applyTime(s) { if (glow) glow.uniforms.night.value = s.lamps; },
     resize(h) { if (glow) glow.uniforms.scale.value = h; },
@@ -82,4 +97,6 @@ export function createWellhead(shell, { files }) {
     /** What stops a walker at the foot of the stair to the bridge until it leads somewhere. */
     barrier: { kind: 'thing', x: -7.7, y: WELLHEAD_DECKS[1], z: BRIDGE.z, hx: 0.2, hz: 0.8, yaw: 0, h: 1.4 },
   };
-}
+}const NOWHERE = new THREE.Matrix4().makeScale(0, 0, 0);
+
+

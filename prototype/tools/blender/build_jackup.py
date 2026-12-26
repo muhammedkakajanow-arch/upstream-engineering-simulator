@@ -45,6 +45,7 @@ SEA, SEABED = -20.0, -70.0
 FLOOR = rig.FLOOR_Y  # 7.0
 HULL_LOW = -8.0
 PIPE_DECK = 4.4
+BEAM_END = 30.5  # inner end of the cantilever; pulled in by 16 m it ends in front of the forward leg (1h.3b)
 LEG_R = 5.8  # leg centre to chord
 BAY, LEG_LOW, LEG_BAYS = 5.8, -72.4, 20
 LEGS = [(22.0, -23.0, PI / 2), (22.0, 23.0, -PI / 2), (54.0, 0.0, 0.0)]  # x, z, yaw of the first chord
@@ -67,7 +68,40 @@ RIG = {'Paint_Yellow': 'yellow*', 'Paint_Blue': 'blue*', 'Paint_Red': 'red*', 'P
        'Glass': 'Site_Window', 'Interior': 'lgrey', 'Wire': 'dark', 'Wood': 'wood', 'Line_Suction': 'dgrey', 'Line_Discharge': 'dred', 'Line_Return': 'dgrey'}
 
 
+# The positioning exercise (1h.3b) moves the real rig: h hull, c cantilever, f drill floor and derrick, b deck of the
+# preventers, l what is only joined on in working position (stairs, hoses, lines). One letter for every placed part.
+RIDES = {'cantilever': 'c', 'floor': 'f', 'derrick': 'f', 'far_bopdeck': 'b', 'far_links': 'l'}
+_now = ['h']
+
+
+class Riders(list):
+    def __init__(self):
+        super().__init__()
+        self.codes = ''
+
+    def append(self, v):
+        super().append(v)
+        self.codes += _now[0]
+
+
+class Places(dict):
+    def setdefault(self, k, _=None):
+        return dict.setdefault(self, k, Riders())
+
+
+rig.DETAILS = Places()
+
+
 class Asset(SiteAsset):
+    @property
+    def node(self):
+        return self._node
+
+    @node.setter
+    def node(self, name):
+        self._node = name
+        _now[0] = RIDES.get(name, 'h')
+
     def bm(self, node, mat):
         mat = RIG.get(mat, mat)
         skin = mat.endswith('*')
@@ -375,58 +409,70 @@ def build_cantilever(a):
     a.node = 'cantilever'
     for s in (-1, 1):
         z = s * 7.5
+        a.node = 'hull'
         B2(a, 'yellow*', 10.4, 50.0, 0.0, 0.38, z - 0.55, z + 0.55)  # skid rail on deck
-        for y0, y1, w in ((0.45, 0.7, 0.75), (3.95, 4.2, 0.75)):
-            B2(a, 'dgrey*', -9.0, 45.6, y0, y1, z - w, z + w)
-        n = 27
-        for k in range(n):  # web in panels, stiffeners between them
-            xa, xb = -9.0 + 54.6 * k / n, -9.0 + 54.6 * (k + 1) / n
-            B2(a, 'dgrey*', xa, xb, 0.7, 3.95, z - 0.4, z + 0.4)
-            for t in (-1, 1):
-                B2(a, 'dgrey*', xa - 0.05, xa + 0.05, 0.7, 3.95, z + t * 0.4 - 0.17, z + t * 0.4 + 0.17)
         for x in (12.0, 25.0):  # claws that hold the beam down
             for t in (-1, 1):
                 B2(a, 'yellow*', x - 1.1, x + 1.1, 0.0, 1.5, z + t * 1.1 - 0.3, z + t * 1.1 + 0.3, 0.05)
                 B2(a, 'yellow*', x - 0.9, x + 0.9, 0.72, 1.2, z + t * 0.72 - 0.3, z + t * 0.72 + 0.3)
-        cyl(a, 'steel', (49.1, 0.95, z), 0.2, 1.8, axis='x', seg=12)  # jack that skids it
-        for t in (-1, 1):  # step over the skid rail, the way to the well
-            B2(a, 'Grating', 45.9, 47.9, 0.02, 0.21, z + t * 0.78 - 0.24, z + t * 0.78 + 0.24)
-        B2(a, 'Grating', 45.9, 47.9, 0.36, 0.4, z - 0.52, z + 0.52)
+        for x in (36.0, 45.9):  # steps over the skid rail
+            for t in (-1, 1):
+                B2(a, 'Grating', x, x + 2.0, 0.02, 0.21, z + t * 0.78 - 0.24, z + t * 0.78 + 0.24)
+            B2(a, 'Grating', x, x + 2.0, 0.36, 0.4, z - 0.52, z + 0.52)
         B2(a, 'yellow*', 50.0, 50.8, 0.0, 1.5, z - 0.6, z + 0.6, 0.04)
-    for x in np.arange(-8.0, 45.0, 5.3):
+        a.node = 'cantilever'
+        for y0, y1, w in ((0.45, 0.7, 0.75), (3.95, 4.2, 0.75)):
+            B2(a, 'dgrey*', -9.0, BEAM_END, y0, y1, z - w, z + w)
+        n = 20
+        span = BEAM_END + 9.0
+        for k in range(n):  # web in panels, stiffeners between them
+            xa, xb = -9.0 + span * k / n, -9.0 + span * (k + 1) / n
+            B2(a, 'dgrey*', xa, xb, 0.7, 3.95, z - 0.4, z + 0.4)
+            for t in (-1, 1):
+                B2(a, 'dgrey*', xa - 0.05, xa + 0.05, 0.7, 3.95, z + t * 0.4 - 0.17, z + t * 0.4 + 0.17)
+        cyl(a, 'steel', (BEAM_END - 1.2, 0.62, z + 0.95), 0.16, 2.4, axis='x', seg=12)  # jack that skids it
+        B2(a, 'yellow*', BEAM_END - 0.2, BEAM_END + 0.1, 0.4, 1.0, z + 0.3, z + 1.2)
+    for x in np.arange(-8.0, BEAM_END, 5.3):
         B2(a, 'dgrey*', x - 0.18, x + 0.18, 3.7, 4.2, -7.1, 7.1)
+    for x in (-8.2, 7.2):  # cross rails: the drill floor can be moved sideways on them, away from the shakers
+        B2(a, 'yellow*', x - 0.3, x + 0.3, 4.2, 4.6, -11.7, 8.3)
+        B2(a, 'yellow*', x - 0.3, x + 0.3, 4.2, 5.1, -11.9, -11.7)
     B2(a, 'dgrey*', -9.0, -8.6, 0.9, 4.2, -7.1, 7.1)
     # pipe deck with racks and catwalk
-    B2(a, 'dgrey*', 9.0, 45.6, 4.2, 4.3, -8.4, 8.4)
-    plate(a, 'Floor_Plate', rect(9.0, 45.6, -8.4, 8.4), [], PIPE_DECK, 1.8)
-    wall(a, 'dgrey*', rect(9.0, 45.6, -8.4, 8.4), [4.2, PIPE_DECK])
+    B2(a, 'dgrey*', 9.0, BEAM_END, 4.2, 4.3, -8.4, 8.4)
+    plate(a, 'Floor_Plate', rect(9.0, BEAM_END, -8.4, 8.4), [], PIPE_DECK, 1.8)
+    wall(a, 'dgrey*', rect(9.0, BEAM_END, -8.4, 8.4), [4.2, PIPE_DECK])
     for s in (-1, 1):
-        rail(a, (16.0, PIPE_DECK, s * 8.3), (45.5, PIPE_DECK, s * 8.3))
+        rail(a, (16.0, PIPE_DECK, s * 8.3), (BEAM_END - 0.1, PIPE_DECK, s * 8.3))
         rail(a, (9.1, PIPE_DECK, s * 8.3), (14.2, PIPE_DECK, s * 8.3))
-        rail(a, (45.5, PIPE_DECK, s * 8.3), (45.5, PIPE_DECK, 0))
-        for x in (18.0, 22.4, 26.8, 31.0, 35.4, 39.8):
+        rail(a, (BEAM_END - 0.1, PIPE_DECK, s * 8.3), (BEAM_END - 0.1, PIPE_DECK, 0))
+        for x in (18.0, 22.4, 26.8):
             B2(a, 'yellow*', x - 0.14, x + 0.14, PIPE_DECK, PIPE_DECK + 0.4, s * 4.6 - 2.5, s * 4.6 + 2.5)
             for z in (s * 4.6 - 2.5, s * 4.6 + 2.5):
                 beam(a, 'yellow*', (x, PIPE_DECK, z), (x, PIPE_DECK + 1.5, z), 0.16)
-        for x0, rows in ((17.3, 3), (30.3, 2)):
+        for x0, rows in ((17.3, 4),):
             for k in range(rows):
                 cnt = 21 - k
                 for i in range(cnt):
                     put('pipe_joint', x0 + (0.07 if (i + k) % 3 else 0), PIPE_DECK + 0.49 + k * 0.17, s * 4.6 + (i - (cnt - 1) / 2) * 0.205)
+        a.node = 'far_links'
         flight(a, (21.5, 0.0, s * 9.2), (15.8, PIPE_DECK, s * 9.2), 1.1)
         B2(a, 'Grating', 14.2, 15.85, PIPE_DECK - 0.05, PIPE_DECK, s * 9.1 - 0.75, s * 9.1 + 0.75)
         rail(a, (14.2, PIPE_DECK, s * 9.78), (15.8, PIPE_DECK, s * 9.78))
         rail(a, (14.2, PIPE_DECK, s * 8.3), (14.2, PIPE_DECK, s * 9.78))
-    B2(a, 'yellow*', 13.4, 44.0, PIPE_DECK, PIPE_DECK + 0.52, -1.0, 1.0, 0.03)
-    B2(a, 'Floor_Plate', 13.4, 44.0, PIPE_DECK + 0.52, PIPE_DECK + 0.55, -0.9, 0.9)
+        a.node = 'cantilever'
+    B2(a, 'yellow*', 13.4, 30.0, PIPE_DECK, PIPE_DECK + 0.52, -1.0, 1.0, 0.03)
+    B2(a, 'Floor_Plate', 13.4, 30.0, PIPE_DECK + 0.52, PIPE_DECK + 0.55, -0.9, 0.9)
     beam(a, 'Floor_Plate', (7.7, FLOOR - 0.15, 0), (13.5, PIPE_DECK + 0.42, 0), 2.0, 0.3)
     for s in (-1, 1):
         beam(a, 'yellow*', (7.7, FLOOR + 0.05, s * 1.05), (13.5, PIPE_DECK + 0.6, s * 1.05), 0.1, 0.42)
     # a joint on the catwalk, hoses that follow the cantilever
-    put('pipe_joint', 20.0, PIPE_DECK + 0.62, 0.3)
+    put('pipe_joint', 17.6, PIPE_DECK + 0.62, 0.3)
+    a.node = 'far_links'
     for k in range(5):
         z = -9.6 - 0.24 * k
         tube(a, 'rubber', [(30.6, 0.35, z), (24.5, 0.35, z), (23.4, 1.0, z), (24.5, 1.65, z), (30.0, 1.65, z)] if k else [(30.6, 1.2, -9.2), (30.6, 1.9, -9.2), (29.0, 2.4, -8.7), (12.0, 2.4, -8.7)], 0.085, 8, 0.5)
+    a.node = 'hull'
     B2(a, 'dgrey*', 22.6, 31.6, 0.02, 0.18, -10.8, -9.4)
 
 
@@ -435,13 +481,13 @@ def build_floor(a):
     # substructure on the cantilever
     for s in (-1, 1):
         for x0, x1 in ((-8.6, 7.6),):
-            B2(a, 'dgrey*', x0, x1, 4.2, 4.6, s * 7.5 - 0.6, s * 7.5 + 0.6)
+            B2(a, 'dgrey*', x0, x1, 4.6, 4.95, s * 7.5 - 0.6, s * 7.5 + 0.6)
             B2(a, 'dgrey*', x0, x1, 6.3, 6.85, s * 7.5 - 0.4, s * 7.5 + 0.4)
         for x in (-8.2, -4.2, 0.0, 4.0, 7.2):
-            B2(a, 'dgrey*', x - 0.25, x + 0.25, 4.6, 6.3, s * 7.5 - 0.35, s * 7.5 + 0.35)
+            B2(a, 'dgrey*', x - 0.25, x + 0.25, 4.95, 6.3, s * 7.5 - 0.35, s * 7.5 + 0.35)
         for x0, x1 in ((-8.2, -4.2), (4.0, 7.2)):
-            beam(a, 'dgrey*', (x0, 4.7, s * 7.5), (x1, 6.25, s * 7.5), 0.22)
-            beam(a, 'dgrey*', (x1, 4.7, s * 7.5), (x0, 6.25, s * 7.5), 0.22)
+            beam(a, 'dgrey*', (x0, 5.05, s * 7.5), (x1, 6.25, s * 7.5), 0.22)
+            beam(a, 'dgrey*', (x1, 5.05, s * 7.5), (x0, 6.25, s * 7.5), 0.22)
     for x in (-8.2, -4.2, -1.3, 1.3, 4.0, 7.2):
         B2(a, 'dgrey*', x - 0.2, x + 0.2, 6.25, 6.85, -7.1, 7.1)
     B2(a, 'dgrey*', -8.6, 7.6, 6.7, 6.85, -8.6, 8.6)
@@ -462,7 +508,9 @@ def build_floor(a):
     rail(a, (-8.45, y, -8.45), (-8.45, y, 8.45))
     rig.gate(a, (7.45, y, -1.3), (7.45, y, 0.0))
     rig.gate(a, (7.45, y, 1.3), (7.45, y, 0.0))
+    a.node = 'cantilever'
     flight(a, (11.0, PIPE_DECK, -6.55), (7.6, FLOOR, -6.55), 1.1)
+    a.node = 'floor'
     with rig.far(a, 'x'):
         pass
     a.node = 'far_drawworks'
@@ -494,26 +542,30 @@ def build_floor(a):
     n = len(a.prims)
     rig.build_bop(a)
     a.prims[n:] = [p for p in a.prims[n:] if p.mat != 'concrete']
-    a.node = 'cantilever'
+    a.node = 'far_bopdeck'
     B2(a, 'dgrey*', -6.0, 6.0, -0.3, -0.05, -6.2, -5.9)
     B2(a, 'dgrey*', -6.0, 6.0, -0.3, -0.05, 5.9, 6.2)
     for x in (-6.0, -2.2, 2.2, 5.9):
         B2(a, 'dgrey*', x - 0.12, x + 0.12, -0.35, -0.05, -6.2, 6.2)
     plate(a, 'Grating', rect(-6.1, 6.1, -6.2, 6.2), [[(0.8 * math.cos(2 * PI * k / 12), 0.8 * math.sin(2 * PI * k / 12)) for k in range(12)]], 0.0, 1.5)
     plate(a, 'Grating', rect(-6.1, 6.1, -6.2, 6.2), [], -0.045, 6.0, up=False)
+    a.node = 'far_links'
     B2(a, 'Grating', 6.1, 10.2, -0.06, 0.0, -1.2, 1.2)
     for s in (-1, 1):
         beam(a, 'dgrey*', (6.1, -0.18, s * 1.1), (10.1, -0.18, s * 1.1), 0.16, 0.24)
         rail(a, (6.1, 0, s * 1.2), (10.2, 0, s * 1.2))
+    a.node = 'far_bopdeck'
+    for s in (-1, 1):
         rail(a, (6.0, 0, s * 1.2), (6.0, 0, s * 6.1))
         rail(a, (-6.0, 0, s * 6.1), (6.0, 0, s * 6.1))
         for x in (-5.8, 5.8):
             beam(a, 'steel', (x, 0, s * 6.05), (x, 3.9, s * 6.9), 0.12)
     rail(a, (-6.0, 0, -6.1), (-6.0, 0, 6.1))
+    a.node = 'cantilever'
     for x in (-4.2, 4.0):
         for s in (-1, 1):
             wall_lamp(a, (x, 3.6, s * 7.08), (0, 0, -s))
-    for x in (24.0, 36.0):  # lamp posts on the pipe deck
+    for x in (17.0, 28.4):  # lamp posts on the pipe deck
         for s in (-1, 1):
             rod(a, 'galv', (x, PIPE_DECK, s * 8.32), (x, PIPE_DECK + 3.4, s * 8.32), 0.05, 6)
             wall_lamp(a, (x, PIPE_DECK + 3.4, s * 8.3), (0, 0, -s))
@@ -541,7 +593,9 @@ def build_shakers(a):
     rail(a, (-5.5, Y, 16.9), (7.1, Y, 16.9))
     rail(a, (-5.5, Y, 8.5), (-5.5, Y, 16.9))
     rail(a, (7.1, Y, 11.0), (7.1, Y, 16.9))
+    a.node = 'far_links'
     flight(a, (10.6, 0, 10.2), (7.2, Y, 10.2), 1.2)
+    a.node = 'cantilever'
     for x in (-5.3, 6.9):
         for z in (8.7, 16.7):
             beam(a, 'yellow*', (x, Y, z), (x, 6.0, z), 0.16)
@@ -556,12 +610,14 @@ def build_shakers(a):
     a.node = 'cantilever'
     for x in (-2.0, 3.6):
         wall_lamp(a, (x, 6.0, 12.4), (0, -1, 0))
+    a.node = 'far_links'
     tube(a, 'dgrey', [(0, 5.8, 0.4), (0, 5.8, 1.6), (0.5, 4.85, 11.9), (0.5, 4.6, 12.8)], 0.17, 12)
     tube(a, 'dgrey', [(0.5, 4.86, 11.6), (-2.4, 4.8, 11.8), (-2.5, 4.6, 12.8)], 0.15, 12)
     # cuttings chute over the side, line back to the pits
     B2(a, 'dgrey*', -3.6, 1.9, Y + 0.35, Y + 0.45, 15.7, 16.3)
     tube(a, 'dgrey', [(-1.0, Y + 0.4, 16.2), (-1.0, Y - 0.6, 17.2), (-1.0, -6.0, 17.2)], 0.22, 12)
     tube(a, 'dgrey', [(1.9, Y + 0.3, 14.4), (5.0, Y + 0.25, 14.4), (5.0, Y + 0.25, 9.3), (9.0, 1.2, 9.3), (12.4, 0.6, 9.9), (12.4, -0.7, 9.9)], 0.15, 12)
+    a.node = 'cantilever'
     for x, z in ((-4.7, 9.4), (-4.0, 9.4)):
         put('drum', x, Y, z)
 
@@ -1108,9 +1164,10 @@ def main():
         put('crane_boom', x + c * BOOM_FOOT[0], 10.3 + BOOM_FOOT[1], z - s * BOOM_FOOT[0], yaw, lift)
         r = BOOM_FOOT[0] + BOOM_L * math.cos(lift)  # rest position; the program moves crane, ropes and hook
         put('crane_hook', x + c * r, 10.3 + BOOM_FOOT[1] + BOOM_L * math.sin(lift) - 6.0, z - s * r, yaw)
+    lights = {'cantilever': 'far_lamp_c', 'floor': 'far_lamp_f', 'derrick': 'far_lamp_f'}  # what moves in the positioning exercise takes its windows along
     for p in m.prims:  # few quads: one node each
         if p.mat in ('Site_Window', 'Lamp') and not p.node.startswith('far_'):
-            p.node = 'static'
+            p.node = lights.get(p.node, 'static')
     quick = os.environ.get('QUICK')  # few rays, for a first look
     rays = 6 if quick else 26
     main_out = bake(m, ao_dist=2.4, ao_strength=0.8, dust=0.0, top_dust=0.05, rays=rays)
@@ -1133,9 +1190,9 @@ def main():
     own, fit = {}, {}
     for n, inst in sorted(rig.DETAILS.items()):
         if n in info:
-            own[n] = {'description': info[n][0], 'nominalPipeRadius': None, 'shadow': True, 'trianglesPerInstance': info[n][1], 'instances': inst}
+            own[n] = {'description': info[n][0], 'nominalPipeRadius': None, 'shadow': True, 'trianglesPerInstance': info[n][1], 'rides': inst.codes, 'instances': inst}
         else:
-            fit[n] = {**{q: shared[n][q] for q in ('description', 'nominalPipeRadius', 'shadow', 'trianglesPerInstance')}, 'instances': inst}
+            fit[n] = {**{q: shared[n][q] for q in ('description', 'nominalPipeRadius', 'shadow', 'trianglesPerInstance')}, 'rides': inst.codes, 'instances': inst}
     missing = set(KIT) - set(own)
     if missing:
         raise SystemExit(f'kit parts without a place: {sorted(missing)}')

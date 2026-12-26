@@ -1,9 +1,9 @@
 // Browser check of what can be done in the offshore environment (ROADMAP 1g.2 onwards).
 //   npm run build && node tools/check_offshore.cjs [phone|desktop] [shots-dir]
 // The parts can run side by side: PART=dive, PART=back, PART=walk, PART=platform, PART=vessel, PART=bridge, PART=places,
-// PART=search, PART=learn, PART=tours, PART=games, PART=lift, PART=repair, PART=low, PART=medium, PART=high (default: all).
+// PART=search, PART=learn, PART=tours, PART=games, PART=lift, PART=place, PART=repair, PART=low, PART=medium, PART=high (default: all).
 const { start, ok, parts: chosen, failed } = require('./check_kit.cjs');
-const parts = chosen('dive,back,walk,platform,vessel,bridge,places,search,learn,tours,games,lift,repair,low,medium,high');
+const parts = chosen('dive,back,walk,platform,vessel,bridge,places,search,learn,tours,games,lift,place,repair,low,medium,high');
 
 (async () => {
   const { open, close } = await start();
@@ -157,9 +157,10 @@ const parts = chosen('dive,back,walk,platform,vessel,bridge,places,search,learn,
     let broken = true;
     t = await open({ 'vessel_main.glb': () => (broken ? '404' : 'ok') }, { 'use.environment': 'offshore', 'use.lang': 'ru' });
     await enter();
-    ok('without the vessel both installations can be visited', await t.until(() => window.__USE_DIAG.assets === 'ready' && window.__USE_APP.scene.stations.platform) && await to('platform') && await t.p.evaluate(() => window.__USE_APP.scene.lift === null), await t.state());
+    ok('one more try is offered', await t.until(() => { const b = document.querySelector('#loadChip button'); return window.__USE_DIAG.assets === 'ready' && b.getClientRects().length > 0; }), await t.state());
+    ok('without the vessel both installations can be visited', await t.until(() => window.__USE_APP.scene.stations.platform) && await to('platform') && await t.p.evaluate(() => window.__USE_APP.scene.lift === null), await t.state());
     broken = false;
-    await t.p.click('#loadChip button');
+    await t.p.evaluate(() => document.querySelector('#loadChip button').click()); // the note goes away after 20 s, which a busy machine needs for the visit alone
     ok('one more try brings the vessel', await t.until(() => window.__USE_APP.scene.lift), await t.state());
     const lift = () => t.p.evaluate(() => { const l = window.__USE_APP.scene.lift; return { ...l.now, length: l.film.length }; });
     const seen = [];
@@ -334,7 +335,7 @@ const parts = chosen('dive,back,walk,platform,vessel,bridge,places,search,learn,
     await t.ready('offshore');
     if (lesson === 'learn') {
     v = await t.state();
-    ok('the start page offers lessons, practice and the self-check', v.starts.join() === 'explore,sea-tour,sea-mud,oil-path,geology,bit,lift,game,quiz' && v.wide <= 0, v);
+    ok('the start page offers lessons, practice and the self-check', v.starts.join() === 'explore,sea-tour,sea-mud,oil-path,geology,bit,place,lift,game,quiz' && v.wide <= 0, v);
     await t.shot('learn-home');
     await t.p.click('[data-start="oil-path"]');
     await t.p.waitForTimeout(600);
@@ -523,6 +524,93 @@ const parts = chosen('dive,back,walk,platform,vessel,bridge,places,search,learn,
     ok('Onshore can be entered from the middle of a lift', await t.ready('onshore') && await ev(() => !window.__USE_APP.explore.training.running), await t.state());
     ok('and has all its own markers and lessons', (await t.state()).markers > 10 && await ev(() => { window.__USE_APP.explore.training.openMenu(); return document.querySelectorAll('#sheet [data-module]').length === 7 && !document.querySelector('#sheet [data-module="crane"]'); }), await t.state());
     ok('no errors in the lifting exercise', errorsOf().length === 0, errorsOf());
+    await t.end();
+  }
+  if (parts.includes('place')) { // putting the rig in place (1h.3b)
+    t = await open({}, { 'use.environment': 'offshore', 'use.lang': 'ru' });
+    await t.ready('offshore');
+    const ev = (f, a) => t.p.evaluate(f, a);
+    const T = () => ev(() => { const x = window.__USE_APP.explore.training, v = x.view, s = window.__USE_APP.scene; return { running: x.running, lesson: x.training && x.training.lesson, step: v && v.step && v.step.id, phase: v && v.phase, ops: s.ops.running, pose: s.ops.pose, station: s.station, time: s.time, side: document.querySelectorAll('.ops-side').length }; });
+    const follow = (step) => ev((id) => {
+      const E = window.__USE_APP.explore, run = E.training.training, H = run.def.module.hints;
+      for (let n = 0; n < 9000 && run.phase === 'run' && run.def.lesson.steps[run.index].id !== id; n++) { const h = H[run.helpKey]; if (h && h.cmd && n % 3 === 0) E.training.act(h.cmd, h.arg); E.tick(0.1); }
+      return [run.phase, run.index, run.mistakes, run.helpKey];
+    }, step);
+    const poseIs = (want) => t.until((w) => { const p = window.__USE_APP.scene.ops.pose; return p && Object.entries(w).every(([k, v]) => Math.abs(p[k] - v) < 0.05); }, 60000, want).then(() => true, () => false);
+    const seen = () => ev(() => { const l = []; window.__USE_APP.scene.root.traverse((o) => { if (o.isMesh) { let v = true, d = 0; for (let q = o; q; q = q.parent) { v = v && q.visible; d += 1; } l.push([o.name, v, d, o.count === undefined ? '' : o.count].join()); } }); return l.sort().join('|'); });
+    ok('the start page offers it at sea', await ev(() => document.querySelector('[data-start="place"]').getClientRects().length > 0), await t.state());
+    await ev(() => window.__USE_APP.scene.setTime('night'));
+    await t.p.click('[data-start="place"]');
+    await t.p.waitForTimeout(400);
+    ok('its five lessons are listed', await ev(() => document.querySelectorAll('#sheet [data-lesson]').length) === 5, await T());
+    await t.shot('place-menu');
+    await t.p.click('#sheet [data-lesson="stand"]');
+    ok('the first exercise begins with a rig that floats beside the platform', await t.until(() => window.__USE_APP.explore.training.running).then(() => true, () => false) && await poseIs({ away: 14, hull: -16.5 }), await T());
+    let v = await T();
+    ok('by daylight, whatever the learner has chosen', v.ops === 'jackup' && v.station === 'rig' && v.side === 1 && v.time === 'night' && await ev(() => window.__USE_APP.scene.timeHeld && document.getElementById('xTime').disabled), v);
+    const fits = () => ev(() => { const b = [...document.querySelectorAll('.ctl .act')].filter((e) => e.getClientRects().length); return { n: b.length, cut: b.filter((e) => e.scrollWidth > e.clientWidth + 1 || e.getBoundingClientRect().height < 40).map((e) => e.textContent), wide: document.documentElement.scrollWidth - innerWidth }; });
+    let f = await fits();
+    ok('every button fits', f.n >= 8 && f.cut.length === 0 && f.wide <= 0, f);
+    await t.p.waitForTimeout(800);
+    await t.shot('place-afloat');
+    const side = () => ev(() => { const r = document.querySelector('.ops-side').getBoundingClientRect(), b = document.getElementById('topBar').getBoundingClientRect(); return { w: r.width, h: r.height, below: r.top >= b.bottom, in: r.right <= innerWidth && r.bottom <= innerHeight && (document.getElementById('sheet').getBoundingClientRect().left > r.right || document.getElementById('sheet').getBoundingClientRect().top >= r.bottom), label: document.querySelector('.ops-side').getAttribute('aria-label'), covered: [...document.querySelectorAll('#opsLabels .part')].filter((e) => e.style.visibility !== 'hidden').flatMap((e) => (e.classList.contains('bare') ? [e.firstChild] : [e.firstChild, e.lastChild])).filter((e) => { const q = e.getBoundingClientRect(); return q.left < r.right && q.right > r.left && q.top < r.bottom && q.bottom > r.top; }).length }; });
+    let s = await side();
+    ok('the drawing from the side stands free of buttons and labels', s.below && s.in && s.covered === 0 && /сбоку/.test(s.label), s);
+    await t.p.click('.ops-side');
+    await t.p.waitForTimeout(300);
+    const big = await side();
+    ok('a tap makes it larger, another one small again', big.w > s.w * 1.5 && big.in && big.covered === 0, [s, big]);
+    await t.shot('place-drawing');
+    await t.p.click('.ops-side');
+    const before = await camera();
+    let end = await follow('legs');
+    ok('it comes in and the picture follows', end[1] === 1 && end[2] === 0 && await poseIs({ away: 0, hull: -16.5 }), [end, await T()]);
+    ok('the camera rides along', (await camera()).some((x, i) => Math.abs(x - before[i]) > 1), [before, await camera()]);
+    end = await follow('work');
+    ok('it stands on its legs and lifts itself a little', end[0] === 'run' && end[2] === 0, end);
+    end = await follow('end');
+    ok('the first guided lesson ends without a mistake, the rig at its working height', end[0] === 'done' && end[2] === 0 && await poseIs({ away: 0, hull: 0, legs: 0 }), [end, await T()]);
+    await t.p.waitForTimeout(800);
+    await t.shot('place-stands');
+    await ev(() => window.__USE_APP.explore.training.start('jackup', 'over', null, 3));
+    await t.until(() => { const x = window.__USE_APP.explore.training; return x.training && x.training.lesson === 'over' && x.view; });
+    ok('the second one begins with the cantilever pulled in', await poseIs({ away: 0, hull: 0, reach: 0, side: 0 }), await T());
+    end = await follow('lock');
+    ok('cantilever and drill floor come over slot number one', end[2] === 0 && await poseIs({ reach: 16, side: 3 }), [end, await T()]);
+    await t.p.waitForTimeout(1200);
+    await t.shot('place-slot');
+    await ev(() => window.__USE_APP.i18n.setLang('en'));
+    await t.p.waitForTimeout(500);
+    ok('the language changes in the middle, and nothing else', await ev(() => { const x = document.getElementById('sheet').innerText + [...document.querySelectorAll('#opsLabels .part')].map((e) => e.textContent).join(); return /skid lock/i.test(x) && !/[а-яё]/i.test(x); }) && (await T()).step === 'lock', await T());
+    f = await fits();
+    ok('the English buttons fit too', f.cut.length === 0 && f.wide <= 0, f);
+    end = await follow('end');
+    ok('it is locked, and conductor and pressure control equipment stand below the drill floor', end[0] === 'done' && end[2] === 0 && await poseIs({ set: 1 }), [end, await T()]);
+    ok('the result is remembered', await ev(() => window.__USE_APP.explore.training.progress.get('jackup', 'over')), await T());
+    await t.p.waitForTimeout(500);
+    await t.shot('place-done');
+    await ev(() => window.__USE_APP.explore.training.start('jackup', 'drill', null, 5));
+    await t.until(() => { const x = window.__USE_APP.explore.training; return x.training && x.training.lesson === 'drill' && x.view; });
+    ok('the assessment names a slot and gives no help', await ev(() => { const v = window.__USE_APP.explore.training.view; return v.help === null && /No\. \d/.test(v.readouts.find((r) => r.id === 'wanted').text); }), await T());
+    await ev(() => window.__USE_APP.explore.training.leave());
+    await t.p.waitForTimeout(900);
+    v = await T();
+    ok('leaving puts the rig back and takes the drawing away', !v.ops && !v.running && v.side === 0 && v.pose === null && v.time === 'night' && await ev(() => !window.__USE_APP.scene.timeHeld && !document.getElementById('xTime').disabled), v);
+    const whole = await seen(), was = await ev(() => { const d = window.__USE_APP.scene.root.getObjectByName('move_hull'); return [d.visible, d.parent.position.toArray()]; });
+    ok('nothing stays moved', !was[0] && was[1].every((x) => x === 0), was);
+    await ev(() => window.__USE_APP.explore.training.start('jackup', 'practice', null, 1));
+    await t.until(() => window.__USE_APP.explore.training.running);
+    await t.p.waitForTimeout(600);
+    ok('nobody can walk on a rig that moves', await ev(() => document.getElementById('xWalk').hidden));
+    await ev(() => window.__USE_APP.explore.training.leave());
+    await t.p.waitForTimeout(900);
+    ok('after the second time, too, every part of the rig is where it was', await seen() === whole);
+    ok('and one can walk on it again', await ev(() => { const d = window.__USE_APP.scene.director; const on = d.enterWalk({ x: 30, y: 0, z: -14, yaw: 0 }); const y = d.walker.y; d.leaveWalk(); return Boolean(on) && Math.abs(y) < 0.3; }));
+    await ev(() => { window.__USE_APP.explore.training.start('jackup', 'practice', null, 1); });
+    await t.until(() => window.__USE_APP.explore.training.running);
+    await ev(() => window.__USE_APP.environment.set('onshore'));
+    ok('Onshore can be entered from the middle of it', await t.ready('onshore') && await ev(() => !window.__USE_APP.explore.training.running && !document.querySelector('.ops-side')), await t.state());
+    ok('no errors in the positioning exercise', errorsOf().length === 0, errorsOf());
     await t.end();
   }
   if (parts.includes('repair')) {

@@ -17,7 +17,7 @@ export function visibleIndex(full, parts, hidden) {
   return out;
 }
 
-/** Joins the fixed parts below `root`. Returns { hide(names), groups, stats }. */
+/** Joins the fixed parts below `root`. Returns { hide(names), copyOf(names), groups, stats }. */
 export function joinFarParts(root) {
   const byMaterial = new Map();
   const loose = new Map(); // nodes that stay on their own but belong to a machine (piston rods, shaker deck)
@@ -67,5 +67,24 @@ export function joinFarParts(root) {
     for (const [g, list] of loose) for (const o of list) o.visible = !hidden.has(g);
     return true;
   }
-  return { hide, get hidden() { return hidden; }, groups: new Set([...users.keys(), ...loose.keys()]), stats: { meshesBefore: before, joined: joined.length } };
+  /** Meshes of the named machines alone, one per material, that can be moved while `hide` leaves out the originals. They share the vertices with them. */
+  function copyOf(names) {
+    const wanted = new Set(names), out = [];
+    for (const e of joined) {
+      const parts = e.parts.filter((p) => wanted.has(p.group));
+      if (!parts.length) continue;
+      const geometry = new THREE.BufferGeometry(), index = visibleIndex(e.full, parts, new Set());
+      for (const [k, a] of Object.entries(e.mesh.geometry.attributes)) geometry.setAttribute(k, a);
+      geometry.setIndex(new THREE.BufferAttribute(index, 1));
+      geometry.boundingSphere = new THREE.Sphere().setFromPoints([...index].map((i) => new THREE.Vector3().fromBufferAttribute(geometry.attributes.position, i)));
+      const mesh = new THREE.Mesh(geometry, e.mesh.material);
+      mesh.name = e.mesh.name.replace('joined__', 'copy__');
+      mesh.castShadow = e.mesh.castShadow;
+      mesh.receiveShadow = e.mesh.receiveShadow;
+      out.push(mesh);
+    }
+    for (const n of wanted) for (const o of loose.get(n) || []) { const c = o.clone(); c.visible = true; out.push(c); }
+    return out;
+  }
+  return { hide, copyOf, get hidden() { return hidden; }, groups: new Set([...users.keys(), ...loose.keys()]), stats: { meshesBefore: before, joined: joined.length } };
 }

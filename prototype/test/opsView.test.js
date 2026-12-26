@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { MODULES } from '../src/ops/index.js';
 import { createTraining, tickTraining, trainingView, act } from '../src/ops/training.js';
-import { OPS_VIEWS, FLOWS, blockHeight, blockY, partOf, BLOCK_LOW, BLOCK_HIGH, CRANE_PARTS } from '../src/scene/opsBinding.js';
+import { OPS_VIEWS, FLOWS, blockHeight, blockY, partOf, BLOCK_LOW, BLOCK_HIGH, CRANE_PARTS, JACKUP_PARTS } from '../src/scene/opsBinding.js';
 import { EQUIPMENT } from '../src/scene/equipment.js';
 import { controlForPart, labelParts, loopSnapshot, placeTexts } from '../src/app/training.js';
 import { DESK } from '../src/scene/console.js';
@@ -23,6 +23,7 @@ describe('lessons on the machines: binding', () => {
         if (Array.isArray(p.at)) { expect(p.at.every(Number.isFinite), id + ' ' + part).toBe(true); continue; }
         const [model, name] = p.at.split(':');
         if (model === 'crane') { expect(CRANE_PARTS, part).toContain(name); continue; } // src/scene/offshore/craneLesson.js knows its place
+        if (model === 'jackup') { expect(JACKUP_PARTS, part).toContain(name); continue; } // src/scene/offshore/jackupLesson.js
         if (model === 'desk') { expect(Object.keys(DESK), part).toContain(name); continue; }
         expect(Object.keys(info[model].anchors), id + ' ' + part).toContain(name);
       }
@@ -79,6 +80,7 @@ describe('lessons on the machines: screen', () => {
     expect(placeTexts([q(300, 100, 120), q(360, 104, 60)], 800)).toEqual(['left', 'right']);
     expect(placeTexts([q(760, 100, 120)], 800)).toEqual(['left']); // the panel begins at 800
     expect(placeTexts([q(300, 100, 120, { was: 'left' })], 800)).toEqual(['left']); // stays where it was
+    expect(placeTexts([q(300, 100, 120, { was: 'left' })], 800, { l: 0, r: 200, t: 60, b: 220 })).toEqual(['right']); // something lies in front on the left
     expect(placeTexts([q(300, 100, 40), q(330, 100, 400, { focus: true })], 700)[1]).not.toBe('none'); // the part of the step or touched last keeps its text
   });
   it('gives the site a complete snapshot from the loop of a lesson', () => {

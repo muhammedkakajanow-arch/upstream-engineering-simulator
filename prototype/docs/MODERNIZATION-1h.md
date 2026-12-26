@@ -121,7 +121,7 @@ Depths, casing depth, planned path and rocks are invented for this picture (Clas
 
 **The add-on** uses the production platform as before. It gets the rail closed where the simulator has the bridge, and loads none of the new files.
 
-**Not done here:** the rig stands in its place already. Bringing it there and moving the cantilever by hand is 1h.3b.
+**Not done here:** the rig stands in its place already. Bringing it there and moving the cantilever by hand is 1h.3b, section 5.
 
 ![The rig over the wells, on the bridge, on the wellhead platform, under water](modern-1h/1h3-sea.jpg)
 
@@ -149,3 +149,62 @@ Depths, casing depth, planned path and rocks are invented for this picture (Clas
 | Bridge, both ways | – | 129 / 341 k |
 
 The two installations are now in one picture, so some views cost more. All stay inside the range of 300 to 500 thousand triangles that the project aims at.
+
+## 5. Putting the rig in place (1h.3b)
+
+The learner brings the rig to the platform. The whole rig of the scene moves, not a small model of it.
+
+**The way of the exercise**
+
+| Step | What the learner does | What answers |
+|---|---|---|
+| 1 | brings the floating rig in, slowly near the platform | the rig stops at its place; a blue outline on the water shows it |
+| 2 | lowers the legs | the feet reach the seabed, then the hull rises |
+| 3 | lifts the hull a little and fills the preload tanks | the feet sink a little further until the ground holds |
+| 4 | drains the tanks and raises the hull to its working height | the hull stands above the waves |
+| 5 | moves the cantilever out and the drill floor aside | the well centre comes over the chosen slot: line and ring turn green |
+| 6 | closes the locks | the conductor rises through the hatch, the pressure control equipment moves below the drill floor |
+
+Five lessons: how it works, two guided ones, free practice, and an assessment that names one of the three free slots. Thirteen refusals and three careless steps are explained in plain words.
+For example, the legs cannot be moved while the cantilever is out, and the hull does not go to its working height before the ground is tested. These rules belong to this training model.
+
+**Beside the picture** a small drawing shows the rig from the side with legs, seabed and platform, and the slots from above with the well centre as a cross. The sea hides exactly these things. A tap makes it larger.
+
+**What was reused.** The training frame of `src/ops` (states, refusals, lessons, stars), the model of the rig, the sea with its foam, the camera that already rides along with a crane hook. New is one module and three small files:
+
+| File | Task |
+|---|---|
+| `src/ops/modules/jackup.js` | states and rules; knows nothing of the picture |
+| `src/scene/offshore/jackupMove.js` | takes the standing rig apart into hull, legs, cantilever, drill floor and pressure control equipment, and puts it together again |
+| `src/scene/offshore/jackupLesson.js` | places everything as the module says; cameras, guide lines, labels |
+| `src/ui/jackupSide.js` | the drawing |
+
+The generator `build_jackup.py` writes for every repeated part on what it rides, and keeps the lamps of the cantilever and the drill floor apart. The shape of the rig did not change.
+
+**During the exercise** nobody can walk on the rig, the crew is left out, and it is day; the light that the learner had chosen comes back afterwards. The first screen of Offshore has a button for the exercise.
+
+**Illustrative (Class C).** Ways, speeds and the sinking of the feet are chosen for the picture, and everything runs much faster than in reality. Tugs, weights, soil and weather are not modelled. It is not a move procedure.
+
+![On the way, standing on its legs, over the slot, locked](modern-1h/1h3b-sea.jpg)
+
+![Phone](modern-1h/1h3b-phone.jpg)
+
+**Checked.** By programs, not on a phone.
+
+| Check | Result |
+|---|---|
+| `npm test` | 1508 passed in 48 files, 26 more than before; new: `test/jackupPlace.test.js` (the rig is taken apart and put together again without a remainder) and the lessons of the module |
+| Browser, new: `check_offshore.cjs` PART=place | both guided lessons from the first step to the last, change of language, drawing, leaving, a second start: 25 checks each on a phone and a desktop screen, no failure |
+| Browser, existing | offshore on three tiers, both installations on foot and under water, vessel, bridge, search, places, crane lesson, repair, environments, geology, traffic, exploration, all lessons on land: 334 checks together with the two new runs, no failure. Two older checks were brought up to date: the list of buttons on the start page, and the wait for the retry button of the vessel, which hides after 20 s |
+| Web build | 39.87 MB (39.88 MB before) |
+| Add-on | `npm run test:outbreak` 173 passed; `check_editions.mjs`: nothing of it in the normal build, 1477.6 kB as before; 30 runs in the browser through all three chapters, 649 checks, no failure |
+
+**Cost per frame** during the exercise, tier `medium`, phone size, counted in the browser:
+
+| View | Draw calls / triangles | Shadows, when they are drawn again |
+|---|---|---|
+| Whole rig on its way | 146 / 273 k | 110 / 251 k |
+| Cantilever over the platform | 131 / 266 k | 110 / 251 k |
+| The slot from close by | 90 / 264 k | 106 / 237 k |
+
+While the rig moves its shadows cannot be kept and are drawn again with it. On the tiers `low` and `minimal` there are none.

@@ -5,9 +5,10 @@ import * as THREE from 'three';
 /** layout: { floorY, crownY, gooseneck, topDrive: { hoseEnd, sheaveY, nominalY } } in metres. */
 export function createHoist({ parent, layout, wireMat }) {
   const pipeMat = new THREE.MeshStandardMaterial({ color: 0x3d4450, metalness: 0.6, roughness: 0.45 });
-  const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.064, 0.064, 1, 10), pipeMat);
+  const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.064, 0.064, 1, 10), pipeMat), string = new THREE.Group();
   pipe.castShadow = true;
-  parent.add(pipe);
+  parent.add(string);
+  string.add(pipe);
   // thicker ends of the pipes; the white marks show that the string turns
   const joints = Array.from({ length: 4 }, () => {
     const j = new THREE.Group();
@@ -16,7 +17,7 @@ export function createHoist({ parent, layout, wireMat }) {
     mark.position.z = 0.088;
     body.castShadow = true;
     j.add(body, mark);
-    parent.add(j);
+    string.add(j);
     return j;
   });
   const lines = [];
@@ -39,7 +40,7 @@ export function createHoist({ parent, layout, wireMat }) {
   parent.add(hose);
 
   return {
-    curve,
+    curve, string, // string: pipe and joints, to be left out where nothing hangs in the well
     /** block: height of the block; string: top of the drill string; turn: its angle in radians. */
     update(block, string, turn) {
       if (Math.abs(block - hoseY) > 0.12) { // the hose follows the block
