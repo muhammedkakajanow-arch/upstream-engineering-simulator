@@ -1,0 +1,64 @@
+// What somebody on foot can take hold of at a machine (ROADMAP 1h.4). Plain data: the moves are those of the
+// models in assets3d/equipment, the commands those of the training modules in src/ops. The hands only pass a
+// command on; the machine decides what happens. ILLUSTRATIVE (Class C): a plausible arrangement, no real layout.
+//
+// how      wheel   both hands, one after the other, around the rim (r: radius of the rim, m)
+//          lever   one hand at the end of a lever; tip: from the pivot to the grip at angle 0
+//          pull    one hand around a bar that slides; bar: direction of the bar
+//          flap    one hand around the grip of a cover; tip as for a lever
+//                  hold, sweep: other angles than usual (./grip.js), for a wheel above the shoulders
+//          press   the fingers of one hand on a button; deep: how far it goes in
+// control  id of a control of the module (its present action is carried out) or
+// cmd      one command of the module
+// back     true: the part of the machine goes the other way when its value rises (closed = 1)
+// behind   field of the machine view that must be true before a hand gets there; opener: the point that makes it so
+// side     1 right hand, 0 left hand
+// far      how far in front of it one stands, m
+export const HANDS = {
+  mudPump: {
+    /** One place for every machine of this kind, by the number of the machine: where one begins to work. */
+    begin: { at: [-10.2, 0.62, 22.6], yaw: Math.PI / 2 },
+    /** So near (m) the work on foot is offered. */
+    near: 3.2,
+    /** Direction from the controls to the person, in the model. */
+    from: [1, 0, 0],
+    /** Machines of this kind on the site: the place in the catalogue and how far each stands from the first one. */
+    machines: [{ item: 'hs-mud-pump-1', offset: [0, 0, 0] }, { item: 'hs-mud-pump-2', offset: [10, 0, 0] }],
+    points: [
+      { id: 'suction_valve', model: 'mud_pump', move: 'suction_valve', how: 'wheel', r: 0.17, control: 'suction' },
+      { id: 'discharge_valve', model: 'mud_pump', move: 'discharge_valve', how: 'wheel', r: 0.2, hold: 112, sweep: 64, far: 0.38, control: 'discharge' },
+      { id: 'bleed_valve', model: 'mud_pump', move: 'bleed_valve', how: 'lever', tip: [0.045, 0, 0.2], side: 0, control: 'bleed' },
+      { id: 'relief', model: 'mud_pump', move: 'relief_reset', how: 'pull', bar: [0, 0, 1], side: 1, control: 'resetRelief' },
+      { id: 'stop', model: 'pump_control', move: 'stop', how: 'press', deep: 0.048, side: 1, cmd: 'stop' },
+      { id: 'cover', model: 'pump_control', move: 'cover', how: 'flap', tip: [0.049, 0.161, 0], bar: [0, 0, 1], side: 1, control: 'cover' },
+      { id: 'start', model: 'pump_control', move: 'start', how: 'press', deep: 0.018, side: 1, cmd: 'start', behind: 'coverOpen', opener: 'cover' },
+      { id: 'slower', model: 'pump_control', move: 'slower', how: 'press', deep: 0.018, side: 1, cmd: 'rateDown', behind: 'coverOpen', opener: 'cover' },
+      { id: 'faster', model: 'pump_control', move: 'faster', how: 'press', deep: 0.018, side: 1, cmd: 'rateUp', behind: 'coverOpen', opener: 'cover' },
+    ],
+  },
+};
+/** Models that belong to one machine and stand once beside each of them. */
+export const PER_MACHINE = new Set(['mud_pump', 'pump_control']);
+export const pointOf = (moduleId, id) => (HANDS[moduleId] ? HANDS[moduleId].points.find((p) => p.id === id) || null : null);
+
+/** What a point does now: { cmd, arg, label, idle } from the controls of the running lesson (trainingView), or null. idle: it would change nothing. */
+export function actionOf(point, controls) {
+  if (point.control) {
+    const c = controls.find((x) => x.id === point.control);
+    return c && c.enabled !== false && c.actions.length ? { ...c.actions[0], idle: c.kind === 'button' && !c.value } : null;
+  }
+  for (const c of controls) { const a = c.enabled !== false && c.actions.find((x) => x.cmd === point.cmd); if (a) return a; }
+  // a toggle shows only the action that makes sense now; the other button is there all the same
+  return point.cmd ? { cmd: point.cmd, idle: true } : null;
+}
+/** The machine whose controls are nearest to somebody at (x, y, z), or null when nobody could begin there: { module, n, item }. */
+export function machineNear(x, y, z) {
+  let best = null;
+  for (const [module, def] of Object.entries(HANDS)) def.machines.forEach(({ item, offset }, n) => {
+    const [bx, by, bz] = def.begin.at.map((v, i) => v + offset[i]), d = Math.hypot(x - bx, z - bz);
+    if (Math.abs(y - by) < 1 && d < def.near && (!best || d < best.d)) best = { module, n, item, d };
+  });
+  return best;
+}
+/** Where one begins to work at machine number n. */
+export function beginAt(moduleId, n) { const { begin, machines } = HANDS[moduleId], [x, y, z] = begin.at.map((v, i) => v + machines[n].offset[i]); return { x, y, z, yaw: begin.yaw, faceItem: true }; }

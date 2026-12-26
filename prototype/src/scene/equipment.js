@@ -6,7 +6,7 @@
 // ILLUSTRATIVE (Class C).
 import * as THREE from 'three';
 
-export const EQUIPMENT = ['drill_floor', 'mud_pump', 'shale_shaker', 'drawworks', 'top_drive', 'bop_stack', 'standpipe_manifold', 'tank_fittings', 'choke_manifold', 'accumulator', 'crown_block', 'bop_cut'];
+export const EQUIPMENT = ['drill_floor', 'mud_pump', 'shale_shaker', 'drawworks', 'top_drive', 'bop_stack', 'standpipe_manifold', 'tank_fittings', 'choke_manifold', 'accumulator', 'crown_block', 'pump_control', 'bop_cut'];
 
 /** Distance (m) from a point to a box [[x, y, z], [x, y, z]]; 0 inside. */
 export function boxDistance(p, b, lift = 0) {
@@ -39,15 +39,31 @@ export function createEquipment({ files, parent, prepare, compile, far, getTopDr
   let active = new Set();
   let pinned = new Set();
 
+  /** A lamp shines by itself, each machine its own: the material of the model with a light that can be dimmed. */
+  function glowOf(objs) {
+    const out = [];
+    for (const { obj } of objs) obj.traverse((o) => {
+      if (!o.isMesh) return;
+      const from = o.material;
+      o.material = from.clone();
+      Object.assign(o.material, { onBeforeCompile: from.onBeforeCompile, customProgramCacheKey: from.customProgramCacheKey, emissiveIntensity: 0 });
+      o.material.emissive.copy(from.color);
+      out.push(o.material);
+    });
+    return out;
+  }
   function movesOf(info, root) {
     const byName = new Map();
     root.traverse((o) => byName.set(o.name, o));
-    return Object.fromEntries(Object.entries(info.moves).map(([name, m]) => [name, { ...m, name, objs: (m.nodes || []).map((n) => byName.get(n)).filter(Boolean).map((obj) => ({ obj, pos: obj.position.clone(), quat: obj.quaternion.clone() })), at: null }]));
+    const moves = Object.fromEntries(Object.entries(info.moves).map(([name, m]) => [name, { ...m, name, objs: (m.nodes || []).map((n) => byName.get(n)).filter(Boolean).map((obj) => ({ obj, pos: obj.position.clone(), quat: obj.quaternion.clone() })), at: null }]));
+    for (const m of Object.values(moves)) if (m.kind === 'lamp') m.glow = glowOf(m.objs);
+    return moves;
   }
   /** Puts one move to an absolute angle (rad) or offset (m) from the pose in the file. */
   function set(move, value) {
     if (!move || move.at === value) return;
     move.at = value;
+    if (move.kind === 'lamp') { for (const m of move.glow) m.emissiveIntensity = 1.3 * value; return; }
     axis.fromArray(move.axis);
     for (const o of move.objs) {
       if (SLIDES.has(move.kind)) o.obj.position.copy(o.pos).addScaledVector(axis, value);

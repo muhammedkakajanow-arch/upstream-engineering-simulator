@@ -105,7 +105,7 @@ export function createCrew(root, pivots, list, { shadows = true } = {}) {
     set guided(on) { guided = Boolean(on); }, get guided() { return guided; },
     /** The figures with a skeleton (createCrowd); from now on they stand in for the people around the camera. */
     set bodies(crowd) { bodies = crowd; if (crowd) group.add(crowd.group); }, get bodies() { return bodies; },
-    /** player: null, or { x, y, z, yaw, stride, moving } to draw the player's own figure; visitor: the eyes of a player on foot. */
+    /** player: null, or { x, y, z, yaw, stride, moving, act, own } to draw the player's own figure (act: what the hands do; own: seen from its own eyes); visitor: the eyes of a player on foot. */
     update(t, dt, player = null, eye = null, visitor = null) {
       people.forEach((c, i) => {
         if (c.route && !guided) { // nobody leads the walk (../nav/traffic.js): along the round, whatever is there
@@ -121,7 +121,7 @@ export function createCrew(root, pivots, list, { shadows = true } = {}) {
         const p = c.route ? mixPose(poseWorker('idle', t, c.phase), poseWorker('walk', t, c.phase, c.stride), c.go) : poseWorker(c.anim, t, c.phase, c.dist);
         write(i, c.pos.x, c.pos.y, c.pos.z, c.yaw, p);
       });
-      if (player) {
+      if (player && !player.own) {
         write(people.length, player.x, player.y, player.z, player.yaw, poseWorker(player.moving ? 'walk' : 'idle', t, 0.3, player.stride * 0.72));
       } else meshes.forEach((im) => im.setMatrixAt(people.length, hidden));
       if (bodies && eye) for (const i of bodies.update(t, dt, eye, player, visitor)) for (const im of meshes) im.setMatrixAt(i, hidden);

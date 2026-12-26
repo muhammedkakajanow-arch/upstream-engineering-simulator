@@ -10,6 +10,8 @@ import { act, advance, answer, back, createTraining, handIn, replay, sceneOf, ti
 import { createProgress } from '../ops/progress.js';
 import { OPS_VIEWS } from '../scene/opsBinding.js';
 import { createJackupSide } from '../ui/jackupSide.js';
+import { HANDS } from '../hands/points.js';
+import { createByHand } from './byHand.js';
 
 const tr = (key, p) => t('ui.train.' + key, p);
 const DRAW_EVERY = 0.12; // s between two updates of the text part
@@ -53,11 +55,15 @@ export function loopSnapshot(v, strokes) {
   return { time: v.time, pumpOn: Boolean(m.pumpOn), targetSpm: m.targetSpm, spm: m.spm, flowInGpm: m.flowInGpm, flowOutGpm: m.flowOutGpm, sppPsi: m.sppPsi, pitBbl: m.pitBbl, strokes: Math.floor(strokes), strokesExact: strokes };
 }
 
-export function createTrainingUi({ scene, syncButtons, show, layout, btn, voice, fade, goInside, enter, prepare, visit = () => {}, onLeave, openCutaway, reducedMotion, storage }) {
+export function createTrainingUi({ scene, syncButtons, show, hide, hud, toast, ambience, touch, walking, layout, btn, voice, fade, goInside, enter, prepare, visit = () => {}, onLeave, openCutaway, reducedMotion, storage }) {
   const $ = (id) => document.getElementById(id);
   const director = scene.director;
   const progress = createProgress(storage);
-  const R = { run: null, module: null, item: null, lesson: null, view: null, els: null, since: 0, strokes: 0, camera: null, said: '', recorded: false, token: 0, touched: null, labels: new Map(), points: [], out: [], side: null };
+  const R = { run: null, module: null, item: null, lesson: null, view: null, els: null, since: 0, strokes: 0, camera: null, said: '', recorded: false, token: 0, touched: null, labels: new Map(), points: [], out: [], side: null, foot: false, byHand: false };
+  /** Work on foot: at a machine whose controls the hands can reach, while there are ways to walk. */
+  const machineOf = (moduleId, itemId) => (HANDS[moduleId] && scene.hands && scene.nav ? Math.max(0, HANDS[moduleId].machines.findIndex((m) => m.item === itemId)) : -1);
+  const hands = createByHand({ scene, ambience, touch, act: (cmd, arg) => doAct(cmd, arg), view: () => R.view, walking, say: toast,
+    wanted() { const hint = R.view && R.view.mode === 'guided' && R.run.helpKey ? R.module.hints[R.run.helpKey] : null; return hint && hint.cmd; } });
   const fly = (s) => (reducedMotion ? 0 : s);
   const stars = (n) => h('span', { class: 'mini-stars', 'aria-label': tr('stars', { n }) }, [1, 2, 3].map((k) => h('i', { class: k <= n ? 'on' : '' }, icon('star', true))));
 
@@ -75,8 +81,9 @@ export function createTrainingUi({ scene, syncButtons, show, layout, btn, voice,
         h('p', { class: 'note' }, t('ops.common.note') + ' ' + t('ops.common.selfCheck'))], [], () => openMenu());
       return;
     }
-    const v = moduleView(module);
-    show('ops-menu', tr('kicker'), [h('h2', {}, v.title), h('p', { class: 'lead' }, v.purpose),
+    const v = moduleView(module), canHands = machineOf(module.id, itemId || module.items[0]) >= 0;
+    const how = canHands ? [h('h3', {}, tr('how')), h('div', { class: 'seg', role: 'group', 'aria-label': tr('how') }, [[false, 'onScreen'], [true, 'byHand']].map(([k, name]) => h('button', { type: 'button', 'aria-pressed': String(R.byHand === k), data: { how: name }, onclick: () => { R.byHand = k; openMenu(module.id, R.item); } }, tr(name)))), R.byHand ? h('p', { class: 'note' }, tr('byHandNote')) : null] : null;
+    show('ops-menu', tr('kicker'), [h('h2', {}, v.title), h('p', { class: 'lead' }, v.purpose), how,
       h('div', { class: 'links lessons' }, v.lessons.map((l) => { const p = progress.get(module.id, l.id); return h('button', { type: 'button', class: 'link', data: { lesson: l.id }, onclick: () => start(module.id, l.id, R.item) }, h('span', {}, h('em', { class: 'mode ' + l.mode }, l.modeName), h('b', {}, l.title), ['guided', 'assess'].includes(l.mode) ? stars(p.stars) : p.done ? h('small', {}, tr('seen')) : null)); })),
       module.id === 'mudPump' ? h('button', { type: 'button', class: 'link plain', onclick: () => openCutaway() }, h('span', {}, tr('cutaway'))) : null,
       h('p', { class: 'note' }, v.note)],
@@ -85,13 +92,13 @@ export function createTrainingUi({ scene, syncButtons, show, layout, btn, voice,
 
   // ------------------------------------------------------------ running a lesson
   async function start(moduleId, lessonId, itemId = null, seed = null) {
+    const module = moduleById(moduleId), n = R.byHand && module.lessons.find((l) => l.id === lessonId).mode !== 'learn' ? machineOf(moduleId, itemId || module.items[0]) : -1, foot = n >= 0;
     halt();
-    prepare();
+    prepare({ walking: foot });
     enter();
-    const module = moduleById(moduleId);
     const def = OPS_VIEWS[moduleId];
     const mine = ++R.token;
-    Object.assign(R, { module, lesson: lessonId, item: itemId || module.items[0], recorded: false, said: '', camera: null, strokes: 0, since: 0, touched: null });
+    Object.assign(R, { module, lesson: lessonId, item: itemId || module.items[0], recorded: false, said: '', camera: null, strokes: 0, since: 0, touched: null, foot });
     show('ops', module && t('ops.' + moduleId + '.title'), [h('p', { class: 'reply', role: 'status' }, tr('loading'))], [btn(tr('leave'), leave, '', 'close')], () => {});
     syncButtons();
     let missing = false;
@@ -101,7 +108,8 @@ export function createTrainingUi({ scene, syncButtons, show, layout, btn, voice,
       show('ops', t('ops.' + moduleId + '.title'), [h('p', { class: 'reply', role: 'status' }, tr('notThere'))], [btn(tr('leave'), leave, '', 'close'), btn(t('boot.retry'), () => start(moduleId, lessonId, itemId, seed), 'main', 'orbit')], () => {});
       return;
     }
-    const run = createTraining(module, lessonId, { seed: seed === null ? Math.floor(Math.random() * 1e9) : seed });
+    if (missing) R.foot = false; // no controls to take hold of: the buttons on the screen remain
+    const run = createTraining(module, lessonId, { byHand: R.foot, seed: seed === null ? Math.floor(Math.random() * 1e9) : seed });
     const begin = () => {
       if (mine !== R.token) return;
       R.run = run;
@@ -109,8 +117,8 @@ export function createTrainingUi({ scene, syncButtons, show, layout, btn, voice,
       visit(def.station);
       scene.ops.set(sceneOf(run));
       scene.ops.start(moduleId, R.item);
+      if (R.foot) { hide(); hands.start(moduleId, n); } else build(missing);
       syncButtons();
-      build(missing);
       drawSide(def.side);
       draw(true);
       if (def.room) goInside(def.room); else look(def.follow && R.view.step ? R.view.step.part : null, 0);
@@ -147,6 +155,8 @@ export function createTrainingUi({ scene, syncButtons, show, layout, btn, voice,
     for (const el of R.labels.values()) el.remove();
     R.labels.clear();
     $('opsLabels').hidden = true;
+    hands.stop();
+    if (R.foot) { R.foot = false; hud(null); }
     drawSide(null);
     document.body.classList.remove('at-console');
     scene.ops.stop();
@@ -154,7 +164,22 @@ export function createTrainingUi({ scene, syncButtons, show, layout, btn, voice,
   }
   function leave() { const was = R.item; halt(); onLeave(was); }
 
-  const doAct = (cmd, arg) => { if (R.run) { act(R.run, cmd, arg); draw(true); } };
+  const doAct = (cmd, arg) => { if (!R.run) return null; const r = act(R.run, cmd, arg); draw(true); return r; };
+  /** On foot the text of the lesson is a few lines; everything else opens on request. */
+  const details = () => { build(false); draw(true); syncButtons(); };
+  function closeDetails() { R.els = null; hide(); R.hud = ''; draw(true); syncButtons(); }
+  function drawHud(v) {
+    const f = v.feedback && v.feedback.text, warn = f && (!v.feedback.ok || v.feedback.kind === 'mistake'), last = v.comments[0];
+    const line = warn ? f : v.help || (last && last.text) || v.task || '', num = (id) => v.readouts.find((r) => r.id === id);
+    const key = JSON.stringify([v.title, v.step && v.step.title, line, warn, v.phase, v.can.handIn, v.question && v.question.open]);
+    if (key !== R.hud) {
+      R.hud = key;
+      R.nums = h('p', { class: 'hud-n' });
+      hud([h('p', { class: 'hud-k' }, v.modeName + (v.step ? ' · ' + tr('stepOf', { n: v.step.index + 1, total: v.step.count }) : '')), h('p', { class: 'hud-p' }, v.step ? v.step.title : v.title), line ? h('p', { class: 'hud-f' + (warn ? ' bad' : ''), role: 'status' }, line) : null, R.nums],
+        [btn(tr(v.question && v.question.open ? 'toAnswer' : 'more'), details, v.question && v.question.open ? 'main' : '', 'search'), v.can.handIn && !v.question ? btn(tr('handIn'), () => { handIn(R.run); draw(true); }, 'main', 'check') : null, btn(tr('leave'), leave, '', 'close')].filter(Boolean));
+    }
+    R.nums.textContent = ['spm', 'psi'].map(num).filter(Boolean).map((r) => r.name + ': ' + r.text).join(' · ');
+  }
 
   function build(missing) {
     const e = { bar: h('div', { class: 'bar-steps' }), main: h('div'), help: h('div', { role: 'status', 'aria-live': 'polite' }), ask: h('div'), controls: h('div', { class: 'ops-controls' }), readouts: h('div', { class: 'ops-read' }), events: h('div'), ctl: new Map(), read: new Map(), keys: {} };
@@ -165,9 +190,14 @@ export function createTrainingUi({ scene, syncButtons, show, layout, btn, voice,
   const section = (name, key, make) => { const e = R.els; const k = JSON.stringify(key); if (e.keys[name] === k) return false; e.keys[name] = k; e[name].replaceChildren(...make().flat(9).filter(Boolean)); return true; };
 
   function draw(force = false) {
-    if (!R.run || !R.els) return;
+    if (!R.run || (!R.els && !R.foot)) return;
     void force;
     const v = (R.view = trainingView(R.run));
+    if (R.foot) {
+      if (v.phase === 'done' && !R.recorded && !R.els) details(); // the result, and what comes next
+      if (!R.run) return;
+      if (R.els) hud(null); else { drawHud(v); tell(v); return; }
+    }
     const e = R.els;
     section('bar', [v.steps.map((s) => s.state), v.round], () => (v.round ? Array.from({ length: v.round.count }, (_, i) => h('i', { class: i < v.round.index || v.phase === 'done' ? 'done' : i === v.round.index ? 'now' : '' })) : v.steps.map((s) => h('i', { class: s.state }))));
     e.bar.hidden = !v.steps.length && !v.round;
@@ -190,6 +220,10 @@ export function createTrainingUi({ scene, syncButtons, show, layout, btn, voice,
       if (v.step) look(v.step.part);
       layout();
     }
+    tell(v);
+  }
+  /** What a voice reads now, and the result for the list of lessons. */
+  function tell(v) {
     if (v.say && v.say.id !== R.said) { R.said = v.say.id; if (v.say.text) voice.narrate((v.learned.length ? v.learned.map((l) => l.text).join(' ') + ' ' : '') + v.say.text); }
     if (v.result && !R.recorded) { R.recorded = true; progress.record(v.module, v.lesson, v.result); }
   }
@@ -211,6 +245,7 @@ export function createTrainingUi({ scene, syncButtons, show, layout, btn, voice,
   // ------------------------------------------------------------ controls: built once, then updated
   function drawControls(v) {
     const e = R.els;
+    if (R.foot) v = { ...v, controls: v.controls.filter((c) => !HANDS[v.module].points.some((p) => p.control === c.id || (p.cmd && c.actions.some((a) => a.cmd === p.cmd)))) }; // those are worked at the machine
     e.controls.hidden = !v.can.act && v.mode !== 'learn' ? true : v.controls.length === 0 || v.mode === 'learn';
     if (e.controls.hidden) return;
     const ids = v.controls.map((c) => c.id).join();
@@ -272,7 +307,7 @@ export function createTrainingUi({ scene, syncButtons, show, layout, btn, voice,
     const key = JSON.stringify([v.phase, v.can.next, v.can.back, v.can.replay, v.can.handIn, v.step && v.step.index === v.step.count - 1, Boolean(v.result), tr('next')]);
     if (e.keys.actions === key) return;
     e.keys.actions = key;
-    const out = [btn(tr(v.phase === 'done' || v.result ? 'lessons' : 'leave'), v.phase === 'done' || v.result ? () => openMenu(v.module, R.item) : leave, '', v.phase === 'done' || v.result ? 'prev' : 'close')];
+    const out = [R.foot && v.phase !== 'done' ? btn(tr('toMachine'), closeDetails, 'main', 'hand') : null, btn(tr(v.phase === 'done' || v.result ? 'lessons' : 'leave'), v.phase === 'done' || v.result ? () => openMenu(v.module, R.item) : leave, '', v.phase === 'done' || v.result ? 'prev' : 'close')];
     if (v.can.back) out.push(btn(tr('back'), () => { back(R.run); draw(true); }, '', 'prev'));
     if (v.can.replay) out.push(btn(tr('replay'), () => { replay(R.run); draw(true); }, '', 'orbit'));
     if (v.can.next) out.push(btn(tr(v.mode === 'learn' && v.step && v.step.index === v.step.count - 1 ? 'finish' : 'next'), () => { advance(R.run); draw(true); }, 'main', 'next'));
@@ -282,7 +317,7 @@ export function createTrainingUi({ scene, syncButtons, show, layout, btn, voice,
       const all = R.module.lessons, next = all[all.findIndex((l) => l.id === v.lesson) + 1];
       if (next && (!v.result || v.result.passed !== false)) out.push(btn(tr('nextLesson'), () => start(v.module, next.id, R.item), 'main', 'next'));
     }
-    $('sheetActions').replaceChildren(...out);
+    $('sheetActions').replaceChildren(...out.filter(Boolean));
     $('sheetActions').hidden = false;
   }
 
@@ -290,10 +325,12 @@ export function createTrainingUi({ scene, syncButtons, show, layout, btn, voice,
   function placeLabels() {
     const box = $('opsLabels');
     const v = R.view;
-    const parts = labelParts(v);
+    const parts = R.foot ? hands.labels() : labelParts(v);
     const ids = [];
+    let focus = v.focus;
     R.points.length = 0;
-    for (const [id, c] of parts) { const a = scene.ops.anchor(v.module, id); if (a) { ids.push([id, c]); R.points.push(a); } }
+    if (R.foot) { focus = null; for (const [id, p] of parts) { ids.push([id, p]); R.points.push(p.at); if (p.focus) focus = id; } }
+    else for (const [id, c] of parts) { const a = scene.ops.anchor(v.module, id); if (a) { ids.push([id, c]); R.points.push(a); } }
     for (const [id, el] of R.labels) if (!ids.some(([x]) => x === id)) { el.remove(); R.labels.delete(id); }
     scene.project(R.points, R.out);
     const { width, height } = scene.viewport;
@@ -303,7 +340,9 @@ export function createTrainingUi({ scene, syncButtons, show, layout, btn, voice,
     const wide = sheet.width < width * 0.7;
     const right = wide && sheet.left > width * 0.3 ? sheet.left : width;
     const bottom = Math.min(wide ? height : sheet.top, dock.height ? dock.top : height);
-    const cover = R.side ? R.side.place(top + 4, bottom - 8) : null, under = (x, y) => cover && x > cover.l - 10 && x < cover.r + 10 && y > cover.t - 10 && y < cover.b + 10;
+    const boxOf = (id) => { const b = $(id).getBoundingClientRect(); return b.width ? { l: b.left, t: b.top, r: b.right, b: b.bottom } : null; };
+    const cover = R.side ? R.side.place(top + 4, bottom - 8) : R.foot ? boxOf('handBar') : null, text = R.foot ? boxOf('taskHud') : null;
+    const under = (x, y) => [cover, text].some((q) => q && x > q.l - 10 && x < q.r + 10 && y > q.t - 10 && y < q.b + 10);
     const items = ids.map((x, i) => {
       const [id, c] = x, p = R.out[i];
       let el = R.labels.get(id);
@@ -313,26 +352,27 @@ export function createTrainingUi({ scene, syncButtons, show, layout, btn, voice,
         box.append(el);
       }
       const px = ((p.x + 1) / 2) * width, py = ((1 - p.y) / 2) * height;
-      const text = partText(v, id, c);
-      if (el.lastChild.textContent !== text) { el.lastChild.textContent = text; el.w = 0; }
-      if (!el.w) { el.classList.remove('bare'); el.w = el.lastChild.offsetWidth || text.length * 7; }
+      const name = partText(v, id, c);
+      if (el.lastChild.textContent !== name) { el.lastChild.textContent = name; el.w = 0; }
+      if (!el.w) { el.classList.remove('bare'); el.w = el.lastChild.offsetWidth || name.length * 7; }
       const off = p.behind || px < 4 || px > right - 4 || py < top || py > bottom - 4 || under(px, py);
       el.style.visibility = off ? 'hidden' : '';
       return { id, c, el, x: px, y: py, off };
     }).filter((q) => !q.off);
-    const sides = placeTexts(items.map((q) => ({ x: q.x, y: q.y, w: q.el.w, focus: q.id === v.focus || q.id === R.touched, was: q.el.side })), right, cover);
+    const sides = placeTexts(items.map((q) => ({ x: q.x, y: q.y, w: q.el.w, focus: q.id === focus || q.id === R.touched, was: q.el.side })), right, cover);
     items.forEach((q, i) => {
       const { el } = q;
       el.side = sides[i];
       el.classList.toggle('bare', sides[i] === 'none');
       el.classList.toggle('left', sides[i] === 'left');
-      el.classList.toggle('focus', q.id === v.focus);
-      el.classList.toggle('works', Boolean(q.c));
+      el.classList.toggle('focus', q.id === focus);
+      el.classList.toggle('works', R.foot || Boolean(q.c));
       el.style.transform = `translate(${q.x.toFixed(1)}px,${q.y.toFixed(1)}px)`;
     });
     box.hidden = false;
   }
   function partText(v, id, c) {
+    if (R.foot) return c.text;
     const key = ['ops.' + v.module + '.parts.' + id + '.name', ...(R.module.textFrom || []).map((m) => 'ops.' + m + '.parts.' + id + '.name')].find((k) => has(k));
     const name = key ? t(key) : id;
     return c && c.kind === 'toggle' && c.valueText ? name + ' · ' + c.valueText : name;
@@ -340,6 +380,7 @@ export function createTrainingUi({ scene, syncButtons, show, layout, btn, voice,
   function tapPart(id) {
     const v = R.view;
     if (!v) return;
+    if (R.foot) { R.touched = id; hands.use(id); return; }
     R.touched = id; // its text stays readable where the dots are too close for all texts
     const c = v.can.act ? controlForPart(v.controls, id) : null;
     if (c && (c.kind === 'toggle' || c.kind === 'button')) { doAct(c.actions[0].cmd, c.actions[0].arg); return; }
@@ -368,6 +409,12 @@ export function createTrainingUi({ scene, syncButtons, show, layout, btn, voice,
     get running() { return Boolean(R.run); },
     get training() { return R.run; },
     get view() { return R.view; },
+    /** The learner stands at the machine. */
+    get onFoot() { return Boolean(R.foot && R.run); }, hands, closeDetails,
+    /** The few lines on the screen again, after a change of language. */
+    redrawHud() { R.hud = ''; draw(true); },
+    /** Free practice at the machine the visitor stands in front of. */
+    beginByHand(moduleId, itemId) { R.byHand = true; return start(moduleId, moduleById(moduleId).lessons.find((l) => l.mode === 'practice').id, itemId); },
     get flow() { return Boolean(R.run && OPS_VIEWS[R.module.id].flow); },
     lookAgain() { R.camera = null; look(R.view && R.view.step ? R.view.step.part : null); },
     /** One fixed step of the model; called from the loop that drives every other model. */
@@ -382,7 +429,7 @@ export function createTrainingUi({ scene, syncButtons, show, layout, btn, voice,
       if (R.side) R.side.update(shown);
       void dt; // frames may be skipped on slow devices: the clock decides
       const now = performance.now() / 1000;
-      if (now - R.since >= DRAW_EVERY) { R.since = now; draw(); }
+      if (now - R.since >= DRAW_EVERY) { R.since = now; draw(); if (R.foot && R.run) hands.drawBar(); }
       if (R.run && R.view) placeLabels();
     },
   };

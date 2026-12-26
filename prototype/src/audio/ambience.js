@@ -59,14 +59,14 @@ export function createAmbience(win = window) {
     }
     nodes = { master, wind, surf, diesel, noise };
   }
-  function burst(freq, dur, gain, type = 'lowpass') {
+  function burst(freq, dur, gain, type = 'lowpass', wait = 0) {
     const s = ctx.createBufferSource();
     s.buffer = nodes.noise;
     const f = ctx.createBiquadFilter();
     f.type = type;
     f.frequency.value = freq;
     const g = ctx.createGain();
-    const t = ctx.currentTime;
+    const t = ctx.currentTime + wait;
     g.gain.setValueAtTime(0.0001, t);
     g.gain.exponentialRampToValueAtTime(Math.max(0.0002, gain), t + 0.012);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
@@ -96,6 +96,16 @@ export function createAmbience(win = window) {
       for (const [a, b] of [[0, 0.16], [0.28, 0.62]]) { g.gain.setTargetAtTime(v, t + a, 0.012); g.gain.setTargetAtTime(0.0001, t + b, 0.03); }
       g.connect(nodes.master);
       for (const f of [392, 494]) { const o = ctx.createOscillator(); o.type = 'triangle'; o.frequency.value = f; o.connect(g); o.start(t); o.stop(t + 0.9); }
+    },
+    /** What a hand does: 'wheel' | 'lever' | 'flap' | 'button', and 'clunk' for a part that does not give way. */
+    hand(what) {
+      if (!on || !ctx) return;
+      const later = (s, freq, dur, gain, type = 'lowpass') => burst(freq, dur, gain, type, s);
+      if (what === 'button') { burst(2600, 0.035, 0.22, 'bandpass'); later(0.09, 1900, 0.03, 0.12, 'bandpass'); }
+      else if (what === 'clunk') { burst(260, 0.12, 0.5); burst(1300, 0.05, 0.12, 'bandpass'); }
+      else if (what === 'flap') { burst(1500, 0.06, 0.14, 'bandpass'); later(0.55, 620, 0.1, 0.3, 'bandpass'); }
+      else if (what === 'lever') { burst(900, 0.07, 0.14, 'bandpass'); later(0.35, 700, 0.22, 0.07, 'bandpass'); later(1.4, 420, 0.1, 0.3); }
+      else for (let i = 0; i < 9; i++) later(0.05 + i * 0.165, 1500 + 260 * Math.sin(i * 2.1), 0.12, 0.05 + 0.02 * (i % 2), 'bandpass');
     },
     /** s: { pos: [x, y, z], strokes, stride, walking, underground (or under water), sea: height of the sea or null, machines: { gens, pumps }, where the diesels and mud pumps stand (null: none) } */
     update(s) {

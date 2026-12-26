@@ -38,7 +38,7 @@ const flat = (p, out = {}, pre = '') => { for (const [k, v] of Object.entries(p)
 export const FLAT = Object.fromEntries(Object.entries(POSES).map(([k, p]) => [k, flat(p)]));
 
 export function createMotion(rig, { x = 0, y = 0, z = 0, yaw = 0, seed = 0, pose = 'idle' } = {}) {
-  const m = { rig, seed, t: seed * 7.13, x, y, z, yaw, v: 0, phase: 0, way: yaw, now: { ...(FLAT[pose] || FLAT.idle) }, look: [0, 0], eyes: [0, 0], talk: 0, feet: [], bones: new Float32Array(BONES.length * 16), W: BONES.map(() => ONE), P: BONES.map(() => [0, 0, 0]), hands: [0, 0], held: [null, null], drop: 0, steps: 0 };
+  const m = { rig, seed, t: seed * 7.13, x, y, z, yaw, v: 0, phase: 0, way: yaw, now: { ...(FLAT[pose] || FLAT.idle) }, look: [0, 0], eyes: [0, 0], talk: 0, stoop: 0, lack: [-1, -1], feet: [], bones: new Float32Array(BONES.length * 16), W: BONES.map(() => ONE), P: BONES.map(() => [0, 0, 0]), hands: [0, 0], held: [null, null], drop: 0, steps: 0 };
   m.feet = SIDES.map((_, i) => ({ ...neutral(m, i), air: 0, y, done: true, pitch: 0, from: null }));
   return m;
 }
@@ -51,6 +51,7 @@ const share = (v, limp = 0) => ({ duty: mix(0.62, 0.36, ramp(1.3, 3.6, v)), stri
 
 /**
  * want: { x, y, z, yaw, pose, look: [x, y, z] or null, talk, hands: [target, target], feet: the same } in the world.
+ * stoop: true lets the body bend towards what the hands take hold of, as far as the arms are too short for it.
  * ground(x, z, y): height of the floor there or null; with it every foot finds its own step of a stair.
  */
 export function stepMotion(m, dt, want) {
@@ -77,6 +78,8 @@ export function stepMotion(m, dt, want) {
   for (let i = 0; i < 2; i++) { m.look[i] += (to[i] * 0.82 - m.look[i]) * kh; m.eyes[i] += (clamp(to[i] - m.look[i], -0.42, 0.42) - m.eyes[i]) * ke; }
   m.talk += ((want.talk ? 1 : 0) - m.talk) * (1 - Math.exp(-dt * 9));
   SIDES.forEach((_, i) => { const h = want.hands && want.hands[i]; if (h) m.held[i] = h; m.hands[i] += ((h ? 1 : 0) - m.hands[i]) * (1 - Math.exp(-dt * 10)); });
+  const lack = want.stoop ? Math.max(-1, ...m.lack.filter((_, i) => want.hands && want.hands[i])) : -1;
+  m.stoop = lack === -1 ? m.stoop * Math.exp(-dt * 4) : clamp(m.stoop + clamp((lack + 0.02) * 16, -2.2, 2.2) * dt, 0, 1);
   m.fixed = want.feet || null;
   m.ground = want.ground || null;
   m.rest = want.rest || null; // { kind: 'lie' | 'sit', y: height of the hips }
@@ -133,14 +136,14 @@ export function solve(m) {
   const put = (b, q) => { const i = at[b], p = PARENT[b]; W[i] = q; if (p) P[i] = add(P[at[p]], turn(W[at[p]], rest(p, b))); return q; };
   const breath = s(t * (1.15 + 0.55 * n.breath)) * 0.012 * Math.sqrt(n.breath), idle = n.sway * (1 - go);
   const wave = 2 * Math.PI * (m.phase + 0.5 * (1 - share(m.v).duty)); // 0: the left foot is in the middle of its way
-  const swing = Math.cos(wave), shiver = n.shiver * s(t * 41) * s(t * 13.7) * 0.012, lean = n.lean + 0.05 * go + 0.13 * run;
+  const swing = Math.cos(wave), shiver = n.shiver * s(t * 41) * s(t * 13.7) * 0.012, lean = n.lean + 0.05 * go + 0.13 * run + m.stoop * 0.75, curl = n.curl + m.stoop * 0.42, crouch = n.crouch + m.stoop * m.stoop * 0.12;
   const shift = idle * (0.012 * s(t * 0.37 + m.seed) + 0.006 * s(t * 0.83)) + (m.fixed ? 0 : go * -0.018 * s(wave) * (1 - run));
   const yaw = qy(m.yaw), lying = m.rest && m.rest.kind === 'lie';
 
   // ---- pelvis, as high as the standing legs allow
   const hipYaw = -0.10 * go * swing + n.twist * 0.3, base = chain(yaw, qy(hipYaw), qz(-shift * 1.5 + n.side * 0.3), qx(lean * 0.45));
   const side = turn(yaw, [1, 0, 0]), fwd = turn(yaw, FORWARD);
-  let p0 = add(add(mul(side, shift), mul(fwd, -lean * 0.10 - n.crouch * 0.14)), [0, J[0][1] - n.crouch - 0.012 - 0.05 * run, 0]), hipsQ = base;
+  let p0 = add(add(mul(side, shift), mul(fwd, -lean * 0.10 - crouch * 0.14)), [0, J[0][1] - crouch - 0.012 - 0.05 * run, 0]), hipsQ = base;
   if (m.rest) {
     p0 = [0, m.rest.y - m.y, 0];
     hipsQ = lying ? chain(yaw, qx(-Math.PI / 2 + 0.08)) : chain(yaw, qx(-0.06));
@@ -173,8 +176,8 @@ export function solve(m) {
 
   // ---- spine and head
   const twist = 0.14 * go * swing + n.twist + m.look[0] * 0.12;
-  put('spine', chain(hipsQ, qy(twist * 0.4 - hipYaw * 0.5), qz(n.side * 0.4 + shift), qx(lean * 0.25 + n.curl * 0.45 + breath * 0.3)));
-  const chest = put('chest', chain(get('spine'), qy(twist * 0.6 - hipYaw * 0.5), qz(n.side * 0.4 + shift * 0.8), qx(lean * 0.25 + n.curl * 0.55 - breath)));
+  put('spine', chain(hipsQ, qy(twist * 0.4 - hipYaw * 0.5), qz(n.side * 0.4 + shift), qx(lean * 0.25 + curl * 0.45 + breath * 0.3)));
+  const chest = put('chest', chain(get('spine'), qy(twist * 0.6 - hipYaw * 0.5), qz(n.side * 0.4 + shift * 0.8), qx(lean * 0.25 + curl * 0.55 - breath)));
   const nod = 0.045 * m.talk * s(t * 3.1) * s(t * 1.3 + 1), slow = idle * 0.05;
   const headQ = lying ? chain(hipsQ, qx(0.22 + n.pitch * 0.3 - m.look[1] * 0), qy(n.yaw + m.look[0] * 0.8)) : chain(yaw, qy(n.yaw + m.look[0] + slow * s(t * 0.31 + m.seed * 3)), qx(n.pitch + m.look[1] * 0.9 + nod + slow * 0.5 * s(t * 0.47 + 2) + 0.02 * go * Math.cos(wave * 2)), qz(n.roll + shiver + slow * 0.6 * s(t * 0.23)));
   put('neck', slerp(chest, headQ, 0.5));
@@ -203,6 +206,7 @@ export function solve(m) {
     if (w > 0.001 && m.held[i]) { // the hand goes to a place in the world
       const h = m.held[i], to = [h.at[0] - m.x - from[0], h.at[1] - m.y - from[1], h.at[2] - m.z - from[2]];
       const hint = add(add([0, -1, 0], mul(side, sg * 0.55)), mul(fwd, -0.25)), r = reach(to, l.up, l.low, hint);
+      m.lack[i] = to[1] < 0.05 ? len(to) - (l.up + l.low) * 0.99 : -1; // above zero: the arm is too short, and bending down helps
       d1 = unit(mix3(d1, r.first, w));
       d2 = unit(mix3(d2, r.second, w));
       bend = across(d1, add(d2, mul(bend, 1e-3)));
@@ -234,7 +238,7 @@ export function solve(m) {
       put('toe' + sd, put('foot' + sd, chain(sh, qx(lying ? 0.45 : 0.06))));
       return;
     }
-    const v = sub(a.p, P[at['thigh' + sd]]), fy = m.yaw + wrap(a.yaw - m.yaw) * 0.6 + sg * n.crouch * 0.5, knee = [s(fy), 0.12, Math.cos(fy)];
+    const v = sub(a.p, P[at['thigh' + sd]]), fy = m.yaw + wrap(a.yaw - m.yaw) * 0.6 + sg * crouch * 0.5, knee = [s(fy), 0.12, Math.cos(fy)];
     const r = reach(v, l.up, l.low, knee);
     W[at['thigh' + sd]] = aim(l.d1, FORWARD, r.first, knee);
     put('shin' + sd, aim(l.d2, FORWARD, r.second, knee));

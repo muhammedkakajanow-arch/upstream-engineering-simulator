@@ -54,7 +54,8 @@ export function createCameraDirector(camera, canvas, place = ONSHORE_PLACE) {
   let grid = null;
   let bodies = null; // people, vehicles and loads that are in the way (./bodies.js)
   let walker = null;
-  let third = false;
+  let third = false, lean = null; // first person: the head of somebody who bends over his work
+  const leaning = [0, 0, 0];
   let underground = false;
   let depth = place.reach.minY;
   let armLength = 0;
@@ -157,7 +158,9 @@ export function createCameraDirector(camera, canvas, place = ONSHORE_PLACE) {
       const d = v.set(-Math.sin(walker.yaw) * cp, Math.sin(walker.pitch), -Math.cos(walker.yaw) * cp);
       const want = third ? (walker.ride ? walker.ride.arm : 3.1) : 0;
       armLength += (want - armLength) * (1 - Math.exp(-dt * 8));
-      camera.position.set(walker.x, walker.eyeY, walker.z);
+      const bend = !third && lean;
+      for (let i = 0; i < 3; i++) leaning[i] += ((bend ? bend[i] : 0) - leaning[i]) * (1 - Math.exp(-dt * 9));
+      camera.position.set(walker.x + leaning[0], walker.eyeY + leaning[1], walker.z + leaning[2]);
       if (armLength > 0.05) {
         // over the shoulder; the arm shortens when it would leave walkable space
         const side = 0.42 * (armLength / 3.1);
@@ -220,6 +223,8 @@ export function createCameraDirector(camera, canvas, place = ONSHORE_PLACE) {
     setPlace(p) { place = { ...ONSHORE_PLACE, ...p }; if (!underground) { controls.maxDistance = place.far; controls.maxPolarAngle = place.polar || LOW; } },
     get place() { return place; },
     setThird(on) { third = Boolean(on); },
+    /** First person: how far the head is from where it is when one stands upright, [x, y, z] in metres, or null. */
+    setLean(d) { lean = d; },
     /** limits of a stage without a site: { minY, near, far, side: largest angle to the left and right, polar: [least, largest] } */
     setUnderground(on, { minY = ONSHORE_PLACE.reach.minY, near = 2.2, far = 260, side = Infinity, polar = [0, Math.PI * 0.62] } = {}) {
       underground = Boolean(on);

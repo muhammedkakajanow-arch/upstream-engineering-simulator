@@ -1,0 +1,173 @@
+// Working at a machine with one's own hands (ROADMAP 1h.4): the learner stands in front of it, sees what is within
+// reach, takes hold, and the part goes along with the hand. What a control does is decided by the lesson in
+// src/ops as before; this only brings the hand there and passes the command on. ILLUSTRATIVE (Class C).
+import { h, icon } from '../ui/dom.js';
+import { t } from '../i18n/i18n.js';
+import { answer, begin, busy, createHands, letGo, standFor, stepHands, withinReach } from '../hands/reach.js';
+import { HANDS, actionOf, beginAt, pointOf } from '../hands/points.js';
+import { floorAt } from '../nav/navGrid.js';
+import { turnTo } from '../people/acts.js';
+
+const FAR = 4.2; // m: so far somebody goes by himself to a control that was tapped
+const SOUND = { wheel: 'wheel', lever: 'lever', pull: 'lever', flap: 'flap', press: 'button' };
+const flat = (a, b) => Math.hypot(a[0] - b.x, a[2] - b.z);
+/** A step on the way to a place, as a player would push the stick. */
+export function steer(w, to, pace = 0.75) {
+  const dx = to[0] - w.x, dz = to[2] - w.z, d = Math.hypot(dx, dz) || 1, k = Math.min(pace, d * 2.2) / d, s = Math.sin(w.yaw), c = Math.cos(w.yaw);
+  return { forward: (-dx * s - dz * c) * k, right: (dx * c - dz * s) * k };
+}
+/** Is there floor all the way, without a step that has to be climbed? */
+export function clearWay(grid, w, to) {
+  const d = Math.hypot(to[0] - w.x, to[2] - w.z), n = Math.max(1, Math.ceil(d / 0.12));
+  let y = w.y;
+  for (let i = 1; i <= n; i++) { y = floorAt(grid, w.x + ((to[0] - w.x) * i) / n, w.z + ((to[2] - w.z) * i) / n, y); if (y === null) return false; }
+  return Math.abs(y - w.y) < 0.5;
+}
+
+export function createByHand({ scene, ambience, act, view, wanted, walking, say, touch }) {
+  const bar = document.getElementById('handBar'), director = scene.director, H = createHands();
+  let on = null; // { module, n }
+  let go = null; // on the way to a control: { id, side, to, t, last, only: to go there and no more }
+  let offer = [], goal = null, way = null, drawn = null, list = [], calm = 0;
+  const grip = (id) => list.find((g) => g.id === id);
+  const label = (point, a) => a.label || t('ops.' + on.module + '.controls.' + a.cmd);
+  /** Name of a control, with the state it is in. */
+  function nameOf(point, v, state = true) {
+    const c = point.control && v.controls.find((x) => x.id === point.control);
+    return c ? c.name + (state && c.valueText ? ' · ' + c.valueText : '') : t('ops.' + on.module + '.controls.' + point.cmd);
+  }
+  /** The control that the next step of a guided lesson asks for; behind a closed flap that is the flap. */
+  function goalOf(v) {
+    const cmd = wanted(), goal = cmd && HANDS[on.module].points.find((p) => { const a = actionOf(p, v.controls); return a && a.cmd === cmd && !a.idle; });
+    return goal ? (goal.behind && !v.machine[goal.behind] ? goal.opener : goal.id) : null;
+  }
+
+  function start(module, n) {
+    on = { module, n };
+    go = null;
+    drawn = null;
+    letGo(H);
+    list = scene.hands.list(module, n);
+    const w = director.mode === 'walk' ? director.walker : null, at = beginAt(module, n);
+    if (!w || Math.abs(w.y - at.y) > 0.3 || Math.hypot(w.x - at.x, w.z - at.z) > 1.6) director.enterWalk(at);
+    walking();
+    document.body.classList.add('by-hand');
+  }
+  function stop() {
+    if (!on) return;
+    if (H.job) scene.hands.press(on.module, on.n, H.job.id, 0);
+    Object.assign(H, createHands());
+    on = go = null;
+    offer = [];
+    goal = way = null;
+    bar.hidden = true;
+    bar.replaceChildren();
+    scene.hands.pose(null);
+    document.body.classList.remove('by-hand');
+  }
+
+  /** Somebody wants to work a control: go there if need be, reach out. Returns false when it cannot be done from here. */
+  function use(id, only = false) {
+    if (!on || go || busy(H)) return false;
+    const point = pointOf(on.module, id), g = grip(id), w = director.walker, v = view();
+    if (!g || !w || !v) return false;
+    if (!v.can.act && !only) { act(actionOf(point, v.controls) ? actionOf(point, v.controls).cmd : point.cmd); return false; } // the lesson says why not
+    if (!actionOf(point, v.controls) && !only) { say(t('ui.hands.notNow')); return false; }
+    if (point.behind && !v.machine[point.behind] && !only) { say(t('ui.hands.covered')); ambience.hand('clunk'); return false; }
+    const from = g.part.from, one = point.how !== 'wheel', side = one ? point.side : null, d = flat(g.at, w);
+    // where the feet are is good enough, or a place an arm's length in front of the control
+    const ahead = (w.x - g.at[0]) * from[0] + (w.z - g.at[2]) * from[2], beside = Math.abs((w.x - g.at[0]) * from[2] - (w.z - g.at[2]) * from[0]);
+    let to = null;
+    const best = point.far || 0.5;
+    if (!(d < best + 0.16 && ahead > best - 0.1 && beside < 0.3)) {
+      to = [0, 0.06, -0.06, 0.12].map((more) => standFor(g.at, from, side, best + more)).find((p) => floorAt(scene.nav, p[0], p[2], w.y) !== null);
+      if (!to || flat(to, w) > FAR || !clearWay(scene.nav, w, to)) { say(t('ui.hands.closer')); return false; }
+    }
+    go = { id, side: point.side === undefined ? 1 : point.side, to, t: 0, last: Infinity, stuck: 0, only };
+    return true;
+  }
+  const facing = (g, w) => Math.atan2(-(g.at[0] - w.x), -(g.at[2] - w.z));
+
+  function drawBar() {
+    const v = view(), w = director.walker, idle = !go && !busy(H);
+    if (idle && v && v.can.act) {
+      offer = withinReach(list.map((g) => ({ id: g.id, at: g.at })), w, { pitch: w.pitch, keep: offer[0] && offer[0].id }).filter((p) => {
+        const point = pointOf(on.module, p.id);
+        const a = actionOf(point, v.controls);
+        return a && !a.idle && (!point.behind || v.machine[point.behind]); // a tap on the control itself can still be tried
+      });
+    } else if (idle) offer = [];
+    // the control that the lesson waits for comes first; out of reach, the button leads there
+    goal = idle && v && v.can.act ? goalOf(v) : null;
+    const there = offer.findIndex((p) => p.id === goal);
+    if (there > 0) offer.unshift(...offer.splice(there, 1));
+    way = goal && there < 0 ? goal : null;
+    const now = idle ? offer.map((p) => { const point = pointOf(on.module, p.id), a = actionOf(point, v.controls); return a && { id: p.id, text: label(point, a) }; }).filter(Boolean) : []; // nothing to choose while the hands are at work
+    if (way) now.unshift({ id: way, way: true, text: t('ui.hands.goTo', { name: nameOf(pointOf(on.module, way), v, false) }) });
+    now.splice(touch ? 3 : 4);
+    const key = JSON.stringify(now);
+    if (key === drawn) return;
+    drawn = key;
+    bar.hidden = now.length === 0;
+    bar.replaceChildren(...now.map((x, i) => h('button', { type: 'button', class: 'act' + (i ? '' : ' main'), data: { hand: x.id }, onclick: () => use(x.id, Boolean(x.way)) }, i ? null : icon(x.way ? 'walk' : 'hand'), h('span', {}, x.text), i || touch ? null : h('kbd', {}, 'E'))));
+  }
+
+  /** Every drawn picture, before the walker moves. input: what the player asks of the feet; it is changed here. */
+  function frame(dt, input) {
+    if (!on || !director.walker) return;
+    const w = director.walker;
+    list = scene.hands.list(on.module, on.n);
+    if (go) {
+      const g = grip(go.id), wants = Math.hypot(input.forward, input.right) > 0.3;
+      go.t += dt;
+      if (wants) go = null; // the player goes somewhere else
+      else {
+        const far = go.to ? flat(go.to, w) : 0;
+        go.stuck = far < go.last - 0.002 ? 0 : go.stuck + dt;
+        go.last = Math.min(go.last, far);
+        if (far > 0.05 && go.stuck < 0.6 && go.t < 5) Object.assign(input, steer(w, go.to), { run: false });
+        else if (go.only) {
+          Object.assign(input, { forward: 0, right: 0, run: false });
+          go.there = (go.there || 0) + dt;
+          if (go.there > 0.9 || (!director.third && Math.abs(Math.atan2(Math.sin(facing(g, w) - w.yaw), Math.cos(facing(g, w) - w.yaw))) < 0.08)) go = null;
+        } else {
+          const point = pointOf(on.module, go.id), a = actionOf(point, view().controls);
+          Object.assign(input, { forward: 0, right: 0, run: false });
+          if (!a || flat(g.at, w) > 0.95) { say(t('ui.hands.closer')); go = null; } else { begin(H, { id: go.id, part: g.part, side: go.side, from: g.part.from, cmd: a.cmd, arg: a.arg, how: point.how }); go = null; }
+        }
+        if (go || busy(H)) turnView(w, g, dt);
+      }
+    }
+    if (busy(H)) {
+      const job = H.job, g = grip(job.id);
+      Object.assign(input, { forward: 0, right: 0, run: false });
+      if (H.phase === 'reach' || H.phase === 'close') turnView(w, g, dt);
+      const out = stepHands(H, dt, { value: g.value });
+      if (out.event === 'contact') {
+        const r = act(job.cmd, job.arg), ok = Boolean(r && r.ok);
+        answer(H, ok);
+        ambience.hand(ok || job.how === 'press' ? SOUND[job.how] : 'clunk');
+      }
+      if (job.how === 'press') scene.hands.press(on.module, on.n, job.id, out.pressed);
+      scene.hands.pose({ pose: out.pose, hands: out.hands, look: out.look, yaw: facing(g, w) + Math.PI, moves: true });
+      calm = 0.4;
+    } else { calm -= dt; scene.hands.pose(calm > 0 ? { pose: 'idle', moves: true } : { pose: 'idle' }); }
+  }
+  /** The eyes follow the hands in the first person; behind the shoulder the player keeps the view he chose. */
+  function turnView(w, g, dt) {
+    if (director.third) return;
+    w.yaw = turnTo(w.yaw, facing(g, w), dt, 2.6);
+    w.pitch += (Math.atan2(g.at[1] - w.eyeY, Math.max(0.3, flat(g.at, w))) * 0.8 - w.pitch) * (1 - Math.exp(-dt * 5));
+  }
+
+  return {
+    start, stop, use, frame, drawBar,
+    best() { return way ? use(way, true) : offer.length ? use(offer[0].id) : false; },
+    /** Names beside the controls: [[id, { at, text, focus }]]. */
+    labels() {
+      const v = view(), aim = goalOf(v);
+      return HANDS[on.module].points.filter((p) => !p.behind || v.machine[p.behind]).map((p) => { const g = grip(p.id), a = actionOf(p, v.controls); return g && a && [p.id, { at: g.at, text: nameOf(p, v), focus: p.id === aim }]; }).filter(Boolean);
+    },
+    get on() { return Boolean(on); }, get busy() { return Boolean(go) || busy(H); }, get state() { return { on, go: go && go.id, phase: H.phase, id: H.job && H.job.id, offer: offer.map((p) => p.id), goal }; },
+  };
+}

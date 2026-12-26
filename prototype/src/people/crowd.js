@@ -81,14 +81,14 @@ export function createCrowd(kit, { people, looks, limit, shadows = true, fx = ()
   fx(toolMat);
   group.add(spots.mesh);
   const M = new THREE.Matrix4();
-  let had = new Set();
+  let had = new Set(), head = null;
 
   const restOf = (a) => (a.act.seat ? { kind: 'sit', y: (a.p ? a.p.pos.y : a.m.y) + a.act.seat + 0.095 * a.size } : null);
   function make(i) {
     const id = looks[i], look = LOOKS.find((l) => l.id === id), p = people[i], tall = kit.file.people.find((q) => q.id === id);
     if (!look || !tall) throw new Error('people: no look called ' + id);
     const seed = (i * 0.618 + 0.11) % 1, at = p ? { x: p.pos.x, y: p.pos.y, z: p.pos.z, yaw: p.yaw } : { y: -500 }, m = createMotion(createRig(kit.file.jointsOf(id)), { ...at, seed: seed * 6 });
-    const body = createBody(kit.dresser, id, look, m), mesh = body.mesh;
+    const body = createBody(kit.dresser, id, look, m, { own: !p }), mesh = body.mesh;
     fx(mesh.material);
     mesh.userData.motion = 0;
     mesh.receiveShadow = true;
@@ -117,10 +117,10 @@ export function createCrowd(kit, { people, looks, limit, shadows = true, fx = ()
   const show = (a, on) => { a.body.mesh.visible = on; if (!on) for (const t of Object.values(a.tools)) t.mesh.visible = false; };
 
   function draw(a, d, t) {
-    const { m, body } = a, lv = levelFor(d, steps, body.mesh.visible ? body.level : 0), acts = Boolean(a.act && a.act.moves) || m.v > 0.05;
+    const { m, body } = a, lv = a.own ? 3 : levelFor(d, steps, body.mesh.visible ? body.level : 0), near = lv < 2 || a.own, acts = Boolean(a.act && a.act.moves) || m.v > 0.05;
     body.show(lv);
     a.wait -= 1;
-    if (lv < 2 || a.wait < 0) { solve(m); a.wait = 1; } // far away every second picture is enough
+    if (near || a.wait < 0) { solve(m); a.wait = 1; } // far away every second picture is enough
     body.place();
     body.mesh.castShadow = shadows && lv < 2;
     if (acts && lv < 2) body.mesh.userData.motion += 1; // hands move while the place stays the same (../scene/shadowCache.js)
@@ -142,6 +142,8 @@ export function createCrowd(kit, { people, looks, limit, shadows = true, fx = ()
     /** For checks: who has a body now. */
     get shown() { return cast.filter((a) => a && a.body.mesh.visible).map((a) => ({ id: a.p ? a.p.id : 'player', look: a.body.id, level: a.body.level, triangles: a.body.triangles[a.body.level], pose: a.act && a.act.pose, tools: Object.entries(a.tools).filter(([, q]) => q.mesh.visible).map(([k]) => k) })); },
     figure: (i) => cast[i] || null,
+    /** How far the player's own head has moved from where it is when one stands upright: [x, y, z] or null (first person). */
+    get head() { return head; },
     /** t, dt: seconds; eye: camera; player: null or the figure of the player (third person). Returns the indices drawn here. */
     update(t, dt, eye, player = null, visitor = null) {
       const dist = people.map((p, i) => (cast[i] ? Math.hypot(p.pos.x - eye.x, p.pos.y + 1 - eye.y, p.pos.z - eye.z) : Infinity));
@@ -158,14 +160,23 @@ export function createCrowd(kit, { people, looks, limit, shadows = true, fx = ()
       for (const i of had) if (i < people.length && !now.has(i)) show(cast[i], false);
       had = now;
       const me = cast[people.length];
+      head = null;
       if (me) {
         const on = Boolean(player);
         if (on) {
-          me.act = { pose: 'idle' };
-          stepMotion(me.m, dt, { pose: 'idle', x: player.x, y: player.y, z: player.z, yaw: player.yaw, look: null, quick: 7, ground });
+          me.act = player.act || { pose: 'idle' };
+          // seen from its own eyes the head is left out, and the body stands as far back as the eyes are in front of the neck
+          const own = Boolean(player.own), back = own ? 0.1 : 0;
+          me.own = own;
+          me.yaw = me.body.mesh.visible ? turnTo(me.yaw, player.yaw, dt, 9) : player.yaw;
+          stepMotion(me.m, dt, { pose: me.act.pose, hands: me.act.hands, stoop: true, x: player.x - Math.sin(me.yaw) * back, y: player.y, z: player.z - Math.cos(me.yaw) * back, yaw: me.yaw, look: me.act.look || null, quick: 7, ground });
           if (!me.body.mesh.visible) show(me, true);
           draw(me, Math.hypot(player.x - eye.x, player.y + 1 - eye.y, player.z - eye.z), t);
-          chosen.push(people.length);
+          if (!own) chosen.push(people.length);
+          else { // the eyes go along with the head, which is where the body was made plus what it bends
+            const h = placeOf(me.m, 'head'), r = me.m.rig.of('head'), s = Math.sin(me.yaw), c = Math.cos(me.yaw);
+            head = [h[0] - me.m.x - s * r[2], h[1] - me.m.y - r[1], h[2] - me.m.z - c * r[2]];
+          }
         } else if (me.body.mesh.visible) show(me, false);
       }
       spots.end();

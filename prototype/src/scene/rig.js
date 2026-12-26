@@ -36,6 +36,7 @@ import { createHoist } from './hoist.js';
 import { createMudFlow } from './mudFlow.js';
 import { createMachineDrive } from './machineDrive.js';
 import { createOpsView } from './opsView.js';
+import { createHandBinding } from './handBinding.js';
 
 const { filesOf } = planOf('onshore');
 
@@ -53,6 +54,8 @@ export function createOnshoreWorld(shell, { files, tracker }) {
   const rods = []; // { obj, baseX, phase }
   let topDrive = null;
   let equipment = null; // detailed machines near the camera (./equipment.js)
+  let grips = null; // where the hands take hold of them (./handBinding.js)
+  let hands = null; // what the player's own figure does just now; null: nothing special
   let ops = null; // a training lesson shown on them (./opsView.js)
   let opsState = null; // { moves, effects } of that lesson
   let layout = null;
@@ -109,6 +112,7 @@ export function createOnshoreWorld(shell, { files, tracker }) {
       topDrive.add(tdGlb.scene);
       rig.add(topDrive);
       equipment = createEquipment({ files, parent: rig, far: site.far, getTopDrive: () => topDrive, compile, prepare: prepareEquipment, onShown: () => { shell.redrawShadows(); } });
+      grips = createHandBinding(equipment);
       ops = createOpsView({ parent: rig, equipment, floorY: layout.floorY, setStage, desk: () => site.console && site.console.desk });
       hoist = createHoist({ parent: rig, layout, wireMat });
       machines = createMachineDrive(equipment);
@@ -371,9 +375,10 @@ export function createOnshoreWorld(shell, { files, tracker }) {
   function after(view, frameDt) {
     const flowFrac = Math.min(view.flowInGpm / 480, 1), flowing = flowFrac > 0.01, underground = shell.underground;
     if (site.ready && !underground) {
-      const walker = director.mode === 'walk' ? director.walker : null, w = director.third ? walker : null;
+      const walker = director.mode === 'walk' ? director.walker : null, w = director.third || hands ? walker : null; // one's own body is seen while the hands work
       site.traffic.step(frameDt, walker);
-      site.crew.update(clock, frameDt, w ? { x: w.x, y: w.eyeY - 1.68, z: w.z, yaw: w.yaw + Math.PI, stride: w.stride, moving: w.moving } : null, camera.position, walker && !walker.ride ? [walker.x, walker.eyeY, walker.z] : null);
+      site.crew.update(clock, frameDt, w ? { x: w.x, y: w.eyeY - 1.68, z: w.z, yaw: hands && hands.yaw !== undefined ? hands.yaw : w.yaw + Math.PI, stride: w.stride, moving: w.moving, act: hands, own: !director.third } : null, camera.position, walker && !walker.ride ? [walker.x, walker.eyeY, walker.z] : null);
+      director.setLean(hands && site.crew.bodies ? site.crew.bodies.head : null);
       site.vehicles.update(frameDt);
       site.vehicles.list.forEach((v, i) => {
         const c = Math.cos(v.yaw), sn = Math.sin(v.yaw);
@@ -419,6 +424,8 @@ export function createOnshoreWorld(shell, { files, tracker }) {
       view: (moduleId, part) => (ops ? ops.view(moduleId, part, topDrive.position.y) : null),
       get running() { return ops ? ops.running : null; },
     },
+    /** The learner's own hands at a machine: list(module, n), press(module, n, id, 0..1), pose({ pose, hands, look, yaw } or null). */
+    get hands() { return grips && { ...grips, pose(p) { hands = p; } }; },
     /** Moving markers along the mud lines: shown where a lesson is about the way of the mud. */
     showFlow(on) { if (flow) flow.on = Boolean(on); },
     pumpRun, markPumpPart: (id) => site.pump && site.pump.mark(id), PUMP_VIEW, WELL_VIEW,

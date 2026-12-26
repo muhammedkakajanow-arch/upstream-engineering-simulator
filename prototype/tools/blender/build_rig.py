@@ -62,6 +62,7 @@ MATS = {
     'Paint_Yellow': (0xE0A526, 0.2, 0.55),
     'Paint_Blue': (0x2F5E8C, 0.2, 0.5),
     'Paint_Red': (0xB3261E, 0.2, 0.5),
+    'Button_Green': (0x1F8A3D, 0.0, 0.4),
     'Paint_White': (0xE4E4DE, 0.1, 0.55),
     'Paint_Grey': (0x6E737A, 0.25, 0.55),
     'Paint_Green': (0x66705A, 0.15, 0.6),
@@ -881,9 +882,10 @@ def build_access(a):
     caged_run((lx, 2.1, lz), (lx, deck + 1.1, lz), (-1, 0, 0))
     gate(a, (-26.0, deck, 14.25), (-26.0, deck, 14.95))
 
-    # low platform along the fluid end of each mud pump, with a step at the +z end
-    for px in (-14.0, -4.0):
-        x0, x1, z0, z1, y = px + 3.55, px + 4.35, 20.9, 23.2, 0.45
+    # low platform along the fluid end of each mud pump: the hand wheels and the control station of the pump are
+    # within reach from here (1h.4). A step at the +z end; at the first pump the way leads over the cable tray.
+    for px, over in ((-14.0, True), (-4.0, False)):
+        x0, x1, z0, z1, y = px + 3.55, px + 4.35, 20.5, 23.8 if over else 23.2, 0.62
         box(a, 'Grating', ((x0 + x1) / 2, y - 0.025, (z0 + z1) / 2), (x1 - x0, 0.05, z1 - z0))
         for x in (x0 + 0.04, x1 - 0.04):
             for z in (z0 + 0.06, (z0 + z1) / 2, z1 - 0.06):
@@ -891,9 +893,21 @@ def build_access(a):
             beam(a, 'Paint_Yellow', (x, y - 0.07, z0), (x, y - 0.07, z1), 0.05, 0.08)
         rail(a, (x1, y, z0), (x1, y, z1))
         rail(a, (x0, y, z0), (x1, y, z0))
-        box(a, 'Grating', ((x0 + x1) / 2, y / 2 - 0.02, z1 + 0.15), (x1 - x0, 0.04, 0.28))  # step
-        for x in (x0 + 0.04, x1 - 0.04):
-            beam(a, 'Paint_Grey', (x, 0, z1 + 0.15), (x, y / 2 - 0.04, z1 + 0.15), 0.06)
+        steps = [(y / 2, z1 + 0.01, z1 + 0.29)]
+        if over:  # up over the tray (its rungs at STAND_H, its middle at z 24.2) and down to the ground
+            top, a0, a1 = 0.82, z1, 24.6
+            x0, x1 = x0 - 0.17, x1 + 0.17
+            box(a, 'Grating', ((x0 + x1) / 2, top - 0.025, (a0 + a1) / 2), (x1 - x0, 0.05, a1 - a0))
+            for x in (x0 + 0.04, x1 - 0.04):
+                for z in (a0 + 0.04, a1 - 0.04):
+                    beam(a, 'Paint_Grey', (x, 0, z), (x, top - 0.05, z), 0.06)
+                beam(a, 'Paint_Yellow', (x, top - 0.07, a0), (x, top - 0.07, a1), 0.05, 0.08)
+                rail(a, (x, top, a0), (x, top, a1))
+            steps = [(0.41, a1 + 0.01, a1 + 0.33)]
+        for h, s0, s1 in steps:
+            box(a, 'Grating', ((x0 + x1) / 2, h - 0.02, (s0 + s1) / 2), (x1 - x0, 0.04, s1 - s0))
+            for x in (x0 + 0.04, x1 - 0.04):
+                beam(a, 'Paint_Grey', (x, 0, (s0 + s1) / 2), (x, h - 0.04, (s0 + s1) / 2), 0.06)
 
 
 LAYOUT = {}

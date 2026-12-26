@@ -1,34 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { ASSETS, readGlb } from './glb.js';
 
 // Close-up models of tools/blender/build_equipment_a.py, _b.py (ROADMAP 1e.4) and _c.py (1f.2).
 // ILLUSTRATIVE (Class C): these tests check the file contract (equip_info.py) and the fit into the
 // site, not engineering.
-const ASSETS = fileURLToPath(new URL('../public/assets3d/', import.meta.url));
-const READ = { 5120: ['readInt8', 1, 127], 5121: ['readUInt8', 1, 255], 5123: ['readUInt16LE', 2, 65535], 5125: ['readUInt32LE', 4, 1], 5126: ['readFloatLE', 4, 1] };
-const WIDTH = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 };
-
-function readGlb(file) {
-  const buf = readFileSync(ASSETS + file);
-  expect(buf.readUInt32LE(0)).toBe(0x46546c67);
-  const n = buf.readUInt32LE(12);
-  const doc = JSON.parse(buf.subarray(20, 20 + n).toString('utf8'));
-  const bin = buf.subarray(28 + n);
-  const rows = (i) => {
-    const a = doc.accessors[i], v = doc.bufferViews[a.bufferView];
-    const [read, size, max] = READ[a.componentType], w = WIDTH[a.type], step = v.byteStride || w * size, at = (v.byteOffset || 0) + (a.byteOffset || 0);
-    return Array.from({ length: a.count }, (_, r) => Array.from({ length: w }, (_, c) => bin[read](at + r * step + c * size) / (a.normalized ? max : 1)));
-  };
-  const nodes = [];
-  const walk = (i, base, parent) => {
-    const nd = doc.nodes[i], at = (nd.translation || [0, 0, 0]).map((v, k) => v + base[k]), prim = doc.meshes[nd.mesh].primitives[0];
-    nodes.push({ ...nd, at, parent, prim, id: nd.name.split('__')[0], mat: nd.name.split('__')[1], points: () => rows(prim.attributes.POSITION).map((p) => p.map((v, k) => v + at[k])) });
-    for (const c of nd.children || []) walk(c, at, nd.name);
-  };
-  for (const r of doc.scenes[0].nodes) walk(r, [0, 0, 0], null);
-  return { doc, rows, nodes };
-}
 const box = (pts) => pts.reduce((b, p) => { p.forEach((v, k) => { b[0][k] = Math.min(b[0][k], v); b[1][k] = Math.max(b[1][k], v); }); return b; }, [[Infinity, Infinity, Infinity], [-Infinity, -Infinity, -Infinity]]);
 const infoOf = (name) => JSON.parse(readFileSync(ASSETS + `equipment/${name}.json`, 'utf8'));
 
@@ -47,9 +24,13 @@ const LEVELS = ['level1', 'level2', 'level3'];
 // its floor, as the simple version does; joins: ends of present lines it must meet, within 'gap' metres
 const MODELS = {
   mud_pump: {
-    tris: 24000, kb: 1170, draws: 15, floor: 0, areas: [farArea(/^(far_pump1|pump1_rod\d)$/)], joins: [[-11.6, 0.62, 20.5], [-11.45, 2.32, 20.9]], gap: 0.3,
-    moves: ['rod1', 'rod2', 'rod3', 'sheave', 'suction_valve', 'discharge_valve', 'bleed_valve', 'needle'],
+    tris: 24100, kb: 1170, draws: 16, floor: 0, areas: [farArea(/^(far_pump1|pump1_rod\d)$/)], joins: [[-11.6, 0.62, 20.5], [-11.45, 2.32, 20.9]], gap: 0.3,
+    moves: ['rod1', 'rod2', 'rod3', 'sheave', 'suction_valve', 'discharge_valve', 'bleed_valve', 'relief_reset', 'needle'],
     anchors: ['power_end', 'belt_guard', 'motors', 'crossheads', 'liners', 'suction_valve', 'suction_manifold', 'valve_covers', 'discharge_manifold', 'discharge_valve', 'relief_valve', 'bleed_valve', 'dampener', 'gauge'],
+  },
+  // the box beside the pump that the learner works by hand (1h.4)
+  pump_control: {
+    tris: 1600, kb: 100, draws: 13, floor: 0, areas: [[-10.75, -10.5, 23.25, 23.65]], joins: [], gap: 0.3, moves: ['cover', 'start', 'slower', 'faster', 'stop', 'lamp', 'rate'], anchors: ['cover', 'start', 'slower', 'faster', 'stop', 'rate'],
   },
   shale_shaker: {
     tris: 16000, kb: 700, draws: 10, floor: 2.77, areas: [farArea(/^(far_shaker|shaker_deck)$/)], joins: [[0.5, 4.8, 12.6], [1.85, 4.0, 14.3]], gap: 0.3, moves: ['deck', 'tilt', 'feed_gate', 'screens'],
@@ -111,7 +92,7 @@ describe.each(Object.entries(MODELS))('close-up model %s', (name, want) => {
     expect([info.model, info.note, info.reeving && info.reeving.about, JSON.stringify(g.doc.asset.extras)].join(' ')).not.toMatch(/\d/); // no claimed sizes or ratings
     for (const m of Object.values(info.moves)) {
       for (const k of Object.keys(m)) expect(['kind', 'axis', 'range', 'rest', 'nodes', 'parent']).toContain(k);
-      expect(['lever', 'wheel', 'spin', 'slide', 'needle', 'tilt', 'shake', 'static']).toContain(m.kind);
+      expect(['lever', 'wheel', 'spin', 'slide', 'needle', 'tilt', 'shake', 'static', 'lamp']).toContain(m.kind);
       expect(point(m.axis) && Number.isFinite(m.rest) && m.nodes.length > 0).toBe(true);
       expect(m.range === null || (m.range.length === 2 && m.range.every(Number.isFinite))).toBe(true);
       if ('parent' in m) expect(info.moves[m.parent]).toBeTruthy();
@@ -120,7 +101,7 @@ describe.each(Object.entries(MODELS))('close-up model %s', (name, want) => {
     for (const v of [info.view, ...Object.values(info.views || {})]) {
       expect(Object.keys(v)).toEqual(['az', 'el', 'dist', 'target']);
       expect([v.az, v.el, v.dist].every(Number.isFinite) && point(v.target)).toBe(true);
-      expect(v.dist).toBeGreaterThan(2);
+      expect(v.dist).toBeGreaterThan(name === 'pump_control' ? 1 : 2); // a box on a post
     }
   });
 
@@ -187,7 +168,7 @@ describe.each(Object.entries(MODELS))('close-up model %s', (name, want) => {
     for (const pl of info.places) {
       expect(Object.keys(pl)).toEqual(['offset', 'replaces', 'at']);
       pl.at.forEach((v, k) => expect(Math.abs(v - (all[0][k] + all[1][k]) / 2 - (pl.offset ? pl.offset[k] : 0))).toBeLessThan(0.02));
-      expect(pl.replaces.length > 0).toBe(pl.offset !== null && name !== 'drill_floor'); // the floor tools have no simple twin
+      expect(pl.replaces.length > 0).toBe(pl.offset !== null && name !== 'drill_floor' && name !== 'pump_control'); // these have no simple twin
     }
     expect(info.places[0].offset).toEqual(name === 'bop_cut' ? null : [0, 0, 0]);
     if (want.areas) {

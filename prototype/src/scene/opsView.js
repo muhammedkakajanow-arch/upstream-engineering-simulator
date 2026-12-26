@@ -4,8 +4,11 @@
 import * as THREE from 'three';
 import { FLOWS, OPS_VIEWS, blockY, partOf } from './opsBinding.js';
 import { moveValue } from './equipment.js';
+import { PER_MACHINE } from '../hands/points.js';
 
 const ease = (from, to, dt, rate = 9) => from + (to - from) * (1 - Math.exp(-rate * dt));
+/** The model steps ten times a second, a hand on a wheel is seen in every picture: an even way in between. */
+const glide = (from, to, dt, perSecond) => (from === undefined ? to : from + Math.max(-perSecond * dt, Math.min(perSecond * dt, to - from)));
 const MUD = 0x6b4a2f;
 const wetColor = new THREE.Color(0x6a5238);
 
@@ -141,7 +144,7 @@ export function createOpsView({ parent, equipment, floorY, setStage, desk = () =
   let collar = null;
   const spin = { drive: 0, sheave: 0, quill: 0, stir: [0, 0, 0] };
 
-  const place = (model) => equipment.place(model + '#' + (run && model === 'mud_pump' ? run.pump : 0)) || equipment.stage(model);
+  const place = (model) => equipment.place(model + '#' + (run && PER_MACHINE.has(model) ? run.pump : 0)) || equipment.stage(model);
   const put = (p, name, v) => { if (p && p.moves[name]) equipment.set(p.moves[name], v); };
   const part = (p, name, v) => { if (p && p.moves[name]) equipment.set(p.moves[name], moveValue(p.moves[name], v)); };
 
@@ -157,7 +160,7 @@ export function createOpsView({ parent, equipment, floorY, setStage, desk = () =
     if (!info || !info.anchors[name]) return null;
     const a = info.anchors[name];
     if (model === 'top_drive') return [a[0], a[1] + blockAt, a[2]];
-    return model === 'mud_pump' ? shift(a) : a;
+    return PER_MACHINE.has(model) ? shift(a) : a;
   }
   /** Camera for a module or one of its parts: { pos, target }, { bounds, hint } or null. */
   function view(moduleId, id = null, blockAt = 0) {
@@ -168,15 +171,15 @@ export function createOpsView({ parent, equipment, floorY, setStage, desk = () =
     if (v.pos) return def.follow && !p ? { pos: [v.pos[0], v.pos[1] + blockAt - blockY(0), v.pos[2]], target: [v.target[0], v.target[1] + blockAt - blockY(0), v.target[2]] } : v;
     const info = equipment.info(v.model);
     if (!info) return null;
-    const x = v.model === 'mud_pump' && run && run.pump ? 10 : 0;
+    const x = PER_MACHINE.has(v.model) && run && run.pump ? 10 : 0;
     return { bounds: info.bounds.map((b) => [b[0] + x, b[1], b[2]]), hint: { az: info.view.az, el: info.view.el, wide: v.wide || 1, near: true, floor: def.stage ? -50 : 1.2 } };
   }
 
   function start(moduleId, itemId) {
     stop();
     const def = OPS_VIEWS[moduleId];
-    run = { module: moduleId, def, pump: itemId === 'hs-mud-pump-2' ? 1 : 0, block: null, mud: null };
-    equipment.pin(def.models.map((m) => m + '#' + (m === 'mud_pump' ? run.pump : 0)));
+    run = { module: moduleId, def, pump: itemId === 'hs-mud-pump-2' ? 1 : 0, block: null, mud: null, at: {} };
+    equipment.pin(def.models.map((m) => m + '#' + (PER_MACHINE.has(m) ? run.pump : 0)));
     if (def.stage) setStage(def.stage);
     if (moduleId === 'mudPump') for (const id of Object.keys(FLOWS)) {
       flows[id] = flows[id] || ringFlow(FLOWS[id]);
@@ -213,8 +216,13 @@ export function createOpsView({ parent, equipment, floorY, setStage, desk = () =
       spin.drive += (m.drive / 60) * dt;
       for (const k of [1, 2, 3]) put(p, 'rod' + k, 0.16 * Math.sin((spin.drive + (k - 1) / 3) * Math.PI * 2));
       put(p, 'sheave', spin.drive * Math.PI * 2 * 3.5);
-      for (const n of ['suction_valve', 'discharge_valve', 'bleed_valve']) part(p, n, m[n]);
+      for (const n of ['suction_valve', 'discharge_valve', 'bleed_valve']) part(p, n, run.at[n] = glide(run.at[n], m[n], dt, 0.74));
+      part(p, 'relief_reset', run.at.relief = glide(run.at.relief, m.relief, dt * (m.relief > run.at.relief ? 4 : 1), 2.5));
       part(p, 'needle', m.needle);
+      const box = place('pump_control');
+      part(box, 'cover', run.at.cover = glide(run.at.cover, m.cover, dt, 1.6));
+      part(box, 'lamp', m.lamp);
+      part(box, 'rate', run.at.rate = ease(run.at.rate || 0, m.rate, dt, 6));
       if (p) p.group.position.set(p.offset[0] + (fx.knock ? Math.sin(clock * 71) * 0.006 * fx.knock : 0), p.offset[1] + (fx.knock ? Math.abs(Math.sin(clock * 47)) * 0.006 * fx.knock : 0), p.offset[2]);
       flows.suction.set(m.suction_valve > 0.05 ? fx.lineFlow + fx.bleedFlow + fx.reliefFlow : 0, dt);
       flows.discharge.set(fx.lineFlow, dt);
@@ -268,5 +276,5 @@ export function createOpsView({ parent, equipment, floorY, setStage, desk = () =
     return around;
   }
 
-  return { start, stop, update, anchor, view, get running() { return run ? run.module : null; }, get block() { return run ? run.block : null; }, owns: (key) => Boolean(run && run.def.models.some((m) => m + '#' + (m === 'mud_pump' ? run.pump : 0) === key)) };
+  return { start, stop, update, anchor, view, get running() { return run ? run.module : null; }, get block() { return run ? run.block : null; }, owns: (key) => Boolean(run && run.def.models.some((m) => m + '#' + (PER_MACHINE.has(m) ? run.pump : 0) === key)) };
 }
