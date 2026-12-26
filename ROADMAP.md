@@ -134,7 +134,7 @@ Priority 1 — fundamental defects
 - [x] 1h.1 Collision: player, people, vehicles, loads on a crane and small things that were not in the walking grid; vehicles stop, people go around.
 - [x] 1h.2 Geology that is easy to find and visible in the main simulator, onshore and offshore; block and wellbore cutaway clearly told apart.
 - [x] 1h.3a Jack-up beside a fixed wellhead platform: cantilever over the platform, drill string in line with one of nine well slots, stair and bridge to the production platform, all of it on foot and under water.
-- [ ] 1h.3b Positioning exercise: bring the rig beside the platform, legs down, raise the hull, extend the cantilever, move the drilling package over the selected slot, secure it.
+- [x] 1h.3b Positioning exercise: bring the rig beside the platform, legs down, test the ground, raise the hull, extend the cantilever, move the drill floor over the selected slot, lock it. Learn, two guided lessons, practice and assessment.
 
 Priority 2 — physical interaction
 - [ ] 1h.4 Hands-on operation: reach, press, turn and pull; portable control unit and radio in the hand; the machine models of `src/ops` answer.

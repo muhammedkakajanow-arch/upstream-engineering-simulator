@@ -58,7 +58,8 @@
   "offshoreSoon": "The driller's console and most machine exercises are onshore.",
   "seaGeologyText": "Layers, folds, a fault and an oil trap under the water, in a block you can cut open",
   "lift": "Lift from the supply vessel",
-  "liftText": "Work the platform crane yourself: sling the load, lift it, set it down"
+  "liftText": "Work the platform crane yourself: sling the load, lift it, set it down",
+  "placeText": "Bring the rig beside the platform, stand it on its legs and move the derrick over a slot"
  },
  "brief": {
   "kicker": "Guided lesson · Driller · about 2 minutes",
@@ -283,7 +284,10 @@
   "findOut": "Find out",
   "found": "{n} of {total}",
   "round": "Situation {n} of {total}",
-  "before": "at the start: {v}"
+  "before": "at the start: {v}",
+  "side": {
+   "jackup": "The rig from the side with legs and seabed, and the slots from above. Tap to change the size."
+  }
  },
  "env": {
   "label": "Environment",

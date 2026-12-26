@@ -2521,8 +2521,8 @@
     "off": "slow"
    },
    "lock": {
-    "on": "locked",
-    "off": "open"
+    "on": "locks closed",
+    "off": "locks open"
    }
   },
   "lessons": {

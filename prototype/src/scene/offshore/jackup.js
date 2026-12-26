@@ -68,7 +68,7 @@ export function createJackup(shell, { files }) {
     await yieldNow();
     const places = text(plan), parts = buildInstancedDetails(kitGlb.scene, places);
     dry.add(parts.group, hung);
-    sets.push({ group: parts.group, plan: places });
+    sets.push({ meshes: [...parts.group.children], plan: places });
     cranes = createCranes(parts.group, layout.cranes);
     dry.add(cranes.ropes);
     restCranes(cranes, layout.cranes, 0);
@@ -133,7 +133,7 @@ export function createJackup(shell, { files }) {
     Object.assign(kits, { detail: kitGlb.scene, crew: crewGlb.scene });
     const places = text(plan), fittings = buildInstancedDetails(kitGlb.scene, places);
     part.add(fittings.group);
-    sets.push({ group: fittings.group, plan: places });
+    sets.push({ meshes: [...fittings.group.children], plan: places });
     diag.details = fittings.stats;
     await yieldNow();
     crew = createCrew(crewGlb.scene, layout.crewPivots, CREW_OFFSHORE, { shadows: tier.shadows !== 'off' });

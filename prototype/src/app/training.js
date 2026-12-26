@@ -9,6 +9,7 @@ import { getEnvironment } from '../core/environments.js';
 import { act, advance, answer, back, createTraining, handIn, replay, sceneOf, tickTraining, trainingView } from '../ops/training.js';
 import { createProgress } from '../ops/progress.js';
 import { OPS_VIEWS } from '../scene/opsBinding.js';
+import { createJackupSide } from '../ui/jackupSide.js';
 
 const tr = (key, p) => t('ui.train.' + key, p);
 const DRAW_EVERY = 0.12; // s between two updates of the text part
@@ -30,14 +31,14 @@ export function labelParts(v) {
  * or another text; the part of the step and the part touched last keep theirs, and a side that still fits is kept, so
  * that labels do not jump while the camera moves.
  */
-export function placeTexts(items, right) {
+export function placeTexts(items, right, cover = null) {
   const box = (q, side) => (side === 'left' ? { l: q.x - 18 - q.w, r: q.x - 12, t: q.y - 13, b: q.y + 13 } : { l: q.x + 12, r: q.x + 18 + q.w, t: q.y - 13, b: q.y + 13 });
   const hit = (a, b) => a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t;
   const dots = items.map((q) => ({ l: q.x - 9, r: q.x + 9, t: q.y - 9, b: q.y + 9 }));
   const texts = [], out = items.map(() => 'none');
   items.map((q, i) => i).sort((a, b) => Number(items[b].focus) - Number(items[a].focus)).forEach((i) => {
     const q = items[i];
-    const inside = (r) => r.l >= 4 && r.r <= right - 4;
+    const inside = (r) => r.l >= 4 && r.r <= right - 4 && !(cover && hit(r, cover)); // cover: something that lies in front of the picture
     const order = q.was === 'left' ? ['left', 'right'] : ['right', 'left'];
     const fits = order.filter((s) => inside(box(q, s)));
     const side = fits.find((s) => { const r = box(q, s); return !texts.some((x) => hit(r, x)) && !dots.some((d, k) => k !== i && hit(r, d)); }) || (q.focus ? fits[0] || 'right' : 'none');
@@ -56,7 +57,7 @@ export function createTrainingUi({ scene, syncButtons, show, layout, btn, voice,
   const $ = (id) => document.getElementById(id);
   const director = scene.director;
   const progress = createProgress(storage);
-  const R = { run: null, module: null, item: null, lesson: null, view: null, els: null, since: 0, strokes: 0, camera: null, said: '', recorded: false, token: 0, touched: null, labels: new Map(), points: [], out: [] };
+  const R = { run: null, module: null, item: null, lesson: null, view: null, els: null, since: 0, strokes: 0, camera: null, said: '', recorded: false, token: 0, touched: null, labels: new Map(), points: [], out: [], side: null };
   const fly = (s) => (reducedMotion ? 0 : s);
   const stars = (n) => h('span', { class: 'mini-stars', 'aria-label': tr('stars', { n }) }, [1, 2, 3].map((k) => h('i', { class: k <= n ? 'on' : '' }, icon('star', true))));
 
@@ -94,7 +95,7 @@ export function createTrainingUi({ scene, syncButtons, show, layout, btn, voice,
     show('ops', module && t('ops.' + moduleId + '.title'), [h('p', { class: 'reply', role: 'status' }, tr('loading'))], [btn(tr('leave'), leave, '', 'close')], () => {});
     syncButtons();
     let missing = false;
-    try { await scene.ops.load(def.models); } catch (e) { missing = true; }
+    try { await scene.ops.load(def.models, moduleId); } catch (e) { missing = true; }
     if (mine !== R.token) return; // left meanwhile
     if (missing && def.whole) { // without its machine there is nothing to operate
       show('ops', t('ops.' + moduleId + '.title'), [h('p', { class: 'reply', role: 'status' }, tr('notThere'))], [btn(tr('leave'), leave, '', 'close'), btn(t('boot.retry'), () => start(moduleId, lessonId, itemId, seed), 'main', 'orbit')], () => {});
@@ -108,7 +109,9 @@ export function createTrainingUi({ scene, syncButtons, show, layout, btn, voice,
       visit(def.station);
       scene.ops.set(sceneOf(run));
       scene.ops.start(moduleId, R.item);
+      syncButtons();
       build(missing);
+      drawSide(def.side);
       draw(true);
       if (def.room) goInside(def.room); else look(def.follow && R.view.step ? R.view.step.part : null, 0);
       document.body.classList.toggle('at-console', Boolean(def.room));
@@ -125,6 +128,15 @@ export function createTrainingUi({ scene, syncButtons, show, layout, btn, voice,
     R.camera = key;
     if (v.bounds) director.frame(v.bounds, { hint: v.hint, seconds: fly(seconds) }); else director.flyFit(v, fly(seconds));
   }
+  /** A drawing beside the 3D picture for what the picture cannot show; a tap makes it larger. */
+  const drawings = { jackup: createJackupSide };
+  function drawSide(kind) {
+    if (R.side) { R.side.el.remove(); R.side = null; }
+    if (!kind) return;
+    R.side = drawings[kind]({ label: () => tr('side.' + kind) });
+    R.side.update(sceneOf(R.run));
+    $('opsLabels').after(R.side.el);
+  }
   /** Ends the lesson without touching the sheet. */
   function halt() {
     R.token += 1;
@@ -135,6 +147,7 @@ export function createTrainingUi({ scene, syncButtons, show, layout, btn, voice,
     for (const el of R.labels.values()) el.remove();
     R.labels.clear();
     $('opsLabels').hidden = true;
+    drawSide(null);
     document.body.classList.remove('at-console');
     scene.ops.stop();
     voice.stop();
@@ -290,6 +303,7 @@ export function createTrainingUi({ scene, syncButtons, show, layout, btn, voice,
     const wide = sheet.width < width * 0.7;
     const right = wide && sheet.left > width * 0.3 ? sheet.left : width;
     const bottom = Math.min(wide ? height : sheet.top, dock.height ? dock.top : height);
+    const cover = R.side ? R.side.place(top + 4, bottom - 8) : null, under = (x, y) => cover && x > cover.l - 10 && x < cover.r + 10 && y > cover.t - 10 && y < cover.b + 10;
     const items = ids.map((x, i) => {
       const [id, c] = x, p = R.out[i];
       let el = R.labels.get(id);
@@ -302,11 +316,11 @@ export function createTrainingUi({ scene, syncButtons, show, layout, btn, voice,
       const text = partText(v, id, c);
       if (el.lastChild.textContent !== text) { el.lastChild.textContent = text; el.w = 0; }
       if (!el.w) { el.classList.remove('bare'); el.w = el.lastChild.offsetWidth || text.length * 7; }
-      const off = p.behind || px < 4 || px > right - 4 || py < top || py > bottom - 4;
+      const off = p.behind || px < 4 || px > right - 4 || py < top || py > bottom - 4 || under(px, py);
       el.style.visibility = off ? 'hidden' : '';
       return { id, c, el, x: px, y: py, off };
     }).filter((q) => !q.off);
-    const sides = placeTexts(items.map((q) => ({ x: q.x, y: q.y, w: q.el.w, focus: q.id === v.focus || q.id === R.touched, was: q.el.side })), right);
+    const sides = placeTexts(items.map((q) => ({ x: q.x, y: q.y, w: q.el.w, focus: q.id === v.focus || q.id === R.touched, was: q.el.side })), right, cover);
     items.forEach((q, i) => {
       const { el } = q;
       el.side = sides[i];
@@ -363,7 +377,9 @@ export function createTrainingUi({ scene, syncButtons, show, layout, btn, voice,
     /** Every drawn frame. */
     frame(dt) {
       if (!R.run) return;
-      scene.ops.set(sceneOf(R.run));
+      const shown = sceneOf(R.run);
+      scene.ops.set(shown);
+      if (R.side) R.side.update(shown);
       void dt; // frames may be skipped on slow devices: the clock decides
       const now = performance.now() / 1000;
       if (now - R.since >= DRAW_EVERY) { R.since = now; draw(); }

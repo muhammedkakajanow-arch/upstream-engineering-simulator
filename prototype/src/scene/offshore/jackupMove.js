@@ -20,7 +20,7 @@ const CODES = { h: 'hull', c: 'cantilever', f: 'floor', b: 'stack', l: null }; /
 const ASIDE = 5, RISE = 5.7;
 
 /**
- * rig: { dry, wet, root, far, sets: [{ group, plan }], legs, wells, onFloor }: groups and meshes of ./jackup.js;
+ * rig: { dry, wet, root, far, sets: [{ meshes, plan }], legs, onFloor, idle }: groups and meshes of ./jackup.js;
  * onFloor: more objects that ride on the drill floor; idle: objects that are left out meanwhile.
  */
 export function createJackupMove(rig) {
@@ -35,8 +35,8 @@ export function createJackupMove(rig) {
   function build() {
     built = true;
     const m = new THREE.Matrix4();
-    for (const { group, plan } of rig.sets()) {
-      for (const o of group.children) {
+    for (const { meshes, plan } of rig.sets()) {
+      for (const o of meshes) {
         const kit = plan.kits[kitIdOf(o.name)], rides = kit && kit.rides;
         if (!rides || !o.isInstancedMesh || !/[^h]/.test(rides)) continue;
         replaced.push(o);

@@ -153,6 +153,7 @@ Checks: `test/marine.test.js` (10), `tools/check_offshore.cjs` (dive on phone an
 | Quarters | same | four storeys, control room, stair tower, helideck, four lifeboats, two pedestal cranes |
 | Machines | `src/scene/offshore/layout.js` `MACHINES` | the detailed models of the land rig (1e.4) at other places: no second copy in the application |
 | Motion | `hoist.js`, `mudFlow.js`, `machineDrive.js` | taken out of `rig.js` and used by both rigs |
+| Moving (1h.3b) | `src/scene/offshore/jackupMove.js`, `jackupLesson.js` | the exercise "Put the rig in place" moves hull, legs, cantilever and drill floor; see `MODERNIZATION-1h.md`, section 5 |
 | Walking | `tools/build_nav.mjs jackup` → `jackup_nav.bin` | the grid of 1d.1 with a lower limit: every deck from the pump room (−7 m) to the helideck (16.6 m), nothing of the sea |
 | Mini-map | `src/app/explore.js` | the sea is blue |
 | People | `CREW_OFFSHORE` | twelve, with the role cards that exist in both languages |

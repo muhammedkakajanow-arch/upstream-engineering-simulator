@@ -638,9 +638,9 @@ export function createScene(canvas) {
   return {
     render, tier: tierName, project, viewport, isReady: () => revealed && !lost, load, onContext(fn) { onContext = fn; }, get lost() { return lost; },
     /** The environment on the stage and its place { overview, startWalk, ... }; null while none is there. */
-    get memory() { return { ...renderer.info.memory, programs: renderer.info.programs.length }; }, // for the checks: nothing may pile up
+    get memory() { return { ...renderer.info.memory, programs: renderer.info.programs.length }; }, get root() { return scene; }, // for the checks: nothing may pile up or stay moved
     get environment() { return worldId; }, get place() { return world ? world.place : null; },
-    director, setTime, quality: { tier: tierName, choice, get level() { return governor.level; } }, get time() { return timeName; }, setUnderground, get underground() { return underground; }, setStage, get stage() { return stage; },
+    director, setTime, quality: { tier: tierName, choice, get level() { return governor.level; } }, get time() { return timeName; }, get timeHeld() { return held !== null; }, setUnderground, get underground() { return underground; }, setStage, get stage() { return stage; },
     /** Geology (1f): load() resolves to { block, bit, core, views, atlas, setDrill }; pick() names the rock under a screen point. */
     get well() { return well; },
     geo: { load: loadGeology, get now() { return geology; }, draw() { renderer.shadowMap.needsUpdate = true; renderer.render(scene, camera); }, // draw: at once, for the checks in tools/

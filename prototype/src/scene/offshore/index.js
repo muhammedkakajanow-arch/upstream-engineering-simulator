@@ -19,6 +19,7 @@ import { createWellhead } from './wellhead.js';
 import { createVessel } from './vessel.js';
 import { createLifting, settleLoads } from './lifting.js';
 import { createCraneLesson } from './craneLesson.js';
+import { createJackupLesson } from './jackupLesson.js';
 import { planOf } from '../../core/loadPlan.js';
 import { applyWorldFx, fxUniforms, setSea, createPoolTexture, clearPools } from '../worldFx.js';
 
@@ -99,7 +100,10 @@ export function createOffshoreWorld(shell, { files, tracker }) {
   const rig = createJackup(shell, { files }), platform = createPlatform(shell, { files, kits: rig.kits, bridge: true }), wellhead = createWellhead(shell, { files });
   const vessel = createVessel(shell, { files, kits: rig.kits });
   let lifting = null, lesson = null, working = 0, past = false; // working: how many load() have not ended yet; past: the present one goes on without the vessel
-  const waiting = []; // lessons that wait for the crane and the vessel
+  let moving = null, active = null; // the exercise with the whole rig; the exercise that runs
+  const waiting = [], ready = { crane: () => lesson, jackup: () => moving }; // exercises that wait for what they show
+  let early = null; // the first state comes before the start
+  const wake = () => { for (const w of [...waiting]) if (ready[w.id]()) { waiting.splice(waiting.indexOf(w), 1); w.ok(); } };
   const stations = { rig, platform }, now = () => stations[station], placeNow = () => PLACES[station][diving ? 1 : 0];
   const got = new Map(); // files that arrived, kept for a retry of the rest
   const need = async (file) => { if (!got.has(file)) got.set(file, await files.bytes(file)); return got.get(file); };
@@ -122,7 +126,7 @@ export function createOffshoreWorld(shell, { files, tracker }) {
     working += 1;
     try { return await loadAll(); } finally { working -= 1; if (!working) giveUp(); }
   }
-  const giveUp = () => { for (const w of waiting.splice(0)) w.no(new Error('the crane is not there')); };
+  const giveUp = () => { for (const w of waiting.splice(0)) w.no(new Error('what the exercise shows is not there')); };
   async function loadAll() {
     const mine = ++run;
     past = false;
@@ -169,6 +173,8 @@ export function createOffshoreWorld(shell, { files, tracker }) {
       for (const f of filesOf('site')) got.delete(f);
     });
     if (mine !== run) return false;
+    moving = moving || createJackupLesson({ shell, rig, wellhead, sea: () => sea });
+    wake();
     await Promise.all([
       one('env/sky_1k.hdr', () => shell.loadSky(files).then(() => { if (mine === run) sea.setSky(sky.uniforms.map.value); })),
       ...filesOf('textures').filter((f) => f.startsWith('textures/')).map((f) => one(f, () => files.picture(f.slice(9, -4)))),
@@ -188,7 +194,7 @@ export function createOffshoreWorld(shell, { files, tracker }) {
       await tracker.run('build-vessel', () => vessel.build(parts));
       lifting = createLifting({ cranes: platform.cranes, list: platform.craneList, vessel });
       lesson = createCraneLesson({ shell, platform, vessel });
-      for (const w of waiting.splice(0)) w.ok();
+      wake();
       for (const f of filesOf('vessel')) got.delete(f);
     });
     if (mine !== run) return false;
@@ -316,7 +322,7 @@ export function createOffshoreWorld(shell, { files, tracker }) {
 
   return {
     get place() { return placeNow(); }, surfaces: ['paint', 'floor', 'grating', 'ground'],
-    load, applyTime, dive, before(view, dt, clock) { rig.before(view, dt, clock); if (lesson) lesson.before(dt); }, resize(h) { rig.resize(h); wellhead.resize(h); platform.resize(h); vessel.resize(h); },
+    load, applyTime, dive, before(view, dt, clock) { rig.before(view, dt, clock); if (active) active.before(dt); }, resize(h) { rig.resize(h); wellhead.resize(h); platform.resize(h); vessel.resize(h); },
     goTo, get crossing() { return crossing(); }, get station() { return station; }, get stations() { return { rig: shown, platform: platform.ready }; },
     get diving() { return diving; }, get marks() { return diving ? LEG_MARKS[station]() : []; },
     after(view, dt, clock) {
@@ -324,6 +330,7 @@ export function createOffshoreWorld(shell, { files, tracker }) {
       sea.update(clock);
       around.update(clock);
       if (!diving) lookAround();
+      if (moving && moving.running) moving.update(dt, clock);
       rig.after(view, dt);
       wellhead.after(clock);
       platform.after(dt, clock);
@@ -331,7 +338,7 @@ export function createOffshoreWorld(shell, { files, tracker }) {
         vessel.update(clock);
         sea.setHull(vessel.group.visible ? vessel.pose : null);
         if (!diving) {
-          if (lesson.running) lesson.update(dt, clock); else lifting.update(clock, lesson.fade(dt));
+          if (active === lesson && lesson.running) lesson.update(dt, clock); else lifting.update(clock, lesson.fade(dt));
           settleLoads(vessel, lesson.load || lifting.name);
           loadsInTheWay();
         }
@@ -344,14 +351,14 @@ export function createOffshoreWorld(shell, { files, tracker }) {
     areas: [], get people() { return aboard(now().people); }, crewAt, get nav() { return now().nav; }, get traffic() { return now().traffic; }, get equipment() { return rig.equipment; },
     /** The working crane, for checks and pictures; null while the vessel is not there. */
     get lift() { return lifting; },
-    /** The lifting exercise (1g.5b), the same calls as for the machines of the land rig. */
+    /** The lifting exercise (1g.5b) and the one with the whole rig (1h.3b), the same calls as for the machines of the land rig. */
     ops: {
-      /** Resolves when crane and vessel are there; asks for them once more when loading had ended without them. */
-      load: () => (lesson ? Promise.resolve() : new Promise((ok, no) => { waiting.push({ ok, no }); if (!working || past) load(); })),
-      start(id) { lesson.start(id); }, set(state) { if (lesson) lesson.set(state); }, follow(on) { if (lesson) lesson.follow(on); },
-      stop() { if (lesson && lesson.running) { lesson.stop(); lifting.rest(); } },
-      anchor: (id, part) => (lesson ? lesson.anchor(part) : null), view: (id, part) => (lesson ? lesson.view(part) : null),
-      get running() { return lesson ? lesson.running : null; },
+      /** Resolves when everything is there that the exercise shows; asks for it once more when loading had ended without it. id: of the module */
+      load: (models, id = 'crane') => (ready[id]() ? Promise.resolve() : new Promise((ok, no) => { waiting.push({ id, ok, no }); if (!working || (past && id === 'crane')) load(); })),
+      start(id) { active = ready[id](); if (early) active.set(early); early = null; active.start(id); }, set(state) { if (active) active.set(state); else early = state; }, follow(on) { if (active) active.follow(on); },
+      stop() { const was = active; active = early = null; if (was && was.running) { was.stop(); if (was === lesson) lifting.rest(); } },
+      anchor: (id, part) => (active ? active.anchor(part) : null), view: (id, part) => (ready[id] && ready[id]() ? ready[id]().view(part) : null),
+      get running() { return active ? active.running : null; }, get pose() { return moving ? moving.pose : null; },
     },
     showFlow(on) { if (rig.flow) rig.flow.on = Boolean(on); },
   };

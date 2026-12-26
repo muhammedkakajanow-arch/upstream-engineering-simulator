@@ -352,6 +352,19 @@ body[data-step="explore"] .perf-hud { left: calc(10px + var(--safe-l)); top: aut
 
 /* working with the equipment (1e.5) */
 .ops-labels { pointer-events: none; }
+/* the rig from the side (1h.3b): what the sea hides, in a corner of the picture */
+.ops-side { position: fixed; left: 10px; top: 110px; width: 118px; padding: 4px; border: 1px solid rgba(219,230,238,.28); border-radius: 12px; background: rgba(8,20,30,.8); cursor: pointer; pointer-events: auto; z-index: 3; line-height: 0; }
+.ops-side[aria-expanded="true"] { width: min(300px, 62vw); }
+.ops-side svg { width: 100%; height: auto; display: block; border-radius: 8px; fill: none; stroke-linejoin: round; }
+.ops-side .sea { fill: rgba(57,140,190,.34); } .ops-side .surface { stroke: #8fd3f5; stroke-width: .8; }
+.ops-side .bed { fill: #6b5a41; } .ops-side .steel { stroke: #c9a13a; stroke-width: .9; } .ops-side .deck { stroke: #e2b943; stroke-width: 1.5; } .ops-side .well { stroke: #9fb0bd; stroke-width: 1; }
+.ops-side .goal { stroke: #39b8ff; stroke-width: 1; stroke-dasharray: 3 2.4; } .ops-side.good .goal { stroke: #4be08a; }
+.ops-side .pipe { stroke: #fff; stroke-width: 1.4; } .ops-side .leg { stroke: #e8eef2; stroke-width: 1.1; } .ops-side .lace { stroke: #aebcc7; stroke-width: .7; } .ops-side .foot { fill: #e8eef2; }
+.ops-side .hull { fill: #2f5f86; stroke: #cfe0ec; stroke-width: .8; } .ops-side .tank { fill: #59c5f2; } .ops-side .house { fill: #dfe7ec; }
+.ops-side .beam { fill: #f0b429; } .ops-side .derrick { stroke: #f0b429; stroke-width: .9; } .ops-side .centre { stroke: #39b8ff; stroke-width: 1.3; } .ops-side .centre.on { stroke: #4be08a; }
+.ops-side .mat { fill: rgba(219,230,238,.13); stroke: rgba(219,230,238,.4); stroke-width: .12; } .ops-side .taken { fill: #7d8b96; } .ops-side .free { stroke: #dbe6ee; stroke-width: .28; }
+.ops-side .free.on { stroke: #39b8ff; stroke-width: .5; } .ops-side.good .free.on { stroke: #4be08a; } .ops-side .cross { stroke: #ffc24a; stroke-width: .42; } .ops-side .cross.far { opacity: .45; } .ops-side.good .cross { stroke: #4be08a; }
+@media (min-width: 900px) { .ops-side { width: 190px; } .ops-side[aria-expanded="true"] { width: 380px; } }
 .part { position: absolute; left: 0; top: 0; width: 0; height: 0; padding: 0; border: 0; background: none; pointer-events: none; font-family: inherit; }
 .part i { position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; border-radius: 50%; background: rgba(10,16,24,.7); border: 2px solid #dbe6ee; box-shadow: 0 1px 5px rgba(0,0,0,.6); pointer-events: auto; cursor: pointer; }
 .part i::before { content: ''; position: absolute; inset: -13px; }
