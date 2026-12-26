@@ -78,10 +78,9 @@ const ok = (name, cond, info) => { if (!cond) failed += 1; console.log((cond ? '
       await push(1);
       ok(say('forward goes up'), await wait((h) => { const w = window.__USE_APP.scene.director.walker; return w.ride && w.y > h; }, 60000, from.y + 1), await state());
       await push(0);
-      await p.waitForTimeout(1600);
-      const s1 = await state();
-      await p.waitForTimeout(900);
-      const s2 = await state();
+      // the hand in the air first goes to its rung; with few pictures per second that takes a while
+      let s1 = await state(), s2 = s1;
+      for (let k = 0; k < 14; k++) { await p.waitForTimeout(900); s1 = s2; s2 = await state(); if (k && s1.ride && s2.ride && Math.abs(s2.ride.s - s1.ride.s) < 1e-4) break; }
       ok(say('letting go stops on a rung'), s2.ride && s2.ride.phase === 'climb' && Math.abs(s2.ride.s - s1.ride.s) < 0.02 && !s2.offer && !s2.inspect, [s1, s2]);
       ok(say('the figure is seen from behind'), !bodies || tier === 'minimal' || s2.own, s2);
       await shot('up');

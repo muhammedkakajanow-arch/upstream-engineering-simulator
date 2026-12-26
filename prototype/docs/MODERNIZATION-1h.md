@@ -549,8 +549,8 @@ The body does it as a body does: one hand and the opposite foot move together, t
 
 | Check | Result |
 |---|---|
-| `npm test` | @@T@@ |
-| `check_ladders.cjs`: phone Russian, desktop English, tier `minimal` | @@A@@ |
-| Everything else in a browser | @@R@@ |
-| Add-on (the game) | @@G@@ |
-| Size | @@S@@ |
+| `npm test` | 1646 passed |
+| `check_ladders.cjs`: phone Russian, desktop English, tier `minimal` | 141 checks in 3 runs on all three places, all passed |
+| Everything else in a browser | 464 checks in 18 runs (walking, lessons, work by hand, desk, radio, geology, sea, traffic, languages, start), all passed |
+| Add-on (the game) | `npm run test:outbreak` 173 passed; `check_editions.mjs`: nothing of it in the normal build, 1474.1 kB |
+| Size | `dist` 40.95 MB (40.83 MB before). The APK is measured by the CI job, not here |
