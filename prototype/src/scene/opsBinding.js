@@ -11,6 +11,8 @@ export const blockHeight = (y) => Math.max(0, Math.min(1, (y - BLOCK_LOW) / (BLO
 
 /** Moving parts of the lifting exercise. */
 export const CRANE_PARTS = ['house', 'boom', 'winch', 'hook', 'slings', 'load', 'crew', 'rails', 'marks'];
+/** Parts of the jack-up rig on its way over the well. */
+export const JACKUP_PARTS = ['hull', 'legs', 'feet', 'jacks', 'tanks', 'gap', 'cantilever', 'floor', 'slot', 'string'];
 
 // view: { model } uses the camera direction of that model; { pos, target } is a fixed camera.
 // 'desk:<id>' is a lever on the desk of the driller's cabin (src/scene/console.js).
@@ -61,6 +63,12 @@ export const OPS_VIEWS = {
   crane: {
     models: [], station: 'platform', whole: true, follow: true, view: { live: true },
     parts: Object.fromEntries(CRANE_PARTS.map((p) => [p, 'crane:' + p])),
+  },
+  // offshore (1h.3b): the whole rig moves; src/scene/offshore/jackupLesson.js. side: a drawing of the rig from the side
+  // shows what the sea hides (src/ui/jackupSide.js).
+  jackup: {
+    models: [], station: 'rig', whole: true, follow: true, side: 'jackup', view: { live: true },
+    parts: Object.fromEntries(JACKUP_PARTS.map((p) => [p, 'jackup:' + p])),
   },
   cabin: {
     models: ['drawworks', 'top_drive'], room: 'hs-driller-cabin', flow: true,

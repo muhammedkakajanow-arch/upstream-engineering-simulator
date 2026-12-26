@@ -81,7 +81,7 @@ const parts = chosen('dive,back,walk,platform,vessel,bridge,places,search,learn,
     await t.p.waitForTimeout(900);
     let a = await on();
     ok('on a deck, not on the sea', a.at[1] > -7.5 && a.at[1] < 17, a);
-    const map = await t.p.evaluate(() => { const m = document.getElementById('miniMap'), q = (u, v) => [...m.getContext('2d').getImageData(Math.floor(m.width * u), Math.floor(m.height * v), 1, 1).data].slice(0, 3); return { shown: m.getClientRects().length > 0, sea: q(0.02, 0.02), deck: q(0.31, 0.08) }; });
+    const map = await t.p.evaluate(() => { const m = document.getElementById('miniMap'), g = window.__USE_APP.scene.nav, q = (u, v) => [...m.getContext('2d').getImageData(Math.floor(m.width * u), Math.floor(m.height * v), 1, 1).data].slice(0, 3); return { shown: m.getClientRects().length > 0, sea: q(0.02, 0.02), deck: q((47 - g.minX) / (g.nx * g.cell), (-26 - g.minZ) / (g.nz * g.cell)) }; });
     ok('the map tells the sea from the deck', map.shown && map.sea[2] > map.sea[0] * 3 && map.deck.join() !== map.sea.join(), map);
     await t.shot('walk');
     // over the deck, then against the rail: always on board
@@ -375,7 +375,7 @@ const parts = chosen('dive,back,walk,platform,vessel,bridge,places,search,learn,
     await t.until(() => window.__USE_APP.scene.station === 'rig');
     await t.p.waitForTimeout(400);
     await ev(() => window.__USE_APP.explore.run('start the tour'));
-    bad = await walkThrough('sea-tour', 14);
+    bad = await walkThrough('sea-tour', 16);
     ok('the tour of both installations changes over by itself and shows every stop', bad.length === 0, bad);
     v = await E();
     ok('it ends with the next tour', v.view === 'tour' && v.buttons.some((x) => /oil and gas/i.test(x)) && await t.until(() => !window.__USE_APP.scene.diving), v);

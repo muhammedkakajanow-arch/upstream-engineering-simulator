@@ -21,6 +21,7 @@ import { CREW_OFFSHORE } from '../../learn/crewCatalogue.js';
 import { decodeNavGrid, floorAt } from '../../nav/navGrid.js';
 import { createTraffic, drillString } from '../../nav/traffic.js';
 import { MACHINES, DECK_AREA } from './layout.js';
+import { createJackupMove } from './jackupMove.js';
 
 export function createJackup(shell, { files }) {
   const { diag, camera, director, tier, governor, surface, upgradeMaterials, prepareEquipment, compile, reveal, yieldNow } = shell;
@@ -32,17 +33,20 @@ export function createJackup(shell, { files }) {
   dry.add(near); // what only counts when one is there
   surface.add(rig);
   const text = (buf) => JSON.parse(new TextDecoder().decode(buf));
-  let layout = null, nav = null, topDrive = null, equipment = null, hoist = null, cranes = null, machines = null, flow = null, console_ = null;
+  let layout = null, nav = null, far = null, topDrive = null, equipment = null, hoist = null, cranes = null, machines = null, flow = null, console_ = null;
   const kits = { offshore: null, detail: null, crew: null }; // for the platform, which uses the same parts
   let lamps = [], here = true, close = false;
   let glow = null, beams = null, smoke = null, sock = null, crew = null, traffic = null, clock = 0, phase = 0;
   const rotary = [];
   let legs = []; // bays of the legs, the uppermost first
+  let move = null; // the positioning exercise takes the rig apart, see ./jackupMove.js
+  const sets = []; // instanced parts with their placement files
+  const hung = new THREE.Group(); // what hangs in the derrick
   /** The sea is opaque: from above, the lower bays of the legs are left out; from below, everything on the hull. */
   function show(isHere, under, isClose = false) {
     here = isHere;
     close = isClose;
-    for (const o of legs) o.count = under ? o.instanceMatrix.count : layout.legBaysAbove;
+    for (const o of legs) o.count = under || (move && move.running) ? o.instanceMatrix.count : layout.legBaysAbove;
     dry.visible = !under;
     wet.visible = here || close || !under;
     near.visible = here || close;
@@ -54,16 +58,17 @@ export function createJackup(shell, { files }) {
     layout = text(lay);
     nav = decodeNavGrid(grid);
     await yieldNow();
-    for (const s of [mainGlb.scene, kitGlb.scene]) upgradeMaterials(s);
+    for (const s of [mainGlb.scene, kitGlb.scene]) upgradeMaterials(s, { moving: true, wet: true }); // rust and dirt stay where they are when the rig moves
     upgradeMaterials(tdGlb.scene, { moving: true });
     dry.add(mainGlb.scene);
-    const far = joinFarParts(mainGlb.scene);
+    far = joinFarParts(mainGlb.scene);
     diag.farParts = far.stats;
     mainGlb.scene.traverse((o) => { if (o.isMesh && /^rotary__/.test(o.name)) rotary.push(o); });
     for (const o of mainGlb.scene.children.filter((k) => /^well(__|$)/.test(k.name))) wet.add(o);
     await yieldNow();
-    const parts = buildInstancedDetails(kitGlb.scene, text(plan));
-    dry.add(parts.group);
+    const places = text(plan), parts = buildInstancedDetails(kitGlb.scene, places);
+    dry.add(parts.group, hung);
+    sets.push({ group: parts.group, plan: places });
     cranes = createCranes(parts.group, layout.cranes);
     dry.add(cranes.ropes);
     restCranes(cranes, layout.cranes, 0);
@@ -78,10 +83,10 @@ export function createJackup(shell, { files }) {
     topDrive = new THREE.Group();
     topDrive.add(tdGlb.scene);
     topDrive.position.y = layout.topDrive.nominalY;
-    dry.add(topDrive);
+    hung.add(topDrive);
     equipment = createEquipment({ files, parent: dry, far, places: MACHINES, getTopDrive: () => topDrive, compile, prepare: prepareEquipment, onShown: () => shell.redrawShadows() });
     machines = createMachineDrive(equipment);
-    hoist = createHoist({ parent: dry, layout, wireMat: new THREE.MeshStandardMaterial({ color: 0x3a3b3d, metalness: 0.9, roughness: 0.45 }) });
+    hoist = createHoist({ parent: hung, layout, wireMat: new THREE.MeshStandardMaterial({ color: 0x3a3b3d, metalness: 0.9, roughness: 0.45 }) });
     flow = createMudFlow([
       ...layout.flowPath, ...hoist.curve.getPoints(16).slice(1),
       [0, layout.topDrive.nominalY + 2.5, 0], [0, layout.floorY + 0.2, 0], [0, 5.8, 0], ...layout.returnPath,
@@ -91,6 +96,9 @@ export function createJackup(shell, { files }) {
     near.add(console_.group);
     rig.traverse((o) => { if (o.isMesh && o.material.isMeshStandardMaterial) applyWorldFx(o.material); });
     makeLamps();
+    const spuds = wet.children.filter((o) => o.name.includes('spudcan'));
+    move = createJackupMove({ dry, wet, near, far, root: () => mainGlb.scene, sets: () => sets, legs: () => [...legs, ...spuds], onFloor: () => [hung, console_.group],
+      idle: () => [flow.mesh, crew && crew.group, sock && sock.mesh, smoke && smoke.mesh, beams && beams.mesh] });
   }
 
   /** Light at night: floodlights on their poles, the drill floor, the rooms in the hull, warning lights. */
@@ -123,8 +131,9 @@ export function createJackup(shell, { files }) {
     part.visible = false;
     upgradeMaterials(kitGlb.scene);
     Object.assign(kits, { detail: kitGlb.scene, crew: crewGlb.scene });
-    const fittings = buildInstancedDetails(kitGlb.scene, text(plan));
+    const places = text(plan), fittings = buildInstancedDetails(kitGlb.scene, places);
     part.add(fittings.group);
+    sets.push({ group: fittings.group, plan: places });
     diag.details = fittings.stats;
     await yieldNow();
     crew = createCrew(crewGlb.scene, layout.crewPivots, CREW_OFFSHORE, { shadows: tier.shadows !== 'off' });
@@ -148,6 +157,25 @@ export function createJackup(shell, { files }) {
     get lamps() { return { lamps, area: DECK_AREA }; }, clearAt: (x, y, z) => floorAt(nav, x, z, y - 1.4, 1.6, 9) !== null,
     get nav() { return nav; }, get traffic() { return traffic; }, get equipment() { return equipment; }, get people() { return crew ? crew.people : null; }, get flow() { return flow; },
     machines: Object.keys(MACHINES),
+    /** The rig in parts, for the positioning exercise: start(), pose(metres, slot, set), stop(). */
+    move: {
+      get running() { return Boolean(move && move.running); }, get groups() { return move.groups; }, get string() { return hoist.string; },
+      start() {
+        equipment.pin([]);
+        equipment.select(camera.position, { count: 0, dist: -1 }, 1); // the simple machines ride along
+        far.hide(move.names);
+        move.start();
+        show(here, false, close);
+      },
+      pose(...a) { move.pose(...a); },
+      stop() {
+        if (!move || !move.running) return;
+        move.stop();
+        hoist.string.visible = true;
+        far.hide([]);
+        show(here, false, close);
+      },
+    },
     async hero(model) { if (tier.people && crew && crew.addHero(model, tier.people)) await compile(crew.group); },
     crewAt(id) { const c = crew && crew.people.find((p) => p.id === id); return c ? [c.pos.x, c.pos.y + 2.15, c.pos.z] : null; },
     applyTime(s, under) {
@@ -159,8 +187,8 @@ export function createJackup(shell, { files }) {
     before(view, dt, now) {
       if (!topDrive) return;
       clock = now;
-      const share = Math.min(view.flowInGpm / 480, 1);
-      if (here) flow.update(dt, share);
+      const share = move.running ? 0 : Math.min(view.flowInGpm / 480, 1);
+      if (here && !move.running) flow.update(dt, share);
       phase += dt * 0.05;
       const y = layout.topDrive.nominalY + Math.sin(phase) * 0.3;
       topDrive.position.y = y;
@@ -170,6 +198,7 @@ export function createJackup(shell, { files }) {
     after(view, dt) {
       if (!topDrive) return;
       const share = Math.min(view.flowInGpm / 480, 1);
+      if (move.running) { glow.uniforms.time.value = clock; restCranes(cranes, layout.cranes, clock); return; }
       if (crew && (here || close)) {
         const walker = director.mode === 'walk' ? director.walker : null, w = director.third ? walker : null;
         traffic.step(dt, walker);

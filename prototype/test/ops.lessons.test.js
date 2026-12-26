@@ -114,6 +114,7 @@ describe('guided', () => {
       ['hoist', 'raiseLower', [['lever', 1]], 'releaseBrake', 'releaseLever'], ['hoist', 'raiseLower', ['releaseBrake', ['lever', 1], 2], 'setBrake', 'brakeMoving'], ['hoist', 'raiseLower', ['releaseBrake', ['lever', 1], 18], ['lever', 2], 'fastAtTop'],
       ['crane', 'carry', [['hoist', 1], 5], ['slew', 1], 'crossLow'], ['crane', 'carry', ['goFast'], ['hoist', 1], 'liftFast'], ['crane', 'carry', [['hoist', 1], 5, ['hoist', 0], 'goFast', 1], ['hoist', -1], 'lowerFast'],
       ['crane', 'carry', [['hoist', 1], 5, ['hoist', 0], 'goFast', 1, ['slew', 1], 1.1, 'halt', 0.4, 'goSlow'], ['hoist', -1], 'lowerSwinging'],
+      ['jackup', 'stand', [], ['jack', 1], 'lowerFar'], ['jackup', 'stand', [['tow', -1], 25, ['jack', 1], 45, ['jack', 1], 10, 'fill', 4], 'drain', 'drainEarly'], ['jackup', 'over', ['goFast'], ['reach', 1], null], ['jackup', 'over', ['goFast', ['reach', 1], 9.5, ['reach', 0], 1.5], ['reach', 1], 'passFast'],
       ['cabin', 'combine', [], ['lever', -1], 'lowerDry'], ['cabin', 'combine', ['start', 15], ['lever', -1], 'lowerNoTurn'], ['cabin', 'combine', [], 'startRotation', 'turnDry'],
       ['cabin', 'combine', ['start', 15, 'startRotation', 4], ['lever', -2], 'lowerFast'], ['cabin', 'combine', ['start', 25, 'startRotation', 4, 'releaseBrake', ['lever', -1], 2], 'stop', 'stopWhileLowering'],
     ];
@@ -122,6 +123,7 @@ describe('guided', () => {
       const t = lesson(id, l);
       for (const x of before) if (typeof x === 'number') wait(t, x); else act(t, ...[].concat(x));
       const n = t.mistakes, r = act(t, ...[].concat(cmd));
+      if (!key) { expect(r, id + ' ' + cmd).toMatchObject({ ok: true, key: null, mistake: false }); continue; } // the same action is right here
       expect(r, `${id} ${key}`).toMatchObject({ ok: true, key, mistake: true });
       expect(t.mistakes, `${id} ${key}`).toBe(n + 1);
       expect(trainingView(t).feedback.text).toBe(tr(`ops.${id}.wrong.${key}`));
@@ -163,6 +165,7 @@ describe('practice', () => {
     hoist: [['lever', 1], 1, ['lever', 0], 'releaseBrake', 1, ['lever', 1], 4, 'setBrake', 1, ['lever', 0], 'releaseBrake', 1, ['lever', 2], 14, ['lever', -2], 14, ['lever', 0], 1, 'connect', ['lever', 1], 5, ['lever', 0]],
     bop: ['closeAnnular', 3, 'openAnnular', 3, 'closePipeRams', 3, 'openPipeRams', 3, ['setHole', 'collar'], 'closeAnnular', 3, 'openAnnular', 3, ['setHole', 'empty'], 'closePipeRams', 3, 'openPipeRams', 3, 'closeBlindRams', 3, 'openBlindRams', 3, 'closeAnnular', 3],
     crane: ['goFast', ['slew', 1], 6, ['slew', 0], 20, 'goSlow', ['slew', -1], 50, ['boom', 1], 14, ['boom', 1], 2.2, ['boom', 0], 1, ['hoist', -1], 28, 'callIn', 7, 'attach', 'sendAway', 7, ['hoist', 1], 4, ['slew', 1], 63, ['hoist', -1], 8, ['hoist', 1], 8, ['boom', -1], 30, ['hoist', -1], 45],
+    jackup: ['goFast', ['tow', -1], 12, 'goSlow', ['tow', -1], 16, ['jack', 1], 42, ['jack', 1], 9, 'fill', 9, 'drain', 6, ['jack', -1], 14, ['jack', 1], 20, ['reach', 1], 39],
     cabin: ['releaseBrake', 1, ['lever', -1], 15, ['lever', 1], 3, ['lever', 0], 'start', 40, ['lever', -1], 14, ['lever', 2], 20],
   };
   it.each(MODULES.map((m) => [m.id]))('%s: everything on the list can be found', (id) => {
@@ -269,6 +272,20 @@ const solve = {
     go('hoist', -1, (v) => v.at === 'platform' && v.share === 0 && v.still);
     ok(t, 'callIn'); until(t, (x) => x.crewHere); ok(t, 'detach', 'sendAway'); until(t, (x) => x.crewAway);
     go('hoist', 1, (v) => v.overRails); still(); handIn(t);
+  },
+  'jackup/drill'(t) {
+    const go = (cmd, arg, test, field) => { if (test(t.view)) return; ok(t, [cmd, arg]); expect(until(t, (v) => test(v) && v.still, 120), `${cmd} ${arg}`).toBe(true); if (t.view[field]) ok(t, [cmd, 0]); };
+    if (t.view.fast) ok(t, 'goSlow');
+    const { wanted } = t.view;
+    if (t.view.slot !== wanted) ok(t, ['choose', wanted]);
+    go('tow', -1, (v) => v.atPlace, 'towLever');
+    go('jack', 1, (v) => v.touches, 'jackLever');
+    go('jack', 1, (v) => v.low, 'jackLever');
+    ok(t, 'fill'); until(t, (v) => v.tested); ok(t, 'drain'); until(t, (v) => v.dry);
+    go('jack', 1, (v) => v.atWork, 'jackLever');
+    go('reach', 1, (v) => v.along === 0, 'reachLever');
+    go('skid', 1, (v) => v.across === 0, 'sideLever');
+    ok(t, 'lock'); until(t, (v) => v.bopSet); handIn(t);
   },
   'bop/whatCloses'(t) {
     while (t.phase === 'run') {

@@ -173,9 +173,10 @@ export function createWeatherTexture(size) {
 
 /**
  * Weather one material. local = true keeps the pattern fixed to the object (moving parts),
- * otherwise it is fixed to the world. Returns false when the material stays clean.
+ * otherwise it is fixed to the world. wet: may the drill floor be wet around the well; at the origin of
+ * the object if local. Returns false when the material stays clean.
  */
-export function applyWeathering(material, texture, { local = false } = {}) {
+export function applyWeathering(material, texture, { local = false, wet: mayBeWet = !local } = {}) {
   const amt = weatherRuleFor(material.name);
   if (!amt) return false;
   material.onBeforeCompile = (shader) => {
@@ -183,9 +184,9 @@ export function applyWeathering(material, texture, { local = false } = {}) {
     shader.uniforms.wxAmt = { value: new THREE.Vector4(...amt) };
     patchWeatherShader(shader);
   };
-  const wet = /^Floor_Plate/.test(material.name) && !local;
-  if (local || wet) material.defines = { ...(material.defines || {}), [local ? 'WX_LOCAL' : 'WX_WET']: '' };
-  material.customProgramCacheKey = () => (local ? 'wx-local' : wet ? 'wx-wet' : 'wx-world');
+  const wet = /^Floor_Plate/.test(material.name) && mayBeWet;
+  if (local || wet) material.defines = { ...(material.defines || {}), ...(local ? { WX_LOCAL: '' } : {}), ...(wet ? { WX_WET: '' } : {}) };
+  material.customProgramCacheKey = () => (local ? (wet ? 'wx-local-wet' : 'wx-local') : wet ? 'wx-wet' : 'wx-world');
   material.needsUpdate = true;
   return true;
 }

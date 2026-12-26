@@ -158,7 +158,7 @@ export function createScene(canvas) {
   let weathered = 0;
   const glowMats = { lamps: [], windows: [] }; // materials that light up in the evening
   const lineMats = {}; // materials of the pipes that light up while something flows
-  function upgradeMaterials(root, { moving = false } = {}) {
+  function upgradeMaterials(root, { moving = false, wet = !moving } = {}) { // wet: the drill floor around the well
     const seen = new Set();
     root.traverse((o) => {
       if (!o.isMesh) return;
@@ -167,7 +167,7 @@ export function createScene(canvas) {
       const m = o.material;
       if (weatherMap && !seen.has(m)) {
         seen.add(m);
-        if (applyWeathering(m, weatherMap, { local: moving })) weathered += 1;
+        if (applyWeathering(m, weatherMap, { local: moving, wet })) weathered += 1;
       }
       const rule = TEX_RULES.find((r) => r.test.test(m.name));
       if (rule) applySet(m, rule.set, rule, rule.repeat);
@@ -329,14 +329,23 @@ export function createScene(canvas) {
     if (world && world.applyTime) world.applyTime(s, under);
     placeSun(true);
   }
+  let held = null; // light that an exercise needs; the learner's choice comes back afterwards
   function setTime(name, seconds = 2.2) {
     if (!TIMES[name]) return false;
     timeName = name;
+    if (held) return true;
     timeFrom = timeNow;
     timeT = seconds > 0 ? 0 : 1;
     timeDur = seconds || 1;
     if (seconds <= 0) applyTime(mixTime(TIMES[name], TIMES[name], 1));
     return true;
+  }
+
+  function holdTime(name) {
+    held = name;
+    timeT = 1;
+    const s = TIMES[held || timeName];
+    applyTime(mixTime(s, s, 1));
   }
 
   // ------------------------------------------------------------- stages
@@ -621,7 +630,7 @@ export function createScene(canvas) {
     tex, applySet, upgradeMaterials, prepareEquipment, compile, reveal, arrive, loadSky, setStage, yieldNow,
     ready: () => onInteractive(),
     redrawShadows() { if (shadowCache) shadowCache.invalidate(); renderer.shadowMap.needsUpdate = true; },
-    refreshTime() { applyTime(timeNow); },
+    refreshTime() { applyTime(timeNow); }, holdTime,
     ensureWell, get well() { return well; },
     get stage() { return stage; }, get underground() { return underground; }, get weathered() { return weathered; },
   };
