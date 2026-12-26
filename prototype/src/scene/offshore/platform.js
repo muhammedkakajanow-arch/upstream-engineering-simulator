@@ -190,6 +190,7 @@ export function createPlatform(shell, { files, kits, bridge = false, carrying = 
       eye.copy(camera.position).sub(group.position);
       crew.update(clock, dt, w ? { x: w.x - AX, y: w.eyeY - 1.68, z: w.z - AZ, yaw: act && act.yaw !== undefined ? act.yaw : w.yaw + Math.PI, stride: w.stride, moving: w.moving, act, own: !director.third } : null, eye, walker && !walker.ride ? [walker.x - AX, walker.eyeY, walker.z - AZ] : null);
       if (carry && here) {
+        carry.approach(walker && [walker.x, walker.eyeY - 1.68, walker.z]);
         const body = crew.bodies && crew.bodies.frame;
         if (act || leaning) director.setLean(act && crew.bodies ? crew.bodies.head : null);
         leaning = Boolean(act);

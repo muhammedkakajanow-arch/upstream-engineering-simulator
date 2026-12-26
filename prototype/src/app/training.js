@@ -175,7 +175,8 @@ export function createTrainingUi({ scene, syncButtons, show, hide, hud, toast, a
   function closeDetails() { R.els = null; hide(); R.hud = ''; draw(true); syncButtons(); }
   function drawHud(v) {
     const f = v.feedback && v.feedback.text, warn = f && (!v.feedback.ok || v.feedback.kind === 'mistake'), last = v.comments[0];
-    const line = warn ? f : v.help || (last && last.text) || v.task || '', num = (id) => v.readouts.find((r) => r.id === id);
+    const said = warn ? f : v.help || (last && last.text) || v.task || '', bare = (s) => s.replace(/[.!]$/, '');
+    const line = v.step && bare(said) === bare(v.step.title) ? '' : said, num = (id) => v.readouts.find((r) => r.id === id);
     const key = JSON.stringify([v.title, v.step && v.step.title, line, warn, v.phase, v.can.handIn, v.question && v.question.open]);
     if (key !== R.hud) {
       R.hud = key;

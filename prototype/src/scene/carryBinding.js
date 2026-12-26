@@ -17,7 +17,8 @@ export function createCarryBinding({ files, parent, prepare, compile, origin, ca
   const def = CARRY[carries], station = new THREE.Vector3(...def.cabinet), hook = new THREE.Vector3(...def.unitAt).add(station), belly = new THREE.Vector3(), eye = new THREE.Vector3();
   const upright = new THREE.Quaternion(), worn = new THREE.Quaternion(), tilt = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), WORN.tilt), up = new THREE.Vector3(0, 1, 0), v = new THREE.Vector3();
   const world = (p) => [p[0] + origin[0], p[1] + origin[1], p[2] + origin[2]], own = (p) => p && [p[0] - origin[0], p[1] - origin[1], p[2] - origin[2]];
-  let unit = null, cabinet = null, k = 0, now = AT_HOME, doing = null; // k: 0 the unit hangs on its hook .. 1 on the person
+  const home = world(def.cabinet);
+  let asked = false, unit = null, cabinet = null, k = 0, now = AT_HOME, doing = null; // k: 0 the unit hangs on its hook .. 1 on the person
   const stand = { slew: 0.5, boom: 0.5, hoist: 0.5, speed: 0, stop: 0 };
   const show = (place, name, on) => { for (const o of place.moves[name].objs) o.obj.visible = on; };
 
@@ -63,6 +64,12 @@ export function createCarryBinding({ files, parent, prepare, compile, origin, ca
 
   return {
     carries, load, place,
+    /** Tiers that load no close-ups ahead of time fetch the cabinet when somebody walks towards it. at: feet in the world, or null. */
+    approach(at) {
+      const near = Boolean(at) && Math.abs(at[1] - home[1]) < 3 && Math.hypot(at[0] - home[0], at[2] - home[2]) < 25;
+      if (near && !unit && !asked) load().catch(() => {}); // missing files: tried again after going away and coming back
+      asked = near;
+    },
     get ready() { return Boolean(unit); },
     /** Shows the cabinet when somebody is near. camera in the world. */
     look(camera, dist, dt) { if (cabinet) models.select(eye.copy(camera).sub(v.fromArray(origin)), { count: 0, dist }, dt); },

@@ -275,7 +275,7 @@ Not looked at from close by: the people at night, and the tier `low` near the ca
 
 ## 7. Hands on the machine (1h.4a)
 
-**What it is.** The player walks to a machine and works its controls with the hands: goes to the wheel, takes hold, turns it, lets go. The mud pumps are the first machine. The next ones and the things one holds in the hand (crane control unit, radio) are 1h.4b.
+**What it is.** The player walks to a machine and works its controls with the hands: goes to the wheel, takes hold, turns it, lets go. The mud pumps are the first machine. The things one holds in the hand (crane control unit, radio) are 1h.4b, the next machines 1h.4c.
 
 **How one gets there.** Walk to a mud pump and tap "Work with your hands" (key G), or open the training of the pump and choose "On foot, with your hands". Every lesson of the pump in which one works can be done this way: guided, practice and assessment. The way with the buttons on the screen stays as it was.
 
@@ -304,7 +304,7 @@ Not looked at from close by: the people at night, and the tier `low` near the ca
 - The arrows for slower and faster were swapped on the first version of the box.
 - With the camera behind the player the hands were hidden by the back. The camera now goes to the side while the hands work.
 
-**Not done here:** the other machines on land and at sea, things carried in the hand, the driller's desk (1h.4b). The tier `minimal` has no bodies: everything works there, only the hands are not drawn.
+**Not done here:** the other machines on land and at sea, things carried in the hand, the driller's desk (1h.4b and 1h.4c). The tier `minimal` has no bodies: everything works there, only the hands are not drawn.
 
 ![At the pump](modern-1h/1h4-hands.jpg)
 
@@ -318,6 +318,55 @@ Not looked at from close by: the people at night, and the tier `low` near the ca
 | Browser, new | `tools/check_hands.cjs`: a guided lesson from beginning to end on foot and free practice at the second pump, on a phone and a desktop screen, also on the tier `minimal` |
 | Browser, all | 24 runs of the simulator on land and at sea, 613 checks, no failure |
 | Web build | 40.39 MB (40.24 MB before) |
-| Add-on | `npm run test:outbreak` 173 passed; `check_editions.mjs`: nothing of it in the normal build, 1477.6 kB as before; 30 runs in the browser, 649 checks. Four of the runs did not start within the time limit while other browsers were busy on the same computer; alone they passed |
+| Add-on | `npm run test:outbreak` 173 passed; `check_editions.mjs`: nothing of it in the normal build, 1477.6 kB as before; 30 runs in the browser, 649 checks. Four of the runs did not start within the time limit while other browsers were busy on the same computer; with fewer browsers at a time they passed |
 
 Not tried: a real phone, and the hands of somebody at night.
+
+## 8. Things one takes and carries: the crane unit and the radio (1h.4b)
+
+**What it is.** The crane of the platform is worked from the deck. In a cabinet at the rail hang a control unit with a strap and a radio. The player takes them, hangs the unit in front of the body, moves the levers, talks to the slingers and hangs both back. All of it is one and the same exercise as before, "Cargo from the supply vessel".
+
+**How one gets there.** Walk to the cabinet on the main deck of the platform and tap "Work with your hands", or open the training of the crane and choose "On foot, with your hands". Guided lessons, practice and assessment work this way.
+
+| Object | What one does with it | What answers |
+|---|---|---|
+| Control unit | three levers (slew, boom, hook), a switch for the speed, a red stop button | the crane; the lever on the unit goes over and the thumb with it |
+| Radio | order a load, call the slingers, sling, unsling, send them away | the people on the vessel and on the deck; what is said is written on the screen and, with the voice switched on, spoken |
+| Cabinet | take, hang back | without the unit the crane has no levers, without the radio nobody hears a call |
+
+**How it feels.** A lever stays where one puts it, so that one can walk and look while the crane moves. The same button brings it back to the middle. After taking the unit the player steps to the rail beside the cabinet, because the cabinet itself would hide the vessel. While the crane moves, the view goes along with the hook or the load and keeps it in the part of the picture that no panel covers. Whoever looks around by hand is left alone for four seconds. On a computer the keys 1 to 6 are the levers, space is the stop, R opens the radio.
+
+**What it refuses, and says why**
+
+- With a load on the hook the unit is not hung back.
+- Somebody who stands below the load gets no answer from the levers, and the crane stops.
+- A crane that still moves is stopped before the unit goes back into the cabinet.
+- Everything else (people beside the load, a load that swings, a hook too high) is refused by the machine model as before.
+
+**What was reused.** `src/ops/modules/crane.js` is unchanged: each lever, button and call is one of its commands. Lessons, points, feedback, voice, collision and the people at the load are the ones that were there.
+
+| New | Task |
+|---|---|
+| `src/hands/carry.js` | what belongs to which machine, where it hangs and is worn, taking, using and hanging back as a small state machine without scene and page |
+| `src/scene/carryBinding.js` | the two things in the cabinet, on the strap, in the hand; the levers follow the crane |
+| `src/app/carried.js` | the panel, the keys, the calls, the view |
+| `crane_station.glb`, `crane_unit.glb` | own models, 964 and 2016 triangles, 58 and 108 KB, built by `tools/blender/build_controls.py` |
+
+The player no longer wears the painted radio on the belt. There is one radio now, and it is a real one.
+
+**Not done here:** the machines on land other than the mud pump (1h.4c). The deck crane of the jack-up has no exercise. The radio has no range, no channel and no noise. On the tier `minimal` the unit works and the cabinet is fetched when one walks up to it, but no hands are drawn.
+
+![The cabinet, and the unit at work with the hook in view](modern-1h/1h4b-sea.jpg)
+![The same lesson on the phone](modern-1h/1h4b-phone.jpg)
+
+**Checked.** By programs, not on a phone.
+
+| Check | Result |
+|---|---|
+| `npm test` | 1574 passed, 14 of them new (`test/carry.test.js`) |
+| Browser runs of the whole simulator | 30 runs, 686 checks passed, three failed at first |
+| Add-on | 173 tests; its own browser runs are listed in the pull request |
+| Web build | 40.58 MB, before 40.39 MB |
+
+The three that failed: in a narrow window with a mouse the task lay over the control unit (corrected); on the tier `minimal` the cabinet appeared only when the lesson began (corrected); one check asked too late whether a hand was on the button (the check was corrected, the program was right). All three were run again and passed. New: `tools/check_carry.cjs`.
+

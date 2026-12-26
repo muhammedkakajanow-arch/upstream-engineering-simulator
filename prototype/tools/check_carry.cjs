@@ -18,7 +18,8 @@ const ok = (name, cond, info) => { if (!cond) failed += 1; console.log((cond ? '
   await p.goto(base.replace(/\/?$/, '/') + '?debug&quality=' + tier);
   await p.waitForFunction(() => window.__USE_APP && window.__USE_DIAG.assets === 'ready', null, { timeout: 200000 });
   await ev(() => document.querySelector('[data-start=explore]').click());
-  ok('the cabinet stands on the platform', await wait(() => window.__USE_APP.scene.hands && window.__USE_APP.scene.hands.ready, 240000));
+  // the tier `minimal` loads no close-ups ahead of time: there the cabinet comes when one walks up to it (below)
+  if (tier !== 'minimal') ok('the cabinet stands on the platform', await wait(() => window.__USE_APP.scene.hands && window.__USE_APP.scene.hands.ready, 240000));
   const shot = async (n) => { if (shots) await p.screenshot({ path: `${shots}/carry-${phone ? 'phone' : 'desktop'}-${lang}-${n}.jpg`, type: 'jpeg', quality: 85 }); };
   const state = () => ev(() => {
     const T = window.__USE_APP.explore.training, w = window.__USE_APP.scene.director.walker, m = T.view && T.view.machine, text = (id) => { const e = document.getElementById(id); return e.hidden ? '' : e.innerText; };
@@ -42,6 +43,7 @@ const ok = (name, cond, info) => { if (!cond) failed += 1; console.log((cond ? '
   ok('the platform is chosen', await wait(() => window.__USE_APP.scene.station === 'platform'));
   await p.waitForTimeout(600);
   await ev(() => { window.__USE_APP.scene.director.enterWalk({ x: -75.2, y: 14, z: 21.6, yaw: Math.PI, faceItem: true }); document.body.classList.add('walking'); });
+  if (tier === 'minimal') ok('the cabinet is there for whoever comes near', await wait(() => window.__USE_APP.scene.hands.ready, 30000));
   ok('at the cabinet the work by hand is offered', await wait(() => !document.getElementById('xHands').hidden));
   await ev(() => { window.__USE_APP.scene.director.enterWalk({ x: -80, y: 14, z: 21.6, yaw: Math.PI, faceItem: true }); });
   ok('and not elsewhere on the deck', await wait(() => document.getElementById('xHands').hidden));

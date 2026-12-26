@@ -272,6 +272,8 @@ body.by-hand .minimap, .by-hand #xInspect, .by-hand #xHands { display: none; } .
   position: fixed; z-index: 3; left: var(--free-x, 50%); bottom: calc(76px + var(--safe-b)); transform: translateX(-50%); margin: 0; padding: 10px 16px; border-radius: 12px; max-width: min(520px, calc(100% - 32px)); width: max-content;
   background: rgba(13,18,25,.93); color: var(--fg); font-size: 14.5px; line-height: 1.4; text-align: center; pointer-events: none;
 }
+/* a narrow window with a mouse: the task beside the control unit, not under it */
+@media (min-width: 701px) and (max-width: 1190px) and (pointer: fine) { .carrying .task-hud { left: calc(50% - 176px); top: calc(var(--banner-h) + var(--safe-t) + 62px); width: min(480px, calc(100vw - 392px)); } }
 .walking .toast { bottom: calc(140px + var(--safe-b)); } .carrying .toast { left: calc(12px + var(--safe-l)); right: calc(364px + var(--safe-r)); transform: none; margin: 0 auto; }
 .fade { position: fixed; inset: 0; z-index: 2; background: #07090c; opacity: 0; pointer-events: none; transition: opacity .24s ease; } .fade.on { opacity: 1; }
 
