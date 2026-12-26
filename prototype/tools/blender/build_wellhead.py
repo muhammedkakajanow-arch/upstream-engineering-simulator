@@ -5,7 +5,8 @@
 
 Outputs (three.js metres in the coordinates of the jack-up rig: x towards its bow, y up, the axis of the drilled well is
 the origin, y = 0 is the main deck of the rig and the lower deck of the production platform):
-    wellhead_main.glb      jacket, two decks, nine well slots, bridge to the production platform, stair to the rig
+    wellhead_main.glb      jacket, two decks, nine well slots, stair to the rig
+    wellhead_bridge.glb    bridge to the production platform and its landing; loaded later
     wellhead_details.json  placements of platform_kit.glb (christmas trees, shutdown valves)
     wellhead_fittings.json placements of the shared detail_kit.glb (rail posts, floodlights, ...)
     wellhead_layout.json   key points for the runtime

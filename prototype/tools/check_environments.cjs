@@ -17,6 +17,11 @@ const parts = chosen('switch,quick,failures,rock');
   ok('nothing of the offshore environment was fetched', t.offshoreFiles().length === 0, t.offshoreFiles());
   ok('the page is not wider than the screen', v.wide <= 0, v.wide);
   const before = v;
+  // The graphics card gets a shape when it is first in the picture: look at both installations before counting.
+  const lookedAt = async () => {
+    for (const id of ['platform', 'rig']) { await t.p.evaluate((s) => window.__USE_APP.scene.goTo(s), id); await t.p.waitForTimeout(900); }
+    return (await t.state()).memory.geometries;
+  };
   await t.p.waitForTimeout(600);
   await t.shot('home-onshore');
   const got = t.models().length;
@@ -31,14 +36,14 @@ const parts = chosen('switch,quick,failures,rock');
   ok('only activities that exist offshore are offered', v.starts.join() === 'explore,sea-tour,sea-mud,oil-path,geology,bit,lift,game,quiz', v.starts);
   const landOnly = (list) => list.filter((f) => /props\/|models\/(rig_|site_)/.test(f)); // people, small parts and drilling machines serve both
   ok('no further model of the land rig was fetched', landOnly(t.models().slice(got)).length === 0, t.models().slice(got));
-  const switched = v.memory.geometries;
+  const switched = await lookedAt();
   await t.shot('home-offshore');
   ok('nothing keeps the onshore world in memory', await t.p.evaluate(async () => { for (let i = 0; i < 8; i++) { window.gc(); await new Promise((r) => setTimeout(r, 60)); if (!window.__OLD.deref()) return true; } return false; }));
   await t.p.click('[data-start="explore"]');
   await t.p.waitForTimeout(2600);
   v = await t.state();
   ok('the loading notice is gone', await t.p.evaluate(() => document.getElementById('loadChip').hidden && window.__USE_DIAG.load().complete), await t.p.evaluate(() => window.__USE_DIAG.load()));
-  ok('exploring offshore: its own markers and none of the land, search, and one can walk', v.step === 'explore' && v.markers === 30 && await t.p.evaluate(() => window.__USE_APP.hotspots.list.every((h) => /^hs-ju-/.test(h.id))) && v.search && v.walk && v.nav && v.chip.toLowerCase() === 'море', v);
+  ok('exploring offshore: its own markers and none of the land, search, and one can walk', v.step === 'explore' && v.markers === 36 && await t.p.evaluate(() => window.__USE_APP.hotspots.list.every((h) => /^hs-(ju|wh)-/.test(h.id))) && v.search && v.walk && v.nav && v.chip.toLowerCase() === 'море', v);
   await t.shot('explore-offshore');
   await t.p.click('#xEnv');
   await t.p.waitForTimeout(300);
@@ -65,7 +70,7 @@ const parts = chosen('switch,quick,failures,rock');
   await t.go();
   ok('a restart opens the remembered environment', await t.ready('offshore'), t.errors);
   ok('and fetches no model of the land rig', landOnly(t.models()).length === 0, t.models());
-  const fresh = (await t.state()).memory.geometries;
+  const fresh = await lookedAt();
   ok('after a switch the graphics memory holds no more than after a direct start', Math.abs(switched - fresh) <= 3, [before.memory, switched, fresh]);
   await t.p.evaluate(() => window.__USE_APP.i18n.setLang('en'));
   await t.p.waitForTimeout(200);
