@@ -132,7 +132,17 @@ jobs:
           adb shell am instrument -w -r -e class $APP.AppSmokeTest $APP.test/androidx.test.runner.AndroidJUnitRunner 2>&1 | tee $OUT/instrument.txt
           adb logcat -d -v time > $OUT/logcat.txt || true
           for f in $(adb shell ls /sdcard/Android/data/$APP/files/ 2>/dev/null | tr -d '\r'); do adb pull /sdcard/Android/data/$APP/files/$f $OUT/$f || true; done
-          grep -q 'OK (2 tests)' $OUT/instrument.txt
+          if grep -q 'OK (2 tests)' $OUT/instrument.txt; then exit 0; fi
+          set +x
+          echo '--- the test failed: what logcat says about it (the whole file is in the artifact)'
+          grep -E 'FATAL|Fatal signal|has died|Process .* exited|lowmemorykiller|lmkd|onRenderProcessGone|Render process|am_crash|am_kill|OutOfMemory|E/chromium|F/chromium' $OUT/logcat.txt | tail -80 || true
+          echo '--- Java stack'
+          grep -A 40 -m 1 'FATAL EXCEPTION' $OUT/logcat.txt || true
+          echo '--- native stack'
+          grep -m 70 -E '[A-Z]/DEBUG ' $OUT/logcat.txt || true
+          echo '--- memory of the emulator'
+          adb shell cat /proc/meminfo | head -5 || true
+          exit 1
           SH
       - name: Run emulator smoke test
         uses: reactivecircus/android-emulator-runner@v2
