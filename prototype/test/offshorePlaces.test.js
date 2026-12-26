@@ -34,8 +34,8 @@ describe('places at sea', () => {
         const hint = VIEW_HINTS[h.id];
         expect(hint, h.id).toBeDefined();
         const points = surfacePoints(tris, h.bounds);
-        if (h.id === 'hs-ju-seabed') { expect(points.length).toBe(0); continue; } // the ground is not part of a model
         expect(points.length, h.id + ' has something in its box').toBeGreaterThan(100);
+        if (h.id === 'hs-ju-seabed') continue; // the ground itself is not part of a model: only what stands on it is found here
         for (const screen of SCREENS) {
           const { pos, dist } = poseOf(h, hint, screen);
           if (h.wet) expect(dist, h.id + ' is not lost in the haze').toBeLessThan(41);

@@ -10,6 +10,7 @@
  "areas": {
   "drillfloor": "Drill floor and derrick",
   "cantilever": "Cantilever",
+  "wellhead": "Wellhead platform",
   "rigdeck": "Main deck of the rig",
   "hull": "Inside the hull",
   "living": "Living area",
@@ -182,8 +183,8 @@
   ],
   "connects": {
    "hs-ju-drill-floor": "Carries the drill floor at its outer end",
-   "hs-ju-pipe-deck": "Carries the pipe deck between its beams",
-   "hs-ju-hull": "Slides on rails on the hull"
+   "hs-ju-hull": "Slides on rails on the hull",
+   "hs-wh-slots": "Brings the derrick over a well slot"
   },
   "synonyms": [
    "cantilever",
@@ -738,7 +739,8 @@
   ],
   "connects": {
    "hs-ju-bop": "Carries the blowout preventers at its upper end",
-   "hs-ju-seabed": "Is fixed in the seabed"
+   "hs-ju-seabed": "Is fixed in the seabed",
+   "hs-wh-jacket": "Is guided by the jacket of the wellhead platform"
   },
   "synonyms": [
    "conductor",
@@ -809,6 +811,164 @@
    "bottom",
    "mudline",
    "soil"
+  ]
+ },
+ "hs-wh-platform": {
+  "label": "Well platform",
+  "title": "Wellhead platform",
+  "ask": "the wellhead platform",
+  "what": "A small steel platform that carries nothing but wells. The rig stands beside it on its own legs and reaches over it with the cantilever.",
+  "purpose": "Gives the wells a firm place above the water. When all of them are drilled, the rig is towed away and the platform stays.",
+  "who": "Nobody lives here. The production operators walk over the bridge to check the wells.",
+  "parts": [
+   {
+    "name": "Upper deck",
+    "text": "Has the hatches through which the rig works."
+   },
+   {
+    "name": "Lower deck",
+    "text": "The wellheads stand here, close to each other."
+   },
+   {
+    "name": "Stair to the rig",
+    "text": "The way for people. It is taken away before the rig leaves."
+   }
+  ],
+  "connects": {
+   "hs-wh-slots": "Has nine slots for wells",
+   "hs-wh-bridge": "Is joined to the production platform by a bridge",
+   "hs-wh-jacket": "Stands on a steel lattice of its own"
+  },
+  "synonyms": [
+   "wellhead platform",
+   "well platform",
+   "wellhead jacket",
+   "satellite platform",
+   "small platform",
+   "unmanned platform"
+  ]
+ },
+ "hs-wh-slots": {
+  "label": "Well slots",
+  "title": "Well slots",
+  "ask": "the well slots",
+  "what": "Nine places for wells, side by side. A hatch in the deck covers each of them. The one below the derrick is open: the drill string goes down through it.",
+  "purpose": "Many wells can start from one small platform. Under the ground they bend away in different directions.",
+  "who": "The toolpusher and the drilling crew bring the derrick exactly over the next slot.",
+  "parts": [
+   {
+    "name": "Open hatch",
+    "text": "The pipe between the drill floor and the wellhead passes through here."
+   },
+   {
+    "name": "Closed hatches",
+    "text": "Protect the finished wells and the empty slots below."
+   },
+   {
+    "name": "Numbers",
+    "text": "Everybody has to mean the same well, so each slot has a number."
+   }
+  ],
+  "connects": {
+   "hs-ju-cantilever": "The cantilever brings the derrick over one of them",
+   "hs-wh-trees": "Finished wells get their valves one deck lower",
+   "hs-wh-platform": "Lie in the deck of the wellhead platform"
+  },
+  "synonyms": [
+   "slots",
+   "well slots",
+   "slot",
+   "hatch",
+   "hatches",
+   "well slot",
+   "slot number",
+   "drilling slot"
+  ]
+ },
+ "hs-wh-trees": {
+  "label": "Finished wells",
+  "title": "Finished wells on the lower deck",
+  "ask": "the finished wells",
+  "what": "Five wells are finished and carry a christmas tree, an assembly of valves. The wide pipe beside them belongs to the well that is being drilled now.",
+  "connects": {
+   "hs-wh-slots": "Each stands below one of the hatches",
+   "hs-wh-bridge": "Their oil flows through a pipe along the bridge",
+   "hs-wh-panel": "Their safety valves are held open from the panel"
+  },
+  "synonyms": [
+   "finished wells",
+   "christmas trees of the wellhead platform",
+   "trees",
+   "lower deck wells",
+   "wellheads",
+   "cellar deck"
+  ]
+ },
+ "hs-wh-panel": {
+  "label": "Well panel",
+  "title": "Well control panel",
+  "ask": "the well panel of the wellhead platform",
+  "connects": {
+   "hs-wh-trees": "Holds the safety valves of the wells open and lets them close"
+  },
+  "synonyms": [
+   "well panel",
+   "well panel of the wellhead platform",
+   "panel of the wellhead platform",
+   "well control panel",
+   "gauge cabinet",
+   "safety valve panel"
+  ]
+ },
+ "hs-wh-bridge": {
+  "label": "Bridge",
+  "title": "Bridge to the production platform",
+  "ask": "the bridge",
+  "what": "A walkway in a steel frame. It joins the wellhead platform to the large production platform.",
+  "purpose": "People walk from one platform to the other, and the oil of the wells flows through the pipes below the walkway.",
+  "who": "Everybody who works on both platforms. The way over the bridge is also a way out in an emergency.",
+  "parts": [
+   {
+    "name": "Frame",
+    "text": "Triangles of steel make it stiff although it is long and light."
+   },
+   {
+    "name": "Walkway",
+    "text": "Grating, so that water runs through and nobody slips."
+   },
+   {
+    "name": "Pipes",
+    "text": "The brown one takes the oil to the production platform."
+   }
+  ],
+  "connects": {
+   "hs-wh-platform": "Begins at the wellhead platform",
+   "hs-wh-trees": "Carries the pipe with their oil"
+  },
+  "synonyms": [
+   "bridge",
+   "access bridge",
+   "walkway",
+   "gangway",
+   "link bridge",
+   "way to the platform"
+  ]
+ },
+ "hs-wh-jacket": {
+  "label": "Small jacket",
+  "title": "Jacket of the wellhead platform",
+  "ask": "the jacket of the wellhead platform",
+  "what": "The steel lattice that carries the wellhead platform. Between its legs the pipes of the wells go down into the seabed, each in its own guide.",
+  "connects": {
+   "hs-wh-platform": "Carries the wellhead platform",
+   "hs-ju-conductor": "Guides the pipe of the well that is being drilled"
+  },
+  "synonyms": [
+   "small jacket",
+   "wellhead jacket",
+   "jacket of the wellhead platform",
+   "conductor guides",
+   "guide frame"
   ]
  },
  "hs-pf-wells": {

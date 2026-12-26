@@ -4,7 +4,7 @@
 // Water depth and heights come from src/scene/offshore/layout.js, drawn 3.5 times larger than the rock.
 import * as THREE from 'three';
 import { BLOCK, WELL } from '../../geo/model.js';
-import { DECKS, HULL, LEGS, LEG_RADIUS, PLATFORM_AT, SEABED, VESSEL_HULL, WATER_DEPTH } from '../offshore/layout.js';
+import { DECKS, HULL, LEGS, LEG_RADIUS, SEABED, SLOTS, VESSEL_HULL, WATER_DEPTH, WELLHEAD, WELLHEAD_DECKS } from '../offshore/layout.js';
 import { PAINT, buildMini } from './mini.js';
 import { TAIL_GLSL } from './rocks.js';
 
@@ -50,8 +50,17 @@ function installations() {
     block(0, 53, 0, 4, 2, 4, Y);
     bar(at(0, SEABED, 0), at(0, 7, 0), 0.075, D); // the pipe through the water; the well goes on below
     for (const [x, z, a] of [[30, -30, 1], [44, 30, -1]]) { bar(at(x, 0, z), at(x, 9, z), 0.14, Y); bar(at(x, 9, z), at(x - 24, 24, z - a * 6), 0.07, Y); }
-    // ---- production platform, turned so that its long side faces the viewer
-    const PX = 9, PZ = -7.4, q = (x, y, z) => v(PX + x * U, up(y), PZ + z * U);
+    // ---- wellhead platform below the derrick, on its own legs beside the rig
+    const [low, top] = WELLHEAD_DECKS, wx = (WELLHEAD.minX + WELLHEAD.maxX) / 2, wz = WELLHEAD.maxZ, post = (k, y) => { const f = 0.72 + 0.34 * ((top - y) / (top - SEABED)); return at(wx + (k === 1 || k === 2 ? 11 : -11) * f, y, (k > 1 ? 11 : -11) * f); };
+    for (const y of [low, top]) block(wx, y - 0.5, 0, WELLHEAD.maxX - WELLHEAD.minX, 0.9, wz * 2, y === top ? G : S);
+    for (let k = 0; k < 4; k++) {
+      bar(post(k, SEABED), post(k, top), 0.1, Y);
+      for (const [a, b] of [[SEABED, -52], [-52, -34], [-34, -17]]) { bar(post(k, a), post(k + 1 & 3, b), 0.045, Y); bar(post(k, b), post(k + 1 & 3, b), 0.045, Y); }
+    }
+    for (const [x, z] of SLOTS) if (x || z) bar(at(x, SEABED, z), at(x, low, z), 0.045, D);
+    // ---- production platform. It stands on the cut side of the block; for the picture it is drawn east of the wells
+    const PX = 5.4, PZ = -1.35, q = (x, y, z) => v(PX - x * U, up(y), PZ - z * U);
+    for (const d of [-0.9, 0.9]) for (const y of [0, 2.4]) bar(v(wz * U, up(y), 0.35 + d * U), v(PX - 26 * U, up(y), PZ + 0.9 + d * U), 0.04, Y); // the bridge
     const deckBox = (x, y, z, sx, sy, sz, color) => { const p = q(x, y, z); box(p.x, p.y, p.z, sx * U, sy * U, sz * U, color); };
     const lean = (y) => (-15.5 - y) / (-15.5 - SEABED), leg = (x, s, y) => q(x * (1 + 0.36 * lean(y)), y, s * (9 + 7.5 * lean(y)));
     const X = [-18, -6, 6, 18], levels = [SEABED, -52, -34, -15.5];
@@ -69,13 +78,13 @@ function installations() {
     bar(q(-6, 25, 13), q(8, 36, 34), 0.075, Y);
     for (const x of [-10, -7, -4]) bar(q(x, SEABED, 0), q(x, 0, 0), 0.05, D);
     // ---- supply vessel, bow to the east
-    const s0 = PZ + 45 * U, { half, beam } = VESSEL_HULL;
+    const s0 = PZ - 45 * U, { half, beam } = VESSEL_HULL;
     box(PX, WATER - 0.02, s0, (half * 2 - 14) * U, 5.5 * U, beam * 2 * U, O);
     box(PX + (half - 4) * U, WATER + 0.06, s0, 9 * U, 6 * U, beam * 1.1 * U, O);
     box(PX + (half - 17) * U, WATER + 0.42, s0, 14 * U, 9 * U, beam * 1.7 * U, W);
     for (let i = 0; i < 4; i++) box(PX + (i * 9 - 30) * U, WATER + 0.28, s0, 6 * U, 2.6 * U, 5 * U, [R, B, Y, G][i]);
     // ---- pipeline on the sea floor
-    bar(q(16, SEABED + 1, -12), v(34.6, 0.06, PZ - 3.2), 0.09, D);
+    bar(q(-16, SEABED + 1, 12), v(34.6, 0.06, PZ - 3.2), 0.09, D);
   });
   const outline = new THREE.Shape(HULL.map(([x, z]) => new THREE.Vector2(z * U, x * U)));
   for (const [y, high, color] of [[-8, 3, R], [-5, 4.8, O], [-0.2, 0.3, G]]) {

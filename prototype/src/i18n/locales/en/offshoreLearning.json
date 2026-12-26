@@ -2,6 +2,7 @@
  "areaHints": {
   "drillfloor": "Look at the derrick or on the drill floor under it.",
   "cantilever": "Look at the long beams that reach out over the edge of the hull.",
+  "wellhead": "Look at the small platform below the derrick.",
   "rigdeck": "Look at the main deck and at the edge of the hull.",
   "hull": "Look inside the hull, below the main deck.",
   "living": "Look at the white block with the helideck.",
@@ -35,7 +36,12 @@
     "sea-04-cantilever": {
      "title": "Cantilever",
      "text": "Two long beams slide out over the edge of the hull and carry the derrick. So the rig can drill beside its hull. A small move is enough to reach the next well.",
-     "next": "The drill floor is at the outer end of the beams."
+     "next": "Below the derrick is a small platform with wells."
+    },
+    "sea-04b-slots": {
+     "title": "Over the well slots",
+     "text": "Below the derrick stands a small platform with nine numbered places for wells, called slots. The drill string goes down through the open hatch. When this well is finished, the derrick moves over to the next slot.",
+     "next": "Let's go up to the drill floor at the outer end of the beams."
     },
     "sea-05-floor": {
      "title": "Drill floor",
@@ -55,7 +61,12 @@
     "sea-08-lifeboats": {
      "title": "Lifeboats",
      "text": "Closed boats hang on both sides of the deck. Their cabins protect people from waves and heat. The crew practices the way to the boats again and again.",
-     "next": "Now let's go over to the second installation."
+     "next": "How do people get from here to the other platform?"
+    },
+    "sea-08b-bridge": {
+     "title": "Bridge",
+     "text": "A bridge leads from the small platform with the wells to the large one. People walk over it, and the oil of the finished wells flows through the pipes below the walkway.",
+     "next": "Let's go over the bridge to the large platform."
     },
     "sea-09-wells": {
      "title": "Production platform",
@@ -373,6 +384,31 @@
    "clue": "Find what people use to leave the rig in danger",
    "hint": "They are orange and hang at the edge of the deck, close to the living quarters."
   },
+  "hs-wh-platform": {
+   "name": "Find the wellhead platform",
+   "clue": "Find the small deck on yellow legs that carries nothing but wells",
+   "hint": "It stands on four yellow legs of its own, right below the derrick."
+  },
+  "hs-wh-slots": {
+   "name": "Find the well slots",
+   "clue": "Find the numbered hatches over the wells",
+   "hint": "They lie side by side in the green deck of the small platform."
+  },
+  "hs-wh-trees": {
+   "name": "Find the finished wells",
+   "clue": "Find the valves that close what has already been drilled",
+   "hint": "Look for red valves on the lower deck of the small platform."
+  },
+  "hs-wh-panel": {
+   "name": "Find the well panel",
+   "clue": "Find the cabinet with gauges that watches over the wells of the small platform",
+   "hint": "It stands on the upper deck, at the edge away from the rig."
+  },
+  "hs-wh-bridge": {
+   "name": "Find the bridge",
+   "clue": "Find the way on which people walk high above the water from one installation to the other",
+   "hint": "Look for a long yellow frame high above the water."
+  },
   "hs-pedestal-crane": {
    "name": "Find the platform crane",
    "clue": "Find the machine that takes containers from the ship and sets them down on deck",
@@ -556,6 +592,16 @@
     "It connects the rig to the shore"
    ],
    "explain": "The two beams slide out over the edge of the hull. A small move is enough to reach the next well."
+  },
+  "sq-slots": {
+   "prompt": "The wellhead platform has nine slots. How does the rig drill the next well?",
+   "options": [
+    "It moves the cantilever until the derrick stands over the next slot",
+    "It moves the small platform a little further",
+    "It drills all wells through the same hatch",
+    "It is towed to the shore and comes back"
+   ],
+   "explain": "The hull stays where it is. Only the cantilever with the derrick moves until the drill string hangs exactly over the next slot."
   },
   "sq-bop-place": {
    "prompt": "Where do the blowout preventers of this jack-up rig stand?",

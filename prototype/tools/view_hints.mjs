@@ -5,7 +5,7 @@
 // test/offshorePlaces.test.js fails when a view no longer shows its place.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { collectJackup, collectPlatform, readGlbTriangles, OFFSHORE } from './build_nav.mjs';
+import { collectJackup, collectPlatform, collectWellhead, readGlbTriangles, OFFSHORE } from './build_nav.mjs';
 import { createRayScene, seen, surfacePoints } from './ray_scene.mjs';
 import { PLATFORM_HOTSPOTS, RIG_HOTSPOTS } from '../src/learn/offshoreCatalogue.js';
 import { PLATFORM_AT, SEABED, SEA_LEVEL, VESSEL_AT } from '../src/scene/offshore/layout.js';
@@ -17,8 +17,8 @@ export const SCREENS = [{ vfov: 0.56, hfov: 0.52 }, { vfov: 0.72, hfov: 0.92 }];
 
 const moved = (tris, [x, y, z]) => tris.map((v, i) => v + [x, y, z][i % 3]);
 export function stationTriangles(station) {
-  if (station === 'rig') return collectJackup();
-  const parts = [moved(collectPlatform(), PLATFORM_AT), ...readGlbTriangles(OFFSHORE + 'vessel_main.glb').map((m) => moved(m.tris, VESSEL_AT))];
+  const parts = station === 'rig' ? [collectJackup(), collectWellhead()]
+    : [moved(collectPlatform(), PLATFORM_AT), ...readGlbTriangles(OFFSHORE + 'vessel_main.glb').map((m) => moved(m.tris, VESSEL_AT))];
   const all = new Float32Array(parts.reduce((s, p) => s + p.length, 0));
   let o = 0;
   for (const p of parts) { all.set(p, o); o += p.length; }

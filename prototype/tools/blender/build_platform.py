@@ -45,6 +45,7 @@ TOP = -15.5  # top of the jacket
 LEVELS = (-17.0, -33.0, -50.0, -67.5)  # horizontal frames
 QX, QZ, QH, QN = 14.5, 13.0, 3.1, 4  # quarters: near wall, half width, storey, storeys
 ROOF = D2 + QH * QN
+BRIDGE = (0.0, 1.8)  # z along the edge at the quarters
 WALLX = 4.0  # fire wall between process and utilities
 WELLS = [(x, s * 1.7) for x in (-15.0, -12.0, -9.0) for s in (1, -1)]
 CRANES = [(1.5, 12.4, PI, 0.12), (1.5, -12.4, PI, 0.34)]  # x, z, slewing angle, lift: ILLUSTRATIVE rest position
@@ -408,7 +409,9 @@ def build_decks(a):
     rail_x(a, X0 + 0.08, X1 - 0.08, D3, E, [GAP_B])
     for y in (D1, D2, D3):
         rail_z(a, -E, E, y, X0 + 0.08, [(-1.3, 1.3)] if y == D3 else [])
-    rail_z(a, -E, E, D1, X1 - 0.08)
+    rail_z(a, -E, E, D1, X1 - 0.08, [BRIDGE])
+    # the piece of rail where the bridge to the wellhead platform arrives (1h.3); the program opens it when the bridge is there
+    rail(a, (X1 - 0.08, D1, BRIDGE[0]), (X1 - 0.08, D1, BRIDGE[1]), posts=False, node='bridge_gate')
     for y in (D2, D3):
         for s in (-1, 1):
             rail_z(a, min(s * QZ, s * E), max(s * QZ, s * E), y, X1 - 0.08)

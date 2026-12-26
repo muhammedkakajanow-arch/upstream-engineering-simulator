@@ -11,19 +11,19 @@
 // wet: true = under water, area 'seabed'. Shown in the view under water only.
 import { bindText } from '../i18n/i18n.js';
 import { bindCatalogue } from './equipmentCatalogue.js';
-import { LANDING, LEGS, PLATFORM_AT, SEA_LEVEL, SEABED, VESSEL_AT, jacketLeg } from '../scene/offshore/layout.js';
+import { BRIDGE, LANDING, LEGS, PLATFORM_AT, SEA_LEVEL, SEABED, VESSEL_AT, WELLHEAD, WELLHEAD_DECKS, jacketLeg } from '../scene/offshore/layout.js';
 
 /** Systems at sea; those with the same meaning as on land keep their name from there. */
 export const OFFSHORE_SYSTEMS = Object.defineProperties(
   bindText({}, 'offshore.systems', ['structure', 'process', 'safety', 'living', 'lifting', 'supply']),
   Object.getOwnPropertyDescriptors(bindText({}, 'catalogue.systems', ['mud', 'hoist', 'pipe', 'control', 'wellcontrol', 'power', 'well'])));
-const AREA_IDS = ['drillfloor', 'cantilever', 'rigdeck', 'hull', 'living', 'lowerdeck', 'processdeck', 'topdeck', 'sea', 'seabed'];
+const AREA_IDS = ['drillfloor', 'cantilever', 'wellhead', 'rigdeck', 'hull', 'living', 'lowerdeck', 'processdeck', 'topdeck', 'sea', 'seabed'];
 export const OFFSHORE_AREAS = bindText({}, 'offshore.areas', AREA_IDS);
 /** Where markers may be placed: around both installations, from the water to the top of the derrick, and below the water. */
 export const OFFSHORE_LIMITS = {
-  surface: { min: [-60, SEA_LEVEL, -175], max: [190, 75, 70], minBoundsY: SEA_LEVEL - 6 },
+  surface: { min: [-130, SEA_LEVEL, -60], max: [100, 75, 55], minBoundsY: SEA_LEVEL - 6 },
   underground: { min: [0, 0, 0], max: [0, 0, 0] },
-  wet: { min: [-20, SEABED - 2, -175], max: [190, SEA_LEVEL - 2, 70], minBoundsY: SEABED - 10 },
+  wet: { min: [-140, SEABED - 2, -60], max: [100, SEA_LEVEL - 2, 55], minBoundsY: SEABED - 10 },
 };
 
 const to = (...ids) => ids.map((id) => ({ to: id }));
@@ -32,6 +32,7 @@ const place = (station) => (id, system, area, priority, anchor, bounds, connects
 // ------------------------------------------------------------------ the jack-up rig
 const ju = place('rig');
 const [LX, LZ] = LEGS[1]; // the leg whose lower end is shown
+const [CELLAR, WEATHER] = WELLHEAD_DECKS;
 export const RIG_HOTSPOTS = bindCatalogue([
   ju('hs-ju-derrick', 'hoist', 'drillfloor', 1, [0, 38, 6.2], [[-7.2, 7, -7.2], [7.2, 51, 7.2]], ['hs-ju-crown', 'hs-ju-drill-floor', 'hs-ju-cantilever']),
   ju('hs-ju-crown', 'hoist', 'drillfloor', 2, [0, 49.2, 0], [[-1.8, 46.5, -1.8], [1.8, 48.5, 1.8]], ['hs-ju-drawworks', 'hs-ju-top-drive', 'hs-ju-derrick'], { like: 'hs-crown-block' }),
@@ -41,7 +42,7 @@ export const RIG_HOTSPOTS = bindCatalogue([
   ju('hs-ju-standpipe', 'mud', 'drillfloor', 1, [-3.1, 18, -3.1], [[-5.9, 7, -3.9], [-2.3, 24.7, -1.9]], ['hs-ju-top-drive', 'hs-ju-mud-pumps'], { like: 'hs-standpipe' }),
   ju('hs-ju-drill-floor', 'pipe', 'drillfloor', 1, [0, 7.9, 0], [[-8.6, 6.6, -8.6], [7.6, 7.3, 8.6]], ['hs-ju-pipe-deck', 'hs-ju-cabin', 'hs-ju-bop'], { like: 'hs-drill-floor' }),
   ju('hs-ju-bop', 'wellcontrol', 'cantilever', 1, [0, 5.4, 1.5], [[-1.5, 0, -1.4], [1.5, 6.6, 1.4]], ['hs-ju-conductor', 'hs-ju-choke', 'hs-ju-accumulator'], { like: 'hs-bop' }),
-  ju('hs-ju-cantilever', 'structure', 'cantilever', 1, [12, 3.2, 8.3], [[-9, 0.7, -8.4], [45.6, 4.2, 8.4]], ['hs-ju-drill-floor', 'hs-ju-pipe-deck', 'hs-ju-hull']),
+  ju('hs-ju-cantilever', 'structure', 'cantilever', 1, [12, 3.2, 8.3], [[-9, 0.7, -8.4], [45.6, 4.2, 8.4]], ['hs-ju-drill-floor', 'hs-ju-hull', 'hs-wh-slots']),
   ju('hs-ju-pipe-deck', 'pipe', 'cantilever', 1, [26, 6.4, 4.2], [[9, 4.3, -8.4], [45.6, 5.8, 8.4]], ['hs-ju-drill-floor', 'hs-ju-crane']),
   ju('hs-ju-shaker', 'mud', 'cantilever', 1, [-0.9, 5.4, 14.1], [[-3.5, 2.8, 12.6], [1.8, 4.7, 15.6]], ['hs-ju-mud-pits', 'hs-ju-bop'], { like: 'hs-shaker', floor: 2.8 }),
   ju('hs-ju-mud-pits', 'mud', 'hull', 1, [20, -2.9, 0], [[14, -7, -12.8], [26, -3.9, 12.8]], ['hs-ju-mud-pumps', 'hs-ju-shaker', 'hs-ju-bulk-tanks'], { floor: -4 }),
@@ -60,9 +61,16 @@ export const RIG_HOTSPOTS = bindCatalogue([
   ju('hs-ju-control', 'control', 'living', 1, [60.6, 11.6, 0], [[60.7, 9.3, -7], [62.4, 12.3, 7]], ['hs-ju-jacking', 'hs-ju-quarters', 'hs-ju-helideck']),
   ju('hs-ju-helideck', 'living', 'living', 1, [82, 17.8, 0], [[71, 16, -11], [93, 17, 11]], ['hs-ju-quarters'], { floor: 16.6 }),
   ju('hs-ju-lifeboats', 'safety', 'living', 1, [56.6, 5, 26], [[52.6, 0, 22.6], [60.6, 6.2, 27.4]], ['hs-ju-quarters']),
-  ju('hs-ju-conductor', 'well', 'seabed', 1, [0.8, SEA_LEVEL - 16, 0.8], [[-0.7, SEABED, -0.7], [0.7, SEA_LEVEL - 1, 0.7]], ['hs-ju-bop', 'hs-ju-seabed'], { wet: true }),
+  ju('hs-ju-conductor', 'well', 'seabed', 1, [0.8, SEA_LEVEL - 16, 0.8], [[-0.7, SEABED, -0.7], [0.7, SEA_LEVEL - 1, 0.7]], ['hs-ju-bop', 'hs-ju-seabed', 'hs-wh-jacket'], { wet: true }),
   ju('hs-ju-spudcans', 'structure', 'seabed', 1, [LX, SEABED + 5, LZ], [[LX - 7.4, SEABED - 6.6, LZ - 7.4], [LX + 7.4, SEABED + 3.4, LZ + 7.4]], ['hs-ju-legs', 'hs-ju-seabed'], { wet: true }),
   ju('hs-ju-seabed', 'structure', 'seabed', 1, [18, SEABED + 1.4, 4], [[2, SEABED - 1, -7], [34, SEABED + 0.6, 12]], ['hs-ju-spudcans', 'hs-ju-conductor'], { wet: true }),
+  // the wellhead platform beside it, over which the rig drills (1h.3)
+  ju('hs-wh-platform', 'structure', 'wellhead', 1, [-14, -3.6, -9.6], [[WELLHEAD.minX, CELLAR - 0.9, WELLHEAD.minZ], [WELLHEAD.maxX, WEATHER + 1.1, WELLHEAD.maxZ]], ['hs-wh-slots', 'hs-wh-bridge', 'hs-wh-jacket'], { floor: WEATHER }),
+  ju('hs-wh-slots', 'well', 'wellhead', 1, [-3, WEATHER + 1.2, 0], [[-7.2, WEATHER - 0.1, -4.2], [1.5, WEATHER + 0.5, 4.2]], ['hs-ju-cantilever', 'hs-wh-trees', 'hs-wh-platform'], { floor: WEATHER }),
+  ju('hs-wh-trees', 'well', 'wellhead', 1, [-3, CELLAR + 3.6, 0], [[-6.7, CELLAR, -3.7], [0.7, CELLAR + 2.9, 4.4]], ['hs-wh-slots', 'hs-wh-bridge', 'hs-wh-panel'], { like: 'hs-pf-wells', floor: CELLAR }),
+  ju('hs-wh-panel', 'control', 'wellhead', 2, [-14.9, WEATHER + 2.7, -0.4], [[-15.35, WEATHER, -2.2], [-14.55, WEATHER + 2.1, 1.4]], ['hs-wh-trees'], { like: 'hs-pf-well-panel', floor: WEATHER }),
+  ju('hs-wh-bridge', 'structure', 'wellhead', 1, [(BRIDGE.x[0] + BRIDGE.x[1]) / 2, 3.4, BRIDGE.z], [[BRIDGE.x[0], -0.9, BRIDGE.z - 1.1], [BRIDGE.x[1], 2.6, BRIDGE.z + 1.1]], ['hs-wh-platform', 'hs-wh-trees'], { floor: 0 }),
+  ju('hs-wh-jacket', 'structure', 'seabed', 2, [-13.6, SEA_LEVEL - 15, 8.9], [[-17.3, SEABED, -12.5], [7.4, SEA_LEVEL - 1, 12.5]], ['hs-wh-platform', 'hs-ju-conductor'], { wet: true, like: 'hs-pf-jacket' }),
 ], 'offshore');
 
 // ------------------------------------------------------------------ the production platform and its vessel

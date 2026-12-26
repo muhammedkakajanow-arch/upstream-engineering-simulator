@@ -84,3 +84,68 @@ Depths, casing depth, planned path and rocks are invented for this picture (Clas
 | Browser, existing: exploration, environments, offshore, walking | no failure |
 | Web build | 38.80 MB (38.77 MB before) |
 | Add-on | `npm run test:outbreak` 173 passed; `check_editions.mjs`: nothing of it in the normal build, 1477.6 kB as before |
+
+## 4. The jack-up beside the platform (1h.3a)
+
+**What was wrong.** The rig drilled into the sea beside its own hull, and the production platform stood about 180 m away. Nobody could see why such a rig has a cantilever at all.
+
+**What stands there now.**
+
+```
+ production platform ── bridge 27 m ── wellhead platform │ hull of the jack-up on three legs
+                                        nine slots  <──── cantilever with drill floor and derrick
+```
+
+- A small **wellhead platform** (`tools/blender/build_wellhead.py`, `src/scene/offshore/wellhead.js`), original geometry: a jacket of its own on the seabed, two decks, nine numbered slots with hatches,
+  five finished wells with christmas trees, a well panel. Slot 2 is open; the drill string, the preventers and the conductor of the rig go through it.
+- The **rig itself is the old one.** It did not have to be rebuilt: its cantilever, drill floor and derrick already reached over the stern. Now there is something below them. The hull got an opening in its rail for the stair.
+- The **production platform is the old one** too. It was moved next to the wells and got a place where the bridge lands. The supply vessel came with it.
+- **On foot** one goes from the main deck down the stair to the wells, to the lower deck, up to the bridge and over to the production platform. The installation changes on the way without a break.
+- **Under water** the legs of the rig with their spud cans, the two jackets and the conductors are seen beside each other.
+- Six new places with cards, two more stops in the tour "Get to know the offshore field", five tasks in the game, one question in the self-check, all in both languages. The helper knows them by name.
+- The small model on the block of the geology shows the same arrangement.
+
+**Distances and sizes** are chosen for this picture (Class C). They come from no project, standard or drawing.
+
+| What | Value in the scene |
+|---|---|
+| Water depth | 50 m |
+| Hull above the water | main deck 20 m above sea level |
+| Gap between hull and wellhead platform | 4.4 m |
+| Wellhead platform | 21.6 m × 22.4 m, decks 15 m and 9.4 m above sea level |
+| Slots | three rows of three, 3 m apart |
+| Bridge | 27 m long, 20 m above sea level |
+| Nearest leg of the rig to the jacket | more than 6 m at every depth |
+
+**Tests** (`test/wellhead.test.js`, 11): the drill string hangs over a slot; legs, hull, jackets and vessel leave each other room; the bridge fits between both platforms; one can walk the whole way; the open hatch cannot be stepped into.
+
+**The add-on** uses the production platform as before. It gets the rail closed where the simulator has the bridge, and loads none of the new files.
+
+**Not done here:** the rig stands in its place already. Bringing it there and moving the cantilever by hand is 1h.3b.
+
+![The rig over the wells, on the bridge, on the wellhead platform, under water](modern-1h/1h3-sea.jpg)
+
+![Phone](modern-1h/1h3-phone.jpg)
+
+**Checked.** By programs, not on a phone.
+
+| Check | Result |
+|---|---|
+| `npm test` | 1482 passed in 47 files, 11 of them new (`test/wellhead.test.js`) |
+| Browser, new: `check_offshore.cjs` PART=bridge | from the main deck to the wells, over the bridge to the production platform and back, on a phone and a desktop screen: no failure |
+| Browser, existing: offshore on all four tiers, environments, geology, traffic, exploration, crane lesson, repair | 333 checks in all, no failure. Three older checks were brought up to date: the number of places, a place on the small map, and the comparison of the graphics memory after a switch, which now looks at both installations first in both cases (nothing piles up) |
+| Web build | 39.88 MB (38.80 MB before): 1.1 MB for the wellhead platform, the bridge and the walking grids |
+| Add-on | `npm run test:outbreak` 173 passed; `check_editions.mjs`: nothing of it in the normal build, 1477.6 kB as before; 30 runs in the browser through all three chapters, 649 checks, no failure |
+
+**Cost per frame**, tier `medium`, phone size, main pass, counted in the browser; no frame rate of a phone follows from it:
+
+| View | Before: draw calls / triangles | Now |
+|---|---|---|
+| Rig, first view | 168 / 380 k | 165 / 350 k |
+| Rig, main deck to the west | 75 / 258 k | 131 / 396 k |
+| Production platform, first view | 135 / 401 k | 187 / 442 k |
+| Production platform, main deck to the east | 73 / 210 k | 150 / 355 k |
+| Wellhead platform to the west | – | 114 / 334 k |
+| Bridge, both ways | – | 129 / 341 k |
+
+The two installations are now in one picture, so some views cost more. All stay inside the range of 300 to 500 thousand triangles that the project aims at.

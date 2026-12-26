@@ -34,17 +34,18 @@ export function createJackup(shell, { files }) {
   const text = (buf) => JSON.parse(new TextDecoder().decode(buf));
   let layout = null, nav = null, topDrive = null, equipment = null, hoist = null, cranes = null, machines = null, flow = null, console_ = null;
   const kits = { offshore: null, detail: null, crew: null }; // for the platform, which uses the same parts
-  let lamps = [], here = true;
+  let lamps = [], here = true, close = false;
   let glow = null, beams = null, smoke = null, sock = null, crew = null, traffic = null, clock = 0, phase = 0;
   const rotary = [];
   let legs = []; // bays of the legs, the uppermost first
   /** The sea is opaque: from above, the lower bays of the legs are left out; from below, everything on the hull. */
-  function show(isHere, under) {
+  function show(isHere, under, isClose = false) {
     here = isHere;
+    close = isClose;
     for (const o of legs) o.count = under ? o.instanceMatrix.count : layout.legBaysAbove;
     dry.visible = !under;
-    wet.visible = here || !under;
-    near.visible = here;
+    wet.visible = here || close || !under;
+    near.visible = here || close;
   }
 
   /** The rig itself: everything that must stand before the first picture. */
@@ -169,7 +170,7 @@ export function createJackup(shell, { files }) {
     after(view, dt) {
       if (!topDrive) return;
       const share = Math.min(view.flowInGpm / 480, 1);
-      if (crew && here) {
+      if (crew && (here || close)) {
         const walker = director.mode === 'walk' ? director.walker : null, w = director.third ? walker : null;
         traffic.step(dt, walker);
         crew.update(clock, dt, w ? { x: w.x, y: w.eyeY - 1.68, z: w.z, yaw: w.yaw + Math.PI, stride: w.stride, moving: w.moving } : null, camera.position);
