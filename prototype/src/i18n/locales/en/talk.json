@@ -1,0 +1,133 @@
+{
+ "talk": "Talk",
+ "more": "Ask more",
+ "about": "About this job",
+ "note": "A teaching text in the first person. It is general and not a work instruction.",
+ "goal": "{what}: {n} m",
+ "take": {
+  "toolbox": "Pick up the toolbox",
+  "bucket": "Pick up the bucket",
+  "parts": "Pick up the box"
+ },
+ "put": "Put it down",
+ "give": "Hand it over",
+ "what": {
+  "toolbox": "Toolbox",
+  "bucket": "Thread compound",
+  "parts": "Spare parts"
+ },
+ "msg": {
+  "nospot": "There is no level place for it here. Take a step to the side.",
+  "ladder": "A ladder needs both hands. Put it down first.",
+  "machine": "The machine needs free hands. Put it down first.",
+  "door": "Both hands are full. Put the box down to open the door.",
+  "free": "Nobody is waiting for it now. Put it where nobody trips over it."
+ },
+ "errand": {
+  "site-toolbox": {
+   "who": "The rig mechanic at the mud pumps is waiting for this toolbox.",
+   "ask": "Good that you are here. I need my toolbox to work on this pump. It stands beside the other mud pump. Will you bring it to me?",
+   "thanks": "Thank you, put it right there. Now I can go on. Tools stay in the box, so that none is left lying in the machine."
+  },
+  "site-bucket": {
+   "who": "A floorhand on the rig floor is waiting for this thread compound.",
+   "ask": "We are running out of thread compound. A full bucket stands in the doghouse, behind the door. Can you fetch it?",
+   "thanks": "Just in time, thank you. We brush it on the threads before we screw the pipe together. It protects the threads and helps the joint to seal."
+  },
+  "site-parts": {
+   "who": "The rig electrician at the drive house is waiting for these spare parts.",
+   "ask": "My spare parts were unloaded behind the mud pumps. The box is not heavy, but it takes both hands. Will you carry it here?",
+   "thanks": "Thank you. I compare every part with the drawing before I fit it. And the drive stays off while I work on it."
+  },
+  "jackup-bucket": {
+   "who": "A floorhand at the rotary table is waiting for this thread compound.",
+   "ask": "We are running out of thread compound. A full bucket stands at the edge of the rig floor. Can you fetch it?",
+   "thanks": "Just in time, thank you. We brush it on the threads before we screw the pipe together. It protects the threads and helps the joint to seal."
+  },
+  "jackup-toolbox": {
+   "who": "The rig mechanic at the mud pumps is waiting for this toolbox.",
+   "ask": "Good that you are here. I need my toolbox to work on this pump. It is still in this room, at the wall. Will you bring it to me?",
+   "thanks": "Thank you, put it right there. Now I can go on. Tools stay in the box, so that none is left lying in the machine."
+  },
+  "platform-toolbox": {
+   "who": "The platform mechanic at the compressors is waiting for this toolbox.",
+   "ask": "I need my toolbox for this compressor. It stands on this deck, near the stairs. Will you bring it to me?",
+   "thanks": "Thank you, put it right there. Now I can go on. At sea every tool must be found again: nothing may fall into the water."
+  },
+  "platform-parts": {
+   "who": "The instrument technician at the metering skid is waiting for these spare parts.",
+   "ask": "A box with spare parts for this meter came with the supply vessel. It stands outside the switch room. It takes both hands. Will you carry it here?",
+   "thanks": "Thank you. I check every new part before I fit it. The meter tells how much is sent ashore, so it has to be right."
+  }
+ },
+ "say": {
+  "driller": [
+   "I watch the load on the hook, the pressure of the mud and the level in the tanks. If one of them changes and I did not change anything, I want to know why.",
+   "The brake and the pumps are in my hands, but I am not alone. The floorhands and the shaker hand are my eyes where I cannot look."
+  ],
+  "assistant": [
+   "When pipe is added, everybody here knows their place. We look at each other before we touch anything.",
+   "I keep away from everything that turns and from everything that hangs. My hands stay where I can see them."
+  ],
+  "derrickman": [
+   "From up here I set the pipe between the fingers of the racking board. Below me nobody should stand.",
+   "I am clipped on all the time. The way up and down is slow, so I bring everything with me in one go."
+  ],
+  "mudwatch": [
+   "I look at what comes over the shaker. The shape and the amount of the rock tell a lot about what happens at the bottom.",
+   "If the level in the tanks rises or falls by itself, I call the driller at once. I do not wait to see whether it stops."
+  ],
+  "mudengineer": [
+   "I take a sample of the mud, test it and write down what I see. Then I decide what has to be mixed in.",
+   "The mud carries the rock up, cools the bit and holds the pressure of the well. If one of these fails, we all notice it."
+  ],
+  "mechanic": [
+   "I listen to a pump before I open it. A worn valve knocks, and the pressure begins to swing.",
+   "Before I put my hands into a machine it is switched off, locked and free of pressure. I check that myself."
+  ],
+  "electrician": [
+   "The generators, the drives and the lights are my work. If the power fails, the whole rig stands still.",
+   "I do not trust a switch only because it is off. I lock it and I measure."
+  ],
+  "slinger": [
+   "I am the one who the crane operator looks at. As soon as I am out of sight, the load stops.",
+   "I check the slings before the lift, and then I step back. Nobody walks below a load."
+  ],
+  "welder": [
+   "Before I strike an arc I look at what is around me and below me. Sparks travel further than people think.",
+   "Do not look into the light. And when a seam is finished, I stay a while and watch that nothing smoulders."
+  ],
+  "toolpusher": [
+   "I walk my round and look for what has changed since the last one. Most troubles are small at first.",
+   "Everybody here may stop the work if something looks wrong. I would rather hear ten false alarms than miss one real one."
+  ],
+  "guard": [
+   "I know who is on the site and who has left it. If the alarm sounds, we count by my list.",
+   "Vehicles drive slowly here, and people on foot come first. Please stay on the walkways."
+  ],
+  "offshift": [
+   "My shift is over. I eat, I sleep, and then I take over from my crewmate.",
+   "When we change shifts we talk about what happened and what is still open. That talk is part of the work."
+  ],
+  "operator": [
+   "I look after the wells and the separators. The oil, the gas and the water leave the well together, and here they are parted.",
+   "On my round I listen, smell and look for drops. A small leak is easier to stop than a big one."
+  ],
+  "controlroom": [
+   "From here we see the pressures, the levels and the valves of the whole platform. When something changes, I call the operator outside.",
+   "If a limit is reached, the platform shuts itself down. My work is to notice it earlier."
+  ],
+  "platmechanic": [
+   "I look after the pumps and the compressors. Heat, noise and shaking tell me how a machine feels.",
+   "A machine that is being repaired is locked, so that nobody can start it by mistake."
+  ],
+  "instrument": [
+   "The control room can only be as good as its instruments. I compare them, clean them and set them right.",
+   "If two gauges on the same pipe disagree, one of them is lying. I find out which."
+  ],
+  "shipmate": [
+   "We hold the ship beside the platform while the crane works. Wind and waves decide how long we can stay.",
+   "I watch the deck and the water at the same time. If the sea gets too rough, we move away and wait."
+  ]
+ }
+}

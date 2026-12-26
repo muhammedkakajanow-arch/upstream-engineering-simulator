@@ -5,7 +5,8 @@ import { ladderAct } from '../people/onLadder.js';
 /** walker: ../nav/walker.js or null; act: what the hands do, in the frame of the figures; at: where that frame stands in the world. Returns null when nothing of it is to be seen. */
 export function ownFigure(walker, { third, act: work = null, at = [0, 0, 0] }) {
   if (!walker) return null;
-  const act = walker.act && !(work && (work.hands || work.local)) ? inFrame(walker.act, at) : work; // a door (../app/doorHand.js), unless the hands are full
+  // a door or a thing that is lifted (walker.act), what is carried on the way (walker.carry), unless the work needs the hands
+  const act = !(work && (work.hands || work.local)) && (walker.act || walker.carry) ? { ...walker.carry, ...(walker.act && inFrame(walker.act, at)) } : work;
   const ride = walker.ride && walker.ride.ladder ? walker.ride : null, does = ride ? ladderAct(ride, at, !third) : act;
   if (!third && !does) return null;
   const [lx, , lz] = (ride && does.lean) || [0, 0, 0];

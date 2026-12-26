@@ -122,7 +122,7 @@ export function createCrew(root, pivots, list, { shadows = true } = {}) {
           c.yaw += d * Math.min(1, dt * 5);
         }
         // who stops on a round comes to rest; a lesson that leads a figure sets its way itself (dist)
-        const p = c.route ? mixPose(poseWorker('idle', t, c.phase), poseWorker('walk', t, c.phase, c.stride), c.go) : poseWorker(c.anim, t, c.phase, c.dist);
+        const p = c.route ? mixPose(poseWorker('idle', t, c.phase), poseWorker('walk', t, c.phase, c.stride), c.go) : poseWorker(c.heed ? 'idle' : c.anim, t, c.phase, c.dist);
         write(i, c.pos.x, c.pos.y, c.pos.z, c.yaw, p);
       });
       if (player && !player.own) {

@@ -27,6 +27,8 @@ import { gateOpen, laddersOf } from '../nav/ladders.js';
 import { eyesOf, ownFigure } from './ownFigure.js';
 import { createDoorways } from './doorways.js';
 import { doorsOf } from '../nav/doors.js';
+import { createLoads } from './loads.js';
+import { thingsOf } from '../hands/loads.js';
 import { WELL_VIEW } from './subsurface.js';
 import { createPumpSection, PUMP_VIEW } from './pumpSection.js';
 import { createConsole } from './console.js';
@@ -79,6 +81,7 @@ export function createOnshoreWorld(shell, { files, tracker }) {
   const wireMat = new THREE.MeshStandardMaterial({ color: 0x3a3b3d, metalness: 0.9, roughness: 0.45 });
   const moving = { rotary: [], shaker: [], gate: [] };
   let doorways = null; // the doors one opens by hand (1h.5)
+  let loads = null; // what one can lift and carry (1h.5)
   let ladderGate = null, gateAt = 0; // at the head of the tank ladder (1h.5): the group and how far it is open
   const site = { layout: null, nav: null, smoke: null, glow: null, water: null, sock: null, crew: null, vehicles: null, traffic: null, pump: null, dust: null, console: null, far: null, farLoose: null };
 
@@ -140,6 +143,7 @@ export function createOnshoreWorld(shell, { files, tracker }) {
       site.console = createConsole(layout.screens || [], layout.floorY + 0.77); // screens of the driller's cabin (1d.7)
       rig.add(site.console.group);
       doorways = createDoorways({ list: doorsOf('site'), parent: rig, shadows: tier.shadows !== 'off' });
+      loads = createLoads({ list: thingsOf('site'), parent: rig, shadows: tier.shadows !== 'off', at: () => ({ place: 'site', grid: site.nav, traffic: site.traffic }), bodiesOf: () => site.traffic && site.traffic.bodies });
       rig.traverse((o) => { if (o.isMesh && o.material.isMeshStandardMaterial) applyWorldFx(o.material); });
       surface.add(terrain.group);
       terrain.group.visible = false;
@@ -396,13 +400,16 @@ export function createOnshoreWorld(shell, { files, tracker }) {
   function after(view, frameDt) {
     const flowFrac = Math.min(view.flowInGpm / 480, 1), flowing = flowFrac > 0.01, underground = shell.underground;
     if (site.ready && !underground) {
-      const walker = director.mode === 'walk' ? director.walker : null, me = ownFigure(walker, { third: director.third, act: hands }); // one's own body is seen while the hands work
+      const walker = director.mode === 'walk' ? director.walker : null;
+      loads.before(frameDt, walker);
+      const me = ownFigure(walker, { third: director.third, act: hands }); // one's own body is seen while the hands work
       site.traffic.step(frameDt, walker);
       gateAt = Math.max(gateOpen(walker && walker.ride), gateAt - frameDt / 0.7);
       ladderGate.rotation.y = -1.75 * gateAt;
       doorways.update(frameDt, { bodies: site.traffic.bodies, walker, eye: camera.position });
       site.crew.update(clock, frameDt, me, camera.position, walker && !walker.ride ? [walker.x, walker.eyeY, walker.z] : null);
       director.setLean(eyesOf(me, site.crew.bodies));
+      loads.after(frameDt, { eye: camera.position, walker, figure: site.crew.bodies && site.crew.bodies.frame });
       site.vehicles.update(frameDt);
       site.vehicles.list.forEach((v, i) => {
         const c = Math.cos(v.yaw), sn = Math.sin(v.yaw);
@@ -436,7 +443,7 @@ export function createOnshoreWorld(shell, { files, tracker }) {
     areas: ['hs-mast', 'hs-camp'],
     get people() { return site.crew ? site.crew.people : null; },
     crewAt(id) { const c = site.crew && site.crew.people.find((p) => p.id === id); return c ? [c.pos.x, c.pos.y + 2.15, c.pos.z] : null; },
-    ladders: laddersOf('site'), get doors() { return doorways; },
+    ladders: laddersOf('site'), get doors() { return doorways; }, get loads() { return loads; },
     get nav() { return site.nav; }, get equipment() { return equipment; }, get traffic() { return site.traffic; },
     /** Training on the detailed machines: load the models, start, feed { moves, effects }, stop. */
     ops: {

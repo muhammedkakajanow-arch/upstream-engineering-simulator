@@ -85,6 +85,13 @@ export function createTraffic({ grid = null, people = [], vehicles = [], things 
   }
 
   function walk(p, dt) {
+    if (p.heed) { // somebody speaks to this person
+      p.go = Math.max(0, p.go - dt * WALKING.ease);
+      p.vx = p.vz = 0;
+      show(p);
+      Object.assign(bodies.get(p.id), { vx: 0, vz: 0 });
+      return;
+    }
     const x = p.pos.x + ox, z = p.pos.z + oz, y = p.pos.y, aim = routePoint(p.route, p.dist + WALKING.carrot);
     const want = Math.atan2(aim.x + ox - x, aim.z + oz - z);
     let best = null;
@@ -172,7 +179,7 @@ export function createTraffic({ grid = null, people = [], vehicles = [], things 
   }
 
   return {
-    bodies, walkers, vehicles,
+    bodies, walkers, vehicles, people, origin,
     /** Before the picture: everybody one step further. player: the walker of ./walker.js, or null while nobody walks. */
     step(dt, player = null) {
       if (player) bodies.put('player', { kind: 'person', x: player.x, y: player.y, z: player.z, r: PERSON.r, h: PERSON.h, vx: player.vx, vz: player.vz }); else bodies.drop('player');

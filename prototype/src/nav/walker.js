@@ -7,6 +7,7 @@ export const WALK = {
   eye: 1.68, // m above the feet
   speed: 2.6, // m/s: a brisk game walk
   run: 5.6,
+  laden: 0.78, // share of the speed with something in the hands (w.load); nobody runs with it
   accel: 14, // 1/s, velocity smoothing
   climbRate: 9, // 1/s, eye-height smoothing on steps
   pitchMax: 1.35,
@@ -88,7 +89,7 @@ export function stepWalker(w, input, grid, dt, bodies = null) {
   let f = input.forward || 0, r = input.right || 0;
   const mag = Math.hypot(f, r);
   if (mag > 1) { f /= mag; r /= mag; }
-  const speed = input.run ? WALK.run : WALK.speed;
+  const speed = w.load ? WALK.speed * WALK.laden : input.run ? WALK.run : WALK.speed;
   const sin = Math.sin(w.yaw), cos = Math.cos(w.yaw);
   const tx = (-sin * f + cos * r) * speed, tz = (-cos * f - sin * r) * speed;
   const total = Math.min(Math.max(dt, 0), 0.5);

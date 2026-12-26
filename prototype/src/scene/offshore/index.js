@@ -19,6 +19,8 @@ import { laddersOf } from '../../nav/ladders.js';
 import { doorsOf } from '../../nav/doors.js';
 import { CABIN_ROOM } from '../../nav/cameraDirector.js';
 import { createDoorways } from '../doorways.js';
+import { createLoads } from '../loads.js';
+import { thingsOf } from '../../hands/loads.js';
 import { createPlatform } from './platform.js';
 import { createWellhead } from './wellhead.js';
 import { createVessel } from './vessel.js';
@@ -104,6 +106,7 @@ export function createOffshoreWorld(shell, { files, tracker }) {
   const { filesOf } = planOf('offshore');
   if (!tier.closeups.count) tracker.leaveOut(filesOf('equipment'));
   if (!tier.people.count) tracker.leaveOut(PEOPLE);
+  let loads = null; // what one can lift and carry (1h.5), on both installations
   let sea = null, bed = null, around = null, run = 0, shown = false, diving = false, close = false, station = 'rig';
   const rig = createJackup(shell, { files }), platform = createPlatform(shell, { files, kits: rig.kits, bridge: true, carrying: createCarryBinding, doors: (o) => createDoorways({ list: doorsOf('platform', PLATFORM_AT), ...o }) }), wellhead = createWellhead(shell, { files });
   const vessel = createVessel(shell, { files, kits: rig.kits });
@@ -129,6 +132,8 @@ export function createOffshoreWorld(shell, { files, tracker }) {
     bed.group.add(around.below);
     for (const g of [around.group, bed.group]) g.traverse((o) => { if (o.isMesh) applyWorldFx(o.material); });
     bed.group.visible = false;
+    const bodiesOf = (place) => { const p = place === 'jackup' ? rig : platform; return p.traffic ? p.traffic.bodies : null; };
+    loads = createLoads({ list: [...thingsOf('jackup'), ...thingsOf('platform', PLATFORM_AT)], parent: surface, shadows: tier.shadows !== 'off', fx: applyWorldFx, bodiesOf, at: () => ({ place: station === 'rig' ? 'jackup' : 'platform', grid: now().nav, traffic: now().traffic }) });
   }
   async function load() {
     working += 1;
@@ -155,7 +160,7 @@ export function createOffshoreWorld(shell, { files, tracker }) {
       if (!shown) settle();
       if (!shown) {
         shell.refreshTime();
-        await tracker.run('compile-marine', async () => { for (const g of [sea.group, around.group, rig.group]) await compile(g); });
+        await tracker.run('compile-marine', async () => { for (const g of [sea.group, around.group, rig.group, loads.group]) await compile(g); });
         await tracker.run('first-picture', () => reveal([sea.group, around.group, rig.group], true));
         if (mine !== run) return false;
         shown = true;
@@ -357,9 +362,14 @@ export function createOffshoreWorld(shell, { files, tracker }) {
       around.update(clock);
       if (!diving) lookAround();
       if (moving && moving.running) moving.update(dt, clock);
+      const walker = shell.director.mode === 'walk' ? shell.director.walker : null;
+      loads.shown = !diving && !(moving && moving.running);
+      loads.before(dt, walker);
       rig.after(view, dt);
       wellhead.after(clock);
       platform.after(dt, clock);
+      const crowd = crowds.get(now()); // the player is drawn with the people of the place
+      loads.after(dt, { eye: shell.camera.position, walker, figure: crowd && crowd.frame, from: station === 'rig' ? undefined : PLATFORM_AT });
       if (vessel.ready) {
         vessel.update(clock);
         sea.setHull(vessel.group.visible ? vessel.pose : null);
@@ -381,7 +391,7 @@ export function createOffshoreWorld(shell, { files, tracker }) {
       if (diving) { diving = false; sky.mesh.visible = true; scene.background = null; }
     },
     crowds: () => [...crowds.values()],
-    areas: [], get people() { return aboard(now().people); }, crewAt, get nav() { return now().nav; }, get ladders() { return ladders[now() === rig ? 'jackup' : 'platform']; }, get doors() { return now().doors; }, get traffic() { return now().traffic; }, get equipment() { return rig.equipment; },
+    areas: [], get people() { return aboard(now().people); }, crewAt, get nav() { return now().nav; }, get ladders() { return ladders[now() === rig ? 'jackup' : 'platform']; }, get doors() { return now().doors; }, get loads() { return loads; }, get traffic() { return now().traffic; }, get equipment() { return rig.equipment; },
     /** What the learner can take, carry and use: the control unit of the crane and a radio (../carryBinding.js). */
     get hands() { return platform.carry; },
     /** The working crane, for checks and pictures; null while the vessel is not there. */

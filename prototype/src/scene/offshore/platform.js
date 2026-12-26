@@ -188,7 +188,7 @@ export function createPlatform(shell, { files, kits, bridge = false, carrying = 
       if (!built || under) return;
       glow.uniforms.time.value = flame.uniforms.time.value = clock;
       if (!here && !close) return;
-      const walker = director.mode === 'walk' ? director.walker : null, act = carry && here ? carry.act : null, me = ownFigure(walker, { third: director.third, act, at: PLATFORM_AT }); // one's own body is seen while the hands work
+      const walker = director.mode === 'walk' ? director.walker : null, act = carry && here ? carry.act : null, me = here ? ownFigure(walker, { third: director.third, act, at: PLATFORM_AT }) : null; // one's own body is seen while the hands work
       traffic.refresh(); // a lesson may lead some of them
       traffic.step(dt, walker);
       if (doorways) doorways.update(dt, { bodies: traffic.bodies, walker: here ? walker : null, eye: camera.position });

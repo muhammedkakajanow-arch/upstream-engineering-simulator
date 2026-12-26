@@ -206,7 +206,7 @@ export function createJackup(shell, { files }) {
       const share = Math.min(view.flowInGpm / 480, 1);
       if (move.running) { glow.uniforms.time.value = clock; restCranes(cranes, layout.cranes, clock); return; }
       if (crew && (here || close)) {
-        const walker = director.mode === 'walk' ? director.walker : null, me = ownFigure(walker, { third: director.third });
+        const walker = director.mode === 'walk' ? director.walker : null, me = here ? ownFigure(walker, { third: director.third }) : null;
         traffic.step(dt, walker);
         doorways.update(dt, { bodies: traffic.bodies, walker, eye: camera.position });
         if (here) director.setLean(eyesOf(me, crew.bodies));

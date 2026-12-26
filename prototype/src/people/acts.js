@@ -96,6 +96,13 @@ export const ACTS = {
   },
   walk() { return { pose: 'idle' }; },
 };
+/** Spoken to by the player (./heed.js): what is in the hands stays there, the work rests. */
+function heeding(p, t, s) {
+  const { kind, speaks } = p.heed, own = p.act && ACTS[p.act] ? ACTS[p.act](t, s) : {}, tools = (own.tools || []).filter((n) => n !== 'spark');
+  if (own.seat) return { ...own, talk: speaks };
+  if (kind === 'check') return { pose: 'squat', look: [0.12 * sin(t * 1.7), 0.18, 0.8], tools };
+  return { pose: kind === 'face' && speaks ? 'talk' : 'idle', look: [0, 1.55, 1.6], talk: speaks, tools, moves: speaks };
+}
 
 /** What the older words for a figure mean here; a lesson that leads somebody uses them. */
 export const ACT_OF = { idle: 'idle', work: 'inspect', signal: 'signal', note: 'note', walk: 'walk' };
@@ -112,8 +119,9 @@ export function placed(act, at, yaw, size = 1) {
  */
 export function actOf(p, t, seed, at, yaw, eye = null, size = 1) {
   const walks = p.route ? p.go > 0.06 : p.anim === 'walk', name = walks ? 'walk' : p.anim === p.home && p.act ? p.act : ACT_OF[p.anim] || 'idle';
-  const act = placed((ACTS[name] || ACTS.idle)(t, seed), at, yaw, size);
+  const act = placed(p.heed ? heeding(p, t, seed) : (ACTS[name] || ACTS.idle)(t, seed), at, yaw, size);
   if (!eye) return act;
+  if (p.heed) return p.heed.kind === 'face' ? { ...act, look: eye } : act;
   const d = [eye[0] - at[0], eye[1] - at[1], eye[2] - at[2]], far = Math.hypot(d[0], d[2]), side = Math.abs(Math.atan2(Math.sin(Math.atan2(d[0], d[2]) - yaw), Math.cos(Math.atan2(d[0], d[2]) - yaw)));
   if (Math.abs(d[1]) < 2.6 && far < 4.5 && side < 1.7 && (!act.moves || (t * 0.13 + seed) % 1 < 0.28)) return { ...act, look: eye };
   return act;

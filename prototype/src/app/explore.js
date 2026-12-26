@@ -34,6 +34,8 @@ import { nearestFloor, floorAt, standBeside } from '../nav/navGrid.js';
 import { startClimb } from '../nav/climb.js';
 import { ladderNear } from '../nav/ladders.js';
 import { createDoorHand } from './doorHand.js';
+import { createLoadHand } from './loadHand.js';
+import { createMeeting } from './meeting.js';
 import { machineNear } from '../hands/points.js';
 import { CARRY, atCabinet } from '../hands/carry.js';
 import { rayBox } from '../nav/picking.js';
@@ -105,6 +107,8 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
   const talk = createTalk({ el: $('talk'), voice, ask: (text, how) => run(text, how), hints: () => hintsNow(), read: () => readAgain(), onToggle(on) { document.body.classList.toggle('talking', on); syncButtons(); } });
   const ambience = createAmbience();
   const doorHand = scene ? createDoorHand({ scene, ambience }) : null; // doors opened by hand
+  const things = scene ? createLoadHand({ scene, ambience, say: (key) => toast(t('talk.msg.' + key)), taken: (d, waiting) => { if (waiting) meeting.seek(d); toast(t(waiting ? `talk.errand.${d.id}.who` : 'talk.msg.free')); }, given: (d, p) => meeting.given(d, p) }) : null; // what one lifts and carries
+  const meeting = scene ? createMeeting({ scene, things, voice, sheet: { show: (...a) => show(...a), shown: () => S.view, close: () => closeSheet(), btn: (...a) => btn(...a), say: (text) => sayBtn(text), about: (id) => openCrew(id) } }) : null; // talking to the crew
   let training = null; // lessons on the machines (./training.js)
   let geology = null; // the ground below the rig (./geology.js)
 
@@ -300,6 +304,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
   const pumpLabels = PUMP_PARTS.map((p) => { const el = h('button', { type: 'button', class: 'well-label tap', onclick: () => pumpPart(p.id) }, p.name); $('pumpLabels').append(el); return el; });
   const pumpPts = PUMP_PARTS.map((p) => PUMP_ANCHORS[p.id]);
   const pumpOut = [];
+  const goalEl = $('goalLabel').firstChild, goalOut = [];
   function placeText(els, pts, out) {
     scene.project(pts, out);
     const top = $('topBar').getBoundingClientRect().bottom + 16;
@@ -531,6 +536,8 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
 
   function leaveActivities() {
     soon = null;
+    if (meeting) meeting.stop();
+    if (things) things.stop();
     S.tour = S.game = S.quiz = S.order = S.crew = null;
     voice.stop();
     hud(null);
@@ -834,6 +841,17 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     c2.putImageData(mapBase, 0, 0);
     const w = director.walker;
     const px = ((w.x - g.minX) / (g.nx * g.cell)) * map.width, pz = ((w.z - g.minZ) / (g.nz * g.cell)) * map.height;
+    const way = meeting.way;
+    if (way) {
+      const inset = (v, max) => Math.max(5, Math.min(max - 5, v)); // further away than the map: at its edge
+      c2.fillStyle = '#ffb21e';
+      c2.strokeStyle = '#06222e';
+      c2.lineWidth = 1.5;
+      c2.beginPath();
+      c2.arc(inset(((way.at[0] - g.minX) / (g.nx * g.cell)) * map.width, map.width), inset(((way.at[2] - g.minZ) / (g.nz * g.cell)) * map.height, map.height), 5, 0, Math.PI * 2);
+      c2.fill();
+      c2.stroke();
+    }
     c2.save();
     c2.translate(px, pz);
     c2.rotate(-w.yaw);
@@ -908,19 +926,19 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
   on('xHands', () => workByHand());
   on('xPass', () => pass());
   /** Through the door or onto the ladder in front of the learner. */
-  function pass() { if (S.door) { doorHand.use(S.door); noOffers(); } else if (S.ladder) climb(); }
+  function pass() { const { deed } = S; if (!deed) return; if (deed.run !== climb) noOffers(); deed.run(); }
   /** Up or down the ladder in front of the learner (1h.5); from then on ../nav/climb.js moves the walker. */
   function climb() {
     const w = director.walker;
     if (!S.ladder || !w || w.ride) return;
     startClimb(w, S.ladder.ladder, S.ladder.end);
-    S.ladder = S.way = null;
+    S.ladder = S.way = S.deed = null;
     S.rung = 0;
     $('xPass').hidden = true;
     if (!S.climbed) { S.climbed = true; toast(ui(touch ? 'climb.touch' : 'climb.keys')); }
   }
   /** Nothing to do by hand here any more. */
-  function noOffers() { S.near = S.machine = S.ladder = S.door = S.way = null; $('xInspect').hidden = $('xHands').hidden = $('xPass').hidden = true; }
+  function noOffers() { S.near = S.machine = S.ladder = S.door = S.way = S.deed = null; $('xInspect').hidden = $('xHands').hidden = $('xPass').hidden = true; }
   function workByHand() { const m = S.machine; if (m) training.beginByHand(m.module, m.item); }
   for (const el of document.querySelectorAll('[data-start]')) el.addEventListener('click', () => {
     const w = el.dataset.start;
@@ -1036,7 +1054,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
   training = createTrainingUi({
     scene, syncButtons, show, hud, toast, ambience, touch, walking: () => afterWalk(), layout, btn, voice, fade, goInside, enter, reducedMotion, storage: localStore(), openReport: () => report.open(),
     hide() { S.view = null; S.redraw = null; sheet.hidden = true; layout(); },
-    prepare({ walking = false } = {}) { leaveActivities(); if (director.mode === 'walk' && !walking) { director.leaveWalk(); afterWalk(); } },
+    prepare({ walking = false } = {}) { leaveActivities(); if (scene.loads) scene.loads.lay(); if (director.mode === 'walk' && !walking) { director.leaveWalk(); afterWalk(); } },
     /** A lesson that belongs to another installation (or above the water) begins there. */
     visit(station) { if (station && scene.station !== station) changeStation(station); if (scene.diving) scene.dive(false); },
     onLeave(itemId) { hideSheet(); layer.sync(); syncButtons(); const it = byId.get(itemId); if (it && director.mode !== 'walk') lookAt(it, null, 0.9); },
@@ -1099,7 +1117,8 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
       if (over) { leaveActivities(); if (changeStation(over, { onFoot: true })) { syncButtons(); toast(ui('station.' + over)); } }
       Object.assign(director.input, { forward: ex ? f : 0, right: ex ? r : 0, run });
       if (training.onFoot) training.hands.frame(dt, director.input);
-      if (doorHand) doorHand.frame(dt, director.input, !training.onFoot || !training.hands.busy);
+      if (things) { things.frame(dt, director.input); meeting.frame(dt, director.input); }
+      if (doorHand) doorHand.frame(dt, director.input, (!training.onFoot || !training.hands.busy) && !(things.busy || things.full));
       if (turn) director.look(turn * dt * 1.7, 0);
       const { ride } = director.walker;
       if (ride && ride.rungs !== S.rung) { S.rung = ride.rungs; ambience.hand('rung'); }
@@ -1112,17 +1131,21 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
       if (soon && scene.stations[soon.station]) { const { station, begin } = soon; soon = null; fade(() => { if (scene.station === station || changeStation(station)) begin(); }); }
       if (S.live.length) updateLive();
       if (director.mode === 'walk') {
-        const w = director.walker, still = !w.ride && !(doorHand && doorHand.busy), n = still ? findNear() : null;
-        const free = still && !training.running && !S.tour, d = free && doorHand ? doorHand.near(w) : null, m = scene.hands && free && !d ? workNear(w) : null;
+        const w = director.walker, still = !w.ride && !(doorHand && doorHand.busy) && !(things && things.busy), n = still ? findNear() : null;
+        const free = still && !training.running && !S.tour, d = free && doorHand ? doorHand.near(w) : null, machine = scene.hands && free && !d ? workNear(w) : null, m = things && things.held ? null : machine;
         if ((m && m.item) !== (S.machine && S.machine.item)) { S.machine = m; $('xHands').hidden = !m; }
-        const l = scene.ladders && free && !m && !d ? ladderNear(scene.ladders, w) : null, way = d ? 'door.open' : l ? (l.end === 'top' ? 'climb.down' : 'climb.up') : null;
-        if (way !== S.way) { S.way = way; $('xPass').hidden = !way; if (way) $('xPass').lastChild.textContent = ui(way); }
+        const l = scene.ladders && free && !m && !d ? ladderNear(scene.ladders, w) : null;
         S.ladder = l;
         S.door = d;
+        // one button for what the hands or the feet can do here, the nearest wish first
+        const calm = free && !S.game && !S.quiz && !training.onFoot, who = calm && !things.held ? meeting.near(w) : null, load = calm ? things.offer(w, { door: d, ladder: l, machine, talk: Boolean(who) }) : null;
+        const deed = d && !(load && things.full) ? { key: 'ui.door.open', run: () => doorHand.use(d) } : load ? { ...load, key: 'talk.' + load.key } : who ? { key: 'talk.talk', run: () => meeting.open(who) } : l ? { key: l.end === 'top' ? 'ui.climb.down' : 'ui.climb.up', run: climb } : null, way = deed && deed.key;
+        if (way !== S.way) { S.way = way; $('xPass').hidden = !way; if (way) $('xPass').lastChild.textContent = t(way); }
+        S.deed = deed;
         if (n !== S.near) { S.near = n; $('xInspect').hidden = !n; if (n) $('xInspect').lastChild.textContent = n.label; }
         drawMap(false);
         heed();
-      } else if (S.near || S.machine || S.ladder || S.door) noOffers();
+      } else if (S.near || S.machine || S.deed) noOffers();
       const c = director.controls.object.position;
       if (scene.doors) for (const e of scene.doors.heard()) if (e.what === 'latch') ambience.hand('shut', loudness(Math.hypot(c.x - e.at[0], c.y - e.at[1], c.z - e.at[2]), 3));
       ambience.update({ pos: c.toArray(), strokes: s.strokes, stride: director.walker ? director.walker.stride : 0, walking: director.mode === 'walk' && director.walker.moving, underground: scene.underground || scene.diving, quiet: scene.doors ? scene.doors.quiet(c.x, c.y, c.z) : 0, sea: content.sea === undefined ? null : content.sea, machines: content.machines });
@@ -1130,13 +1153,34 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     for (const [box, on] of [['wellLabels', scene.stage === 'well' && !geology.running], ['pumpLabels', scene.stage === 'pump']]) if ($(box).hidden === on) $(box).hidden = !on;
     if ($('seaLabels').hidden === scene.diving || (scene.diving && marksOf !== scene.station)) { $('seaLabels').hidden = !scene.diving; drawMarks(); }
     if (scene.diving) placeText(seaEls, seaPts, seaOut);
-    layer.setTexts(scene.diving ? seaEls : []);
+    layer.setTexts(scene.diving ? seaEls : drawGoal() ? [goalEl] : []);
     if (scene.stage === 'well') placeText(wellEls, wellPts, wellOut);
     if (scene.stage === 'pump') {
       placeText(pumpLabels, pumpPts, pumpOut);
       const pose = scene.pumpRun.pose;
       if (pose && S.pumpStage && pose.stage !== S.pumpWas) { S.pumpWas = pose.stage; S.pumpStage.firstChild.textContent = ui('pump.now', { stage: STAGES[pose.stage].title.toLowerCase() }); S.pumpStage.lastChild.textContent = STAGES[pose.stage].text; }
     }
+  }
+  /** What somebody of the crew has asked the player to bring, or who is waiting for it: a word on the picture and a dot on the map. */
+  function drawGoal() {
+    const way = meeting && director.mode === 'walk' && !scene.underground ? meeting.way : null, w = director.walker;
+    if ($('goalLabel').hidden === Boolean(way)) $('goalLabel').hidden = !way;
+    if (!way) return false;
+    const words = t('talk.goal', { what: way.person ? crewCard(way.person).title : t('talk.what.' + way.thing.kind), n: Math.round(Math.hypot(way.at[0] - w.x, way.at[2] - w.z)) });
+    placeText([goalEl], [way.at], goalOut);
+    // not in the picture: at its edge, with an arrow to the side where one has to turn
+    let side = 0;
+    if (goalEl.style.visibility === 'hidden') {
+      const a = Math.atan2(-(way.at[0] - w.x), -(way.at[2] - w.z)) - w.yaw, r = Math.atan2(Math.sin(a), Math.cos(a)), { width, height } = scene.viewport;
+      side = Math.abs(r) > 0.3 ? Math.sign(r) : 0; // 1: to the left
+      const wide = goalEl.offsetWidth;
+      goalEl.style.transform = `translate(${(side > 0 ? 48 : side < 0 ? width - wide + 32 : (width - wide) / 2 + 40).toFixed(1)}px,${(height * 0.42).toFixed(1)}px)`;
+      goalEl.style.visibility = '';
+    }
+    const now = side > 0 ? '← ' + words : side < 0 ? words + ' →' : words;
+    if (goalEl.textContent !== now) goalEl.textContent = now;
+    goalEl.classList.toggle('aside', side !== 0);
+    return true;
   }
   /** On foot: a vehicle that has to wait for the walker sounds its horn, and nobody stands below a load. */
   /** Where the hands could begin to work: a machine, or a cabinet with things to take. */
@@ -1165,7 +1209,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     geology.drawBar();
     S.pumpWas = '';
     if (S.near) $('xInspect').lastChild.textContent = S.near.label;
-    if (S.way) $('xPass').lastChild.textContent = ui(S.way);
+    if (S.way) $('xPass').lastChild.textContent = t(S.way);
     const top = body.scrollTop, open = Boolean(body.querySelector('details[open]'));
     if (S.game) drawGame();
     else if (S.quiz) drawQuiz();
@@ -1178,6 +1222,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
   /** Another environment is chosen: its places, its map. The loading of the scene follows in main.js. */
   function useEnvironment() {
     reset();
+    if (meeting) meeting.forget();
     useContent();
     mapBase = null;
     syncButtons();
