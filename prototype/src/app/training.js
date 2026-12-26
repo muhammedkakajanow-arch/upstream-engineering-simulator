@@ -87,7 +87,7 @@ export function createTrainingUi({ scene, syncButtons, show, hide, hud, toast, a
       return;
     }
     const v = moduleView(module), canHands = machineOf(module.id, itemId || module.items[0]) >= 0;
-    const how = canHands ? [h('h3', {}, tr('how')), h('div', { class: 'seg', role: 'group', 'aria-label': tr('how') }, [[false, 'onScreen'], [true, 'byHand']].map(([k, name]) => h('button', { type: 'button', 'aria-pressed': String(R.byHand === k), data: { how: name }, onclick: () => { R.byHand = k; openMenu(module.id, R.item); } }, tr(name)))), R.byHand ? h('p', { class: 'note' }, tr('byHandNote')) : null] : null;
+    const how = canHands ? [h('h3', {}, tr('how')), h('div', { class: 'seg', role: 'group', 'aria-label': tr('how') }, [[false, 'onScreen'], [true, 'byHand']].map(([k, name]) => h('button', { type: 'button', 'aria-pressed': String(R.byHand === k), data: { how: name }, onclick: () => { R.byHand = k; openMenu(module.id, R.item); } }, tr(name)))), R.byHand ? h('p', { class: 'note' }, tr((HANDS[module.id] || {}).square ? 'deskNote' : 'byHandNote')) : null] : null;
     show('ops-menu', tr('kicker'), [h('h2', {}, v.title), h('p', { class: 'lead' }, v.purpose), how,
       h('div', { class: 'links lessons' }, v.lessons.map((l) => { const p = progress.get(module.id, l.id); return h('button', { type: 'button', class: 'link', data: { lesson: l.id }, onclick: () => start(module.id, l.id, R.item) }, h('span', {}, h('em', { class: 'mode ' + l.mode }, l.modeName), h('b', {}, l.title), ['guided', 'assess'].includes(l.mode) ? stars(p.stars) : p.done ? h('small', {}, tr('seen')) : null)); })),
       module.id === 'mudPump' ? h('button', { type: 'button', class: 'link plain', onclick: () => openCutaway() }, h('span', {}, tr('cutaway'))) : null,

@@ -35,6 +35,7 @@ export function createByHand({ scene, ambience, act, view, wanted, walking, say,
   let held = null; // the lever that a hand stays on while the other one works or the eyes go elsewhere: { id, side }
   let go = null; // on the way to a control: { id, side, to, t, last, only: to go there and no more }
   let offer = [], goal = null, way = null, pick = null; // pick: the lever or knob in use; its buttons stay where they are, for the next notch
+  let behind = false; // the view was from behind when it was last looked after
   let drawn = null, list = [], calm = 0, eyes = null; // eyes: how the view was left when the hands were done, until the player looks somewhere
   const grip = (id) => list.find((g) => g.id === id);
   const label = (point, a) => a.label || commandName(moduleById(on.module), a.cmd);
@@ -57,9 +58,15 @@ export function createByHand({ scene, ambience, act, view, wanted, walking, say,
     list = scene.hands.list(module, n);
     const w = director.mode === 'walk' ? director.walker : null, at = beginAt(module, n);
     if (!w || Math.abs(w.y - at.y) > 0.3 || Math.hypot(w.x - at.x, w.z - at.z) > 1.6) director.enterWalk(at);
-    if (at.pitch && director.walker) director.walker.pitch = at.pitch - (innerWidth < innerHeight * 0.8 ? 0.17 : 0); // straight at the panel, above the buttons of a narrow screen
+    if (HANDS[module].square) atPanel(at);
     walking();
     document.body.classList.add('by-hand');
+  }
+  /** The first look at a panel: straight at it, above the buttons of a narrow screen, or from behind over the shoulder. */
+  function atPanel({ yaw, pitch }) {
+    const w = director.walker;
+    behind = director.third;
+    if (w) Object.assign(w, behind ? { yaw: yaw - BESIDE, pitch: DOWN } : { yaw, pitch: pitch - (innerWidth < innerHeight * 0.8 ? 0.17 : 0) });
   }
   function stop() {
     if (!on) return;
@@ -148,6 +155,7 @@ export function createByHand({ scene, ambience, act, view, wanted, walking, say,
     if (!on || !director.walker) return;
     const w = director.walker, def = HANDS[on.module];
     list = scene.hands.list(on.module, on.n);
+    if (def.square && behind !== director.third) atPanel(def.begin);
     if (held && Math.hypot(input.forward, input.right) > 0.3) held = null;
     if (go) {
       const g = grip(go.id), wants = Math.hypot(input.forward, input.right) > 0.3;

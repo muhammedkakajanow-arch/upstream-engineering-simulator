@@ -30,7 +30,7 @@ const ok = (name, cond, info) => { if (!cond) failed += 1; console.log((cond ? '
   /** Taps on the control itself; its buttons are then in the bar. */
   const tap = async (id) => { await ev((x) => window.__USE_APP.explore.training.hands.use(x), id); await free(); await p.waitForTimeout(250); };
   /** Where a moving part of the panel stands, as a share of its way. */
-  const stands = (name) => ev((n) => { const S = window.__USE_APP.scene, e = S.equipment || (S.scene && S.scene.equipment), at = e.place('driller_desk#0'); return at ? at.moves[n].at : null; }, name);
+  const stands = (name) => ev((n) => { const S = window.__USE_APP.scene, at = S.equipment.place('driller_desk#0'); return at ? at.moves[n].at : null; }, name);
   const begin = async (module, item, lesson) => {
     await ev(([m, i]) => window.__USE_APP.explore.training.openMenu(m, i), [module, item]);
     await ev(() => document.querySelector('[data-how="byHand"]').click());
@@ -128,11 +128,12 @@ const ok = (name, cond, info) => { if (!cond) failed += 1; console.log((cond ? '
   if (part('sea')) {
     await ev(() => { const b = document.querySelector('#stationBar [data-station="rig"]'); if (b) b.click(); });
     await p.waitForTimeout(3000);
-    ok('at sea the same desk stands in the cabin of the rig', await begin('hoist', 'hs-drawworks', 'practice'), await state());
-    await tap('brake');
-    ok('and its brake can be released by hand', (await state()).m.brake === false, await state());
+    await ev(() => { window.__USE_APP.scene.director.enterWalk({ x: -4.46, y: 7.07, z: 4.57, yaw: -1.57, faceItem: true }); window.__USE_APP.scene.director.walker.pitch = -0.9; document.body.classList.add('walking'); });
+    const there = await wait(() => { const at = window.__USE_APP.scene.equipment.place('driller_desk#0'); return at && window.__USE_APP.scene.equipment.shown.some((x) => x.id === 'driller_desk'); }, 60000);
+    ok('at sea the same desk stands in the cabin of the rig', there);
+    ok('its brake is set while nobody works the hoist', there && (await stands('brake')) > 0.3, await stands('brake'));
+    await p.waitForTimeout(2500);
     await shot('sea');
-    await ev(() => window.__USE_APP.explore.training.leave());
   }
   ok('no errors', errors.length === 0, errors);
   await browser.close();

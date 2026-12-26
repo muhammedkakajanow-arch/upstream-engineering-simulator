@@ -460,3 +460,50 @@ Two requests now lead elsewhere than before: "Why do you need drilling mud?" is 
 | Everything else in a browser | 506 checks in 15 runs (explore, languages on land and at sea, geology, training, startup, both environments, work by hand, crane on foot). Two runs failed at first. One was a defect of the application: at a low frame rate the player could stop a few centimetres too far from the crane cabinet and was then not offered to put the unit back. The cabinet now answers from 1.8 m instead of 1.5 m. The other was a defect of the check itself, which counted a hidden button as one outside the panel. Both were corrected and run again |
 | Add-on (the game) | 173 passed; nothing of it in the normal build |
 | Size | `dist` 40.64 MB (40.59 MB before). The APK is measured by the CI job, not here |
+
+## 11. The driller's place worked by hand (1h.4c)
+
+**What was there.** The cabin with its screens, a chair and a desk with a few simple levers. The lessons "Driller's console" and "Drawworks, slips and top drive" were done with buttons on the screen; the levers on the desk only showed what happened.
+
+**What it is now.** One stands at the desk and works it: the left hand has the pumps, the brake and the slips, the right hand the hoisting lever and the top drive. Every lesson of both modules in which one does something can be done this way. The way with the buttons on the screen stays as it was.
+
+| Control | How the hand works it | What it does |
+|---|---|---|
+| Hoisting lever | a fist round the stick, one notch at a time or straight to the middle; the hand **stays on it** until one walks away or needs that hand | speed and direction of the block |
+| Brake | the other fist on the cross bar | holds the drum or lets it go |
+| Slips, connection | thumb and fingers on a turning switch | slips in or out, top drive connected or not |
+| Pumps, top drive | green and red buttons, a dial for the rate | start, stop, slower, faster |
+| Lamps | follow the state | pumps run, top drive turns, slips are set, end of travel, relief valve is open |
+
+**How one uses it.** Tap a control on the desk, or its button at the edge of the screen. A lever or a dial has a small row with its name, the place it is in and one button for every way it can go. The next thing that a guided lesson asks for comes first and is marked. On a computer the digits 1 to 3 work the first row. The buttons keep their places while one uses them.
+
+**Found and put right on the way**
+
+- From behind, the camera stood outside the cabin or in its roof. It now stays inside a room with walls.
+- When the body bends over the desk, the view goes along and keeps the desk in the middle; when it rises again, so does the view.
+- After "more" the buttons changed places, so that a second tap would have moved another control. The control in use now stays first.
+
+**What was reused.** No second state: the commands are those of `src/ops/modules/circulation.js` and `hoist.js`, the hands those of 1h.4a. New in the modules is only what the desk shows (lever, switches, dials, lamps).
+
+| New | Task |
+|---|---|
+| `driller_desk()` in `build_controls.py`, `driller_desk.glb` | the panel: 3580 triangles, 29 drawn parts, 174 KB; on both rigs |
+| `HANDS.cabin`, `HANDS.hoist`, `actionsOf`, `wantedOf` in `src/hands/points.js` | the controls, what each one offers now, which of it the lesson wants |
+| flat controls in `src/hands/grip.js` | fingers from above on a panel, a hand that turns a knob |
+| rooms in `src/nav/cameraDirector.js` | the camera stays inside |
+| `test/desk.test.js`, `tools/check_desk.cjs` | hands on every control in every place it can take, both guided lessons from beginning to end; the same in a browser |
+
+![Desk on a wide screen: lever, dial, from behind](modern-1h/1h4c-desk.jpg)
+![Phone: step of a lesson, dial, lever, from behind](modern-1h/1h4c-phone.jpg)
+
+**Not done here:** the standpipe valve, the shaker and the relief valve of the pumps are not on the desk; in these lessons they stay in the details. At sea the same desk stands in the cabin, but the lessons with it exist on land only. The arrangement of the desk is ILLUSTRATIVE (Class C): it copies no real product and is no proposal for one.
+
+**Checked.** By programs, not on a phone.
+
+| Check | Result |
+|---|---|
+| `npm test` | @@T@@ |
+| `check_desk.cjs`: phone Russian, desktop English, at sea, tier `minimal` | @@A@@ |
+| Everything else in a browser | @@R@@ |
+| Add-on (the game) | @@G@@ |
+| Size | @@S@@ |
