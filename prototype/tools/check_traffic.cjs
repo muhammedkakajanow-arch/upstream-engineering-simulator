@@ -56,7 +56,7 @@ const parts = chosen('site,sea');
     await t.until(() => window.__USE_APP.scene.station === 'platform' && window.__USE_APP.scene.nav);
     await t.p.waitForTimeout(500);
     const n = await t.p.evaluate(() => { const T = window.__USE_APP.scene.traffic; return [...T.bodies].map((b) => b.kind + ' ' + b.id); });
-    ok('people and loads of the platform are solid', n.filter((x) => /^person/.test(x)).length >= 10 && n.filter((x) => /^load/.test(x)).length === 3, n);
+    ok('people and loads of the platform are solid', n.filter((x) => /^person/.test(x)).length >= 10 && n.filter((x) => /^load load_/.test(x)).length === 3 && n.filter((x) => /^load load-platform-/.test(x)).length === 2, n); // the crane's, and what one can carry
     const one = await t.p.evaluate(() => { const D = window.__USE_APP.scene.director, b = [...window.__USE_APP.scene.traffic.bodies].find((q) => q.kind === 'person'); if (D.mode !== 'walk') D.enterWalk({ x: b.x, y: b.y, z: b.z + 2, yaw: 0 }); return b.id; });
     r = await against(one, 0);
     ok('nor through one of the platform', r.least > 0.52, r);

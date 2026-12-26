@@ -604,3 +604,57 @@ The add-on (OUTBREAK) keeps the open leaves of the platform's model as they were
 | Everything else in a browser | 511 checks in 19 runs, all passed: ladders, machines by hand, crane with its unit, lessons, exploring, vehicles, both environments, languages, start, geology |
 | Add-on (the game) | 173 tests passed; the normal build has no file and no word of it |
 | Size | `dist` 40.96 MB (40.95 MB before); the three models are a little smaller, because the leaves are drawn separately now. The APK is measured by the CI job, not here |
+
+## 14. 1h.5d — carrying, and talking to the crew
+
+**What was there.** The hands of the player could work a machine, hold a ladder and open a door. Nothing could be lifted. People looked at the player and a tap opened a card about their job, but nobody answered.
+
+**What it is now**
+
+- **Lifting and carrying.** In front of a thing the button "Pick up the toolbox" appears (key G). The player steps up to it, bends the knees, takes hold and stands up. A toolbox or a bucket hangs from the left hand, a box is carried with both arms before the body. One walks slower with it and does not run. "Put it down" looks for a level free place in front of the feet.
+- **Talking.** In front of anybody of the crew the button "Talk" appears. That person stops working, turns round, looks at the player, speaks with lips and hands, and goes back to work afterwards. Somebody on a round stops and walks on later. Everybody has at least two things to tell about the job. The sentences are written and can be read aloud.
+- **Lending a hand.** Seven people ask for something: tools, thread compound, spare parts. A yellow label shows where it stands and how far it is, at the edge of the picture with an arrow when one looks elsewhere, and a yellow dot shows it on the map. After that the label leads to the person. Whoever gets it says thank you, explains what it is for, and looks it over.
+
+| Place | Thing | For |
+|---|---|---|
+| Land | toolbox beside mud pump 1 | rig mechanic |
+| Land | bucket of thread compound in the doghouse | floorhand |
+| Land | box of spare parts behind the mud pumps | rig electrician |
+| Jack-up | bucket at the edge of the drill floor | floorhand |
+| Jack-up | toolbox in the pump room | rig mechanic |
+| Platform | toolbox near the stairs of the process deck | platform mechanic |
+| Platform | box of spare parts outside the switch room | instrument technician |
+
+**What does not go together**
+
+- A ladder and a machine need free hands: one is told so.
+- A door can be opened with a toolbox or a bucket in the left hand. With the box in both hands one is told to put it down first. No box has to be carried through a door.
+- When a lesson, a tour or the view from above begins, the thing stands on the floor where the player stood.
+
+**What was reused.** Reaching and gripping of 1h.4 (`src/people/acts.js`), solid things of 1h.1 (`src/nav/bodies.js`), the button and the way to a place of 1h.5b and 1h.5c, the voice of 1h.8. New:
+
+| New | Task |
+|---|---|
+| `src/hands/loads.js` | the things, where they stand, how they are lifted; no picture, no page |
+| `src/scene/loads.js` | their shapes, made in code, no new model file |
+| `src/people/heed.js` | how somebody turns to the player and back to work |
+| `src/app/loadHand.js`, `src/app/meeting.js` | what is offered, the hands and the view; the talk and the errand |
+| `src/i18n/locales/*/talk.json` | what people say, English and Russian |
+| `test/loads.test.js`, `tools/check_loads.cjs` | all of it by rule and in a browser with stick and keys |
+
+**Cost.** No new file and no texture. The three things have 284, 970 and 812 triangles, one draw call each, the bucket two; beyond 45 m they are not drawn.
+
+![On land and at sea](modern-1h/1h5d-carry.jpg)
+![Phone](modern-1h/1h5d-phone.jpg)
+
+**Not done here:** the crew does not carry anything yet and does not talk among themselves (1h.5e). The sentences are general teaching texts, not a dialogue with a machine that understands questions; for questions there is the assistant of 1h.8. No weights and no rule for lifting by hand. ILLUSTRATIVE (Class C).
+
+**Checked.** By programs, not on a phone.
+
+| Check | Result |
+|---|---|
+| `npm test` | 1716 passed in 57 files |
+| `check_loads.cjs`: phone Russian, desktop English on the tier `minimal` | 420 checks in 2 runs, all passed |
+| Everything else in a browser | 586 checks in 20 runs, all passed: machines, desk, radio and control unit, doors, ladders, voice, sea, exercises, start, geology, languages, traffic. `check_traffic.cjs` counted three loads on the platform; it now also expects the two things one can carry |
+| Add-on (the game) | 173 passed; the game still adds 1474.0 kB and nothing of it is in the normal build |
+| Size | web build 40.96 → 41.00 MB, no new model or picture file |
