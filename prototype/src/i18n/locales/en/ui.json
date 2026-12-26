@@ -209,7 +209,9 @@
   "on": "On foot",
   "off": "Fly",
   "first": "First person",
-  "third": "Third person"
+  "third": "Third person",
+  "car": "The vehicle waits for you. Step aside.",
+  "load": "A load hangs above you. Step aside."
  },
  "fly": {
   "touch": "Turn the view with one finger, zoom with two. Tap any equipment.",

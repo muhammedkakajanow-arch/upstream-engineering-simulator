@@ -16,12 +16,13 @@
 import * as THREE from 'three';
 import { buildInstancedDetails } from './details.js';
 import { PROP_PLACEMENTS } from './props.js';
-import { createMarkings } from './markings.js';
+import { createMarkings, signPosts } from './markings.js';
 import { applyWorldFx, createPoolTexture } from './worldFx.js';
 import { createTerrain, terrainHeight } from './terrain.js';
 import { createSmoke, createGlow, createBeams, createWater, createWindsock } from './effects.js';
 import { createCrew } from './crew.js';
 import { createVehicles, wheelTracks } from './vehicles.js';
+import { createTraffic, drillString } from '../nav/traffic.js';
 import { createSubsurface, WELL_VIEW } from './subsurface.js';
 import { createPumpSection, PUMP_VIEW } from './pumpSection.js';
 import { createConsole } from './console.js';
@@ -58,7 +59,7 @@ export function createOnshoreWorld(shell, { files, tracker }) {
   let hoist = null, flow = null, machines = null; // ropes and pipe, markers, moving parts of the machines
   const wireMat = new THREE.MeshStandardMaterial({ color: 0x3a3b3d, metalness: 0.9, roughness: 0.45 });
   const moving = { rotary: [], shaker: [] };
-  const site = { layout: null, nav: null, smoke: null, glow: null, water: null, sock: null, crew: null, vehicles: null, well: null, pump: null, dust: null, console: null, far: null, farLoose: null };
+  const site = { layout: null, nav: null, smoke: null, glow: null, water: null, sock: null, crew: null, vehicles: null, traffic: null, well: null, pump: null, dust: null, console: null, far: null, farLoose: null };
 
   // ------------------------------------------------------------ loading (1e.1)
   // 1. the rig itself; as soon as it stands, the scene is usable. 2. in the background: the site,
@@ -260,6 +261,10 @@ export function createOnshoreWorld(shell, { files, tracker }) {
     applyWorldFx(site.crew.material);
     site.vehicles = createVehicles(kits, L, { shadows, groundAt: (x, z) => floorAt(site.nav, x, z, 0.25, 0.4, 0.4) || 0 });
     part.add(site.crew.group, site.vehicles.group);
+    // people, vehicles and the player go around each other (1h.1); drill string and sign posts are not in the walking grid
+    site.traffic = createTraffic({ grid: site.nav, people: site.crew.people, vehicles: site.vehicles.list, things: [drillString(layout.floorY), ...signPosts()] });
+    site.crew.guided = true;
+    director.setBodies(site.traffic.bodies);
     diag.crew = CREW.length;
   }
 
@@ -363,7 +368,8 @@ export function createOnshoreWorld(shell, { files, tracker }) {
   function after(view, frameDt) {
     const flowFrac = Math.min(view.flowInGpm / 480, 1), flowing = flowFrac > 0.01, underground = shell.underground;
     if (site.ready && !underground) {
-      const w = director.mode === 'walk' && director.third ? director.walker : null;
+      const walker = director.mode === 'walk' ? director.walker : null, w = director.third ? walker : null;
+      site.traffic.step(frameDt, walker);
       site.crew.update(clock, frameDt, w ? { x: w.x, y: w.eyeY - 1.68, z: w.z, yaw: w.yaw + Math.PI, stride: w.stride, moving: w.moving } : null, camera.position);
       site.vehicles.update(frameDt);
       site.vehicles.list.forEach((v, i) => {
@@ -397,7 +403,7 @@ export function createOnshoreWorld(shell, { files, tracker }) {
     areas: ['hs-mast', 'hs-camp'],
     get people() { return site.crew ? site.crew.people : null; },
     crewAt(id) { const c = site.crew && site.crew.people.find((p) => p.id === id); return c ? [c.pos.x, c.pos.y + 2.15, c.pos.z] : null; },
-    get nav() { return site.nav; }, get equipment() { return equipment; },
+    get nav() { return site.nav; }, get equipment() { return equipment; }, get traffic() { return site.traffic; },
     /** Training on the detailed machines: load the models, start, feed { moves, effects }, stop. */
     ops: {
       load: (ids) => Promise.all(ids.map((id) => equipment.load(id))),

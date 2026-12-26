@@ -88,6 +88,15 @@ export function createAmbience(win = window) {
       }
       return on;
     },
+    /** A short horn of a vehicle that waits, so many metres away. */
+    horn(metres) {
+      if (!on || !ctx) return;
+      const t = ctx.currentTime, g = ctx.createGain(), v = 0.16 * loudness(metres, 12);
+      g.gain.setValueAtTime(0.0001, t);
+      for (const [a, b] of [[0, 0.16], [0.28, 0.62]]) { g.gain.setTargetAtTime(v, t + a, 0.012); g.gain.setTargetAtTime(0.0001, t + b, 0.03); }
+      g.connect(nodes.master);
+      for (const f of [392, 494]) { const o = ctx.createOscillator(); o.type = 'triangle'; o.frequency.value = f; o.connect(g); o.start(t); o.stop(t + 0.9); }
+    },
     /** s: { pos: [x, y, z], strokes, stride, walking, underground (or under water), sea: height of the sea or null, machines: { gens, pumps }, where the diesels and mud pumps stand (null: none) } */
     update(s) {
       if (!on || !ctx) return;

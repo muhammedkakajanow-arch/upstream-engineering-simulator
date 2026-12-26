@@ -12,6 +12,7 @@ import { createCranes } from './cranes.js';
 import { restCranes } from './lifting.js';
 import { CREW_PLATFORM } from '../../learn/crewCatalogue.js';
 import { decodeNavGrid, floorAt } from '../../nav/navGrid.js';
+import { createTraffic } from '../../nav/traffic.js';
 import { PLATFORM_AT, PLATFORM_AREA } from './layout.js';
 
 const [AX, , AZ] = PLATFORM_AT;
@@ -59,7 +60,7 @@ export function createPlatform(shell, { files, kits }) {
   surface.add(group);
   dry.add(near); // what only counts when one is there
   const text = (buf) => JSON.parse(new TextDecoder().decode(buf));
-  let layout = null, nav = null, crew = null, cranes = null, sock = null, smoke = null, glow = null, beams = null, flame = null, lamps = [], here = false, under = false, built = false, ready = false;
+  let layout = null, nav = null, crew = null, traffic = null, cranes = null, sock = null, smoke = null, glow = null, beams = null, flame = null, lamps = [], here = false, under = false, built = false, ready = false;
 
   /** here: the visitor is on this installation; under: the camera is in the water. */
   function show(isHere, isUnder) {
@@ -108,6 +109,8 @@ export function createPlatform(shell, { files, kits }) {
     diag.platform = { kit: own.stats, shared: shared.stats, fittings: fittings.stats };
     await yieldNow();
     crew = createCrew(figures, layout.crewPivots, CREW_PLATFORM, { shadows: tier.shadows !== 'off' });
+    traffic = createTraffic({ grid: nav, people: crew.people, origin: [AX, AZ] });
+    crew.guided = true;
     sock = createWindsock(layout.windsock);
     near.add(crew.group, sock.mesh);
     if (tier.puffs > 0) { smoke = createSmoke(layout.smoke.map((p, i) => ({ pos: toWorld(p), size: 0.8, rise: 1.1 + i * 0.15 })), tier.puffs); near.add(smoke.mesh); }
@@ -153,7 +156,7 @@ export function createPlatform(shell, { files, kits }) {
     get cranes() { return cranes; }, get craneList() { return layout.cranes; },
     /** The cranes stand still until something else moves them. */
     rest(clock) { if (built && !under) restCranes(cranes, layout.cranes, clock); },
-    get ready() { return ready; }, get nav() { return nav; }, get lamps() { return { lamps, area: PLATFORM_AREA }; },
+    get ready() { return ready; }, get nav() { return nav; }, get traffic() { return traffic; }, get lamps() { return { lamps, area: PLATFORM_AREA }; },
     clearAt: (x, y, z) => floorAt(nav, x, z, y - 1.4, 1.6, 9) !== null,
     /** Where the people stand in the world. */
     get people() { return crew ? crew.people.map((p) => ({ id: p.id, pos: { x: p.pos.x + AX, y: p.pos.y, z: p.pos.z + AZ } })) : null; },
@@ -170,7 +173,9 @@ export function createPlatform(shell, { files, kits }) {
       if (!built || under) return;
       glow.uniforms.time.value = flame.uniforms.time.value = clock;
       if (!here) return;
-      const w = director.mode === 'walk' && director.third ? director.walker : null;
+      const walker = director.mode === 'walk' ? director.walker : null, w = director.third ? walker : null;
+      traffic.refresh(); // a lesson may lead some of them
+      traffic.step(dt, walker);
       eye.copy(camera.position).sub(group.position);
       crew.update(clock, dt, w ? { x: w.x - AX, y: w.eyeY - 1.68, z: w.z - AZ, yaw: w.yaw + Math.PI, stride: w.stride, moving: w.moving } : null, eye);
       sock.update(clock);

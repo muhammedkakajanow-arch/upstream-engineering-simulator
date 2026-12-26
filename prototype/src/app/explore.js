@@ -1027,6 +1027,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
         const n = findNear();
         if (n !== S.near) { S.near = n; $('xInspect').hidden = !n; if (n) $('xInspect').lastChild.textContent = n.label; }
         drawMap(false);
+        heed();
       } else if (S.near) { S.near = null; $('xInspect').hidden = true; }
       const c = director.controls.object.position;
       ambience.update({ pos: c.toArray(), strokes: s.strokes, stride: director.walker ? director.walker.stride : 0, walking: director.mode === 'walk' && director.walker.moving, underground: scene.underground || scene.diving, sea: content.sea === undefined ? null : content.sea, machines: content.machines });
@@ -1041,6 +1042,17 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
       const pose = scene.pumpRun.pose;
       if (pose && S.pumpStage && pose.stage !== S.pumpWas) { S.pumpWas = pose.stage; S.pumpStage.firstChild.textContent = ui('pump.now', { stage: STAGES[pose.stage].title.toLowerCase() }); S.pumpStage.lastChild.textContent = STAGES[pose.stage].text; }
     }
+  }
+  /** On foot: a vehicle that has to wait for the walker sounds its horn, and nobody stands below a load. */
+  function heed() {
+    const T = scene.traffic, w = director.walker;
+    if (!T || !w) return;
+    const v = T.waiting, load = T.bodies.above(w.x, w.y, w.z), now = load ? 'walk.load' : v && v.seconds > 1.2 ? 'walk.car' : '';
+    if (now && now !== S.heed) {
+      toast(ui(now));
+      if (!load) { const b = T.bodies.get(v.id); ambience.horn(Math.hypot(b.x - w.x, b.z - w.z)); }
+    }
+    S.heed = now;
   }
   /** Everything on the screen again, in the language that was just chosen. */
   function redraw() {

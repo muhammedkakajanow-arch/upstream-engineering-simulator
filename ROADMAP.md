@@ -123,6 +123,35 @@ One item per PR; a green PR may be merged into `develop` and the next item start
 - [x] 1g.6b Offshore learning: guided tours, find the equipment, self-check with offshore questions, start page.
 - [x] 1g.7 Geology below the sea floor through the shared model, phone sizes, memory, APK size, regression, final report (section 10 of the architecture document). Frame rate on a real phone stays in 1b.6.
 
+## Stage 1h — Modernization of the existing simulator (presentation and isolated prototype models; Gate A not required)
+
+Owner authorization: 26 Dec 2026, «MASTER MODERNIZATION DIRECTIVE — Human Realism, Physical Interaction, Offshore Drilling Integration, Geology, Equipment, Voice Assistant and YAZ Energy Branding» (Project Owner in Claude chat).
+Improves what exists; no replacement application, no second system beside a working one. Everything stays illustrative (Class C).
+It does **not** approve Stage 2, Gate A or any ADR, and it does not change the architecture, story, saves or modes of OUTBREAK.
+One item per PR; a green PR may be merged into `develop` and the next item started without asking. Audit, baseline and results: `prototype/docs/MODERNIZATION-1h.md`.
+
+Priority 1 — fundamental defects
+- [x] 1h.1 Collision: player, people, vehicles, loads on a crane and small things that were not in the walking grid; vehicles stop, people go around.
+- [ ] 1h.2 Geology that is easy to find and visible in the main simulator, onshore and offshore; block and wellbore cutaway clearly told apart.
+- [ ] 1h.3 Jack-up beside the fixed platform: cantilever over the platform, drilling package and string in line with the selected well slot; positioning exercise.
+
+Priority 2 — physical interaction
+- [ ] 1h.4 Hands-on operation: reach, press, turn and pull; portable control unit and radio in the hand; the machine models of `src/ops` answer.
+
+Priority 3 — human realism
+- [ ] 1h.5 People with a skeleton: bodies, faces, hands, workwear and PPE; walking, stairs, ladders and work without sliding.
+- [ ] 1h.6 The player's own figure from the owner's photographs. Waits for the photographs; they stay private and never enter the repository.
+
+Priority 4 — equipment
+- [ ] 1h.7 Equipment and instruments in coherent groups after a gap list: hoisting and pipe handling, fluids, well control, power, production, safety; new exercises.
+
+Priority 5 — voice
+- [ ] 1h.8 Voice assistant: explains what is on the screen, answers prepared questions, understands a set of spoken commands, guides exercises; free and on the device.
+
+Priority 6 — graphics and identity
+- [ ] 1h.9 Materials, light, water, weathering and interiors of all worlds within the phone budget.
+- [ ] 1h.10 "YAZ Energy" as plain lettering on the start, training and result screens. No invented logo, no claim of approval.
+
 ## Stage 2 — Kernel foundation (needs Gate A: ADR-03, 06, 09, 13, 14, 15)
 
 - [ ] Kernel state store, command gateway, fixed-step scheduler, event log, units dictionary.

@@ -37,6 +37,7 @@ export function createCameraDirector(camera, canvas, place = ONSHORE_PLACE) {
   let mode = 'orbit';
   let flight = null;
   let grid = null;
+  let bodies = null; // people, vehicles and loads that are in the way (./bodies.js)
   let walker = null;
   let third = false;
   let underground = false;
@@ -122,6 +123,9 @@ export function createCameraDirector(camera, canvas, place = ONSHORE_PLACE) {
     controls.update();
   }
 
+  /** Room for the camera behind the shoulder: not in a wall, not in a vehicle. */
+  const roomFor = (x, y, z) => { const c = api.clearAt(x, y, z) && bodies ? bodies.hit(x, y - 0.2, z, 0.25, 0.4, 'player') : null; return c ? c.body.kind === 'person' : api.clearAt(x, y, z); };
+
   function update(dt) {
     const k = 1 - Math.exp(-dt * 7);
     if (Math.abs(inset.x - inset.tx) > 0.4 || Math.abs(inset.y - inset.ty) > 0.4) {
@@ -133,7 +137,7 @@ export function createCameraDirector(camera, canvas, place = ONSHORE_PLACE) {
     }
     if (mode === 'walk') {
       // on a ladder something else moves the walker (climb.js); without a ride nothing is different
-      if (walker.ride) walker.ride.step(input, grid, dt); else stepWalker(walker, input, grid, dt);
+      if (walker.ride) walker.ride.step(input, grid, dt); else stepWalker(walker, input, grid, dt, bodies);
       const cp = Math.cos(walker.pitch);
       const d = v.set(-Math.sin(walker.yaw) * cp, Math.sin(walker.pitch), -Math.cos(walker.yaw) * cp);
       const want = third ? (walker.ride ? walker.ride.arm : 3.1) : 0;
@@ -144,7 +148,7 @@ export function createCameraDirector(camera, canvas, place = ONSHORE_PLACE) {
         const side = 0.42 * (armLength / 3.1);
         const cx = Math.cos(walker.yaw) * side, cz = -Math.sin(walker.yaw) * side;
         let L = armLength;
-        for (; L > 0.7; L -= 0.35) if (api.clearAt(walker.x + cx - d.x * L, walker.eyeY + 0.25 - d.y * L, walker.z + cz - d.z * L)) break;
+        for (; L > 0.7; L -= 0.35) if (roomFor(walker.x + cx - d.x * L, walker.eyeY + 0.25 - d.y * L, walker.z + cz - d.z * L)) break;
         camera.position.set(walker.x + cx - d.x * L, Math.max(walker.y + 0.35, walker.eyeY + 0.25 - d.y * L), walker.z + cz - d.z * L);
       }
       camera.lookAt(q.copy(camera.position).add(d));
@@ -191,6 +195,8 @@ export function createCameraDirector(camera, canvas, place = ONSHORE_PLACE) {
     get walker() { return walker; },
     get third() { return third; },
     setGrid(g) { grid = g; },
+    /** People, vehicles and loads the walker cannot pass through; null: only what is built. */
+    setBodies(b) { bodies = b; },
     /** The camera belongs to another environment now. */
     setPlace(p) { place = { ...ONSHORE_PLACE, ...p }; if (!underground) { controls.maxDistance = place.far; controls.maxPolarAngle = place.polar || LOW; } },
     get place() { return place; },

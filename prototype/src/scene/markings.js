@@ -47,6 +47,9 @@ export const PLATES = [
   { id: 'sign_helmet', key: 'helmet', pos: [5.6, 1.45, -18.5], yaw: Math.PI, w: 1.2, h: 0.7, style: 'mandatory', post: true },
 ];
 
+/** The signs that stand on a post, as something one cannot walk through (../nav/bodies.js). */
+export const signPosts = () => PLATES.filter((p) => p.post).map((p) => ({ x: p.pos[0], y: 0, z: p.pos[2], hx: p.w / 2, hz: 0.06, yaw: p.yaw, h: p.pos[1] + p.h / 2 }));
+
 const ATLAS = 1024;
 const CELL_W = 256;
 const CELL_H = 144;
