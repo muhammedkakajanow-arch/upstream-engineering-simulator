@@ -157,6 +157,24 @@ describe('camera behind the shoulder', () => {
   });
 });
 
+describe('camera behind somebody in a room', () => {
+  const canvas = () => ({ style: {}, addEventListener() {}, removeEventListener() {}, setPointerCapture() {}, getRootNode: () => canvas(), clientWidth: 400, clientHeight: 700 });
+  it("stays inside the driller's cabin, wherever one looks, and still shows more than the neck", () => {
+    const camera = new THREE.PerspectiveCamera(), d = createCameraDirector(camera, canvas()), [room] = d.place.rooms;
+    d.setGrid(nav);
+    d.clearAt = (x, y, z) => floorAt(nav, x, z, y - 1.4, 1.6, 9) !== null;
+    d.setThird(true);
+    expect(d.enterWalk({ x: -4.46, y: 7.07, z: 4.57, yaw: 0, faceItem: true })).toBe(true);
+    for (let yaw = -3; yaw < 3.1; yaw += 0.3) for (const pitch of [-0.9, -0.3, 0.2]) {
+      Object.assign(d.walker, { yaw, pitch });
+      for (let i = 0; i < 90; i++) d.update(1 / 60);
+      const p = camera.position, w = d.walker;
+      expect(p.x > room.x[0] && p.x < room.x[1] && p.z > room.z[0] && p.z < room.z[1] && p.y < room.y[1], `${yaw} ${pitch}: ${p.toArray()}`).toBe(true);
+      if (Math.abs(yaw + Math.PI / 2) < 1) expect(Math.hypot(p.x - w.x, p.y - w.eyeY, p.z - w.z), `${yaw} ${pitch}`).toBeGreaterThan(0.8);
+    }
+  });
+});
+
 describe('picking and framing', () => {
   const by = (id) => HOTSPOTS.find((h) => h.id === id);
   const surface = HOTSPOTS.filter((h) => !h.underground);

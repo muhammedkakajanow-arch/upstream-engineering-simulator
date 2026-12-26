@@ -18,7 +18,10 @@ const REACH = { minX: -120, maxX: 130, minZ: -90, maxZ: 170, minY: -34, maxY: 50
  * ground or water under the camera. ceiling: the camera stays below this height (under water);
  * polar: the largest angle from the zenith, more than a right angle where one may look up from below.
  */
-export const ONSHORE_PLACE = { overview: OVERVIEW, portrait: OVERVIEW_PORTRAIT, startWalk: START_WALK, reach: REACH, floor: 0, far: 260, shadow: { half: 70, x: 0, y: 0, z: 4 }, heightAt: () => 0 };
+/** Rooms with walls and a ceiling, inside: the camera behind somebody who is in there stays in there. The driller's cabin is the same on both rigs. */
+const ROOMS = [{ x: [-5.97, -3.53], y: [7.05, 9.69], z: [3.03, 6.17] }];
+const within = (r, x, y, z, m) => x > r.x[0] + m && x < r.x[1] - m && z > r.z[0] + m && z < r.z[1] - m && y > r.y[0] - 0.1 && y < r.y[1];
+export const ONSHORE_PLACE = { rooms: ROOMS, overview: OVERVIEW, portrait: OVERVIEW_PORTRAIT, startWalk: START_WALK, reach: REACH, floor: 0, far: 260, shadow: { half: 70, x: 0, y: 0, z: 4 }, heightAt: () => 0 };
 
 const LOW = Math.PI * 0.488; // the camera stays a little above its target
 const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
@@ -169,9 +172,11 @@ export function createCameraDirector(camera, canvas, place = ONSHORE_PLACE) {
         const height = (l) => Math.max((walker.ride || !grid ? walker.y : groundBehind(grid, walker, sx, sz, l)) + 0.35, walker.eyeY + 0.25 - d.y * l);
         // between two floors there is no room for a camera in the upper one
         const inFloor = (x, y, z) => !walker.ride && grid && floorAt(grid, x, z, y, 0.3, 0.1) !== null;
+        const room = place.rooms.find((r) => within(r, walker.x, walker.y + 0.1, walker.z, 0));
+        const at = (l) => [walker.x + cx - d.x * l, room ? Math.min(height(l), room.y[1] - 0.2) : height(l), walker.z + cz - d.z * l];
         let L = armLength;
-        for (; L > 0.7; L -= 0.35) { const x = walker.x + cx - d.x * L, y = height(L), z = walker.z + cz - d.z * L; if (roomFor(x, y, z) && !inFloor(x, y, z)) break; }
-        camera.position.set(walker.x + cx - d.x * L, height(L), walker.z + cz - d.z * L);
+        for (; L > 0.7; L -= room ? 0.1 : 0.35) { const p = at(L); if (room ? within(room, ...p, 0.2) : roomFor(...p) && !inFloor(...p)) break; }
+        camera.position.set(...at(L));
       }
       camera.lookAt(q.copy(camera.position).add(d));
       return;
@@ -224,7 +229,7 @@ export function createCameraDirector(camera, canvas, place = ONSHORE_PLACE) {
     get place() { return place; },
     setThird(on) { third = Boolean(on); },
     /** First person: how far the head is from where it is when one stands upright, [x, y, z] in metres, or null. */
-    setLean(d) { lean = d; },
+    setLean(d) { lean = d; }, get leaning() { return leaning; },
     /** limits of a stage without a site: { minY, near, far, side: largest angle to the left and right, polar: [least, largest] } */
     setUnderground(on, { minY = ONSHORE_PLACE.reach.minY, near = 2.2, far = 260, side = Infinity, polar = [0, Math.PI * 0.62] } = {}) {
       underground = Boolean(on);

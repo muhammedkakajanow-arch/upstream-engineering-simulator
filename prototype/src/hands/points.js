@@ -14,12 +14,13 @@
 // back     true: the part of the machine goes the other way when its value rises (closed = 1)
 // behind   field of the machine view that must be true before a hand gets there; opener: the point that makes it so
 // side     1 right hand, 0 left hand
+// weight   the higher, the earlier it is offered among its neighbours
 // keep     the hand stays on the lever until it is needed elsewhere or the person walks
 // far      how far in front of it one stands, m
 /** The control panel in the driller's cabin (equipment/driller_desk): the left hand has pumps, brake and slips, the right one the lever and the top drive. */
 const DESK = [
-  { id: 'lever', move: 'lever', how: 'lever', tip: [0, 0.123, 0], side: 1, control: 'lever', keep: true },
-  { id: 'brake', move: 'brake', how: 'lever', tip: [0, 0.151, 0], bar: [0, 0, 1], side: 0, control: 'brake' },
+  { id: 'lever', move: 'lever', how: 'lever', tip: [0, 0.123, 0], side: 1, control: 'lever', keep: true, weight: 0.3 },
+  { id: 'brake', move: 'brake', how: 'lever', tip: [0, 0.151, 0], bar: [0, 0, 1], side: 0, control: 'brake', weight: 0.3 },
   { id: 'slips', move: 'slips', how: 'knob', deep: 0.024, side: 0, control: 'slips' },
   { id: 'connection', move: 'connection', how: 'knob', deep: 0.024, side: 1, control: 'connection' },
   { id: 'pumps_start', move: 'pumps_start', how: 'press', deep: 0.017, side: 0, cmd: 'start' },
@@ -29,8 +30,8 @@ const DESK = [
   { id: 'drive_stop', move: 'drive_stop', how: 'press', deep: 0.034, side: 1, cmd: 'stopRotation' },
   { id: 'drive_rate', move: 'drive_rate', how: 'knob', deep: 0.024, side: 1, control: 'rpm' },
 ].map((p) => ({ ...p, model: 'driller_desk' }));
-/** At the desk one stands still and looks ahead: `square` the body does not turn to each control, glance: how far (0..1) the eyes go down to it. */
-const AT_DESK = { begin: { at: [-4.62, 7.07, 4.57], yaw: -Math.PI / 2, pitch: -0.62 }, near: 1.5, from: [-1, 0, 0], square: true, glance: 0.92 };
+/** At the desk one stands in one place in front of the whole panel (`square`): the body does not turn to each control, the eyes only a little. */
+const AT_DESK = { begin: { at: [-4.46, 7.07, 4.57], yaw: -Math.PI / 2, pitch: -0.9 }, near: 1.5, from: [-1, 0, 0], square: true };
 export const HANDS = {
   mudPump: {
     /** One place for every machine of this kind, by the number of the machine: where one begins to work. */

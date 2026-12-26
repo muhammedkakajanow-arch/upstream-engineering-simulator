@@ -92,7 +92,7 @@ describe('the view under random use', () => {
         setLang(any(LANGS).id, { persist: false });
         v = trainingView(t);
         expect(flaws(v, `${m.id}.${l.id}`)).toEqual([]);
-        expect(Object.entries(v.scene.moves).filter(([name, x]) => typeof x !== 'number' || (!/drive|quill|drum/.test(name) && (x < 0 || x > 1)))).toEqual([]);
+        expect(Object.entries(v.scene.moves).filter(([name, x]) => typeof x !== 'number' || (name === 'lever' ? Math.abs(x) > 1 : !/^(drive|quill|drum)$/.test(name) && (x < 0 || x > 1)))).toEqual([]);
       }
       seen[m.id] = Object.assign(seen[m.id] || {}, t.seen); wrong[m.id] = Object.assign(wrong[m.id] || {}, t.harm);
     }
@@ -102,7 +102,7 @@ describe('the view under random use', () => {
   it('gives each module the moves of its 3D model', () => {
     const want = {
       mudPump: ['suction_valve', 'discharge_valve', 'bleed_valve', 'relief', 'needle', 'drive', 'cover', 'lamp', 'rate'], tanks: ['tank1_suction', 'tank2_suction', 'tank3_suction', 'equalizer12', 'equalizer23', 'agitator1', 'agitator2', 'agitator3'],
-      shaker: ['deck', 'tilt', 'feed_gate'], hoist: ['drum', 'brake', 'block', 'quill', 'slips'], bop: ['annular', 'ram_pipe', 'ram_blind'], crane: ['slew', 'reach', 'hook'], jackup: ['away', 'hull', 'legs', 'reach', 'side'],
+      shaker: ['deck', 'tilt', 'feed_gate'], hoist: ['drum', 'brake', 'block', 'quill', 'slips', 'lever', 'slips_switch', 'connect_switch', 'drive_knob', 'drive_lamp'], bop: ['annular', 'ram_pipe', 'ram_blind'], crane: ['slew', 'reach', 'hook'], jackup: ['away', 'hull', 'legs', 'reach', 'side'],
     };
     for (const [id, names] of Object.entries(want)) { const m = MODULES.find((x) => x.id === id); expect(Object.keys(trainingView(createTraining(m, 'practice')).scene.moves).sort(), id).toEqual([...names].sort()); }
     const mv = (id) => Object.keys(trainingView(createTraining(MODULES.find((x) => x.id === id), 'practice')).scene.moves);
