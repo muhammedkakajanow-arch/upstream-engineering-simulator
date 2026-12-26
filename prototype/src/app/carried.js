@@ -11,6 +11,9 @@ import { clearWay, steer } from './byHand.js';
 const FAR = 9; // m: so far somebody goes back to the cabinet by himself
 const BESIDE = 0.9, DOWN = -0.5; // the view from behind while things are taken, as in ./byHand.js
 const LOOK_AT_UNIT = -1.02; // a glance at the unit after it was taken
+/** The view goes along with the hook when it leaves the middle of the picture by more than this (rad); not for a while (s) after the player looked around. */
+const FOLLOW = { yaw: 0.08, pitch: 0.08, wait: 4 };
+const over = (v, free) => Math.sign(v) * Math.max(0, Math.abs(v) - free);
 const flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const say2 = (key, p) => t('ui.hands.' + key, p);
 /** Keys on a computer, in the order of the levers. */
@@ -20,7 +23,7 @@ const KEY_OF = Object.fromEntries(Object.entries(KEYS).map(([k, [id, arg]]) => [
 export function createCarried({ scene, ambience, act, view, wanted, walking, say, speak, touch }) {
   const bar = document.getElementById('handBar'), director = scene.director;
   let on = null, def = null, kit = createKit(), go = null; // go: on the way to the cabinet, and what to do there
-  let lever = 'hoist', radioOpen = false, drawn = null, parts = [], glance = 0, aside = false, told = false, warned = false, offer = { goal: null };
+  let lever = 'hoist', radioOpen = false, drawn = null, parts = [], glance = 0, aside = false, told = false, warned = false, eyes = null, clear = { yaw: 0, pitch: 0 }, offer = { goal: null };
   const spot = () => ({ ...def.begin });
   const control = (v, cmd) => v.controls.find((c) => c.enabled !== false && c.actions.some((a) => a.cmd === cmd));
   const near = () => atCabinet(on.module, director.walker);
@@ -33,6 +36,7 @@ export function createCarried({ scene, ambience, act, view, wanted, walking, say
     drawn = null;
     radioOpen = told = warned = aside = false;
     glance = 0;
+    eyes = null;
     const w = director.mode === 'walk' ? director.walker : null;
     if (!w || Math.abs(w.y - def.begin.y) > 0.3 || flat(w, def.begin) > def.near) director.enterWalk({ ...spot(), faceItem: true });
     walking();
@@ -159,6 +163,7 @@ export function createCarried({ scene, ambience, act, view, wanted, walking, say
     const key = JSON.stringify([shape, v.controls.map((c) => c.id + c.name)]);
     if (key !== drawn) { drawn = key; build(shape); }
     for (const p of parts) p.update(v, hint, p.el);
+    look();
   }
 
   // ------------------------------------------------------------ every picture
@@ -201,22 +206,49 @@ export function createCarried({ scene, ambience, act, view, wanted, walking, say
       if (e === 'done' && kit.unit && !told) { told = true; say(say2('latched')); }
     }
     // nobody works a crane from below its load
-    const over = kit.unit && overhead();
-    if (over && !warned) { warn(); if (v && v.can.act && !v.machine.still) act('halt'); }
-    warned = over;
+    const below = kit.unit && overhead();
+    if (below && !warned) { warn(); if (v && v.can.act && !v.machine.still) act('halt'); }
+    warned = below;
     if (Math.hypot(input.forward, input.right) > 0.3 && !go) { glance = 0; aside = false; } // the player walks by himself
-    const toHook = go ? !go.job : !aside;
-    if ((glance > 0 || toHook && go) && !kit.job && !(go && go.job)) { // first at the unit, then beside the cabinet and at the hook
-      const hook = toHook && scene.ops.anchor(on.module, 'hook');
+    const up = go ? !go.job : !aside;
+    if ((glance > 0 || up && go) && !kit.job && !(go && go.job)) { // first at the unit, then beside the cabinet and at the hook
+      const hook = up && toHook(w);
       glance -= dt;
-      if (hook) w.yaw = turnTo(w.yaw, Math.atan2(-(hook[0] - w.x), -(hook[2] - w.z)), dt, 2.2);
-      w.pitch += ((hook ? Math.atan2(hook[1] - w.eyeY, Math.hypot(hook[0] - w.x, hook[2] - w.z)) * 0.8 : director.third ? DOWN : LOOK_AT_UNIT) - w.pitch) * (1 - Math.exp(-dt * 4));
+      if (hook) w.yaw = turnTo(w.yaw, hook[0], dt, 2.2);
+      w.pitch += ((hook ? hook[1] : director.third ? DOWN : LOOK_AT_UNIT) - w.pitch) * (1 - Math.exp(-dt * 4));
     }
+    follow(w, dt, kit.unit && !go && !kit.job && !aside && glance <= 0 && v && !v.machine.still && Math.hypot(input.forward, input.right) < 0.05);
     if (aside && glance <= 0 && !go && !kit.job) { aside = false; if (flat(w, def.outlook) > 0.4 && clearWay(scene.nav, w, [def.outlook.x, def.outlook.y, def.outlook.z])) go = { job: null, to: def.outlook, t: 0, last: Infinity, stuck: 0 }; else glance = 1.2; }
     const m = v ? v.machine : {}, levers = { slew: m.slewLever || 0, boom: m.boomLever || 0, hoist: m.hoistLever || 0, fast: Boolean(m.fast), stop: out.hands === 'stop' };
     const q = kitHands(kit, out.hands, { levers, lever, grips: (id) => { const g = C.grips(id); return g && g.hands; } });
     const g = atWork ? C.grips(out.hands === 'radio' ? 'radio' : 'unit') : null;
     C.pose({ pose: atWork ? 'work' : 'idle', ...q, look: g ? g.at : null, yaw: atWork ? def.begin.yaw + Math.PI : undefined, moves: Boolean(kit.job), unit: kit.unit, radio: kit.radio, levers });
+  }
+  /** Where to look so that the hook, or what hangs on it, stands in the free part of the picture: [yaw, pitch]. */
+  function toHook(w) {
+    const v = view(), q = scene.ops.anchor(on.module, v && v.machine.slung ? 'load' : 'hook');
+    return q && [Math.atan2(-(q[0] - w.x), -(q[2] - w.z)) + clear.yaw, Math.max(-1, Math.atan2(q[1] - w.eyeY, Math.hypot(q[0] - w.x, q[2] - w.z)) + clear.pitch)];
+  }
+  /** The free part lies between the lines of the lesson and the panel, beside or above it; as angles from the middle of the picture. */
+  function look() {
+    const box = (id) => { const e = document.getElementById(id); return e && !e.hidden ? e.getBoundingClientRect() : null; }, W = window.innerWidth, H = window.innerHeight;
+    const panel = box('handBar'), hud = box('taskHud'), dock = box('dock'), k = Math.tan((director.controls.object.fov * Math.PI) / 360) / (H / 2);
+    if (!panel || !panel.width) return;
+    const wide = panel.left > W * 0.45, x = wide ? panel.left / 2 : W / 2, y = ((hud ? hud.bottom : 0) + (wide ? (dock && dock.height ? dock.top : H) : panel.top)) / 2;
+    clear.yaw = Math.atan((x - W / 2) * k);
+    clear.pitch = Math.atan((y - H / 2) * k);
+  }
+  /** Who works the levers looks at the hook. Both thumbs are busy on a phone, so the view follows by itself. */
+  function follow(w, dt, now) {
+    if (!eyes) eyes = { yaw: w.yaw, pitch: w.pitch, wait: 0 };
+    eyes.wait = Math.abs(w.yaw - eyes.yaw) + Math.abs(w.pitch - eyes.pitch) > 1e-4 && now ? FOLLOW.wait : Math.max(0, eyes.wait - dt);
+    const to = now && !eyes.wait && toHook(w), k = 1 - Math.exp(-dt * 1.2);
+    if (to) {
+      w.yaw += over(Math.atan2(Math.sin(to[0] - w.yaw), Math.cos(to[0] - w.yaw)), FOLLOW.yaw) * k;
+      w.pitch += over(to[1] - w.pitch, FOLLOW.pitch) * k;
+    }
+    eyes.yaw = w.yaw;
+    eyes.pitch = w.pitch;
   }
   /** The eyes go to what is taken; the camera behind the player looks from the side. */
   function turnView(w, thing, dt) {

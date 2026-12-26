@@ -110,7 +110,9 @@ const ok = (name, cond, info) => { if (!cond) failed += 1; console.log((cond ? '
   ok('a finger turns the switch to the fast speed', await wait(() => window.__USE_APP.explore.training.view.machine.fast, 8000), (await state()).m);
   await free();
   await press('[data-lever="slew"][data-arg="1"]');
-  await p.waitForTimeout(900);
+  await p.waitForTimeout(6000);
+  const seen = await ev(() => { const s = window.__USE_APP.scene, c = s.director.controls.object, q = s.ops.anchor('crane', 'hook'), v = c.position.clone().set(...q).project(c), b = document.getElementById('handBar').getBoundingClientRect(); return { x: ((v.x + 1) / 2) * innerWidth, y: ((1 - v.y) / 2) * innerHeight, z: v.z, left: b.left, top: b.top }; });
+  ok('the view goes along, the hook stays beside or above the panel', seen.z < 1 && seen.x > 0 && seen.y > 0 && (seen.x < seen.left || seen.y < seen.top), seen);
   if (phone) await press('[data-press="halt"]'); else await p.keyboard.press('Space');
   ok('the red button brings the crane to a standstill', await wait(() => window.__USE_APP.explore.training.view.machine.still && window.__USE_APP.explore.training.view.machine.slewLever === 0, 15000), (await state()).m);
   await free();
