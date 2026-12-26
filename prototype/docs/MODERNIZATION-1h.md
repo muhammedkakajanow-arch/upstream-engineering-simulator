@@ -370,3 +370,39 @@ The player no longer wears the painted radio on the belt. There is one radio now
 
 The three that failed: in a narrow window with a mouse the task lay over the control unit (corrected); on the tier `minimal` the cabinet appeared only when the lesson began (corrected); one check asked too late whether a hand was on the button (the check was corrected, the program was right). All three were run again and passed. New: `tools/check_carry.cjs`.
 
+## 9. YAZ Energy, and the training report (1h.10)
+
+**The name** is plain lettering: the first word heavy, the second light. There is no logo; nobody has supplied one and none was invented.
+
+| Where | What one sees |
+|---|---|
+| Loading screen, start page | the lettering above the name of the application |
+| Header of the running simulator | on screens from 900 px width; on a phone the row of buttons leaves no room for it |
+| Every panel: equipment, exercises, geology, knowledge check, results, settings, console lesson | the lettering in the head of the panel, also on a phone |
+| Curves: the two screens in the driller's cabin, the logs of the well | small, in the corner |
+| Entrance of the site | one sign: "YAZ Energy, training rig site" |
+
+It stands on no machine and on no plate of a machine. A test looks after that. It says whose training application this is, not who built the equipment and not that anything has been approved.
+
+**The training report** is new: one page with the lessons completed in every exercise on land and at sea, and the last knowledge check of each. It opens from the start page, from the list of exercises and after a knowledge check. A line opens the exercise it is about. "Copy as text" puts the same report into the clipboard, to be passed on by hand.
+It is put together from the results the application already kept (`src/ops/progress.js`); new is only the last knowledge check (`use.quiz.last`). It asks for no name, stays on the device, and says that it is a self-check: no examination, no certificate, no permission to work.
+
+| New | Task |
+|---|---|
+| `src/ui/brand.js` | the lettering, for the page and for a canvas; one place for the spelling |
+| `src/learn/report.js`, `src/app/report.js` | the report as data and as text; the page |
+
+![Loading, start, exercises, report on the phone](modern-1h/1h10-phone.jpg)
+![Report, entrance, driller's cabin on a wide screen](modern-1h/1h10-wide.jpg)
+
+**Not done here:** a logo (waits for the owner's file). The deck at sea carries no lettering yet. The report has no date per lesson, because the application never kept one.
+
+**Checked.** By programs, not on a phone.
+
+| Check | Result |
+|---|---|
+| `npm test` | 1580 passed |
+| `check_explore.cjs`, phone Russian and desktop English | 46 checks each, all passed; three of them are about the report |
+| Languages (phone and desktop, land and sea), geology, training, startup, both environments | 326 checks in 10 runs. One failed at first: the list of activities on the start page now has the report, which that check did not know. The check was corrected and run again, 33 of 33 |
+| Add-on (the game): tests, separate edition | 173 passed; nothing of it in the normal build |
+| Size | `dist` 40.59 MB (40.58 MB before). The APK is measured by the CI job, not here |

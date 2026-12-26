@@ -2,6 +2,7 @@
 // and cuttings. Everything shown comes from src/geo (rocks, structures, well, bit); this module draws
 // the panel, sends the choices to the scene and moves the camera. ILLUSTRATIVE (Class C).
 // At sea (1g.7) it is the same block with water on top; texts under `geology.sea` take the place of those they replace.
+import { drawBrand } from '../ui/brand.js';
 import { h, icon } from '../ui/dom.js';
 import { t, has, getLang } from '../i18n/i18n.js';
 import { BLOCK, INTERVALS, TRACKS, UNITS, WELL_LENGTH, intervalAt, logAt, wellAt } from '../geo/model.js';
@@ -236,6 +237,7 @@ export function createGeologyUi({ scene, show, btn, voice, fade, enter, prepare,
       g.stroke();
       g.lineWidth = 1;
     });
+    drawBrand(g, W - 8, LOG_H - 8, 11, 'rgba(231,237,243,.72)');
   }
   function readouts(md) {
     const p = wellAt(md), i = intervalAt(md).i, deg = Math.round((p.inc * 180) / Math.PI);

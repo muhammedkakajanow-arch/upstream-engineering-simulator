@@ -72,7 +72,7 @@ describe('program files', () => {
   it('the page names its texts by key: no sentence is written into index.html', () => {
     const body = strip(readFileSync(root + 'index.html', 'utf8')).replace(/<(style|script)[\s\S]*?<\/\1>/g, '').split('<body')[1];
     const words = body.replace(/<[^>]*>/g, '\n').split('\n').map((x) => x.trim()).filter((x) => /[A-Za-z]{3,}/.test(x));
-    expect(words.filter((x) => !['Upstream Engineering Simulator', 'Land drilling rig', 'data-step="home">'].includes(x))).toEqual([]);
+    expect(words.filter((x) => !['Upstream Engineering Simulator', 'Land drilling rig', 'YAZ', 'Energy', 'data-step="home">'].includes(x))).toEqual([]);
   });
 });
 

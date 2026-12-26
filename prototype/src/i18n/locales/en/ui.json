@@ -389,5 +389,19 @@
    "attach": "Attach the load.",
    "detach": "Take off the slings."
   }
+ },
+ "report": {
+  "title": "Training report",
+  "homeText": "What you have done so far, on one page",
+  "lessons": "Lessons completed",
+  "lessonsDone": "lessons completed",
+  "of": "{n} of {total}",
+  "quiz": "Knowledge check",
+  "notYet": "not yet",
+  "empty": "Nothing here yet. Start with any exercise; the best result is kept.",
+  "copy": "Copy as text",
+  "copied": "The report has been copied.",
+  "copyFailed": "Copying does not work on this device.",
+  "note": "Kept only on this device. A self-check for yourself: no examination, no certificate, no permission to work. All models and values are illustrative (Class C)."
  }
 }

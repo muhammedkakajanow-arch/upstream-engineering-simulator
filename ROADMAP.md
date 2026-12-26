@@ -155,7 +155,7 @@ Priority 5 — voice
 
 Priority 6 — graphics and identity
 - [ ] 1h.9 Materials, light, water, weathering and interiors of all worlds within the phone budget.
-- [ ] 1h.10 "YAZ Energy" as plain lettering on the start, training and result screens. No invented logo, no claim of approval.
+- [x] 1h.10 "YAZ Energy" as plain lettering on the start, training and result screens; training report on one page. No invented logo, no claim of approval.
 
 ## Stage 2 — Kernel foundation (needs Gate A: ADR-03, 06, 09, 13, 14, 15)
 

@@ -57,7 +57,7 @@ export function loopSnapshot(v, strokes) {
   return { time: v.time, pumpOn: Boolean(m.pumpOn), targetSpm: m.targetSpm, spm: m.spm, flowInGpm: m.flowInGpm, flowOutGpm: m.flowOutGpm, sppPsi: m.sppPsi, pitBbl: m.pitBbl, strokes: Math.floor(strokes), strokesExact: strokes };
 }
 
-export function createTrainingUi({ scene, syncButtons, show, hide, hud, toast, ambience, touch, walking, layout, btn, voice, fade, goInside, enter, prepare, visit = () => {}, onLeave, openCutaway, reducedMotion, storage }) {
+export function createTrainingUi({ scene, syncButtons, show, hide, hud, toast, ambience, touch, walking, layout, btn, voice, fade, goInside, enter, prepare, visit = () => {}, onLeave, openCutaway, openReport, reducedMotion, storage }) {
   const $ = (id) => document.getElementById(id);
   const director = scene.director;
   const progress = createProgress(storage);
@@ -82,7 +82,7 @@ export function createTrainingUi({ scene, syncButtons, show, hide, hud, toast, a
     if (!module) {
       show('ops-menu', tr('kicker'), [h('h2', {}, tr('title')), h('p', { class: 'lead' }, tr('text')),
         h('div', { class: 'links' }, modulesOf(getEnvironment()).map((m) => { const v = moduleView(m), s = progress.summary(m); return h('button', { type: 'button', class: 'link', data: { module: m.id }, onclick: () => openMenu(m.id) }, icon('next'), h('span', {}, h('b', {}, v.title), v.purpose, h('small', {}, tr('doneOf', { n: s.done, total: s.count })))); })),
-        h('p', { class: 'note' }, t('ops.common.note') + ' ' + t('ops.common.selfCheck'))], [], () => openMenu());
+        h('p', { class: 'note' }, t('ops.common.note') + ' ' + t('ops.common.selfCheck'))], [btn(t('ui.report.title'), openReport, '', 'check')], () => openMenu());
       return;
     }
     const v = moduleView(module), canHands = machineOf(module.id, itemId || module.items[0]) >= 0;

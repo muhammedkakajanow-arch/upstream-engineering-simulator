@@ -135,7 +135,17 @@ const lang = process.argv[4] || 'en';
   s = await st();
   ok('the quiz ends with a full score', s.view === 'summary' && /10/.test(s.title), s);
   ok('the quiz mixes question kinds', kinds.size >= 3, [...kinds]);
-  await button('ui.close');
+
+  // the training report (1h.10): the result just reached is on it, under the name of the company
+  await button('ui.report.title');
+  const rep = await ev(() => { const T = window.__USE_APP.i18n.t, seen = (q) => { const e = document.querySelector(q); return Boolean(e && e.getClientRects().length); }, rows = [...document.querySelectorAll('.rep-row')], head = document.querySelector('.sheet header'), box = head.getBoundingClientRect();
+    return { view: window.__USE_APP.explore.state.view, brand: head.querySelector('.yaz').textContent, fits: [...head.children].every((c) => { const r = c.getBoundingClientRect(); return r.left >= box.left && r.right <= box.right; }), seen: seen('.sheet header .yaz'), rows: rows.length, lines: rows.every((r) => r.lastChild.getBoundingClientRect().width > 100),
+      quiz: rows.filter((r) => r.textContent.includes(T('ui.report.quiz'))).map((r) => r.querySelector('b').textContent), full: T('ui.report.of', { n: 10, total: 10 }), not: T('ui.report.notYet'), note: document.querySelector('#sheetBody .note').textContent === T('ui.report.note') }; });
+  ok('the report shows the knowledge check just done, and the other environment as not yet done', rep.view === 'report' && rep.rows > 8 && rep.lines && rep.quiz.join() === [rep.full, rep.not].join(), rep);
+  ok('YAZ Energy stands on it, and that it is only a self-check', rep.seen && rep.fits && rep.brand === 'YAZ Energy' && rep.note, rep);
+  await ev(() => document.querySelector('.rep button.rep-row').click());
+  ok('a line of the report opens its exercises', (await st()).view === 'ops-menu', await st());
+  await click('#sheetClose');
 
   // on foot
   await click('#xWalk');

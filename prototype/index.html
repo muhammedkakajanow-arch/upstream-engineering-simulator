@@ -11,6 +11,8 @@
       .boot-in { width: min(430px, 100%); padding: 24px max(20px, env(safe-area-inset-right, 0px)) 24px max(20px, env(safe-area-inset-left, 0px)); }
       .boot h1 { margin: 0 0 18px; font-size: 25px; line-height: 1.15; }
       .boot h2 { margin: 16px 0 4px; font-size: 18px; color: #ffb9ae; }
+      .yaz { font-weight: 400; letter-spacing: .02em; white-space: nowrap; } .yaz b { font-weight: 800; letter-spacing: .06em; }
+      .boot p.boot-yaz { margin: 0 0 22px; font-size: 21px; line-height: 1; }
       .boot-k { margin: 0; color: #3fd0ff; font-weight: 700; }
       .boot-bar { height: 8px; border-radius: 4px; background: #24313f; overflow: hidden; }
       .boot-bar i { display: block; height: 100%; width: 0; border-radius: 4px; background: #3fd0ff; }
@@ -22,6 +24,7 @@
     <!-- loading screen (src/ui/loadScreen.js); the small script below works before the application -->
     <section id="boot" class="boot" role="dialog" aria-modal="true" aria-labelledby="bootTitle">
       <div class="boot-in">
+        <p class="boot-yaz"><span class="yaz"><b>YAZ</b> Energy</span></p>
         <div class="boot-top"><p class="boot-k" data-only="onshore" data-t="boot.subtitle">Land drilling rig</p><p class="boot-k" data-only="offshore" data-t="boot.subtitleOffshore"></p><div id="bootLang"></div></div>
         <h1 id="bootTitle" data-t="boot.title">Upstream Engineering Simulator</h1>
         <div id="bootBar" class="boot-bar" role="progressbar" aria-labelledby="bootTitle" aria-valuemin="0" aria-valuemax="100"><i></i></div>
@@ -72,6 +75,7 @@
       <button id="xHome" class="round" type="button" data-t-label="ui.menu"></button>
       <button id="xEnv" class="env-chip" type="button"><span></span></button>
       <span class="spacer"></span>
+      <span class="yaz top-yaz"><b>YAZ</b> Energy</span>
       <button id="hotspotToggle" class="round" type="button" data-t-label="ui.aria.markers" aria-pressed="true" hidden></button>
       <button id="xSearch" class="round" type="button" data-t-label="ui.search"></button>
       <button id="xTime" class="round" type="button" data-t-label="ui.time.day"></button>
@@ -101,7 +105,7 @@
     <canvas id="miniMap" class="minimap" width="200" height="160" role="img" data-t-label="ui.aria.map"></canvas>
     <i class="crosshair" aria-hidden="true"></i>
     <section id="sheet" class="sheet" role="dialog" aria-labelledby="sheetKicker" hidden>
-      <header><p id="sheetKicker" class="kicker"></p><button id="sheetClose" class="round" type="button" data-t-label="ui.close"></button></header>
+      <header><p id="sheetKicker" class="kicker"></p><span class="yaz"><b>YAZ</b> Energy</span><button id="sheetClose" class="round" type="button" data-t-label="ui.close"></button></header>
       <div id="sheetBody" class="sheet-body"></div>
       <footer id="sheetActions" class="sheet-actions"></footer>
     </section>
@@ -116,6 +120,7 @@
     <aside class="panel" id="panel" data-t-label="ui.aria.panel">
       <header>
         <h1 data-t="ui.panel.title"></h1>
+        <span class="yaz"><b>YAZ</b> Energy</span>
         <button id="homeBtn" class="small-btn home-btn" type="button" data-t="ui.panel.modes" hidden></button>
         <span id="status" class="status off"></span>
         <button id="restartBtn" class="small-btn" type="button" data-act="restart" data-t="lab.button.restart" hidden></button>
@@ -159,7 +164,7 @@
     <div class="overlay" id="overlay" role="dialog" aria-modal="true" data-t-label="ui.aria.overlay">
       <div class="card">
         <div id="home">
-          <div class="home-top"><p class="kicker" data-t="boot.title"></p><div id="homeLang"></div></div>
+          <div class="home-top"><p class="home-yaz"><span class="yaz"><b>YAZ</b> Energy</span><small data-t="boot.title"></small></p><div id="homeLang"></div></div>
           <div id="homeEnv"></div>
           <h2 id="homeTitle" data-only="onshore" data-t="ui.home.title"></h2>
           <h2 id="homeTitleOffshore" data-only="offshore" data-t="ui.home.offshoreTitle"></h2>
@@ -181,6 +186,7 @@
           <h3 class="home-h" data-only="offshore" data-t="ui.home.assess"></h3>
           <div class="mode-choices" data-only="offshore">
             <button class="mode-alt" type="button" data-start="quiz"><b data-t="ui.home.quiz"></b> <span data-t="ui.home.quizText"></span></button>
+            <button class="mode-alt" type="button" data-start="report"><b data-t="ui.report.title"></b> <span data-t="ui.report.homeText"></span></button>
           </div>
           <p class="home-soon" data-only="offshore" data-t="ui.home.offshoreSoon"></p>
           <h3 class="home-h" data-only="onshore" data-t="ui.home.learn"></h3>
@@ -201,12 +207,13 @@
           <h3 class="home-h" data-only="onshore" data-t="ui.home.assess"></h3>
           <div class="mode-choices" data-only="onshore">
             <button class="mode-alt" type="button" data-start="quiz"><b data-t="ui.home.quiz"></b> <span data-t="ui.home.quizText"></span></button>
+            <button class="mode-alt" type="button" data-start="report"><b data-t="ui.report.title"></b> <span data-t="ui.report.homeText"></span></button>
           </div>
           <div id="homeAddons" class="mode-choices home-addons" hidden></div>
           <p class="disclaimer"><b data-t="ui.home.note"></b> <span data-t="ui.home.noteText"></span></p>
         </div>
         <div id="briefing" hidden>
-          <p class="kicker" data-t="ui.brief.kicker"></p>
+          <p class="kicker with-yaz"><span data-t="ui.brief.kicker"></span><span class="yaz"><b>YAZ</b> Energy</span></p>
           <h2 id="briefingTitle" data-t="ui.brief.title"></h2>
           <p class="disclaimer"><b data-t="ui.brief.caution"></b> <span data-t="ui.brief.cautionText"></span></p>
           <p><b data-t="ui.brief.goal"></b> <span data-t="ui.brief.goalText"></span></p>
@@ -214,7 +221,7 @@
           <button id="beginBtn" class="primary" type="button" data-act="begin" data-t="lab.button.begin"></button>
         </div>
         <div id="complete" hidden>
-          <p class="kicker" data-t="ui.brief.doneKicker"></p>
+          <p class="kicker with-yaz"><span data-t="ui.brief.doneKicker"></span><span class="yaz"><b>YAZ</b> Energy</span></p>
           <h2 data-t="ui.brief.doneTitle"></h2>
           <p class="disclaimer" data-t="ui.brief.doneNote"></p>
           <table class="summary"><tbody id="summaryBody"></tbody></table>
