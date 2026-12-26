@@ -11,6 +11,8 @@ import { turnTo } from '../people/acts.js';
 const FAR = 4.2; // m: so far somebody goes by himself to a control that was tapped
 const SOUND = { wheel: 'wheel', lever: 'lever', pull: 'lever', flap: 'flap', press: 'button' };
 const flat = (a, b) => Math.hypot(a[0] - b.x, a[2] - b.z);
+/** The view from behind while the hands work: this far round to the side and down, in radians. */
+const BESIDE = 0.9, DOWN = -0.55;
 /** A step on the way to a place, as a player would push the stick. */
 export function steer(w, to, pace = 0.75) {
   const dx = to[0] - w.x, dz = to[2] - w.z, d = Math.hypot(dx, dz) || 1, k = Math.min(pace, d * 2.2) / d, s = Math.sin(w.yaw), c = Math.cos(w.yaw);
@@ -153,10 +155,11 @@ export function createByHand({ scene, ambience, act, view, wanted, walking, say,
       calm = 0.4;
     } else { calm -= dt; scene.hands.pose(calm > 0 ? { pose: 'idle', moves: true } : { pose: 'idle' }); }
   }
-  /** The eyes follow the hands in the first person; behind the shoulder the player keeps the view he chose. */
+  /** The eyes follow the hands. The camera behind the player goes to the side of the working hand and looks down on it. */
   function turnView(w, g, dt) {
-    if (director.third) return;
-    w.yaw = turnTo(w.yaw, facing(g, w), dt, 2.6);
+    const third = director.third, side = (go ? go.side : H.job && H.job.side) === 0 ? -1 : 1;
+    w.yaw = turnTo(w.yaw, facing(g, w) + (third ? BESIDE * side : 0), dt, 2.6);
+    if (third) { w.pitch += (DOWN - w.pitch) * (1 - Math.exp(-dt * 5)); return; }
     w.pitch += (Math.atan2(g.at[1] - w.eyeY, Math.max(0.3, flat(g.at, w))) * 0.8 - w.pitch) * (1 - Math.exp(-dt * 5));
   }
 

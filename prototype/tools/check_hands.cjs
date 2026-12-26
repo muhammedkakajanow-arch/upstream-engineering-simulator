@@ -1,19 +1,19 @@
 // Working at the mud pump with one's own hands in a real browser (ROADMAP 1h.4): with the buttons and labels of the page.
 //   npm run build && npx vite preview --port 4173 &   node tools/check_hands.cjs [url] [phone|desktop] [en|ru] [shots-dir]
-// PART=lesson|free does one half. A lesson is done from beginning to end on foot; the hands need real time, about a minute and a half with software graphics.
+// PART=lesson|free does one half (free: at the second pump), Q=minimal|low|medium the tier. A lesson is done from beginning to end on foot; the hands need real time, about a minute and a half with software graphics.
 const { chromium } = require('playwright');
-const base = process.argv[2] || 'http://localhost:4173/', phone = (process.argv[3] || 'phone') === 'phone', lang = process.argv[4] || 'en', shots = process.argv[5], part = (n) => !process.env.PART || process.env.PART === n;
+const base = process.argv[2] || 'http://localhost:4173/', phone = (process.argv[3] || 'phone') === 'phone', lang = process.argv[4] || 'en', shots = process.argv[5], part = (n) => !process.env.PART || process.env.PART === n, tier = process.env.Q || 'low';
 let failed = 0;
 const ok = (name, cond, info) => { if (!cond) failed += 1; console.log((cond ? 'ok   ' : 'FAIL ') + name + (cond ? '' : '  ' + JSON.stringify(info))); };
 
 (async () => {
   const browser = await chromium.launch({ args: ['--ignore-gpu-blocklist', '--enable-unsafe-swiftshader'] });
-  const c = await browser.newContext({ viewport: phone ? { width: 390, height: 800 } : { width: 900, height: 600 }, reducedMotion: 'reduce', isMobile: phone, hasTouch: phone });
+  const c = await browser.newContext({ viewport: phone ? { width: 390, height: 800 } : { width: 900, height: 600 }, reducedMotion: 'reduce', deviceScaleFactor: shots ? 2 : 1, isMobile: phone, hasTouch: phone });
   await c.addInitScript((l) => { localStorage.setItem('use.lang', l); localStorage.setItem('use.environment', 'onshore'); }, lang);
   const p = await c.newPage(), errors = [];
   p.on('pageerror', (e) => errors.push(String(e).slice(0, 300)));
   p.on('console', (m) => { if (m.type() === 'error') errors.push(m.text().slice(0, 300)); });
-  await p.goto(base.replace(/\/?$/, '/') + '?debug&quality=low');
+  await p.goto(base.replace(/\/?$/, '/') + '?debug&quality=' + tier);
   await p.waitForFunction(() => window.__USE_APP && window.__USE_DIAG.assets === 'ready', null, { timeout: 200000 });
   const ev = (f, a) => p.evaluate(f, a), wait = (f, ms = 20000, a = null) => p.waitForFunction(f, a, { timeout: ms }).then(() => true, () => false);
   const shot = async (n) => { if (shots) await p.screenshot({ path: `${shots}/hands-${phone ? 'phone' : 'desktop'}-${lang}-${n}.jpg`, type: 'jpeg', quality: 85 }); };
@@ -82,7 +82,7 @@ const ok = (name, cond, info) => { if (!cond) failed += 1; console.log((cond ? '
   s = await state();
   ok('the hands did what the lesson asked, one control after the other', ['suction_valve', 'discharge_valve', 'bleed_valve', 'cover', 'start', 'faster'].every((x) => done.includes(x)), done);
   ok('the pump runs on the line', s.m && s.m.running && s.m.spm > 40 && s.m.psi > 100 && s.m.suction === 1 && s.m.discharge === 1 && s.m.bleed === 0, s.m);
-  ok('one sees the own arms at work', held > 4 && bodySeen, { held, bodySeen });
+  ok(tier === 'minimal' ? 'it works without a visible body' : 'one sees the own arms at work', held > 4 && bodySeen === (tier !== 'minimal'), { held, bodySeen });
   ok('at the end the result opens', await wait(() => !document.getElementById('sheet').hidden && window.__USE_APP.explore.training.view && window.__USE_APP.explore.training.view.phase === 'done', 30000), s);
   await shot('done');
 
@@ -92,10 +92,10 @@ const ok = (name, cond, info) => { if (!cond) failed += 1; console.log((cond ? '
   }
   if (part('free')) {
   // ---- free practice from the offer beside the machine
-  await ev(() => { const d = window.__USE_APP.scene.director, w = d.walker; if (Math.abs(w.x) > 11 || w.y < 0.4) d.enterWalk({ x: -10.2, y: 0.62, z: 22.6, yaw: 1.57, faceItem: true }); });
-  ok('the offer is there', await wait(() => !document.getElementById('xHands').hidden));
+  await ev(() => { const d = window.__USE_APP.scene.director; d.enterWalk({ x: -0.2, y: 0.62, z: 22.6, yaw: 1.57, faceItem: true }); });
+  ok('the offer is there at the second pump too', await wait(() => !document.getElementById('xHands').hidden));
   await ev(() => document.getElementById('xHands').click());
-  ok('it begins free practice', await wait(() => window.__USE_APP.explore.training.onFoot && window.__USE_APP.explore.training.training.lesson === 'practice'));
+  ok('it begins free practice at that pump', await wait(() => window.__USE_APP.explore.training.onFoot && window.__USE_APP.explore.training.training.lesson === 'practice' && window.__USE_APP.explore.training.hands.state.on.n === 1 && Math.abs(window.__USE_APP.scene.director.walker.x) < 1.5));
   await p.waitForTimeout(500);
   const from = (await state()).at;
   await ev(() => window.__USE_APP.explore.training.hands.use('stop'));
