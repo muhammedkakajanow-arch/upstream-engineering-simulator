@@ -183,7 +183,6 @@
   ],
   "connects": {
    "hs-ju-drill-floor": "Carries the drill floor at its outer end",
-   "hs-ju-pipe-deck": "Carries the pipe deck between its beams",
    "hs-ju-hull": "Slides on rails on the hull",
    "hs-wh-slots": "Brings the derrick over a well slot"
   },
@@ -815,7 +814,7 @@
   ]
  },
  "hs-wh-platform": {
-  "label": "Wellhead platform",
+  "label": "Well platform",
   "title": "Wellhead platform",
   "ask": "the wellhead platform",
   "what": "A small steel platform that carries nothing but wells. The rig stands beside it on its own legs and reaches over it with the cantilever.",
@@ -914,8 +913,11 @@
   },
   "synonyms": [
    "well panel",
+   "well panel of the wellhead platform",
    "panel of the wellhead platform",
-   "wellhead control panel"
+   "well control panel",
+   "gauge cabinet",
+   "safety valve panel"
   ]
  },
  "hs-wh-bridge": {

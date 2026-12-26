@@ -163,7 +163,7 @@ export function createOffshoreWorld(shell, { files, tracker }) {
     await one('site', async () => {
       const parts = await all(filesOf('site'));
       if (mine !== run) return;
-      await tracker.run('build-site', async () => { await rig.furnish(parts); await wellhead.furnish(rig.kits().detail, parts[3], parts[4]); });
+      await tracker.run('build-site', async () => { await rig.furnish(parts); await wellhead.furnish(rig.kits().detail, ...parts.slice(3)); });
       if (!wellhead.linked) rig.traffic.bodies.put('bridge', wellhead.barrier);
       if (station === 'rig') shell.director.setBodies(rig.traffic.bodies);
       for (const f of filesOf('site')) got.delete(f);

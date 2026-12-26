@@ -16,7 +16,7 @@ export const MODELS = fileURLToPath(new URL('../public/assets3d/models/', import
 export const SOURCES = ['rig_main.glb', 'detail_kit.glb', 'rig_details.json', 'site_main.glb', 'site_kit.glb', 'site_details.json'];
 export const START = [4, 44]; // inside the gate
 export const OFFSHORE = fileURLToPath(new URL('../public/assets3d/offshore/', import.meta.url));
-const WELLHEAD_SOURCES = ['offshore/wellhead_main.glb', 'offshore/wellhead_details.json', 'offshore/wellhead_fittings.json'];
+const WELLHEAD_SOURCES = ['offshore/wellhead_main.glb', 'offshore/wellhead_bridge.glb', 'offshore/wellhead_details.json', 'offshore/wellhead_fittings.json'];
 export const JACKUP_SOURCES = ['offshore/jackup_main.glb', 'offshore/offshore_kit.glb', 'offshore/jackup_details.json', 'models/detail_kit.glb', 'offshore/jackup_fittings.json', ...WELLHEAD_SOURCES,
   'offshore/platform_main.glb', 'offshore/platform_kit.glb', 'offshore/platform_details.json', 'offshore/platform_fittings.json'];
 export const JACKUP_START = [48, -26]; // main deck beside the forward leg
@@ -138,7 +138,7 @@ export function collectJackup(root = MODELS + '../') {
 }
 /** The wellhead platform beside the rig, with its bridge (1h.3). */
 export function collectWellhead(root = MODELS + '../') {
-  return join(modelTriangles(root, ['offshore/wellhead_main.glb'], [['offshore/platform_kit.glb', 'offshore/wellhead_details.json'], ['models/detail_kit.glb', 'offshore/wellhead_fittings.json']]));
+  return join(modelTriangles(root, ['offshore/wellhead_main.glb', 'offshore/wellhead_bridge.glb'], [['offshore/platform_kit.glb', 'offshore/wellhead_details.json'], ['models/detail_kit.glb', 'offshore/wellhead_fittings.json']]));
 }
 /** The strip of the production platform where the bridge ends, with its rail open there. */
 export function collectBridgeEnd(root = MODELS + '../') {

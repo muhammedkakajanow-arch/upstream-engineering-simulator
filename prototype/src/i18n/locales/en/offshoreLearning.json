@@ -40,7 +40,7 @@
     },
     "sea-04b-slots": {
      "title": "Over the well slots",
-     "text": "The derrick hangs over a small platform beside the hull. It has nine numbered places for wells, called slots. One hatch is open, and the drill string goes down through it. When the well is finished, the derrick moves over to the next slot.",
+     "text": "Below the derrick stands a small platform with nine numbered places for wells, called slots. The drill string goes down through the open hatch. When this well is finished, the derrick moves over to the next slot.",
      "next": "Let's go up to the drill floor at the outer end of the beams."
     },
     "sea-05-floor": {
@@ -384,6 +384,31 @@
    "clue": "Find what people use to leave the rig in danger",
    "hint": "They are orange and hang at the edge of the deck, close to the living quarters."
   },
+  "hs-wh-platform": {
+   "name": "Find the wellhead platform",
+   "clue": "Find the small deck on yellow legs that carries nothing but wells",
+   "hint": "It stands on four yellow legs of its own, right below the derrick."
+  },
+  "hs-wh-slots": {
+   "name": "Find the well slots",
+   "clue": "Find the numbered hatches over the wells",
+   "hint": "They lie side by side in the green deck of the small platform."
+  },
+  "hs-wh-trees": {
+   "name": "Find the finished wells",
+   "clue": "Find the valves that close what has already been drilled",
+   "hint": "Look for red valves on the lower deck of the small platform."
+  },
+  "hs-wh-panel": {
+   "name": "Find the well panel",
+   "clue": "Find the cabinet with gauges that watches over the wells of the small platform",
+   "hint": "It stands on the upper deck, at the edge away from the rig."
+  },
+  "hs-wh-bridge": {
+   "name": "Find the bridge",
+   "clue": "Find the way on which people walk high above the water from one installation to the other",
+   "hint": "Look for a long yellow frame high above the water."
+  },
   "hs-pedestal-crane": {
    "name": "Find the platform crane",
    "clue": "Find the machine that takes containers from the ship and sets them down on deck",
@@ -528,31 +553,6 @@
    "name": "Find the boat landing",
    "clue": "Find the place where people step over from a small vessel",
    "hint": "Look low between the legs, just above the water."
-  },
-  "hs-wh-platform": {
-   "name": "Find the wellhead platform",
-   "clue": "Find the small platform that carries only wells",
-   "hint": "It stands on four yellow legs of its own, right below the derrick."
-  },
-  "hs-wh-slots": {
-   "name": "Find the well slots",
-   "clue": "Find the numbered hatches over the wells",
-   "hint": "They lie side by side in the green deck of the small platform."
-  },
-  "hs-wh-trees": {
-   "name": "Find the finished wells",
-   "clue": "Find the wells that are already finished and closed with valves",
-   "hint": "Look for red valves on the lower deck of the small platform."
-  },
-  "hs-wh-panel": {
-   "name": "Find the well panel",
-   "clue": "Find the cabinet with gauges that watches over the wells of the small platform",
-   "hint": "It stands on the upper deck, at the edge away from the rig."
-  },
-  "hs-wh-bridge": {
-   "name": "Find the bridge",
-   "clue": "Find the way over which people walk to the production platform",
-   "hint": "Look for a long yellow frame high above the water."
   }
  },
  "topics": {

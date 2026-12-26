@@ -76,7 +76,8 @@
  },
  "gangway": [4.4, 10.0, -10.2],
  "triangles": {
-  "wellhead_main": 20420,
+  "wellhead_main": 18314,
+  "wellhead_bridge": 2106,
   "kit_drawn": 15252,
   "fittings_drawn": 7632
  }

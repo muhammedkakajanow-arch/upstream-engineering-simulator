@@ -325,7 +325,11 @@ def main():
             p.node = 'static'
     rays = 6 if os.environ.get('QUICK') else 26
     out = bake(m, ao_dist=2.4, ao_strength=0.8, dust=0.0, top_dust=0.05, rays=rays)
-    t_main = write_glb(os.path.join(OUT, 'wellhead_main.glb'), out)
+    # the bridge with its landing comes later than the platform: a file of its own keeps the start short
+    far = {k: v for k, v in out.items() if k[0] in ('bridge', 'landing')}
+    here = {k: v for k, v in out.items() if k not in far}
+    t_main = write_glb(os.path.join(OUT, 'wellhead_main.glb'), here)
+    t_bridge = write_glb(os.path.join(OUT, 'wellhead_bridge.glb'), far)
     shared = json.load(open(os.path.join(MODELS, 'rig_details.json')))['kits']
     lent = json.load(open(os.path.join(OUT, 'platform_details.json')))['kits']
     head = {'schema': 'use.rig-details/1', 'units': 'm', 'class': 'C (illustrative)', 'source': 'prototype/tools/blender/build_wellhead.py',
@@ -342,7 +346,7 @@ def main():
         'legsAtSea': [[round(leg(x, s, SEA).x, 3), round(leg(x, s, SEA).z, 3)] for x in LEGX for s in (-1, 1)],
         'legsAtSeabed': [[round(leg(x, s, SEABED).x, 3), round(leg(x, s, SEABED).z, 3)] for x in LEGX for s in (-1, 1)],
         'bridge': {'x': [BX0, BX1], 'z': BZ, 'half': BW}, 'gangway': list(GANG),
-        'triangles': {'wellhead_main': t_main, 'kit_drawn': drawn(own), 'fittings_drawn': drawn(fit)},
+        'triangles': {'wellhead_main': t_main, 'wellhead_bridge': t_bridge, 'kit_drawn': drawn(own), 'fittings_drawn': drawn(fit)},
     })
     for k in ('seaLevel', 'seabed', 'roomLamps', 'highLamps', 'deckLights', 'smoke'):
         LAYOUT.pop(k, None)

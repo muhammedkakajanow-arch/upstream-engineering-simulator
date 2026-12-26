@@ -1,12 +1,13 @@
 // Browser check of what can be done in the offshore environment (ROADMAP 1g.2 onwards).
 //   npm run build && node tools/check_offshore.cjs [phone|desktop] [shots-dir]
-// The parts can run side by side: PART=dive, PART=back, PART=walk, PART=platform, PART=vessel, PART=places,
+// The parts can run side by side: PART=dive, PART=back, PART=walk, PART=platform, PART=vessel, PART=bridge, PART=places,
 // PART=search, PART=learn, PART=lift, PART=repair, PART=low, PART=medium, PART=high (default: all).
 const { start, ok, parts: chosen, failed } = require('./check_kit.cjs');
-const parts = chosen('dive,back,walk,platform,vessel,places,search,learn,lift,repair,low,medium,high');
+const parts = chosen('dive,back,walk,platform,vessel,bridge,places,search,learn,lift,repair,low,medium,high');
 
 (async () => {
   const { open, close } = await start();
+  const { PLATFORM_AT: [AX, , AZ], BRIDGE, WELLHEAD_DECKS } = await import('../src/scene/offshore/layout.js');
   let t;
   const camera = () => t.p.evaluate(() => window.__USE_APP.scene.director.controls.object.position.toArray());
   const sea = () => t.p.evaluate(() => {
@@ -117,7 +118,7 @@ const parts = chosen('dive,back,walk,platform,vessel,places,search,learn,lift,re
     ok('the platform is chosen with a touch', await to('platform'), await stations());
     await t.p.waitForTimeout(1200);
     const far = await camera();
-    ok('and the camera is there', Math.hypot(far[0] - 120, far[2] + 130) < 160 && far[1] > -19, far);
+    ok('and the camera is there', Math.hypot(far[0] - AX, far[2] - AZ) < 160 && far[1] > -19, far);
     await t.shot('platform');
     await t.p.click('#xDive');
     ok('its jacket is seen under water', await t.until(() => window.__USE_APP.scene.diving), await sea());
@@ -126,14 +127,14 @@ const parts = chosen('dive,back,walk,platform,vessel,places,search,learn,lift,re
     ok('with the depths beside it, and buttons that hold their words', v.shown && v.dock && v.marks.length === 6 && (await camera())[1] < -21, v);
     await t.shot('platform-under');
     await t.p.click('#xWalk');
-    const at = () => t.p.evaluate(() => { const w = window.__USE_APP.scene.director.walker; return w ? [w.x - 120, w.y, w.z + 130].map((n) => Math.round(n * 10) / 10) : null; });
+    const at = () => t.p.evaluate(([x, z]) => { const w = window.__USE_APP.scene.director.walker; return w ? [w.x - x, w.y, w.z - z].map((n) => Math.round(n * 10) / 10) : null; }, [AX, AZ]);
     ok('a walk begins on its deck', await t.until(() => { const s = window.__USE_APP.scene; return !s.diving && s.director.mode === 'walk' && s.director.walker.y > -0.5; }), await at());
     await t.p.waitForTimeout(900);
     await t.shot('platform-walk');
     const map = await t.p.evaluate(() => { const m = document.getElementById('miniMap'), d = m.getContext('2d').getImageData(0, 0, m.width, m.height).data, c = new Set(); for (let i = 0; i < d.length; i += 4000) c.add(d.slice(i, i + 3).join()); return { shown: m.getClientRects().length > 0, colours: c.size }; });
     ok('the map shows the platform', map.shown && map.colours > 2, map);
     const press = (type) => t.p.evaluate((k) => window.dispatchEvent(new KeyboardEvent(k, { code: 'KeyW', key: 'w' })), type);
-    const walkOn = (x, y, z, yaw) => t.p.evaluate((a) => window.__USE_APP.scene.director.enterWalk({ x: a[0] + 120, y: a[1], z: a[2] - 130, yaw: a[3] }), [x, y, z, yaw]);
+    const walkOn = (x, y, z, yaw) => t.p.evaluate((a) => window.__USE_APP.scene.director.enterWalk({ x: a[0], y: a[1], z: a[2], yaw: a[3] }), [x + AX, y, z + AZ, yaw]);
     await walkOn(-20, 0, -12.6, 0);
     await press('keydown');
     await t.p.waitForTimeout(3500);
@@ -147,7 +148,7 @@ const parts = chosen('dive,back,walk,platform,vessel,places,search,learn,lift,re
     await t.shot('platform-helideck');
     await t.p.click('#xWalk');
     await t.until(() => window.__USE_APP.scene.director.mode !== 'walk');
-    ok('and back to the rig', await to('rig') && Math.hypot(...(await camera())) < 160, await camera());
+    ok('and back to the rig', await to('rig') && await t.until(() => { const s = window.__USE_APP.scene; return s.station === 'rig' && s.director.controls.target.x > -20; }), await camera());
     v = await sea();
     ok('everything fits, no errors', v.dock && v.wide <= 0 && errorsOf().length === 0, [v, errorsOf()]);
     await t.end();
@@ -195,13 +196,49 @@ const parts = chosen('dive,back,walk,platform,vessel,places,search,learn,lift,re
       at: d.mode === 'walk' ? [d.walker.x, d.walker.y, d.walker.z].map((n) => Math.round(n * 10) / 10) : null, target: c.target.toArray().map(Math.round), eye: c.object.position.toArray().map(Math.round), markers: shown, wide: document.documentElement.scrollWidth - innerWidth };
   });
   const button = (text) => t.p.evaluate((x) => { const b = [...document.querySelectorAll('#sheet button')].find((e) => e.getClientRects().length && new RegExp(x).test(e.textContent)); if (b) b.click(); return Boolean(b); }, text);
+  // the way of the people: down from the rig to the wells and over the bridge to the platform (1h.3)
+  if (parts.includes('bridge')) {
+    t = await open({}, { 'use.environment': 'offshore', 'use.lang': 'ru' });
+    await enter();
+    ok('the bridge is there as soon as the platform is', await t.until(() => window.__USE_APP.scene.stations.platform, 40000));
+    const press = (type) => t.p.evaluate((k) => window.dispatchEvent(new KeyboardEvent(k, { code: 'KeyW', key: 'w' })), type);
+    const walkOn = (x, y, z, yaw) => t.p.evaluate((a) => window.__USE_APP.scene.director.enterWalk({ x: a[0], y: a[1], z: a[2], yaw: a[3], faceItem: true }), [x, y, z, yaw]);
+    const here = () => t.p.evaluate(() => { const s = window.__USE_APP.scene, w = s.director.walker; return [s.station, s.director.mode, ...(w ? [w.x, w.y, w.z].map((n) => Math.round(n * 10) / 10) : [])]; });
+    const [cellar, weather] = WELLHEAD_DECKS;
+    await walkOn(11.5, 0, -10.2, Math.PI / 2);
+    await press('keydown');
+    ok('a stair leads from the hull down to the wells', await t.until((y) => { const w = window.__USE_APP.scene.director.walker; return Math.abs(w.y - y) < 0.1 && w.x < 4; }, 20000, weather), await here());
+    await press('keyup');
+    await t.shot('wellhead-walk');
+    await walkOn(BRIDGE.x[1] - 1, 0, BRIDGE.z, Math.PI / 2);
+    await t.p.waitForTimeout(600);
+    await t.shot('bridge-walk');
+    await walkOn(BRIDGE.x[0] + 9, 0, BRIDGE.z, Math.PI / 2);
+    await press('keydown');
+    ok('the bridge leads to the production platform without a break', await t.until(() => { const s = window.__USE_APP.scene; return s.station === 'platform' && s.director.mode === 'walk'; }, 30000), await here());
+    ok('and one stands on its deck', await t.until((x) => { const w = window.__USE_APP.scene.director.walker; return w.x < x - 0.6 && Math.abs(w.y) < 0.3; }, 15000, BRIDGE.x[0]), await here());
+    await press('keyup');
+    const bar = await stations();
+    ok('the choice of the installation has followed', bar.on === 'platform', bar);
+    await t.shot('bridge-end');
+    await walkOn(BRIDGE.x[0] - 1.2, 0, BRIDGE.z, -Math.PI / 2);
+    await press('keydown');
+    ok('and back', await t.until(() => { const s = window.__USE_APP.scene; return s.station === 'rig' && s.director.mode === 'walk'; }, 30000), await here());
+    await press('keyup');
+    await walkOn(-9, cellar, 0, -Math.PI / 2);
+    await t.p.waitForTimeout(600);
+    ok('one can stand between the finished wells', Math.abs((await here())[3] - cellar) < 0.2, await here());
+    await t.shot('wellhead-trees');
+    ok('no errors on the way', errorsOf().length === 0, errorsOf());
+    await t.end();
+  }
   if (parts.includes('places')) {
     t = await open({}, { 'use.environment': 'offshore', 'use.lang': 'ru' });
     await enter();
     await t.until(() => window.__USE_APP.scene.stations.platform, 40000);
     await t.p.waitForTimeout(1200);
     let v = await card();
-    ok('markers name the places of the drilling rig, none under water', v.markers.length > 5 && v.markers.every((id) => id.startsWith('hs-ju-')) && !v.markers.some((id) => /spudcans|seabed|conductor/.test(id)), v);
+    ok('markers name the places of the drilling rig, none under water', v.markers.length > 5 && v.markers.every((id) => /^hs-(ju|wh)-/.test(id)) && !v.markers.some((id) => /spudcans|seabed|conductor/.test(id)), v);
     await t.shot('places');
     await t.p.evaluate(() => window.__USE_APP.explore.openItem('hs-ju-jacking'));
     ok('a card opens, in Russian, and says where it is', await t.until(() => /буров/i.test(document.getElementById('sheet').innerText.split('\n')[0])), await card());
@@ -212,7 +249,7 @@ const parts = chosen('dive,back,walk,platform,vessel,places,search,learn,lift,re
     ok('a place on the platform takes the visitor there', await t.until(() => window.__USE_APP.scene.station === 'platform' && window.__USE_APP.explore.state.view === 'item'), await card());
     await t.p.waitForTimeout(2500);
     v = await card();
-    ok('and the camera looks at it', Math.hypot(v.target[0] - 104, v.target[2] + 125) < 8 && v.target[1] > 6 && /платформ/i.test(v.where) && v.wide <= 0, v);
+    ok('and the camera looks at it', Math.hypot(v.target[0] - AX + 16, v.target[2] - AZ - 5) < 8 && v.target[1] > 6 && /платформ/i.test(v.where) && v.wide <= 0, v);
     await t.shot('place-platform');
     await t.p.evaluate(() => window.__USE_APP.explore.openItem('hs-pf-piles'));
     ok('a place at the seabed is shown under water', await t.until(() => window.__USE_APP.scene.diving), await card());
@@ -235,7 +272,7 @@ const parts = chosen('dive,back,walk,platform,vessel,places,search,learn,lift,re
     await t.p.evaluate(() => window.__USE_APP.explore.openItem('hs-pf-control'));
     await t.p.waitForTimeout(500);
     ok('the control room can be entered', await button('Войти|Зайти|внутрь'), await card());
-    ok('and one stands in it', await t.until(() => { const d = window.__USE_APP.scene.director; return d.mode === 'walk' && d.walker.x > 126.8 && d.walker.z < -134.5 && Math.abs(d.walker.y - 7) < 0.3; }), await card());
+    ok('and one stands in it', await t.until(([x, z]) => { const d = window.__USE_APP.scene.director; return d.mode === 'walk' && d.walker.x > x + 6.8 && d.walker.z < z - 4.5 && Math.abs(d.walker.y - 7) < 0.3; }, undefined, [AX, AZ]), await card());
     await t.p.waitForTimeout(1500);
     await t.shot('place-room');
     ok('no errors at the places', errorsOf().length === 0, errorsOf());

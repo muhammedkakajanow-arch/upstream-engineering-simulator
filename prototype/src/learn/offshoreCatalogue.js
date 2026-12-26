@@ -42,7 +42,7 @@ export const RIG_HOTSPOTS = bindCatalogue([
   ju('hs-ju-standpipe', 'mud', 'drillfloor', 1, [-3.1, 18, -3.1], [[-5.9, 7, -3.9], [-2.3, 24.7, -1.9]], ['hs-ju-top-drive', 'hs-ju-mud-pumps'], { like: 'hs-standpipe' }),
   ju('hs-ju-drill-floor', 'pipe', 'drillfloor', 1, [0, 7.9, 0], [[-8.6, 6.6, -8.6], [7.6, 7.3, 8.6]], ['hs-ju-pipe-deck', 'hs-ju-cabin', 'hs-ju-bop'], { like: 'hs-drill-floor' }),
   ju('hs-ju-bop', 'wellcontrol', 'cantilever', 1, [0, 5.4, 1.5], [[-1.5, 0, -1.4], [1.5, 6.6, 1.4]], ['hs-ju-conductor', 'hs-ju-choke', 'hs-ju-accumulator'], { like: 'hs-bop' }),
-  ju('hs-ju-cantilever', 'structure', 'cantilever', 1, [12, 3.2, 8.3], [[-9, 0.7, -8.4], [45.6, 4.2, 8.4]], ['hs-ju-drill-floor', 'hs-ju-pipe-deck', 'hs-ju-hull', 'hs-wh-slots']),
+  ju('hs-ju-cantilever', 'structure', 'cantilever', 1, [12, 3.2, 8.3], [[-9, 0.7, -8.4], [45.6, 4.2, 8.4]], ['hs-ju-drill-floor', 'hs-ju-hull', 'hs-wh-slots']),
   ju('hs-ju-pipe-deck', 'pipe', 'cantilever', 1, [26, 6.4, 4.2], [[9, 4.3, -8.4], [45.6, 5.8, 8.4]], ['hs-ju-drill-floor', 'hs-ju-crane']),
   ju('hs-ju-shaker', 'mud', 'cantilever', 1, [-0.9, 5.4, 14.1], [[-3.5, 2.8, 12.6], [1.8, 4.7, 15.6]], ['hs-ju-mud-pits', 'hs-ju-bop'], { like: 'hs-shaker', floor: 2.8 }),
   ju('hs-ju-mud-pits', 'mud', 'hull', 1, [20, -2.9, 0], [[14, -7, -12.8], [26, -3.9, 12.8]], ['hs-ju-mud-pumps', 'hs-ju-shaker', 'hs-ju-bulk-tanks'], { floor: -4 }),

@@ -33,7 +33,7 @@ export default {
   politeness: { greets: /(^| )(привет|приветствую|здравствуй|здравствуйте|добрый день|добрый вечер|доброе утро)(?= |$)/g, thanks: /(^| )(спасибо|благодарю)(?= |$)/g },
   isCommand: (t) => COMMAND_WORDS.has(t) || starts(COMMAND_STEMS)(t),
   stationWords: starts(['буров', 'платформ', 'добыва', 'самоподъ', 'установк', 'морск', 'друг', 'весь', 'всю', 'вся', 'всей']),
-  stationOf: (tokens) => (tokens.some(starts(['платформ'])) && !tokens.some(starts(['буров', 'самоподъ'])) ? 'platform' : tokens.some(starts(['буров', 'самоподъ', 'установк', 'платформ'])) ? 'rig' : null),
+  stationOf: (tokens) => (tokens.some(starts(['платформ'])) && !tokens.some(starts(['буров', 'самоподъ', 'устьев'])) ? 'platform' : tokens.some(starts(['буров', 'самоподъ', 'установк', 'платформ'])) ? 'rig' : null),
   /** «буровая» alone is the whole rig, not one of the many things called «буровой» */
   isRig: starts(['буров']),
   isVague: starts(['буров']),

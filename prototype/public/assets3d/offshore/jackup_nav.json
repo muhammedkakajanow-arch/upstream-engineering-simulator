@@ -8,6 +8,7 @@
   "models/detail_kit.glb",
   "offshore/jackup_fittings.json",
   "offshore/wellhead_main.glb",
+  "offshore/wellhead_bridge.glb",
   "offshore/wellhead_details.json",
   "offshore/wellhead_fittings.json",
   "offshore/platform_main.glb",
@@ -15,5 +16,5 @@
   "offshore/platform_details.json",
   "offshore/platform_fittings.json"
  ],
- "digest": "84af6ebffc17b29bb7b4ccae3d277d3aa55becb39cdc7d6f7e55f21aa059fa0f"
+ "digest": "4ce207156a72844f83d7b2950703ed67d325ea6eccf6b76db79c499f0fd106e2"
 }

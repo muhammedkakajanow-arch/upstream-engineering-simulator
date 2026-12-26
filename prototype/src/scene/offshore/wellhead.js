@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { buildInstancedDetails } from '../details.js';
 import { applyWorldFx } from '../worldFx.js';
 import { createGlow } from '../effects.js';
-import { BRIDGE, WELLHEAD } from './layout.js';
+import { BRIDGE, WELLHEAD, WELLHEAD_DECKS } from './layout.js';
 
 const CLOSE = 48; // m from which rails, valves and trees are drawn
 
@@ -31,7 +31,6 @@ export function createWellhead(shell, { files }) {
     for (const o of [...scene.children]) {
       if (/^(jacket|conductors)(__|$)/.test(o.name)) group.add(o); // from the decks into the water
       else if (/^piles(__|$)/.test(o.name)) wet.add(o);
-      else if (/^bridge(__|$)/.test(o.name)) bridge.add(o);
       else if (/^gear(__|$)/.test(o.name) && !tier.scenery) near.add(o);
     }
     wet.visible = false;
@@ -54,12 +53,21 @@ export function createWellhead(shell, { files }) {
   }
   return {
     group, build,
-    /** Rail posts and lamps; detail: the kit that the rig has loaded. plan: where the trees will stand. */
-    async furnish(detail, fit, plan) { plans = text(plan); const parts = buildInstancedDetails(detail, text(fit)); await add(parts.group); return parts.stats; },
+    /** Rail posts and lamps, and the bridge, not shown yet; detail: the kit that the rig has loaded. plan: where the trees will stand. */
+    async furnish(detail, fit, plan, over) {
+      plans = text(plan);
+      const { scene } = await files.model('offshore/wellhead_bridge.glb', over);
+      upgradeMaterials(scene);
+      scene.traverse((o) => { if (o.isMesh && o.material.isMeshStandardMaterial) applyWorldFx(o.material); });
+      bridge.add(scene);
+      await compile(bridge);
+      const parts = buildInstancedDetails(detail, text(fit)); await add(parts.group);
+      return parts.stats;
+    },
     /** The trees of the finished wells and the bridge come with the production platform; kit: of that platform. */
     async link(kit) {
       if (plans) await add(buildInstancedDetails(kit, plans).group);
-      bridge.visible = true;
+      await reveal([bridge]);
     },
     get lamps() { return lamps; }, get linked() { return bridge.visible; },
     show(isUnder) { under = isUnder; dry.visible = !under; wet.visible = under; },
@@ -71,7 +79,7 @@ export function createWellhead(shell, { files }) {
       const p = camera.position, dx = Math.max(WELLHEAD.minX - p.x, p.x - WELLHEAD.maxX, 0), dz = Math.max(WELLHEAD.minZ - p.z, p.z - WELLHEAD.maxZ, 0);
       near.visible = Math.hypot(dx, dz, Math.max(0, p.y)) < CLOSE;
     },
-    /** What stops a walker at the bridge until it leads somewhere. */
-    barrier: { kind: 'thing', x: BRIDGE.x[1] - 0.2, y: -0.2, z: BRIDGE.z, hx: 0.2, hz: 1, yaw: 0, h: 1.4 },
+    /** What stops a walker at the foot of the stair to the bridge until it leads somewhere. */
+    barrier: { kind: 'thing', x: -7.7, y: WELLHEAD_DECKS[1], z: BRIDGE.z, hx: 0.2, hz: 0.8, yaw: 0, h: 1.4 },
   };
 }

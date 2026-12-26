@@ -33,7 +33,7 @@ const PLANS = {
     ],
     files: {
       rig: ['offshore/jackup_main.glb', 'offshore/offshore_kit.glb', 'offshore/jackup_details.json', 'models/top_drive.glb', 'offshore/jackup_layout.json', 'offshore/jackup_nav.bin', 'offshore/wellhead_main.glb', 'offshore/wellhead_layout.json'],
-      site: ['models/detail_kit.glb', 'offshore/jackup_fittings.json', 'models/crew.glb', 'offshore/wellhead_fittings.json', 'offshore/wellhead_details.json'],
+      site: ['models/detail_kit.glb', 'offshore/jackup_fittings.json', 'models/crew.glb', 'offshore/wellhead_fittings.json', 'offshore/wellhead_details.json', 'offshore/wellhead_bridge.glb'],
       textures: ['env/sky_1k.hdr', ...surfaces(['paint', 'floor', 'grating', 'ground'])],
       platform: ['offshore/platform_main.glb', 'offshore/platform_kit.glb', 'offshore/platform_details.json', 'offshore/platform_shared.json', 'offshore/platform_fittings.json', 'offshore/platform_layout.json', 'offshore/platform_nav.bin'],
       vessel: ['offshore/vessel_main.glb', 'offshore/vessel_fittings.json', 'offshore/vessel_layout.json'],

@@ -12,7 +12,7 @@ export const VIEW_HINTS = {
   'hs-ju-cantilever': { az: 5.5, el: 0.05, wide: 0.75 },
   'hs-ju-mud-pits': { az: 2.26, el: 0.27, max: 14.8 },
   'hs-ju-quarters': { az: 0.75, el: 0.16 },
-  'hs-ju-conductor': { az: 4.71, el: 0.1, max: 24 },
+  'hs-wh-panel': { az: 1.31, el: 0.2, max: 8 }, // from below the working deck of the rig
   'hs-ju-seabed': { az: 0.5, el: 0.2, wide: 0.8 },
   'hs-standpipe': { az: -2.5, el: 0.12, dist: 21 },
   'hs-top-drive': { az: 1.57, el: 0.1, dist: 17 },

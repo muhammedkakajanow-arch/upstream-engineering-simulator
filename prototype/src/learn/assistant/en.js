@@ -75,7 +75,7 @@ export default {
   isVague: (t) => VAGUE.has(t) || RIG.has(t),
   isMud: (t) => t === 'mud' || t === 'fluid' || t === 'drilling' || t === 'circulation',
   stationWords: (t) => AT_SEA.test(t),
-  stationOf: (tokens) => (tokens.some((t) => /^platform/.test(t)) && !tokens.includes('drilling') ? 'platform' : tokens.some((t) => /^(rigs?|jack|jackups?|platforms?)$/.test(t)) ? 'rig' : null),
+  stationOf: (tokens) => (tokens.some((t) => /^platform/.test(t)) && !tokens.some((t) => t === 'drilling' || t === 'wellhead') ? 'platform' : tokens.some((t) => /^(rigs?|jack|jackups?|platforms?)$/.test(t)) ? 'rig' : null),
   isPerson: (subject) => ROLE.test(subject[subject.length - 1]),
 
   signs({ line, subject, named }) {

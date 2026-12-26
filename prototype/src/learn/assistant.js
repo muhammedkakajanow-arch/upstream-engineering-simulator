@@ -72,6 +72,9 @@ function namedItem(tokens, rules, find, station) {
   const subject = tokens.filter((w) => !rules.isCommand(w));
   if (station) {
     // "the helideck of the platform", "the crane on the rig": the installation is said, the rest names the thing
+    // but "the wellhead platform" is itself the name of a thing
+    const [whole] = subject.length > 1 ? find(subject, 1, 0.87) : [];
+    if (whole) return { item: whole.item, subject };
     const rest = subject.filter((w) => !rules.stationWords(w));
     const best = rest.length ? find(rest, 1, 0.5)[0] : null;
     if (best) return { item: best.item, subject };

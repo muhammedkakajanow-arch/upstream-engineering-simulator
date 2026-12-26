@@ -91,7 +91,7 @@ describe('tours at sea', () => {
       expect(tourView(run)).toMatchObject({ isLast: true, done: false });
       expect(tourView(nextStop(run))).toMatchObject({ done: true, completed: true });
     }
-    expect(toursWith('hs-pf-separators', CONTENT.offshore.tours).map((x) => [x.tour.id, x.index])).toEqual([['sea-tour', 9], ['oil-path', 3]]);
+    expect(toursWith('hs-pf-separators', CONTENT.offshore.tours).map((x) => [x.tour.id, x.index])).toEqual([['sea-tour', 11], ['oil-path', 3]]);
     expect(tourView(goToStop(createTour('oil-path'), 3)).stop.item).toBe('hs-pf-separators');
     expect(toursWith('hs-ju-burner', CONTENT.offshore.tours)).toEqual([]);
     expect(toursWith('hs-bop', CONTENT.onshore.tours).map((x) => x.tour.id)).toEqual(['site-tour', 'mud-path']);
