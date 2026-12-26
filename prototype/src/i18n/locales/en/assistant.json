@@ -49,7 +49,8 @@
   "sea-control": "I cannot operate equipment for you. Some equipment has its own exercise.",
   "sea-notUnderstood": "I did not understand the question. I only know the equipment of these installations.",
   "about-rig": "This is a jack-up drilling rig. It floats to its place, lowers its legs to the seabed and lifts itself out of the water. Then it drills wells.",
-  "about-platform": "This is a production platform. It stands on the seabed for many years. It takes oil and gas from the wells, removes the water and sends both to the shore."
+  "about-platform": "This is a production platform. It stands on the seabed for many years. It takes oil and gas from the wells, removes the water and sends both to the shore.",
+  "geology-hole": "Showing the well from inside."
  },
  "say": {
   "show": "Showing: {title}.",

@@ -116,7 +116,8 @@
   "enter": "Go inside",
   "walk": "Walk there",
   "say": "Read aloud",
-  "train": "Operate"
+  "train": "Operate",
+  "hole": "The well from inside"
  },
  "live": {
   "title": "The teaching model right now",
@@ -345,5 +346,6 @@
   "legend": "FPS: pictures per second, the aim is 60. Late: share of pictures that came more than 25 ms after the one before. Slowest: 98 of 100 pictures were faster. App: work of the application per picture, without the graphics chip. Valid for this device and this moment only.",
   "again": "Once more"
  },
- "addonFailed": "It stopped because of an error. The simulator is not affected."
+ "addonFailed": "It stopped because of an error. The simulator is not affected.",
+ "geology": "Geology"
 }

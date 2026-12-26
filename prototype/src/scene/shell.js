@@ -24,6 +24,7 @@ import { createCameraDirector } from '../nav/cameraDirector.js';
 import { pickItem, rayBox } from '../nav/picking.js';
 import { createAssets, plainEnvironment, yieldNow } from './assets.js';
 import { createShadowCache } from './shadowCache.js';
+import { createSubsurface } from './subsurface.js';
 import { QUALITY_TIERS, isSoftwareRenderer, pickTier, createGovernor, TRIAL, lowerTier, storedChoice, storedLearned, storeLearned } from '../core/quality.js';
 
 const WORLDS = {
@@ -228,11 +229,11 @@ export function createScene(canvas) {
     director.setGrid(null);
     director.setBodies(null);
     director.clearAt = () => true;
-    const roots = [...(world && world.roots ? world.roots() : []), ...(geology ? Object.values(geology.groups) : []), ...surface.children];
+    const roots = [...(world && world.roots ? world.roots() : []), ...(geology ? Object.values(geology.groups) : []), ...(well ? [well.group] : []), ...surface.children];
     if (world && world.dispose) world.dispose();
     world = null;
     revealed = false;
-    geology = geoReach = geoComing = null;
+    geology = geoReach = geoComing = well = null;
     clearPools();
     setSea(null);
     for (const r of roots) freeTree(r);
@@ -340,7 +341,7 @@ export function createScene(canvas) {
 
   // ------------------------------------------------------------- stages
   // 'surface' is the installation. The others stand on a dark stage of their own: 'geo', 'bit' and
-  // 'core' are the geology, 'well', 'pump' and 'bop' come from the onshore world.
+  // 'core' are the geology, 'well' is ./subsurface.js in both environments, 'pump' and 'bop' come from the onshore world.
   let stage = 'surface';
   let underground = false; // true on every dark stage
   function setStage(name) {
@@ -350,6 +351,8 @@ export function createScene(canvas) {
     underground = off;
     surface.visible = !off;
     sky.mesh.visible = !off;
+    if (name === 'well') ensureWell();
+    if (well) well.group.visible = name === 'well';
     if (world.stage) world.stage(name);
     if (geology) geology.show(name);
     scene.background = off ? new THREE.Color(name === 'pump' || name === 'bop' ? 0x34434f : 0x0d0a08) : null;
@@ -360,6 +363,17 @@ export function createScene(canvas) {
 
   // The geological stages 'geo', 'bit' and 'core' (1f) are fetched and built when first asked for.
   let geology = null, geoReach = null, geoComing = null;
+  /** The well from inside, built when first needed. Its rock looks better once the geology is loaded. */
+  let well = null;
+  function ensureWell() {
+    if (well) return well;
+    well = createSubsurface(worldId === 'onshore' ? applySet : null); // the pictures of the ground belong to the land
+    well.group.visible = false;
+    well.run = null; // { flow, turning } while the geology drives it, not the circulation model
+    scene.add(well.group);
+    compile(well.group);
+    return well;
+  }
   function loadGeology() {
     geoComing = geoComing || (async () => {
       const t0 = performance.now();
@@ -369,6 +383,8 @@ export function createScene(canvas) {
       if (at !== entry) throw new Error('environment changed');
       const built = performance.now();
       for (const part of Object.values(g.groups)) { scene.add(part); await compile(part); }
+      ensureWell().useRocks(g.wellRock);
+      await compile(well.group);
       geoReach = m.GEO_REACH;
       geology = g;
       diag.geology = { loadMs: Math.round(built - t0), compileMs: Math.round(performance.now() - built) };
@@ -554,6 +570,7 @@ export function createScene(canvas) {
     if (fxUniforms.fxSelAmt.value > 0) fxUniforms.fxSelAmt.value = selAmount * (0.8 + 0.2 * Math.sin(clock * 3.4));
     if (world.after) world.after(view, frameDt, clock);
     if (geology && underground) geology.update(stage, frameDt);
+    if (well && well.run && stage === 'well') well.update(frameDt, well.run.flow, well.run.turning);
     const every = tier.shadowEvery * governor.now.shadow;
     if (!underground && !shadowsHeld && (every === 1 || frameNo % every === 0)) renderer.shadowMap.needsUpdate = true;
     renderer.info.reset();
@@ -605,6 +622,7 @@ export function createScene(canvas) {
     ready: () => onInteractive(),
     redrawShadows() { if (shadowCache) shadowCache.invalidate(); renderer.shadowMap.needsUpdate = true; },
     refreshTime() { applyTime(timeNow); },
+    ensureWell, get well() { return well; },
     get stage() { return stage; }, get underground() { return underground; }, get weathered() { return weathered; },
   };
 
@@ -615,6 +633,7 @@ export function createScene(canvas) {
     get environment() { return worldId; }, get place() { return world ? world.place : null; },
     director, setTime, quality: { tier: tierName, choice, get level() { return governor.level; } }, get time() { return timeName; }, setUnderground, get underground() { return underground; }, setStage, get stage() { return stage; },
     /** Geology (1f): load() resolves to { block, bit, core, views, atlas, setDrill }; pick() names the rock under a screen point. */
+    get well() { return well; },
     geo: { load: loadGeology, get now() { return geology; }, draw() { renderer.shadowMap.needsUpdate = true; renderer.render(scene, camera); }, // draw: at once, for the checks in tools/
       pick: (px, py) => (geology && stage === 'geo' ? geology.pick(camera, (px / viewport.width) * 2 - 1, 1 - (py / viewport.height) * 2) : null) },
     highlight, pick, shadowCache,

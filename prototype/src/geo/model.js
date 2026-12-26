@@ -141,6 +141,12 @@ export function wellAt(md) {
   return { x: wellPlan.x1 - l * Math.sin(wellPlan.inc), y: WELL.y, d: wellPlan.d1 + l * Math.cos(wellPlan.inc), inc: wellPlan.inc };
 }
 
+/** The path as it was planned before drilling. The real one (wellAt) swings around it; how far is drawn, not calculated. */
+export function planAt(md) {
+  const p = wellAt(md), s = Math.max(0, Math.min(WELL_LENGTH, md) - WELL.kickOff), off = 34 * Math.sin(s / 210) * Math.min(1, s / 260);
+  return { x: p.x + off * Math.cos(p.inc), y: p.y, d: p.d + off * Math.sin(p.inc), inc: p.inc };
+}
+
 /** Units in the order in which the bit meets them: [{ i, id, from, to, top, base }] (from/to along the hole, top/base vertical). */
 export const INTERVALS = (() => {
   const out = [];

@@ -9,7 +9,7 @@
 //   intent     one of INTENTS; the caller performs the action, the helper only names it
 //   itemId     catalogue id for show, explain, who, operate (and for a refused question about an item)
 //   value      explain: 'about' | 'purpose' | 'parts' | 'connects'; tour: tour id;
-//              geology: 'block' | 'well' | 'bit' | 'core' | a structure of src/app/geology.js;
+//              geology: 'block' | 'well' | 'hole' | 'bit' | 'core' | a structure of src/app/geology.js;
 //              station: 'rig' | 'platform'; dive: 'down' | 'up' (both only at sea);
 //              find-game: 'easy' | 'normal' when the level was named; operate: 'none' when the item
 //              has no training mode (show its card instead); unknown: the reason
@@ -46,7 +46,7 @@ export const INTENTS = ['show', 'explain', 'who', 'operate', 'next', 'prev', 'st
   'station', 'dive', 'night', 'day', 'sound-on', 'sound-off', 'voice-on', 'voice-off', 'lang-en', 'lang-ru', 'repeat', 'help', 'unknown'];
 
 /** Fixed replies, always in the selected language. */
-export const REPLIES = bindText({}, 'assistant.replies', ['next', 'prev', 'noTour', 'stop', 'mud-path', 'site-tour', 'find-game', 'quiz', 'walk', 'console', 'noTraining', 'overview', 'sea-tour', 'sea-mud', 'oil-path', 'geology', 'geology-bit', 'geology-core',
+export const REPLIES = bindText({}, 'assistant.replies', ['next', 'prev', 'noTour', 'stop', 'mud-path', 'site-tour', 'find-game', 'quiz', 'walk', 'console', 'noTraining', 'overview', 'sea-tour', 'sea-mud', 'oil-path', 'geology', 'geology-hole', 'geology-bit', 'geology-core',
   'night', 'day', 'sound-on', 'sound-off', 'voice-on', 'voice-off', 'lang-en', 'lang-ru', 'nothingToRepeat', 'help', 'hello', 'thanks', 'empty', 'noItem', 'noSuchItem', 'numbers', 'procedure',
   'control', 'notUnderstood', 'station-rig', 'station-platform', 'about-rig', 'about-platform', 'dive-down', 'dive-up', 'notHere', 'sea-hello', 'sea-help', 'sea-geology', 'sea-overview', 'sea-control', 'sea-notUnderstood']);
 
@@ -199,7 +199,7 @@ export function parseRequest(text, context) {
   const tryIt = named && canOperate(named.id) ? [suggest('operate', named), suggest('tell', named)] : null;
   if (s.procedure) return unknown('procedure', REPLIES.procedure, named, tryIt);
   // ---- the ground below the rig
-  if (s.rocks && (!named || s.geology || (s.rocks === 'bit' && (station || named.id === 'hs-bit')) || named.id === 'hs-ju-seabed')) return !offers('geology') ? notHere() : simple('geology', REPLIES['geology-' + s.rocks] || say('geology'), s.rocks);
+  if (s.rocks && (!named || s.geology || s.rocks === 'hole' || (s.rocks === 'bit' && (station || named.id === 'hs-bit')) || named.id === 'hs-ju-seabed')) return !offers('geology') ? notHere() : simple('geology', REPLIES['geology-' + s.rocks] || say('geology'), s.rocks);
   if (s.trains) {
     if (item && (named || s.pointsAt || item.id !== CABIN)) return operate(item, canOperate);
     if (s.pointsAt || (subject.length && !subject.every((w) => rules.isMud(w) || rules.isRig(w)))) return noItem();

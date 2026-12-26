@@ -10,7 +10,7 @@
 // (src/ui/hotspotLayer.js); the scene itself draws nothing for the hotspots.
 // 1b.3-1b.5, 1c.2, 1d: the whole site (site_main.glb, site_kit.glb), surroundings (./terrain.js),
 // time of day and light pools (./timeOfDay.js, ./worldFx.js), smoke and lamps (./effects.js),
-// crew and vehicles, the schematic well (./subsurface.js) and the camera modes
+// crew and vehicles and the camera modes; the well from inside (./subsurface.js) belongs to ./shell.js
 // (../nav/cameraDirector.js).
 // The scene only VISUALISES the simulation snapshot; it never computes engineering values.
 import * as THREE from 'three';
@@ -23,7 +23,7 @@ import { createSmoke, createGlow, createBeams, createWater, createWindsock } fro
 import { createCrew } from './crew.js';
 import { createVehicles, wheelTracks } from './vehicles.js';
 import { createTraffic, drillString } from '../nav/traffic.js';
-import { createSubsurface, WELL_VIEW } from './subsurface.js';
+import { WELL_VIEW } from './subsurface.js';
 import { createPumpSection, PUMP_VIEW } from './pumpSection.js';
 import { createConsole } from './console.js';
 import { CREW } from '../learn/crewCatalogue.js';
@@ -59,7 +59,7 @@ export function createOnshoreWorld(shell, { files, tracker }) {
   let hoist = null, flow = null, machines = null; // ropes and pipe, markers, moving parts of the machines
   const wireMat = new THREE.MeshStandardMaterial({ color: 0x3a3b3d, metalness: 0.9, roughness: 0.45 });
   const moving = { rotary: [], shaker: [] };
-  const site = { layout: null, nav: null, smoke: null, glow: null, water: null, sock: null, crew: null, vehicles: null, traffic: null, well: null, pump: null, dust: null, console: null, far: null, farLoose: null };
+  const site = { layout: null, nav: null, smoke: null, glow: null, water: null, sock: null, crew: null, vehicles: null, traffic: null, pump: null, dust: null, console: null, far: null, farLoose: null };
 
   // ------------------------------------------------------------ loading (1e.1)
   // 1. the rig itself; as soon as it stands, the scene is usable. 2. in the background: the site,
@@ -192,12 +192,11 @@ export function createOnshoreWorld(shell, { files, tracker }) {
 
   // The two schematic views are built when first needed, at the latest after loading.
   function ensureStages() {
-    if (site.well) return;
-    site.well = createSubsurface(applySet);
+    if (site.pump) return;
+    shell.ensureWell();
     site.pump = createPumpSection();
-    site.well.group.visible = site.pump.group.visible = false;
-    scene.add(site.well.group, site.pump.group);
-    compile(site.well.group);
+    site.pump.group.visible = false;
+    scene.add(site.pump.group);
     compile(site.pump.group);
   }
 
@@ -278,8 +277,7 @@ export function createOnshoreWorld(shell, { files, tracker }) {
   const pumpRun = { angle: 0, speed: 1, worn: false, pose: null };
   function stage(name) {
     if (name !== 'surface') ensureStages();
-    if (!site.well) return;
-    site.well.group.visible = name === 'well';
+    if (!site.pump) return;
     site.pump.group.visible = name === 'pump';
     const cut = equipment && equipment.stage('bop_cut');
     if (cut) { if (!cut.group.parent) scene.add(cut.group); cut.group.visible = name === 'bop'; }
@@ -387,7 +385,7 @@ export function createOnshoreWorld(shell, { files, tracker }) {
       if (!ops || ops.running !== 'cabin') site.console.desk.set({ lever: 0, brake: 0, rotation: flowing ? 0.5 : 0, pump: view.pumpOn ? 1 : 0 }, frameDt);
     }
     if (!underground) driveEquipment(view, frameDt, flowFrac);
-    if (shell.stage === 'well') site.well.update(frameDt, flowFrac);
+    if (shell.stage === 'well' && !shell.well.run) shell.well.update(frameDt, flowFrac);
     if (shell.stage === 'pump') {
       pumpRun.angle += frameDt * 1.5 * pumpRun.speed;
       pumpRun.pose = site.pump.update(pumpRun.angle, pumpRun.worn, clock);
@@ -397,7 +395,7 @@ export function createOnshoreWorld(shell, { files, tracker }) {
   return {
     place: { ...ONSHORE_PLACE, heightAt: terrainHeight }, surfaces: ['paint', 'floor', 'grating', 'pad', 'ground', 'container', 'concrete'],
     load, before, after, applyTime, stage,
-    roots: () => [site.well && site.well.group, site.pump && site.pump.group, ...(equipment && equipment.stage('bop_cut') ? [equipment.stage('bop_cut').group] : [])].filter(Boolean),
+    roots: () => [site.pump && site.pump.group, ...(equipment && equipment.stage('bop_cut') ? [equipment.stage('bop_cut').group] : [])].filter(Boolean),
     dispose() { run += 1; endMarkings(); if (terrain) terrain.dispose(); },
     resize(h) { if (site.glow) site.glow.uniforms.scale.value = h; },
     areas: ['hs-mast', 'hs-camp'],

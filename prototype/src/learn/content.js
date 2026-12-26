@@ -16,7 +16,7 @@ export const CONTENT = {
     game: 'site', // which places the find-the-equipment game asks for (findGame.js)
     machines: SOURCES, // where the diesels and mud pumps can be heard
     wells: true, // has the schematic well and the pump cutaway
-    rock: { 'hs-bit': 'bit' }, // from which cards the geology can be opened, and what of it
+    rock: { 'hs-bit': 'bit', 'hs-annulus': 'hole', 'hs-wellhead': 'hole', 'hs-bop': 'hole', 'hs-drill-string': 'hole' }, // from which cards the geology can be opened, and what of it
     see: list(['hs-mast', 'hs-drill-string', 'hs-gate', 'hs-water-pit', 'hs-pipe-rack', 'hs-flare', 'hs-camp', 'hs-crane']), // open structures: they hide nothing behind them
     flat: list(['hs-drill-floor', 'hs-camp', 'hs-water-pit', 'hs-mud-tanks', 'hs-pipe-rack']), // seen from higher up
     noWalk: list(['hs-flare', 'hs-crown-block', 'hs-racking-board', 'hs-top-drive', 'hs-mast']),
@@ -33,7 +33,7 @@ export const CONTENT = {
     tours: ['sea-tour', 'sea-mud', 'oil-path'], game: 'rig',
     asked: { site: 'sea-tour', mud: 'sea-mud', oil: 'oil-path', platform: 'oil-path' }, // which tour the helper starts
     offers: ['tour', 'find-game', 'quiz', 'geology'], // what the helper can start
-    rock: { 'hs-ju-seabed': 'rocks', 'hs-ju-conductor': 'well', 'hs-pf-conductors': 'well' },
+    rock: { 'hs-ju-seabed': 'rocks', 'hs-ju-conductor': 'well', 'hs-pf-conductors': 'well', 'hs-ju-bop': 'hole', 'hs-pf-wells': 'hole' },
     wells: false, flat: list([]),
     see: list(['hs-ju-derrick', 'hs-ju-hull', 'hs-ju-cantilever', 'hs-ju-legs', 'hs-ju-drill-floor', 'hs-ju-helideck', 'hs-pf-flare', 'hs-pf-helideck', 'hs-pf-firewall']),
     noWalk: list(['hs-ju-derrick', 'hs-ju-crown', 'hs-ju-top-drive', 'hs-ju-burner', 'hs-ju-control', 'hs-pf-flare', 'hs-supply-vessel']),

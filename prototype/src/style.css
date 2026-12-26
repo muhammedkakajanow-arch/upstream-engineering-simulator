@@ -401,7 +401,7 @@ button.geo-label { pointer-events: auto; cursor: pointer; } button.geo-label:hov
 .log-box { position: relative; margin: 4px 0 6px; } .log-box canvas { display: block; width: 100%; border-radius: 8px; cursor: pointer; } .log-at { position: absolute; left: 0; right: 0; height: 2px; margin-top: -1px; background: #ffd257; pointer-events: none; box-shadow: 0 0 4px #000; }
 .tops { width: 100%; border-collapse: collapse; font-size: 14px; } .tops td { padding: 4px 0; border-top: 1px solid rgba(255,255,255,.07); vertical-align: middle; } .tops td:first-child { width: 40px; } .tops td:last-child { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; } .tops .rock-pic { display: block; width: 28px; height: 28px; border-radius: 6px; }
 .rd.late { background: rgba(255,194,74,.16); }
-@media (max-width: 700px) { .geo-label { height: 19px; line-height: 19px; font-size: 11px; padding: 0 6px; } .sheet[data-view="geobit"] .ops-read { grid-template-columns: 1fr 1fr; } .sheet[data-view^="geo"] { max-height: 50%; } .sheet[data-view="geobit"] .sheet-actions .act, .sheet[data-view="geocore"] .sheet-actions .act { font-size: 13px; padding: 0 8px; } }
+@media (max-width: 700px) { .geo-label { height: 19px; line-height: 19px; font-size: 11px; padding: 0 6px; } .sheet:is([data-view="geobit"], [data-view="geohole"]) .ops-read { grid-template-columns: 1fr 1fr; } .sheet[data-view^="geo"] { max-height: 50%; } .sheet[data-view="geobit"] .sheet-actions .act, .sheet[data-view="geocore"] .sheet-actions .act { font-size: 13px; padding: 0 8px; } }
 
 /* ---- offshore: drilling rig or production platform (1g.4) */
 .station-bar { position: fixed; z-index: 3; left: calc(10px + var(--safe-l)); top: calc(var(--banner-h) + var(--safe-t) + 62px); display: none; gap: 3px; padding: 3px; border-radius: 13px; background: rgba(13,18,25,.86); border: 1px solid rgba(255,255,255,.14); }
@@ -411,7 +411,21 @@ body[data-step="explore"]:not(.walking) .station-bar:not([hidden]) { display: fl
 .station-bar button:disabled { opacity: .55; cursor: default; }
 .station-bar button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .station-bar .ico { width: 18px; height: 18px; }
-body.has-stations:not(.walking)[data-step="explore"] .load-chip { top: calc(var(--banner-h) + var(--safe-t) + 122px); }
+body:not(.walking)[data-step="explore"] .load-chip { top: calc(var(--banner-h) + var(--safe-t) + 122px); } body.has-stations:not(.walking)[data-step="explore"] .load-chip { top: calc(var(--banner-h) + var(--safe-t) + 180px); }
+
+/* the ground below: way in, and the switch between its views (1h.2) */
+.geo-in { position: fixed; z-index: 3; left: calc(10px + var(--safe-l)); top: calc(var(--banner-h) + var(--safe-t) + 62px); display: none; align-items: center; gap: 7px; min-height: 46px; padding: 0 14px 0 11px; border-radius: 13px; border: 1px solid rgba(255,210,87,.55); background: rgba(46,34,20,.92); color: #ffe3a1; font-family: inherit; font-size: 14.5px; font-weight: 700; cursor: pointer; }
+.geo-in .ico { width: 22px; height: 22px; } .geo-in:hover { background: #4a3720; } .geo-in:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+body[data-step="explore"] .geo-in:not([hidden]) { display: inline-flex; }
+body.has-stations:not(.walking) .geo-in { top: calc(var(--banner-h) + var(--safe-t) + 122px); }
+body.walking .geo-in { top: calc(var(--banner-h) + var(--safe-t) + 74px + var(--map-h, 134px)); }
+@media (max-width: 700px) { body { --map-h: 103px; } } @media (max-height: 480px) { body { --map-h: 90px; } body.walking .geo-in { left: calc(132px + var(--safe-l)); top: calc(var(--banner-h) + var(--safe-t) + 64px); } }
+.under-bar p { position: absolute; left: 0; top: calc(100% + 4px); margin: 0; padding: 3px 9px; border-radius: 8px; background: rgba(13,18,25,.8); font-size: 12px; line-height: 1.25; color: #ffe3a1; white-space: nowrap; pointer-events: none; }
+.under-bar button[aria-pressed="true"] { background: #ffd257; color: #1d1604; }
+.legend { list-style: none; margin: 8px 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; color: var(--muted); } .legend li::before { content: ""; display: inline-block; width: 18px; height: 5px; border-radius: 3px; margin-right: 6px; vertical-align: middle; background: #f2efe6; }
+.legend .lg-planned::before { background: repeating-linear-gradient(90deg, #ffd257 0 4px, transparent 4px 7px); } .legend .lg-lined::before { background: #6fa3c4; height: 7px; } .legend .lg-heavy::before { background: #4d5968; }
+.sheet .row { display: flex; gap: 8px; margin: 8px 0; } .sheet .row .act { flex: 1; }
+.geo-label.plan { color: #ffd257; } .geo-label.rock { background: rgba(10,16,24,.6); font-weight: 500; } .link[aria-pressed="true"] { border-color: #ffd257; }
 
 /* an optional add-on has the screen (src/app/addons.js); the loading screen stays above it */
 .addon-open > :not(#scene, #boot, .addon-root, script) { display: none !important; }

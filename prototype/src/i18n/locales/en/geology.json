@@ -7,7 +7,12 @@
  "failed": "The geological view could not be loaded. Check the connection and try again.",
  "retry": "Try again",
  "surface": "To the surface",
- "tabs": {"label": "What to look at", "rocks": "Rocks", "shapes": "Structures", "well": "Well"},
+ "tabs": {
+  "label": "What to look at",
+  "rocks": "Rocks",
+  "shapes": "Structures",
+  "well": "Well"
+ },
  "metres": "{n} m",
  "range": "{from}–{to} m along the hole, {t} m thick here",
  "rangeOpen": "from {from} m along the hole, base not reached",
@@ -18,7 +23,11 @@
  "offUntil": "Off down to: {name}",
  "cutAt": "{n} m behind the well",
  "cutZero": "The cut runs through the well",
- "views": {"label": "View", "whole": "Block", "section": "Cross-section"},
+ "views": {
+  "label": "View",
+  "whole": "Block",
+  "section": "Cross-section"
+ },
  "card": {
   "what": "What it is",
   "see": "How to recognise it",
@@ -33,7 +42,13 @@
   "all": "All rocks",
   "tapped": "Tapped at about {d} m below ground."
  },
- "level": {"none": "almost none", "low": "low", "medium": "medium", "high": "high", "varies": "varies"},
+ "level": {
+  "none": "almost none",
+  "low": "low",
+  "medium": "medium",
+  "high": "high",
+  "varies": "varies"
+ },
  "units": {
   "alluvium": {
    "name": "River sand and gravel",
@@ -233,16 +248,40 @@
   "low": "low",
   "high": "high",
   "table": "Tops in this well",
-  "drill": "Drill here",
-  "core": "Samples here",
   "vertical": "vertical",
-  "degrees": "{n}°"
+  "degrees": "{n}°",
+  "ride": "Ride down the well",
+  "pause": "Pause",
+  "rideText": "From the wellhead down along the hole to the bottom.",
+  "bitHere": "Bit",
+  "shoe": "Casing shoe",
+  "planned": "Planned path",
+  "inside": "Look inside",
+  "key": {
+   "real": "Drilled hole",
+   "planned": "Planned path",
+   "lined": "Lined with casing",
+   "open": "Open hole below the shoe",
+   "heavy": "Heavy pipes above the bit"
+  }
  },
  "tracks": {
-  "gamma": {"name": "Gamma ray", "text": "Natural radioactivity. High in shale and clay, low in clean sandstone, limestone and anhydrite."},
-  "res": {"name": "Resistivity", "text": "How badly the rock conducts current. Salt water conducts well; oil, gas and tight rock do not."},
-  "dens": {"name": "Density", "text": "Heavier rock with fewer pores reads higher."},
-  "sonic": {"name": "Sonic time", "text": "How long sound takes. Soft and porous rock is slower."}
+  "gamma": {
+   "name": "Gamma ray",
+   "text": "Natural radioactivity. High in shale and clay, low in clean sandstone, limestone and anhydrite."
+  },
+  "res": {
+   "name": "Resistivity",
+   "text": "How badly the rock conducts current. Salt water conducts well; oil, gas and tight rock do not."
+  },
+  "dens": {
+   "name": "Density",
+   "text": "Heavier rock with fewer pores reads higher."
+  },
+  "sonic": {
+   "name": "Sonic time",
+   "text": "How long sound takes. Soft and porous rock is slower."
+  }
  },
  "drill": {
   "kicker": "Bit in the rock",
@@ -324,6 +363,93 @@
   "well": {
    "below": "Below the seabed",
    "datum": "Depths are counted from the seabed here. On a rig they are usually counted from the drill floor, so the height of the floor above the water and the depth of the water are added."
+  },
+  "hole": {
+   "orderText": "Rig floor, preventers above the water, then a long pipe through the sea to the seabed, casing, open hole, bit. Below the seabed the well is seen only by instruments and by what the mud brings up."
+  }
+ },
+ "levels": {
+  "label": "What to look at below the ground",
+  "block": "Region",
+  "hole": "Wellbore",
+  "bit": "Bit",
+  "core": "Samples",
+  "about": {
+   "block": "A piece of ground {w} km wide and {d} km deep",
+   "hole": "One well, cut open. Not to scale",
+   "bit": "About one metre of rock around the bit",
+   "core": "Rock you can hold in your hand"
+  }
+ },
+ "hole": {
+  "kicker": "The well from inside",
+  "title": "One well, cut open",
+  "lead": "The same well as in the block, drawn straight. The mud goes down inside the pipe, leaves through the bit and carries the cuttings up around the pipe. Tap a part or drill on.",
+  "slider": "Bit at, along the hole",
+  "section": "Hole",
+  "cased": "casing above, open below",
+  "wide": "wide, no casing yet",
+  "views": {
+   "whole": "Whole well",
+   "top": "Upper part",
+   "bit": "At the bit"
+  },
+  "list": "Parts of the well",
+  "order": "From the rig to the rock",
+  "orderText": "Rig floor, preventers, wellhead, casing, open hole, bit. At the wellhead the well leaves the surface; everything below it is seen only by instruments and by what the mud brings up.",
+  "scale": "Not to scale: about {n} m of depth lie in each step of the picture, and the well is drawn many times too wide. The region is shown in true proportion in the block.",
+  "block": "In the region",
+  "fromHead": "Wellhead at the surface",
+  "fromSeabed": "Seabed",
+  "notYet": "There is no casing yet. It is run when the hole has reached about {n} m.",
+  "casingRun": "At about {n} m the bit was pulled out, casing was run into the hole and cemented. A smaller bit drills on below it.",
+  "entered": "New rock: {name}, from {n} m.",
+  "parts": {
+   "casing": {
+    "name": "Casing",
+    "short": "Steel pipe that lines the finished part",
+    "text": "Steel pipe that lines the hole. It keeps loose rock from falling in and keeps the fluids of the shallow beds apart from the well. Its lower end is the shoe."
+   },
+   "cement": {
+    "name": "Cement sheath",
+    "short": "Fills the gap behind the casing",
+    "text": "Cement is pumped down inside the casing and rises behind it. When it has set, it holds the pipe and closes the way along the outside."
+   },
+   "open": {
+    "name": "Open hole",
+    "short": "The part without casing",
+    "text": "Below the shoe the wall of the well is bare rock. Only the pressure of the mud and a thin cake of mud on the wall hold it."
+   },
+   "pipe": {
+    "name": "Drill pipe",
+    "short": "Turns the bit and brings the mud down",
+    "text": "Long steel pipes, screwed together with thick joints. They hang from the rig, pass on the turning and carry the mud down inside."
+   },
+   "collars": {
+    "name": "Drill collars and stabilizers",
+    "short": "The heavy lower part, called the BHA",
+    "text": "Thick, heavy pipes right above the bit. Their weight presses the bit on the rock, so that the thin drill pipe stays in tension. Stabilizers keep them in the middle of the hole. Together with the bit this is the bottom hole assembly, BHA."
+   },
+   "bit": {
+    "name": "Bit",
+    "short": "Cuts the rock at the bottom",
+    "text": "The bit cuts or crushes the rock. Mud shoots out of its nozzles, cools it and washes the bottom clean."
+   },
+   "annulus": {
+    "name": "Annulus",
+    "short": "The space around the pipe",
+    "text": "The ring-shaped space between the pipe and the wall. Here the mud climbs back to the surface."
+   },
+   "mud": {
+    "name": "Drilling mud",
+    "short": "Down blue, up brown",
+    "text": "Blue: clean mud on its way down inside the pipe. Brown: mud with cuttings on its way up in the annulus. The mud also presses against the rock and keeps its fluids in place."
+   },
+   "cuttings": {
+    "name": "Cuttings",
+    "short": "Chips of rock on their way up",
+    "text": "Small pieces of the rock the bit has just cut. At the surface the shaker takes them out of the mud, and the geologist looks at them."
+   }
   }
  }
 }

@@ -3,7 +3,8 @@
 // Geometry and colours come from src/geo/model.js. ILLUSTRATIVE (Class C): an invented place.
 // Scale: 1 scene unit = 50 m; rig, well and the pattern of the rocks are drawn far too large.
 import * as THREE from 'three';
-import { BLOCK, DATUM, FAULT, FLUIDS, FOLD, INTERVALS, UNITS, UNIT_INDEX, WELL, WELL_LENGTH, faultX, inHangingWall, surfaceOf, topOf, unconformity, unitIndexAt, wellAt } from '../../geo/model.js';
+import { BLOCK, DATUM, FAULT, FLUIDS, FOLD, INTERVALS, UNITS, UNIT_INDEX, WELL, WELL_LENGTH, faultX, inHangingWall, surfaceOf, topOf, planAt, unconformity, unitIndexAt, wellAt } from '../../geo/model.js';
+import { SHOE } from '../subsurface.js';
 import { GEOLOGY_GLSL } from './glsl.js';
 import { LIGHT_GLSL, TAIL_GLSL, createBackdrop } from './rocks.js';
 import { miniRig } from './mini.js';
@@ -163,9 +164,9 @@ function blockGeometry(nx, ny) {
 }
 
 class WellCurve extends THREE.Curve {
-  constructor(a, b) { super(); this.a = a; this.b = b; }
+  constructor(a, b, path = wellAt) { super(); this.a = a; this.b = b; this.path = path; }
 
-  getPoint(t, out = new THREE.Vector3()) { const p = wellAt(this.a + (this.b - this.a) * t); return at(p.x, p.y - 7, p.d, out); }
+  getPoint(t, out = new THREE.Vector3()) { const p = this.path(this.a + (this.b - this.a) * t); return at(p.x, p.y - 7, p.d, out); }
 }
 const flatMat = (color, extra = {}) => new THREE.MeshBasicMaterial({ color, toneMapped: false, ...extra });
 class Line3 extends THREE.Curve { constructor(pts) { super(); this.pts = pts; } getPoint(t, out = new THREE.Vector3()) { const k = t * (this.pts.length - 1), i = Math.min(this.pts.length - 2, Math.floor(k)); return out.lerpVectors(this.pts[i], this.pts[i + 1], k - i); } }
@@ -216,13 +217,18 @@ export function createBlockView({ rocks, rich = true, cells = [128, 32], place =
   const drilled = new THREE.Mesh(new THREE.TubeGeometry(new WellCurve(0, WELL_LENGTH), SEG, 0.15, RAD), new THREE.MeshStandardMaterial({ color: 0xe9edf0, metalness: 0.55, roughness: 0.3, emissive: 0x3b4650 }));
   const halo = new THREE.Mesh(new THREE.TubeGeometry(new WellCurve(0, WELL_LENGTH), SEG, 0.24, RAD), flatMat(0x0c1116, { side: THREE.BackSide }));
   const plan = new THREE.InstancedMesh(new THREE.SphereGeometry(0.13, 8, 6), flatMat(0xffe08a), 60);
-  { const c = new WellCurve(0, WELL_LENGTH); for (let i = 0; i < 60; i++) { const p = c.getPoint((i + 0.5) / 60); plan.setMatrixAt(i, mm.makeTranslation(p.x, p.y, p.z)); } }
+  { const c = new WellCurve(0, WELL_LENGTH, planAt); for (let i = 0; i < 60; i++) { const p = c.getPoint((i + 0.5) / 60); plan.setMatrixAt(i, mm.makeTranslation(p.x, p.y, p.z)); } }
   const bit = new THREE.Mesh(new THREE.ConeGeometry(0.4, 0.75, 12).rotateX(Math.PI), new THREE.MeshStandardMaterial({ color: 0xffb020, emissive: 0x7a4a00, metalness: 0.4, roughness: 0.4 }));
   const rings = new THREE.InstancedMesh(new THREE.TorusGeometry(0.33, 0.07, 6, 20).rotateX(Math.PI / 2), flatMat(0xffd257), INTERVALS.length - 1);
   INTERVALS.slice(1).forEach((v, i) => { const p = wellAt(v.from); const o = at(p.x, p.y - 7, p.d); mm.makeRotationZ(-p.inc); mm.setPosition(o); rings.setMatrixAt(i, mm); });
   rings.count = 0;
+  // the upper part is lined with casing; the heavy pipes stand right above the bit
+  const lined = new THREE.Mesh(new THREE.TubeGeometry(new WellCurve(0, SHOE), 140, 0.27, RAD), new THREE.MeshStandardMaterial({ color: 0x6fa3c4, metalness: 0.5, roughness: 0.42, emissive: 0x14303f }));
+  const shoe = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.44, 0.34, 14), new THREE.MeshStandardMaterial({ color: 0x6fa3c4, metalness: 0.5, roughness: 0.42, emissive: 0x14303f }));
+  { const p = wellAt(SHOE); at(p.x, p.y - 7, p.d, shoe.position); shoe.rotation.z = -p.inc; }
+  const heavy = new THREE.Mesh(new THREE.CylinderGeometry(0.23, 0.23, 1.5, 12).translate(0, 0.95, 0), new THREE.MeshStandardMaterial({ color: 0x4d5968, metalness: 0.7, roughness: 0.4, emissive: 0x11161b }));
   plan.frustumCulled = rings.frustumCulled = false;
-  wellGroup.add(halo, drilled, plan, bit, rings);
+  wellGroup.add(halo, drilled, lined, shoe, heavy, plan, bit, rings);
   group.add(wellGroup);
 
   // ------------------------------------------------------------ lines that explain the structures
@@ -317,7 +323,10 @@ export function createBlockView({ rocks, rich = true, cells = [128, 32], place =
     halo.geometry.setDrawRange(0, n);
     const p = wellAt(S.md);
     at(p.x, p.y - 7, p.d, bit.position);
-    bit.rotation.z = -p.inc;
+    bit.rotation.z = heavy.rotation.z = -p.inc;
+    heavy.position.copy(bit.position);
+    heavy.visible = S.md > 60;
+    lined.visible = shoe.visible = S.md > SHOE + 1; // casing is run when its part of the hole is finished
     rings.count = INTERVALS.filter((v) => v.from > 0 && v.from <= S.md).length;
   }
   shape();
@@ -345,6 +354,8 @@ export function createBlockView({ rocks, rich = true, cells = [128, 32], place =
     },
     setMd,
     showWell(on) { wellGroup.visible = on; },
+    /** Where the well is at a depth along the hole, in scene units; plan: the planned path. */
+    pointAt: (md, plan = false) => { const p = (plan ? planAt : wellAt)(md); return at(p.x, p.y - 7, p.d).toArray(); },
     pick(origin, direction) {
       ray.set(origin, direction);
       const hit = ray.intersectObject(mesh)[0];
