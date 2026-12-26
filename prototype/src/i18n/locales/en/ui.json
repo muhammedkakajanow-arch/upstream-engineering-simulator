@@ -287,7 +287,15 @@
   "before": "at the start: {v}",
   "side": {
    "jackup": "The rig from the side with legs and seabed, and the slots from above. Tap to change the size."
-  }
+  },
+  "how": "How do you want to work?",
+  "onScreen": "With buttons on the screen",
+  "byHand": "On foot, with your hands",
+  "byHandNote": "You stand at the machine and take hold of its valves and buttons yourself. Lessons of the kind “See how it works” run by themselves.",
+  "stepOf": "step {n} of {total}",
+  "more": "Details",
+  "toAnswer": "Answer",
+  "toMachine": "To the machine"
  },
  "env": {
   "label": "Environment",
@@ -351,5 +359,13 @@
   "again": "Once more"
  },
  "addonFailed": "It stopped because of an error. The simulator is not affected.",
- "geology": "Geology"
+ "geology": "Geology",
+ "hands": {
+  "start": "Work with your hands",
+  "bar": "Controls within reach",
+  "covered": "The flap covers this button. Open the flap first.",
+  "closer": "You cannot reach that from here. Walk closer.",
+  "notNow": "There is nothing to do here in this lesson.",
+  "goTo": "Go to: {name}"
+ }
 }

@@ -1,6 +1,7 @@
 // Moves the detailed machines (./equipment.js) with the illustrative state of the circulation. Shared
 // by the land rig (./rig.js) and the jack-up rig (./offshore/jackup.js). Reads the state only.
 import { moveValue } from './equipment.js';
+import { PARAMS } from '../sim/circulation.js';
 
 const psi = (v) => Math.min(1, v / 3000);
 const HOISTING = ['drawworks', 'top_drive', 'crown_block'];
@@ -26,6 +27,7 @@ export function createMachineDrive(equipment) {
             put('sheave', stroke * Math.PI * 2 * 3.5);
             put('needle', moveValue(m.needle, psi(view.sppPsi)));
             break;
+          case 'pump_control': put('lamp', view.pumpOn ? 1 : 0); put('rate', moveValue(m.rate, (view.spm || 0) / PARAMS.spmMax)); break;
           case 'shale_shaker': put('deck', flowFrac > 0.01 || view.flowOutGpm > 4 ? Math.sin(clock * 61) * 0.004 : 0); break;
           case 'drawworks': put('drum', spin.drum); break;
           case 'top_drive': put('quill', hoisting ? hoisting.quill : spin.quill); put('sheaves', spin.drum * 1.5); break;

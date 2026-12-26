@@ -6,6 +6,7 @@ import { clamp, follow, keysOf, round, toward } from '../machine.js';
 
 const P = Object.freeze({
   valveTravel: 1.5, // s from closed to open
+  flapTravel: 0.7, // s for the flap over the buttons of the control box
   scalePsi: 4000, // end of the gauge scale
   reliefPsi: 3300, // the relief valve opens here: above everything the healthy pump makes with an open line
   climb: 4, // psi per second for each gpm that has nowhere to go
@@ -43,7 +44,7 @@ const service = (id) => ({
 
 function step(s, dt) {
   s.clock += dt;
-  for (const v of ['suction', 'discharge', 'bleed']) s[v] = toward(s[v], s[v + 'Cmd'], dt / P.valveTravel);
+  for (const [v, seconds] of [['suction', P.valveTravel], ['discharge', P.valveTravel], ['bleed', P.valveTravel], ['cover', P.flapTravel]]) s[v] = toward(s[v], s[v + 'Cmd'], dt / seconds);
   s.spm = toward(s.spm, s.running ? s.target : 0, PARAMS.spmRampPerSec * dt);
   s.phase = (s.phase + (s.spm / 60) * dt) % 1; // turns of the crankshaft
   const wander = 0.6 * Math.sin(s.clock * 2.3) + 0.4 * Math.sin(s.clock * 5.9); // never in step with the pump
@@ -84,6 +85,7 @@ function view(s) {
   return {
     suction: round(s.suction, 3), discharge: round(s.discharge, 3), bleed: round(s.bleed, 3),
     suctionOpen: s.suctionCmd === 1, dischargeOpen: s.dischargeCmd === 1, bleedOpen: s.bleedCmd === 1,
+    cover: round(s.cover, 3), coverOpen: s.coverCmd === 1,
     running: s.running, target: s.target, spm: round(s.spm, 1),
     strokesFlow: round(s.spm * PARAMS.displacementGalPerStroke, 0), flow: round(s.lineFlow, 0),
     bleedFlow: round(s.bleedFlow, 0), reliefFlow: round(s.reliefFlow, 0),
@@ -102,13 +104,13 @@ function view(s) {
 const machine = {
   id: 'mudPump',
   initial: {
-    clock: 0, suction: 0, suctionCmd: 0, discharge: 0, dischargeCmd: 0, bleed: 1, bleedCmd: 1,
+    clock: 0, suction: 0, suctionCmd: 0, discharge: 0, dischargeCmd: 0, bleed: 1, bleedCmd: 1, cover: 0, coverCmd: 0,
     running: false, target: 30, spm: 0, phase: 0, fill: 1, psi: 0, behind: 0, swing: 0, climbing: false,
     lineFlow: 0, bleedFlow: 0, reliefFlow: 0, relief: false, fault: null, inspected: {}, renewed: {},
     known: null, // practice only: the condition that the learner has chosen
   },
   commands: {
-    ...valve('Suction', 'suction'), ...valve('Discharge', 'discharge'), ...valve('Bleed', 'bleed'),
+    ...valve('Suction', 'suction'), ...valve('Discharge', 'discharge'), ...valve('Bleed', 'bleed'), ...valve('Cover', 'cover'),
     start: { when: (s) => (s.running ? 'running' : null), do: (s) => { s.running = true; } },
     stop: { when: (s) => (s.running ? null : 'standing'), do: (s) => { s.running = false; } },
     rateUp: { when: (s) => (s.target >= PARAMS.spmMax ? 'highest' : null), do: (s) => { s.target += PARAMS.spmStep; } },
@@ -131,6 +133,7 @@ function effects(a, b) {
     ['suctionOpens', b.suctionOpen && !a.suctionOpen], ['suctionCloses', !b.suctionOpen && a.suctionOpen],
     ['dischargeOpens', b.dischargeOpen && !a.dischargeOpen], ['dischargeCloses', !b.dischargeOpen && a.dischargeOpen],
     ['bleedOpens', b.bleedOpen && !a.bleedOpen], ['bleedCloses', !b.bleedOpen && a.bleedOpen],
+    ['coverOpens', b.coverOpen && !a.coverOpen], ['coverCloses', !b.coverOpen && a.coverOpen],
     ['starts', b.running && !a.running], ['stops', !b.running && a.running],
     ['rateUp', b.target > a.target && b.running], ['rateDown', b.target < a.target && b.running],
     ['rateSet', b.target !== a.target && !b.running],
@@ -180,7 +183,7 @@ const LINE = ['suction', 'discharge', 'bleed', 'pump', 'rate', 'resetRelief'];
 export const mudPump = {
   id: 'mudPump',
   items: ['hs-mud-pump-1', 'hs-mud-pump-2'],
-  parts: ['motor', 'power_end', 'fluid_end', 'suction_line', 'strainer', 'suction_valve', 'discharge_valve', 'dampener', 'gauge', 'relief', 'bleed_valve'],
+  parts: ['motor', 'power_end', 'fluid_end', 'suction_line', 'strainer', 'suction_valve', 'discharge_valve', 'dampener', 'gauge', 'relief', 'bleed_valve', 'control_box'],
   machine, effects, rules, hints,
   controls: [
     { id: 'suction', kind: 'toggle', on: 'openSuction', off: 'closeSuction', field: 'suctionOpen', words: 'valve', part: 'suction_valve' },
@@ -189,6 +192,7 @@ export const mudPump = {
     { id: 'pump', kind: 'toggle', on: 'start', off: 'stop', field: 'running', words: 'motor', part: 'motor' },
     { id: 'rate', kind: 'stepper', down: 'rateDown', up: 'rateUp', field: 'target', readout: 'spm', part: 'motor' },
     { id: 'resetRelief', kind: 'button', cmd: 'resetRelief', field: 'relief', words: 'relief', part: 'relief' },
+    { id: 'cover', kind: 'toggle', on: 'openCover', off: 'closeCover', field: 'coverOpen', words: 'cover', part: 'control_box', hands: true },
     ...serviceControls('inspect').map((c) => ({ ...c, modes: ['practice', 'assess'] })), ...serviceControls('repair').map((c) => ({ ...c, modes: ['practice', 'assess'] })),
     { id: 'condition', kind: 'select', cmd: 'setCondition', field: 'condition', part: 'fluid_end', modes: ['practice'], positions: ['healthy', ...PUMP_FAULTS].map((id) => ({ id, arg: id })) },
   ],
@@ -198,7 +202,7 @@ export const mudPump = {
     { id: 'psi', max: P.scalePsi }, { id: 'pressureKind', words: 'pressure' }, { id: 'suctionKind', words: 'suction' }, { id: 'sound', words: 'sound' },
   ],
   /**
-   * moves   suction_valve, discharge_valve, bleed_valve 0 closed .. 1 open; relief 0 | 1; needle 0..1 of the
+   * moves   suction_valve, discharge_valve, bleed_valve, cover 0 closed .. 1 open; relief, lamp 0 | 1; rate 0..1; needle 0..1 of the
    *         gauge scale; drive strokes per minute (one stroke = one turn of the crankshaft here)
    * effects reliefFlow, bleedFlow 0..1 mud running back to the tank; knock 0..1; lineFlow 0..1; opened: id of the
    *         inspected parts (valve, strainer, joint) -> 'good' | 'worn'
@@ -206,7 +210,7 @@ export const mudPump = {
   scene(v) {
     const full = PARAMS.spmMax * PARAMS.displacementGalPerStroke;
     return {
-      moves: { suction_valve: v.suction, discharge_valve: v.discharge, bleed_valve: v.bleed, relief: v.relief ? 1 : 0, needle: round(v.psi / P.scalePsi, 3), drive: v.spm },
+      moves: { suction_valve: v.suction, discharge_valve: v.discharge, bleed_valve: v.bleed, relief: v.relief ? 1 : 0, needle: round(v.psi / P.scalePsi, 3), drive: v.spm, cover: v.cover, lamp: v.running ? 1 : 0, rate: round(v.spm / PARAMS.spmMax, 3) },
       effects: { reliefFlow: round(v.reliefFlow / full, 3), bleedFlow: round(v.bleedFlow / full, 3), knock: v.knock, lineFlow: round(v.flow / full, 3), opened: v.inspected },
     };
   },

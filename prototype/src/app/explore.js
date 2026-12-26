@@ -27,6 +27,7 @@ import { createTrainingUi } from './training.js';
 import { createGeologyUi } from './geology.js';
 import { createSpeedCheck } from './speedCheck.js';
 import { nearestFloor, floorAt, standBeside } from '../nav/navGrid.js';
+import { machineNear } from '../hands/points.js';
 import { rayBox } from '../nav/picking.js';
 import { ROOMS, VIEW_HINTS } from '../nav/views.js';
 import { createVoice } from '../voice/voice.js';
@@ -89,7 +90,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
   const elsewhere = (item) => Boolean(scene && item.station && item.station !== scene.station);
   /** Where a place is: its area, and on which installation when there are several. */
   const whereIs = (item) => (item.station ? ui('station.' + item.station) + ' · ' : '') + content.areas[item.area];
-  const S = { view: null, tour: null, game: null, quiz: null, order: null, crew: null, near: null, hint: '', lastReply: '', model: null, live: [], redraw: null };
+  const S = { view: null, tour: null, game: null, quiz: null, order: null, crew: null, near: null, machine: null, hint: '', lastReply: '', model: null, live: [], redraw: null };
   const fly = (s) => (reducedMotion ? 0 : s);
 
   const voice = createVoice({ onChange: () => { syncButtons(); if (S.view === 'settings') openSettings(); } });
@@ -125,7 +126,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
   function closeSheet() {
     if (S.view === 'quiz' && S.quiz) return stopQuiz();
     if (S.view === 'tour' || S.view === 'order') return stopTour();
-    if (S.view === 'ops') return training.leave();
+    if (S.view === 'ops') return training.onFoot ? training.closeDetails() : training.leave();
     if (String(S.view).startsWith('geo')) return geology.leave();
     voice.stop();
     closeHotspot(hotspots);
@@ -630,6 +631,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
   }
   function setWalk(on) {
     if (!director || (on && director.mode === 'walk') || (!on && director.mode !== 'walk')) return;
+    if (!on && training.onFoot) training.leave();
     if (on && scene.diving) scene.dive(false); // on foot one is on the deck
     if (on) {
       const open = S.tour || S.quiz || S.game ? null : byId.get(hotspots.open);
@@ -723,7 +725,8 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     if (KEY[e.code]) { keys.add(KEY[e.code]); e.preventDefault(); }
     if (e.key === 'Shift') keys.add('run');
     if (e.repeat) return;
-    if (e.code === 'KeyE' && S.near) openItem(S.near.id);
+    if (e.code === 'KeyE') { if (training.onFoot) training.hands.best(); else if (S.near) openItem(S.near.id); }
+    if (e.code === 'KeyG' && S.machine) workByHand();
     if (e.code === 'KeyN') setTime(nextTime(scene.time));
     if (e.code === 'KeyV') setThird(!director.third);
     if (e.code === 'KeyF') setWalk(director.mode !== 'walk');
@@ -852,6 +855,8 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
   on('xNext', () => { if (S.tour) advance(); else if (content.tours.length) startTour(content.tours[0]); });
   on('xGeo', () => geology.openBlock());
   on('xInspect', () => { if (S.near) openItem(S.near.id); });
+  on('xHands', () => workByHand());
+  function workByHand() { const m = S.machine; if (m) training.beginByHand(m.module, m.item); }
   for (const el of document.querySelectorAll('[data-start]')) el.addEventListener('click', () => {
     const w = el.dataset.start;
     if (w === 'explore') { leaveActivities(); enter(); director.overview(fly(2.2)); toast(ui(touch ? 'fly.touch' : 'fly.keys')); }
@@ -903,7 +908,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     $('dock').classList.toggle('six', ['xDive', 'xWalk', 'xNext'].every((id) => !$(id).hidden)); // three words beside the three icons
     syncStations();
     setIcon('xGeo', 'layers');
-    $('xGeo').hidden = Boolean(S.tour || S.game || S.quiz || S.order || scene.underground || /^(pump|ops|geo)/.test(S.view));
+    $('xGeo').hidden = Boolean(training.onFoot || S.tour || S.game || S.quiz || S.order || scene.underground || /^(pump|ops|geo)/.test(S.view));
     const under = Boolean(geology && geology.running);
     $('xTime').disabled = under || scene.timeHeld; // held: an exercise keeps its own light
     $('xAll').lastChild.textContent = under ? t('geology.again') : ui('wholeSite');
@@ -922,7 +927,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     if (S.quiz) return false;
     if (S.game) return S.game.level === 'easy' && item.priority < 3;
     if (S.tour) return item.id === hotspots.open;
-    if (S.view === 'ops') return false;
+    if (S.view === 'ops' || training.onFoot) return false;
     if (director.mode === 'walk') return p.distance < (item.priority === 1 ? 38 : 26) && onLevel(content, item, director.walker.y);
     return true;
   });
@@ -961,8 +966,9 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
   window.addEventListener('resize', () => requestAnimationFrame(layout));
 
   training = createTrainingUi({
-    scene, syncButtons, show, layout, btn, voice, fade, goInside, enter, reducedMotion, storage: localStore(),
-    prepare() { leaveActivities(); if (director.mode === 'walk') { director.leaveWalk(); afterWalk(); } },
+    scene, syncButtons, show, hud, toast, ambience, touch, walking: () => afterWalk(), layout, btn, voice, fade, goInside, enter, reducedMotion, storage: localStore(),
+    hide() { S.view = null; S.redraw = null; sheet.hidden = true; layout(); },
+    prepare({ walking = false } = {}) { leaveActivities(); if (director.mode === 'walk' && !walking) { director.leaveWalk(); afterWalk(); } },
     /** A lesson that belongs to another installation (or above the water) begins there. */
     visit(station) { if (station && scene.station !== station) changeStation(station); if (scene.diving) scene.dive(false); },
     onLeave(itemId) { hideSheet(); layer.sync(); syncButtons(); const it = byId.get(itemId); if (it && director.mode !== 'walk') lookAt(it, null, 0.9); },
@@ -1021,6 +1027,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
       const over = scene.crossing; // over the bridge to the other installation, without a break
       if (over) { leaveActivities(); if (changeStation(over, { onFoot: true })) { syncButtons(); toast(ui('station.' + over)); } }
       Object.assign(director.input, { forward: ex ? f : 0, right: ex ? r : 0, run });
+      if (training.onFoot) training.hands.frame(dt, director.input);
       if (turn) director.look(turn * dt * 1.7, 0);
       Object.assign(director.pan, { forward: 0, right: 0 });
     } else Object.assign(director.pan, ex && !scene.underground ? { forward: f, right: r - turn, run } : { forward: 0, right: 0 });
@@ -1032,10 +1039,12 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
       if (S.live.length) updateLive();
       if (director.mode === 'walk') {
         const n = findNear();
+        const m = scene.hands && !training.running && !S.tour ? machineNear(director.walker.x, director.walker.y, director.walker.z) : null;
+        if ((m && m.item) !== (S.machine && S.machine.item)) { S.machine = m; $('xHands').hidden = !m; }
         if (n !== S.near) { S.near = n; $('xInspect').hidden = !n; if (n) $('xInspect').lastChild.textContent = n.label; }
         drawMap(false);
         heed();
-      } else if (S.near) { S.near = null; $('xInspect').hidden = true; }
+      } else if (S.near || S.machine) { S.near = S.machine = null; $('xInspect').hidden = $('xHands').hidden = true; }
       const c = director.controls.object.position;
       ambience.update({ pos: c.toArray(), strokes: s.strokes, stride: director.walker ? director.walker.stride : 0, walking: director.mode === 'walk' && director.walker.moving, underground: scene.underground || scene.diving, sea: content.sea === undefined ? null : content.sea, machines: content.machines });
     }
@@ -1075,6 +1084,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     if (S.game) drawGame();
     else if (S.quiz) drawQuiz();
     else if (S.redraw) S.redraw();
+    if (training.onFoot && !S.redraw) training.redrawHud();
     if (open && body.querySelector('details')) body.querySelector('details').open = true;
     body.scrollTop = top;
     syncButtons();
@@ -1091,11 +1101,11 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     if (scene && scene.diving) scene.dive(false);
     if (director && director.mode === 'walk') { director.leaveWalk(); afterWalk(); }
     keys.clear();
-    $('xInspect').hidden = true;
-    S.near = null;
+    $('xInspect').hidden = $('xHands').hidden = true;
+    S.near = S.machine = null;
   }
 
-  for (const [id, name] of [['sheetClose', 'close'], ['xHome', 'menu'], ['xSearch', 'search'], ['xSettings', 'gear'], ['xMinus', 'minus'], ['xPlus', 'plus'], ['xAll', 'map'], ['xThird', 'person'], ['xNext', 'next'], ['xInspect', 'eye'], ['hotspotToggle', 'labels']]) setIcon(id, name);
+  for (const [id, name] of [['sheetClose', 'close'], ['xHome', 'menu'], ['xSearch', 'search'], ['xSettings', 'gear'], ['xMinus', 'minus'], ['xPlus', 'plus'], ['xAll', 'map'], ['xThird', 'person'], ['xNext', 'next'], ['xInspect', 'eye'], ['xHands', 'hand'], ['hotspotToggle', 'labels']]) setIcon(id, name);
   syncButtons();
   return { useEnvironment, tick: (dt) => training.tick(dt), loop: () => training.loop(), update, reset, redraw, layout, markerTap, openItem, openCrew, openPump, training, geology, speed, goInside, startTour, startGame, startQuiz, setWalk, run, enter, syncButtons, voice, ambience, state: S };
 }

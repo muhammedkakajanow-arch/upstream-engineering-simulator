@@ -39,7 +39,7 @@ describe('lessons on the machines: binding', () => {
   });
   it('drives moves that the models have', () => {
     const src = readFileSync(new URL('../src/scene/opsView.js', import.meta.url), 'utf8');
-    for (const n of ['suction_valve', 'discharge_valve', 'bleed_valve', 'needle', 'sheave', 'rod1', 'rod2', 'rod3']) { expect(info.mud_pump.moves[n], n).toBeTruthy(); }
+    for (const n of ['suction_valve', 'discharge_valve', 'bleed_valve', 'relief_reset', 'needle', 'sheave', 'rod1', 'rod2', 'rod3']) { expect(info.mud_pump.moves[n], n).toBeTruthy(); }
     for (const n of ['agitator1', 'agitator2a', 'agitator2b', 'agitator3a', 'agitator3b', 'level1', 'level2', 'level3', 'equalizer12', 'equalizer23', 'tank1_suction', 'tank2_suction', 'tank3_suction']) { expect(info.tank_fittings.moves[n], n).toBeTruthy(); }
     for (const n of ['ram_pipe_l', 'ram_pipe_r', 'ram_blind_l', 'ram_blind_r', 'pipe']) expect(info.bop_cut.moves[n], n).toBeTruthy();
     for (const n of info.bop_cut.groups.annular) expect(info.bop_cut.moves[n], n).toBeTruthy();

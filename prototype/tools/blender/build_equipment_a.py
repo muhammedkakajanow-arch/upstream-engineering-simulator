@@ -248,6 +248,7 @@ def mud_pump():
 
     # --- suction side
     sx, sy = 2.4, 0.62
+    WHEEL_X = 3.4  # hand wheels end here, just short of the low platform (3.55)
     bar(a, GREY, (sx, sy, -0.86), (sx, sy, 1.18), 0.17, seg=20)
     bar(a, GREY, (sx, sy, 1.15), (sx, sy, 1.219), 0.255, 0.008, both=True)
     bolts(a, (sx, sy, 1.219), Z, 0.22, 8, 0.02)
@@ -265,10 +266,15 @@ def mud_pump():
         for s in (-1, 1):
             bolt(a, p + Z * s * 0.085, Z * s, 0.02, 0.02)
     bar(a, GREY, (sx, sy, -1.44), (sx, sy, -1.28), 0.168)
-    bar(a, GREY, (sx + 0.2, sy, vz), (sx + 0.31, sy, vz), 0.042, 0.004)
-    bar(a, GREY, (sx + 0.3, sy, vz), (sx + 0.318, sy, vz), 0.075)  # stop plate of the lever
-    with a.move('suction_valve', 'lever', X, (sx + 0.32, sy, vz), (-PI / 2, 0)):
-        lever(a, RED, (sx + 0.32, sy, vz), X, Z, 0.42, 0.04, 0.014)
+    # long neck with a gear box: the wheel is within reach of someone on the low platform (1h.4)
+    gy = 1.6
+    bar(a, GREY, (sx, sy + 0.2, vz), (sx, gy - 0.09, vz), 0.045, 0, 10)
+    block(a, GREY, (sx + 0.03, gy, vz), (0.22, 0.18, 0.2), 0.02)
+    bar(a, STEEL, (sx + 0.13, gy, vz), (WHEEL_X - 0.02, gy, vz), 0.016, seg=8)
+    bar(a, GREY, (sx + 0.13, gy, vz), (sx + 0.2, gy, vz), 0.034, seg=10)
+    SW = Vector((WHEEL_X, gy, vz))
+    with a.move('suction_valve', 'wheel', X, SW, (-2 * PI, 0)):
+        handwheel(a, RED, SW, X, 0.17, 0.015, 3, 14, 0.03, 0.03)
 
     # --- discharge side
     mx, my = 2.55, 2.32
@@ -278,8 +284,10 @@ def mud_pump():
     flange(a, GREY, (mx, my, -0.72), Z, 0.115, 0.036, 8, 16, 0.215, 0.019)
     dv = Vector((mx, my, -0.965))
     W = gate_valve(a, dv, Z, X, 0.1, 0.42, ends=(True, False))
-    with a.move('discharge_valve', 'wheel', X, W, (-6 * PI, 0)):
-        handwheel(a, RED, W, X, 0.2, 0.017, 4, 24, 0.035, 0.036)
+    bar(a, STEEL, W, (WHEEL_X, my, W.z), 0.018, seg=8)
+    W = Vector((WHEEL_X, my, W.z))
+    with a.move('discharge_valve', 'wheel', X, W, (-2 * PI, 0)):
+        handwheel(a, RED, W, X, 0.2, 0.017, 4, 20, 0.035, 0.036)
     # strainer cross
     cz = 0.75
     block(a, GREY, (mx, my, cz), (0.31, 0.31, 0.3), 0.03, 2)
@@ -315,19 +323,22 @@ def mud_pump():
     union(a, STEEL, (mx, 1.98, rz), Y, 0.045, 0.06)
     block(a, GREY, (mx, 1.35, 1.0), (0.05, 0.05, 0.16), 0.005)
     disc(a, STEEL, (mx, 1.35, rz), Y, 0.058, 0.022, 0)
+    # reset of the relief valve: an arm on its stem and a rod with a cross handle at hand height
+    with a.move('relief_reset', 'slide', Y, (WHEEL_X, 1.81, rz), (0, 0.07)):  # stands high after the valve has opened; pulled down it is reset
+        block(a, STEEL, ((mx + WHEEL_X) / 2, my + 0.42, rz), (WHEEL_X - mx + 0.05, 0.034, 0.018), 0.003)
+        bar(a, STEEL, (WHEEL_X, my + 0.42, rz), (WHEEL_X, 1.81, rz), 0.009, seg=6)
+        bar(a, STEEL, (WHEEL_X, 1.81, rz - 0.07), (WHEEL_X, 1.81, rz + 0.07), 0.013, 0.004, 8)
     # bleed valve and its drain
     bz = 0.325
     bar(a, GREY, (mx + 0.1, my, bz), (mx + 0.15, my, bz), 0.05, 0.005)
-    bar(a, GREY, (mx + 0.14, my, bz), (mx + 0.46, my, bz), 0.024)
-    bv = Vector((mx + 0.29, my, bz))
-    turn(a, STEEL, bv, X, [(0.034, -0.085), (0.034, -0.05), (0.052, -0.036), (0.058, 0), (0.052, 0.036), (0.034, 0.05), (0.034, 0.085)], 12)
-    bar(a, STEEL, bv + Y * 0.045, bv + Y * 0.085, 0.019, seg=8)
-    with a.move('bleed_valve', 'lever', Y, bv + Y * 0.085, (0, PI / 2)):
-        lever(a, RED, bv + Y * 0.085, Y, Z, 0.2, 0.026, 0.009)
-    pipe(a, GREY, [bv + X * 0.07, bv + X * 0.19, (bv.x + 0.19, 0.66, bz), (bv.x + 0.19, 0.6, bz + 0.08), (bv.x + 0.19, 0.5, bz + 0.1)], 0.024, None, 0.07, 4)
-    for y in (0.98, 1.56):
-        block(a, GREY, (2.9, y, bz), (0.3, 0.03, 0.03), 0.003)
-        disc(a, STEEL, (bv.x + 0.19, y, bz), Y, 0.034, 0.018, 0)
+    dx, by = WHEEL_X - 0.08, 1.7
+    pipe(a, GREY, [(mx + 0.14, my, bz), (dx, my, bz), (dx, 0.68, bz), (dx - 0.1, 0.6, bz + 0.06), (dx - 0.18, 0.5, bz + 0.08)], 0.024, None, 0.07, 3)
+    bv = Vector((dx, by, bz))
+    turn(a, STEEL, bv, Y, [(0.034, -0.085), (0.034, -0.05), (0.052, -0.036), (0.058, 0), (0.052, 0.036), (0.034, 0.05), (0.034, 0.085)], 12)
+    bar(a, STEEL, bv + X * 0.045, bv + X * 0.085, 0.019, seg=8)
+    with a.move('bleed_valve', 'lever', X, bv + X * 0.085, (0, PI / 2)):  # across the pipe: shut, along the pipe: open
+        lever(a, RED, bv + X * 0.085, X, Z, 0.24, 0.028, 0.01)
+    block(a, GREY, ((2.76 + dx) / 2, 1.2, bz), (dx - 2.74, 0.03, 0.03), 0.003)
     # gauge
     gz = -0.33
     bar(a, STEEL, (mx, my + 0.1, gz), (mx, my + 0.16, gz), 0.045, seg=6)
@@ -419,8 +430,8 @@ def mud_pump():
 
     a.anchors = {
         'power_end': (-0.3, 2.86, 0.0), 'belt_guard': (-1.55, 2.02, 1.4), 'motors': (-2.55, 2.55, -0.05), 'crossheads': (0.85, 2.05, 0.0),
-        'liners': (1.68, 1.5, 0.65), 'suction_valve': (2.78, 0.72, -1.2), 'suction_manifold': (2.62, 0.66, 0.33), 'valve_covers': (2.14, 1.95, 0.0),
-        'discharge_manifold': (2.55, 2.5, 0.1), 'discharge_valve': (3.18, 2.56, -0.965), 'relief_valve': (2.55, 2.72, 1.075), 'bleed_valve': (2.86, 2.46, 0.325),
+        'liners': (1.68, 1.5, 0.65), 'suction_valve': (3.46, 1.6, -1.2), 'suction_manifold': (2.62, 0.66, 0.33), 'valve_covers': (2.14, 1.95, 0.0),
+        'discharge_manifold': (2.55, 2.5, 0.1), 'discharge_valve': (3.46, 2.32, -0.965), 'relief_valve': (2.55, 2.72, 1.075), 'bleed_valve': (3.46, 1.7, 0.42),
         'dampener': (2.55, 3.64, 0.75), 'gauge': (2.68, 2.9, -0.33),
     }
     return a, {'az': 0.85, 'el': 0.32, 'dist': 7.6}, {}, {}

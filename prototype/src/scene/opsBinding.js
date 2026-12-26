@@ -19,10 +19,11 @@ export const JACKUP_PARTS = ['hull', 'legs', 'feet', 'jacks', 'tanks', 'gap', 'c
 // parts: position, and optionally its own camera (used when a step is about this part).
 export const OPS_VIEWS = {
   mudPump: {
-    models: ['mud_pump'], view: { model: 'mud_pump', wide: 1.12 },
+    models: ['mud_pump', 'pump_control'], view: { model: 'mud_pump', wide: 1.12 },
     parts: {
       motor: 'mud_pump:motors', power_end: 'mud_pump:power_end', fluid_end: 'mud_pump:valve_covers', suction_line: 'mud_pump:suction_manifold', strainer: [-11.28, 0.95, 20.25],
       suction_valve: 'mud_pump:suction_valve', discharge_valve: 'mud_pump:discharge_valve', dampener: 'mud_pump:dampener', gauge: 'mud_pump:gauge', relief: 'mud_pump:relief_valve', bleed_valve: 'mud_pump:bleed_valve',
+      control_box: 'pump_control:stop',
     },
   },
   circulation: {

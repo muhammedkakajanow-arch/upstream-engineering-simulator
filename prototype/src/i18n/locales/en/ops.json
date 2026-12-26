@@ -89,6 +89,10 @@
    "bleed_valve": {
     "name": "Bleed valve",
     "text": "Lets the pressure out of the discharge line, back to the tank."
+   },
+   "control_box": {
+    "name": "Control box",
+    "text": "Starts and stops the pump on the spot. A flap covers the buttons for starting and for the rate; the stop button always lies open."
    }
   },
   "names": {
@@ -104,7 +108,8 @@
    "repairValve": "Valves inside the pump",
    "repairStrainer": "Suction strainer",
    "repairJoint": "Joint of the suction line",
-   "condition": "Condition of the pump"
+   "condition": "Condition of the pump",
+   "cover": "Flap of the control box"
   },
   "controls": {
    "openSuction": "Open the suction line valve",
@@ -124,7 +129,9 @@
    "repairValve": "Replace the valves",
    "repairStrainer": "Clean the strainer",
    "repairJoint": "Replace the seal of the joint",
-   "setCondition": "Choose the condition"
+   "setCondition": "Choose the condition",
+   "openCover": "Open the flap",
+   "closeCover": "Close the flap"
   },
   "options": {
    "condition": {
@@ -199,6 +206,10 @@
     "even": "even",
     "knocks": "steady knocking",
     "uneven": "rough and uneven"
+   },
+   "cover": {
+    "on": "open",
+    "off": "closed"
    }
   },
   "lessons": {
@@ -409,7 +420,9 @@
    "chosenWorn": "Now one discharge valve inside the pump leaks. Compare the two flows and watch the needle.",
    "chosenBlocked": "Now the suction strainer is blocked. Listen to the pump at a high and at a low rate.",
    "chosenAir": "Now the suction line draws in air. Watch the suction gauge and listen.",
-   "pressureBack": "The needle rises although the pump is stopped. The pressure that was trapped in the standpipe has come back through the open valve."
+   "pressureBack": "The needle rises although the pump is stopped. The pressure that was trapped in the standpipe has come back through the open valve.",
+   "coverOpens": "The flap hangs down. The buttons for starting and for the rate can be reached now.",
+   "coverCloses": "The flap covers the buttons again. Nobody starts the pump by accident; stopping stays possible."
   },
   "faults": {
    "wornDischargeValve": {

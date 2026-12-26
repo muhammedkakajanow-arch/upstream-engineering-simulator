@@ -68,7 +68,7 @@
 //     scene: { moves: { suction_valve: 1, ... }, effects: { reliefFlow: 0, ... } }, ... }
 //
 // ---- A module (src/ops/modules/*.js) -------------------------------------------------------------
-// { id, items, parts, machine (see machine.js), controls, readouts, effects(prev, next), rules, hints, scene(view), lessons, textFrom? }
+// { id, items, parts, machine (see machine.js), controls (hands: true: only for somebody who stands at the machine), readouts, effects(prev, next), rules, hints, scene(view), lessons, textFrom? }
 //   effects   compares two views and returns the keys of notable changes; every accepted command causes one
 //   rules     { cmd: (view, arg) => key or null }: unwise actions in the present state; the key is a text in `wrong`
 //   hints     { helpKey: { cmd, arg, part } }: what to do about a help sentence; without cmd: wait
@@ -89,13 +89,14 @@ const HINT_AFTER = [15, 30]; // s without progress before the hints get clearer
 const seconds = (n) => Math.round(n * FIXED_DT * 10) / 10;
 
 // ---------------------------------------------------------------------------------------- creation
-export function createTraining(module, lessonId, { seed = 1 } = {}) {
+/** byHand: the learner stands at the machine; controls that only exist there (hands: true) come along. */
+export function createTraining(module, lessonId, { seed = 1, byHand = false } = {}) {
   const lesson = module.lessons.find((l) => l.id === lessonId);
   if (!lesson) throw new Error(`${module.id}: no lesson ${lessonId}`);
   const rng = seededRng(seed);
   const rounds = lesson.rounds ? lesson.rounds(rng) : null;
   const t = {
-    module: module.id, lesson: lesson.id, mode: lesson.mode, seed, n: 0, phase: 'run',
+    module: module.id, lesson: lesson.id, mode: lesson.mode, seed, byHand, n: 0, phase: 'run',
     index: 0, hold: 0, idle: 0, helpKey: null, stepMistakes: 0, mem: null, solved: [], fresh: [],
     mistakes: 0, refused: 0, refusedKeys: {}, harm: {}, seen: {}, feedback: null, comments: [], commentId: 0, found: [],
     demo: null, saved: [], demoRejected: [],
@@ -135,7 +136,7 @@ const reply = (t, ok, kind, key, group) => { t.feedback = { ok, kind, key, group
 /** Controls of this lesson. */
 function lessonControls(t) {
   const { module, lesson } = t.def;
-  return module.controls.filter((c) => (lesson.controls ? lesson.controls.includes(c.id) : !c.modes || c.modes.includes(t.mode)));
+  return module.controls.filter((c) => (c.hands ? t.byHand : lesson.controls ? lesson.controls.includes(c.id) : !c.modes || c.modes.includes(t.mode)));
 }
 const commandsOf = (c) => [c.cmd, c.on, c.off, c.down, c.up].filter(Boolean);
 
@@ -278,12 +279,13 @@ function nextRound(t) {
 /** What the criteria of an assessment can look at. */
 export function assessContext(t) {
   const total = (o) => Object.values(o).reduce((a, b) => a + b, 0);
+  const aside = t.def.module.controls.filter((c) => c.hands).flatMap(commandsOf); // a flap in front of a button is no action of its own
   return {
     view: t.view, start: t.start, state: t.machine.s, log: t.machine.log, seconds: seconds(t.n),
     seen: (...keys) => keys.some((k) => t.seen[k]),
     harm: (key) => (key ? t.harm[key] || 0 : total(t.harm)),
     refused: (key) => (key ? t.refusedKeys[key] || 0 : t.refused),
-    accepted: t.machine.log.filter((e) => e.ok).length,
+    accepted: t.machine.log.filter((e) => e.ok && !aside.includes(e.cmd)).length,
     need: t.def.lesson.need ? t.def.lesson.need(t.start) : 0,
     truth: t.truth, answered: t.answered, rounds: t.rounds,
   };
