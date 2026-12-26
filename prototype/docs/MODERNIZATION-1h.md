@@ -507,3 +507,50 @@ Two requests now lead elsewhere than before: "Why do you need drilling mud?" is 
 | Everything else in a browser | 385 checks in 13 runs, all passed (work by hand on the phone and on a wide screen, crane on foot, training, explore, languages, both environments, startup, assistant on foot, the sea on tier `low`) |
 | Add-on (the game) | 173 passed; nothing of it in the normal build |
 | Size | `dist` 40.83 MB (40.64 MB before). The APK is measured by the CI job, not here |
+
+## 12. Ladders (1h.5b)
+
+**What was there.** Ladders were scenery. Four of them led somewhere, but nobody could use them, and some had rungs that ran on through the landing. The deck of the mud tanks was cut in two by the housing of the shaker.
+
+**What it is now.** At a ladder with a floor at both ends the button "Climb up" or "Climb down" appears (key G). Forward goes up, back goes down, letting go stops on the next rung; one can look around there. It works in the view from behind and from one's own eyes.
+
+| Ladder | From – to | Height climbed |
+|---|---|---|
+| Mud tanks on land | ground – tank deck, through a self-closing gate | 2.8 m |
+| Jack-up, both cranes | main deck – new ring landing around the pedestal | 8 m |
+| Platform, gas dehydration column | upper deck – ring platform at the column | 7.4 m |
+
+The body does it as a body does: one hand and the opposite foot move together, the fingers close around the rung, above the last rung the hands take the stiles. The gate is pushed open while one passes and falls shut behind.
+
+**What changed in the models**
+
+- Land: steps over the cable tray to the foot of the ladder; a walkway on brackets past the shaker, so that the whole tank deck can be walked; the gate is a part of its own.
+- Jack-up: a ring landing with rails around both crane pedestals. The operator's way on into the crane is not shown.
+- Rungs end at the landing; above it only the stiles go on.
+
+**What was reused.** The climb itself is `src/nav/climb.js`, made for the add-on (D3.1), unchanged but for one field that tells where a climb began. The body is the one of 1h.5a. New:
+
+| New | Task |
+|---|---|
+| `src/nav/ladders.js` | where the ladders are, which one is near, how far the gate is open |
+| `src/people/onLadder.js` | hands, feet and body on the rungs |
+| `src/scene/ownFigure.js` | the player's own figure in one place instead of three |
+| `seeds` in `src/nav/navGrid.js` | floors that only a ladder leads to belong to the walking grid |
+| `test/ladders.test.js`, `tools/check_ladders.cjs` | rungs in the model where hands and feet go, floors at both ends, up and down on all four; the same in a browser with stick and keys |
+
+**Cost.** Land model + 35 kB, jack-up model + 63 kB, no new material. Nothing runs while nobody climbs.
+
+![On land and at sea](modern-1h/1h5b-ladders.jpg)
+![Phone](modern-1h/1h5b-phone.jpg)
+
+**Not done here:** the ladders of the masts, of the legs and of the platform's crane stay closed; they have no landing to stand on. During a lesson no ladder is offered. The simple figure of the tier `minimal` moves arms and legs only roughly. The movement is made for the picture and is no instruction for the use of ladders; fall protection is not a subject here. ILLUSTRATIVE (Class C).
+
+**Checked.** By programs, not on a phone.
+
+| Check | Result |
+|---|---|
+| `npm test` | 1646 passed |
+| `check_ladders.cjs`: phone Russian, desktop English, tier `minimal` | 141 checks in 3 runs on all three places, all passed |
+| Everything else in a browser | 464 checks in 18 runs (walking, lessons, work by hand, desk, radio, geology, sea, traffic, languages, start), all passed |
+| Add-on (the game) | `npm run test:outbreak` 173 passed; `check_editions.mjs`: nothing of it in the normal build, 1474.1 kB |
+| Size | `dist` 40.95 MB (40.83 MB before). The APK is measured by the CI job, not here |

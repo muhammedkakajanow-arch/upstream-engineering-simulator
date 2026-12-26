@@ -31,6 +31,10 @@ export function poseWorker(anim, t, phase = 0, stride = 0) {
   if (anim === 'note') {
     return { lean: 0.09, bob: 0, armL: [-0.86 + breathe, -0.24], armR: [-0.92 + s(k * 3.1) * 0.05, 0.24], legL: 0, legR: 0 };
   }
+  if (anim === 'climb') { // stride: rungs so far, half a turn for each
+    const u = s(stride);
+    return { lean: 0.04, bob: 0, armL: [-2.35 + u * 0.3, 0.05], armR: [-2.35 - u * 0.3, -0.05], legL: -0.45 - u * 0.4, legR: -0.45 + u * 0.4 };
+  }
   const look = s(k * 0.31) * 0.04;
   return { lean: breathe, bob: 0, armL: [look + breathe, 0.07], armR: [-look + breathe, -0.07], legL: 0, legR: 0 };
 }
@@ -122,7 +126,7 @@ export function createCrew(root, pivots, list, { shadows = true } = {}) {
         write(i, c.pos.x, c.pos.y, c.pos.z, c.yaw, p);
       });
       if (player && !player.own) {
-        write(people.length, player.x, player.y, player.z, player.yaw, poseWorker(player.moving ? 'walk' : 'idle', t, 0.3, player.stride * 0.72));
+        write(people.length, player.x, player.y, player.z, player.yaw, player.act && player.act.climb !== null && player.act.climb !== undefined ? poseWorker('climb', t, 0.3, player.act.climb) : poseWorker(player.moving ? 'walk' : 'idle', t, 0.3, player.stride * 0.72));
       } else meshes.forEach((im) => im.setMatrixAt(people.length, hidden));
       if (bodies && eye) for (const i of bodies.update(t, dt, eye, player, visitor)) for (const im of meshes) im.setMatrixAt(i, hidden);
       for (const im of meshes) im.instanceMatrix.needsUpdate = true;

@@ -396,6 +396,12 @@
    "detach": "Take off the slings."
   }
  },
+ "climb": {
+  "up": "Climb up",
+  "down": "Climb down",
+  "touch": "Stick forward: up. Stick back: down. Let go to stop and look around.",
+  "keys": "W: up. S: down. Hold Shift to climb faster. Let go to stop and look around."
+ },
  "report": {
   "title": "Training report",
   "homeText": "What you have done so far, on one page",

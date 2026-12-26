@@ -20,6 +20,7 @@ import { createMachineDrive } from '../machineDrive.js';
 import { CREW_OFFSHORE } from '../../learn/crewCatalogue.js';
 import { decodeNavGrid, floorAt } from '../../nav/navGrid.js';
 import { createTraffic, drillString } from '../../nav/traffic.js';
+import { eyesOf, ownFigure } from '../ownFigure.js';
 import { MACHINES, DECK_AREA } from './layout.js';
 import { createJackupMove } from './jackupMove.js';
 
@@ -202,9 +203,10 @@ export function createJackup(shell, { files }) {
       const share = Math.min(view.flowInGpm / 480, 1);
       if (move.running) { glow.uniforms.time.value = clock; restCranes(cranes, layout.cranes, clock); return; }
       if (crew && (here || close)) {
-        const walker = director.mode === 'walk' ? director.walker : null, w = director.third ? walker : null;
+        const walker = director.mode === 'walk' ? director.walker : null, me = ownFigure(walker, { third: director.third });
         traffic.step(dt, walker);
-        crew.update(clock, dt, w ? { x: w.x, y: w.eyeY - 1.68, z: w.z, yaw: w.yaw + Math.PI, stride: w.stride, moving: w.moving } : null, camera.position, walker && !walker.ride ? [walker.x, walker.eyeY, walker.z] : null);
+        if (here) director.setLean(eyesOf(me, crew.bodies));
+        crew.update(clock, dt, me, camera.position, walker && !walker.ride ? [walker.x, walker.eyeY, walker.z] : null);
         sock.update(clock);
         if (smoke) smoke.uniforms.time.value = clock;
       }

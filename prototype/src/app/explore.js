@@ -31,6 +31,8 @@ import { createSpeedCheck } from './speedCheck.js';
 import { createReport } from './report.js';
 import { createQuizMemory } from '../learn/report.js';
 import { nearestFloor, floorAt, standBeside } from '../nav/navGrid.js';
+import { startClimb } from '../nav/climb.js';
+import { ladderNear } from '../nav/ladders.js';
 import { machineNear } from '../hands/points.js';
 import { CARRY, atCabinet } from '../hands/carry.js';
 import { rayBox } from '../nav/picking.js';
@@ -776,7 +778,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     if (e.repeat) return;
     if (training.onFoot && training.hands.key && training.hands.key(e.code)) { e.preventDefault(); return; }
     if (e.code === 'KeyE') { if (training.onFoot) training.hands.best(); else if (S.near) openItem(S.near.id); }
-    if (e.code === 'KeyG' && S.machine) workByHand();
+    if (e.code === 'KeyG') { if (S.machine) workByHand(); else if (S.ladder) climb(); }
     if (e.code === 'KeyT' && !$('xTalk').hidden) { talk.toggle(); e.preventDefault(); }
     if (e.code === 'KeyN') setTime(nextTime(scene.time));
     if (e.code === 'KeyV') setThird(!director.third);
@@ -902,6 +904,19 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
   on('xGeo', () => geology.openBlock());
   on('xInspect', () => { if (S.near) openItem(S.near.id); });
   on('xHands', () => workByHand());
+  on('xClimb', () => climb());
+  /** Up or down the ladder in front of the learner (1h.5); from then on ../nav/climb.js moves the walker. */
+  function climb() {
+    const w = director.walker;
+    if (!S.ladder || !w || w.ride) return;
+    startClimb(w, S.ladder.ladder, S.ladder.end);
+    S.ladder = S.way = null;
+    S.rung = 0;
+    $('xClimb').hidden = true;
+    if (!S.climbed) { S.climbed = true; toast(ui(touch ? 'climb.touch' : 'climb.keys')); }
+  }
+  /** Nothing to do by hand here any more. */
+  function noOffers() { S.near = S.machine = S.ladder = S.way = null; $('xInspect').hidden = $('xHands').hidden = $('xClimb').hidden = true; }
   function workByHand() { const m = S.machine; if (m) training.beginByHand(m.module, m.item); }
   for (const el of document.querySelectorAll('[data-start]')) el.addEventListener('click', () => {
     const w = el.dataset.start;
@@ -1081,6 +1096,8 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
       Object.assign(director.input, { forward: ex ? f : 0, right: ex ? r : 0, run });
       if (training.onFoot) training.hands.frame(dt, director.input);
       if (turn) director.look(turn * dt * 1.7, 0);
+      const { ride } = director.walker;
+      if (ride && ride.rungs !== S.rung) { S.rung = ride.rungs; ambience.hand('rung'); }
       Object.assign(director.pan, { forward: 0, right: 0 });
     } else Object.assign(director.pan, ex && !scene.underground ? { forward: f, right: r - turn, run } : { forward: 0, right: 0 });
     tick += dt;
@@ -1090,13 +1107,16 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
       if (soon && scene.stations[soon.station]) { const { station, begin } = soon; soon = null; fade(() => { if (scene.station === station || changeStation(station)) begin(); }); }
       if (S.live.length) updateLive();
       if (director.mode === 'walk') {
-        const n = findNear();
-        const m = scene.hands && !training.running && !S.tour ? workNear(director.walker) : null;
+        const w = director.walker, n = w.ride ? null : findNear();
+        const m = scene.hands && !w.ride && !training.running && !S.tour ? workNear(w) : null;
         if ((m && m.item) !== (S.machine && S.machine.item)) { S.machine = m; $('xHands').hidden = !m; }
+        const l = scene.ladders && !m && !w.ride && !training.running && !S.tour ? ladderNear(scene.ladders, w) : null, way = l && l.ladder.id + l.end;
+        if (way !== S.way) { S.way = way; $('xClimb').hidden = !l; if (l) $('xClimb').lastChild.textContent = ui(l.end === 'top' ? 'climb.down' : 'climb.up'); }
+        S.ladder = l;
         if (n !== S.near) { S.near = n; $('xInspect').hidden = !n; if (n) $('xInspect').lastChild.textContent = n.label; }
         drawMap(false);
         heed();
-      } else if (S.near || S.machine) { S.near = S.machine = null; $('xInspect').hidden = $('xHands').hidden = true; }
+      } else if (S.near || S.machine || S.ladder) noOffers();
       const c = director.controls.object.position;
       ambience.update({ pos: c.toArray(), strokes: s.strokes, stride: director.walker ? director.walker.stride : 0, walking: director.mode === 'walk' && director.walker.moving, underground: scene.underground || scene.diving, sea: content.sea === undefined ? null : content.sea, machines: content.machines });
     }
@@ -1160,7 +1180,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     if (scene && scene.diving) scene.dive(false);
     if (director && director.mode === 'walk') { director.leaveWalk(); afterWalk(); }
     keys.clear();
-    $('xInspect').hidden = $('xHands').hidden = true;
+    noOffers();
     S.near = S.machine = null;
   }
 

@@ -673,7 +673,8 @@ def build_mast(a):
     caged_run(tuple(P0.lerp(P1, 2.4 / MAST_H)), tuple(P0.lerp(P1, 1 - 0.2 / MAST_H)), (-1, 0, 0))
 
 
-def build_tank(a, cx, cz, agitators=(-2.75, 2.75), suction_x=None):
+def build_tank(a, cx, cz, agitators=(-2.75, 2.75), suction_x=None, gaps=()):
+    """gaps: openings [(from x, to x)] of the rail on the side of the rig (-z)."""
     L, W = 11.0, 3.0
     for s in (-1, 1):
         box(a, 'Paint_Dark', (cx, 0.15, cz + s * 1.2), (L, 0.3, 0.3))
@@ -686,8 +687,10 @@ def build_tank(a, cx, cz, agitators=(-2.75, 2.75), suction_x=None):
         box(a, 'Paint_Green', (cx, 2.6, cz + s * (W / 2 + 0.06)), (L, 0.15, 0.14))
         box(a, 'Paint_Green', (cx + s * (L / 2 + 0.05), 1.5, cz), (0.1, 2.3, W))
     box(a, 'Grating', (cx, 2.74, cz), (L, 0.06, W))
-    for s in (-1, 1):
-        rail(a, (cx - L / 2, 2.77, cz + s * 1.42), (cx + L / 2, 2.77, cz + s * 1.42))
+    rail(a, (cx - L / 2, 2.77, cz + 1.42), (cx + L / 2, 2.77, cz + 1.42))
+    ends = [cx - L / 2] + [x for g in gaps for x in g] + [cx + L / 2]
+    for x0, x1 in zip(ends[::2], ends[1::2]):
+        rail(a, (x0, 2.77, cz - 1.42), (x1, 2.77, cz - 1.42))
     for ax in agitators:
         x = cx + ax
         F = 'far_agitators'
@@ -802,7 +805,7 @@ def build_site(a):
         build_pipe_rack(a, cz)
     # mud system
     for cx in (3.0, -8.75, -20.5):
-        build_tank(a, cx, 14.0, agitators=((2.75,) if cx == 3.0 else (-2.75, 2.75)),
+        build_tank(a, cx, 14.0, gaps=BYPASS if cx == 3.0 else (), agitators=((2.75,) if cx == 3.0 else (-2.75, 2.75)),
                    suction_x=None if cx == 3.0 else cx + 3.0)
     with far(a, 'far_shaker'):
         build_shaker(a, 0.5, 14.1)
@@ -836,6 +839,10 @@ def build_site(a):
 
 
 # ------------------------------------------------------- access completion (1b.1c)
+# openings of the rail of tank 1 on both sides of the shaker: ends of the way around it
+BYPASS = ((-1.95, -0.75), (1.72, 2.75))
+
+
 def build_access(a):
     """Tank stair, inter-tank walkways, deck end rails with gates, caged tank ladder,
     pump fluid-end platforms. ILLUSTRATIVE (Class C): a plausible arrangement only, not an
@@ -880,7 +887,34 @@ def build_access(a):
     for i in range(1, int(deck / 0.3) + 1):
         rod(a, 'Paint_Yellow', (lx, i * 0.3, lz - 0.24), (lx, i * 0.3, lz + 0.24), 0.016, 5)
     caged_run((lx, 2.1, lz), (lx, deck + 1.1, lz), (-1, 0, 0))
-    gate(a, (-26.0, deck, 14.25), (-26.0, deck, 14.95))
+    with far(a, 'ladder_gate'):  # it swings at runtime when somebody comes up or goes down (1h.5)
+        gate(a, (-26.0, deck, 14.25), (-26.0, deck, 14.95))
+
+    # way around the shaker box, which fills the deck of tank 1: outside the rail on the side of the rig, carried by
+    # brackets on the tank wall, because the cable tray runs below it (1h.5)
+    bx0, bx1, bz0, bz1 = BYPASS[0][0] - 0.1, BYPASS[1][1] + 0.05, 11.62, 12.5
+    box(a, 'Grating', ((bx0 + bx1) / 2, deck - 0.03, (bz0 + bz1) / 2), (bx1 - bx0, 0.06, bz1 - bz0))
+    beam(a, 'Paint_Yellow', (bx0, deck - 0.1, bz0 + 0.04), (bx1, deck - 0.1, bz0 + 0.04), 0.06, 0.12)
+    for x in (bx0 + 0.05, (bx0 + bx1) / 2, bx1 - 0.05):
+        beam(a, 'Paint_Yellow', (x, deck - 0.1, bz0 + 0.04), (x, deck - 0.1, bz1 - 0.02), 0.07)
+        beam(a, 'Paint_Yellow', (x, deck - 0.13, bz0 + 0.1), (x, 1.72, bz1 - 0.06), 0.06)
+    rail(a, (bx0, deck, bz0), (bx1, deck, bz0))
+    for x in (bx0, bx1):
+        rail(a, (x, deck, bz0), (x, deck, 14.0 - 1.42))
+
+    # steps over the cable tray west of the tanks: the way from the road to the foot of the ladder
+    top, z0, z1 = 0.82, 13.65, 14.75
+    box(a, 'Grating', (-31.0, top - 0.025, (z0 + z1) / 2), (1.1, 0.05, z1 - z0))
+    for z in (z0 + 0.04, z1 - 0.04):
+        for x in (-31.5, -30.5):
+            beam(a, 'Paint_Grey', (x, 0, z), (x, top - 0.05, z), 0.06)
+        beam(a, 'Paint_Yellow', (-31.55, top - 0.07, z), (-30.45, top - 0.07, z), 0.05, 0.08)
+        rail(a, (-31.55, top, z), (-30.45, top, z))
+    for s in (-1, 1):
+        x = -31.0 + s * 0.72
+        box(a, 'Grating', (x, 0.39, (z0 + z1) / 2), (0.32, 0.04, z1 - z0))
+        for z in (z0 + 0.04, z1 - 0.04):
+            beam(a, 'Paint_Grey', (x, 0, z), (x, 0.37, z), 0.06)
 
     # low platform along the fluid end of each mud pump: the hand wheels and the control station of the pump are
     # within reach from here (1h.4). A step at the +z end; at the first pump the way leads over the cable tray.

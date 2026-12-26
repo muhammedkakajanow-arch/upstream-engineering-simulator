@@ -174,7 +174,7 @@ export function createCrowd(kit, { people, looks, limit, shadows = true, fx = ()
           // local: hands given from the person, for what is carried; hands: places that do not go along
           const px = player.x - Math.sin(me.yaw) * back, pz = player.z - Math.cos(me.yaw) * back, mine = me.act.local ? placed({ hands: me.act.local }, [px, player.y, pz], me.yaw, me.size).hands : null;
           const hands = mine ? mine.map((h, i) => (me.act.hands && me.act.hands[i]) || h) : me.act.hands;
-          stepMotion(me.m, dt, { pose: me.act.pose, hands, stoop: true, x: px, y: player.y, z: pz, yaw: me.yaw, look: me.act.look || null, quick: 7, ground });
+          stepMotion(me.m, dt, { pose: me.act.pose, hands, feet: me.act.feet || null, stoop: !me.act.feet, x: px, y: player.y, z: pz, yaw: me.yaw, look: me.act.look || null, quick: 7, ground });
           if (!me.body.mesh.visible) show(me, true);
           draw(me, Math.hypot(player.x - eye.x, player.y + 1 - eye.y, player.z - eye.z), t);
           if (!own) chosen.push(people.length);
