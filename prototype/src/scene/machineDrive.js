@@ -28,6 +28,12 @@ export function createMachineDrive(equipment) {
             put('needle', moveValue(m.needle, psi(view.sppPsi)));
             break;
           case 'pump_control': put('lamp', view.pumpOn ? 1 : 0); put('rate', moveValue(m.rate, (view.spm || 0) / PARAMS.spmMax)); break;
+          case 'driller_desk': // nobody works the hoist outside a lesson: brake set, lever in the middle
+            put('pumps_lamp', view.pumpOn ? 1 : 0); put('pumps_rate', moveValue(m.pumps_rate, (view.spm || 0) / PARAMS.spmMax));
+            put('drive_lamp', flowFrac > 0.01 ? 1 : 0); put('drive_rate', moveValue(m.drive_rate, flowFrac > 0.01 ? 0.5 : 0));
+            put('brake', m.brake.range[1]); put('lever', 0); put('slips', m.slips.range[0]); put('connection', m.connection.range[1]);
+            for (const n of ['lamp_slips', 'lamp_limit', 'lamp_relief']) put(n, 0);
+            break;
           case 'shale_shaker': put('deck', flowFrac > 0.01 || view.flowOutGpm > 4 ? Math.sin(clock * 61) * 0.004 : 0); break;
           case 'drawworks': put('drum', spin.drum); break;
           case 'top_drive': put('quill', hoisting ? hoisting.quill : spin.quill); put('sheaves', spin.drum * 1.5); break;

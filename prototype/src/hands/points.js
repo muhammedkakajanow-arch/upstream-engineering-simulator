@@ -7,13 +7,31 @@
 //          pull    one hand around a bar that slides; bar: direction of the bar
 //          flap    one hand around the grip of a cover; tip as for a lever
 //                  hold, sweep: other angles than usual (./grip.js), for a wheel above the shoulders
-//          press   the fingers of one hand on a button; deep: how far it goes in
+//          press   the fingers of one hand on a button; deep: how far its top stands above the pivot
+//          knob    the fingers around a knob or a turning switch; deep as for a button
 // control  id of a control of the module (its present action is carried out) or
 // cmd      one command of the module
 // back     true: the part of the machine goes the other way when its value rises (closed = 1)
 // behind   field of the machine view that must be true before a hand gets there; opener: the point that makes it so
 // side     1 right hand, 0 left hand
+// weight   the higher, the earlier it is offered among its neighbours
+// keep     the hand stays on the lever until it is needed elsewhere or the person walks
 // far      how far in front of it one stands, m
+/** The control panel in the driller's cabin (equipment/driller_desk): the left hand has pumps, brake and slips, the right one the lever and the top drive. */
+const DESK = [
+  { id: 'lever', move: 'lever', how: 'lever', tip: [0, 0.123, 0], side: 1, control: 'lever', keep: true, weight: 0.3 },
+  { id: 'brake', move: 'brake', how: 'lever', tip: [0, 0.151, 0], bar: [0, 0, 1], side: 0, control: 'brake', weight: 0.3 },
+  { id: 'slips', move: 'slips', how: 'knob', deep: 0.024, side: 0, control: 'slips' },
+  { id: 'connection', move: 'connection', how: 'knob', deep: 0.024, side: 1, control: 'connection' },
+  { id: 'pumps_start', move: 'pumps_start', how: 'press', deep: 0.017, side: 0, cmd: 'start' },
+  { id: 'pumps_stop', move: 'pumps_stop', how: 'press', deep: 0.034, side: 0, cmd: 'stop' },
+  { id: 'pumps_rate', move: 'pumps_rate', how: 'knob', deep: 0.024, side: 0, control: 'rate' },
+  { id: 'drive_start', move: 'drive_start', how: 'press', deep: 0.017, side: 1, cmd: 'startRotation' },
+  { id: 'drive_stop', move: 'drive_stop', how: 'press', deep: 0.034, side: 1, cmd: 'stopRotation' },
+  { id: 'drive_rate', move: 'drive_rate', how: 'knob', deep: 0.024, side: 1, control: 'rpm' },
+].map((p) => ({ ...p, model: 'driller_desk' }));
+/** At the desk one stands in one place in front of the whole panel (`square`): the body does not turn to each control, the eyes only a little. */
+const AT_DESK = { begin: { at: [-4.46, 7.07, 4.57], yaw: -Math.PI / 2, pitch: -0.9 }, near: 1.5, from: [-1, 0, 0], square: true };
 export const HANDS = {
   mudPump: {
     /** One place for every machine of this kind, by the number of the machine: where one begins to work. */
@@ -36,6 +54,8 @@ export const HANDS = {
       { id: 'faster', model: 'pump_control', move: 'faster', how: 'press', deep: 0.018, side: 1, cmd: 'rateUp', behind: 'coverOpen', opener: 'cover' },
     ],
   },
+  cabin: { ...AT_DESK, machines: [{ item: 'hs-driller-cabin', offset: [0, 0, 0] }], points: DESK },
+  hoist: { ...AT_DESK, machines: [{ item: 'hs-drawworks', offset: [0, 0, 0] }], points: DESK.filter((p) => !p.id.startsWith('pumps_')) },
 };
 /** Models that belong to one machine and stand once beside each of them. */
 export const PER_MACHINE = new Set(['mud_pump', 'pump_control']);
@@ -51,6 +71,24 @@ export function actionOf(point, controls) {
   // a toggle shows only the action that makes sense now; the other button is there all the same
   return point.cmd ? { cmd: point.cmd, idle: true } : null;
 }
+/** Everything that can be done at a point now, the least first: [{ cmd, arg, label, idle, sign }]. A knob goes one step to either side, a
+ *  lever one place to either side or straight to its middle. */
+export function actionsOf(point, controls) {
+  const c = point.control && controls.find((x) => x.id === point.control);
+  if (c && c.enabled !== false && c.kind === 'stepper') return c.actions.map((a, i) => ({ ...a, sign: i ? '+' : '−' }));
+  if (c && c.enabled !== false && c.kind === 'lever') {
+    const at = c.actions.findIndex((a) => a.active), zero = c.actions.findIndex((a) => a.arg === 0);
+    return [[at - 1, '▼'], [at === zero ? -1 : zero, '■'], [at + 1, '▲']].filter(([i], k, all) => c.actions[i] && all.findIndex(([j]) => j === i) === k).map(([i, sign]) => ({ ...c.actions[i], sign: i === zero ? '■' : sign })).sort((a, b) => a.arg - b.arg);
+  }
+  const a = actionOf(point, controls);
+  return a ? [a] : [];
+}
+/** The one of them that a hint { cmd, arg } asks for, or the one that leads there; null: none. */
+export function wantedOf(actions, hint) {
+  const same = hint ? actions.filter((a) => a.cmd === hint.cmd && !a.idle) : [];
+  if (hint && hint.arg !== undefined && same.length && same[0].arg !== undefined) return same.reduce((best, a) => (Math.abs(a.arg - hint.arg) < Math.abs(best.arg - hint.arg) ? a : best));
+  return same[0] || null;
+}
 /** The machine whose controls are nearest to somebody at (x, y, z), or null when nobody could begin there: { module, n, item }. */
 export function machineNear(x, y, z) {
   let best = null;
@@ -61,4 +99,4 @@ export function machineNear(x, y, z) {
   return best;
 }
 /** Where one begins to work at machine number n. */
-export function beginAt(moduleId, n) { const { begin, machines } = HANDS[moduleId], [x, y, z] = begin.at.map((v, i) => v + machines[n].offset[i]); return { x, y, z, yaw: begin.yaw, faceItem: true }; }
+export function beginAt(moduleId, n) { const { begin, machines } = HANDS[moduleId], [x, y, z] = begin.at.map((v, i) => v + machines[n].offset[i]); return { x, y, z, yaw: begin.yaw, pitch: begin.pitch || 0, faceItem: true }; }

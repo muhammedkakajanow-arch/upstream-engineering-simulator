@@ -26,7 +26,7 @@ export const MACHINES = {
   standpipe_manifold: [at(['far_standpipe'])], bop_stack: [at(['far_bop'])],
   shale_shaker: [at(['far_shaker']), at(['far_shaker2'], [-3, 0, 0])],
   mud_pump: [-5.2, 0, 5.2].map((z, i) => at(['far_pump' + (i + 1)], [53.5, -7, z - 22.01])),
-  choke_manifold: [at(['far_choke'], [2.5, 0, 7])], accumulator: [at(['far_accumulator'], [2, 0, -2])],
+  driller_desk: [at([])], choke_manifold: [at(['far_choke'], [2.5, 0, 7])], accumulator: [at(['far_accumulator'], [2, 0, -2])],
 };
 /** Area of the light map: the hull with the drill floor, the wellhead platform, the helideck and a strip of sea. */
 export const DECK_AREA = { minX: -20, minZ: -42, maxX: 98, maxZ: 42 };

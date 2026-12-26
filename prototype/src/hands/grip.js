@@ -18,8 +18,12 @@ export function gripPoint(part, value) {
   if (part.how === 'wheel') return pivot;
   if (part.how === 'pull') return add(pivot, mul(axis, value));
   if (part.how === 'press') return sub(pivot, mul(axis, part.deep - value));
+  if (part.how === 'knob') return sub(pivot, mul(axis, part.deep)); // it only turns
   return add(pivot, turn(about(axis, value), part.tip));
 }
+
+/** A button or a knob that looks up instead of at the person. */
+export const flatOn = (part) => (part.how === 'press' || part.how === 'knob') && part.axis[1] < -0.6;
 
 /**
  * Targets for both hands: [left, right], each null or { at, dir, thumb, grip } as in ../people/motion.js.
@@ -41,6 +45,13 @@ export function gripOf(part, value, { from, turned = 0, side = 1 }) {
       const along = cross(i ? d : mul(d, -1), e), dir = unit(add(mul(into, 0.8), mul(e, 0.45)));
       hands[i] = holding(i, bar, dir, along, held ? 0.92 : 0.35);
     }
+    return hands;
+  }
+  if (flatOn(part)) { // something on a panel in front of the belly: the fingers come from above, a knob takes them along
+    const inner = side ? left : mul(left, -1), knob = part.how === 'knob';
+    const down = unit(add(mul(into, knob ? 0.62 : 0.72), mul(part.axis, knob ? 0.95 : 0.7))), twist = about(part.axis, knob ? clamp(value, -1, 1) * 0.5 : 0);
+    const dir = turn(twist, down), thumb = across(dir, turn(twist, inner));
+    hands[side] = { at: sub(c, tipOf(side, dir, thumb)), dir, thumb, grip: knob ? 0.3 : 0.12 };
     return hands;
   }
   if (part.how === 'press') {

@@ -139,7 +139,7 @@ Priority 1 — fundamental defects
 Priority 2 — physical interaction
 - [x] 1h.4a Hands on the mud pumps: walk there, turn wheels, move levers, open the flap, press buttons; every action is a command of the existing machine model. All lessons of the pump on foot, phone and desktop.
 - [x] 1h.4b The crane of the platform worked on foot: portable control unit on a strap and a radio as real objects in a cabinet at the rail; take, carry, use, hang back; the lessons of the lift from beginning to end.
-- [ ] 1h.4c The driller's place worked by hand: own arms on the levers and buttons of the desk.
+- [x] 1h.4c The driller's place worked by hand: a detailed desk with hoisting lever, brake, switches, dials and buttons; own arms on them, one hand stays on the lever; the lessons of the console and of the hoist from beginning to end.
 - Shale shaker, tanks, manifold valves and the panel of the preventers need walkways and control stations that are not there yet. They are worked by hand as soon as their group in 1h.7 brings these.
 
 Priority 3 — human realism

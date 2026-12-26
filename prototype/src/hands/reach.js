@@ -5,7 +5,8 @@
 //   begin(h, { id, part, side, from, stand, cmd, arg });
 //   const out = stepHands(h, dt, { value });      every picture; value: where the part stands now
 //   out: { hands, look, pose, event }             event 'contact': carry out the command, then answer(h, ok)
-import { before, gripOf, gripPoint } from './grip.js';
+import { before, flatOn, gripOf, gripPoint } from './grip.js';
+import { mul } from '../people/math.js';
 
 export const TIMES = { reach: 0.42, close: 0.14, press: 0.16, still: 0.18, longest: 9, refuse: 0.5, back: 0.3 };
 const smooth = (k) => { const u = Math.max(0, Math.min(1, k)); return u * u * (3 - 2 * u); };
@@ -48,7 +49,7 @@ export function stepHands(h, dt, { value }) {
   const at = press ? pressed * 0.009 : value, on = gripOf(part, at, { from, turned: h.turned + wiggle * (part.how === 'wheel' ? 1 : 0), side });
   if (wiggle && part.how !== 'wheel') for (const q of on) if (q) q.at = [q.at[0], q.at[1] + wiggle * 0.12, q.at[2]];
   const near = h.phase === 'reach' ? 1 : h.phase === 'close' ? 1 - smooth(h.t / TIMES.close) : h.phase === 'back' ? smooth(h.t / 0.15) : 0;
-  const hands = near > 0 ? before(on, from, 0.07 * near).map((q, i) => q && { ...q, grip: q.grip + (on[i].grip - q.grip) * (1 - near) }) : on;
+  const hands = near > 0 ? before(on, flatOn(part) ? mul(part.axis, -1) : from, 0.07 * near).map((q, i) => q && { ...q, grip: q.grip + (on[i].grip - q.grip) * (1 - near) }) : on;
   h.held = hands;
   const letting = h.phase === 'back' && h.t > 0.15;
   return { hands: letting ? [null, null] : hands, look: gripPoint(part, at), pose: 'work', event, pressed };
@@ -63,7 +64,7 @@ export function standFor(grip, from, side = null, away = 0.5) {
 /** From the floor, for somebody of 1.8 m: what lies lower or higher is out of reach. */
 export const REACH = { low: 0.6, high: 1.95, far: 1.15 };
 /**
- * Which grips are within reach, the best one first. list: [{ id, at }]; feet: { x, y, z, yaw } (yaw 0 looks to −z).
+ * Which grips are within reach, the best one first. list: [{ id, at, weight }]; feet: { x, y, z, yaw } (yaw 0 looks to −z).
  * Something in front of the eyes comes before something nearer at the side.
  */
 export function withinReach(list, feet, { pitch = 0, keep = null } = {}) {
@@ -71,6 +72,6 @@ export function withinReach(list, feet, { pitch = 0, keep = null } = {}) {
   return list.map((p) => {
     const h = p.at[1] - feet.y, d = flat(p.at, [feet.x, 0, feet.z]), v = [p.at[0] - eye[0], p.at[1] - eye[1], p.at[2] - eye[2]], l = Math.hypot(...v) || 1;
     const ahead = (v[0] * f[0] + v[1] * f[1] + v[2] * f[2]) / l;
-    return { ...p, d, ahead, ok: h >= REACH.low && h <= REACH.high && d <= REACH.far && (ahead > 0.1 || d < 0.35), score: d + (1 - ahead) * 1.6 - (p.id === keep ? 0.12 : 0) };
+    return { ...p, d, ahead, ok: h >= REACH.low && h <= REACH.high && d <= REACH.far && (ahead > 0.1 || d < 0.35), score: d + (1 - ahead) * 1.6 - (p.id === keep ? 0.12 : 0) - (p.weight || 0) };
   }).filter((p) => p.ok).sort((a, b) => a.score - b.score);
 }

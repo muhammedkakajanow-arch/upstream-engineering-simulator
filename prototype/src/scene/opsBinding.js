@@ -49,7 +49,7 @@ export const OPS_VIEWS = {
     parts: { feed_gate: 'shale_shaker:gate', header_box: 'shale_shaker:feeder', deck: 'shale_shaker:basket', screen: 'shale_shaker:screens', pool: [0.05, 4.2, 14.2], motor: 'shale_shaker:motors', tilt: 'shale_shaker:angle', chute: 'shale_shaker:discharge', tank: [2.6, 2.95, 14.9] },
   },
   hoist: {
-    models: ['drawworks', 'top_drive', 'crown_block'], view: { pos: [18.5, 13.6, 1.6], target: [-1, 11, 0] }, follow: true,
+    models: ['drawworks', 'top_drive', 'crown_block', 'driller_desk'], hud: ['height', 'load'], view: { pos: [18.5, 13.6, 1.6], target: [-1, 11, 0] }, follow: true,
     parts: {
       drum: { at: 'drawworks:drum', view: { model: 'drawworks', wide: 1.25 } }, brake: { at: 'drawworks:brake', view: { model: 'drawworks', wide: 1.25 } }, lever: 'desk:lever', line: 'drawworks:line', crown: 'crown_block:sheaves',
       block: 'top_drive:block', top_drive: 'top_drive:motor', quill: 'top_drive:quill', slips: [0, 7.55, 0], string: [0, 9.6, 0], weight: 'top_drive:links',
@@ -72,7 +72,7 @@ export const OPS_VIEWS = {
     parts: Object.fromEntries(JACKUP_PARTS.map((p) => [p, 'jackup:' + p])),
   },
   cabin: {
-    models: ['drawworks', 'top_drive'], room: 'hs-driller-cabin', flow: true,
+    models: ['drawworks', 'top_drive', 'driller_desk'], room: 'hs-driller-cabin', flow: true, hud: ['height', 'spm', 'sppPsi'],
     parts: { screen_left: [-3.72, 8.36, 4.17], screen_right: [-3.72, 8.36, 4.97], console: 'desk:pump', pump: 'desk:pump', lever: 'desk:lever', brake: 'desk:brake', top_drive: 'desk:rotation', block: 'top_drive:block', slips: [0, 7.55, 0] },
   },
 };

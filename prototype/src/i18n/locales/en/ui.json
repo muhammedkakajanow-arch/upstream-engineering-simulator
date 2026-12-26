@@ -297,6 +297,7 @@
   "onScreen": "With buttons on the screen",
   "byHand": "On foot, with your hands",
   "byHandNote": "You stand at the machine and take hold of its valves and buttons yourself. Lessons of the kind “See how it works” run by themselves.",
+  "deskNote": "You stand at the desk in the driller's cabin and work its levers, knobs and buttons yourself. Tap a control on the desk, or use the buttons on the screen. Lessons of the kind “See how it works” run by themselves.",
   "stepOf": "step {n} of {total}",
   "more": "Details",
   "toAnswer": "Answer",

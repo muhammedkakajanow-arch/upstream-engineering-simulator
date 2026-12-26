@@ -24,9 +24,9 @@ sys.path.insert(0, HERE)
 sys.argv = [sys.argv[0], OUT]  # build_rig reads its output directory at import time
 
 import bpy  # noqa: E402,F401
-from mathutils import Vector  # noqa: E402
+from mathutils import Matrix, Vector  # noqa: E402
 
-from equip_solid import PI, X, Y, Z, Equip, bake, bar, block, bolts, dial, grip, member, pipe, pointer, slab, strip, torus, turn, write  # noqa: E402
+from equip_solid import PI, X, Y, Z, Equip, bake, bar, block, bolts, dial, grip, member, pipe, pointer, side, slab, strip, torus, turn, write  # noqa: E402
 
 RED, GREEN, YELLOW, WHITE, GREY, DARK = 'Paint_Red', 'Button_Green', 'Paint_Yellow', 'Paint_White', 'Paint_Grey', 'Paint_Dark'
 STEEL, RUBBER, GLASS = 'Steel_Bare', 'Rubber', 'Glass'
@@ -213,10 +213,147 @@ def crane_unit():
     return a, {'az': PI, 'el': 0.9, 'dist': 1.2, 'target': (0, 0.05, 0)}, {}, {}
 
 
+def driller_desk():
+    """Control panel on the desk of the driller's cabin. Left the mud pumps and the brake, in the middle two turning
+    switches for slips and connection, right the lever of the drawworks and the top drive; beside it a small box with
+    three lamps. Counted from the top of the desk; whoever works there looks to +X."""
+    a = Equip(origin=(-4.0, 7.77, 4.57), floor=0.0)
+    x0, x1, h0, h1, half = -0.175, 0.155, 0.034, 0.092, 0.655
+    k = (h1 - h0) / (x1 - x0)
+    N, T = Vector((-k, 1, 0)).normalized(), Vector((1, k, 0)).normalized()  # out of the panel; up along it
+
+    def on(x, z, up=0.0):
+        return Vector((x, h0 + (x - x0) * k, z)) + N * up
+
+    def plate(x, z, w, d, mat=DARK, t=0.003):
+        block(a, mat, on(x, z, t / 2), (d, t, w), 0.0, xd=T, yd=N)
+
+    def mark(outline, x, z, s=1.0):  # a white sign, drawn with u to the right hand and v up the panel
+        slab(a, WHITE, [(-u * s, v * s) for u, v in outline][::-1], N, 0.003, 0.0042, 0, u=-Z, c=on(x, z))
+
+    # --- the case: rounded front edge for the wrists, sides, sloping top
+    side(a, GREY, [(x0, 0.0), (x1, 0.0), (x1, h1), (x0, h0)], -half, half, 0.008, 2, 0.12)
+    bar(a, RUBBER, (x0 - 0.004, h0 - 0.010, -half + 0.02), (x0 - 0.004, h0 - 0.010, half - 0.02), 0.017, 0.006, 10, True)
+    plate(-0.012, -0.425, 0.37, 0.262)
+    plate(-0.012, 0.0, 0.39, 0.262)
+    plate(-0.012, 0.425, 0.37, 0.262)
+    for z in (-0.625, 0.625):
+        for x in (-0.13, 0.12):
+            bolt_at = on(x, z)
+            bar(a, STEEL, bolt_at, bolt_at + N * 0.003, 0.006, seg=6)
+
+    def push(name, mat, x, z, r, mushroom=False):
+        C = on(x, z, 0.003)
+        bar(a, STEEL, C, C + N * 0.006, r + 0.010, 0.003, 18)
+        with a.move(name, 'slide', -N, tuple(C), (0, 0.009)):
+            if mushroom:
+                bar(a, mat, C, C + N * 0.020, r * 0.55, seg=10)
+                bar(a, mat, C + N * 0.018, C + N * 0.034, r, 0.008, 18)
+            else:
+                bar(a, mat, C, C + N * 0.017, r, 0.004, 16)
+
+    def knob(name, x, z, r, rng, ticks):
+        """Turning knob with a white stroke; ticks around it."""
+        C = on(x, z, 0.003)
+        for q in range(ticks):
+            ang = rng[0] + (rng[1] - rng[0]) * q / (ticks - 1)
+            d = Matrix.Rotation(ang, 3, -N) @ T
+            strip(a, WHITE, C + d * (r + 0.008) + N * 0.001, C + d * (r + 0.017) + N * 0.001, N, 0.0035, 0.001)
+        bar(a, STEEL, C, C + N * 0.004, r + 0.003, seg=18)
+        with a.move(name, 'lever', -N, tuple(C), rng):
+            with a.look(ang=25):
+                bar(a, RUBBER, C + N * 0.004, C + N * 0.030, r, 0.004, 12)
+            strip(a, WHITE, C + T * (r * 0.25) + N * 0.0315, C + T * (r * 0.86) + N * 0.0315, N, 0.004, 0.001)
+
+    def switch(name, x, z, rng):
+        """Turning switch: a round foot and a bar that shows where it stands."""
+        C = on(x, z, 0.003)
+        bar(a, STEEL, C, C + N * 0.005, 0.025, 0.002, 18)
+        with a.move(name, 'lever', -N, tuple(C), rng):
+            bar(a, DARK, C + N * 0.005, C + N * 0.012, 0.020, 0.002, 16)
+            block(a, YELLOW, C + N * 0.022, (0.050, 0.022, 0.015), 0.003, xd=T, yd=N)
+            strip(a, WHITE, C + T * 0.006 + N * 0.0336, C + T * 0.022 + N * 0.0336, N, 0.004, 0.001)
+
+    def lamp_at(name, C, mat, r=0.010, n=N):
+        C = Vector(C)
+        bar(a, STEEL, C, C + n * 0.003, r + 0.004, 0.001, 14)
+        with a.move(name, 'lamp', n, tuple(C), (0, 1)):
+            bar(a, mat, C, C + n * 0.009, r, 0.003, 12)
+
+    # --- one group for the pumps, one for the top drive: start, stop, a knob for the rate, a lamp
+    turn_all = (-2.3, 2.3)
+    for name, z0, dz in (('pumps', -0.425, 1), ('drive', 0.425, 1)):
+        push(name + '_start', GREEN, -0.085, z0 - 0.125 * dz, 0.021)
+        push(name + '_stop', RED, -0.080, z0 - 0.035 * dz, 0.026, True)
+        knob(name + '_rate', -0.070, z0 + 0.095 * dz, 0.026, turn_all, 9)
+        lamp_at(name + '_lamp', on(-0.030, z0 - 0.125 * dz, 0.003), GREEN)
+    ring = [(0.020 * math.cos(q * PI / 8), 0.020 * math.sin(q * PI / 8)) for q in range(16)]
+    mark(ring, 0.062, -0.525)
+    slab(a, DARK, [(0.010, 0.010), (-0.012, 0.0), (0.010, -0.010)], N, 0.0042, 0.0050, 0, u=-Z, c=on(0.062, -0.525))
+    mark([(-0.005, 0.022), (-0.005, -0.004), (-0.014, -0.004), (0.0, -0.022), (0.014, -0.004), (0.005, -0.004), (0.005, 0.022)], 0.062, 0.300)  # what turns the string
+    for q in (-1, 1):
+        mark([(q * 0.018, 0.016), (q * 0.026, 0.0), (q * 0.018, -0.016), (q * 0.014, -0.012), (q * 0.020, 0.0), (q * 0.014, 0.012)][::q], 0.062, 0.300)
+
+    # --- the brake: a lever with a cross grip for the left hand; pushed away it holds
+    def boot(C, r):
+        turn(a, RUBBER, C, N, [(r, 0.0), (r, 0.006), (r * 0.72, 0.012), (r * 0.78, 0.020), (r * 0.50, 0.028), (r * 0.55, 0.036), (0.012, 0.046)], 16)
+
+    B = on(0.020, -0.225, 0.0)
+    block(a, DARK, on(0.012, -0.225, 0.0025), (0.20, 0.005, 0.10), 0.0, xd=T, yd=N)
+    boot(B, 0.040)
+    with a.move('brake', 'lever', -Z, tuple(B + Y * 0.012), (-0.40, 0.40)):
+        bar(a, STEEL, B + Y * 0.030, B + Y * 0.158, 0.0085, seg=10)
+        bar(a, RED, B + Y * 0.163 - Z * 0.062, B + Y * 0.163 + Z * 0.062, 0.0155, 0.005, 12, True)
+        bar(a, STEEL, B + Y * 0.143, B + Y * 0.158, 0.014, 0.003, 10)
+    # --- the lever of the drawworks for the right hand: pulled up, pushed down, five places
+    L = on(0.020, 0.205, 0.0)
+    block(a, DARK, on(0.012, 0.205, 0.0025), (0.20, 0.005, 0.10), 0.0, xd=T, yd=N)
+    for q, s in ((-1, 1), (1, -1)):  # small arrows: towards the person up, away from him down
+        mark([(-0.010, -0.007 * s), (0.010, -0.007 * s), (0.0, 0.010 * s)][::s], 0.012 + q * 0.082, 0.205)
+    boot(L, 0.040)
+    with a.move('lever', 'lever', Z, tuple(L + Y * 0.012), (-0.50, 0.50)):
+        bar(a, STEEL, L + Y * 0.030, L + Y * 0.092, 0.0085, seg=10)
+        turn(a, RUBBER, L + Y * 0.080, Y, [(0.012, 0.0), (0.0195, 0.006), (0.0175, 0.030), (0.0195, 0.052), (0.0175, 0.074), (0.0215, 0.098), (0.0205, 0.108), (0.010, 0.114)], 14)
+        bar(a, YELLOW, L + Y * 0.190, L + Y * 0.199, 0.0125, 0.003, 12)
+    # --- the slips and the connection, between both hands
+    switch('slips', -0.080, -0.075, (-0.75, 0.75))
+    switch('connection', -0.080, 0.075, (-0.75, 0.75))
+    for z in (-0.075, 0.075):
+        for q in (-1, 1):
+            d = Matrix.Rotation(0.75 * q, 3, -N) @ T
+            C = on(-0.080, z, 0.004)
+            strip(a, WHITE, C + d * 0.031, C + d * 0.042, N, 0.0035, 0.001)
+    for q in (-1, 1):  # two wedges around a pipe; two threads that meet
+        mark([(q * 0.006, 0.020), (q * 0.022, 0.020), (q * 0.010, -0.020), (q * 0.006, -0.020)][::-q], 0.030, -0.075)
+        mark([(-0.011, q * 0.024), (0.011, q * 0.024), (0.011, q * 0.008), (0.0, q * 0.003), (-0.011, q * 0.008)][::-q], 0.030, 0.075)
+
+    # --- lamps beside the panel: slips set, block at its limit, relief valve open
+    bx, bz, bw = 0.03, 0.965, 0.42
+    block(a, GREY, (bx, 0.055, bz), (0.10, 0.11, bw), 0.008, 2)
+    block(a, DARK, (bx - 0.0505, 0.062, bz), (0.003, 0.074, bw - 0.03), 0.0)
+    for name, z, mat in (('lamp_slips', -0.13, YELLOW), ('lamp_limit', 0.0, RED), ('lamp_relief', 0.13, RED)):
+        lamp_at(name, (bx - 0.052, 0.075, bz + z), mat, 0.014, -X)
+    face = bx - 0.052
+
+    def sign(outline, z):
+        slab(a, WHITE, [(-u, v) for u, v in outline][::-1], -X, 0.0, 0.0012, 0, u=-Z, c=(face, 0.041, bz + z))
+    for q in (-1, 1):
+        sign([(q * 0.004, 0.011), (q * 0.013, 0.011), (q * 0.006, -0.011), (q * 0.004, -0.011)][::-q], -0.13)
+    sign([(-0.013, 0.008), (-0.013, 0.012), (0.013, 0.012), (0.013, 0.008)], 0.0)
+    sign([(-0.010, -0.010), (0.0, 0.004), (0.010, -0.010)][::-1], 0.0)
+    sign([(-0.013, 0.010), (0.0, 0.0), (-0.013, -0.010)], 0.13)
+    sign([(0.013, -0.010), (0.0, 0.0), (0.013, 0.010)], 0.13)
+
+    a.anchors = {'pump': tuple(on(-0.080, -0.46, 0.04)), 'pump_rate': tuple(on(-0.070, -0.33, 0.04)), 'brake': tuple(B + Y * 0.19), 'lever': tuple(L + Y * 0.22),
+                 'slips': tuple(on(-0.080, -0.075, 0.05)), 'connection': tuple(on(-0.080, 0.075, 0.05)), 'rotation': tuple(on(-0.080, 0.39, 0.04)), 'rotation_rate': tuple(on(-0.070, 0.52, 0.04)), 'lamps': (face, 0.13, bz)}
+    return a, {'az': -PI / 2, 'el': 0.75, 'dist': 1.3}, {}, {}
+
+
 MODELS = {
     'pump_control': (pump_control, 'Local control station of a mud pump'),
     'crane_station': (crane_station, 'Cabinet for the control unit of a crane and a radio'),
     'crane_unit': (crane_unit, 'Control unit of a crane, carried on a strap'),
+    'driller_desk': (driller_desk, 'Control panel on the desk of the driller'),
 }
 
 

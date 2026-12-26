@@ -33,6 +33,7 @@ const MODELS = {
     tris: 1600, kb: 100, draws: 13, floor: 0, areas: [[-10.75, -10.5, 23.25, 23.65]], joins: [], gap: 0.3, moves: ['cover', 'start', 'slower', 'faster', 'stop', 'lamp', 'rate'], anchors: ['cover', 'start', 'slower', 'faster', 'stop', 'rate'],
   },
   // at sea only (1h.4b): the cabinet at the rail of the platform, and what one takes out of it. Small open things, nothing left out.
+  driller_desk: { tris: 3700, kb: 180, draws: 30, floor: 7.77, middle: ['pumps_rate', 'drive_rate', 'brake', 'lever', 'slips', 'connection'], areas: [[-4.2, -3.84, 3.91, 5.75]], joins: [], moves: ['pumps_start', 'pumps_stop', 'pumps_rate', 'pumps_lamp', 'drive_start', 'drive_stop', 'drive_rate', 'drive_lamp', 'brake', 'lever', 'slips', 'connection', 'lamp_slips', 'lamp_limit', 'lamp_relief'], anchors: ['pump', 'brake', 'lever', 'slips', 'connection', 'rotation', 'lamps'] },
   crane_station: { tris: 1100, kb: 66, draws: 12, floor: 14, areas: [[-5.56, -4.84, 14.4, 14.8]], joins: [], moves: ['lamp', 'radio'], anchors: ['unit', 'radio', 'cabinet'] },
   crane_unit: { tris: 2200, kb: 120, draws: 23, joins: [], middle: ['slew', 'boom', 'hoist'], moves: ['slew', 'boom', 'hoist', 'stop', 'speed', 'lamp', 'strap_worn', 'strap_neck', 'strap_hung', 'radio'], anchors: ['slew', 'boom', 'hoist', 'stop', 'speed'] },
   shale_shaker: {
@@ -63,7 +64,7 @@ const MODELS = {
   drill_floor: { tris: 36000, kb: 1200, draws: 8, floor: 7, areas: [[-3.4, 4.3, -6.35, 5.35]], joins: [], moves: [], anchors: ['roughneck', 'slips', 'winch', 'subs'] },
 };
 const NAMES = Object.keys(MODELS);
-const SMALL = ['pump_control', 'crane_unit'], TWINLESS = ['drill_floor', 'pump_control', 'crane_station'], ON_STAGE = ['bop_cut', 'crane_unit']; // boxes one stands close to; without a simple version; not in a place of their own
+const SMALL = ['pump_control', 'crane_unit', 'driller_desk'], TWINLESS = ['drill_floor', 'pump_control', 'crane_station', 'driller_desk'], ON_STAGE = ['bop_cut', 'crane_unit']; // boxes one stands close to; without a simple version; not in a place of their own
 const RIG_MATERIALS = [...readFileSync(fileURLToPath(new URL('../tools/blender/build_rig.py', import.meta.url)), 'utf8').matchAll(/^ {4}'([A-Z]\w+)': \(0x/gm)].map((m) => m[1]);
 const KEYS = ['schema', 'class', 'model', 'file', 'units', 'bounds', 'places', 'moves', 'groups', 'anchors', 'view'];
 const point = (p) => Array.isArray(p) && p.length === 3 && p.every(Number.isFinite);

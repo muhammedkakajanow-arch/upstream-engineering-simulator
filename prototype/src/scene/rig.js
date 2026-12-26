@@ -26,6 +26,8 @@ import { createTraffic, drillString } from '../nav/traffic.js';
 import { WELL_VIEW } from './subsurface.js';
 import { createPumpSection, PUMP_VIEW } from './pumpSection.js';
 import { createConsole } from './console.js';
+/** Lessons that work the desk of the driller; otherwise it follows the state of the site. */
+const DESK_LESSONS = ['cabin', 'hoist'];
 import { CREW } from '../learn/crewCatalogue.js';
 import { decodeNavGrid, floorAt } from '../nav/navGrid.js';
 import { ONSHORE_PLACE } from '../nav/cameraDirector.js';
@@ -111,7 +113,7 @@ export function createOnshoreWorld(shell, { files, tracker }) {
       topDrive = new THREE.Group();
       topDrive.add(tdGlb.scene);
       rig.add(topDrive);
-      equipment = createEquipment({ files, parent: rig, far: site.far, getTopDrive: () => topDrive, compile, prepare: prepareEquipment, onShown: () => { shell.redrawShadows(); } });
+      equipment = createEquipment({ files, parent: rig, far: site.far, getTopDrive: () => topDrive, compile, prepare: prepareEquipment, onShown: (keys) => { shell.redrawShadows(); if (site.console) site.console.desk.group.visible = !keys.has('driller_desk#0'); } });
       grips = createHandBinding(equipment);
       ops = createOpsView({ parent: rig, equipment, floorY: layout.floorY, setStage, desk: () => site.console && site.console.desk });
       hoist = createHoist({ parent: rig, layout, wireMat });
@@ -392,7 +394,7 @@ export function createOnshoreWorld(shell, { files, tracker }) {
     }
     if (site.console && !underground) {
       site.console.update(view, camera.position);
-      if (!ops || ops.running !== 'cabin') site.console.desk.set({ lever: 0, brake: 0, rotation: flowing ? 0.5 : 0, pump: view.pumpOn ? 1 : 0 }, frameDt);
+      if (!ops || !DESK_LESSONS.includes(ops.running)) site.console.desk.set({ lever: 0, brake: 1, rotation: flowing ? 1 : 0, pump: view.pumpOn ? 1 : 0 }, frameDt);
     }
     if (!underground) driveEquipment(view, frameDt, flowFrac);
     if (shell.stage === 'well' && !shell.well.run) shell.well.update(frameDt, flowFrac);

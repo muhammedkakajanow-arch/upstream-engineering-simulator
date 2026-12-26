@@ -1,0 +1,46 @@
+{
+ "schema": "use.equipment/1",
+ "class": "C (illustrative)",
+ "model": "Control panel on the desk of the driller",
+ "file": "driller_desk.glb",
+ "units": "m",
+ "bounds": [[-4.195, 7.77, 3.915], [-3.845, 8.037, 5.745]],
+ "places": [
+  {"offset": [0.0, 0.0, 0.0], "replaces": [], "at": [-4.02, 7.9, 4.83]}
+ ],
+ "moves": {
+  "pumps_start": {"kind": "slide", "axis": [0.1731, -0.9849, 0.0], "range": [0.0, 0.009], "rest": 0.0, "nodes": ["move_pumps_start__Button_Green"]},
+  "pumps_stop": {"kind": "slide", "axis": [0.1731, -0.9849, 0.0], "range": [0.0, 0.009], "rest": 0.0, "nodes": ["move_pumps_stop__Paint_Red"]},
+  "pumps_rate": {"kind": "lever", "axis": [0.1731, -0.9849, 0.0], "range": [-2.3, 2.3], "rest": 0.0, "nodes": ["move_pumps_rate__Paint_White", "move_pumps_rate__Rubber"]},
+  "pumps_lamp": {"kind": "lamp", "axis": [-0.1731, 0.9849, 0.0], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_pumps_lamp__Button_Green"]},
+  "drive_start": {"kind": "slide", "axis": [0.1731, -0.9849, 0.0], "range": [0.0, 0.009], "rest": 0.0, "nodes": ["move_drive_start__Button_Green"]},
+  "drive_stop": {"kind": "slide", "axis": [0.1731, -0.9849, 0.0], "range": [0.0, 0.009], "rest": 0.0, "nodes": ["move_drive_stop__Paint_Red"]},
+  "drive_rate": {"kind": "lever", "axis": [0.1731, -0.9849, 0.0], "range": [-2.3, 2.3], "rest": 0.0, "nodes": ["move_drive_rate__Paint_White", "move_drive_rate__Rubber"]},
+  "drive_lamp": {"kind": "lamp", "axis": [-0.1731, 0.9849, 0.0], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_drive_lamp__Button_Green"]},
+  "brake": {"kind": "lever", "axis": [0.0, 0.0, -1.0], "range": [-0.4, 0.4], "rest": 0.0, "nodes": ["move_brake__Paint_Red", "move_brake__Steel_Bare"]},
+  "lever": {"kind": "lever", "axis": [0.0, 0.0, 1.0], "range": [-0.5, 0.5], "rest": 0.0, "nodes": ["move_lever__Paint_Yellow", "move_lever__Rubber", "move_lever__Steel_Bare"]},
+  "slips": {"kind": "lever", "axis": [0.1731, -0.9849, 0.0], "range": [-0.75, 0.75], "rest": 0.0, "nodes": ["move_slips__Paint_Dark", "move_slips__Paint_White", "move_slips__Paint_Yellow"]},
+  "connection": {"kind": "lever", "axis": [0.1731, -0.9849, 0.0], "range": [-0.75, 0.75], "rest": 0.0, "nodes": ["move_connection__Paint_Dark", "move_connection__Paint_White", "move_connection__Paint_Yellow"]},
+  "lamp_slips": {"kind": "lamp", "axis": [-1.0, 0.0, 0.0], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp_slips__Paint_Yellow"]},
+  "lamp_limit": {"kind": "lamp", "axis": [-1.0, 0.0, 0.0], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp_limit__Paint_Red"]},
+  "lamp_relief": {"kind": "lamp", "axis": [-1.0, 0.0, 0.0], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp_relief__Paint_Red"]}
+ },
+ "groups": {},
+ "anchors": {
+  "pump": [-4.087, 7.86, 4.11],
+  "pump_rate": [-4.077, 7.862, 4.24],
+  "brake": [-3.98, 8.028, 4.345],
+  "lever": [-3.98, 8.058, 4.775],
+  "slips": [-4.089, 7.87, 4.495],
+  "connection": [-4.089, 7.87, 4.645],
+  "rotation": [-4.087, 7.86, 4.96],
+  "rotation_rate": [-4.077, 7.862, 5.09],
+  "lamps": [-4.022, 7.9, 5.535]
+ },
+ "view": {
+  "az": -1.5707963267948966,
+  "el": 0.75,
+  "dist": 1.3,
+  "target": [-4.02, 7.9, 4.83]
+ }
+}

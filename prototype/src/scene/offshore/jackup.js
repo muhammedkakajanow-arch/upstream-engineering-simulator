@@ -84,7 +84,7 @@ export function createJackup(shell, { files }) {
     topDrive.add(tdGlb.scene);
     topDrive.position.y = layout.topDrive.nominalY;
     hung.add(topDrive);
-    equipment = createEquipment({ files, parent: dry, far, places: MACHINES, getTopDrive: () => topDrive, compile, prepare: prepareEquipment, onShown: () => shell.redrawShadows() });
+    equipment = createEquipment({ files, parent: dry, far, places: MACHINES, getTopDrive: () => topDrive, compile, prepare: prepareEquipment, onShown: (keys) => { shell.redrawShadows(); if (console_) console_.desk.group.visible = !keys.has('driller_desk#0'); } });
     machines = createMachineDrive(equipment);
     hoist = createHoist({ parent: hung, layout, wireMat: new THREE.MeshStandardMaterial({ color: 0x3a3b3d, metalness: 0.9, roughness: 0.45 }) });
     flow = createMudFlow([
@@ -211,7 +211,7 @@ export function createJackup(shell, { files }) {
       glow.uniforms.time.value = clock;
       if (here) restCranes(cranes, layout.cranes, clock);
       if (here) console_.update(view, camera.position);
-      console_.desk.set({ lever: 0, brake: 0, rotation: share > 0.01 ? 0.5 : 0, pump: view.pumpOn ? 1 : 0 }, dt);
+      console_.desk.set({ lever: 0, brake: 1, rotation: share > 0.01 ? 1 : 0, pump: view.pumpOn ? 1 : 0 }, dt);
       equipment.select(camera.position, { count: Math.ceil(tier.closeups.count * governor.now.closeups), dist: tier.closeups.dist }, dt);
       machines.update(view, dt, { flowFrac: share, blockY: topDrive.position.y, clock });
     },
