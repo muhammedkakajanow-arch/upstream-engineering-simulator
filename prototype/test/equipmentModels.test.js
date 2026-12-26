@@ -32,6 +32,9 @@ const MODELS = {
   pump_control: {
     tris: 1600, kb: 100, draws: 13, floor: 0, areas: [[-10.75, -10.5, 23.25, 23.65]], joins: [], gap: 0.3, moves: ['cover', 'start', 'slower', 'faster', 'stop', 'lamp', 'rate'], anchors: ['cover', 'start', 'slower', 'faster', 'stop', 'rate'],
   },
+  // at sea only (1h.4b): the cabinet at the rail of the platform, and what one takes out of it. Small open things, nothing left out.
+  crane_station: { tris: 1100, kb: 66, draws: 12, floor: 14, areas: [[-5.56, -4.84, 14.4, 14.8]], joins: [], moves: ['lamp', 'radio'], anchors: ['unit', 'radio', 'cabinet'] },
+  crane_unit: { tris: 2200, kb: 120, draws: 23, joins: [], middle: ['slew', 'boom', 'hoist'], moves: ['slew', 'boom', 'hoist', 'stop', 'speed', 'lamp', 'strap_worn', 'strap_neck', 'strap_hung', 'radio'], anchors: ['slew', 'boom', 'hoist', 'stop', 'speed'] },
   shale_shaker: {
     tris: 16000, kb: 700, draws: 10, floor: 2.77, areas: [farArea(/^(far_shaker|shaker_deck)$/)], joins: [[0.5, 4.8, 12.6], [1.85, 4.0, 14.3]], gap: 0.3, moves: ['deck', 'tilt', 'feed_gate', 'screens'],
     anchors: ['feeder', 'gate', 'screens', 'basket', 'motors', 'springs', 'angle', 'discharge', 'control_box'],
@@ -60,6 +63,7 @@ const MODELS = {
   drill_floor: { tris: 36000, kb: 1200, draws: 8, floor: 7, areas: [[-3.4, 4.3, -6.35, 5.35]], joins: [], moves: [], anchors: ['roughneck', 'slips', 'winch', 'subs'] },
 };
 const NAMES = Object.keys(MODELS);
+const SMALL = ['pump_control', 'crane_unit'], TWINLESS = ['drill_floor', 'pump_control', 'crane_station'], ON_STAGE = ['bop_cut', 'crane_unit']; // boxes one stands close to; without a simple version; not in a place of their own
 const RIG_MATERIALS = [...readFileSync(fileURLToPath(new URL('../tools/blender/build_rig.py', import.meta.url)), 'utf8').matchAll(/^ {4}'([A-Z]\w+)': \(0x/gm)].map((m) => m[1]);
 const KEYS = ['schema', 'class', 'model', 'file', 'units', 'bounds', 'places', 'moves', 'groups', 'anchors', 'view'];
 const point = (p) => Array.isArray(p) && p.length === 3 && p.every(Number.isFinite);
@@ -101,7 +105,7 @@ describe.each(Object.entries(MODELS))('close-up model %s', (name, want) => {
     for (const v of [info.view, ...Object.values(info.views || {})]) {
       expect(Object.keys(v)).toEqual(['az', 'el', 'dist', 'target']);
       expect([v.az, v.el, v.dist].every(Number.isFinite) && point(v.target)).toBe(true);
-      expect(v.dist).toBeGreaterThan(name === 'pump_control' ? 1 : 2); // a box on a post
+      expect(v.dist).toBeGreaterThan(SMALL.includes(name) ? 1 : 2);
     }
   });
 
@@ -126,7 +130,7 @@ describe.each(Object.entries(MODELS))('close-up model %s', (name, want) => {
       expect(Math.hypot(...m.axis)).toBeCloseTo(1, 3);
       expect(m.rest, id).toBe(0); // no rotation at rest
       if (m.kind === 'spin' || m.kind === 'static') expect(m.range).toBe(null);
-      else expect(['slide', 'shake'].includes(m.kind) ? Math.min(...m.range) <= 0 && Math.max(...m.range) >= 0 : m.range.includes(0), id).toBe(true);
+      else expect(['slide', 'shake'].includes(m.kind) || (want.middle || []).includes(id) ? Math.min(...m.range) <= 0 && Math.max(...m.range) >= 0 : m.range.includes(0), id).toBe(true);
       const b = box(own.flatMap((n) => n.points()));
       own[0].at.forEach((v, k) => { expect(v, id).toBeGreaterThan(b[0][k] - 0.07); expect(v, id).toBeLessThan(b[1][k] + 0.07); });
       if (m.kind === 'spin' || m.kind === 'wheel') { // round about the axis
@@ -168,9 +172,9 @@ describe.each(Object.entries(MODELS))('close-up model %s', (name, want) => {
     for (const pl of info.places) {
       expect(Object.keys(pl)).toEqual(['offset', 'replaces', 'at']);
       pl.at.forEach((v, k) => expect(Math.abs(v - (all[0][k] + all[1][k]) / 2 - (pl.offset ? pl.offset[k] : 0))).toBeLessThan(0.02));
-      expect(pl.replaces.length > 0).toBe(pl.offset !== null && name !== 'drill_floor' && name !== 'pump_control'); // these have no simple twin
+      expect(pl.replaces.length > 0).toBe(pl.offset !== null && !TWINLESS.includes(name));
     }
-    expect(info.places[0].offset).toEqual(name === 'bop_cut' ? null : [0, 0, 0]);
+    expect(info.places[0].offset).toEqual(ON_STAGE.includes(name) ? null : [0, 0, 0]);
     if (want.areas) {
       const out = pts.filter((p) => p[1] < want.floor + 2 && !want.areas.some(([x0, x1, z0, z1]) => p[0] >= x0 - 0.15 && p[0] <= x1 + 0.15 && p[2] >= z0 - 0.15 && p[2] <= z1 + 0.15));
       expect(out.slice(0, 3)).toEqual([]);

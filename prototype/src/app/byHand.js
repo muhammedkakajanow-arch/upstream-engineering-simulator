@@ -40,7 +40,7 @@ export function createByHand({ scene, ambience, act, view, wanted, walking, say,
   }
   /** The control that the next step of a guided lesson asks for; behind a closed flap that is the flap. */
   function goalOf(v) {
-    const cmd = wanted(), goal = cmd && HANDS[on.module].points.find((p) => { const a = actionOf(p, v.controls); return a && a.cmd === cmd && !a.idle; });
+    const hint = wanted(), cmd = hint && hint.cmd, goal = cmd && HANDS[on.module].points.find((p) => { const a = actionOf(p, v.controls); return a && a.cmd === cmd && !a.idle; });
     return goal ? (goal.behind && !v.machine[goal.behind] ? goal.opener : goal.id) : null;
   }
 

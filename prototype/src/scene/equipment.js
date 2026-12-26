@@ -7,6 +7,8 @@
 import * as THREE from 'three';
 
 export const EQUIPMENT = ['drill_floor', 'mud_pump', 'shale_shaker', 'drawworks', 'top_drive', 'bop_stack', 'standpipe_manifold', 'tank_fittings', 'choke_manifold', 'accumulator', 'crown_block', 'pump_control', 'bop_cut'];
+/** Only at sea: a cabinet on the platform and what hangs in it (./carryBinding.js). */
+export const CARRIED = ['crane_station', 'crane_unit'];
 
 /** Distance (m) from a point to a box [[x, y, z], [x, y, z]]; 0 inside. */
 export function boxDistance(p, b, lift = 0) {

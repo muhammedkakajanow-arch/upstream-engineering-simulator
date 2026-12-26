@@ -49,9 +49,9 @@ function createFlame(at, size) {
   return { mesh, uniforms };
 }
 
-/** kits(): parts that came with the rig: { offshore, detail, crew }, already set up. bridge: the bridge to the wellhead platform is there, so the rail is open for it. */
-export function createPlatform(shell, { files, kits, bridge = false }) {
-  const { diag, camera, director, surface, tier, upgradeMaterials, compile, reveal, yieldNow } = shell;
+/** kits(): parts that came with the rig: { offshore, detail, crew }, already set up. bridge: the bridge to the wellhead platform is there, so the rail is open for it. carrying: createCarryBinding, for things that somebody on foot takes and uses (1h.4). */
+export function createPlatform(shell, { files, kits, bridge = false, carrying = null }) {
+  const { diag, camera, director, surface, tier, upgradeMaterials, prepareEquipment, compile, reveal, yieldNow } = shell;
   const group = new THREE.Group(), dry = new THREE.Group(), near = new THREE.Group(), wet = new THREE.Group();
   group.name = 'platform';
   group.position.set(...PLATFORM_AT);
@@ -60,7 +60,10 @@ export function createPlatform(shell, { files, kits, bridge = false }) {
   surface.add(group);
   dry.add(near); // what only counts when one is there
   const text = (buf) => JSON.parse(new TextDecoder().decode(buf));
-  let layout = null, nav = null, crew = null, traffic = null, cranes = null, sock = null, smoke = null, glow = null, beams = null, flame = null, lamps = [], here = false, under = false, close = false, built = false, ready = false, kitScene = null;
+  let layout = null, nav = null, crew = null, traffic = null, cranes = null, sock = null, smoke = null, glow = null, beams = null, flame = null, lamps = [], here = false, under = false, close = false, built = false, ready = false, leaning = false, kitScene = null;
+
+  // the control unit of the crane and the radio, in a cabinet at the rail (1h.4)
+  const carry = carrying && carrying({ files, parent: dry, prepare: prepareEquipment, compile, origin: PLATFORM_AT, carries: 'crane', onShown: () => shell.redrawShadows(), onLoaded: ([x, y, z], [hx, h, hz]) => traffic.bodies.put('crane_station', { kind: 'thing', x, y, z, hx, hz, h, yaw: 0 }) });
 
   /** here: the visitor is on this installation; under: the camera is in the water; close: near enough to see everything of it. */
   function show(isHere, isUnder, isClose = false) {
@@ -161,6 +164,8 @@ export function createPlatform(shell, { files, kits, bridge = false }) {
     get cranes() { return cranes; }, get craneList() { return layout.cranes; },
     /** The cranes stand still until something else moves them. */
     rest(clock) { if (built && !under) restCranes(cranes, layout.cranes, clock); },
+    /** What the learner takes and carries: see ../carryBinding.js. */
+    get carry() { return ready ? carry : null; },
     get ready() { return ready; }, get nav() { return nav; }, get traffic() { return traffic; }, get lamps() { return { lamps, area: PLATFORM_AREA }; },
     clearAt: (x, y, z) => floorAt(nav, x, z, y - 1.4, 1.6, 9) !== null,
     /** Where the people stand in the world. */
@@ -179,11 +184,18 @@ export function createPlatform(shell, { files, kits, bridge = false }) {
       if (!built || under) return;
       glow.uniforms.time.value = flame.uniforms.time.value = clock;
       if (!here && !close) return;
-      const walker = director.mode === 'walk' ? director.walker : null, w = director.third ? walker : null;
+      const walker = director.mode === 'walk' ? director.walker : null, act = carry && here ? carry.act : null, w = director.third || act ? walker : null; // one's own body is seen while the hands work
       traffic.refresh(); // a lesson may lead some of them
       traffic.step(dt, walker);
       eye.copy(camera.position).sub(group.position);
-      crew.update(clock, dt, w ? { x: w.x - AX, y: w.eyeY - 1.68, z: w.z - AZ, yaw: w.yaw + Math.PI, stride: w.stride, moving: w.moving } : null, eye, walker && !walker.ride ? [walker.x - AX, walker.eyeY, walker.z - AZ] : null);
+      crew.update(clock, dt, w ? { x: w.x - AX, y: w.eyeY - 1.68, z: w.z - AZ, yaw: act && act.yaw !== undefined ? act.yaw : w.yaw + Math.PI, stride: w.stride, moving: w.moving, act, own: !director.third } : null, eye, walker && !walker.ride ? [walker.x - AX, walker.eyeY, walker.z - AZ] : null);
+      if (carry && here) {
+        const body = crew.bodies && crew.bodies.frame;
+        if (act || leaning) director.setLean(act && crew.bodies ? crew.bodies.head : null);
+        leaning = Boolean(act);
+        carry.place(act && walker ? { ...(body || { x: walker.x - AX, y: walker.eyeY - 1.68, z: walker.z - AZ, yaw: walker.yaw + Math.PI, size: 1 }), own: !director.third } : null, dt);
+        carry.look(camera.position, 34, dt);
+      }
       sock.update(clock);
       if (smoke) smoke.uniforms.time.value = clock;
     },
