@@ -112,7 +112,12 @@ const PHRASES_RU = [
   ['кто за него отвечает', 'who hs-shaker', open('hs-shaker')],
   ['что делает эта штука', 'explain hs-shaker about', open('hs-shaker')],
   ['откуда берётся электричество', 'explain hs-generators about'],
-  ['зачем нужен раствор', 'explain hs-mud-tanks purpose'],
+  ['зачем нужен раствор', 'answer mudWhy'], // since 1h.8 a prepared answer about the mud itself, with a way to the tanks
+  ['что такое газонефтеводопроявление', 'answer kick'],
+  ['откуда взялась нефть', 'answer oilOrigin'],
+  ['зачем цементируют скважину', 'answer cement'],
+  ['говори медленнее', 'voice-slower'],
+  ['говори быстрее', 'voice-faster'],
   ['как раствор поднимается наверх', 'tour mud-path'],
   ['запусти экскурсию путь раствора', 'tour mud-path'],
   ['мне нужна кабина бурильщика', 'show hs-driller-cabin'],
@@ -160,7 +165,7 @@ const PHRASES_RU = [
   ['хочу потренироваться', 'operate hs-shaker', open('hs-shaker')],
   ['дай попробовать поуправлять им', 'operate hs-top-drive', open('hs-top-drive')],
   ['тренировка в кабине бурильщика', 'console'],
-  ['начни упражнение', 'console'],
+  ['начни упражнение', 'exercises'], // since 1h.8 the list of exercises; «сесть за пульт» still leads to the cabin
   ['хочу потренироваться на самолёте', 'unknown no-item'],
   ['закончи упражнение с насосом', 'stop'],
   // language
@@ -246,7 +251,13 @@ const PHRASES_EN = [
   ['what is the shaker used for', 'explain hs-shaker purpose'],
   ['what is the purpose of the accumulator', 'explain hs-bop-accumulator purpose'],
   ["what's the point of a flare", 'explain hs-flare purpose'],
-  ['why do you need drilling mud', 'explain hs-mud-tanks purpose'],
+  ['why do you need drilling mud', 'answer mudWhy'], // since 1h.8 a prepared answer about the mud itself, with a way to the tanks
+  ['what is a kick', 'answer kick'],
+  ['how did the oil form', 'answer oilOrigin'],
+  ['why do they cement the well', 'answer cement'],
+  ['start the training exercise', 'exercises'],
+  ['speak slower', 'voice-slower'],
+  ['talk faster please', 'voice-faster'],
   ['what are the parts of the drawworks', 'explain hs-drawworks parts'],
   ['what are the main parts of a BOP', 'explain hs-bop parts'],
   ['what is it made of', 'explain hs-mud-pump-1 parts', open('hs-mud-pump-1')],
@@ -426,7 +437,7 @@ describe.each(LANGS.map((l) => l.id))('assistant: requests, %s', (lang) => {
 
   it('is tested with every intent', () => {
     const seen = new Set(PHRASES[lang].map(([, e]) => e.split(' ')[0]));
-    expect([...seen].sort()).toEqual(INTENTS.filter((i) => i !== 'station' && i !== 'dive').sort()); // these two: offshoreHelper.test.js
+    expect([...seen].sort()).toEqual(INTENTS.filter((i) => !['station', 'dive', 'now', 'part'].includes(i)).sort()); // the first two: offshoreHelper.test.js, the others: coach.test.js
     expect(PHRASES[lang].length).toBeGreaterThanOrEqual(120);
   });
 

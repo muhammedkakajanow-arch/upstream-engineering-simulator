@@ -351,7 +351,7 @@ button.rep-row { min-height: 48px; cursor: pointer; } button.rep-row:hover { bac
 .sheet-actions { flex-wrap: wrap; }
 /* the frame rate stands clear of buttons and map: on a phone at the right below the upper buttons, else in the lower left corner */
 body[data-step="explore"] .perf-hud { left: calc(10px + var(--safe-l)); top: auto; bottom: calc(10px + var(--safe-b)); }
-@media (max-width: 700px) and (orientation: portrait) { body[data-step="explore"] .perf-hud { left: auto; right: calc(10px + var(--safe-r)); bottom: auto; top: calc(var(--banner-h) + var(--safe-t) + 66px); } body:has(#taskHud:not([hidden])) .perf-hud { display: none; } }
+@media (max-width: 700px) and (orientation: portrait) { body[data-step="explore"] .perf-hud { left: auto; right: calc(66px + var(--safe-r)); bottom: auto; top: calc(var(--banner-h) + var(--safe-t) + 66px); } body:has(#taskHud:not([hidden])) .perf-hud { display: none; } }
 /* speed test (1d.9) */
 .speed-box { position: fixed; inset: 0; z-index: 30; display: flex; align-items: flex-end; justify-content: center; padding: 16px 16px calc(24px + var(--safe-b)); touch-action: none; }
 .speed-card { width: min(420px, 100%); padding: 14px 16px; border-radius: 16px; background: rgba(13,20,28,.9); display: grid; gap: 10px; } .speed-card p { margin: 0; } .speed-card .act { justify-self: start; }
@@ -360,7 +360,21 @@ body[data-step="explore"] .perf-hud { left: calc(10px + var(--safe-l)); top: aut
 .speed tbody tr { border-top: 1px solid rgba(255,255,255,.08); } .speed td:nth-child(2) { font-weight: 700; } .speed .good td:nth-child(2) { color: var(--accent2); } .speed .fair td:nth-child(2) { color: var(--warn); } .speed .poor td:nth-child(2) { color: var(--bad); } .speed .head th { padding-top: 10px; color: var(--muted); }
 .sheet .note.strong { font-weight: 700; margin: 8px 0; }
 @media (max-width: 700px) { .sheet[data-view="speed"] { max-height: 84%; } }
-@media (max-width: 480px) { #xSound, #xVoice { display: none; } }
+@media (max-width: 480px) { #xSound { display: none; } }
+/* the helper (1h.8): a window over the picture, beside the lesson; on a phone its button is the second one from above at the right */
+.talk { position: fixed; z-index: 6; left: var(--free-x, 50%); transform: translateX(-50%); top: calc(var(--banner-h) + var(--safe-t) + 66px); width: min(460px, calc(100% - 20px)); max-height: calc(100% - var(--banner-h) - var(--safe-t) - 84px); display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; background: #0f151d; border: 1px solid rgba(63,208,255,.35); border-radius: 16px; box-shadow: 0 12px 34px rgba(0,0,0,.45); font-size: 15px; }
+.talk[hidden] { display: none; } .talk p { margin: 0; } .talk header { display: flex; align-items: center; gap: 8px; } .talk header .kicker { flex: 1; margin: 0; } .talk header .round { width: 44px; height: 44px; }
+.talk-v { display: flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 12px; border-radius: 22px; border: 1px solid #3b4c5e; background: #18222d; color: var(--muted); font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; } .talk-v[aria-pressed="true"] { border-color: var(--accent); color: var(--fg); }
+.talk-body { overflow-y: auto; min-height: 0; overscroll-behavior: contain; } .talk-body h3 { margin: 12px 0 6px; } .talk-body h3:first-child { margin-top: 0; } .talk-q { color: var(--muted); font-size: 14px; } .talk-a { margin: 4px 0 !important; line-height: 1.45; font-size: 16px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 2px; } .chip { min-height: 44px; padding: 6px 14px; border-radius: 22px; border: 1px solid #3b4c5e; background: #1b2632; color: var(--fg); font: inherit; font-size: 14.5px; text-align: left; cursor: pointer; } .chip:hover { border-color: var(--accent); }
+.talk .ask { margin: 0; } .talk .ask .round { flex: none; background: #22303e; } .talk .ask [data-mic] { background: var(--accent); color: #052430; } .talk.listens [data-mic] { background: var(--halt); color: #fff; animation: pulse 1.4s ease-in-out infinite; }
+.talk footer { display: flex; gap: 8px; } .talk footer .act { min-height: 44px; font-size: 14px; background: #22303e; } .talk footer .round { background: #22303e; } .talk .note { font-size: 12.5px; }
+.read .ico:last-child, .speaking .read .ico:first-child { display: none; } .speaking .read .ico:last-child { display: block; } .speaking .read { color: var(--accent); }
+.talking .task-hud, .talking .toast, .talking .geo-in, .talking .station-bar { visibility: hidden; } .hud-a .round { flex: none; width: 42px; height: 42px; background: #22303e; } .sheet header .read { width: 44px; height: 44px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
+@media (max-width: 700px) and (orientation: portrait) { #xTalk { position: fixed; right: calc(10px + var(--safe-r)); top: calc(var(--banner-h) + var(--safe-t) + 66px); } .talk { left: 10px; right: 10px; width: auto; transform: none; } .talk.asked > .note { display: none; } }
+@media (max-width: 700px) and (orientation: portrait) { .talking:has(.talk:not([hidden])) #xTalk { visibility: hidden; } .talk { top: calc(var(--banner-h) + var(--safe-t) + 62px); max-height: calc(100% - var(--banner-h) - var(--safe-t) - 80px); } .sheet-open .talk { max-height: calc(100% - var(--banner-h) - var(--safe-t) - 80px); } }
+@media (max-height: 520px) and (orientation: landscape) { .talk { left: calc(10px + var(--safe-l)); transform: none; top: calc(var(--banner-h) + var(--safe-t) + 6px); max-height: calc(100% - var(--banner-h) - var(--safe-t) - 12px); width: min(400px, 52vw); } .talk > .note { display: none; } }
 @media (max-width: 420px) { .dock .act { padding: 0 9px; font-size: 13px; gap: 5px; } .dock { gap: 5px; } #xNext .ico, #xDive .ico { display: none; } }
 /* at sea the dock has six buttons: on a phone two words stand in two lines, and no word is ever cut */
 @media (max-width: 420px) { .dock.six :is(#xDive, #xWalk, #xNext) { flex: 0 0 46px; min-width: min-content; padding: 0 6px; white-space: normal; line-height: 1.15; text-align: center; } .dock.six #xWalk .ico { display: none; } }

@@ -71,6 +71,8 @@ describe('the cabinet on the platform', () => {
     expect(cabinet[2] - C.begin.z).toBeGreaterThan(0.55);
     expect(atCabinet('crane', C.begin)).toBe(true);
     expect(atCabinet('crane', { ...C.begin, x: C.begin.x + 2 })).toBe(false);
+    // whoever is led to the rail can put the things back from there, also when he stops a little further on
+    for (const [dx, dz] of [[0.2, 0.2], [-0.2, 0.2], [0.2, -0.2]]) expect(atCabinet('crane', { ...C.outlook, x: C.outlook.x + dx, z: C.outlook.z + dz })).toBe(true);
     expect(atCabinet('crane', { ...C.begin, y: C.begin.y + 3 })).toBe(false);
   });
   it('holds both where the hands of somebody in front of it get to', () => {

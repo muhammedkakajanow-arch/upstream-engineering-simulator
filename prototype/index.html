@@ -81,7 +81,7 @@
       <button id="xTime" class="round" type="button" data-t-label="ui.time.day"></button>
       <button id="xSound" class="round" type="button" data-t-label="ui.sound.label" aria-pressed="false"></button>
       <button id="xSettings" class="round" type="button" data-t-label="ui.settings"></button>
-      <button id="xVoice" class="round" type="button" data-t-label="ui.voice.label" aria-pressed="false"></button>
+      <button id="xTalk" class="round" type="button" data-t-label="ui.talk.open" aria-pressed="false"></button>
     </div>
     <!-- offshore (1g.4): drilling rig or production platform; the buttons are made by src/app/explore.js -->
     <div id="stationBar" class="station-bar" role="group" data-t-label="ui.station.label" hidden></div>
@@ -105,10 +105,11 @@
     <canvas id="miniMap" class="minimap" width="200" height="160" role="img" data-t-label="ui.aria.map"></canvas>
     <i class="crosshair" aria-hidden="true"></i>
     <section id="sheet" class="sheet" role="dialog" aria-labelledby="sheetKicker" hidden>
-      <header><p id="sheetKicker" class="kicker"></p><span class="yaz"><b>YAZ</b> Energy</span><button id="sheetClose" class="round" type="button" data-t-label="ui.close"></button></header>
+      <header><p id="sheetKicker" class="kicker"></p><span class="yaz"><b>YAZ</b> Energy</span><span id="sheetRead"></span><button id="sheetClose" class="round" type="button" data-t-label="ui.close"></button></header>
       <div id="sheetBody" class="sheet-body"></div>
       <footer id="sheetActions" class="sheet-actions"></footer>
     </section>
+    <section id="talk" class="talk" role="dialog" data-t-label="ui.talk.title" hidden></section>
     <p id="toast" class="toast" role="status" hidden></p>
     <div id="fade" class="fade" aria-hidden="true"></div>
 

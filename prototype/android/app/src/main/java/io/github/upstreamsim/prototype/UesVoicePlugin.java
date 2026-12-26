@@ -33,7 +33,7 @@ import java.util.Map;
  *
  * available() -> { tts: { en, ru }, stt, languages? }   languages: tags of the recogniser, absent
  *                when the device does not name them
- * speak({ text, lang })   listen({ prompt, lang }) -> { text }   stop()      lang: "en" | "ru"
+ * speak({ text, lang, rate })   rate: factor on the usual speed, 1 when absent   listen({ prompt, lang }) -> { text }   stop()      lang: "en" | "ru"
  */
 @CapacitorPlugin(name = "UesVoice")
 public class UesVoicePlugin extends Plugin implements TextToSpeech.OnInitListener {
@@ -154,6 +154,8 @@ public class UesVoicePlugin extends Plugin implements TextToSpeech.OnInitListene
       if (tts.setLanguage(locale) < TextToSpeech.LANG_AVAILABLE) { current = null; call.resolve(); return; }
       current = locale;
     }
+    Double rate = call.getDouble("rate", 1.0);
+    tts.setSpeechRate(rate == null ? 1f : (float) Math.max(0.5, Math.min(2.0, rate)));
     String id = "ues-" + (++counter);
     speaking.put(id, call);
     if (tts.speak(text, TextToSpeech.QUEUE_FLUSH, new Bundle(), id) != TextToSpeech.SUCCESS) finish(id);

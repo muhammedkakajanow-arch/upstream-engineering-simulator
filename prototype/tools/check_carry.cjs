@@ -139,7 +139,8 @@ const ok = (name, cond, info) => { if (!cond) failed += 1; console.log((cond ? '
   await press('[data-lever="slew"][data-arg="-1"]');
   ok('and no lever answers there', (await state()).m.slew === 0);
   await ev(() => { const b = window.__USE_APP.scene.traffic.bodies; b.above = b.aboveWas; delete b.aboveWas; });
-  await p.waitForTimeout(400);
+  await free();
+  ok('beside the cabinet one can put them back', await wait(() => document.querySelector('#handBar [data-hand="back"]'), 10000), await state());
   await press('[data-hand="back"]');
   await p.waitForTimeout(300);
   await free();

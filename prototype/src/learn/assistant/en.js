@@ -47,6 +47,7 @@ const CLEAN = [
   [/^exit\b/, 'quit'],
   [/\b(i|you|we|they|me|to) (drive|control)\b|^(drive|control)(?= the\b)/g, '$1 operate'],
   [/\b(they|you|we) store\b/g, '$1 keep'],
+  [/\b(this|that|these) (piece of )?(equipment|machine|device|unit)$/, '$1'],
   [/\bhands on\b/g, 'handson'],
   [/\bassistant driller/g, 'assistantdriller'],
   [/\bchange (room|house)\b/g, 'changing room'],
@@ -66,6 +67,40 @@ const NUMBERS = new RegExp('\\bhow (much|many|heavy|tall|high|deep|long|big|fast
 const AT_SEA = /^(rigs?|jack|jackups?|up|drilling|production|platforms?|oil|gas|whole|entire|complete|offshore|other|installation)$/;
 const UNDER = new Set(['water', 'underwater', 'under', 'below', 'beneath', 'sea', 'surface', 'dive', 'diving', 'waves', 'above', 'up', 'back', 'down', 'out', 'come']);
 
+// Prepared questions (src/learn/questions.js): the first pattern that fits wins. The line is lowercase, without punctuation.
+const QUESTIONS = [
+  ['mudWeight', /\b(why|what)\b.*\bmud\b.*\b(right|correct|weight|heavy|heavier|light|dense|density)\b|\b(why|what)\b.*\b(weight|density) of the mud\b|\bmud weight\b/],
+  ['losses', /\b(mud loss(es)?|lost (mud|circulation)|circulation loss(es)?|losing mud|los(e|ing) (circulation|returns))\b/],
+  ['mudWhy', /^(what|whats)( is| does)?( the)?( drilling)? (mud|fluid) (for|do|used for|needed for)$|^why( do| does| is)?( we| you| they| the rig| the crew| it)?( need| use)?( the)?( drilling)? (mud|fluid)( needed| used| important)?$|\b(purpose|function|role) of( the)?( drilling)? (mud|fluid)$/],
+  ['drillingRate', /\bwhat\b.*\b(drilling (rate|speed)|rate of penetration)\b.*\b(depends?|mean|means)\b|\bwhat is (the )?rate of penetration\b|\bwhat makes the bit (go )?(faster|slower)\b/],
+  ['drilling', /^how (does|do|is|are) (the )?(drilling|wells?|a well|an oil well|you|they|we)( rig)?( being)? (work|works|done|drilled|drill|drill a well|made)$|^how (do|does) (you|they|we|the rig|a rig) drill( a| the)?( well| hole)?$|^what is drilling$/],
+  ['cuttings', /^(what are|whats|what is|explain|tell me about)( the)?( drill| rock)? cuttings$/],
+  ['kick', /\b(a|well|gas|the) kicks?\b|^(what is |what are |explain )?kicks?$/],
+  ['blowout', /\bblow ?outs?\b(?! prevent)/],
+  ['cement', /\bcement(ed|ing|s)?\b/],
+  ['casing', /^(what|whats|why)\b.*\bcasing\b.*\b(for|needed|do|used)$|^why\b.*\bcasing$|^what is (the )?casing$/],
+  ['trip', /\b(a|round) trip\b|\btripping\b|\btrips\b/],
+  ['connection', /^(what|whats|explain|tell me about)( is| about)?( a| the)?( pipe)? connections?$|\bmak(e|ing) a connection\b/],
+  ['weightOnBit', /\bweight on( the)? bit\b/],
+  ['pressureDrop', /\bpressure\b.*\b(falls?|falling|drops?|dropping|decreas\w+|goes down|low)\b|\b(falling|dropping|decreasing|low|loss of)\b.*\bpressure\b/],
+  ['pumpPressure', /\bwhy\b.*\bpressure\b|\bpressure\b.*\b(matter|important|tell us|mean)\b/],
+  ['tankLevel', /\b(why|what)\b.*\b(tank|pit|mud) levels?\b|\blevels? (in|of) the (mud )?(tanks?|pits?)\b/],
+  ['holeCleaning', /\b(hole cleaning|clean(ing|s)? the (hole|well)|clean hole)\b/],
+  ['stuckPipe', /\bstuck\b.*\b(pipe|string|bit)\b|\b(pipe|string|bit)\b.*\bstuck\b/],
+  ['oilOrigin', /\b(how|where)\b.*\b(oil|gas|petroleum)\b.*\b(form|forms|formed|made|created|originate|come from|comes from)\b|\borigin of (the )?(oil|gas)\b/],
+  ['oilLake', /\b(oil|gas)\b.*\b(lakes?|pools?|caves?|caverns?|sponge)\b|\b(lakes?|pools?|caves?|caverns?)\b.*\b(oil|gas)\b/],
+  ['directional', /\b(directional|horizontal|deviated|slanted|inclined|curved|sidetrack\w*)\b/],
+  ['afterDrilling', /\bafter (the )?(drilling|well is (finished|drilled|ready))\b|\bwhen the well is (finished|ready|done)\b/],
+  ['landAndSea', /\b(drilling|rigs?)\b.*\b(at sea|offshore)\b.*\b(different|differ|differs|difference|special)\b|\bdifference between\b.*\b(onshore|offshore|land|sea)\b|\bhow (is|does)\b.*\b(offshore|at sea)\b.*\b(different|differ)\b/],
+  ['airGap', /\bwhy\b.*\b(above|out of|over) the (water|waves|sea)\b|\bair gap\b/],
+  ['underLoad', /\b(under|below|beneath)\b.*\b(a |the |hanging |suspended )?(loads?|crane|hook)\b.*|\bhanging loads?\b/, /\b(why|stand|walk|nobody|allowed)\b/],
+  ['protection', /\b(helmets?|hard ?hats?|protective|ppe|gloves|safety glasses)\b/],
+  ['dayAndNight', /\bwhy\b.*\b(at night|night and day|day and night|around the clock|nonstop|non stop)\b|\bwork(ing)? (at night|around the clock|day and night)\b/, /\bwhy\b/],
+  ['testing', /\b(test|tests|tested|testing|check|checked)\b.*\b(bops?|preventers?)\b|\b(bops?|preventers?)\b.*\b(tested|testing|checked)\b/, /\bwhy\b/],
+  ['realism', /\b(real|realistic|really|accurate|true)\b.*\b(simulator|numbers|values|models?|app|program|thing)\b|\b(simulator|numbers|values|models?|app|program)\b.*\b(real|realistic|accurate|true|correct)\b/],
+  ['certificate', /\b(certificates?|diplomas?|certified|licen[cs]es?)\b/],
+];
+
 export default {
   clean: (line) => CLEAN.reduce((s, [from, to]) => s.replace(from, to), line).trim(),
   /** Greetings and thanks, wherever they stand. */
@@ -77,6 +112,8 @@ export default {
   stationWords: (t) => AT_SEA.test(t),
   stationOf: (tokens) => (tokens.some((t) => /^platform/.test(t)) && !tokens.some((t) => t === 'drilling' || t === 'wellhead') ? 'platform' : tokens.some((t) => /^(rigs?|jack|jackups?|platforms?)$/.test(t)) ? 'rig' : null),
   isPerson: (subject) => ROLE.test(subject[subject.length - 1]),
+
+  questions: QUESTIONS,
 
   signs({ line, subject, named }) {
     const is = (re) => re.test(line);
@@ -104,9 +141,16 @@ export default {
       sound: !is(/\b(what|whats|why|where)\b/) && is(/\b(sounds?|audio|music|noise|mute|unmute|quiet|quieter|silence|louder)\b|\b(turn it|volume) (up|down)\b|\b(turn|lower|raise)( up| down)? the volume\b/),
       quieter: muffles,
       quits: is(/\b(stop|quit|cancel|enough|finish|finished|abort|never mind|nevermind)\b|\b(im|i am|were|we are) done\b|^(end|close|leave|done)( it| this| that| now| please)*$|\b(end|close|leave|exit) (the |this |my )?(\w+ ){0,3}(tour|game|walk|card|page|window|quiz|exercise|training)\b/),
+      slower: is(/\b(slower|slowly|slow down|too fast)\b/) && is(/\b(speak|talk|read|voice|speech|slower|slowly|slow down)\b/) && !named,
+      faster: is(/\b(faster|quicker|speed up|too slow)\b/) && is(/\b(speak|talk|read|voice|speech|faster|quicker|speed up)\b/) && !named && !asks,
+      // only during an exercise, or about what is on the screen
+      screen: is(/\b(on|about) (the|this|my) (screen|page|view|picture)\b|\bwhat am i (looking at|seeing)\b|\bwhat do i see\b|\b(explain|describe|read) (the|this|my) (screen|page|view|picture)\b/),
+      now: is(/\bwhat (should|do|must|can|shall|am) i( supposed to)? do( now| next| here| first| then)*$|^(and )?(what|whats) (now|next)$|\bhints?\b|\bi( a)?m (stuck|lost)\b|\bi (do not|dont) know what to do\b|\b(explain|describe|repeat|read|what is|whats)( me)?( again)? (the|this|my) (next )?(step|task|exercise|lesson|goal)\b|\bhelp( me)?$/),
+      why: is(/^why( not)?$|\bwhy (did|does|is|was|cant|didnt|doesnt|isnt)( not)? (it|that|this|i)( not)?\b|\bwhat (did i do|have i done|was|is|went|did go) wrong\b|\b(explain|what (is|was)|whats) (the|my) (mistakes?|errors?)\b|\bwas that (right|wrong|correct)\b/),
+      exercises: is(/\bexercises?\b/),
       card: is(/\b(card|page|window)\b/),
       // the geological views; which one is named first in the list wins
-      rocks: ([['bit', /\b(bit|drill|drilling|cut|cuts|cutting)\b.*\b(rocks?|formations?)\b/], ['hole', /\bwell ?bores?\b|\bopen hole\b|\b(inside|cutaway of|into) the (well|hole)\b|\bcasing shoe\b/], ['anticline', /\banticlines?\b/], ['syncline', /\bsynclines?\b/], ['fault', /\b(normal|geological) faults?\b|\bfault plane\b/],
+      rocks: ([['bit', /\b(bit|drill|drilling|cut|cuts|cutting)\b.*\b(rocks?|formations?)\b/], ['hole', /\bwell ?bores?\b|\bopen hole\b|\b(inside|cutaway of|into) the (well|hole)\b|\b(well|hole) from (the )?inside\b|\bcasing shoe\b/], ['anticline', /\banticlines?\b/], ['syncline', /\bsynclines?\b/], ['fault', /\b(normal|geological) faults?\b|\bfault plane\b/],
         ['unconformity', /\bunconformit(y|ies)\b/], ['trap', /\b(oil|gas|petroleum) (and gas )?traps?\b|\breservoirs?\b/], ['core', /\bcores?\b(?! business)|\brock samples?\b/], ['well', /\b(well (path|trajectory|logs?)|logs|trajectory)\b/],
         ['block', /\b(geolog(y|ical)|formations?|rocks?|rock layers|strata|subsurface|underground|cross section|sandstone|limestone|shale|granite)\b|\b(under|below|beneath) the (seabed|seafloor|sea floor|sea bottom)\b/]].find(([, re]) => is(re)) || [null])[0],
       geology: is(/\bgeolog(y|ical)\b|\bunconformit(y|ies)\b|\b(anti|syn)clines?\b|\b(oil|gas) (and gas )?traps?\b|\bformations?\b|\bstrata\b|\bwell (path|trajectory|logs?)\b|\brocks? (under|below|beneath)\b|\brocks?\b.*\b(under|below|beneath) the (rig|surface|ground)\b/),

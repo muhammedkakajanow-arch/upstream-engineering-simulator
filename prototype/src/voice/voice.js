@@ -1,5 +1,5 @@
 // Voice layer (ROADMAP 1d.6, languages 1e.2): one small interface over interchangeable free providers.
-//   canSpeak(lang) canListen(lang) -> boolean     speak(text, lang) -> Promise<boolean>     stop()
+//   canSpeak(lang) canListen(lang) -> boolean     speak(text, lang, rate) -> Promise<boolean>     stop()
 //   status() -> { en: { speak, listen }, ru: { speak, listen } }, each 'yes' | 'no' | 'unknown'
 //   listen(lang) -> Promise<string>, '' when nothing was heard; rejects with the reason
 // Providers: the Android system engines through the in-app plugin UesVoice, the browser's Web
@@ -13,6 +13,9 @@ import { registerPlugin, Capacitor } from '@capacitor/core';
 import { LANGS, getLang as appLang, langInfo, onLang, perLang, raw, t } from '../i18n/i18n.js';
 
 export const VOICE_LANG_KEY = 'use.voiceLang';
+export const VOICE_SPEED_KEY = 'use.voiceSpeed';
+/** How fast texts are read: a factor on the usual speed of the engine. */
+export const SPEEDS = { slow: 0.78, normal: 0.98, fast: 1.2 };
 /** How long a browser may take to name its voices before an empty list counts as "none". */
 export const VOICES_WAIT_MS = 4000;
 
@@ -80,7 +83,7 @@ export function webProvider(win = window, { onChange = () => {} } = {}) {
     canSpeak: (lang = appLang()) => speaks(lang) === 'yes',
     canListen: (lang = appLang()) => listens[lang] !== 'no',
     status: () => forAll((l) => ({ speak: speaks(l), listen: listens[l] })),
-    async speak(text, lang = appLang()) {
+    async speak(text, lang = appLang(), rate = SPEEDS.normal) {
       const voice = voiceFor(lang);
       if (!voice) return false;
       const mine = ++token;
@@ -91,7 +94,7 @@ export function webProvider(win = window, { onChange = () => {} } = {}) {
           const u = new win.SpeechSynthesisUtterance(part);
           u.lang = voice.lang;
           u.voice = voice;
-          u.rate = 0.98;
+          u.rate = rate;
           u.onend = u.onerror = resolve;
           current = u;
           synth.speak(u);
@@ -135,9 +138,9 @@ export async function androidProvider(plugin, { onChange = () => {} } = {}) {
     canSpeak: (lang = appLang()) => Boolean(tts[lang]),
     canListen: (lang = appLang()) => listens[lang] !== 'no',
     status: () => forAll((l) => ({ speak: tts[l] ? 'yes' : 'no', listen: listens[l] })),
-    async speak(text, lang = appLang()) {
+    async speak(text, lang = appLang(), rate = SPEEDS.normal) {
       if (!tts[lang]) return false;
-      await plugin.speak({ text: speakable(text, lang), lang });
+      await plugin.speak({ text: speakable(text, lang), lang, rate });
       return true;
     },
     stop() { plugin.stop().catch(() => {}); },
@@ -149,12 +152,13 @@ export async function androidProvider(plugin, { onChange = () => {} } = {}) {
   };
 }
 
-function storedVoiceLang() {
+function stored(key, allowed, usual) {
   try {
-    const v = globalThis.localStorage && globalThis.localStorage.getItem(VOICE_LANG_KEY);
-    return LANGS.some((l) => l.id === v) ? v : 'auto';
-  } catch (e) { return 'auto'; }
+    const v = globalThis.localStorage && globalThis.localStorage.getItem(key);
+    return allowed.includes(v) ? v : usual;
+  } catch (e) { return usual; }
 }
+const keep = (key, value) => { try { globalThis.localStorage.setItem(key, value); } catch (e) { /* private window: the choice lasts for this visit */ } };
 
 /** Two plain sentences for the settings screen: { speak, listen }. */
 export function statusText(status, lang) {
@@ -164,13 +168,17 @@ export function statusText(status, lang) {
 
 /**
  * Picks a provider; never throws. onChange runs when the provider becomes known and whenever
- * something that a screen may show changes: voices, recognition, language.
+ * something that a screen may show changes: voices, recognition, language. onSpeaking(true | false):
+ * a text is being read, or nothing any more. The microphone is used only inside listen(), once per call.
  */
-export function createVoice({ win = window, onChange = () => {}, getLang = appLang } = {}) {
+export function createVoice({ win = window, onChange = () => {}, onSpeaking = () => {}, getLang = appLang } = {}) {
   let provider = silentProvider;
   let known = false;
   let wanted = false;
-  let choice = storedVoiceLang();
+  let choice = stored(VOICE_LANG_KEY, LANGS.map((l) => l.id), 'auto');
+  let speed = stored(VOICE_SPEED_KEY, Object.keys(SPEEDS), 'normal');
+  let last = null; // what was to be read last, whether the voice is on or not
+  let turn = 0, speaking = false;
   const lang = () => (choice === 'auto' ? getLang() : choice);
   const ready = (async () => {
     await null; // let the caller finish its own setup before onChange can run
@@ -185,10 +193,17 @@ export function createVoice({ win = window, onChange = () => {}, getLang = appLa
   /** text: a string, or (lang) => string for callers that can give it in the chosen voice language. */
   const speak = (text) => {
     const s = String((typeof text === 'function' ? text(lang()) : text) || '');
-    return s ? provider.speak(s, textLang(s) || lang()).catch(() => false) : Promise.resolve(false);
+    if (!s) return Promise.resolve(false);
+    last = text;
+    const l = textLang(s) || lang(), mine = ++turn;
+    if (!provider.canSpeak(l)) return Promise.resolve(false);
+    busy(true);
+    return provider.speak(s, l, SPEEDS[speed]).catch(() => false).then((done) => { if (mine === turn) busy(false); return done; });
   };
+  const busy = (on) => { if (on !== speaking) { speaking = on; onSpeaking(on); } };
+  const hush = () => { turn += 1; provider.stop(); busy(false); };
   // a sentence of the old language must not run on; narration goes on if the new one has a voice
-  onLang(() => { provider.stop(); onChange(); });
+  onLang(() => { hush(); last = null; onChange(); });
   return {
     ready,
     get provider() { return provider.name; },
@@ -200,20 +215,32 @@ export function createVoice({ win = window, onChange = () => {}, getLang = appLa
     setVoiceLang(id) {
       if (id !== 'auto' && !LANGS.some((l) => l.id === id)) return false;
       choice = id;
-      try { globalThis.localStorage.setItem(VOICE_LANG_KEY, id); } catch (e) { /* private window: the choice lasts for this visit */ }
-      provider.stop();
+      keep(VOICE_LANG_KEY, id);
+      hush();
       onChange();
       return true;
     },
+    /** 'slow', 'normal' or 'fast'; holds from the next sentence on. */
+    get speed() { return speed; },
+    setSpeed(id) {
+      if (!SPEEDS[id]) return false;
+      speed = id;
+      keep(VOICE_SPEED_KEY, id);
+      return true;
+    },
+    get speaking() { return speaking; },
+    /** The text that was to be read last, or null. */
+    get last() { return last; },
     canSpeak,
     canListen: (l = lang()) => provider.canListen(l),
     status: () => (known ? provider.status() : sameForAll('unknown')()),
-    setEnabled(on) { wanted = Boolean(on) && canSpeak(); if (!wanted) provider.stop(); return wanted; },
+    setEnabled(on) { wanted = Boolean(on) && canSpeak(); if (!wanted) hush(); return wanted; },
     /** Narration: only when the learner switched the voice on. */
-    narrate(text) { if (wanted && text) speak(text); },
+    narrate(text) { if (!text) return; if (wanted) speak(text); else last = text; },
     /** One card on request, even while automatic narration is off. */
     say: speak,
-    stop() { provider.stop(); },
-    listen: (l = lang()) => provider.listen(l),
+    stop: hush,
+    /** One question: the microphone is open until it was heard, never before or after. */
+    listen: (l = lang()) => { hush(); return provider.listen(l); },
   };
 }

@@ -50,14 +50,24 @@
   "sea-notUnderstood": "I did not understand the question. I only know the equipment of these installations.",
   "about-rig": "This is a jack-up drilling rig. It floats to its place, lowers its legs to the seabed and lifts itself out of the water. Then it drills wells.",
   "about-platform": "This is a production platform. It stands on the seabed for many years. It takes oil and gas from the wells, removes the water and sends both to the shore.",
-  "geology-hole": "Showing the well from inside."
+  "geology-hole": "Showing the well from inside.",
+  "exercises": "Here are the exercises. Choose a machine.",
+  "voice-slower": "I will read more slowly.",
+  "voice-faster": "I will read faster.",
+  "noMistake": "Nothing went wrong in this exercise so far.",
+  "notNow": "There is no exercise running right now. Say “start the training exercise”, and choose one.",
+  "stepOpen": "This step is not finished yet.",
+  "endsLesson": "That would end the exercise. Leave it first, and then ask me again.",
+  "lessonDone": "This exercise is finished. You can repeat it or go on to the next one.",
+  "quiet": "All right. To end the exercise, say “leave the exercise”."
  },
  "say": {
   "show": "Showing: {title}.",
   "operate": "Opening the training mode: {title}. This is a training model, not a real procedure.",
   "parts": "Main parts: {list}.",
   "try": "You can ask, for example: “{a}” or “{b}”.",
-  "example": "For example, say “{a}”."
+  "example": "For example, say “{a}”.",
+  "instruments": "The instruments show {list}."
  },
  "suggest": {
   "help": [
@@ -82,12 +92,225 @@
    "Show me the drill floor",
    "What does a separator do?",
    "Start the tour"
-  ]
+  ],
+  "geology": {
+   "bit": "Show the bit in the rock",
+   "core": "Show the core",
+   "hole": "Show the well from inside",
+   "block": "Show me the geology",
+   "trap": "Show an oil trap",
+   "well": "Show the well path"
+  }
  },
  "cluePrefix": "Find ",
  "names": {
   "hs-mud-pump-2": "the second mud pump",
   "hs-bit": "the drill bit",
   "hs-annulus": "the annulus"
+ },
+ "answers": {
+  "mudWhy": {
+   "ask": "What is drilling mud for?",
+   "text": "Drilling mud carries the pieces of rock out of the well and cools the bit. It also presses on the walls of the well and helps to keep gas, oil and water in the rock."
+  },
+  "drilling": {
+   "ask": "How does drilling work?",
+   "text": "The drill string turns, and the bit at its end breaks the rock. Mud flows down through the pipes and brings the pieces of rock back up around them."
+  },
+  "cuttings": {
+   "ask": "What are cuttings?",
+   "text": "Cuttings are the small pieces of rock that the bit breaks off. The mud brings them to the surface, and the shale shakers take them out of the mud."
+  },
+  "kick": {
+   "ask": "What is a kick?",
+   "text": "A kick is a flow of gas, oil or water from the rock into the well that nobody wanted. The crew looks for early signs of it: a rising tank level and a stronger return flow."
+  },
+  "blowout": {
+   "ask": "What is a blowout?",
+   "text": "A blowout is an uncontrolled flow of gas, oil or water out of the well. The weight of the mud and the blowout preventers are there so that it does not happen."
+  },
+  "casing": {
+   "ask": "What is casing for?",
+   "text": "Casing is steel pipe that stays in the well. It holds the walls of the hole and separates the layers of rock from each other."
+  },
+  "cement": {
+   "ask": "Why is the well cemented?",
+   "text": "Cement is pumped into the gap between the casing and the rock. When it sets, it holds the pipe and closes the way for fluids behind it."
+  },
+  "trip": {
+   "ask": "What is a trip?",
+   "text": "A trip means pulling the whole drill string out of the well and running it back in. The crew does it, for example, to change a worn bit."
+  },
+  "connection": {
+   "ask": "What is a connection?",
+   "text": "A connection means adding pipe to the top of the drill string so that the well can go deeper. The bit does not drill while the pipe is screwed on."
+  },
+  "weightOnBit": {
+   "ask": "What is weight on bit?",
+   "text": "It is the part of the weight of the drill string that rests on the bit. The driller changes it by letting the string down faster or slower."
+  },
+  "drillingRate": {
+   "ask": "What does the drilling rate depend on?",
+   "text": "It shows how fast the bit moves on through the rock. It depends on the rock, the bit, the weight on it, the rotation and on how well the mud cleans the hole."
+  },
+  "pumpPressure": {
+   "ask": "Why does the pump pressure matter?",
+   "text": "It shows how hard the pump has to push the mud round the well. If it changes and nobody touched anything, something in the mud loop has changed."
+  },
+  "pressureDrop": {
+   "ask": "What does falling pump pressure mean?",
+   "text": "It has more than one possible cause: the pump delivers less, or the mud has found a shorter way back. One reading is not enough, so compare it with the pump speed and the return flow."
+  },
+  "tankLevel": {
+   "ask": "Why does the crew watch the tank level?",
+   "text": "The mud goes round in a loop, so the level should not change by itself. A rise can mean that the well is flowing, and a drop can mean that mud goes into the rock."
+  },
+  "losses": {
+   "ask": "What are mud losses?",
+   "text": "Mud losses mean that mud flows into cracks and pores of the rock and does not come back. The crew sees it by the falling level in the tanks."
+  },
+  "mudWeight": {
+   "ask": "Why must the mud have the right weight?",
+   "text": "The mud presses on the walls of the well. If it is too light, gas or oil can enter the well, and if it is too heavy, the rock can crack."
+  },
+  "holeCleaning": {
+   "ask": "What does cleaning the hole mean?",
+   "text": "It means bringing the cuttings out of the well. If the mud flows too slowly, they settle, and the drill string can get stuck in them."
+  },
+  "stuckPipe": {
+   "ask": "What is stuck pipe?",
+   "text": "The drill string is stuck when it can no longer be moved or turned. Settled cuttings can hold it, or the mud can press it against the wall of the hole."
+  },
+  "oilOrigin": {
+   "ask": "How did oil form?",
+   "text": "Oil and gas come from tiny organisms that sank to the bottom of ancient seas. New layers buried them, and heat and pressure changed them over a very long time."
+  },
+  "oilLake": {
+   "ask": "Is there a lake of oil under the ground?",
+   "text": "No. Oil and gas sit in tiny pores between the grains of the rock, like water in a sponge. A tight layer above keeps them from rising further."
+  },
+  "directional": {
+   "ask": "Why are some wells curved?",
+   "text": "The crew can steer the bit to the side on purpose. So several wells start from one place and reach different parts of the oil field."
+  },
+  "afterDrilling": {
+   "ask": "What happens after drilling?",
+   "text": "The well gets pipes and valves for production, and the drilling rig moves to the next place. Oil and gas then flow through the production equipment."
+  },
+  "landAndSea": {
+   "ask": "How is drilling at sea different?",
+   "text": "The well itself is drilled in the same way. At sea the rig needs a firm stand or has to float, there is little space, and people and cargo come by helicopter and vessel."
+  },
+  "airGap": {
+   "ask": "Why does a jack-up stand above the water?",
+   "text": "It lifts its hull out of the water on its legs. The waves then pass below it and do not push against the large hull."
+  },
+  "underLoad": {
+   "ask": "Why must nobody stand under a load?",
+   "text": "A load can swing or fall, and nobody can hold it by hand. So the space under it stays empty, and one person gives the signals to the crane."
+  },
+  "protection": {
+   "ask": "Why does everybody wear a helmet?",
+   "text": "On a rig things can fall, floors are slippery and machines are loud. Helmet, boots, gloves and glasses soften the harm, but they do not replace care. What exactly is worn is decided by the rules of the site."
+  },
+  "dayAndNight": {
+   "ask": "Why does the rig work at night?",
+   "text": "A well is drilled day and night, because long breaks harm an open hole and cost time. The crews take turns and rest in the camp."
+  },
+  "testing": {
+   "ask": "Why are the blowout preventers tested?",
+   "text": "They are needed rarely, but then they have to close at once. So the crew checks them again and again while nothing is wrong."
+  },
+  "realism": {
+   "ask": "Is this simulator like the real thing?",
+   "text": "The way things work together is shown as on a real rig. The models, the numbers and the order of work are simplified for learning, so do not use them for real work."
+  },
+  "certificate": {
+   "ask": "Do I get a certificate here?",
+   "text": "No. The lessons and the self-check are for your own learning. They do not replace training and permission at a real workplace."
+  }
+ },
+ "commands": {
+  "see": {
+   "title": "Show me",
+   "land": [
+    "Show me the geology",
+    "Find the drill bit",
+    "Show me the BOP",
+    "Go for a walk",
+    "Switch to night"
+   ],
+   "sea": [
+    "Show me the geology",
+    "Go to the platform",
+    "Take me under water",
+    "Show me the lifeboats",
+    "Switch to night"
+   ]
+  },
+  "know": {
+   "title": "Explain",
+   "land": [
+    "Explain the mud pump",
+    "What is this equipment?",
+    "What is it for?",
+    "Who works with it?",
+    "What is on the screen?"
+   ],
+   "sea": [
+    "Explain the separator",
+    "What is this equipment?",
+    "What is it for?",
+    "Who works with it?",
+    "What is on the screen?"
+   ]
+  },
+  "learn": {
+   "title": "Learn",
+   "land": [
+    "Start the training exercise",
+    "Start the tour",
+    "Follow the mud",
+    "Play the game",
+    "Test my knowledge"
+   ],
+   "sea": [
+    "Start the training exercise",
+    "Start the tour",
+    "Follow the oil and gas",
+    "Play the game",
+    "Test my knowledge"
+   ]
+  },
+  "lesson": {
+   "title": "During an exercise",
+   "land": [
+    "What do I do now?",
+    "What did I do wrong?",
+    "Next step",
+    "Leave the exercise"
+   ],
+   "sea": [
+    "What do I do now?",
+    "What did I do wrong?",
+    "Next step",
+    "Leave the exercise"
+   ]
+  },
+  "voice": {
+   "title": "Voice",
+   "land": [
+    "Repeat the explanation",
+    "Speak slower",
+    "Speak faster",
+    "Turn the voice off"
+   ],
+   "sea": [
+    "Repeat the explanation",
+    "Speak slower",
+    "Speak faster",
+    "Turn the voice off"
+   ]
+  }
  }
 }
