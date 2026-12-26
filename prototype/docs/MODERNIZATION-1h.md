@@ -50,3 +50,37 @@ Defects found:
 | Add-on in the browser | 30 runs through all three chapters on a phone and a desktop screen, 649 checks, no failure |
 | Web build | 38.77 MB (38.76 MB before) |
 | Cost per frame | about 0.1 ms for people and vehicles of the site, measured in Node on the build machine; not a phone value |
+
+## 3. Geology that can be found (1h.2)
+
+**Why it was hard to find.** Nothing was broken: the block, the bit in the rock and the samples loaded and worked. But in the running simulator no button led there, the
+wellbore cutaway was a second, separate picture with rocks of its own that did not match the block, and nothing said which of the pictures shows a region and which one well.
+
+**What changed.** No second geology was built; the parts of Stage 1f and 1g.7 are used further.
+
+- A button "Geology" («Геология») stays in sight on land, at sea and on foot. It is out of the way during a tour, a game or an exercise.
+- One switch leads through four depths: **Region** (a piece of ground 3.2 km wide and 2.3 km deep), **Wellbore** (one well cut open, not to scale), **Bit** (about a metre of rock) and
+  **Samples**. A line under the switch always says what the picture shows and whether it is to scale. The depth is kept from one to the next.
+- **Wellbore** (`src/scene/subsurface.js`) now takes its rocks and depths from the geological model (`src/geo/model.js`) and looks like the block. Casing, cement, open hole, drill pipe,
+  drill collars, bit, annulus, mud and cuttings are named, can be tapped and are explained. A slider moves the bit; "Drill" goes on from there. New rock is announced; below the depth of
+  the casing shoe the hole becomes narrower and the casing appears.
+- **Region**: the casing with its shoe, the heavy pipes above the bit, and the planned path beside the actual one. One can ride down the well.
+- The cards of the wellhead, the preventers, the drill string and the annulus lead into the well. The helper understands "show me the wellbore" and «покажи ствол скважины».
+- At sea everything counts from the seabed, as before.
+
+Depths, casing depth, planned path and rocks are invented for this picture (Class C). No real field, no survey and no casing design stands behind them.
+
+![At sea](modern-1h/1h2-sea.jpg)
+
+![Phone](modern-1h/1h2-phone.jpg)
+
+**Checked.** By programs, not on a phone.
+
+| Check | Result |
+|---|---|
+| `npm test` | 1471 passed in 46 files, 13 of them new (`test/wellInside.test.js`) |
+| `check_geology.cjs`, extended | land 49 and sea 53 checks, each on a phone and a desktop screen, both languages: no failure |
+| `check_languages.cjs` | the geology screens in both languages without missing or cut texts |
+| Browser, existing: exploration, environments, offshore, walking | no failure |
+| Web build | 38.80 MB (38.77 MB before) |
+| Add-on | `npm run test:outbreak` 173 passed; `check_editions.mjs`: nothing of it in the normal build, 1477.6 kB as before |
