@@ -401,7 +401,8 @@ It is put together from the results the application already kept (`src/ops/progr
 
 | Check | Result |
 |---|---|
-| `npm test` | @@T@@ |
+| `npm test` | 1580 passed |
 | `check_explore.cjs`, phone Russian and desktop English | 46 checks each, all passed; three of them are about the report |
-| Languages, geology, training, startup | @@R@@ |
-| Size | @@S@@ |
+| Languages (phone and desktop, land and sea), geology, training, startup, both environments | 326 checks in 10 runs. One failed at first: the list of activities on the start page now has the report, which that check did not know. The check was corrected and run again, 33 of 33 |
+| Add-on (the game): tests, separate edition | 173 passed; nothing of it in the normal build |
+| Size | `dist` 40.59 MB (40.58 MB before). The APK is measured by the CI job, not here |
