@@ -18,10 +18,11 @@ const REACH = { minX: -120, maxX: 130, minZ: -90, maxZ: 170, minY: -34, maxY: 50
  * ground or water under the camera. ceiling: the camera stays below this height (under water);
  * polar: the largest angle from the zenith, more than a right angle where one may look up from below.
  */
-/** Rooms with walls and a ceiling, inside: the camera behind somebody who is in there stays in there. The driller's cabin is the same on both rigs. */
-const ROOMS = [{ x: [-5.97, -3.53], y: [7.05, 9.69], z: [3.03, 6.17] }];
+/** Rooms with walls and a ceiling, inside: the camera behind somebody who is in there stays in there. filled: high things stand in it, which the camera goes around. The driller's cabin is the same on both rigs. */
+export const CABIN_ROOM = { x: [-5.97, -3.53], y: [7.05, 9.69], z: [3.03, 6.17] };
+const DOGHOUSE = { x: [-3.92, 3.92], y: [7.03, 9.72], z: [-11.27, -8.83], filled: true };
 const within = (r, x, y, z, m) => x > r.x[0] + m && x < r.x[1] - m && z > r.z[0] + m && z < r.z[1] - m && y > r.y[0] - 0.1 && y < r.y[1];
-export const ONSHORE_PLACE = { rooms: ROOMS, overview: OVERVIEW, portrait: OVERVIEW_PORTRAIT, startWalk: START_WALK, reach: REACH, floor: 0, far: 260, shadow: { half: 70, x: 0, y: 0, z: 4 }, heightAt: () => 0 };
+export const ONSHORE_PLACE = { rooms: [CABIN_ROOM, DOGHOUSE], overview: OVERVIEW, portrait: OVERVIEW_PORTRAIT, startWalk: START_WALK, reach: REACH, floor: 0, far: 260, shadow: { half: 70, x: 0, y: 0, z: 4 }, heightAt: () => 0 };
 
 const LOW = Math.PI * 0.488; // the camera stays a little above its target
 const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
@@ -175,8 +176,10 @@ export function createCameraDirector(camera, canvas, place = ONSHORE_PLACE) {
         const room = place.rooms.find((r) => within(r, walker.x, walker.y + 0.1, walker.z, 0));
         const at = (l) => [walker.x + cx - d.x * l, room ? Math.min(height(l), room.y[1] - 0.2) : height(l), walker.z + cz - d.z * l];
         let L = armLength;
-        for (; L > 0.7; L -= room ? 0.1 : 0.35) { const p = at(L); if (room ? within(room, ...p, 0.2) : roomFor(...p) && !inFloor(...p)) break; }
+        for (; L > (room ? 0.35 : 0.7); L -= room ? 0.1 : 0.35) { const p = at(L); if (room ? within(room, ...p, 0.2) && (!room.filled || roomFor(...p)) : roomFor(...p) && !inFloor(...p)) break; }
         camera.position.set(...at(L));
+        // with the back to the wall: beside the shoulder, not behind the wall
+        if (room) for (const a of ['x', 'z']) camera.position[a] = Math.min(room[a][1] - 0.12, Math.max(room[a][0] + 0.12, camera.position[a]));
       }
       camera.lookAt(q.copy(camera.position).add(d));
       return;

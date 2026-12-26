@@ -50,8 +50,8 @@ function createFlame(at, size) {
   return { mesh, uniforms };
 }
 
-/** kits(): parts that came with the rig: { offshore, detail, crew }, already set up. bridge: the bridge to the wellhead platform is there, so the rail is open for it. carrying: createCarryBinding, for things that somebody on foot takes and uses (1h.4). */
-export function createPlatform(shell, { files, kits, bridge = false, carrying = null }) {
+/** kits(): parts that came with the rig: { offshore, detail, crew }, already set up. bridge: the bridge to the wellhead platform is there, so the rail is open for it. carrying: createCarryBinding, for things that somebody on foot takes and uses (1h.4). doors: () => createDoorways(…) of ../doorways.js for doors that move instead of the open ones in the model (1h.5). */
+export function createPlatform(shell, { files, kits, bridge = false, carrying = null, doors = null }) {
   const { diag, camera, director, surface, tier, upgradeMaterials, prepareEquipment, compile, reveal, yieldNow } = shell;
   const group = new THREE.Group(), dry = new THREE.Group(), near = new THREE.Group(), wet = new THREE.Group();
   group.name = 'platform';
@@ -61,7 +61,7 @@ export function createPlatform(shell, { files, kits, bridge = false, carrying = 
   surface.add(group);
   dry.add(near); // what only counts when one is there
   const text = (buf) => JSON.parse(new TextDecoder().decode(buf));
-  let layout = null, nav = null, crew = null, traffic = null, cranes = null, sock = null, smoke = null, glow = null, beams = null, flame = null, lamps = [], here = false, under = false, close = false, built = false, ready = false, kitScene = null;
+  let layout = null, nav = null, crew = null, traffic = null, cranes = null, sock = null, smoke = null, glow = null, beams = null, flame = null, lamps = [], here = false, under = false, close = false, built = false, ready = false, kitScene = null, doorways = null;
 
   // the control unit of the crane and the radio, in a cabinet at the rail (1h.4)
   const carry = carrying && carrying({ files, parent: dry, prepare: prepareEquipment, compile, origin: PLATFORM_AT, carries: 'crane', onShown: () => shell.redrawShadows(), onLoaded: ([x, y, z], [hx, h, hz]) => traffic.bodies.put('crane_station', { kind: 'thing', x, y, z, hx, hz, h, yaw: 0 }) });
@@ -91,7 +91,7 @@ export function createPlatform(shell, { files, kits, bridge = false, carrying = 
     // the rooms are clean: their materials get a name without a weathering rule
     const clean = new Map();
     mainGlb.scene.traverse((o) => {
-      if (!o.isMesh || !/^rooms__(Site|Paint)_VC/.test(o.name)) return;
+      if (!o.isMesh || !/^(rooms|leaf)__(Site|Paint)_VC/.test(o.name)) return;
       if (!clean.has(o.material)) clean.set(o.material, Object.assign(o.material.clone(), { name: 'Room_VC', roughness: 0.6 }));
       o.material = clean.get(o.material);
     });
@@ -110,8 +110,10 @@ export function createPlatform(shell, { files, kits, bridge = false, carrying = 
     near.add(fittings.group);
     // seen from the rig only the coolers on the top deck count
     for (const o of own.group.children.filter((k) => !/^(anode|cooler_bay)/.test(k.name))) near.add(o);
-    const inner = tier.scenery ? /^rooms(__|$)/ : /^(rooms|lower|wells|landing)(__|$)/;
+    const inner = tier.scenery ? /^(rooms|leaf)(__|$)/ : /^(rooms|leaf|lower|wells|landing)(__|$)/;
+    const leaves = mainGlb.scene.children.filter((k) => k.name.startsWith('leaf__'));
     for (const o of mainGlb.scene.children.filter((k) => inner.test(k.name))) near.add(o);
+    if (doors) { doorways = doors({ parent: near, at: PLATFORM_AT, shadows: tier.shadows !== 'off' }); doorways.replace(leaves); }
     for (const o of own.group.children.filter((k) => k.name.startsWith('anode'))) wet.add(o);
     diag.platform = { kit: own.stats, shared: shared.stats, fittings: fittings.stats };
     await yieldNow();
@@ -167,6 +169,7 @@ export function createPlatform(shell, { files, kits, bridge = false, carrying = 
     rest(clock) { if (built && !under) restCranes(cranes, layout.cranes, clock); },
     /** What the learner takes and carries: see ../carryBinding.js. */
     get carry() { return ready ? carry : null; },
+    get doors() { return ready ? doorways : null; },
     get ready() { return ready; }, get nav() { return nav; }, get traffic() { return traffic; }, get lamps() { return { lamps, area: PLATFORM_AREA }; },
     clearAt: (x, y, z) => floorAt(nav, x, z, y - 1.4, 1.6, 9) !== null,
     /** Where the people stand in the world. */
@@ -188,6 +191,7 @@ export function createPlatform(shell, { files, kits, bridge = false, carrying = 
       const walker = director.mode === 'walk' ? director.walker : null, act = carry && here ? carry.act : null, me = ownFigure(walker, { third: director.third, act, at: PLATFORM_AT }); // one's own body is seen while the hands work
       traffic.refresh(); // a lesson may lead some of them
       traffic.step(dt, walker);
+      if (doorways) doorways.update(dt, { bodies: traffic.bodies, walker: here ? walker : null, eye: camera.position });
       eye.copy(camera.position).sub(group.position);
       crew.update(clock, dt, me, eye, walker && !walker.ride ? [walker.x - AX, walker.eyeY, walker.z - AZ] : null);
       if (here) director.setLean(eyesOf(me, crew.bodies));

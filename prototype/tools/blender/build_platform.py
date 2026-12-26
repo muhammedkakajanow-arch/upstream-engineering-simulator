@@ -395,7 +395,7 @@ def build_decks(a):
             for z in (-5.0, 5.0):
                 B2(a, 'frame*', x - 0.14, x + 0.14, y0, y1, z - 0.14, z + 0.14)
         for p, q in ((-18.0, -6.0),) + (((6.0, 18.0),) if y0 == D1 else ()):
-            for s in (-1, 1):
+            for s in ((1,) if p > 0 else (-1, 1)):  # on the other side of this bay stands the switch room
                 m = (p + q) / 2
                 for e in (p, q):
                     rod(a, 'frame*', (e, y0 + 0.4, s * LEGZ), (m, y1, s * LEGZ), 0.17, 10)
@@ -567,13 +567,15 @@ def build_wells(a):
 
 def build_utility(a):
     a.node = 'rooms'
-    # switch room: the door is open, one can go in
+    # switch room; its open door is a part of its own ('leaf'), which gives way to the one that moves (src/scene/doorways.js, 1h.5)
     x0, x1, z0, z1, h = 7.0, 17.2, -13.4, -4.6, 3.5
     door = (8.0, 9.2, D1, D1 + 2.2)
     for ax, at, lo, hi, holes in (('x', z1, x0, x1, [door]), ('x', z0, x0, x1, []), ('z', x0, z0, z1, []), ('z', x1, z0, z1, [])):
         wall_with(a, 'white', ax, at, lo, hi, D1, D1 + h, holes)
     B2(a, 'lgrey*', x0 - 0.15, x1 + 0.15, h, h + 0.1, z0 - 0.15, z1 + 0.15)
+    a.node = 'leaf'
     B2(a, 'blue*', 9.25, 10.4, D1 + 0.05, D1 + 2.15, z1 + 0.09, z1 + 0.14)
+    a.node = 'rooms'
     B2(a, 'dgrey', x0 + 0.08, x1 - 0.08, D1 + 0.01, D1 + 0.03, z0 + 0.08, z1 - 0.08)
     for z, face in ((-12.9, 1), (-9.35, -1), (-8.5, 1)):
         n = 9
@@ -744,7 +746,9 @@ def build_main(a):
     B2(a, 'Glass_Clear', 8.0, 12.2, y + 1.05, y + 2.35, z0 - 0.02, z0 + 0.02)
     B2(a, 'Glass_Clear', x0 - 0.02, x0 + 0.02, y + 1.05, y + 2.35, -8.0, -5.4)
     B2(a, 'lgrey*', x0 - 0.15, x1 + 0.15, y + h, y + h + 0.1, z0 - 0.15, z1 + 0.15)
+    a.node = 'leaf'
     B2(a, 'teal*', 8.65, 9.5, y + 0.05, y + 2.15, z1 + 0.09, z1 + 0.13)
+    a.node = 'rooms'
     B2(a, 'grey', x0 + 0.08, x1 - 0.08, y + 0.01, y + 0.03, z0 + 0.08, z1 - 0.08)
     for zz, n in ((-9.0, 3), (-11.4, 3)):  # two rows of desks towards the screens on the wall
         B2(a, 'dwood', 8.6, 12.6, y + 0.72, y + 0.78, zz - 0.42, zz + 0.42)

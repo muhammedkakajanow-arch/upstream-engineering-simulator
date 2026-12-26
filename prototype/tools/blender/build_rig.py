@@ -403,12 +403,10 @@ def build_cabin(a):
     for x0, x1 in ((X0, X0 + 0.5), (X1 - 0.12, X1)):
         b(W, x0, x1, 1.0, 2.42, Z0, Z0 + T)
     b('Glass_Clear', X0 + 0.45, X1 - 0.1, 1.0, 2.42, Z0 + 0.03, Z0 + 0.05)
-    # south wall with the doorway (the leaf stands open against the wall outside)
+    # south wall with the doorway; frame, leaf and handle are drawn by src/scene/doorways.js (1h.5)
     b(W, X0, -5.35, 0, 2.62, Z1 - T, Z1)
     b(W, -4.3, X1, 0, 2.62, Z1 - T, Z1)
     b(W, -5.35, -4.3, 2.2, 2.62, Z1 - T, Z1)
-    b('Paint_Blue', -4.24, -3.5, 0.08, 2.15, Z1 + 0.02, Z1 + 0.06)
-    b('Steel_Bare', -3.68, -3.6, 1.0, 1.2, Z1 + 0.06, Z1 + 0.11)
     # desk along the window, side panel, screens (housings), levers
     b(D, -4.05, X1 - T, 0.07, 0.72, 3.45, 5.75, bevel=0.02)
     b('Interior', -4.2, X1 - T, 0.72, 0.77, 3.35, 5.85, bevel=0.01)
@@ -519,7 +517,7 @@ def build_doghouse(a):
     b(W, X0, X1, 0, 2.72, Z0, Z0 + T)
     b(W, X0, X0 + T, 0, 2.72, Z0, Z1)
     b(W, X1 - T, X1, 0, 2.72, Z0, Z1)
-    # front wall towards the drill floor: two windows and the doorway
+    # front wall towards the drill floor: two windows and the doorway (door: src/scene/doorways.js)
     cuts = [(-3.05, -1.75, 1.35, 2.25), (-0.65, 0.65, 1.35, 2.25), (2.0, 3.0, 0.0, 2.15)]
     x = X0
     for x0, x1, y0, y1 in cuts:
@@ -530,7 +528,6 @@ def build_doghouse(a):
         b(W, x0, x1, y1, 2.72, Z1 - T, Z1)
         x = x1
     b(W, x, X1, 0, 2.72, Z1 - T, Z1)
-    b('Paint_Grey', 3.03, 3.95, 0.06, 2.1, Z1 + 0.02, Z1 + 0.06)  # door leaf, stands open outside
     # inside: long table with benches, lockers, shelf, notice board, heater, coat hooks
     b('Interior', -3.2, -0.6, 0.74, 0.79, zc - 0.95, zc - 0.25, bevel=0.01)
     for x in (-3.0, -0.8):

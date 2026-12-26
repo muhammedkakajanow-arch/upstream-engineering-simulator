@@ -33,7 +33,7 @@ describe('places at sea', () => {
       for (const h of LISTS[station]) {
         const hint = VIEW_HINTS[h.id];
         expect(hint, h.id).toBeDefined();
-        const points = surfacePoints(tris, h.bounds);
+        const points = surfacePoints(tris, h.bounds, COVERED[h.id] ? 2000 : 160); // a small part in sight needs many points to be measured
         expect(points.length, h.id + ' has something in its box').toBeGreaterThan(100);
         if (h.id === 'hs-ju-seabed') continue; // the ground itself is not part of a model: only what stands on it is found here
         for (const screen of SCREENS) {

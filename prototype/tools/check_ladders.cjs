@@ -29,7 +29,7 @@ const ok = (name, cond, info) => { if (!cond) failed += 1; console.log((cond ? '
     await p.waitForFunction(() => window.__USE_APP && window.__USE_DIAG.assets === 'ready', null, { timeout: 240000 });
     await ev(() => document.querySelector('[data-start=explore]').click());
     const state = () => ev(() => {
-      const D = window.__USE_APP.scene.director, w = D.walker, r = w && w.ride, b = document.getElementById('xClimb'), t = document.getElementById('toast');
+      const D = window.__USE_APP.scene.director, w = D.walker, r = w && w.ride, b = document.getElementById('xPass'), t = document.getElementById('toast');
       return { mode: D.mode, at: w && [w.x, w.y, w.z].map((v) => +v.toFixed(2)), ride: r && { phase: r.phase, s: r.s, rungs: r.rungs }, offer: b.hidden ? null : b.innerText.trim(), inspect: !document.getElementById('xInspect').hidden, toast: t.hidden ? '' : t.innerText,
         own: window.__USE_APP.scene.bodies.some((q) => q.id === 'player') };
     });
@@ -47,7 +47,7 @@ const ok = (name, cond, info) => { if (!cond) failed += 1; console.log((cond ? '
       held = dir || null;
     };
     const button = () => ev(() => {
-      const box = (id) => { const e = document.getElementById(id); return e && !e.hidden && e.getClientRects().length ? e.getBoundingClientRect() : null; }, hit = (a, b) => b && a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1, b = box('xClimb');
+      const box = (id) => { const e = document.getElementById(id); return e && !e.hidden && e.getClientRects().length ? e.getBoundingClientRect() : null; }, hit = (a, b) => b && a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1, b = box('xPass');
       return { h: b.height, inside: b.left >= 0 && b.right <= innerWidth && b.bottom <= innerHeight, over: ['xInspect', 'stick', 'exploreBar', 'toast'].filter((id) => hit(b, box(id))) };
     });
 
@@ -66,15 +66,15 @@ const ok = (name, cond, info) => { if (!cond) failed += 1; console.log((cond ? '
       await p.waitForTimeout(700);
       ok(say('nothing is offered away from the ladder'), (await state()).offer === null, await state());
       await put(from);
-      ok(say('at its foot one is offered to climb up'), await wait((t) => { const b = document.getElementById('xClimb'); return !b.hidden && b.innerText.trim() === t; }, 20000, TEXT[0]), await state());
+      ok(say('at its foot one is offered to climb up'), await wait((t) => { const b = document.getElementById('xPass'); return !b.hidden && b.innerText.trim() === t; }, 20000, TEXT[0]), await state());
       await wait(() => document.getElementById('toast').hidden, 15000);
       const b = await button();
       ok(say('the button is large enough, inside the picture and free'), b.h >= 43.5 && b.inside && !b.over.length, b);
       await ev(() => window.__USE_APP.scene.director.setThird(true));
       const bodies = tier === 'minimal' ? true : await wait(() => window.__USE_APP.scene.bodies.some((q) => q.id === 'player'), 60000);
       await shot('foot');
-      await p.locator('#xClimb').click();
-      ok(say('the climb begins and the button goes'), await wait(() => window.__USE_APP.scene.director.walker.ride && document.getElementById('xClimb').hidden), await state());
+      await p.locator('#xPass').click();
+      ok(say('the climb begins and the button goes'), await wait(() => window.__USE_APP.scene.director.walker.ride && document.getElementById('xPass').hidden), await state());
       await push(1);
       ok(say('forward goes up'), await wait((h) => { const w = window.__USE_APP.scene.director.walker; return w.ride && w.y > h; }, 60000, from.y + 1), await state());
       await push(0);
@@ -96,18 +96,18 @@ const ok = (name, cond, info) => { if (!cond) failed += 1; console.log((cond ? '
       ok(say('on the upper floor'), Math.abs(s3.at[1] - top) < 0.05 && !s3.ride, s3);
       // down again: from where one got off, without turning round
       await ev(() => { const S = window.__USE_APP.scene, l = S.ladders[0]; S.director.enterWalk({ x: l.land[0], y: l.top, z: l.land[1], yaw: Math.atan2(l.out[0], l.out[1]), faceItem: true }); });
-      ok(say('above one is offered to climb down'), await wait((t) => { const q = document.getElementById('xClimb'); return !q.hidden && q.innerText.trim() === t; }, 20000, TEXT[1]), await state());
+      ok(say('above one is offered to climb down'), await wait((t) => { const q = document.getElementById('xPass'); return !q.hidden && q.innerText.trim() === t; }, 20000, TEXT[1]), await state());
       await ev(() => window.__USE_APP.scene.director.setThird(true));
       await shot('top');
-      if (phone) await p.locator('#xClimb').click(); else await p.keyboard.press('KeyG');
+      if (phone) await p.locator('#xPass').click(); else await p.keyboard.press('KeyG');
       ok(say('the climb down begins'), await wait(() => window.__USE_APP.scene.director.walker.ride), await state());
       await push(-1);
       ok(say('back goes down to the lower floor'), await wait((y) => { const w = window.__USE_APP.scene.director.walker; return !w.ride && Math.abs(w.y - y) < 0.05; }, 90000, from.y), await state());
       await push(0);
       // leaving in the middle of a climb leaves nothing behind
       await put(from);
-      await wait(() => !document.getElementById('xClimb').hidden);
-      await p.locator('#xClimb').click();
+      await wait(() => !document.getElementById('xPass').hidden);
+      await p.locator('#xPass').click();
       await push(1);
       await wait((h) => window.__USE_APP.scene.director.walker.y > h, 60000, from.y + 0.8);
       await push(0);
