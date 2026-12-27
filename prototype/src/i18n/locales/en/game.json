@@ -55,6 +55,16 @@
    "clue": "Find the equipment that separates the drilled rock from the mud",
    "hint": "It stands right on top of the end tank, where the sloping pipe ends."
   },
+  "hs-hydrocyclones": {
+   "name": "Find the hydrocyclones",
+   "clue": "Find the equipment that spins sand and silt out of the mud",
+   "hint": "Look for a row of cones in a frame on the end tank, next to the shale shaker."
+  },
+  "hs-centrifuge": {
+   "name": "Find the centrifuge",
+   "clue": "Find the machine that takes the very finest rock out of the mud",
+   "hint": "It lies under a white cover on the tank farthest from the shale shaker."
+  },
   "hs-cuttings": {
    "name": "Find the cuttings bins",
    "clue": "Find the place where the rock goes after the shale shaker",

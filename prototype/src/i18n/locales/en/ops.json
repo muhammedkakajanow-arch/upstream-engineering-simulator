@@ -1363,6 +1363,374 @@
    }
   }
  },
+ "solids": {
+  "title": "Desander, desilter and centrifuge",
+  "purpose": "Run the machines that follow the shaker and take ever finer solids out of the mud.",
+  "note": "Training model (Class C): shares, times and loads are illustrative, and everything goes much faster than on a rig. Real machines are run by their manuals and by the plan of the mud engineer.",
+  "parts": {
+   "desander": {
+    "name": "Desander",
+    "text": "A few large cones. The mud spins in them, and the sand is thrown to the wall and slides down."
+   },
+   "desander_tips": {
+    "name": "Tips of the large cones",
+    "text": "Here the sand leaves. The clean mud leaves at the top."
+   },
+   "desilter": {
+    "name": "Desilter",
+    "text": "Many small cones. In a small cone the mud spins more sharply, so finer grains reach the wall."
+   },
+   "desilter_tips": {
+    "name": "Tips of the small cones",
+    "text": "Here the silt leaves. These openings are small and plug easily."
+   },
+   "apex1": {
+    "name": "Desander outlet",
+    "text": "Makes the opening at the tips narrower or wider."
+   },
+   "apex2": {
+    "name": "Desilter outlet",
+    "text": "Makes the opening at the tips narrower or wider."
+   },
+   "pump1": {
+    "name": "Desander pump",
+    "text": "Pushes mud from the tank into the large cones."
+   },
+   "pump2": {
+    "name": "Desilter pump",
+    "text": "Pushes the mud that has left the desander into the small cones."
+   },
+   "gauge1": {
+    "name": "Desander gauge",
+    "text": "Shows how hard the pump pushes. Cones need a steady push to work."
+   },
+   "gauge2": {
+    "name": "Desilter gauge",
+    "text": "Shows the push at the small cones."
+   },
+   "bowl": {
+    "name": "Bowl of the centrifuge",
+    "text": "A drum that turns very fast. The finest solids settle on its wall, and a screw inside pushes them out."
+   },
+   "bowl_gauge": {
+    "name": "Bowl speed",
+    "text": "Shows how fast the bowl turns."
+   },
+   "load_gauge": {
+    "name": "Load",
+    "text": "Shows how hard the screw has to work. When it is overloaded, the machine shuts its feed."
+   },
+   "feed": {
+    "name": "Feed of the centrifuge",
+    "text": "Lets mud into the bowl."
+   },
+   "cake": {
+    "name": "Solids from the centrifuge",
+    "text": "A damp paste of the finest solids. It falls through the chute into the bin."
+   },
+   "return": {
+    "name": "Return to the tanks",
+    "text": "The cleaned mud runs back, always into the compartment behind the one it came from."
+   },
+   "bin": {
+    "name": "Solids bin",
+    "text": "Catches what the machines have taken out."
+   }
+  },
+  "names": {
+   "desander": "Desander pump",
+   "apex1": "Outlet of the large cones",
+   "desilter": "Desilter pump",
+   "apex2": "Outlet of the small cones",
+   "bowl": "Centrifuge",
+   "feed": "Feed of the centrifuge",
+   "clean1": "Large cones",
+   "clean2": "Small cones",
+   "flush": "Bowl"
+  },
+  "controls": {
+   "desanderOn": "Start the desander pump",
+   "desanderOff": "Stop the desander pump",
+   "desanderNarrower": "Narrower",
+   "desanderWider": "Wider",
+   "desilterOn": "Start the desilter pump",
+   "desilterOff": "Stop the desilter pump",
+   "desilterNarrower": "Narrower",
+   "desilterWider": "Wider",
+   "bowlOn": "Start the centrifuge",
+   "bowlOff": "Stop the centrifuge",
+   "feedOn": "Open the feed",
+   "feedOff": "Shut the feed",
+   "desanderClean": "Clear the large cones",
+   "desilterClean": "Clear the small cones",
+   "flush": "Flush the bowl"
+  },
+  "readouts": {
+   "sand": {
+    "name": "Sand in the mud",
+    "unit": "%"
+   },
+   "silt": {
+    "name": "Silt in the mud",
+    "unit": "%"
+   },
+   "fine": {
+    "name": "Finest solids",
+    "unit": "%"
+   },
+   "tip1": {
+    "name": "Large cones"
+   },
+   "tip2": {
+    "name": "Small cones"
+   },
+   "bowl": {
+    "name": "Bowl speed",
+    "unit": "%"
+   },
+   "load": {
+    "name": "Load",
+    "unit": "%"
+   }
+  },
+  "states": {
+   "motor": {
+    "on": "running",
+    "off": "stopped"
+   },
+   "feed": {
+    "on": "open",
+    "off": "shut"
+   },
+   "apex": {
+    "0": "narrow",
+    "1": "middle",
+    "2": "wide"
+   },
+   "tip": {
+    "none": "nothing leaves",
+    "spray": "open spray",
+    "rope": "thick rope",
+    "wet": "too much mud",
+    "plugged": "plugged"
+   }
+  },
+  "lessons": {
+   "works": {
+    "title": "How the mud gets cleaner",
+    "intro": "The shaker takes out what does not fit through its screens. See what happens to the solids that do.",
+    "outro": "Shaker, desander, desilter, centrifuge: each one takes finer solids than the one before it. When one stops, the next one suffers.",
+    "steps": {
+     "sizes": {
+      "title": "What the shaker leaves behind",
+      "text": "Behind the shaker the mud still carries sand, silt and even finer grains. They wear out pumps, thicken the mud and slow the drilling down."
+     },
+     "cone": {
+      "title": "A cone without moving parts",
+      "text": "The pump pushes the mud into the cones from the side, and it starts to spin. The sand is thrown to the wall and slides down to the tip. The clean mud turns back and leaves at the top."
+     },
+     "tip": {
+      "title": "Read the tip",
+      "text": "A good cone sprays its sand out in a wide umbrella, and air is drawn in through the middle. Now the opening is too narrow: the sand comes as a thick rope, and much of it stays in the mud."
+     },
+     "silt": {
+      "title": "Small cones for silt",
+      "text": "The desilter does the same with many small cones. It gets its mud after the desander, because sand would plug the small tips."
+     },
+     "bowl": {
+      "title": "The finest solids",
+      "text": "What is too fine for any cone needs far more force. The bowl of the centrifuge gets up to speed first, and only then the feed opens. The solids leave as a damp paste."
+     },
+     "order": {
+      "title": "From compartment to compartment",
+      "text": "The tanks are divided into compartments. Every machine takes its mud from one and gives it back to the next. So nothing gets past a machine unnoticed, and dirty mud does not mix with clean mud again."
+     }
+    }
+   },
+   "chain": {
+    "title": "Bring the machines on line",
+    "intro": "The mud behind the shaker is full of solids, and everything is stopped. Start the machines one after the other and set them.",
+    "outro": "Sand, silt and the finest solids are low. The mud goes back to the pumps clean.",
+    "steps": {
+     "sand": {
+      "title": "Start with the sand",
+      "text": "Start the desander pump. Look at the tips of the large cones and set the opening until they spray.",
+      "why": "With this much sand the tips needed a wide opening. A rope at the tip means that the cone gets more sand than it can let out."
+     },
+     "sandLow": {
+      "title": "Wait for the sand to go",
+      "text": "Let the desander work until there is little sand left. Watch how the tips change.",
+      "why": "The desilter would have choked on this sand. It costs a little time to wait, and it costs far more to clear plugged cones."
+     },
+     "silt": {
+      "title": "Now the silt",
+      "text": "Start the desilter pump and set its tips in the same way. Wait until the silt is low.",
+      "why": "The less there is to take out, the smaller the opening that is needed. A wide opening then throws away good mud."
+     },
+     "bowl": {
+      "title": "Bring up the bowl",
+      "text": "Start the centrifuge and wait until the bowl has its speed. The feed stays shut.",
+      "why": "At low speed the solids do not reach the wall. They would only fill the bowl."
+     },
+     "feed": {
+      "title": "Open the feed",
+      "text": "Open the feed of the centrifuge and watch the load. Wait until the finest solids are low too.",
+      "why": "The load stayed moderate because the other machines had already done their share."
+     }
+    }
+   },
+   "stop": {
+    "title": "Stop in the right order",
+    "intro": "All machines are running, and the mud is clean. The mud engineer wants them stopped. Begin at the end.",
+    "outro": "The bowl is empty, the cones are free, and all machines will start easily the next time.",
+    "steps": {
+     "empty": {
+      "title": "Let the bowl run empty",
+      "text": "Shut the feed of the centrifuge, but let the bowl turn until the load is gone.",
+      "why": "The screw pushed the last solids out while the bowl was still turning."
+     },
+     "stand": {
+      "title": "Stop the centrifuge",
+      "text": "Stop the centrifuge and wait until the bowl stands still.",
+      "why": "A bowl that stops full sets hard. Then it has to be flushed before it can turn again."
+     },
+     "desilter": {
+      "title": "Stop the desilter",
+      "text": "Stop the desilter pump and wait until its gauge has fallen.",
+      "why": "The desilter goes first because it depends on the desander."
+     },
+     "desander": {
+      "title": "Stop the desander",
+      "text": "Stop the desander pump last.",
+      "why": "No sand could reach the small cones while they were still working."
+     }
+    }
+   },
+   "practice": {
+    "title": "Try everything",
+    "intro": "Start and stop the machines in any order, change the openings and watch what the solids do.",
+    "outro": "You have found everything on the list."
+   },
+   "dirty": {
+    "title": "The mud stays dirty",
+    "intro": "The machines should keep the mud clean, but something is wrong. Find out what, and put it right.",
+    "outro": "Compare your result with the list.",
+    "task": "Look at the tips of the cones, the gauges and the three kinds of solids. Name the reason before you change anything: the first answer counts.",
+    "question": "Why does the mud stay dirty?",
+    "after": "Now correct it. Hand in when all machines are running and sand, silt and the finest solids are low."
+   }
+  },
+  "discover": {
+   "ropes": "How do you turn the spray at the tips into a thick rope?",
+   "runsWet": "What comes out when the opening is much wider than it needs to be?",
+   "plugs": "What happens to a cone that ropes for a while?",
+   "sandPlugs": "What does the desilter do with mud that is still full of sand?",
+   "trips": "What does the centrifuge do when it gets mud full of silt?",
+   "packs": "What happens when the bowl is stopped while it is full?",
+   "fineLow": "What does it take to get the finest solids out?"
+  },
+  "help": {
+   "desanderOn": "The desander is stopped. Start its pump.",
+   "desilterOn": "The sand is low. Start the desilter pump.",
+   "desanderOff": "Now stop the desander pump.",
+   "desilterOff": "Stop the desilter pump first.",
+   "widen1": "The large cones rope. Make their opening wider.",
+   "widen2": "The small cones rope. Make their opening wider.",
+   "narrow1": "The large cones throw out good mud. Make their opening narrower.",
+   "narrow2": "The small cones throw out good mud. Make their opening narrower.",
+   "clean1": "The large cones are plugged. Clear them.",
+   "clean2": "The small cones are plugged. Clear them.",
+   "stopToClean1": "The large cones are plugged. Stop the desander pump, so that they can be cleared.",
+   "stopToClean2": "The small cones are plugged. Stop the desilter pump, so that they can be cleared.",
+   "headRises": "The pump is building up its push. Watch the gauge.",
+   "headFalls": "Wait until the gauge has fallen.",
+   "sandFalls": "The sand is getting less. Keep an eye on the tips.",
+   "siltFalls": "The silt is getting less. Keep an eye on the tips.",
+   "fineFalls": "The finest solids are getting less. Keep an eye on the load.",
+   "bowlOn": "The bowl stands still. Start the centrifuge.",
+   "bowlOff": "The bowl is empty. Stop the centrifuge.",
+   "bowlSpeeds": "The bowl is getting up to speed. Keep the feed shut.",
+   "bowlSlows": "The bowl is slowing down. Wait until it stands still.",
+   "feedOn": "The bowl has its speed. Open the feed.",
+   "feedOff": "Shut the feed of the centrifuge.",
+   "runsEmpty": "The screw is pushing out the last solids. Wait until the load is gone.",
+   "flush": "The bowl has set hard. Flush it."
+  },
+  "reject": {
+   "widest": "The opening is as wide as it goes.",
+   "narrowest": "The opening is as narrow as it goes.",
+   "pumpFirst": "The cones are under pressure. Stop the pump and wait until the gauge has fallen. Then they can be opened.",
+   "conesFree": "These cones are free. There is nothing to clear.",
+   "isPacked": "The bowl is full of hard solids and cannot turn. Flush it first.",
+   "bowlSlow": "The bowl is not up to speed. The feed stays locked until it is.",
+   "bowlTurns": "Nobody opens a bowl that turns. Stop the centrifuge and wait until it stands still.",
+   "bowlEmpty": "The bowl is empty. There is nothing to flush."
+  },
+  "wrong": {
+   "sandFirst": "The mud is still full of sand. It will plug the small cones. Let the desander work first.",
+   "stopOrder": "The desilter is still running. Without the desander the sand comes straight to its small cones. Stop the desilter first.",
+   "siltFirst": "The mud is still full of silt. The centrifuge will be overloaded. Let the desilter work first.",
+   "stopFull": "The bowl is still full. When it stops, the solids set hard inside. Shut the feed and let it run empty first."
+  },
+  "effects": {
+   "desanderStarts": "The desander pump is running. The mud begins to spin in the large cones.",
+   "desanderStops": "The desander stands. From now on the sand stays in the mud.",
+   "desilterStarts": "The desilter pump is running. The mud begins to spin in the small cones.",
+   "desilterStops": "The desilter stands. From now on the silt stays in the mud.",
+   "opensWider": "The opening at the tips is getting wider.",
+   "opensLess": "The opening at the tips is getting narrower.",
+   "sprays": "The tips spray in a wide umbrella. That is how a cone should work.",
+   "ropes": "The tips rope: more solids arrive than the opening lets out. The rest stays in the mud.",
+   "runsWet": "Much more mud than solids leaves at the tips. The opening is wider than it needs to be.",
+   "plugs": "The cones have plugged. Nothing leaves any more.",
+   "sandPlugs": "Sand has plugged the small cones. The desilter needs mud that has been through the desander.",
+   "conesCleaned": "The cones are free again.",
+   "sandLow": "There is little sand left in the mud.",
+   "siltLow": "There is little silt left in the mud.",
+   "fineLow": "The finest solids are low too.",
+   "bowlStarts": "The bowl begins to turn.",
+   "bowlFast": "The bowl has its speed. The feed is free to open.",
+   "bowlStops": "The drive is off. The bowl slows down, and that takes a while.",
+   "bowlStands": "The bowl stands still and is empty.",
+   "feedStarts": "Mud runs into the bowl.",
+   "feedStops": "The feed is shut. The screw pushes out what is left.",
+   "trips": "The screw is overloaded, and the machine has shut its feed by itself.",
+   "packs": "The bowl has stopped full, and the solids have set hard inside.",
+   "flushed": "The bowl is flushed and free."
+  },
+  "faults": {
+   "desanderStands": {
+    "name": "The desander stands still",
+    "explain": "The gauge of the desander is at rest, and nothing leaves at its tips. So the sand goes on to the small cones, which cannot cope with it."
+   },
+   "tipNarrow": {
+    "name": "The tips of the large cones are too narrow",
+    "explain": "The desander is running, but it ropes: more sand arrives than the narrow opening lets out. The rest stays in the mud. Open the tips wider."
+   },
+   "conesPlugged": {
+    "name": "The small cones are plugged",
+    "explain": "The gauge of the desilter shows its push, but nothing leaves at the tips. Stop the pump, clear the cones and start again."
+   },
+   "feedStands": {
+    "name": "The centrifuge gets no mud",
+    "explain": "Sand and silt are low, so the cones are doing their work. Only the finest solids stay, because no mud runs into the bowl."
+   }
+  },
+  "criteria": {
+   "clean": {
+    "name": "The mud is clean",
+    "why": "Sand, silt and the finest solids all have to be low. After a correction the mud needs a while to go round."
+   },
+   "allRun": {
+    "name": "All machines are working",
+    "why": "Each machine takes out its own size of solids. None of them can do the work of another."
+   },
+   "noDamage": {
+    "name": "No machine was overloaded or packed",
+    "why": "Sand first, then silt, then the finest solids. And a bowl is stopped only when it is empty."
+   }
+  }
+ },
  "hoist": {
   "title": "Drawworks, slips and top drive",
   "purpose": "Move the block smoothly, take the string out of the slips and rotate it.",

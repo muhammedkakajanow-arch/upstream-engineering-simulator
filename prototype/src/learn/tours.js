@@ -44,6 +44,7 @@ export const TOURS = {
       { id: 'mud-10-flowline', item: 'hs-flowline' },
       { id: 'mud-11-shaker', item: 'hs-shaker' },
       { id: 'mud-12-cuttings', item: 'hs-cuttings' },
+      { id: 'mud-12-fine', item: 'hs-hydrocyclones' },
       { id: 'mud-13-tanks', item: 'hs-mud-tanks', focus: { target: [3, 2, 14], dist: 18 } },
     ],
     check: {

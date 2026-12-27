@@ -20,6 +20,8 @@ export const VIEW_HINTS = {
   'hs-racking-board': { az: 1.15, el: 0.32, dist: 14 },
   'hs-driller-cabin': { az: 1.2, el: 0.3 },
   'hs-iron-roughneck': { az: 0.75, el: 0.3, dist: 7 },
+  'hs-hydrocyclones': { az: 3.45, el: 0.16, dist: 6.5 }, // from the tank: cones, tips and panel
+  'hs-centrifuge': { az: 3.6, el: 0.2, dist: 8 },
   'hs-bop': { az: 0.2, el: 0.02, dist: 10 },
   'hs-wellhead': { az: 0.35, el: 0.2, dist: 6.2 },
   'hs-cuttings': { az: -0.75, el: 0.5 },

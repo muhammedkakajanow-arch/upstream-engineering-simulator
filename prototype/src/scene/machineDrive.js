@@ -7,7 +7,7 @@ const psi = (v) => Math.min(1, v / 3000);
 const HOISTING = ['drawworks', 'top_drive', 'crown_block'];
 
 export function createMachineDrive(equipment) {
-  const spin = { drum: 0, quill: 0, stir: 0, lastY: null };
+  const spin = { drum: 0, quill: 0, stir: 0, bowl: 0, clean: 0, lastY: null }; // clean: 0..1, cones and centrifuge at work
   return {
     spin,
     /** blockY: height of the block; hoisting: { quill } given by a lesson; owns(key): a lesson moves this one. */
@@ -17,6 +17,9 @@ export function createMachineDrive(equipment) {
       spin.drum += dy * 2.4;
       spin.quill -= flowFrac > 0.01 ? dt * 1.9 : 0;
       spin.stir += dt * 3.2;
+      const cleans = flowFrac > 0.01 || view.flowOutGpm > 4; // while mud comes back from the well
+      spin.clean = Math.max(0, Math.min(1, spin.clean + (cleans ? dt : -dt) / 5));
+      spin.bowl += dt * 26 * spin.clean;
       const stroke = view.strokesExact || 0;
       for (const p of equipment.shown) {
         if (owns(p.key) && !HOISTING.includes(p.id)) continue;
@@ -41,6 +44,10 @@ export function createMachineDrive(equipment) {
           case 'top_drive': put('quill', hoisting ? hoisting.quill : spin.quill); put('sheaves', spin.drum * 1.5); break;
           case 'crown_block': put('sheaves', spin.drum * 1.5); put('fast_sheave', spin.drum * 2.2); break;
           case 'standpipe_manifold': put('needle', moveValue(m.needle, psi(view.sppPsi))); break;
+          case 'hydrocyclones': for (const n of ['gauge1', 'gauge2']) put(n, moveValue(m[n], 0.66 * spin.clean)); break;
+          case 'cone_panel': for (const n of ['1', '2']) { put('head' + n, moveValue(m['head' + n], 0.66 * spin.clean)); put('lamp' + n, cleans ? 1 : 0); } put('lamp_plug', 0); break;
+          case 'centrifuge': put('bowl', spin.bowl); put('feed_valve', moveValue(m.feed_valve, spin.clean)); break;
+          case 'bowl_panel': put('speed', moveValue(m.speed, 0.8 * spin.clean)); put('load', moveValue(m.load, 0.36 * spin.clean)); put('lamp_bowl', spin.clean > 0.9 ? 1 : 0); put('lamp_feed', cleans && spin.clean > 0.9 ? 1 : 0); put('lamp_fault', 0); break;
           case 'tank_fittings':
             for (const n of ['agitator1', 'agitator2a', 'agitator2b', 'agitator3a', 'agitator3b']) put(n, spin.stir);
             for (const n of ['level1', 'level2', 'level3']) put(n, moveValue(m[n], 0.5 + ((view.pitBbl || 400) - 400) / 12));

@@ -29,7 +29,7 @@ export const CREW = [
   { id: 'crew-floor-2', role: 'assistant', look: 'floor2', act: 'slips', place: [-1.5, 7, 1.5], yaw: 2.35, anim: 'work', cloth: ORANGE },
   { id: 'crew-derrickman', role: 'derrickman', look: 'derrick', act: 'note', place: [3.9, 34.04, 0.1], yaw: -1.57, anim: 'note', cloth: ORANGE },
   { id: 'crew-shaker', role: 'mudwatch', look: 'shaker', act: 'wait', place: [2.5, 2.77, 14.7], yaw: -1.75, anim: 'idle', cloth: ORANGE },
-  { id: 'crew-mud-engineer', role: 'mudengineer', look: 'mudeng', act: 'note', place: [3.8, 2.77, 14.35], yaw: 0.4, anim: 'note', cloth: BLUE },
+  { id: 'crew-mud-engineer', role: 'mudengineer', look: 'mudeng', act: 'note', place: [3.1, 2.77, 13.95], yaw: 0.6, anim: 'note', cloth: BLUE },
   { id: 'crew-mechanic', role: 'mechanic', look: 'mechanic', act: 'wrench', place: [-3.7, 0, 23.62], yaw: 3.14, anim: 'work', cloth: BLUE },
   { id: 'crew-helper', role: 'roustabout', look: 'helper1', act: 'wait', place: [-2.55, 0, 24.05], yaw: -2.1, anim: 'idle', cloth: ORANGE },
   { id: 'crew-electrician', role: 'electrician', look: 'electric', act: 'inspect', place: [-25.4, 0, 7.4], yaw: 3.14, anim: 'work', cloth: BLUE },

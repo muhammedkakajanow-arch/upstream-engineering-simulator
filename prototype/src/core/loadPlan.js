@@ -25,7 +25,7 @@ const PLANS = {
       textures: ['env/sky_1k.hdr', ...surfaces(['paint', 'floor', 'grating', 'pad', 'ground', 'container', 'concrete'])],
       extras: [...PEOPLE, ...['korean_fire_extinguisher_01', 'metal_jerrycan', 'industrial_pastic_container', 'wooden_crate_01', 'propane_tank', 'utility_box_01', 'barrel_03'].map((p) => 'props/' + p + '.glb')],
       // close-up models (1e.4), shown instead of the simple 'far_...' machines of rig_main.glb and site_main.glb
-      equipment: equipment(['drill_floor', 'mud_pump', 'pump_control', 'shale_shaker', 'bop_stack', 'bop_cut', 'accumulator', 'drawworks', 'top_drive', 'crown_block', 'driller_desk', 'pipe_panel', 'standpipe_manifold', 'tank_fittings', 'choke_manifold']),
+      equipment: equipment(['drill_floor', 'mud_pump', 'pump_control', 'shale_shaker', 'bop_stack', 'bop_cut', 'accumulator', 'drawworks', 'top_drive', 'crown_block', 'driller_desk', 'pipe_panel', 'standpipe_manifold', 'tank_fittings', 'hydrocyclones', 'cone_panel', 'centrifuge', 'bowl_panel', 'choke_manifold']),
     },
     steps: [...steps('app', ['world']), ...steps('graphics', ['build-rig', 'compile-rig', 'first-picture']), ...steps('site', ['build-site'])],
   },

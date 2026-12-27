@@ -13,13 +13,13 @@ afterEach(() => { select(DEFAULT_LANG); });
 
 const TEXT = {
   en: {
-    mud: 'Follow the mud', site: 'Get to know the rig', progress: ['1 of 13', '13 of 13'],
+    mud: 'Follow the mud', site: 'Get to know the rig', progress: ['1 of 14', '14 of 14'],
     notToScale: /not to scale/, notSimulated: /not simulated/, noFlame: /no flame/, allCorrect: /All correct/,
     soFar: /Everything up to this point is correct/, start: /Check the very beginning/, extra: /one card too many/, hint: /bottom of the well/, answer: /\bbits?\b/i,
     digit: 'There are 40 people here.', abbreviation: 'Next is the BOP.', foreign: 'Дальше насос.',
   },
   ru: {
-    mud: 'Путь раствора', site: 'Знакомство с буровой', progress: ['1 из 13', '13 из 13'],
+    mud: 'Путь раствора', site: 'Знакомство с буровой', progress: ['1 из 14', '14 из 14'],
     notToScale: /не в масштабе/, notSimulated: /не моделируется/, noFlame: /пламени нет/, allCorrect: /Всё верно/,
     soFar: /До этого места всё верно/, start: /Проверьте самое начало/, extra: /лишняя карточка/, hint: /дне скважины/, answer: /долот/i,
     digit: 'Здесь работают 40 человек.', abbreviation: 'Дальше ПВО.', foreign: 'Next is the pump.',
@@ -33,7 +33,7 @@ describe('tour data', () => {
 
   it('leads the mud path through the whole loop in flow order and closes it', () => {
     expect(items('mud-path')).toEqual(['hs-mud-tanks', 'hs-mud-tanks', 'hs-mud-pump-1', 'hs-standpipe', 'hs-top-drive', 'hs-drill-string',
-      'hs-bit', 'hs-annulus', 'hs-bop', 'hs-flowline', 'hs-shaker', 'hs-cuttings', 'hs-mud-tanks']);
+      'hs-bit', 'hs-annulus', 'hs-bop', 'hs-flowline', 'hs-shaker', 'hs-cuttings', 'hs-hydrocyclones', 'hs-mud-tanks']);
   });
 
   it('leads the site tour from the gate to the flare past every main part', () => {
@@ -113,7 +113,7 @@ describe.each(LANGS.map((l) => l.id))('tour texts in %s', (lang) => {
   it('count the stops', () => {
     const t = createTour('mud-path');
     expect(tourView(t).progressText).toBe(T.progress[0]);
-    for (let i = 1; i < 13; i++) nextStop(t);
+    for (let i = 1; i < 14; i++) nextStop(t);
     expect(tourView(t).progressText).toBe(T.progress[1]);
   });
 
@@ -166,15 +166,15 @@ describe('tour languages', () => {
 describe('tour state', () => {
   it('walks forward to the end and finishes after the last stop', () => {
     const t = createTour('mud-path');
-    expect(tourView(t)).toMatchObject({ index: 0, count: 13, isFirst: true, isLast: false, done: false });
+    expect(tourView(t)).toMatchObject({ index: 0, count: 14, isFirst: true, isLast: false, done: false });
     expect(tourView(t).stop.id).toBe('mud-01-tanks');
-    for (let i = 1; i < 13; i++) nextStop(t);
-    expect(tourView(t)).toMatchObject({ index: 12, isLast: true, done: false, visited: 13 });
+    for (let i = 1; i < 14; i++) nextStop(t);
+    expect(tourView(t)).toMatchObject({ index: 13, isLast: true, done: false, visited: 14 });
     nextStop(t);
-    expect(tourView(t)).toMatchObject({ index: 12, done: true, completed: true });
+    expect(tourView(t)).toMatchObject({ index: 13, done: true, completed: true });
     nextStop(t);
     prevStop(t);
-    expect(tourView(t)).toMatchObject({ index: 12, done: true });
+    expect(tourView(t)).toMatchObject({ index: 13, done: true });
   });
 
   it('goes back, jumps and ignores positions outside the tour', () => {

@@ -110,6 +110,16 @@ export const HOTSPOTS = [
   },
   // ------------------------------------------------------------------- mud system, other equipment
   {
+    id: 'hs-hydrocyclones', system: 'mud', area: 'mud', priority: 2, registerCandidate: null,
+    anchor: [4.3, 5.8, 15.0], bounds: [[3.05, 2.8, 14.4], [5.65, 5.6, 15.5]],
+    connects: [{ to: 'hs-shaker' }, { to: 'hs-centrifuge' }, { to: 'hs-mud-tanks' }],
+  },
+  {
+    id: 'hs-centrifuge', system: 'mud', area: 'mud', priority: 2, registerCandidate: null,
+    anchor: [-20.4, 5.6, 14.2], bounds: [[-22.2, 2.8, 13.5], [-18.6, 5.4, 14.8]],
+    connects: [{ to: 'hs-hydrocyclones' }, { to: 'hs-mud-tanks' }],
+  },
+  {
     id: 'hs-cuttings', system: 'mud', area: 'mud', priority: 2, registerCandidate: null,
     anchor: [4.5, 2.4, 18.1], bounds: [[0.8, 0, 16.9], [8.2, 1.7, 19.3]],
     connects: [{ to: 'hs-shaker' }],

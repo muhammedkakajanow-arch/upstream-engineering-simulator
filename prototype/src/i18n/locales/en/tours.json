@@ -69,6 +69,11 @@
    "mud-12-cuttings": {
     "title": "Rock leaves the loop",
     "text": "The rock slides down a chute into the bins. Drillers call it cuttings. It will not go back into the well: it will be hauled off the site.",
+    "next": "Sand and silt are still in the mud. Other machines take them out."
+   },
+   "mud-12-fine": {
+    "title": "Fine cleaning",
+    "text": "Cones spin the mud and throw sand and silt out at their tips. The centrifuge on the last tank catches what is finer still.",
     "next": "The cleaned mud runs back into the tanks."
    },
    "mud-13-tanks": {

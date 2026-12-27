@@ -255,6 +255,8 @@ body:not([data-step="explore"]) .sheet { right: auto; left: calc(10px + var(--sa
 }
 .inspect .ico { color: var(--accent); }
 .hands-in { bottom: calc(138px + var(--safe-b)); background: var(--accent); color: #052430; border-color: transparent; font-weight: 700; } .hands-in .ico { color: inherit; }
+#xHands:not([hidden]) ~ #xPass { margin-bottom: 54px; } /* somebody to talk to beside a machine: both can be done */
+@media (hover: hover) and (pointer: fine) { .inspect[data-key]::after { content: attr(data-key); font-size: 12px; padding: 1px 7px; border-radius: 6px; background: rgba(0,0,0,.22); } }
 /* working at a machine by hand (1h.4): what is within reach, at the thumb */
 .hand-bar { position: fixed; z-index: 3; left: var(--free-x, 50%); bottom: calc(76px + var(--safe-b)); transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: max-content; max-width: calc(100% - 24px); }
 .hand-bar[hidden] { display: none; } .hand-bar .act { white-space: normal; line-height: 1.2; text-align: left; font-size: 14.5px; padding: 6px 14px; }

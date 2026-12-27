@@ -1,0 +1,35 @@
+{
+ "schema": "use.equipment/1",
+ "class": "C (illustrative)",
+ "model": "Panel of the centrifuge",
+ "file": "bowl_panel.glb",
+ "units": "m",
+ "bounds": [[-20.615, 2.769, 13.514], [-20.185, 3.981, 13.837]],
+ "places": [
+  {"offset": [0.0, 0.0, 0.0], "replaces": [], "at": [-20.4, 3.38, 13.68]}
+ ],
+ "moves": {
+  "start": {"kind": "slide", "axis": [0.0, -0.722, 0.6919], "range": [0.0, 0.009], "rest": 0.0, "nodes": ["move_start__Button_Green"]},
+  "stop": {"kind": "slide", "axis": [0.0, -0.722, 0.6919], "range": [0.0, 0.009], "rest": 0.0, "nodes": ["move_stop__Paint_Red"]},
+  "wash": {"kind": "slide", "axis": [0.0, -0.722, 0.6919], "range": [0.0, 0.009], "rest": 0.0, "nodes": ["move_wash__Paint_Blue"]},
+  "speed": {"kind": "needle", "axis": [0.0, -0.722, 0.6919], "range": [0.0, 4.7124], "rest": 0.0, "nodes": ["move_speed__Rubber"]},
+  "load": {"kind": "needle", "axis": [0.0, -0.722, 0.6919], "range": [0.0, 4.7124], "rest": 0.0, "nodes": ["move_load__Rubber"]},
+  "lamp_bowl": {"kind": "lamp", "axis": [0.0, 0.722, -0.6919], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp_bowl__Button_Green"]},
+  "lamp_feed": {"kind": "lamp", "axis": [0.0, 0.722, -0.6919], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp_feed__Button_Green"]},
+  "lamp_fault": {"kind": "lamp", "axis": [0.0, 0.722, -0.6919], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp_fault__Paint_Red"]}
+ },
+ "groups": {},
+ "anchors": {
+  "start": [-20.315, 3.747, 13.524],
+  "stop": [-20.4, 3.747, 13.524],
+  "wash": [-20.485, 3.747, 13.524],
+  "speed": [-20.305, 3.855, 13.636],
+  "load": [-20.495, 3.855, 13.636]
+ },
+ "view": {
+  "az": 3.141592653589793,
+  "el": 0.6,
+  "dist": 1.05,
+  "target": [-20.4, 3.38, 13.68]
+ }
+}

@@ -1,0 +1,98 @@
+// Lessons at the panels of the machines, worked with one's own hands in a real browser (ROADMAP 1h.7b and later): always the button that the step asks for.
+//   npm run build && npx vite preview --port 4173 &   node tools/check_panels.cjs [url] [phone|desktop] [en|ru] [shots-dir]
+// PART=<module> does the lessons of one module, Q=minimal|low|medium the tier. The hands need real time, some minutes with software graphics.
+const { chromium } = require('playwright');
+const base = process.argv[2] || 'http://localhost:4173/', phone = (process.argv[3] || 'phone') === 'phone', lang = process.argv[4] || 'en', shots = process.argv[5], tier = process.env.Q || 'low';
+// module, machine one begins at, guided lesson, controls that must have been used, does it lead to another machine; free: buttons in the free practice and what they must do
+const LESSONS = [
+  ['solids', 'hs-hydrocyclones', 'chain', ['start1', 'start2', 'start', 'feed_valve'], true],
+  ['solids', 'hs-centrifuge', 'stop', ['feed_valve', 'stop', 'stop2', 'stop1'], true],
+].filter((x) => !process.env.PART || process.env.PART === x[0]);
+const FREE = {
+  solids: { item: 'hs-hydrocyclones', steps: [['start1', '', 'pump1', true], ['lever1', '+', 'apexStep1', 2], ['start1', '', 'pump1', true], ['stop1', '', 'pump1', false], ['place1'], ['start', '', 'motor', true], ['feed_valve', '', 'feed', false], ['place0'], ['start2', '', 'pump2', true]] },
+};
+let failed = 0;
+const ok = (name, cond, info) => { if (!cond) failed += 1; console.log((cond ? 'ok   ' : 'FAIL ') + name + (cond ? '' : '  ' + JSON.stringify(info))); };
+
+(async () => {
+  const browser = await chromium.launch({ args: ['--ignore-gpu-blocklist', '--enable-unsafe-swiftshader'] });
+  const c = await browser.newContext({ viewport: phone ? { width: 390, height: 844 } : { width: 1100, height: 700 }, reducedMotion: 'reduce', deviceScaleFactor: shots ? 2 : 1, isMobile: phone, hasTouch: phone });
+  await c.addInitScript((l) => { localStorage.setItem('use.lang', l); localStorage.setItem('use.environment', 'onshore'); }, lang);
+  const p = await c.newPage(), errors = [];
+  p.on('pageerror', (e) => errors.push(String(e).slice(0, 300)));
+  p.on('console', (m) => { if (m.type() === 'error') errors.push(m.text().slice(0, 300)); });
+  await p.goto(base.replace(/\/?$/, '/') + '?debug&quality=' + tier);
+  await p.waitForFunction(() => window.__USE_APP && window.__USE_DIAG.assets === 'ready', null, { timeout: 280000 });
+  const ev = (f, a) => p.evaluate(f, a), wait = (f, ms = 20000, a = null) => p.waitForFunction(f, a, { timeout: ms }).then(() => true, () => false);
+  let n = 0;
+  const shot = async (name) => { if (shots) await p.screenshot({ path: `${shots}/panel-${phone ? 'phone' : 'desktop'}-${lang}-${String(n++).padStart(2, '0')}-${name}.jpg`, type: 'jpeg', quality: 85 }); };
+  const state = () => ev(() => {
+    const T = window.__USE_APP.explore.training, w = window.__USE_APP.scene.director.walker;
+    return { foot: T.onFoot, lesson: T.training && T.training.lesson, step: T.view && T.view.step && T.view.step.index, phase: T.view && T.view.phase, help: T.training && T.training.helpKey, hands: T.hands.state, toast: document.getElementById('toast').hidden ? '' : document.getElementById('toast').innerText,
+      bar: [...document.querySelectorAll('#handBar button')].map((b) => [b.dataset.hand, b.dataset.way || '', b.classList.contains('main')]), at: w && [w.x, w.y, w.z], look: w && [w.yaw, w.pitch] };
+  });
+  const machine = (k) => ev((x) => window.__USE_APP.explore.training.view.machine[x], k);
+  const free = async () => { await wait(() => !window.__USE_APP.explore.training.hands.busy, 25000); return wait(() => !document.getElementById('handBar').hidden && document.querySelector('#handBar button'), 3000); };
+  const press = (id, way = '') => ev(([x, y]) => { const b = document.querySelector(`#handBar [data-hand="${x}"]${y ? `[data-way="${y}"]` : ''}`); if (b) b.click(); return Boolean(b); }, [id, way]);
+  const begin = async (module, item, lesson) => {
+    await ev(([m, i]) => window.__USE_APP.explore.training.openMenu(m, i), [module, item]);
+    await ev(() => document.querySelector('[data-how="byHand"]').click());
+    await ev((l) => document.querySelector(`[data-lesson="${l}"]`).click(), lesson);
+    const here = await wait(() => window.__USE_APP.explore.training.onFoot && window.__USE_APP.explore.training.view, 60000);
+    await p.waitForTimeout(900);
+    return here;
+  };
+  await ev(() => document.querySelector('[data-start=explore]').click());
+  await p.waitForTimeout(400);
+  for (const [module, item, lesson, must, far] of LESSONS) {
+    ok(`${module} ${lesson}: begins on foot`, await begin(module, item, lesson), await state());
+    await shot(lesson);
+    const did = new Set(), from = (await state()).at;
+    let s = null, went = 0, last = null;
+    for (const end = Date.now() + 420000; Date.now() < end;) {
+      s = await state();
+      if (s.phase === 'done' || !s.foot) break;
+      const main = s.bar.find((b) => b[2] && b[0] === s.hands.goal);
+      if (!main) { await p.waitForTimeout(300); continue; }
+      await press(main[0], main[1]);
+      did.add(main[0]);
+      await p.waitForTimeout(500);
+      await free();
+      const now = (await state()).at;
+      if (Math.hypot(now[0] - s.at[0], now[2] - s.at[2]) > 5) went += 1;
+      if (last !== main[0]) await shot(lesson + '-' + main[0]);
+      last = main[0];
+    }
+    ok('it was done with the controls on the machines', must.every((x) => did.has(x)), [[...did], s]);
+    if (far) ok('a button leads to the other machine', went === 1, [went, from, s.at]);
+    ok('at the end the result opens', await wait(() => !document.getElementById('sheet').hidden && window.__USE_APP.explore.training.view && window.__USE_APP.explore.training.view.phase === 'done', 40000), s);
+    await ev(() => window.__USE_APP.explore.training.leave());
+  }
+  for (const [module, { item, steps }] of Object.entries(FREE)) {
+    if (process.env.PART && process.env.PART !== module) continue;
+    ok(`${module}: free practice begins`, await begin(module, item, 'practice'), await state());
+    if (phone) ok('nothing lies on the stick, and all buttons are large enough', await ev(() => { const st = document.getElementById('stick').getBoundingClientRect(); return [...document.querySelectorAll('#handBar button')].every((b) => { const r = b.getBoundingClientRect(); return r.height >= 40 && r.width >= 40 && (r.bottom <= st.top || r.top >= st.bottom || r.left >= st.right || r.right <= st.left); }); }), (await state()).bar);
+    for (const [id, way, field, want] of steps) {
+      const before = await state();
+      if (id.startsWith('place')) {
+        ok('there is a way to the other machine', await press(id), before.bar);
+        await p.waitForTimeout(900);
+        await free();
+        const now = await state();
+        ok('and one stands there, in front of the panel', Math.hypot(now.at[0] - before.at[0], now.at[2] - before.at[2]) > 5 && now.bar.length > 0, now);
+        await shot('at-' + id);
+        continue;
+      }
+      await ev(([x, w]) => { const T = window.__USE_APP.explore.training; if (!document.querySelector(`#handBar [data-hand="${x}"]${w ? `[data-way="${w}"]` : ''}`)) T.hands.use(x, Boolean(w)); }, [id, way]);
+      await wait(([x, w]) => !window.__USE_APP.explore.training.hands.busy && document.querySelector(`#handBar [data-hand="${x}"]${w ? `[data-way="${w}"]` : ''}`), 15000, [id, way]);
+      if ((await machine(field)) !== want) { await press(id, way); await p.waitForTimeout(400); await free(); }
+      await shot('free-' + id);
+      ok(`${id}${way}: ${field} is ${want}`, await wait(([k, x]) => window.__USE_APP.explore.training.view.machine[k] === x, 8000, [field, want]), [await machine(field), await state()]);
+    }
+    await ev(() => window.__USE_APP.explore.training.leave());
+  }
+  ok('no errors', errors.length === 0, errors);
+  await browser.close();
+  console.log(failed ? failed + ' failed' : 'all checks passed');
+  process.exit(failed ? 1 : 0);
+})().catch((e) => { console.log('FAIL ' + e.message.slice(0, 400)); process.exit(1); });

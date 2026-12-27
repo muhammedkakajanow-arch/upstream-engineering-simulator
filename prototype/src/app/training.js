@@ -66,7 +66,7 @@ export function createTrainingUi({ scene, syncButtons, show, hide, hud, toast, a
   const R = { run: null, module: null, item: null, lesson: null, view: null, els: null, since: 0, strokes: 0, camera: null, speech: {}, wrong: null, recorded: false, token: 0, touched: null, labels: new Map(), points: [], out: [], side: null, foot: false, byHand: false };
   /** Work on foot: at a machine whose controls the hands can reach, while there are ways to walk. */
   const machineOf = (moduleId, itemId) => (CARRY[moduleId] ? (scene.hands && scene.hands.carries === moduleId ? 0 : -1) : HANDS[moduleId] && scene.hands && scene.hands.list && scene.nav ? Math.max(0, HANDS[moduleId].machines.findIndex((m) => m.item === itemId)) : -1);
-  const forHands = { scene, ambience, touch, act: (cmd, arg) => doAct(cmd, arg), view: () => R.view, walking, say: toast, speak: (text) => voice.narrate(text),
+  const forHands = { scene, ambience, touch, act: (cmd, arg) => doAct(cmd, arg), view: () => R.view, walking, say: toast, travel: fade, speak: (text) => voice.narrate(text),
     wanted() { const hint = R.view && R.view.mode === 'guided' && R.run.helpKey ? R.module.hints[R.run.helpKey] : null; return hint && hint.cmd ? hint : null; } };
   const atMachine = createByHand(forHands), carried = createCarried(forHands); // hands on the machine itself, or on things one takes along
   let hands = atMachine;

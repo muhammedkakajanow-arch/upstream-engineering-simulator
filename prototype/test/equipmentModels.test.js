@@ -3,7 +3,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { ASSETS, readGlb } from './glb.js';
 
-// Close-up models of tools/blender/build_equipment_a.py, _b.py (ROADMAP 1e.4) and _c.py (1f.2).
+// Close-up models of tools/blender/build_equipment_a.py, _b.py (ROADMAP 1e.4), _c.py (1f.2) and _d.py (1h.7b).
 // ILLUSTRATIVE (Class C): these tests check the file contract (equip_info.py) and the fit into the
 // site, not engineering.
 const box = (pts) => pts.reduce((b, p) => { p.forEach((v, k) => { b[0][k] = Math.min(b[0][k], v); b[1][k] = Math.max(b[1][k], v); }); return b; }, [[Infinity, Infinity, Infinity], [-Infinity, -Infinity, -Infinity]]);
@@ -59,13 +59,21 @@ const MODELS = {
   tank_fittings: { tris: 16000, kb: 870, draws: 21, floor: 0, areas: [[-26.1, 8.5, 12.4, 17.2], farArea(/^far_hopper$/)], joins: [[-17.5, 0.8, 16.6], [-5.75, 0.8, 16.6], [-26.05, 0.75, 13.6]], gap: 0.2,
     moves: [...AGITATORS, ...TANK_VALVES, ...LEVELS], anchors: [...AGITATORS, ...TANK_VALVES, ...LEVELS, 'hopper', 'mud_gun', 'deck'] },
   // the skid, and the outlet to the flare beside the present separator line
+  // what follows the shaker (1h.7b): the cones on the end tank with their chute to the ground, the centrifuge on the far tank, a panel at each
+  hydrocyclones: {
+    tris: 13000, kb: 500, draws: 18, floor: 0, areas: [farArea(/^far_cones$/)], joins: [], middle: ['lever1', 'lever2'], moves: ['apex1', 'apex2', 'lever1', 'lever2', 'gauge1', 'gauge2'],
+    anchors: ['desander', 'desander_tips', 'desilter', 'desilter_tips', 'pump1', 'pump2', 'return', 'gauge1', 'gauge2'],
+  },
+  cone_panel: { tris: 2800, kb: 130, draws: 15, floor: 2.77, areas: [[4.0, 4.65, 14.43, 14.71]], joins: [], moves: ['start1', 'stop1', 'wash1', 'start2', 'stop2', 'wash2', 'head1', 'head2', 'lamp1', 'lamp2', 'lamp_plug'], anchors: ['start1', 'stop1', 'wash1', 'head1', 'start2', 'stop2', 'wash2', 'head2'] },
+  centrifuge: { tris: 6800, kb: 280, draws: 14, floor: 0, areas: [farArea(/^far_centrifuge$/)], joins: [], moves: ['bowl', 'feed_valve'], anchors: ['bowl', 'feed', 'cake', 'return', 'gear', 'bin'] },
+  bowl_panel: { tris: 2300, kb: 110, draws: 12, floor: 2.77, areas: [[-20.62, -20.18, 13.51, 13.84]], joins: [], moves: ['start', 'stop', 'wash', 'speed', 'load', 'lamp_bowl', 'lamp_feed', 'lamp_fault'], anchors: ['start', 'stop', 'wash', 'speed', 'load'] },
   choke_manifold: { tris: 18000, kb: 870, draws: 20, floor: 0, areas: [farArea(/^far_choke$/), [13.4, 13.75, 5, 9.65]], joins: [[9.6, 1.17, 4.5], [13.1, 1.17, 6.2], [13.6, 0.44, 9.5]], gap: 0.2,
     moves: ['choke_hand', ...seq(9, (k) => 'valve_' + k), 'needle1', 'needle2'], anchors: ['buffer', 'hand_choke', 'remote_choke', 'valves', 'gauges'] },
   // tools standing on the floor beside the well: between the drawworks, the doghouse and the V-door (1f.2)
   drill_floor: { tris: 36000, kb: 1320, draws: 28, floor: 7, areas: [[-3.4, 4.3, -6.35, 5.35]], joins: [], moves: ['rn_travel', 'rn_head', 'rn_torque', 'rn_roller1', 'rn_roller2', 'rn_roller3', 'rn_roller4', 'rn_needle1', 'rn_needle2', 'rn_needle3', 'slip1', 'slip2', 'slip3'], anchors: ['roughneck', 'roughneck_head', 'power_slips', 'slips', 'winch', 'subs'] },
 };
 const NAMES = Object.keys(MODELS);
-const SMALL = ['pump_control', 'crane_unit', 'driller_desk', 'pipe_panel'], TWINLESS = ['drill_floor', 'pump_control', 'crane_station', 'driller_desk', 'pipe_panel'], ON_STAGE = ['bop_cut', 'crane_unit']; // boxes one stands close to; without a simple version; not in a place of their own
+const SMALL = ['pump_control', 'crane_unit', 'driller_desk', 'pipe_panel', 'cone_panel', 'bowl_panel'], TWINLESS = ['drill_floor', 'pump_control', 'crane_station', 'driller_desk', 'pipe_panel', 'cone_panel', 'bowl_panel'], ON_STAGE = ['bop_cut', 'crane_unit']; // boxes one stands close to; without a simple version; not in a place of their own
 const RIG_MATERIALS = [...readFileSync(fileURLToPath(new URL('../tools/blender/build_rig.py', import.meta.url)), 'utf8').matchAll(/^ {4}'([A-Z]\w+)': \(0x/gm)].map((m) => m[1]);
 const KEYS = ['schema', 'class', 'model', 'file', 'units', 'bounds', 'places', 'moves', 'groups', 'anchors', 'view'];
 const point = (p) => Array.isArray(p) && p.length === 3 && p.every(Number.isFinite);
@@ -93,7 +101,7 @@ describe.each(Object.entries(MODELS))('close-up model %s', (name, want) => {
 
   it('is described in the one format of all models', () => {
     expect(Object.keys(info).slice(0, KEYS.length)).toEqual(KEYS);
-    for (const k of Object.keys(info).slice(KEYS.length)) expect(['views', 'reeving', 'note']).toContain(k);
+    for (const k of Object.keys(info).slice(KEYS.length)) expect(['views', 'reeving', 'note', 'flow']).toContain(k);
     expect(info).toMatchObject({ schema: 'use.equipment/1', class: 'C (illustrative)', file: name + '.glb', units: 'm' });
     expect([info.model, info.note, info.reeving && info.reeving.about, JSON.stringify(g.doc.asset.extras)].join(' ')).not.toMatch(/\d/); // no claimed sizes or ratings
     for (const m of Object.values(info.moves)) {

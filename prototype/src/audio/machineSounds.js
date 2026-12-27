@@ -11,6 +11,10 @@ export const MACHINE_SOUND = {
     stabbed: 'seat', stabHard: 'strike', wrenchComes: 'motor', wrenchGoes: 'motor', spinning: 'rollers', tightening: 'pull', tight: 'latch',
     elevatorStops: 'air', wrenchStops: 'air', shutStops: 'air', standStops: 'strike',
   },
+  solids: {
+    desanderStarts: 'motor', desilterStarts: 'motor', opensWider: 'latch', opensLess: 'latch', conesCleaned: 'wash', plugs: 'air', sandPlugs: 'air',
+    bowlStarts: 'windUp', bowlStops: 'windDown', feedStarts: 'latch', feedStops: 'latch', trips: 'strike', packs: 'strike', flushed: 'wash',
+  },
 };
 /** Kind of sound for a message of a lesson, or null. `from`: modules whose messages this one shares (its `textFrom`). */
 export function soundOf(moduleId, key, from = []) {

@@ -86,7 +86,7 @@ describe('search: English queries', () => {
   const cases = [
     ['pump', 'hs-mud-pump-1'], ['mud pumps', 'hs-mud-pump-1'], ['triplex', 'hs-mud-pump-1'], ['mudpump', 'hs-mud-pump-1'], ['second pump', 'hs-mud-pump-2'], ['mud pump number two', 'hs-mud-pump-2'], ['MP-2', 'hs-mud-pump-2'],
     ['mast', 'hs-mast'], ['derrick', 'hs-mast'], ['derick', 'hs-mast'], ['BOP', 'hs-bop'], ['B.O.P.', 'hs-bop'], ['preventor', 'hs-bop'], ['shear rams', 'hs-bop'],
-    ['where is the shaker', 'hs-shaker'], ['shakers', 'hs-shaker'], ['shkaer', 'hs-shaker'], ['screens', 'hs-shaker'], ['drawworks', 'hs-drawworks'], ['draw works', 'hs-drawworks'], ['drawwork', 'hs-drawworks'],
+    ['where is the shaker', 'hs-shaker'], ['shakers', 'hs-shaker'], ['shkaer', 'hs-shaker'], ['screens', 'hs-shaker'], ['desander', 'hs-hydrocyclones'], ['desilters', 'hs-hydrocyclones'], ['cones', 'hs-hydrocyclones'], ['centrifuge', 'hs-centrifuge'], ['centrifuje', 'hs-centrifuge'], ['drawworks', 'hs-drawworks'], ['draw works', 'hs-drawworks'], ['drawwork', 'hs-drawworks'],
     ['derrickman', 'hs-racking-board'], ['monkey board', 'hs-racking-board'], ['TDS', 'hs-top-drive'], ['swivel', 'hs-top-drive'], ['travelling block', 'hs-top-drive'], ['traveling block', 'hs-top-drive'],
     ['drill pipe', 'hs-drill-string'], ['drill collars', 'hs-drill-string'], ['casing', 'hs-casing'], ['where is the pipe kept', 'hs-pipe-rack'], ['V-door', 'hs-pipe-rack'], ['water', 'hs-water-tank'], ['pond', 'hs-water-pit'],
     ['flair', 'hs-flare'], ['electricity', 'hs-generators'], ['genset', 'hs-generators'], ['fuel', 'hs-fuel-tank'], ['SPP', 'hs-standpipe'], ['kelly hose', 'hs-standpipe'], ['drill bit', 'hs-bit'], ['annular space', 'hs-annulus'],
@@ -153,7 +153,7 @@ describe('search: Russian queries', () => {
   const cases = [
     ['насос', 'hs-mud-pump-1'], ['насосам', 'hs-mud-pump-1'], ['второй насос', 'hs-mud-pump-2'], ['буровой насос номер два', 'hs-mud-pump-2'],
     ['вышк', 'hs-mast'], ['мачта', 'hs-mast'], ['превентор', 'hs-bop'], ['ПВО', 'hs-bop'], ['bop', 'hs-bop'],
-    ['где сито', 'hs-shaker'], ['вибро-сито', 'hs-shaker'], ['mud pump', 'hs-mud-pump-1'], ['лебедка', 'hs-drawworks'], ['лебёдку', 'hs-drawworks'],
+    ['где сито', 'hs-shaker'], ['вибро-сито', 'hs-shaker'], ['пескоотделитель', 'hs-hydrocyclones'], ['илоотделитель', 'hs-hydrocyclones'], ['гидроциклоны', 'hs-hydrocyclones'], ['центрифуга', 'hs-centrifuge'], ['где центрифуга', 'hs-centrifuge'], ['mud pump', 'hs-mud-pump-1'], ['лебедка', 'hs-drawworks'], ['лебёдку', 'hs-drawworks'],
     ['буровой ключ', 'hs-iron-roughneck'], ['автоматический ключ', 'hs-iron-roughneck'], ['клинья', 'hs-drill-floor'], ['лебётка', 'hs-drawworks'], ['бурильшик', 'hs-driller-cabin'], ['верховой', 'hs-racking-board'], ['полати', 'hs-racking-board'],
     ['СВП', 'hs-top-drive'], ['вертлюг', 'hs-top-drive'], ['обсадные трубы', 'hs-casing'], ['бурильные трубы', 'hs-drill-string'],
     ['где хранят трубы', 'hs-pipe-rack'], ['вода', 'hs-water-tank'], ['котлован', 'hs-water-pit'], ['факил', 'hs-flare'], ['электричество', 'hs-generators'],

@@ -45,7 +45,7 @@ const FIRST_IDS = ['hs-mud-tanks', 'hs-mud-pump-1', 'hs-mud-pump-2', 'hs-standpi
 const SITE_IDS = ['hs-crown-block', 'hs-racking-board', 'hs-doghouse', 'hs-mixing-hopper', 'hs-choke-manifold',
   'hs-gas-separator', 'hs-cuttings', 'hs-flare', 'hs-fuel-tank', 'hs-water-tank', 'hs-water-pit', 'hs-casing',
   'hs-crane', 'hs-workshop', 'hs-warehouse', 'hs-chem-store', 'hs-camp', 'hs-gate', 'hs-bit', 'hs-annulus',
-  'hs-wellhead', 'hs-iron-roughneck'];
+  'hs-wellhead', 'hs-iron-roughneck', 'hs-hydrocyclones', 'hs-centrifuge'];
 
 // Candidate records listed in USC-RIG-EQP-REG-001 §6.3–6.5 (Draft; "proposed pending approval").
 const REGISTER_CANDIDATES = new Set([

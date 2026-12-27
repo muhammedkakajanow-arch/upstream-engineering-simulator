@@ -204,7 +204,7 @@
   "label": "Shale shaker",
   "title": "Shale shaker",
   "what": "A machine with vibrating screens. The mud that returns from the well passes through them.",
-  "purpose": "Separates the drilled rock, called cuttings, from the mud. This is the first stage of cleaning. The cleaned mud runs down into the tanks. Later stages remove fine sand and silt; they are not in the model.",
+  "purpose": "Separates the drilled rock, called cuttings, from the mud. This is the first stage of cleaning. The cleaned mud runs down into the tanks. Fine sand and silt still go through; the cones and the centrifuge take them out later.",
   "who": "A floorhand looks after the screens, which must be undamaged and not clogged. Geologists take rock samples here.",
   "parts": [
    { "name": "Header box", "text": "Slows the flow and spreads the mud evenly over the screens." },
@@ -217,6 +217,43 @@
    "hs-flowline": "Receives mud from the flowline"
   },
   "synonyms": ["shale shaker", "shale shakers", "shaker", "shakers", "screen", "screens", "shaker screen", "header box", "possum belly", "solids control", "mud cleaning", "shaker hand", "geologist", "geologists", "mud logger", "rock samples"]
+ },
+ "hs-hydrocyclones": {
+  "label": "Hydrocyclones",
+  "title": "Desander and desilter",
+  "what": "Cones in a frame on top of the end tank. The two large ones are the desander, the row of small ones is the desilter.",
+  "purpose": "A pump pushes mud into each cone from the side, so the mud spins. Sand and silt are thrown to the wall and leave at the tip; the clean mud leaves at the top. This is the second stage of cleaning, after the shale shaker.",
+  "who": "A floorhand watches what comes out of the tips and clears a plugged cone. The mud engineer checks how much sand is left in the mud.",
+  "parts": [
+   { "name": "Large cones", "text": "Take the sand out of the mud." },
+   { "name": "Small cones", "text": "Take out the silt, which is finer. Sand would plug them, so they come second." },
+   { "name": "Tips", "text": "Here the solids spray out. A lever makes the openings wider or narrower." },
+   { "name": "Feed pumps", "text": "Give the cones the steady push they need." }
+  ],
+  "connects": {
+   "hs-shaker": "Take over the mud after the shale shaker",
+   "hs-centrifuge": "Leave only the finest rock for the centrifuge",
+   "hs-mud-tanks": "Take mud from one compartment of the tanks and return it to the next"
+  },
+  "synonyms": ["hydrocyclone", "hydrocyclones", "desander", "desanders", "desilter", "desilters", "cone", "cones", "cyclone", "cyclones", "mud cleaner", "solids removal"]
+ },
+ "hs-centrifuge": {
+  "label": "Centrifuge",
+  "title": "Centrifuge",
+  "what": "A lying drum, called the bowl, that spins very fast under a white cover. Inside it a screw turns at a slightly different speed.",
+  "purpose": "Takes out the finest rock, which the cones cannot catch. The rock is pressed against the wall of the bowl, the screw pushes it out into a chute, and the mud runs back into the tank. This is the last stage of cleaning.",
+  "who": "The mud engineer decides when it runs. A mechanic looks after its bearings and belts.",
+  "parts": [
+   { "name": "Bowl", "text": "Spins under the cover. Nobody opens the cover while it turns." },
+   { "name": "Screw", "text": "Moves the settled rock to the end of the bowl." },
+   { "name": "Feed line", "text": "Lets mud into the bowl once it is up to speed." },
+   { "name": "Chute", "text": "The damp paste slides down it into the bin." }
+  ],
+  "connects": {
+   "hs-hydrocyclones": "Cleans the mud after the desander and the desilter",
+   "hs-mud-tanks": "Returns the mud to the tanks"
+  },
+  "synonyms": ["centrifuge", "centrifuges", "decanter", "decanting centrifuge", "bowl", "fine solids", "barite recovery"]
  },
  "hs-cuttings": {
   "label": "Cuttings bins",

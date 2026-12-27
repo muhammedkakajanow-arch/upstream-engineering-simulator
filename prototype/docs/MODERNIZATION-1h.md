@@ -785,3 +785,72 @@ New card "Iron roughneck" on land and on the jack-up, with a clue for the game a
 | Slow picture | With twice the pixels and software graphics (one or two pictures a second) the block cannot be stopped in time and the lesson does not end. With about four pictures a second it does. A phone has to show how it feels |
 | Add-on (the game) | 173 passed; the game still adds 1474.0 kB and nothing of it is in the normal build |
 | Size | web build 41.02 → 41.34 MB |
+
+## 17. 1h.7b — solids control: desander, desilter, centrifuge
+
+**What was there.** The shaker was the only machine that took anything out of the mud. Its card said that desander, desilter and centrifuge follow; they did not exist.
+
+**What it is now.** The whole way of cleaning on the land rig, each machine for finer solids than the one before it:
+
+| Machine | Where | What moves and shows |
+|---|---|---|
+| Desander (two large cones) and desilter (row of small cones) | in a frame on the last mud tank, next to the shaker | two pumps, levers that open and close the outlets, two gauges, the spray under every cone, solids running down the chute into a new bin |
+| Centrifuge | on the first tank, on a stand | bowl, belt and gearbox turn, valve of the feed, paste in the chute |
+| Panel of the cones, panel of the centrifuge | at the machine | buttons for start, stop and wash; lamps, gauges for head, speed and load |
+
+**The picture tells what is wrong.** A cone in good order throws the solids out as a wide spray. When more solids come than the outlet lets through, they leave as a rope: the cone cleans badly and plugs after a while. When the outlet is too wide, good mud is lost with the solids. All three can be seen under the cones and heard.
+
+**The machines depend on each other.** This is the point of the exercise:
+
+- While there is much sand in the mud, it plugs the small cones. So the desander goes first.
+- While there is much silt, it overloads the centrifuge, which then closes its feed by itself.
+- The feed is locked until the bowl is at speed. Who stops a full bowl has to wash it before it turns again.
+
+**Lessons**
+
+| Lesson | Kind |
+|---|---|
+| How the mud gets cleaner | shown |
+| Bring the machines on line · Stop in the right order | step by step |
+| Try everything | free practice |
+| The mud stays dirty | self-check with one of four faults to find: the desander stands, an outlet is too narrow, cones are plugged, the feed is shut |
+
+**By hand at two places.** The cones and the centrifuge stand at the two ends of the tanks. The way on foot leads over the decks and around the shaker, about thirty meters. A button leads from one to the other, and the learner stands in front of the panel there. Buttons for washing are offered only when there is something to wash.
+
+**Outside the exercise** both machines run while mud comes back from the well and stop when it does not.
+
+**What was reused.** Training frame, state machine helpers, panels, hands, sounds, equipment loader and card system. New in the program are `src/ops/modules/solids.js` (pure logic) and `src/scene/solidsFlow.js` (spray, chutes, paste). There is one new ability of the hands: a lesson may have two places.
+
+**Equipment**
+
+| Model | Triangles | Size |
+|---|---|---|
+| `hydrocyclones` | 11,920 | 489 kB |
+| `centrifuge` | 6,112 | 269 kB |
+| `cone_panel` | 2,656 | 126 kB |
+| `bowl_panel` | 2,148 | 107 kB |
+
+They are loaded with the other detailed machines after the start, not before it. Two simple stand-ins are part of the rig model for the view from far away. New cards "Hydrocyclones" and "Centrifuge", a stop in the mud tour, clues for the game, words for the search. The mud engineer now stands at the cones with the clipboard.
+
+**Not done here**
+
+- Shaker, valves between the tanks and mixing hopper still have no place to work them by hand: 1h.7b2.
+- On the jack-up there are no such machines yet.
+- Shares and times are chosen for teaching the relations; everything goes many times faster than on a rig. No cut points, no pressures, no speeds of real machines, and no working instruction. ILLUSTRATIVE (Class C).
+
+![Frame with the cones on the last tank, wide spray, the rope when the outlet is too narrow, centrifuge, paste in the chute, panel](modern-1h/1h7b-solids.jpg)
+![By hand on a phone, at both places](modern-1h/1h7b-phone.jpg)
+
+**Checked.** By programs, not on a phone.
+
+| Check | Result |
+|---|---|
+| `npm test` | 1851 passed in 61 files |
+| `check_panels.cjs` (new): phone Russian, desktop English | 43 checks in 2 runs, all passed: both guided lessons done with the buttons of the hands, the way between the two places, free practice |
+| `check_training.cjs`: phone, desktop | 98 checks in 2 runs, all passed: every lesson of all nine machines played to its end |
+| `check_crew.cjs`: phone Russian, desktop English | One real fault was found. Beside the cones there is now somebody to talk to and a machine to work: both offers lay on each other, and the key G began the exercise instead of the talk. Now they stand one above the other, G is for the talk, H for the machine, and both keys are written on the buttons. Then 160 checks in 2 runs, all passed |
+| `check_explore.cjs`: phone, desktop | Stopped in the first round, because the script counted on twelve stops of the mud tour and there is one more now. It reads the number from the page now; 92 checks in 2 runs passed |
+| `check_carry.cjs` | One of 28 checks failed while three browsers were running (the hook was out of the picture when the script looked). Run again: all 28 passed |
+| Everything else in a browser | 834 checks in 17 runs, all passed: loads, ladders, doors, desk, hands on the pump, voice, environments, traffic, sea, start, geology, languages |
+| Add-on (the game) | 173 passed; the game still adds 1474.0 kB and nothing of it is in the normal build |
+| Size | web build 41.34 → 42.48 MB |

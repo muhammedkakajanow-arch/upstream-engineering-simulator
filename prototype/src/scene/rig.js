@@ -54,6 +54,7 @@ import { createEquipment, EQUIPMENT } from './equipment.js';
 import { createHoist } from './hoist.js';
 import { createMudFlow } from './mudFlow.js';
 import { createMachineDrive } from './machineDrive.js';
+import { createSolidsAtWork } from './solidsFlow.js';
 import { createOpsView } from './opsView.js';
 import { OPS_VIEWS } from './opsBinding.js';
 import { createHandBinding } from './handBinding.js';
@@ -79,7 +80,7 @@ export function createOnshoreWorld(shell, { files, tracker }) {
   let ops = null; // a training lesson shown on them (./opsView.js)
   let opsState = null; // { moves, effects } of that lesson
   let layout = null;
-  let hoist = null, flow = null, machines = null; // ropes and pipe, markers, moving parts of the machines
+  let hoist = null, flow = null, machines = null, cleaning = null; // ropes and pipe, markers, moving parts of the machines, what the cones throw out
   const wireMat = new THREE.MeshStandardMaterial({ color: 0x3a3b3d, metalness: 0.9, roughness: 0.45 });
   const moving = { rotary: [], shaker: [], gate: [] };
   let doorways = null; // the doors one opens by hand (1h.5)
@@ -141,6 +142,7 @@ export function createOnshoreWorld(shell, { files, tracker }) {
       ops = createOpsView({ parent: rig, equipment, setStage, desk: () => site.console && site.console.desk });
       hoist = createHoist({ parent: rig, layout, wireMat });
       machines = createMachineDrive(equipment);
+      cleaning = createSolidsAtWork(equipment, rig);
       buildFlow();
       site.console = createConsole(layout.screens || [], layout.floorY + 0.77); // screens of the driller's cabin (1d.7)
       rig.add(site.console.group);
@@ -362,6 +364,7 @@ export function createOnshoreWorld(shell, { files, tracker }) {
     const g = governor.now, c = tier.closeups;
     equipment.select(camera.position, { count: Math.ceil(c.count * g.closeups), dist: c.dist }, dt);
     machines.update(view, dt, { flowFrac, blockY: topDrive.position.y, clock, hoisting, owns: (key) => Boolean(ops && ops.owns(key)) });
+    cleaning.update(machines.spin.clean > 0.5, dt, ops ? ops.running === 'solids' : false);
   }
 
   let blockPhase = 0;

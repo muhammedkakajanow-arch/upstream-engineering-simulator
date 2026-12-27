@@ -670,8 +670,8 @@ def build_mast(a):
     caged_run(tuple(P0.lerp(P1, 2.4 / MAST_H)), tuple(P0.lerp(P1, 1 - 0.2 / MAST_H)), (-1, 0, 0))
 
 
-def build_tank(a, cx, cz, agitators=(-2.75, 2.75), suction_x=None, gaps=()):
-    """gaps: openings [(from x, to x)] of the rail on the side of the rig (-z)."""
+def build_tank(a, cx, cz, agitators=(-2.75, 2.75), suction_x=None, gaps=(), chutes=()):
+    """gaps: openings [(from x, to x)] of the rail on the side of the rig (-z); chutes: those on the other side."""
     L, W = 11.0, 3.0
     for s in (-1, 1):
         box(a, 'Paint_Dark', (cx, 0.15, cz + s * 1.2), (L, 0.3, 0.3))
@@ -684,10 +684,10 @@ def build_tank(a, cx, cz, agitators=(-2.75, 2.75), suction_x=None, gaps=()):
         box(a, 'Paint_Green', (cx, 2.6, cz + s * (W / 2 + 0.06)), (L, 0.15, 0.14))
         box(a, 'Paint_Green', (cx + s * (L / 2 + 0.05), 1.5, cz), (0.1, 2.3, W))
     box(a, 'Grating', (cx, 2.74, cz), (L, 0.06, W))
-    rail(a, (cx - L / 2, 2.77, cz + 1.42), (cx + L / 2, 2.77, cz + 1.42))
-    ends = [cx - L / 2] + [x for g in gaps for x in g] + [cx + L / 2]
-    for x0, x1 in zip(ends[::2], ends[1::2]):
-        rail(a, (x0, 2.77, cz - 1.42), (x1, 2.77, cz - 1.42))
+    for s, open_at in ((1, chutes), (-1, gaps)):
+        ends = [cx - L / 2] + [x for g in open_at for x in g] + [cx + L / 2]
+        for x0, x1 in zip(ends[::2], ends[1::2]):
+            rail(a, (x0, 2.77, cz + s * 1.42), (x1, 2.77, cz + s * 1.42))
     for ax in agitators:
         x = cx + ax
         F = 'far_agitators'
@@ -708,6 +708,53 @@ def build_shaker(a, cx, cz):
         cyl(a, 'Paint_Dark', (cx + s * 1.1, y + 1.25, cz + 0.2), 0.22, 0.4, axis='x', seg=16, node='shaker_deck')
     beam(a, 'Grating', (cx, y + 0.75, cz - 0.95), (cx, y + 1.05, cz + 1.35), 1.6, 0.04, up=(0, 1, 0), node='shaker_deck')  # vibrates at runtime (1b.4)
     box(a, 'Paint_Grey', (cx, y + 1.5, cz - 1.15), (1.8, 0.75, 0.6), bevel=0.03)  # header box / possum belly
+
+
+def build_cones(a):
+    """Simple twin of equipment/hydrocyclones.glb (build_equipment_d.py), 1h.7b."""
+    d, row = 2.77, 14.98
+    for x in (3.32, 5.36):
+        for z in (14.70, 15.34):
+            box(a, 'Paint_Grey', (x, d + 1.36, z), (0.08, 2.72, 0.08))
+        beam(a, 'Paint_Grey', (x, d + 2.68, 14.70), (x, d + 2.68, 15.34), 0.07)
+    for y, z in ((1.08, 14.70), (2.68, 14.70), (2.68, 15.34)):
+        beam(a, 'Paint_Grey', (3.32, d + y, z), (5.36, d + y, z), 0.07)
+    box(a, 'Paint_Grey', (4.34, d + 1.29, row), (1.94, 0.2, 0.4))
+    for x, r, low, high, mat in [(x, 0.125, 0.6, 0.24, 'Paint_Green') for x in (3.60, 3.98)] + [(4.32 + 0.145 * k, 0.056, 0.42, 0.13, 'Paint_White') for k in range(7)]:
+        cyl(a, mat, (x, d + 1.58 + low / 2, row), r * 0.33, low, seg=8, r2=r)
+        cyl(a, mat, (x, d + 1.58 + low + high / 2, row), r, high, seg=8)
+    for x0, x1, y, r in ((3.2, 4.12, 2.55, 0.085), (4.28, 5.48, 2.34, 0.065)):
+        end = x0 if x0 < 3.5 else x1
+        rod(a, 'Line_Return', (x0, d + y, 15.25), (x1, d + y, 15.25), r, 8)
+        rod(a, 'Line_Return', (end, d, 15.25), (end, d + y, 15.25), r, 8)
+    for x in (3.72, 4.86):
+        box(a, 'Paint_Blue', (x, d + 0.32, 15.05), (0.12, 0.44, 0.36))
+        cyl(a, 'Paint_Blue', (x + 0.53, d + 0.36, 15.05), 0.14, 0.46, axis='x', seg=10)
+        rod(a, 'Paint_Blue', (x, d + 0.5, 15.0), (x, d + 2.2, 15.25), 0.055, 8)
+    beam(a, 'Paint_Grey', (5.12, d + 1.2, 15.14), (5.32, 1.78, 17.22), 0.36, 0.1)
+    box(a, 'Paint_Dark', (4.32, d + 0.95, 14.55), (0.62, 0.2, 0.2))
+
+
+def build_centrifuge(a):
+    """Simple twin of equipment/centrifuge.glb (build_equipment_d.py), 1h.7b."""
+    d, y, z, x0, x1 = 2.77, 2.77 + 1.76, 14.22, -21.46, -19.36
+    for x in (x0 - 0.05, x1 + 0.55):
+        for s in (-1, 1):
+            box(a, 'Paint_Grey', (x, d + 0.6, z + s * 0.4), (0.1, 1.2, 0.1))
+    for s in (-1, 1):
+        box(a, 'Paint_Grey', ((x0 + x1) / 2 + 0.26, d + 1.24, z + s * 0.4), (x1 - x0 + 0.92, 0.16, 0.1))
+    box(a, 'Paint_Blue', ((x0 + x1) / 2 + 0.26, d + 1.43, z), (x1 - x0 + 0.92, 0.14, 0.92))
+    cyl(a, 'Paint_White', ((x0 + x1) / 2, y, z), 0.31, x1 - x0, axis='x', seg=16)
+    for x in (x0 - 0.13, x1 + 0.13):
+        box(a, 'Paint_Blue', (x, y - 0.1, z), (0.16, 0.5, 0.36))
+    cyl(a, 'Paint_Yellow', (x1 + 0.48, y, z), 0.235, 0.46, axis='x', seg=12)
+    cyl(a, 'Paint_Blue', (x1 - 0.13, y + 0.62, z), 0.17, 0.6, axis='x', seg=12)
+    box(a, 'Paint_Blue', (x1 - 0.16, y + 0.2, z), (0.45, 0.42, 0.5))
+    rod(a, 'Line_Return', (-21.92, d, z), (-21.92, y, z), 0.045, 8)
+    rod(a, 'Line_Return', (x1 - 0.3, d, z), (x1 - 0.3, d + 1.3, z), 0.085, 8)
+    beam(a, 'Paint_Grey', (-21.1, d + 1.04, 14.2), (-21.1, d + 0.42, 15.78), 0.42, 0.1)
+    beam(a, 'Paint_Grey', (-21.1, d + 0.42, 15.78), (-21.1, 1.72, 16.75), 0.42, 0.1)
+    box(a, 'Paint_Dark', (-20.4, d + 1.0, 13.65), (0.4, 0.22, 0.2))
 
 
 def build_pump(a, n, px, pz):
@@ -803,7 +850,11 @@ def build_site(a):
     # mud system
     for cx in (3.0, -8.75, -20.5):
         build_tank(a, cx, 14.0, gaps=BYPASS if cx == 3.0 else (), agitators=((2.75,) if cx == 3.0 else (-2.75, 2.75)),
-                   suction_x=None if cx == 3.0 else cx + 3.0)
+                   suction_x=None if cx == 3.0 else cx + 3.0, chutes=CHUTES.get(cx, ()))
+    with far(a, 'far_cones'):
+        build_cones(a)
+    with far(a, 'far_centrifuge'):
+        build_centrifuge(a)
     with far(a, 'far_shaker'):
         build_shaker(a, 0.5, 14.1)
     for n, px in ((1, -14.0), (2, -4.0)):
@@ -838,6 +889,8 @@ def build_site(a):
 # ------------------------------------------------------- access completion (1b.1c)
 # openings of the rail of tank 1 on both sides of the shaker: ends of the way around it
 BYPASS = ((-1.95, -0.75), (1.72, 2.75))
+# openings of the rail on the other side, by the middle of the tank: chutes of the cones and of the centrifuge (1h.7b)
+CHUTES = {3.0: ((4.94, 5.36),), -20.5: ((-21.33, -20.87),)}
 
 
 def build_access(a):

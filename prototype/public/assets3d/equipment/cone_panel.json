@@ -1,0 +1,41 @@
+{
+ "schema": "use.equipment/1",
+ "class": "C (illustrative)",
+ "model": "Panel of the desander and the desilter",
+ "file": "cone_panel.glb",
+ "units": "m",
+ "bounds": [[3.995, 2.769, 14.429], [4.645, 3.874, 14.705]],
+ "places": [
+  {"offset": [0.0, 0.0, 0.0], "replaces": [], "at": [4.32, 3.32, 14.57]}
+ ],
+ "moves": {
+  "start1": {"kind": "slide", "axis": [0.0, -0.722, 0.6919], "range": [0.0, 0.009], "rest": 0.0, "nodes": ["move_start1__Button_Green"]},
+  "stop1": {"kind": "slide", "axis": [0.0, -0.722, 0.6919], "range": [0.0, 0.009], "rest": 0.0, "nodes": ["move_stop1__Paint_Red"]},
+  "wash1": {"kind": "slide", "axis": [0.0, -0.722, 0.6919], "range": [0.0, 0.009], "rest": 0.0, "nodes": ["move_wash1__Paint_Blue"]},
+  "head1": {"kind": "needle", "axis": [0.0, -0.722, 0.6919], "range": [0.0, 4.7124], "rest": 0.0, "nodes": ["move_head1__Rubber"]},
+  "lamp1": {"kind": "lamp", "axis": [0.0, 0.722, -0.6919], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp1__Button_Green"]},
+  "start2": {"kind": "slide", "axis": [0.0, -0.722, 0.6919], "range": [0.0, 0.009], "rest": 0.0, "nodes": ["move_start2__Button_Green"]},
+  "stop2": {"kind": "slide", "axis": [0.0, -0.722, 0.6919], "range": [0.0, 0.009], "rest": 0.0, "nodes": ["move_stop2__Paint_Red"]},
+  "wash2": {"kind": "slide", "axis": [0.0, -0.722, 0.6919], "range": [0.0, 0.009], "rest": 0.0, "nodes": ["move_wash2__Paint_Blue"]},
+  "head2": {"kind": "needle", "axis": [0.0, -0.722, 0.6919], "range": [0.0, 4.7124], "rest": 0.0, "nodes": ["move_head2__Rubber"]},
+  "lamp2": {"kind": "lamp", "axis": [0.0, 0.722, -0.6919], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp2__Button_Green"]},
+  "lamp_plug": {"kind": "lamp", "axis": [0.0, 0.722, -0.6919], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp_plug__Paint_Yellow"]}
+ },
+ "groups": {},
+ "anchors": {
+  "start1": [4.25, 3.716, 14.438],
+  "stop1": [4.165, 3.716, 14.438],
+  "wash1": [4.08, 3.716, 14.438],
+  "head1": [4.135, 3.807, 14.533],
+  "start2": [4.56, 3.716, 14.438],
+  "stop2": [4.475, 3.716, 14.438],
+  "wash2": [4.39, 3.716, 14.438],
+  "head2": [4.445, 3.807, 14.533]
+ },
+ "view": {
+  "az": 3.141592653589793,
+  "el": 0.6,
+  "dist": 1.1,
+  "target": [4.32, 3.32, 14.57]
+ }
+}
