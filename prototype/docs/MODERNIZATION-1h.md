@@ -658,3 +658,47 @@ The add-on (OUTBREAK) keeps the open leaves of the platform's model as they were
 | Everything else in a browser | 586 checks in 20 runs, all passed: machines, desk, radio and control unit, doors, ladders, voice, sea, exercises, start, geology, languages, traffic. `check_traffic.cjs` counted three loads on the platform; it now also expects the two things one can carry |
 | Add-on (the game) | 173 passed; the game still adds 1474.0 kB and nothing of it is in the normal build |
 | Size | web build 40.96 → 41.00 MB, no new model or picture file |
+
+## 15. 1h.5e — the crew among themselves
+
+**What was there.** Everybody worked alone. A round was walked without a stop, and nobody looked at anybody but the player.
+
+**What it is now**
+
+- **Two talk.** They turn to each other and take turns: one speaks with lips and hands, the other listens and nods now and then. Then both go back to work. Nothing is said aloud and nothing is written, because it is not meant for the player.
+- **A helper hands over a spanner.** The mechanic gives the spanner back, the helper kneels down at the open toolbox, puts it in, takes another one and hands it over. For a moment both have a hand on the shaft.
+- **Stops on a round.** Whoever walks a round stops to look at something, to write or to use the radio, and walks on. The electrician on land carries a toolbox and puts it down meanwhile.
+- **Somebody carries.** On the deck of the jack-up a box goes from one end to the other in both hands, and on the next round back.
+
+| Place | Two who talk | Hands over | Stops on a round |
+|---|---|---|---|
+| Land | shaker hand and mud engineer | helper to the mechanic at mud pump 1 | toolpusher, electrician with the toolbox, somebody in the camp who stops for a chat |
+| Jack-up | two slingers at the containers | helper to the mechanic in the pump room | roustabout with the box, toolpusher |
+| Platform | two operators in the control room | helper to the mechanic on the process deck | operator on the round |
+
+Three people are new, one helper on each installation, and with them the job "Roustabout" in the catalogue, in English and Russian. One slinger of the jack-up became a roustabout. Three people stand a few steps from where they stood, so that a talk is possible.
+
+**With the player.** One can speak to anybody in the middle of it. The other one of the two goes back to work, and so does the first when the talk is over. The button "Talk" is not offered while a spanner changes hands. What the crew carries is not offered to the player.
+
+**What was reused.** Lifting and carrying of 1h.5d, poses and reaching of 1h.5a, routes and solid bodies of 1h.1. New is one file, `src/people/company.js`: the plan of each installation and who does what when, without a picture and without touching a machine. `test/company.test.js` and `tools/check_crew.cjs` check it.
+
+**Found and mended on the way.** Somebody on a round could turn round on the spot faster than a person does; there is a limit now. A stop could be missed by a rounding error; the test walks many rounds and counts the stops.
+
+**Cost.** Four things of the crew, 1712 triangles and four draw calls if all of them were near. Three more people, but the number of people with a skeleton at once is limited by the tier as before. Two new looks: `people.bin` 393.0 → 395.9 kB, relief picture 60.7 → 61.4 kB.
+
+![Spanner, toolbox, box on deck, platform, control room, slingers](modern-1h/1h5e-crew.jpg)
+![Phone](modern-1h/1h5e-phone.jpg)
+
+**Not done here:** nobody of the crew walks through a door or climbs a ladder. The tier `minimal` has no skeletons: there the simple figures turn to each other, and the spanner is not seen. The movements are chosen for a believable picture. They are no work instruction, no duty list and no rule for lifting. ILLUSTRATIVE (Class C).
+
+**Checked.** By programs, not on a phone.
+
+| Check | Result |
+|---|---|
+| `npm test` | 1748 passed in 58 files |
+| `check_crew.cjs`: phone Russian, desktop English | 154 checks in 2 runs, all passed. In a first round the line "the bodies talk, too" failed three times in each run: the script asked for a value that does not exist. It is corrected |
+| `check_loads.cjs`: phone Russian, desktop English on the tier `minimal` | 420 checks in 2 runs. One failed: the script took a person who was just looking at a colleague for one at work. Corrected, and that thing passed when it was run again |
+| `check_ladders.cjs` | 47 checks passed after a correction: somebody on a round may now come by and offer a talk where the script expected no offer at all |
+| Everything else in a browser | 539 checks in 19 runs, all passed: machines, desk, radio and control unit, doors, voice, sea, exercises, start, geology, languages, traffic |
+| Add-on (the game) | 173 passed; the game still adds 1474.0 kB and nothing of it is in the normal build |
+| Size | web build 41.00 → 41.02 MB |

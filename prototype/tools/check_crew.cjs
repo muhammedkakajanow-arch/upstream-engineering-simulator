@@ -81,7 +81,7 @@ const ok = (name, cond, info) => { if (!cond) failed += 1; console.log((cond ? '
       await shot('talk');
       const q = await ev((k) => window.__crew.talk[k], i);
       ok(say('never both at once, and they look at each other'), q.both === 0 && q.off < 0.2, q);
-      if (tier !== 'minimal') ok(say('the bodies talk, too'), await wait(([x, y]) => window.__USE_APP.scene.bodies.some((f) => (f.id === x || f.id === y) && f.talk), 60000, [two.a, two.b]), await ev(() => window.__USE_APP.scene.bodies));
+      if (tier !== 'minimal') ok(say('the bodies talk, too'), await wait(([x, y]) => window.__USE_APP.scene.bodies.some((f) => (f.id === x || f.id === y) && f.pose === 'talk'), 60000, [two.a, two.b]), await ev(() => window.__USE_APP.scene.bodies));
 
       // the player speaks to one of them in the middle of it
       ok(say('one can stand before the one'), (await before(b, 1.15, Math.atan2(mid[0] - b[0], mid[2] - b[2]) + 1.2)) !== null, b);
