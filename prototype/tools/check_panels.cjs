@@ -11,6 +11,8 @@ const LESSONS = [
   ['shaker', 'hs-shaker', 'setUp', ['screen_fine', 'start', 'feed', 'angle'], 0],
   ['closing', 'hs-bop-accumulator', 'ready', ['bank', 'electric', 'air', 'lever_pipe', 'cover'], 0],
   ['closing', 'hs-bop-accumulator', 'dark', ['electric', 'air', 'lever_annular', 'lever_pipe'], 0],
+  ['manifold', 'hs-choke-manifold', 'lineUp', ['valve6', 'valve4', 'valve5', 'valve8', 'valve7', 'narrower'], 1],
+  ['manifold', 'hs-choke-manifold', 'swap', ['wider', 'choke_hand', 'valve3', 'valve1', 'valve2', 'valve5', 'valve4', 'valve6'], 2],
 ].filter((x) => !process.env.PART || process.env.PART === x[0]);
 const FREE = {
   solids: { item: 'hs-hydrocyclones', steps: [['start1', '', 'pump1', true], ['lever1', '+', 'apexStep1', 2], ['start1', '', 'pump1', true], ['stop1', '', 'pump1', false], ['place1'], ['start', '', 'motor', true], ['feed_valve', '', 'feed', false], ['place0'], ['start2', '', 'pump2', true]] },
@@ -18,6 +20,7 @@ const FREE = {
   shaker: { item: 'hs-shaker', steps: [['screen_fine', '', 'screen', 'fine'], ['start', '', 'motor', true], ['feed', '+', 'feedStep', 1], ['angle', '−', 'tiltStep', 0], ['stop', '', 'motor', false]] },
   // the lever under the cover gives way only when the cover is up; the empty hole of the free practice takes the blind rams
   closing: { item: 'hs-bop-accumulator', steps: [['cover', '', 'cover', false], ['lever_blind', '▶', 'blindRamsLever', 1], ['lever_annular', '▶', 'annularLever', 1], ['electric', '', 'electric', false], ['bank', '', 'bank', false], ['bank', '', 'bank', true], ['lever_blind', '◀', 'blindRamsLever', -1], ['cover', '', 'cover', true]] },
+  manifold: { item: 'hs-choke-manifold', steps: [['valve3', '', 'open3', true], ['choke_hand', '+', 'handStep', 3], ['valve8', '', 'open8', true], ['place1'], ['valve6', '', 'open6', false], ['place2'], ['valve9', '', 'open9', true], ['place1'], ['place0'], ['place3'], ['narrower', '', 'farStep', 1]] },
 };
 let failed = 0;
 const ok = (name, cond, info) => { if (!cond) failed += 1; console.log((cond ? 'ok   ' : 'FAIL ') + name + (cond ? '' : '  ' + JSON.stringify(info))); };
@@ -91,7 +94,8 @@ const ok = (name, cond, info) => { if (!cond) failed += 1; console.log((cond ? '
         await shot('at-' + id);
         continue;
       }
-      await ev(([x, w]) => { const T = window.__USE_APP.explore.training; if (!document.querySelector(`#handBar [data-hand="${x}"]${w ? `[data-way="${w}"]` : ''}`)) T.hands.use(x, Boolean(w)); }, [id, way]);
+      // a hand that is still on its way back refuses the next work: ask again until it is free
+      await wait(([x, w]) => { const T = window.__USE_APP.explore.training; return Boolean(document.querySelector(`#handBar [data-hand="${x}"]${w ? `[data-way="${w}"]` : ''}`)) || T.hands.use(x, Boolean(w)); }, 25000, [id, way]);
       await wait(([x, w]) => !window.__USE_APP.explore.training.hands.busy && document.querySelector(`#handBar [data-hand="${x}"]${w ? `[data-way="${w}"]` : ''}`), 15000, [id, way]);
       if ((await machine(field)) !== want) { await press(id, way); await p.waitForTimeout(400); await free(); }
       await shot('free-' + id);

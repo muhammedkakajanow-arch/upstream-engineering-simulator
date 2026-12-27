@@ -1,0 +1,31 @@
+{
+ "schema": "use.equipment/1",
+ "class": "C (illustrative)",
+ "model": "Panel of the remote choke on the drill floor",
+ "file": "choke_panel.glb",
+ "units": "m",
+ "bounds": [[-3.203, 7.0, 5.755], [-2.901, 8.165, 6.245]],
+ "places": [
+  {"offset": [0.0, 0.0, 0.0], "replaces": [], "at": [-3.05, 7.58, 6.0]}
+ ],
+ "moves": {
+  "before": {"kind": "needle", "axis": [-0.6919, -0.722, 0.0], "range": [0.0, 4.7124], "rest": 0.0, "nodes": ["move_before__Rubber"]},
+  "position": {"kind": "needle", "axis": [-0.6919, -0.722, 0.0], "range": [0.0, 4.7124], "rest": 0.0, "nodes": ["move_position__Rubber"]},
+  "lamp_end": {"kind": "lamp", "axis": [0.6919, 0.722, 0.0], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp_end__Paint_Red"]},
+  "narrower": {"kind": "slide", "axis": [-0.6919, -0.722, 0.0], "range": [0.0, 0.009], "rest": 0.0, "nodes": ["move_narrower__Button_Green"]},
+  "wider": {"kind": "slide", "axis": [-0.6919, -0.722, 0.0], "range": [0.0, 0.009], "rest": 0.0, "nodes": ["move_wider__Button_Green"]}
+ },
+ "groups": {},
+ "anchors": {
+  "before": [-3.022, 8.07, 6.105],
+  "position": [-3.035, 8.082, 5.89],
+  "narrower": [-2.91, 7.948, 5.94],
+  "wider": [-2.91, 7.948, 5.84]
+ },
+ "view": {
+  "az": 1.5707963267948966,
+  "el": 0.55,
+  "dist": 2.2,
+  "target": [-3.05, 7.58, 6.0]
+ }
+}

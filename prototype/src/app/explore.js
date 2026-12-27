@@ -1037,6 +1037,8 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
       else f.left = Math.max(f.left, r.right);
     }
     if (dock && !sh) f.bottom = Math.min(f.bottom, dock.top);
+    const aside = training.aside();
+    if (aside) f.top = Math.max(f.top, aside.bottom);
     if (document.body.dataset.step === 'home') { // the start screen keeps the site visible beside its text
       if (W > 700) f.left = W * 0.46; else f.bottom = H * 0.42;
     }

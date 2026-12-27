@@ -34,6 +34,7 @@ PLACES = {  # name: [(offset, replaced node groups)]
     'centrifuge': [(HERE, ['far_centrifuge'])],
     'cone_panel': [(HERE, [])],
     'bowl_panel': [(HERE, [])],
+    'choke_panel': [(HERE, [])],
     'pit_panel': [(HERE, [])],
     'shaker_panel': [(HERE, [])],
     'choke_manifold': [(HERE, ['far_choke'])],

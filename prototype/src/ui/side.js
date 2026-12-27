@@ -1,5 +1,5 @@
 // A small drawing beside the 3D picture of a lesson for what the picture cannot show (ROADMAP 1h.3b, 1h.7c). A tap makes
-// it larger. What is on it: ./jackupSide.js, ./stackSide.js.
+// it larger. What is on it: ./jackupSide.js, ./stackSide.js, ./manifoldSide.js.
 const NS = 'http://www.w3.org/2000/svg';
 
 /** view: { x, top, w, h } of the drawing, y upwards. Gives back { el, svg, make(name, attributes, parent), place }. */

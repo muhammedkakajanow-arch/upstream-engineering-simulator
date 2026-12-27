@@ -114,6 +114,7 @@ describe('guided', () => {
       ['shaker', 'setUp', ['fitFine', 'motorOn', 'feedUp', 'feedUp', 'feedUp', 20], 'tiltDown', 'lowerFull'], ['shaker', 'setUp', ['fitFine', 'motorOn', 'tiltDown', 'feedUp', 'feedUp', 'feedUp', 20], 'feedUp', 'feedOver'],
       ['solids', 'chain', [], 'desilterOn', 'sandFirst'], ['solids', 'stop', [], 'desanderOff', 'stopOrder'], ['solids', 'chain', ['bowlOn', 9], 'feedOn', 'siltFirst'], ['solids', 'stop', ['feedOff', 1], 'bowlOff', 'stopFull'],
       ['closing', 'dark', [], 'bankShut', 'shutAway'], ['closing', 'dark', [], 'coverUp', 'coverForNothing'],
+      ['manifold', 'swap', [], 'shut5', 'lastWay'], ['manifold', 'swap', [], 'open9', 'mudToFlare'], ['manifold', 'swap', ['open7'], 'open8', 'pastChokes'],
       ['hoist', 'raiseLower', [['lever', 1]], 'releaseBrake', 'releaseLever'], ['hoist', 'raiseLower', ['releaseBrake', ['lever', 1], 2], 'setBrake', 'brakeMoving'], ['hoist', 'raiseLower', ['releaseBrake', ['lever', 1], 18], ['lever', 2], 'fastAtTop'],
       ['crane', 'carry', [['hoist', 1], 5], ['slew', 1], 'crossLow'], ['crane', 'carry', ['goFast'], ['hoist', 1], 'liftFast'], ['crane', 'carry', [['hoist', 1], 5, ['hoist', 0], 'goFast', 1], ['hoist', -1], 'lowerFast'],
       ['crane', 'carry', [['hoist', 1], 5, ['hoist', 0], 'goFast', 1, ['slew', 1], 1.1, 'halt', 0.4, 'goSlow'], ['hoist', -1], 'lowerSwinging'],
@@ -171,6 +172,7 @@ describe('practice', () => {
     hoist: [['lever', 1], 1, ['lever', 0], 'releaseBrake', 1, ['lever', 1], 4, 'setBrake', 1, ['lever', 0], 'releaseBrake', 1, ['lever', 2], 14, ['lever', -2], 14, ['lever', 0], 1, 'connect', ['lever', 1], 5, ['lever', 0]],
     bop: ['closeAnnular', 3, 'openAnnular', 3, 'closePipeRams', 3, 'openPipeRams', 3, ['setHole', 'collar'], 'closeAnnular', 3, 'openAnnular', 3, ['setHole', 'empty'], 'closePipeRams', 3, 'openPipeRams', 3, 'closeBlindRams', 3, 'openBlindRams', 3, 'closeAnnular', 3],
     closing: ['coverUp', ['setAnnular', 1], 4, ['setPipeRams', 1], 3, ['setBlindRams', 1], 4, ['setAnnular', 0], 40, 'electricOff', 'airOff', 'bankShut', ['setAnnular', -1], 12],
+    manifold: ['farNarrower', 4, 'farWider', 40, 'open3', 'open1', 'open2', 3, 'shut5', 'shut4', 3, 'open7', 'open8', 3, 'shut8', 'shut2', 3],
     crane: ['goFast', ['slew', 1], 6, ['slew', 0], 20, 'goSlow', ['slew', -1], 50, ['boom', 1], 14, ['boom', 1], 2.2, ['boom', 0], 1, ['hoist', -1], 28, 'callIn', 7, 'attach', 'sendAway', 7, ['hoist', 1], 4, ['slew', 1], 63, ['hoist', -1], 8, ['hoist', 1], 8, ['boom', -1], 30, ['hoist', -1], 45],
     jackup: ['goFast', ['tow', -1], 12, 'goSlow', ['tow', -1], 16, ['jack', 1], 42, ['jack', 1], 9, 'fill', 9, 'drain', 6, ['jack', -1], 14, ['jack', 1], 20, ['reach', 1], 39],
     connection: ['closeElevator', 'releaseBrake', 1, ['lever', -1], 25, ['lever', 0], 1, 'openElevator', ['lever', 1], 19.7, ['lever', 0], 1, 'linksOut', 6, ['lever', 1], 1.5, ['lever', 0], 1, ['lever', -1], 1.5, ['lever', 0], 5, 'closeElevator',
@@ -254,6 +256,17 @@ const solve = {
     if (!c.bowl) ok(t, 'bowlOn');
     if (!t.view.feed) { expect(until(t, (v) => v.bowl >= 0.9)).toBe(true); ok(t, 'feedOn'); }
     expect(until(t, (v) => v.clean && v.calm >= 3, 200)).toBe(true);
+    handIn(t);
+  },
+  'manifold/trace'(t) {
+    const on = (n) => t.view['open' + n], left = t.view.out, high = t.view.before; // what the wheels and the gauges show
+    if (on(7) && on(8)) { answer(t, 'pastChoke'); ok(t, 'shut8'); } else if (!on(6)) { answer(t, 'deadEnd'); ok(t, 'open6'); } else {
+      answer(t, high > 0.6 && left > 0 ? 'plugged' : 'washed');
+      for (const c of ['open3', 'open1', 'open2']) ok(t, c);
+      until(t, (v) => v.settled);
+      for (const c of ['shut5', 'shut6']) ok(t, c);
+    }
+    until(t, (v) => v.settled && v.hold === 'good'); wait(t, 6);
     handIn(t);
   },
   'closing/check'(t) {

@@ -25,7 +25,7 @@ const PLANS = {
       textures: ['env/sky_1k.hdr', ...surfaces(['paint', 'floor', 'grating', 'pad', 'ground', 'container', 'concrete'])],
       extras: [...PEOPLE, ...['korean_fire_extinguisher_01', 'metal_jerrycan', 'industrial_pastic_container', 'wooden_crate_01', 'propane_tank', 'utility_box_01', 'barrel_03'].map((p) => 'props/' + p + '.glb')],
       // close-up models (1e.4), shown instead of the simple 'far_...' machines of rig_main.glb and site_main.glb
-      equipment: equipment(['drill_floor', 'mud_pump', 'pump_control', 'shale_shaker', 'shaker_panel', 'bop_stack', 'bop_cut', 'accumulator', 'drawworks', 'top_drive', 'crown_block', 'driller_desk', 'pipe_panel', 'standpipe_manifold', 'tank_fittings', 'pit_panel', 'hydrocyclones', 'cone_panel', 'centrifuge', 'bowl_panel', 'choke_manifold']),
+      equipment: equipment(['drill_floor', 'mud_pump', 'pump_control', 'shale_shaker', 'shaker_panel', 'bop_stack', 'bop_cut', 'accumulator', 'drawworks', 'top_drive', 'crown_block', 'driller_desk', 'pipe_panel', 'standpipe_manifold', 'tank_fittings', 'pit_panel', 'hydrocyclones', 'cone_panel', 'centrifuge', 'bowl_panel', 'choke_manifold', 'choke_panel']),
     },
     steps: [...steps('app', ['world']), ...steps('graphics', ['build-rig', 'compile-rig', 'first-picture']), ...steps('site', ['build-site'])],
   },
@@ -42,7 +42,7 @@ const PLANS = {
       vessel: ['offshore/vessel_main.glb', 'offshore/vessel_fittings.json', 'offshore/vessel_layout.json'],
       extras: [...PEOPLE],
       // the same machines as on land (1e.4), standing where this rig has them
-      equipment: equipment(['drill_floor', 'mud_pump', 'shale_shaker', 'bop_stack', 'accumulator', 'drawworks', 'top_drive', 'crown_block', 'driller_desk', 'pipe_panel', 'standpipe_manifold', 'choke_manifold', 'crane_station', 'crane_unit']),
+      equipment: equipment(['drill_floor', 'mud_pump', 'shale_shaker', 'bop_stack', 'accumulator', 'drawworks', 'top_drive', 'crown_block', 'driller_desk', 'pipe_panel', 'standpipe_manifold', 'choke_manifold', 'choke_panel', 'crane_station', 'crane_unit']),
     },
     steps: [...steps('app', ['world']), ...steps('marine', ['build-marine']), ...steps('rig', ['build-rig']), ...steps('graphics', ['compile-marine', 'first-picture']), ...steps('site', ['build-site']), ...steps('vessel', ['build-vessel']), ...steps('platform', ['build-platform'])],
   },

@@ -21,6 +21,9 @@ const AT_CONES = { pos: [3.7, 5.35, 11.4], target: [4.35, 4.25, 14.95], w: 2.8, 
 const AT_BOWL = { pos: [-19.6, 5.5, 10.4], target: [-20.4, 4.1, 14.2], w: 4.2, h: 2.6 }, AT_CAKE = { pos: [-24.4, 5.4, 19.0], target: [-21.0, 2.7, 15.9], w: 2.8, h: 3.4 };
 const AT_WELL = { pos: [1.7, 9.6, 2.3], target: [-0.4, 8.2, -0.5], w: 2.1, h: 2.4 }, AT_DRIVE = { pos: [-0.3, 9.22, 1.45], target: [0.7, 7.92, 0], w: 1.4, h: 1.6, ride: true };
 const AT_BOARD = { pos: [12.95, 2.0, -7.3], target: [12.95, 1.5, -9.35], w: 1.75, h: 1.3 }, AT_LEVERS = { pos: [13.05, 1.75, -8.1], target: [12.98, 1.25, -9.3], w: 1.05, h: 0.6 };
+// the choke manifold: from the side of the hand choke, from the side of the remote one, and the panel on the drill floor
+const AT_FIRST = (x, w = 1.75) => ({ pos: [x, 4.2, 1.75], target: [x, 1.2, 4.2], w, h: 1.05 }), AT_LAST = (x, w = 1.75) => ({ pos: [x, 3.8, 8.35], target: [x, 1.05, 6.15], w, h: 0.95 });
+const AT_HAND = AT_FIRST(11.65), AT_FAR = AT_LAST(11.6), AT_CHOKE_PANEL = { pos: [-2.2, 8.6, 6.0], target: [-3.02, 7.96, 6.0], w: 0.62, h: 0.6 };
 export const OPS_VIEWS = {
   mudPump: {
     models: ['mud_pump', 'pump_control'], view: { model: 'mud_pump', wide: 1.12 }, hud: ['spm', 'psi'],
@@ -92,6 +95,17 @@ export const OPS_VIEWS = {
       bottles: { at: 'accumulator:bottles', view: { model: 'accumulator', wide: 1.02 } }, pumps: { at: 'accumulator:pumps', view: { pos: [9.4, 2.7, -6.2], target: [11.3, 1.0, -9.9], w: 3.4, h: 1.9 } }, tank: 'accumulator:tank', panel: { at: 'accumulator:panel', view: AT_BOARD },
       gauge_store: { at: 'accumulator:store', view: AT_BOARD }, gauge_annular: 'accumulator:on_annular', gauge_rams: 'accumulator:on_rams', electric: { at: 'accumulator:electric', view: AT_BOARD }, air: { at: 'accumulator:air', view: AT_BOARD }, bank: { at: 'accumulator:bank', view: AT_BOARD },
       lever_annular: { at: 'accumulator:lever_annular', view: AT_LEVERS }, lever_pipe: { at: 'accumulator:lever_pipe', view: AT_LEVERS }, lever_blind: { at: 'accumulator:lever_blind', view: AT_LEVERS }, cover: { at: 'accumulator:cover', view: AT_LEVERS }, lamps: { at: 'accumulator:lamps', view: AT_LEVERS },
+    },
+  },
+  // three lines with nine valves (1h.7c). side: a plan of them, for one never sees all the valves at once (src/ui/manifoldSide.js)
+  manifold: {
+    models: ['choke_manifold', 'choke_panel'], side: 'manifold', sideTop: true, hud: ['before', 'way'], view: { pos: [9.6, 4.5, 9.8], target: [11.5, 1.0, 5.3], w: 4.6, h: 2.2 },
+    parts: {
+      inlet: { at: [9.6, 1.1, 4.9], view: { pos: [7.9, 2.9, 3.2], target: [10.1, 1.1, 5.1], w: 2.4, h: 1.6 } }, choke_far: { at: 'choke_manifold:remote_choke', view: AT_FAR }, choke_hand: { at: 'choke_manifold:choke_hand', view: AT_HAND },
+      middle: { at: [11.3, 1.12, 5.2], view: { pos: [11.0, 4.1, 8.0], target: [11.2, 1.1, 5.1], w: 3.4, h: 1.8 } }, buffer: { at: 'choke_manifold:buffer', view: { pos: [15.9, 3.4, 3.6], target: [13.0, 1.1, 5.4], w: 2.6, h: 1.8 } },
+      gauge_before: { at: 'choke_manifold:needle1', view: { pos: [9.55, 2.1, 3.0], target: [9.7, 1.6, 5.2], w: 1.0, h: 0.7 } }, gauge_after: { at: 'choke_manifold:needle2', view: { pos: [12.7, 2.35, 3.1], target: [13.0, 1.6, 4.9], w: 1.2, h: 0.8 } },
+      flare_line: { at: [13.6, 0.75, 7.6], view: { pos: [16.2, 3.0, 8.8], target: [13.5, 0.9, 7.0], w: 2.6, h: 1.8 } }, panel: { at: 'choke_panel:before', view: AT_CHOKE_PANEL },
+      ...Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => ['valve' + n, { at: 'choke_manifold:valve_' + n, view: n === 9 ? { pos: [15.6, 2.8, 6.4], target: [13.5, 1.2, 6.0], w: 1.6, h: 1.1 } : n === 6 ? AT_FAR : n === 3 ? AT_HAND : n === 4 || n === 5 ? AT_LAST(10.35) : AT_FIRST(10.3) }])),
     },
   },
   // offshore (1g.5b): the crane with its load and the people is one moving scene; src/scene/offshore/craneLesson.js

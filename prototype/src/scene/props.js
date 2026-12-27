@@ -15,5 +15,5 @@ export const PROP_PLACEMENTS = {
 // Tools of equipment/drill_floor.glb that nobody can walk through (1f.2), for the navigation grid:
 // [x, z, width along x, depth along z, height above the drill floor (7 m)]
 export const FLOOR_TOOLS = [
-  [-1.86, -2.0, 0.9, 0.9, 2.2], [-1.0, -1.08, 0.9, 0.9, 2.2], [2.2, 4.35, 1.1, 1.1, 1.0], [-0.55, 4.75, 1.5, 0.5, 0.9], [2.1, 2.05, 0.6, 0.6, 0.3],
+  [-1.86, -2.0, 0.9, 0.9, 2.2], [-1.0, -1.08, 0.9, 0.9, 2.2], [2.2, 4.35, 1.1, 1.1, 1.0], [-0.55, 4.75, 1.5, 0.5, 0.9], [2.1, 2.05, 0.6, 0.6, 0.3], [-3.03, 6.0, 0.42, 0.5, 1.05],
 ];
