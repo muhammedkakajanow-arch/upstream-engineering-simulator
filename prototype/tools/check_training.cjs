@@ -20,7 +20,7 @@ const ok = (name, cond, info) => { if (!cond) failed += 1; console.log((cond ? '
   const ev = (f, a) => p.evaluate(f, a);
   await ev(() => document.querySelector('[data-start="ops"]').click());
   const modules = await ev(() => [...document.querySelectorAll('[data-module]')].map((b) => b.dataset.module));
-  ok('the start screen leads to all machines', modules.length === 7, modules);
+  ok('the start screen leads to all machines', modules.length === 8, modules);
   for (const m of modules) {
     await ev((id) => { window.__USE_APP.explore.training.openMenu(id); }, m);
     const lessons = await ev(() => [...document.querySelectorAll('[data-lesson]')].map((b) => b.dataset.lesson));

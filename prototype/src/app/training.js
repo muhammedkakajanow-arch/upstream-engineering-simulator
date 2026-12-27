@@ -15,6 +15,7 @@ import { CARRY } from '../hands/carry.js';
 import { createByHand } from './byHand.js';
 import { createCarried } from './carried.js';
 import { lessonNow, lessonSpeech } from '../learn/coach.js';
+import { soundsSince } from '../audio/machineSounds.js';
 
 const tr = (key, p) => t('ui.train.' + key, p);
 const DRAW_EVERY = 0.12; // s between two updates of the text part
@@ -103,7 +104,7 @@ export function createTrainingUi({ scene, syncButtons, show, hide, hud, toast, a
     enter();
     const def = OPS_VIEWS[moduleId];
     const mine = ++R.token;
-    Object.assign(R, { module, lesson: lessonId, item: itemId || module.items[0], recorded: false, speech: {}, wrong: null, camera: null, strokes: 0, since: 0, touched: null, foot });
+    Object.assign(R, { module, lesson: lessonId, item: itemId || module.items[0], recorded: false, speech: {}, wrong: null, camera: null, strokes: 0, since: 0, touched: null, heard: 0, foot });
     show('ops', module && t('ops.' + moduleId + '.title'), [h('p', { class: 'reply', role: 'status' }, tr('loading'))], [btn(tr('leave'), leave, '', 'close')], () => {});
     syncButtons();
     let missing = false;
@@ -200,6 +201,7 @@ export function createTrainingUi({ scene, syncButtons, show, hide, hud, toast, a
     if (!R.run || (!R.els && !R.foot)) return;
     void force;
     const v = (R.view = trainingView(R.run));
+    hear(v);
     if (R.foot) {
       if (v.phase === 'done' && !R.recorded && !R.els) details(); // the result, and what comes next
       if (!R.run) return;
@@ -228,6 +230,12 @@ export function createTrainingUi({ scene, syncButtons, show, hide, hud, toast, a
       layout();
     }
     tell(v);
+  }
+  /** What the machine lets one hear; from the driller's cabin it sounds farther off. */
+  function hear(v) {
+    const last = v.comments[0] ? v.comments[0].id : 0;
+    if (last > R.heard) for (const s of soundsSince(R.heard, v.comments, v.module, R.module.textFrom)) ambience.machine(s, R.foot ? 0.5 : 1);
+    R.heard = last;
   }
   /** What a voice reads now, and the result for the list of lessons. */
   function tell(v) {
