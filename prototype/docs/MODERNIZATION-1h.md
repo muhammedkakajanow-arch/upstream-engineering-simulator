@@ -777,7 +777,8 @@ New card "Iron roughneck" on land and on the jack-up, with a clue for the game a
 
 | Check | Result |
 |---|---|
-| `npm test` | 1789 passed in 60 files, among them 11 for the connection and 4 for the sounds of machines |
+| `npm test` | 1790 passed in 60 files, among them 11 for the connection and 4 for the sounds of machines |
+| Android emulator on GitHub | The first run failed: the smoke test expected seven machines with exercises, there are eight now. The number is corrected, and a unit test now compares it with the list of machines |
 | `check_desk.cjs`: phone Russian, desktop English, sea | 84 checks in 3 runs, all passed. Two lessons of the connection were done from the first to the last step with the buttons of the hands |
 | `check_training.cjs`: phone, desktop | 88 checks in 2 runs, all passed: every lesson of all eight machines played to its end |
 | Everything else in a browser | 1024 checks in 19 runs, all passed: crew, loads, ladders, doors, hand controls, voice, exploring, environments, traffic, start, geology, languages, sea. Two scripts were corrected first: one counted 36 places at sea, there are 37 with the iron roughneck, and one looked for the build only in `dist` |

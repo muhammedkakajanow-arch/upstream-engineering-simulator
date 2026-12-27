@@ -1,5 +1,6 @@
+import { readFileSync } from 'node:fs';
 import { describe, it, expect, afterEach, vi } from 'vitest';
-import { MODULES, moduleById } from '../src/ops/index.js';
+import { MODULES, moduleById, modulesOf } from '../src/ops/index.js';
 import { back, replay, sceneOf } from '../src/ops/training.js';
 import { PROGRESS_KEY, createProgress } from '../src/ops/progress.js';
 import { CONSOLE_STEPS } from '../src/learn/consoleTask.js';
@@ -491,5 +492,15 @@ describe('progress', () => {
       expect(p.record('a', 'b', { passed: true, stars: 3 })).toEqual({ done: true, stars: 3, tries: 1 });
     }
     expect(createProgress(box({ [PROGRESS_KEY]: '{"version":1,"lessons":{"a/b":{"stars":99,"done":"yes","tries":-4},"c/d":null}}' })).get('a', 'b')).toEqual({ done: false, stars: 3, tries: 0 });
+  });
+});
+
+describe('the smoke test on the Android emulator', () => {
+  it('expects as many machines and lessons as there are', () => { // it runs on GitHub only, long after a machine was added
+    const java = readFileSync(new URL('../android/app/src/androidTest/java/io/github/upstreamsim/prototype/AppSmokeTest.java', import.meta.url), 'utf8');
+    const waits = (what) => Number(new RegExp(`querySelectorAll\\('\\[${what}\\]'\\)\\.length", (\\d+),`).exec(java)[1]);
+    expect(waits('data-module')).toBe(modulesOf('onshore').length);
+    expect(Number(/"machines not listed[^,]*, (\d+)L/.exec(java)[1])).toBe(modulesOf('onshore').length);
+    expect(waits('data-lesson')).toBe(moduleById('mudPump').lessons.length);
   });
 });
