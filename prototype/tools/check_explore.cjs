@@ -85,10 +85,11 @@ const lang = process.argv[4] || 'en';
   // full mud-path tour with the ordering exercise
   await ev(() => window.__USE_APP.explore.startTour('mud-path'));
   let under = 0;
-  for (let i = 0; i < 12; i++) { await p.waitForTimeout(150); if ((await st()).under) under += 1; await click('#xNext'); }
+  const last = await ev(() => document.querySelectorAll('.bar-steps i').length - 1);
+  for (let i = 0; i < last; i++) { await p.waitForTimeout(150); if ((await st()).under) under += 1; await click('#xNext'); }
   await p.waitForTimeout(200);
   s = await st();
-  ok('tour reaches the last stop and goes underground on the way', s.tour === 12 && under >= 2 && !s.under, { s, under });
+  ok('tour reaches the last stop and goes underground on the way', last > 9 && s.tour === last && under >= 2 && !s.under, { s, under });
   await button('ui.tour.finish');
   await button('ui.tour.order');
   const solve = (ids) => ev((order) => { for (const id of order) { const t = window.__USE_APP.hotspots.byId.get(id).title; const b = [...document.querySelectorAll('.pick')].find((x) => x.lastChild.textContent === t && !x.classList.contains('on')); if (!b) throw new Error('no card ' + t); b.click(); } }, ids);

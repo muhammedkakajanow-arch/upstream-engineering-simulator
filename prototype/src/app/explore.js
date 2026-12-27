@@ -787,7 +787,8 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     if (e.repeat) return;
     if (training.onFoot && training.hands.key && training.hands.key(e.code)) { e.preventDefault(); return; }
     if (e.code === 'KeyE') { if (training.onFoot) training.hands.best(); else if (S.near) openItem(S.near.id); }
-    if (e.code === 'KeyG') { if (S.machine) workByHand(); else pass(); }
+    if (e.code === 'KeyG') { if (S.deed) pass(); else workByHand(); }
+    if (e.code === 'KeyH') workByHand();
     if (e.code === 'KeyT' && !$('xTalk').hidden) { talk.toggle(); e.preventDefault(); }
     if (e.code === 'KeyN') setTime(nextTime(scene.time));
     if (e.code === 'KeyV') setThird(!director.third);
