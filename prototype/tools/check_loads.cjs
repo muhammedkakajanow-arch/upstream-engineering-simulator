@@ -71,7 +71,7 @@ const ok = (name, cond, info) => { if (!cond) failed += 1; console.log((cond ? '
         const shot = async (n) => { if (shots) await p.screenshot({ path: `${shots}/load-${phone ? 'phone' : 'desktop'}-${lang}-${d.id}-${n}.jpg`, type: 'jpeg', quality: 85 }); };
         const person = await ev((who) => { const S = window.__USE_APP.scene, f = S.traffic.people.find((x) => x.id === who); return f && [f.pos.x + S.traffic.origin[0], f.pos.y, f.pos.z + S.traffic.origin[1]]; }, d.who);
         ok(say('somebody waits for it'), Boolean(person), d);
-        const yaw0 = (await state()).yaw;
+        const yaw0 = await ev((id) => { const S = window.__USE_APP.scene, f = S.traffic.people.find((x) => x.id === id); return f.base ?? f.yaw; }, d.who); // where that person looks at work, not where they happen to look just now
 
         // the person asks for it
         ok(say('one can stand before the person'), await before(person, 1.45) !== null, await state());

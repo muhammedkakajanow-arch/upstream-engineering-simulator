@@ -64,7 +64,7 @@ const ok = (name, cond, info) => { if (!cond) failed += 1; console.log((cond ? '
       const shot = async (n) => { if (shots) await p.screenshot({ path: `${shots}/ladder-${phone ? 'phone' : 'desktop'}-${lang}-${name}-${n}.jpg`, type: 'jpeg', quality: 85 }); };
       await put(away);
       await p.waitForTimeout(700);
-      ok(say('nothing is offered away from the ladder'), (await state()).offer === null, await state());
+      ok(say('no climbing is offered away from the ladder'), !TEXT.includes((await state()).offer), await state()); // a passing member of the crew may offer a talk
       await put(from);
       ok(say('at its foot one is offered to climb up'), await wait((t) => { const b = document.getElementById('xPass'); return !b.hidden && b.innerText.trim() === t; }, 20000, TEXT[0]), await state());
       await wait(() => document.getElementById('toast').hidden, 15000);
