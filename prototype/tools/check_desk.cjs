@@ -1,6 +1,6 @@
 // The desk of the driller worked with one's own hands in a real browser (ROADMAP 1h.4c): with the buttons and labels of the page.
 //   npm run build && npx vite preview --port 4173 &   node tools/check_desk.cjs [url] [phone|desktop] [en|ru] [shots-dir]
-// PART=lesson|free|sea does one part, Q=minimal|low|medium the tier. The hands need real time, some minutes with software graphics.
+// PART=lesson|pipe|free|sea does one part (pipe: the connection of a stand, 1h.7a, with the panel at the left), Q=minimal|low|medium the tier. The hands need real time, some minutes with software graphics.
 const { chromium } = require('playwright');
 const base = process.argv[2] || 'http://localhost:4173/', phone = (process.argv[3] || 'phone') === 'phone', lang = process.argv[4] || 'en', shots = process.argv[5], part = (n) => (process.env.PART ? process.env.PART === n : n !== 'sea'), tier = process.env.Q || 'low';
 let failed = 0;
@@ -43,16 +43,18 @@ const ok = (name, cond, info) => { if (!cond) failed += 1; console.log((cond ? '
   await ev(() => document.querySelector('[data-start=explore]').click());
   await p.waitForTimeout(400);
   let s = null;
-  if (part('lesson')) {
-    // ---- both guided lessons with the button that the step asks for
-    for (const [module, item, lesson, must] of [['hoist', 'hs-drawworks', 'raiseLower', ['brake', 'lever']], ['cabin', 'hs-driller-cabin', 'combine', ['pumps_start', 'drive_start', 'lever']]]) {
+  const PIPE = [['connection', 'hs-iron-roughneck', 'stand', ['brake', 'lever', 'links', 'elevator']], ['connection', 'hs-iron-roughneck', 'join', ['wrench', 'spin', 'tighten', 'connection', 'slips', 'elevator', 'pumps_start', 'drive_start']]];
+  const GUIDED = [...(part('lesson') ? [['hoist', 'hs-drawworks', 'raiseLower', ['brake', 'lever']], ['cabin', 'hs-driller-cabin', 'combine', ['pumps_start', 'drive_start', 'lever']]] : []), ...(part('pipe') ? PIPE : [])];
+  if (GUIDED.length) {
+    // ---- the guided lessons with the button that the step asks for
+    for (const [module, item, lesson, must] of GUIDED) {
       ok(`${module} ${lesson}: begins on foot at the desk`, await begin(module, item, lesson), await state());
       s = await state();
       ok('one stands in front of the panel and looks at it', Math.hypot(s.at[0] + 4.46, s.at[2] - 4.57) < 0.25 && s.look[1] < -0.8, s);
       await shot(lesson);
       const did = new Set();
       let kept = false, notch = 0;
-      for (const end = Date.now() + 200000; Date.now() < end;) { // the block needs its time to come down
+      for (const end = Date.now() + (module === 'connection' ? 480000 : 200000); Date.now() < end;) { // the block needs its time to come down
         s = await state();
         if (s.phase === 'done' || !s.foot) break;
         const main = s.bar.find((b) => b[2] && b[0] === s.hands.goal);
@@ -65,14 +67,14 @@ const ok = (name, cond, info) => { if (!cond) failed += 1; console.log((cond ? '
         await p.waitForTimeout(200);
         const h = (await state()).hands;
         kept = kept || h.held === 'lever';
-        if (did.size === 2) await shot(lesson + '-work');
+        if (did.size === 2 || module === 'connection') await shot(lesson + (module === 'connection' ? '-' + main[0] : '-work'));
       }
       ok('it was done with the controls on the desk', must.every((x) => did.has(x)) && notch > 0, [...did]);
-      ok('the hand stayed on the lever', kept, s.hands);
+      ok('the hand stayed on the lever', kept || lesson === 'join', s.hands);
       ok('at the end the result opens', await wait(() => !document.getElementById('sheet').hidden && window.__USE_APP.explore.training.view && window.__USE_APP.explore.training.view.phase === 'done', 40000), s);
       await ev(() => window.__USE_APP.explore.training.leave());
       s = await state();
-      ok('and one still stands in the cabin, with free hands', !s.foot && s.bar.length === 0 && Math.hypot(s.at[0] + 4.46, s.at[2] - 4.57) < 0.3, s);
+      ok('and one still stands in the cabin, with free hands', !s.foot && s.bar.length === 0 && Math.hypot(s.at[0] + 4.46, s.at[2] - 4.57) < (module === 'connection' ? 0.6 : 0.3), s);
     }
   }
   if (part('free')) {

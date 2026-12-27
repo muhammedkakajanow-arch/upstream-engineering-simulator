@@ -1,0 +1,25 @@
+// What a machine lets one hear when something happens in a training lesson (ROADMAP 1h.7a): the message of the lesson
+// model leads to a kind of sound, src/audio/ambience.js makes it. Synthesised, no recording of a real machine and no
+// noise level. ILLUSTRATIVE (Class C).
+export const MACHINE_SOUND = {
+  hoist: {
+    brakeOn: 'air', brakeOff: 'air', hardStop: 'strike', limitCrown: 'air', limitFloor: 'air', landsOnPipe: 'seat', restsInSlips: 'seat',
+    slipsSet: 'slips', slipsPulled: 'slips', connects: 'motor', disconnects: 'motor',
+  },
+  connection: {
+    linksOut: 'air', linksIn: 'air', standThere: 'seat', closesOnStand: 'latch', closesOnString: 'latch', closesEmpty: 'latch', elevatorOpens: 'latch',
+    stabbed: 'seat', stabHard: 'strike', wrenchComes: 'motor', wrenchGoes: 'motor', spinning: 'rollers', tightening: 'pull', tight: 'latch',
+    elevatorStops: 'air', wrenchStops: 'air', shutStops: 'air', standStops: 'strike',
+  },
+};
+/** Kind of sound for a message of a lesson, or null. `from`: modules whose messages this one shares (its `textFrom`). */
+export function soundOf(moduleId, key, from = []) {
+  for (const id of [moduleId, ...from]) if (MACHINE_SOUND[id] && MACHINE_SOUND[id][key]) return MACHINE_SOUND[id][key];
+  return null;
+}
+/** The sounds of the messages since the last look, oldest first, each kind once. comments: newest first, as in the view of a lesson. */
+export function soundsSince(lastId, comments, moduleId, from) {
+  const out = [];
+  for (const c of [...comments].reverse()) { const s = c.id > lastId ? soundOf(moduleId, c.key, from) : null; if (s && !out.includes(s)) out.push(s); }
+  return out;
+}

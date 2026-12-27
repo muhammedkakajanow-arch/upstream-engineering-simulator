@@ -152,7 +152,13 @@ Priority 3 — human realism
 - [ ] 1h.6 The player's own figure from the owner's photographs. Waits for the photographs; they stay private and never enter the repository.
 
 Priority 4 — equipment
-- [ ] 1h.7 Equipment and instruments in coherent groups after a gap list: hoisting and pipe handling, fluids, well control, power, production, safety; new exercises.
+1h.7 Equipment and instruments in coherent groups after the gap list in section 16 of the report. Every group brings machines that work, gauges that follow the illustrative model, and exercises. One PR each.
+- [x] 1h.7a Making a connection on the land rig: elevators and links that move, slips, iron roughneck with rollers, wrenches and gauges, a stand from the racking board to the joint, a second panel in the driller's cabin; three lessons, free practice and self-check, on the screen and by hand.
+- [ ] 1h.7b Drilling fluids: desander, desilter and centrifuge behind the shaker; control station of the shaker, tank valves and hopper worked by hand.
+- [ ] 1h.7c Well control: accumulator with levers and gauges, panels of the preventers, choke manifold with its valves and gauges. Shares of full only, no pressures or limits of real equipment, no well-control procedure.
+- [ ] 1h.7d Production: from the well over manifold and separator to the pumps, with gauges, level, flow and alarms, and the emergency shutdown.
+- [ ] 1h.7e Power: diesel generators, switchgear, drives, local panels and the control-room screens.
+- [ ] 1h.7f Safety at sea: fire water, detectors and alarms, lifeboats, helideck.
 
 Priority 5 — voice
 - [x] 1h.8 Voice assistant: explains what is on the screen, answers prepared questions, understands a set of spoken commands, guides exercises; free and on the device.

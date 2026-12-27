@@ -17,23 +17,24 @@ export const HOIST_STATE = {
 };
 
 /** env: lowest height of the block with the slips out, its name, and the share of the string that hangs on the hook there
- *  (the cabin module puts the bottom of the hole there). */
+ *  (the cabin module puts the bottom of the hole there). low, top: other ends of the way just now, with the names of what
+ *  stops the block there (the connection module: a stand, the closed elevator, the wrench at the well). */
 export function stepHoist(s, dt, env = { floor: P.floor, onFloor: 'floor', rest: 1 }) {
   s.brakePos = toward(s.brakePos, s.brake ? 1 : 0, dt / 0.6);
   s.slipsPos = toward(s.slipsPos, s.slips ? 1 : 0, dt / 1.2);
   const held = s.brakePos >= 0.5;
   // seat: height of the block at which the string rests in the slips (connected) or the pipe end stands (not connected)
-  const low = s.slips ? s.seat : env.floor;
-  const up = P.top - s.height, down = s.height - low;
+  const low = env.low === undefined ? (s.slips ? s.seat : env.floor) : env.low, top = env.top === undefined ? P.top : env.top;
+  const up = top - s.height, down = s.height - low;
   // near an end the speed follows a braking curve that ends in standstill exactly there
   const curve = (way) => 0.8 * Math.sqrt(2 * P.accel * Math.max(0, way - Math.abs(s.v) * dt));
   const asked = held ? 0 : P.speeds[s.lever];
   const want = clamp(asked, -curve(down), curve(up));
-  s.limit = want === asked ? null : asked > 0 ? 'crown' : !s.slips ? env.onFloor : s.connected ? 'slips' : 'pipe';
+  s.limit = want === asked ? null : asked > 0 ? (env.top === undefined ? 'crown' : env.onTop) : env.low !== undefined ? env.onLow : !s.slips ? env.onFloor : s.connected ? 'slips' : 'pipe';
   s.jerk = held && Math.abs(s.v) > 0.03 ? 1 : 0;
   s.v = toward(s.v, want, (held ? P.brakeAccel : P.accel) * dt);
-  s.height = clamp(s.height + s.v * dt, Math.min(low, s.height), P.top);
-  if (s.limit && (asked > 0 ? P.top - s.height : s.height - low) < 0.001) { s.v = 0; if (asked < 0) { s.height = low; s.landed = true; } } // arrived
+  s.height = clamp(s.height + s.v * dt, Math.min(low, s.height), Math.max(top, s.height));
+  if (s.limit && (asked > 0 ? top - s.height : s.height - low) < 0.001) { s.v = 0; if (asked < 0) { s.height = low; s.landed = true; } } // arrived
   if (s.height > low + 0.004) s.landed = false;
   if (s.slips && s.connected) {
     if (s.height > s.seat + P.lift) { s.ridden += s.height - P.lift - s.seat; s.seat = s.height - P.lift; } // the pipe is drawn up through the slips
@@ -96,7 +97,7 @@ export const hoistHints = {
 
 /** Lever at zero and the block at rest: what is missing. */
 export const restHelp = (v) => (v.lever !== 0 ? 'leverZero' : v.block !== 'still' ? 'blockStops' : null);
-const go = (v, dir, on) => (v.brake ? (v.lever !== 0 ? 'leverZero' : 'brakeHolds') : Math.sign(v.lever) !== dir ? (dir > 0 ? 'leverUp' : 'leverDown') : on);
+export const go = (v, dir, on) => (v.brake ? (v.lever !== 0 ? 'leverZero' : 'brakeHolds') : Math.sign(v.lever) !== dir ? (dir > 0 ? 'leverUp' : 'leverDown') : on);
 /** Help towards "connected, slips pulled, whole string on the hook". */
 export const hookHelp = (v) => {
   if (!v.connected) return v.atPipe ? restHelp(v) || 'connect' : go(v, -1, 'goingDown');

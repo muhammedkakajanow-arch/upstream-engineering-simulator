@@ -47,7 +47,7 @@ export const SEA_AREA_HINTS = bindText({}, 'offshoreLearning.areaHints', ['drill
 const clues = (ids) => Object.fromEntries(ids.map((id) => [id, bindText({}, 'offshoreLearning.clues.' + id, ['name', 'clue', 'hint'])]));
 /** Task texts of the game: it is played on one installation at a time. What stands under water is left out. */
 export const RIG_CLUES = clues([
-  'hs-ju-derrick', 'hs-ju-crown', 'hs-ju-drawworks', 'hs-ju-top-drive', 'hs-ju-cabin', 'hs-ju-standpipe', 'hs-ju-drill-floor', 'hs-ju-bop', 'hs-ju-cantilever', 'hs-ju-pipe-deck',
+  'hs-ju-derrick', 'hs-ju-crown', 'hs-ju-drawworks', 'hs-ju-top-drive', 'hs-ju-cabin', 'hs-ju-standpipe', 'hs-ju-drill-floor', 'hs-ju-roughneck', 'hs-ju-bop', 'hs-ju-cantilever', 'hs-ju-pipe-deck',
   'hs-ju-shaker', 'hs-ju-mud-pits', 'hs-ju-mud-pumps', 'hs-ju-bulk-tanks', 'hs-ju-choke', 'hs-ju-accumulator', 'hs-ju-separator', 'hs-ju-burner', 'hs-ju-engines', 'hs-ju-hull', 'hs-ju-legs',
   'hs-ju-jacking', 'hs-ju-crane', 'hs-ju-quarters', 'hs-ju-control', 'hs-ju-helideck', 'hs-ju-lifeboats',
   'hs-wh-platform', 'hs-wh-slots', 'hs-wh-trees', 'hs-wh-panel', 'hs-wh-bridge',

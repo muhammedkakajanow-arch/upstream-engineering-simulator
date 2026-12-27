@@ -43,6 +43,15 @@ describe('lessons on the machines: binding', () => {
     for (const n of ['agitator1', 'agitator2a', 'agitator2b', 'agitator3a', 'agitator3b', 'level1', 'level2', 'level3', 'equalizer12', 'equalizer23', 'tank1_suction', 'tank2_suction', 'tank3_suction']) { expect(info.tank_fittings.moves[n], n).toBeTruthy(); }
     for (const n of ['ram_pipe_l', 'ram_pipe_r', 'ram_blind_l', 'ram_blind_r', 'pipe']) expect(info.bop_cut.moves[n], n).toBeTruthy();
     for (const n of info.bop_cut.groups.annular) expect(info.bop_cut.moves[n], n).toBeTruthy();
+    // pipe handling (1h.7a): every name that the picture turns or shifts exists in its model
+    const handling = src.slice(src.indexOf('function pipeHandling'), src.indexOf('Every frame. s:')), used = { top: 'top_drive', floor: 'drill_floor', box: 'pipe_panel' };
+    for (const [short, model] of Object.entries(used)) {
+      const names = [...handling.matchAll(new RegExp(`(?:part|put|move)\\(${short}, '([a-z_]+)'( \\+ k)?`, 'g'))];
+      expect(names.length, model).toBeGreaterThan(0);
+      for (const [, name, many] of names) for (const n of many ? [1, 2, 3].map((k) => name + k) : [name]) expect(info[model].moves[n], `${model} ${n}`).toBeTruthy();
+    }
+    for (const n of ['links', 'elevator', 'roughneck', 'lamp_there', 'lamp_tight', 'lamp_stand', 'spin', 'tighten']) expect(info.pipe_panel.moves[n], n).toBeTruthy();
+    for (const n of ['slip1', 'slip2', 'slip3']) expect(info.drill_floor.moves[n], n).toBeTruthy();
     expect(src).toContain("'sp_valve_a'");
     expect(info.standpipe_manifold.moves.sp_valve_a && info.shale_shaker.moves.deck && info.shale_shaker.moves.tilt && info.shale_shaker.moves.feed_gate && info.drawworks.moves.brake).toBeTruthy();
   });

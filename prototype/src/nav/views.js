@@ -19,6 +19,7 @@ export const VIEW_HINTS = {
   'hs-drill-string': { az: 1.57, el: 0.12, dist: 19 },
   'hs-racking-board': { az: 1.15, el: 0.32, dist: 14 },
   'hs-driller-cabin': { az: 1.2, el: 0.3 },
+  'hs-iron-roughneck': { az: 0.75, el: 0.3, dist: 7 },
   'hs-bop': { az: 0.2, el: 0.02, dist: 10 },
   'hs-wellhead': { az: 0.35, el: 0.2, dist: 6.2 },
   'hs-cuttings': { az: -0.75, el: 0.5 },

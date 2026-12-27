@@ -34,7 +34,7 @@ import { WELL_VIEW } from './subsurface.js';
 import { createPumpSection, PUMP_VIEW } from './pumpSection.js';
 import { createConsole } from './console.js';
 /** Lessons that work the desk of the driller; otherwise it follows the state of the site. */
-const DESK_LESSONS = ['cabin', 'hoist'];
+const DESK_LESSONS = ['cabin', 'hoist', 'connection'];
 const GATE_AT = [-26, 2.77, 14.25]; // hinge of the gate at the head of the tank ladder (build_rig.py: build_access)
 /** Parts of a model that turn about a point: a group there which holds them. */
 function hinge(root, parts, at) {
@@ -55,6 +55,7 @@ import { createHoist } from './hoist.js';
 import { createMudFlow } from './mudFlow.js';
 import { createMachineDrive } from './machineDrive.js';
 import { createOpsView } from './opsView.js';
+import { OPS_VIEWS } from './opsBinding.js';
 import { createHandBinding } from './handBinding.js';
 
 const { filesOf } = planOf('onshore');
@@ -137,7 +138,7 @@ export function createOnshoreWorld(shell, { files, tracker }) {
       rig.add(topDrive);
       equipment = createEquipment({ files, parent: rig, far: site.far, getTopDrive: () => topDrive, compile, prepare: prepareEquipment, onShown: (keys) => { shell.redrawShadows(); if (site.console) site.console.desk.group.visible = !keys.has('driller_desk#0'); } });
       grips = createHandBinding(equipment);
-      ops = createOpsView({ parent: rig, equipment, floorY: layout.floorY, setStage, desk: () => site.console && site.console.desk });
+      ops = createOpsView({ parent: rig, equipment, setStage, desk: () => site.console && site.console.desk });
       hoist = createHoist({ parent: rig, layout, wireMat });
       machines = createMachineDrive(equipment);
       buildFlow();
@@ -452,10 +453,10 @@ export function createOnshoreWorld(shell, { files, tracker }) {
     /** Training on the detailed machines: load the models, start, feed { moves, effects }, stop. */
     ops: {
       load: (ids) => Promise.all(ids.map((id) => equipment.load(id))),
-      start(moduleId, itemId) { ops.start(moduleId, itemId); },
+      start(moduleId, itemId) { ops.start(moduleId, itemId); if (site.company) site.company.standClear(OPS_VIEWS[moduleId].clear); },
       set(state) { opsState = state; },
       follow(on) { following = Boolean(on); },
-      stop() { opsState = null; hoisting = null; following = false; if (ops) ops.stop(); shell.redrawShadows(); },
+      stop() { opsState = null; hoisting = null; following = false; if (ops) ops.stop(); if (site.company) site.company.standClear(false); shell.redrawShadows(); },
       anchor: (moduleId, part) => (ops ? ops.anchor(moduleId, part, topDrive.position.y) : null),
       view: (moduleId, part) => (ops ? ops.view(moduleId, part, topDrive.position.y) : null),
       get running() { return ops ? ops.running : null; },

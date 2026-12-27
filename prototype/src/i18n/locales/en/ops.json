@@ -1694,6 +1694,380 @@
    }
   }
  },
+ "connection": {
+  "title": "Making a connection",
+  "purpose": "Add a stand of pipe to the string: from the racking board into the elevator, into the joint and tight with the iron roughneck.",
+  "note": "Training model (Class C): heights, times and shares are illustrative, and no torque value is given. The refusals belong to this model. A real rig has its own interlocks and approved procedures.",
+  "parts": {
+   "joint": {
+    "name": "Joint",
+    "text": "The upper end of the pipe that stands in the slips. The thread of the next stand goes into it."
+   },
+   "wrench": {
+    "name": "Iron roughneck",
+    "text": "Drives to the pipe, spins the stand in and tightens the joint. Nobody has to hold tongs."
+   },
+   "links": {
+    "name": "Links",
+    "text": "Two steel arms under the top drive. They swing the elevator out to the racking board and back."
+   },
+   "elevator": {
+    "name": "Elevator",
+    "text": "A collar with a door. It closes around the pipe below its thick end and carries it."
+   },
+   "stand": {
+    "name": "Stand",
+    "text": "Several pipes screwed together. It is added to the string as one piece."
+   },
+   "board": {
+    "name": "Racking board",
+    "text": "Here the derrickman takes a stand out of its place and leads it into the elevator."
+   }
+  },
+  "names": {
+   "pumps": "Mud pumps",
+   "links": "Links",
+   "elevator": "Elevator",
+   "wrench": "Iron roughneck",
+   "spin": "Spin in",
+   "tighten": "Tighten"
+  },
+  "controls": {
+   "startPumps": "Start the pumps",
+   "stopPumps": "Stop the pumps",
+   "linksOut": "Swing the links out",
+   "linksIn": "Bring the links back",
+   "closeElevator": "Close the elevator",
+   "openElevator": "Open the elevator",
+   "wrenchIn": "Send the roughneck to the pipe",
+   "wrenchOut": "Park the roughneck",
+   "spinIn": "Spin the stand in",
+   "tighten": "Tighten the joint"
+  },
+  "readouts": {
+   "place": {
+    "name": "Place of the block"
+   },
+   "stand": {
+    "name": "Stand"
+   },
+   "joint": {
+    "name": "Joint"
+   },
+   "torque": {
+    "name": "Tightening",
+    "unit": "%"
+   },
+   "pressure": {
+    "name": "Pressure in the string",
+    "unit": "%"
+   }
+  },
+  "states": {
+   "place": {
+    "clear": "stand clear of the joint",
+    "board": "at the racking board",
+    "above": "above the racking board",
+    "floor": "at working height",
+    "between": "on the way"
+   },
+   "stand": {
+    "rack": "at the racking board",
+    "coming": "on its way to the elevator",
+    "leaned": "in the open elevator",
+    "held": "held by the elevator",
+    "stabbed": "stands in the joint",
+    "string": "part of the string"
+   },
+   "joint": {
+    "open": "open",
+    "stabbed": "stand set in",
+    "turning": "being spun in",
+    "spun": "spun in, not tight",
+    "tight": "tight"
+   },
+   "limit": {
+    "elevator": "held back by the elevator",
+    "wrench": "stopped above the roughneck",
+    "shut": "closed elevator on the pipe",
+    "stand": "stand rests on the floor",
+    "box": "stand at the joint"
+   },
+   "pumps": {
+    "on": "running",
+    "off": "stopped"
+   },
+   "links": {
+    "on": "out",
+    "off": "straight down"
+   },
+   "elevator": {
+    "on": "closed",
+    "off": "open"
+   },
+   "wrench": {
+    "on": "at the pipe",
+    "off": "parked"
+   }
+  },
+  "discover": {
+   "closesEmpty": "What happens when the elevator closes with no pipe in it?",
+   "shutStops": "How far down can the block go with an empty closed elevator?",
+   "standBack": "What does the derrickman do when the block leaves too early?",
+   "stabHard": "What happens when the stand comes down fast?",
+   "liftedOut": "Can a stand be lifted out of the joint again?",
+   "elevatorStops": "What holds the block when the elevator is closed around the string?",
+   "tight": "When does the joint count as finished?"
+  },
+  "help": {
+   "stopRotation": "The string still turns. Stop the rotation.",
+   "spinsDown": "The rotation is running down.",
+   "stopPumps": "The pumps still press mud into the string. Stop them.",
+   "pressureFalls": "The pressure in the string is falling. Wait until it is gone.",
+   "setSlips": "The block is at rest. Set the slips.",
+   "givingWeight": "The slips are taking the weight. Lower the block a little further.",
+   "disconnect": "The slips carry the string. Disconnect the top drive.",
+   "openElevator": "The elevator is closed. Open it.",
+   "closeElevator": "The pipe stands in the elevator. Close it.",
+   "linksOut": "The block is at the right height. Swing the links out.",
+   "linksIn": "The end of the stand is above the joint. Bring the links back.",
+   "linksMove": "The links are swinging. Wait until they stand still.",
+   "derrickman": "The derrickman is leading the stand into the elevator. Keep the block still.",
+   "wrenchIn": "The stand is in the joint. Send the roughneck to the pipe.",
+   "wrenchOut": "The joint is tight. Park the roughneck.",
+   "wrenchMoves": "The roughneck is on its way.",
+   "wrenchWorks": "The roughneck is working. Watch the joint.",
+   "spinIn": "The roughneck is at the pipe. Spin the stand in.",
+   "tighten": "The stand is spun in. Now tighten the joint.",
+   "startPumps": "The string is whole again. Start the pumps."
+  },
+  "reject": {
+   "openEnd": "The top drive is not connected. The mud would pour out over the rig floor.",
+   "mudInString": "There is still flow or pressure in the string. Stop the pumps and wait until the pressure is gone.",
+   "jointLoose": "The lower joint is not tight yet. Finish it with the roughneck before the top drive is connected above.",
+   "wrenchAtPipe": "The roughneck is still at the pipe. Park it first.",
+   "turnInElevator": "The elevator is closed around the pipe. Open it before the string turns.",
+   "elevatorHolds": "The elevator holds the pipe. The links cannot swing out now.",
+   "pipeInWay": "The pipe is in the way. Keep the elevator open until the links hang straight down.",
+   "jointTooHigh": "The joint stands too high for the roughneck. The string has to hang lower in the slips.",
+   "hitsJoint": "The lower end of the stand would strike the joint. Raise the block until the stand is clear above it.",
+   "notYet": "The pipe is not in the elevator yet. Wait for the derrickman.",
+   "standFalls": "Nothing else holds the stand. If the elevator opened now, the stand would fall.",
+   "needSlips": "The string is not in the slips. The roughneck only comes to a pipe that is held.",
+   "standSwings": "The stand still hangs in the elevator. Set it into the joint before the roughneck comes.",
+   "driveInWay": "The top drive hangs too low. The roughneck needs room under it, so raise the block.",
+   "wrenchWorks": "The roughneck is still working. Let it finish.",
+   "wrenchNotThere": "The roughneck is not at the pipe. Send it there first.",
+   "tight": "The joint is tight already.",
+   "nothingThere": "There is no stand in the joint. The roughneck has nothing to grip.",
+   "spunIn": "The stand is spun in already. What is missing is the tightening.",
+   "spinFirst": "The stand only stands in the joint. Spin it in first, then tighten."
+  },
+  "wrong": {
+   "stabFast": "That is the fast speed with a stand in the elevator. The thread goes into the joint slowly, or it will be damaged.",
+   "turnDry": "You rotate the string without circulation. The mud that should cool the bit and carry the rock away is not flowing. Start the pumps first."
+  },
+  "effects": {
+   "pumpsStop": "The pumps stop. The pressure in the string falls.",
+   "pressureGone": "The pressure is gone. The string can be opened.",
+   "pumpsStart": "The pumps press mud down the string again.",
+   "linksOut": "The links swing the elevator out to the racking board.",
+   "linksIn": "The links come back and bring the elevator over the well.",
+   "standComes": "The derrickman takes a stand and leads it to the elevator.",
+   "standThere": "The stand leans in the open elevator. It still rests on the floor.",
+   "standBack": "The elevator has moved away, so the derrickman puts the stand back in its place.",
+   "closesOnStand": "The door of the elevator closes behind the pipe. The stand cannot leave it any more.",
+   "closesOnString": "The elevator closes around the pipe of the string.",
+   "closesEmpty": "The elevator is closed, but there is nothing in it. With its door shut no pipe can come in.",
+   "elevatorOpens": "The door of the elevator opens.",
+   "standLifts": "The elevator reaches the thick end of the pipe and lifts the stand off the floor.",
+   "stabbed": "The thread of the stand sits in the joint. The slips and the pipe below carry it now.",
+   "stabHard": "The stand has struck the joint. On a real rig the thread would now be checked for damage.",
+   "liftedOut": "The stand has left the joint again and hangs in the elevator.",
+   "wrenchComes": "The roughneck leaves its parking place and drives to the pipe.",
+   "wrenchGoes": "The roughneck lets go and drives back.",
+   "spinning": "The rollers grip the stand and turn it into the joint.",
+   "spun": "The thread is in up to the shoulder. The joint is closed, but not tight.",
+   "tightening": "The lower jaws hold the string, the upper jaws pull the stand tight.",
+   "tight": "The joint is tight. The stand is part of the string now.",
+   "elevatorStops": "The closed elevator holds on to the string, and the slips hold the string. The block cannot go up.",
+   "wrenchStops": "The block stops above the roughneck, which stands at the pipe.",
+   "shutStops": "The closed elevator sits on the end of the pipe. The block cannot go lower.",
+   "standStops": "The stand rests on the floor and holds the elevator up."
+  },
+  "criteria": {
+   "joined": {
+    "name": "The new stand carries the string",
+    "why": "The stand must be tight, connected to the top drive and hanging on the hook, with the slips out."
+   },
+   "ready": {
+    "name": "The rig is drilling again",
+    "why": "The elevator is open, the roughneck is parked, the pumps run and the string turns. Otherwise something was forgotten."
+   },
+   "noForce": {
+    "name": "Never tried to let go of a pipe",
+    "why": "Before one support is opened, another one must hold. That goes for the string and for the stand in the elevator."
+   },
+   "softly": {
+    "name": "Pipe and thread were spared",
+    "why": "No fast approach to the joint, no jolts with the brake, no pipe drawn through the slips."
+   },
+   "noRefusal": {
+    "name": "The rig never had to refuse",
+    "why": "Every refusal means that the state was not checked before the action."
+   }
+  },
+  "lessons": {
+   "works": {
+    "title": "How a stand is added",
+    "intro": "The bit is as deep as the string allows. See how the string is made longer: slips, elevator, roughneck, and drilling goes on.",
+    "outro": "One stand more, and at every moment something held each pipe: hook, slips or elevator.",
+    "steps": {
+     "why": {
+      "title": "The string is too short",
+      "text": "The top drive has almost reached the floor, so the string can go no deeper. Rotation and pumps are stopped, and the pressure is let out."
+     },
+     "hang": {
+      "title": "Into the slips",
+      "text": "The block goes down to working height. The slips take the string, the hook lets go of it, and the top drive is disconnected."
+     },
+     "board": {
+      "title": "A stand from the racking board",
+      "text": "The empty block goes up. The links swing the elevator out, the derrickman leads a stand into it, and the door closes."
+     },
+     "stab": {
+      "title": "Over the well",
+      "text": "The elevator lifts the stand off the floor. The links bring it over the well, and it goes slowly down into the open joint."
+     },
+     "wrench": {
+      "title": "The iron roughneck",
+      "text": "It drives to the pipe. Rollers spin the stand in, then the jaws tighten the joint. The gauge shows how far the tightening is."
+     },
+     "take": {
+      "title": "Drilling goes on",
+      "text": "The top drive is connected and takes the weight, the slips come out, and the elevator opens. Pumps first, then rotation."
+     }
+    }
+   },
+   "hang": {
+    "title": "Hang the string in the slips",
+    "intro": "The string turns and mud flows. Prepare it for the next stand.",
+    "outro": "The string is quiet, empty of pressure and safe in the slips. Now there is room for the next stand.",
+    "steps": {
+     "quiet": {
+      "title": "Quiet first",
+      "text": "Stop the rotation, stop the pumps and wait until the pressure is gone.",
+      "why": "A string under pressure would spray mud over the floor as soon as it is opened."
+     },
+     "lower": {
+      "title": "Down to working height",
+      "text": "Lower the block slowly to the lower end of its way and stop it there.",
+      "why": "The joint now stands where the roughneck can reach it."
+     },
+     "slips": {
+      "title": "Hand the string over",
+      "text": "Set the slips and lower the block a little, until they carry the whole weight.",
+      "why": "The hook is free of the string, and the slips hold it by its own weight."
+     },
+     "free": {
+      "title": "Free the top drive",
+      "text": "Disconnect the top drive and raise the block well clear of the pipe.",
+      "why": "The joint stands open. The roughneck and the next stand have room above it."
+     }
+    }
+   },
+   "stand": {
+    "title": "Fetch a stand and set it in",
+    "intro": "The string hangs in the slips, its joint is open. Fetch the next stand from the racking board.",
+    "outro": "The stand stands in the joint. It is not screwed in yet, so the elevator stays closed.",
+    "steps": {
+     "board": {
+      "title": "Up to the racking board",
+      "text": "Raise the block until the readout names the racking board, and stop it there.",
+      "why": "The elevator now hangs just below the thick end of the stand."
+     },
+     "offer": {
+      "title": "Out to the derrickman",
+      "text": "Swing the links out with the elevator open. Then keep the block still.",
+      "why": "The derrickman can only lead the pipe into an elevator that stands still."
+     },
+     "latch": {
+      "title": "Close the elevator",
+      "text": "Close the elevator as soon as the pipe stands in it.",
+      "why": "The door is shut. From now on the stand hangs on you."
+     },
+     "lift": {
+      "title": "Off the floor",
+      "text": "Raise the block slowly until the stand is clear of the joint, then stop.",
+      "why": "The lower end hangs above the joint. Any lower, and it would strike it."
+     },
+     "swing": {
+      "title": "Over the well",
+      "text": "Bring the links back and wait until the stand hangs still.",
+      "why": "The elevator hangs straight under the top drive, right above the joint."
+     },
+     "stab": {
+      "title": "Into the joint",
+      "text": "Lower the stand slowly into the joint and stop the block.",
+      "why": "The thread sits in the joint unharmed. Whoever hurries here ruins the thread."
+     }
+    }
+   },
+   "join": {
+    "title": "Screw it in and take over",
+    "intro": "The stand is in the joint, the elevator holds it upright. Finish the joint and go back to drilling.",
+    "outro": "The string is one stand longer, and the bit can go on.",
+    "steps": {
+     "come": {
+      "title": "Send the roughneck",
+      "text": "Send the iron roughneck to the pipe and wait until it is there.",
+      "why": "Its lower jaws hold the string, its upper jaws hold the stand."
+     },
+     "spin": {
+      "title": "Spin in",
+      "text": "Spin the stand in and watch the rollers.",
+      "why": "The thread is in up to the shoulder. That is quick, but it is not tight."
+     },
+     "tighten": {
+      "title": "Tighten",
+      "text": "Tighten the joint and watch the gauge.",
+      "why": "Only a tight joint can carry the string, turn it and keep the mud inside."
+     },
+     "leave": {
+      "title": "Clear the well",
+      "text": "Park the roughneck and wait until it is back in its place.",
+      "why": "Nothing stands at the pipe any more when the string starts to move."
+     },
+     "connect": {
+      "title": "Connect the top drive",
+      "text": "Lower the block until the top drive reaches the stand, stop it and connect.",
+      "why": "The hook can carry the string again. As yet the weight is still in the slips."
+     },
+     "weight": {
+      "title": "Take the weight",
+      "text": "Raise the block a little, pull the slips and bring the block to rest.",
+      "why": "The string hangs on the hook, and the slips came out without force."
+     },
+     "resume": {
+      "title": "Back to drilling",
+      "text": "Open the elevator, start the pumps, then start the rotation.",
+      "why": "Mud first, rotation second: the bit is never turned dry."
+     }
+    }
+   },
+   "practice": {
+    "title": "Try everything",
+    "intro": "The string hangs in the slips and everything is yours. Do things in the wrong order and see what holds you back.",
+    "outro": "You have found everything on the list."
+   },
+   "whole": {
+    "title": "Make a whole connection",
+    "intro": "From drilling to drilling, with nobody telling you the next step. You know every part of it.",
+    "outro": "Compare your result with the list.",
+    "task": "The string turns, mud flows, and the block is low. Add one stand and bring the rig back to drilling: string on the hook, mud flowing, string turning. Then hand in."
+   }
+  }
+ },
  "bop": {
   "title": "Blowout preventers",
   "purpose": "Recognize which element can seal around what is in the stack.",

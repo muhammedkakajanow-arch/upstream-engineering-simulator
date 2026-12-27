@@ -67,5 +67,6 @@
  "hs-pf-jacket": {"az":2.36,"el":0.2,"max":40},
  "hs-pf-piles": {"az":4.45,"el":0.2,"max":30},
  "hs-pf-conductors": {"az":6.02,"el":0.05,"max":40},
- "hs-pf-pipeline": {"az":3.14,"el":0.2,"max":40}
+ "hs-pf-pipeline": {"az":3.14,"el":0.2,"max":40},
+ "hs-ju-roughneck": {"az":2.36,"el":0.14}
 }

@@ -96,6 +96,8 @@ describe('every reason to refuse', () => {
   const standing = { ...LINE, target: 60 };
   const open = { suction: 0, suctionCmd: 0, discharge: 0, dischargeCmd: 0, bleed: 1, bleedCmd: 1 }; // the state in which a pump may be opened
   const hook = { height: 0.5, seat: 0.5, connected: true, slips: false, slipsPos: 0, load: 1 };
+  const HUNG = { height: 0.7, seat: 0, slips: true, slipsPos: 1, connected: false, load: 0 }, IN_ELEVATOR = { shut: true, shutPos: 1, holds: 'stand' };
+  const HELD = { ...HUNG, ...IN_ELEVATOR, height: 0.95, stand: 'held', links: true, linksPos: 1 }, IN_JOINT = { ...HUNG, ...IN_ELEVATOR, height: 0.8933, seat: 0.8907, stand: 'stabbed' };
   const SLUNG = { slew: LOADS.box.slew, reach: LOADS.box.reach, height: LOADS.box.hook, slung: true }, HANGING = { ...SLUNG, at: 'hook', height: 0.4 };
   const table = {
     mudPump: {
@@ -128,6 +130,13 @@ describe('every reason to refuse', () => {
       unknown: [{}, 'choose', '3'], already: [{}, 'goSlow'], legsDown: [{ ext: 20 }, 'tow', -1], stillMoves: [{ vt: 0.4 }, 'jack', 1], endOfWay: [{}, 'jack', -1], nearFast: [{ away: PLACE.near, fast: true }, 'tow', -1],
       cantileverOut: [{ ...STANDING, reach: 5 }, 'jack', -1], waterIn: [{ ...STANDING, water: 0.5 }, 'jack', -1], untested: [{ away: 0, ext: 51.5, sunk: 0.9 }, 'jack', 1], raiseFirst: [{ away: 0, ext: 44 }, 'fill'], testedNow: [STANDING, 'fill'],
       lockedNow: [{ ...STANDING, reach: 16, locked: true }, 'reach', 1], hullLow: [{ away: 0, ext: 50 }, 'reach', 1], notInLine: [STANDING, 'lock'], standsStill: [{}, 'halt'],
+    },
+    connection: {
+      openEnd: [HUNG, 'startPumps'], mudInString: [{ ...HUNG, height: 0, connected: true, pumps: true }, 'disconnect'], jointLoose: [IN_JOINT, 'connect'], wrenchAtPipe: [{ height: 0.12, seat: 0.1, slips: true, slipsPos: 1, wrench: true, wrenchPos: 1 }, 'pullSlips'],
+      turnInElevator: [{ shut: true, shutPos: 1, holds: 'string' }, 'startRotation'], elevatorHolds: [{ shut: true, shutPos: 1, holds: 'string' }, 'linksOut'], pipeInWay: [{ shut: true, shutPos: 1, links: true, linksPos: 1 }, 'linksIn'], jointTooHigh: [{ ...HUNG, seat: 0.1, stub: 0.1 }, 'wrenchIn'], hitsJoint: [{ ...HELD, height: 0.86 }, 'linksIn'],
+      notYet: [{ ...HUNG, height: 0.81, links: true, linksPos: 1, lean: 0.5 }, 'closeElevator'], standFalls: [HELD, 'openElevator'], needSlips: [{}, 'wrenchIn'], standSwings: [HELD, 'wrenchIn'], driveInWay: [{ ...HUNG, height: 0.05 }, 'wrenchIn'],
+      wrenchWorks: [{ ...IN_JOINT, wrench: true, wrenchPos: 1, job: 'spin' }, 'wrenchOut'], wrenchNotThere: [IN_JOINT, 'spinIn'], tight: [{ ...IN_JOINT, stand: 'string', wrench: true, wrenchPos: 1, spin: 1, torque: 1 }, 'spinIn'], nothingThere: [{ ...HUNG, wrench: true, wrenchPos: 1 }, 'spinIn'],
+      spunIn: [{ ...IN_JOINT, wrench: true, wrenchPos: 1, spin: 1 }, 'spinIn'], spinFirst: [{ ...IN_JOINT, wrench: true, wrenchPos: 1 }, 'tighten'],
     },
     cabin: { openEnd: [{}, 'start'], mudInString: [{ connected: true, sppPsi: 400, spm: 0 }, 'disconnect'] },
   };

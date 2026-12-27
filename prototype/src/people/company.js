@@ -15,7 +15,8 @@ const { PI } = Math, EAST = PI / 2, WEST = -PI / 2, SOUTH = 0, NORTH = PI; // ya
  * things: what belongs to the crew and is not offered to the player; talks: { a, b, work, talk } seconds between two talks and of one;
  * passes: a works, b stands at the box and hands over what is needed; rounds: where somebody on a round stops:
  * { at, yaw, act, seconds }, with sets: puts down what is carried meanwhile; { at, with, seconds } speaks to somebody;
- * { at, yaw, moves: thing } puts it down there, or takes it from there on the next round.
+ * { at, yaw, moves: thing } puts it down there, or takes it from there on the next round;
+ * aside: who steps back while a machine moves where they stand, along `way`, and then looks at it.
  */
 export const COMPANY = {
   site: {
@@ -27,6 +28,7 @@ export const COMPANY = {
       { who: 'crew-patrol', holds: 'crew-kit', stops: [{ at: [-19.7, 0.4], yaw: WEST, act: 'inspect', seconds: 13, sets: true }] },
       { who: 'crew-camp-2', stops: [{ at: [34.6, 38.2], with: 'crew-camp-1', seconds: 16 }] },
     ],
+    aside: [{ who: 'crew-floor-1', way: [[1.15, 2.3], [0.8, 3.75]], look: [-0.7, 8.4, -0.7] }, { who: 'crew-floor-2', way: [[-0.35, 1.9], [-0.35, 2.8], [-0.75, 3.75]], look: [-0.7, 8.4, -0.7] }],
   },
   jackup: {
     things: [{ id: 'deck-tools', kind: 'tools', at: [42.65, -7, 2.46], yaw: 0.78 }, { id: 'deck-box', kind: 'parts', at: [38.1, 0, 17.34], yaw: 0 }],
@@ -53,6 +55,16 @@ const STAND = 0.56, SLIP = 0.2; // m: from the feet to the middle of a box; from
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 const towards = (p, q) => Math.atan2(q[0] - p.pos.x, q[2] - p.pos.z);
 const place = (p) => [p.pos.x, p.pos.y, p.pos.z];
+/** The point after s metres of a way that is not closed. */
+function along(way, s) {
+  let left = Math.max(0, s);
+  for (let i = 1; i < way.length; i++) {
+    const [a, b] = [way[i - 1], way[i]], l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (left <= l || i === way.length - 1) { const k = Math.min(1, left / l); return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]; }
+    left -= l;
+  }
+  return way[0];
+}
 /** Between 0 and 1, the same for the same number: no chance, and yet not a beat. */
 const some = (n) => { const x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
 
@@ -97,6 +109,12 @@ export function createCompany({ plan, people, bodies = null, origin = [0, 0], th
     if (d.holds) r.carrying.held = box(d.holds);
     return r;
   });
+
+  const asides = (plan.aside || []).map((d) => {
+    const p = of(d.who), way = [[p.pos.x, p.pos.z], ...d.way];
+    return { ...d, p, way, yaw: p.yaw, at: 0, busy: false, length: way.reduce((l, q, i) => (i ? l + Math.hypot(q[0] - way[i - 1][0], q[1] - way[i - 1][1]) : 0), 0) };
+  });
+  let clear = false;
 
   const home = (p, dt) => { p.yaw = turnTo(p.yaw, p.base, dt, 2.6); if (Math.abs(wrap(p.base - p.yaw)) < 0.02) p.yaw = p.base; };
   const face = (p, q, dt) => { if (p.act !== 'desk') p.yaw = turnTo(p.yaw, towards(p, place(q)), dt, 2.6); };
@@ -234,13 +252,44 @@ export function createCompany({ plan, people, bodies = null, origin = [0, 0], th
     }
   }
 
+  /** Out of the way of a machine, and back to work when it is done. */
+  function stepAside(A, dt) {
+    const { p, way } = A, end = clear ? A.length : 0;
+    if (A.at === end && !A.busy) return;
+    A.busy = true;
+    if (p.heed) { p.anim = 'idle'; return; }
+    if (A.at === end) { // there: look at the machine, or on with the work
+      const yaw = clear ? Math.atan2(A.look[0] - p.pos.x, A.look[2] - p.pos.z) : A.yaw;
+      p.yaw = turnTo(p.yaw, yaw, dt, 3);
+      p.anim = 'idle';
+      p.duty = clear ? { kind: 'watch', look: A.look } : null;
+      if (Math.abs(wrap(yaw - p.yaw)) < 0.03) { A.busy = false; if (!clear) p.anim = p.home; }
+      return;
+    }
+    p.duty = null;
+    const go = Math.min(dt, Math.abs(end - A.at)), s = A.at + (clear ? go : -go), q = along(way, s), from = along(way, s - 0.01), to = along(way, s + 0.01);
+    const yaw = clear ? Math.atan2(to[0] - from[0], to[1] - from[1]) : Math.atan2(from[0] - to[0], from[1] - to[1]);
+    p.yaw = turnTo(p.yaw, yaw, dt, 4);
+    if (Math.abs(wrap(yaw - p.yaw)) > 0.9 || !free(p, ...q)) { p.anim = 'idle'; return; } // first round, or somebody is in the way
+    A.at = s;
+    p.anim = 'walk';
+    [p.pos.x, p.pos.z] = q;
+    p.stride += go;
+    p.dist += go;
+    const b = bodies && bodies.get(p.id);
+    if (b) Object.assign(b, { x: q[0] + ox, z: q[1] + oz });
+  }
+
   return {
-    pairs, rounds, things,
+    pairs, rounds, things, asides,
+    /** While a machine moves where somebody stands: true lets them step back, false lets them return. */
+    standClear(on) { clear = Boolean(on); },
     /** dt: s; before the people walk. */
     step(dt) {
       const n = Math.max(1, Math.ceil(dt / 0.05)), d = Math.min(dt, 0.5) / n;
       for (let i = 0; i < n; i++) {
         for (const P of pairs) { if (P.a.heed || P.b.heed) rest(P, d); else if (P.kind === 'talk') stepTalk(P, d); else stepPass(P, d); }
+        for (const A of asides) stepAside(A, d);
         for (const r of rounds) { if (r.homing) { const m = r.homing; if (m.heed || m.duty) r.homing = null; else { home(m, d); if (m.yaw === m.base) r.homing = null; } } stepRound(r, d); }
       }
     },

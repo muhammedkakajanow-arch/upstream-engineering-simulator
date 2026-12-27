@@ -7,7 +7,7 @@ const item = (land, sea) => ({ item: [land, sea] }), ground = (geology) => ({ ge
 export const QUESTIONS = {
   mudWhy: item('hs-mud-tanks', 'hs-ju-mud-pits'), drilling: ground('bit'), cuttings: ground('core'),
   kick: item('hs-bop', 'hs-ju-bop'), blowout: item('hs-bop', 'hs-ju-bop'), casing: ground('hole'), cement: ground('hole'),
-  trip: item('hs-racking-board', 'hs-ju-derrick'), connection: item('hs-drill-floor', 'hs-ju-drill-floor'),
+  trip: item('hs-racking-board', 'hs-ju-derrick'), connection: item('hs-iron-roughneck', 'hs-ju-roughneck'),
   weightOnBit: item('hs-driller-cabin', 'hs-ju-cabin'), drillingRate: item('hs-driller-cabin', 'hs-ju-cabin'),
   pumpPressure: item('hs-mud-pump-1', 'hs-ju-mud-pumps'), pressureDrop: item('hs-mud-pump-1', 'hs-ju-mud-pumps'),
   tankLevel: item('hs-mud-tanks', 'hs-ju-mud-pits'), losses: ground('hole'), mudWeight: item('hs-mixing-hopper', 'hs-ju-mud-pits'),

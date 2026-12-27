@@ -133,11 +133,14 @@ class Hero:
     def dr(self, d):
         return self.M[:3, :3] @ vec(d)
 
-    def move(self, name, kind, pivot, axis, rng=None, rest=0.0):
-        """Registers a moving part and returns the context for its geometry. Local coordinates."""
+    def move(self, name, kind, pivot, axis, rng=None, rest=0.0, parent=None):
+        """Registers a moving part and returns the context for its geometry. Local coordinates.
+        parent: another moving part that carries this one."""
         ax = unit(self.dr(axis))
         self.moves[name] = {'kind': kind, 'axis': [round(float(v), 4) + 0.0 for v in ax], 'range': rng, 'rest': rest,
                             'pivot': [float(v) for v in self.pt(pivot)]}
+        if parent:
+            self.moves[name]['parent'] = parent
         return self.on('move_' + name)
 
     def anchor(self, name, p):
@@ -558,7 +561,7 @@ class Hero:
         os.makedirs(out, exist_ok=True)
         path = os.path.join(out, self.name + '.glb')
         piv = {'move_' + k: v['pivot'] for k, v in self.moves.items()}
-        tris = _write(path, meshes, piv)
+        tris = _write(path, meshes, piv, {'move_' + k: 'move_' + v['parent'] for k, v in self.moves.items() if 'parent' in v})
         lo = np.min([m['pos'].min(0) for k, m in meshes.items() if k[1] not in skip_bounds], 0)
         hi = np.max([m['pos'].max(0) for k, m in meshes.items() if k[1] not in skip_bounds], 0)
         moves = {k: {**v, 'nodes': [f'{n}__{m}' for n, m in meshes if n == 'move_' + k]} for k, v in self.moves.items()}
@@ -850,7 +853,7 @@ def _bake(prims, others, boxes, floor, dist, rays, refine):
     return out
 
 
-def _write(path, meshes, pivots):
+def _write(path, meshes, pivots, carried=None):
     from build_rig import MATS, srgb
     blob = bytearray()
     views, accs, gm, nodes = [], [], [], []
@@ -890,14 +893,24 @@ def _write(path, meshes, pivots):
         name = f'{node}__{mat}'
         gm.append({'name': name, 'primitives': [{'attributes': at, 'indices': len(accs) - 1, 'material': names.index(mat)}]})
         nd = {'name': name, 'mesh': len(gm) - 1}
-        if np.any(piv):
-            nd['translation'] = [round(float(v), 6) for v in piv]
+        by = (carried or {}).get(node)
+        step = piv - np.array(pivots[by], float) if by else piv
+        if np.any(step):
+            nd['translation'] = [round(float(v), 6) for v in step]
         nodes.append(nd)
     while len(blob) % 4:
         blob.append(0)
+    first, inner = {}, set()  # a carried part hangs on the first mesh of the part that carries it
+    for i, nd in enumerate(nodes):
+        first.setdefault(nd['name'].split('__')[0], i)
+    for i, nd in enumerate(nodes):
+        by = (carried or {}).get(nd['name'].split('__')[0])
+        if by:
+            nodes[first[by]].setdefault('children', []).append(i)
+            inner.add(i)
     doc = {'asset': {'version': '2.0', 'generator': 'Upstream Engineering Simulator hero_mesh.py'},
            'extensionsUsed': ['KHR_mesh_quantization'], 'extensionsRequired': ['KHR_mesh_quantization'],
-           'scene': 0, 'scenes': [{'nodes': list(range(len(nodes)))}], 'nodes': nodes, 'meshes': gm,
+           'scene': 0, 'scenes': [{'nodes': [i for i in range(len(nodes)) if i not in inner]}], 'nodes': nodes, 'meshes': gm,
            'materials': [{'name': n, 'pbrMetallicRoughness': {'baseColorFactor': srgb(MATS[n][0]), 'metallicFactor': MATS[n][1], 'roughnessFactor': MATS[n][2]}} for n in names],
            'accessors': accs, 'bufferViews': views, 'buffers': [{'byteLength': len(blob)}]}
     js = json.dumps(doc, separators=(',', ':')).encode()

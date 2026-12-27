@@ -1,5 +1,6 @@
+import { readFileSync } from 'node:fs';
 import { describe, it, expect, afterEach, vi } from 'vitest';
-import { MODULES, moduleById } from '../src/ops/index.js';
+import { MODULES, moduleById, modulesOf } from '../src/ops/index.js';
 import { back, replay, sceneOf } from '../src/ops/training.js';
 import { PROGRESS_KEY, createProgress } from '../src/ops/progress.js';
 import { CONSOLE_STEPS } from '../src/learn/consoleTask.js';
@@ -115,6 +116,8 @@ describe('guided', () => {
       ['crane', 'carry', [['hoist', 1], 5], ['slew', 1], 'crossLow'], ['crane', 'carry', ['goFast'], ['hoist', 1], 'liftFast'], ['crane', 'carry', [['hoist', 1], 5, ['hoist', 0], 'goFast', 1], ['hoist', -1], 'lowerFast'],
       ['crane', 'carry', [['hoist', 1], 5, ['hoist', 0], 'goFast', 1, ['slew', 1], 1.1, 'halt', 0.4, 'goSlow'], ['hoist', -1], 'lowerSwinging'],
       ['jackup', 'stand', [], ['jack', 1], 'lowerFar'], ['jackup', 'stand', [['tow', -1], 25, ['jack', 1], 45, ['jack', 1], 10, 'fill', 4], 'drain', 'drainEarly'], ['jackup', 'over', ['goFast'], ['reach', 1], null], ['jackup', 'over', ['goFast', ['reach', 1], 9.5, ['reach', 0], 1.5], ['reach', 1], 'passFast'],
+      ['connection', 'hang', ['stopRotation', 'stopPumps', 5], 'startRotation', 'turnDry'],
+      ['connection', 'stand', ['releaseBrake', 1, ['lever', 1], 3, ['lever', 0], 1, 'linksOut', 6, 'closeElevator', 1, ['lever', 1], 3.5, ['lever', 0], 1, 'linksIn', 3], ['lever', -2], 'stabFast'],
       ['cabin', 'combine', [], ['lever', -1], 'lowerDry'], ['cabin', 'combine', ['start', 15], ['lever', -1], 'lowerNoTurn'], ['cabin', 'combine', [], 'startRotation', 'turnDry'],
       ['cabin', 'combine', ['start', 15, 'startRotation', 4], ['lever', -2], 'lowerFast'], ['cabin', 'combine', ['start', 25, 'startRotation', 4, 'releaseBrake', ['lever', -1], 2], 'stop', 'stopWhileLowering'],
     ];
@@ -166,6 +169,8 @@ describe('practice', () => {
     bop: ['closeAnnular', 3, 'openAnnular', 3, 'closePipeRams', 3, 'openPipeRams', 3, ['setHole', 'collar'], 'closeAnnular', 3, 'openAnnular', 3, ['setHole', 'empty'], 'closePipeRams', 3, 'openPipeRams', 3, 'closeBlindRams', 3, 'openBlindRams', 3, 'closeAnnular', 3],
     crane: ['goFast', ['slew', 1], 6, ['slew', 0], 20, 'goSlow', ['slew', -1], 50, ['boom', 1], 14, ['boom', 1], 2.2, ['boom', 0], 1, ['hoist', -1], 28, 'callIn', 7, 'attach', 'sendAway', 7, ['hoist', 1], 4, ['slew', 1], 63, ['hoist', -1], 8, ['hoist', 1], 8, ['boom', -1], 30, ['hoist', -1], 45],
     jackup: ['goFast', ['tow', -1], 12, 'goSlow', ['tow', -1], 16, ['jack', 1], 42, ['jack', 1], 9, 'fill', 9, 'drain', 6, ['jack', -1], 14, ['jack', 1], 20, ['reach', 1], 39],
+    connection: ['closeElevator', 'releaseBrake', 1, ['lever', -1], 25, ['lever', 0], 1, 'openElevator', ['lever', 1], 19.7, ['lever', 0], 1, 'linksOut', 6, ['lever', 1], 1.5, ['lever', 0], 1, ['lever', -1], 1.5, ['lever', 0], 5, 'closeElevator',
+      ['lever', 1], 4, ['lever', 0], 1, 'linksIn', 3, ['lever', -2], 3, ['lever', 1], 1.2, ['lever', -1], 3, ['lever', 0], 1, 'wrenchIn', 5, ['lever', 1], 2, ['lever', 0], 'spinIn', 6, 'tighten', 5],
     cabin: ['releaseBrake', 1, ['lever', -1], 15, ['lever', 1], 3, ['lever', 0], 'start', 40, ['lever', -1], 14, ['lever', 2], 20],
   };
   it.each(MODULES.map((m) => [m.id]))('%s: everything on the list can be found', (id) => {
@@ -286,6 +291,17 @@ const solve = {
     go('reach', 1, (v) => v.along === 0, 'reachLever');
     go('skid', 1, (v) => v.across === 0, 'sideLever');
     ok(t, 'lock'); until(t, (v) => v.bopSet); handIn(t);
+  },
+  'connection/whole'(t) {
+    const block = (arg, test) => { ok(t, ['lever', arg]); expect(until(t, test), 'block ' + arg).toBe(true); ok(t, ['lever', 0]); expect(until(t, (v) => v.block === 'still')).toBe(true); wait(t, 0.5); };
+    ok(t, 'stopRotation'); until(t, (v) => v.rpm === 0); ok(t, 'stopPumps'); until(t, (v) => v.dry);
+    ok(t, 'releaseBrake'); wait(t, 1); block(-1, (v) => v.limit === 'floor' && v.block === 'still');
+    ok(t, 'setSlips'); wait(t, 1.5); block(-1, (v) => v.load === 0); ok(t, 'disconnect');
+    block(1, (v) => v.place === 'board'); ok(t, 'linksOut'); until(t, (v) => v.standWord === 'leaned'); ok(t, 'closeElevator'); wait(t, 1);
+    block(1, (v) => v.place === 'clear'); ok(t, 'linksIn'); until(t, (v) => v.linksPos === 0); block(-1, (v) => v.stand === 'stabbed');
+    ok(t, 'wrenchIn'); until(t, (v) => v.wrenchPos === 1); ok(t, 'spinIn'); until(t, (v) => v.joint === 'spun'); ok(t, 'tighten'); until(t, (v) => v.joint === 'tight'); ok(t, 'wrenchOut'); until(t, (v) => v.wrenchPos === 0);
+    ok(t, 'connect'); block(1, (v) => v.load >= 0.98); ok(t, 'pullSlips'); wait(t, 1.5);
+    ok(t, 'openElevator', 'startPumps'); wait(t, 2); ok(t, 'startRotation'); until(t, (v) => v.atRpm); handIn(t);
   },
   'bop/whatCloses'(t) {
     while (t.phase === 'run') {
@@ -476,5 +492,15 @@ describe('progress', () => {
       expect(p.record('a', 'b', { passed: true, stars: 3 })).toEqual({ done: true, stars: 3, tries: 1 });
     }
     expect(createProgress(box({ [PROGRESS_KEY]: '{"version":1,"lessons":{"a/b":{"stars":99,"done":"yes","tries":-4},"c/d":null}}' })).get('a', 'b')).toEqual({ done: false, stars: 3, tries: 0 });
+  });
+});
+
+describe('the smoke test on the Android emulator', () => {
+  it('expects as many machines and lessons as there are', () => { // it runs on GitHub only, long after a machine was added
+    const java = readFileSync(new URL('../android/app/src/androidTest/java/io/github/upstreamsim/prototype/AppSmokeTest.java', import.meta.url), 'utf8');
+    const waits = (what) => Number(new RegExp(`querySelectorAll\\('\\[${what}\\]'\\)\\.length", (\\d+),`).exec(java)[1]);
+    expect(waits('data-module')).toBe(modulesOf('onshore').length);
+    expect(Number(/"machines not listed[^,]*, (\d+)L/.exec(java)[1])).toBe(modulesOf('onshore').length);
+    expect(waits('data-lesson')).toBe(moduleById('mudPump').lessons.length);
   });
 });

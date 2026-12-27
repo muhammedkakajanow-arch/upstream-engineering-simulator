@@ -367,8 +367,8 @@
   "who": "The floorhands work here: they receive the pipe, screw it together and set the slips. The driller is in charge.",
   "parts": [
    { "name": "Rotary table", "text": "The round table in the center of the floor, directly above the well." },
-   { "name": "Slips", "text": "Grip the pipe and hold the drill string suspended. They are not shown in the model." },
-   { "name": "Tongs", "text": "Used to tighten and loosen the threaded joints. They are not shown in the model." },
+   { "name": "Slips", "text": "Grip the pipe and hold the drill string suspended. Here they lie around the opening and are set from the cabin." },
+   { "name": "Tongs", "text": "Used to tighten and loosen the threaded joints by hand. Here the iron roughneck does that work, and the tongs hang beside it." },
    { "name": "Setback", "text": "The area of the floor where the stands of pipe pulled from the well are set." },
    { "name": "Mousehole", "text": "An opening to one side of the rotary table. The next joint of pipe waits in it." }
   ],
@@ -378,6 +378,25 @@
    "hs-driller-cabin": "The driller directs the work on the floor from the cabin"
   },
   "synonyms": ["rig floor", "drill floor", "drilling floor", "derrick floor", "floor", "rotary table", "rotary", "slips", "tongs", "setback", "mousehole", "mouse hole", "floorhand", "floorhands", "floor hand", "floorman", "roughneck", "roughnecks", "making a connection", "substructure"]
+ },
+ "hs-iron-roughneck": {
+  "label": "Iron roughneck",
+  "title": "Iron roughneck",
+  "what": "A machine on the rig floor that screws drill pipe together and takes it apart. It drives to the pipe and back to its place when the joint is done.",
+  "purpose": "The lower jaws hold the pipe that hangs in the slips. The rollers spin the next stand into it, then the upper jaws tighten the joint. Nobody has to stand at the pipe with heavy tongs.",
+  "who": "The driller sends it to the pipe from the cabin. The floorhands keep clear while it moves, and they clean and grease it.",
+  "parts": [
+   { "name": "Rollers", "text": "Grip the upper pipe and spin it quickly into the thread." },
+   { "name": "Upper jaws", "text": "Pull the joint tight at the end." },
+   { "name": "Lower jaws", "text": "Hold the pipe below the joint so that it does not turn as well." },
+   { "name": "Carriage", "text": "Takes the machine to the pipe and back." }
+  ],
+  "connects": {
+   "hs-drill-string": "Screws the next stand into the drill string",
+   "hs-driller-cabin": "Is controlled from the driller's cabin",
+   "hs-drill-floor": "Stands on the rig floor beside the rotary table"
+  },
+  "synonyms": ["iron roughneck", "automatic roughneck", "roughneck machine", "power tongs", "automatic tongs", "pipe spinner", "spinner", "torque wrench", "makeup machine"]
  },
  "hs-driller-cabin": {
   "label": "Driller's cabin",

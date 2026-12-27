@@ -11,7 +11,9 @@
  "moves": {
   "quill": {"kind": "spin", "axis": [0.0, 1.0, 0.0], "range": null, "rest": 0.0, "nodes": ["move_quill__Steel_Bare"]},
   "sheaves": {"kind": "spin", "axis": [0.0, 0.0, 1.0], "range": null, "rest": 0.0, "nodes": ["move_sheaves__Steel_Bare"]},
-  "links": {"kind": "tilt", "axis": [0.0, 0.0, 1.0], "range": [0.0, 0.6], "rest": 0.0, "nodes": ["move_links__Paint_Yellow", "move_links__Steel_Bare"]}
+  "links": {"kind": "tilt", "axis": [0.0, 0.0, 1.0], "range": [0.0, 0.6], "rest": 0.0, "nodes": ["move_links__Steel_Bare"]},
+  "elevator": {"kind": "tilt", "axis": [0.0, 0.0, 1.0], "range": [-0.6, 0.0], "rest": 0.0, "nodes": ["move_elevator__Paint_Yellow", "move_elevator__Steel_Bare"], "parent": "links"},
+  "elev_door": {"kind": "lever", "axis": [0.0, 1.0, 0.0], "range": [0.0, 1.9], "rest": 0.0, "nodes": ["move_elev_door__Paint_Yellow", "move_elev_door__Steel_Bare"], "parent": "elevator"}
  },
  "groups": {},
  "anchors": {

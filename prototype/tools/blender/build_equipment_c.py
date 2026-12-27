@@ -1,4 +1,4 @@
-"""Working tools on the drill floor (ROADMAP 1f.2): iron roughneck, tongs, slips, air winch, mats.
+"""Working tools on the drill floor (ROADMAP 1f.2, 1h.7a): iron roughneck, power slips, tongs, slips, air winch, mats.
 
 Run with Blender's Python (bpy 4.x/5.x), headless:
 
@@ -53,12 +53,20 @@ def jaw(h, mat, y, t, reach=0.0, R=0.36, gap=0.13):
     h.box(DARK, (reach - 0.185, y, 0), (0.05, t * 0.72, 0.12), 0.006)
 
 
+JOINT = 1.35  # height over the floor at which two pipes are screwed together (block at its lowest place)
+REACH = 1.44  # from the column of the iron roughneck to the middle of its wrenches
+BASE = (-1.86, FLOOR, -2.0)
+TRAVEL = math.hypot(BASE[0], BASE[2]) - REACH  # how far its head goes from the parking place to the pipe
+
+
 def iron_roughneck(h):
-    """Pedestal, folding arm and the wrench head, parked a little back from the pipe."""
-    base = (-1.86, FLOOR, -2.0)
-    d = vec((-base[0], 0, -base[2]))
+    """Pedestal with a sleeve, a boom that slides through it, and the wrench head on four guide columns.
+
+    Working parts (1h.7a): rn_travel takes the head to the pipe, rn_head lifts it to the joint, rn_torque turns the
+    upper wrench against the lower one, rn_roller1..4 spin the pipe, rn_needle1..3 are the gauges at the pedestal."""
+    d = vec((-BASE[0], 0, -BASE[2]))
     d = d / math.sqrt(float(d.dot(d)))
-    with h.at(base, tuple(d), Y), h.on(tag='roughneck'):
+    with h.at(BASE, tuple(d), Y), h.on(tag='roughneck'):
         # pedestal with anchor bolts and slew bearing
         h.box(DARK, (0, 0.02, 0), (0.86, 0.04, 0.86), 0.006)
         for sx in (-1, 1):
@@ -70,61 +78,124 @@ def iron_roughneck(h):
             h.gusset(RED, (0, 0.04, s * 0.18), (0, 0.34, 0), (0, 0, s * 0.2), 0.02)
         h.disc(STEEL, (0, 1.56, 0), Y, 0.24, 0, 0.05, 28, 0.006)
         h.bolts(STEEL, (0, 1.61, 0), Y, 0.2, 12, 0.014, 0.014)
-        h.box(RED, (0, 1.78, 0), (0.42, 0.34, 0.46), 0.02, 2)
-        h.eye(RED, (0, 1.95, 0), Z, 0.06, 0.025)
-        # folding arm: two pairs of parallel links and the lift cylinder
+        # sleeve of the boom: four plates and two collars, open at both ends
+        yb = 1.86
         for s in (-1, 1):
-            for y0, y1 in ((1.86, 1.62), (1.70, 1.46)):
-                h.bar(RED, (0.12, y0, s * 0.27), (0.92, y1, s * 0.27), 0.03, 0.09, b=0.006)
-            for x, y in ((0.12, 1.86), (0.12, 1.70), (0.92, 1.62), (0.92, 1.46)):
-                h.disc(STEEL, (x, y, s * 0.27), (0, 0, s), 0.045, -0.03, 0.035, 14, 0.005)
-        h.rod(DARK, (0.1, 1.2, 0), (0.5, 1.44, 0), 0.052, 16, 0.008)
-        h.rod(CHR, (0.5, 1.44, 0), (0.86, 1.655 - 0.15, 0), 0.028, 14)
-        h.disc(STEEL, (0.18, 1.2, 0), Z, 0.05, -0.09, 0.09, 14, 0.006)
-        # carriage frame with four guide columns
-        cx = 1.32
-        for sz in (-1, 1):
-            h.box(RED, (cx - 0.42, 1.18, sz * 0.27), (0.09, 1.36, 0.11), 0.012)
-            h.rod(CHR, (cx - 0.31, 0.62, sz * 0.20), (cx - 0.31, 1.78, sz * 0.20), 0.026, 14)
-        for y in (0.56, 1.84):
-            h.box(RED, (cx - 0.36, y, 0), (0.26, 0.09, 0.72), 0.012)
-        h.box(RED, (cx - 0.42, 1.2, 0), (0.05, 1.1, 0.44), 0.006)
-        # lower (backup) wrench, upper (torque) wrench, spinner with four rollers
-        jaw(h, RED, 0.80, 0.20, cx + 0.12)
-        jaw(h, RED, 1.13, 0.20, cx + 0.12)
-        for s in (-1, 1):  # torque cylinders between the wrenches
-            h.rod(DARK, (cx - 0.2, 0.965, s * 0.46), (cx + 0.12, 0.965, s * 0.46), 0.05, 16, 0.008)
-            h.rod(CHR, (cx + 0.12, 0.965, s * 0.46), (cx + 0.34, 0.965, s * 0.46), 0.024, 12)
-            h.box(RED, (cx - 0.24, 0.94, s * 0.45), (0.1, 0.36, 0.1), 0.01)
-            h.box(RED, (cx + 0.34, 1.02, s * 0.45), (0.08, 0.32, 0.09), 0.01)
-        sy = 1.56
-        h.cast(DARK, [(cx - 0.3, -0.34), (cx + 0.2, -0.34), (cx + 0.3, -0.24), (cx + 0.3, -0.12), (cx - 0.08, -0.12), (cx - 0.08, 0.12), (cx + 0.3, 0.12), (cx + 0.3, 0.24), (cx + 0.2, 0.34), (cx - 0.3, 0.34)], sy - 0.05, sy + 0.05, 'y', 0, 1, 0.01, 1)
-        for sx in (-0.02, 0.24):
+            h.box(RED, (0.2, yb, s * 0.165), (0.92, 0.36, 0.03), 0.006)
+            h.box(RED, (0.2, yb + s * 0.165, 0), (0.92, 0.03, 0.30), 0.006)
+            h.gusset(RED, (0.24, yb - 0.18, s * 0.1), (0.3, 0, 0), (0, -0.12, 0), 0.02)
+        for x in (-0.27, 0.67):
             for s in (-1, 1):
-                h.lathe(STEEL, (cx + sx, sy + 0.05, s * 0.205), Y, [(0.075, 0), (0.075, 0.03), (0.066, 0.04), (0.066, 0.2), (0.075, 0.21), (0.075, 0.24)], 18)
-                h.disc(DARK, (cx + sx, sy + 0.29, s * 0.205), Y, 0.06, 0, 0.14, 16, 0.01)
-        # hydraulic hoses
-        for k in range(5):
-            z = -0.12 + 0.06 * k
-            h.hose([(-0.16, 1.5 - 0.05 * k, z), (-0.42, 1.55, z * 1.4), (-0.44, 2.05 + 0.03 * k, z * 1.3), (0.1, 2.22 + 0.03 * k, z), (0.62, 2.02 + 0.02 * k, z), (cx - 0.44, 1.92, z)], 0.016, 7, 4)
+                h.box(RED, (x, yb, s * 0.195), (0.07, 0.45, 0.04), 0.006)
+                h.box(RED, (x, yb + s * 0.195, 0), (0.07, 0.04, 0.35), 0.006)
+        h.rod(DARK, (-0.24, yb + 0.27, 0), (0.6, yb + 0.27, 0), 0.05, 16, 0.008)  # cylinder that pushes the boom
+        for x in (-0.18, 0.54):
+            h.box(DARK, (x, yb + 0.23, 0), (0.05, 0.12, 0.13), 0.006)
+        # hoses from the pedestal to the sleeve
+        for k in range(4):
+            z = -0.075 + 0.05 * k
+            h.hose([(-0.18, 1.2 - 0.04 * k, z), (-0.36, 1.25, z), (-0.42, 1.7, z), (-0.40, 2.12, z), (-0.27, 2.16 + 0.01 * k, z)], 0.016, 7, 4)
         # side console: three gauges, valve bank, name plate
-        h.box(GREY, (0.36, 0.98, 0.40), (0.42, 0.52, 0.2), 0.016)
-        h.bar(DARK, (0.36, 0.98, 0.18), (0.36, 0.98, 0.32), 0.08, 0.2)
+        h.box(GREY, (0.12, 1.02, 0.40), (0.42, 0.52, 0.2), 0.016)
+        h.bar(DARK, (0.12, 1.02, 0.18), (0.12, 1.02, 0.32), 0.08, 0.2)
         for k in range(3):
-            h.disc(STEEL, (0.23 + 0.13 * k, 1.14, 0.5), Z, 0.052, 0, 0.022, 18, 0.005)
-            h.disc(GREY, (0.23 + 0.13 * k, 1.14, 0.5), Z, 0.043, 0.02, 0.026, 18)
-            h.box(RED, (0.23 + 0.13 * k, 1.155, 0.528), (0.006, 0.045, 0.004))
+            c = (-0.01 + 0.13 * k, 1.18, 0.5)
+            h.disc(STEEL, c, Z, 0.052, 0, 0.022, 18, 0.005)
+            h.disc(GREY, c, Z, 0.043, 0.02, 0.026, 18)
+            with h.move(f'rn_needle{k + 1}', 'needle', (c[0], c[1], 0.528), (0, 0, -1), [0.0, 4.2]):  # empty: down to the left
+                a = math.radians(210)
+                h.bar(RED, (c[0] - 0.01 * math.cos(a), c[1] - 0.01 * math.sin(a), 0.528), (c[0] + 0.036 * math.cos(a), c[1] + 0.036 * math.sin(a), 0.528), 0.004, 0.007)
         for k in range(5):
-            x = 0.2 + 0.08 * k
-            h.box(DARK, (x, 0.93, 0.515), (0.05, 0.07, 0.03), 0.004)
-            h.rod(STEEL, (x, 0.95, 0.53), (x, 1.03, 0.585), 0.007, 6)
-            h.disc(DARK, (x, 1.035, 0.589), Y, 0.015, -0.012, 0.014, 8)
-        h.plate_label((0.36, 0.79, 0.5), Z, 0.2, 0.08)
-        h.anchor('roughneck', (cx, 2.35, 0))
+            x = -0.04 + 0.08 * k
+            h.box(DARK, (x, 0.97, 0.515), (0.05, 0.07, 0.03), 0.004)
+            h.rod(STEEL, (x, 0.99, 0.53), (x, 1.07, 0.585), 0.007, 6)
+            h.disc(DARK, (x, 1.075, 0.589), Y, 0.015, -0.012, 0.014, 8)
+        h.plate_label((0.12, 0.83, 0.5), Z, 0.2, 0.08)
+        h.anchor('gauges', (0.12, 1.3, 0.5))
+
+        # ---- the boom with the guide frame at its end
+        cx = REACH - 0.12
+        with h.move('rn_travel', 'slide', (cx, yb, 0), (1, 0, 0), [0.0, round(TRAVEL, 4)]):
+            h.box(RED, (0.08, yb, 0), (1.6, 0.27, 0.27), 0.012)
+            for sz in (-1, 1):
+                h.box(RED, (cx - 0.42, 2.02, sz * 0.27), (0.09, 2.2, 0.11), 0.012)
+                h.rod(CHR, (cx - 0.31, 0.98, sz * 0.20), (cx - 0.31, 3.06, sz * 0.20), 0.026, 14)
+            for y in (0.95, 3.09):
+                h.box(RED, (cx - 0.36, y, 0), (0.26, 0.07, 0.68), 0.012)
+            h.box(RED, (cx - 0.44, 1.86, 0), (0.04, 0.6, 0.44), 0.006)
+            h.rod(CHR, (cx - 0.36, 2.6, 0), (cx - 0.36, 3.06, 0), 0.022, 12)
+            h.eye(RED, (cx - 0.36, 3.125, 0), Z, 0.05, 0.022)
+
+        # ---- the head: carriage, lower (backup) wrench, spinner
+        lo, hi, sy = JOINT - 0.165, JOINT + 0.165, JOINT + 0.6
+        with h.move('rn_head', 'slide', (cx, JOINT, 0), Y, [0.0, 0.78], parent='rn_travel'):
+            h.box(RED, (cx - 0.31, JOINT + 0.22, 0), (0.12, 1.06, 0.30), 0.012)
+            for y in (lo - 0.05, sy + 0.06):
+                for s in (-1, 1):
+                    h.box(RED, (cx - 0.31, y, s * 0.20), (0.15, 0.17, 0.12), 0.012)
+            h.rod(RED, (cx - 0.36, sy + 0.2, 0), (cx - 0.36, sy + 0.66, 0), 0.04, 14, 0.006)  # lift cylinder
+            jaw(h, RED, lo, 0.20, REACH)
+            for s in (-1, 1):  # torque cylinders between the wrenches
+                h.rod(STEEL, (cx - 0.2, JOINT, s * 0.46), (cx + 0.10, JOINT, s * 0.46), 0.05, 16, 0.008)
+                h.box(RED, (cx - 0.24, JOINT - 0.03, s * 0.45), (0.1, 0.36, 0.1), 0.01)
+                h.box(RED, (cx - 0.28, lo, s * 0.40), (0.14, 0.12, 0.12), 0.01)
+            h.cast(RED, [(cx - 0.3, -0.36), (cx + 0.2, -0.36), (cx + 0.3, -0.26), (cx + 0.3, -0.12), (cx - 0.08, -0.12), (cx - 0.08, 0.12), (cx + 0.3, 0.12), (cx + 0.3, 0.26), (cx + 0.2, 0.36), (cx - 0.3, 0.36)], sy - 0.05, sy + 0.05, 'y', 0, 1, 0.01, 1)
+            for sx in (-0.02, 0.26):
+                for s in (-1, 1):  # motors over the rollers
+                    h.disc(STEEL, (cx + sx, sy + 0.05, s * 0.205), Y, 0.05, 0, 0.42, 14, 0.008)
+                    h.box(RED, (cx + sx, sy + 0.36, s * 0.225), (0.15, 0.05, 0.19), 0.008)
+        k = 0
+        for sx in (-0.02, 0.26):
+            for s in (-1, 1):
+                k += 1
+                with h.move(f'rn_roller{k}', 'spin', (cx + sx, sy + 0.2, s * 0.205), Y, parent='rn_head'):
+                    h.lathe(STEEL, (cx + sx, sy + 0.05, s * 0.205), Y, [(0.085, 0), (0.1, 0.012), (0.1, 0.04), (0.092, 0.05), (0.092, 0.2), (0.1, 0.21), (0.1, 0.24), (0.085, 0.25)], 14)
+                    for q in range(3):  # grooves let one see that it turns
+                        a = q * 2 * PI / 3
+                        h.bar(STEEL, (cx + sx + 0.094 * math.cos(a), sy + 0.105, s * 0.205 + 0.094 * math.sin(a)), (cx + sx + 0.094 * math.cos(a), sy + 0.245, s * 0.205 + 0.094 * math.sin(a)), 0.016, 0.016)
+        # ---- the upper wrench turns about the pipe and tightens the joint
+        with h.move('rn_torque', 'lever', (REACH, JOINT, 0), Y, [0.0, 0.42], parent='rn_head'):
+            jaw(h, RED, hi, 0.20, REACH)
+            for s in (-1, 1):
+                h.box(RED, (cx + 0.36, JOINT + 0.06, s * 0.45), (0.08, 0.32, 0.09), 0.01)
+                h.box(RED, (cx + 0.30, hi, s * 0.385), (0.16, 0.12, 0.12), 0.01)
+                h.rod(STEEL, (cx + 0.06, JOINT, s * 0.46), (cx + 0.34, JOINT, s * 0.46), 0.024, 12)
+        h.anchor('roughneck', (cx, 2.62, 0))
+        h.anchor('roughneck_head', (REACH, JOINT + 0.42, 0.3))
+        h.anchor('roughneck_console', (0.12, 1.32, 0.5))
     # hoses over the floor to the edge, with a cable ramp
     for k in range(3):
         o = 0.06 * k
         h.hose([(-1.9 - o, 7.2, -2.2), (-2.05 - o, 7.036, -2.5 - o), (-1.6 - o, 7.032, -3.7), (-1.9 - o, 7.032, -5.0), (-1.75 - o, 7.036, -6.3)], 0.02, 6, 4, ends=False)
+
+
+def power_slips(h):
+    """Slips worked by cylinders (1h.7a): a ring beside the turning part of the rotary table and three arms, each
+    with a wedge. In the file they are set around the pipe; lifted, they stand upright beside it."""
+    y0, r = FLOOR + 0.15, 0.84
+    with h.on(tag='power_slips'):
+        h.lathe(YEL, (0, y0, 0), Y, [(r - 0.05, 0), (r + 0.05, 0), (r + 0.05, 0.035), (r + 0.04, 0.045), (r - 0.04, 0.045), (r - 0.05, 0.035)], 40, loop=True)
+        for k in range(3):
+            a = PI / 3 + k * 2 * PI / 3
+            u = vec((math.cos(a), 0, math.sin(a)))
+            w = vec((-math.sin(a), 0, math.cos(a)))
+            hinge = u * r + vec((0, y0 + 0.14, 0))
+            for s in (-1, 1):
+                h.box(YEL, tuple(u * r + w * (s * 0.075) + vec((0, y0 + 0.10, 0))), (0.03, 0.17, 0.03), 0.005)
+            h.bolts(STEEL, tuple(u * r + vec((0, y0 + 0.045, 0))), Y, 0.035, 4, 0.01, 0.01)
+            with h.move(f'slip{k + 1}', 'lever', tuple(hinge), tuple(w), [0.0, 1.45]):
+                h.rod(STEEL, tuple(hinge - w * 0.1), tuple(hinge + w * 0.1), 0.022, 12)
+                top = FLOOR + 0.62
+                h.bar(YEL, tuple(hinge), tuple(u * 0.56 + vec((0, top, 0))), 0.075, 0.05, b=0.008)
+                h.bar(YEL, tuple(u * 0.58 + vec((0, top, 0))), tuple(u * 0.15 + vec((0, top, 0))), 0.075, 0.05, b=0.008)
+                a0, a1 = a - PI / 3 + 0.05, a + PI / 3 - 0.05
+                rings = []
+                for r0, r1, y in ((0.071, 0.115, 0.255), (0.071, 0.18, 0.52), (0.071, 0.19, 0.54), (0.071, 0.19, 0.595)):
+                    o = [(r1 * math.cos(q), FLOOR + y, r1 * math.sin(q)) for q in [a0 + (a1 - a0) * i / 6 for i in range(7)]]
+                    i_ = [(r0 * math.cos(q), FLOOR + y, r0 * math.sin(q)) for q in [a1 - (a1 - a0) * i / 6 for i in range(7)]]
+                    rings.append(o + i_)
+                h.skin(STEEL, rings, True, True)
+        h.anchor('power_slips', (0.0, FLOOR + 0.8, 0.2))
 
 
 def tongs(h, at, yaw, top):
@@ -263,6 +334,7 @@ def drill_floor(out):
     h = Hero('drill_floor', 'Tools on the drill floor', floor=FLOOR)
     mats(h)
     iron_roughneck(h)
+    power_slips(h)
     tongs(h, (-2.3, 8.15, 0.95), 2.2, 19.0)
     tongs(h, (2.35, 8.2, 1.15), 0.75, 19.0)
     slips(h, (0.35, FLOOR + 0.03, 1.62))

@@ -34,6 +34,7 @@ const MODELS = {
   },
   // at sea only (1h.4b): the cabinet at the rail of the platform, and what one takes out of it. Small open things, nothing left out.
   driller_desk: { tris: 3700, kb: 180, draws: 30, floor: 7.77, middle: ['pumps_rate', 'drive_rate', 'brake', 'lever', 'slips', 'connection'], areas: [[-4.2, -3.84, 3.91, 5.75]], joins: [], moves: ['pumps_start', 'pumps_stop', 'pumps_rate', 'pumps_lamp', 'drive_start', 'drive_stop', 'drive_rate', 'drive_lamp', 'brake', 'lever', 'slips', 'connection', 'lamp_slips', 'lamp_limit', 'lamp_relief'], anchors: ['pump', 'brake', 'lever', 'slips', 'connection', 'rotation', 'lamps'] },
+  pipe_panel: { tris: 2100, kb: 110, draws: 20, floor: 7.77, middle: ['links', 'elevator', 'roughneck'], areas: [[-4.2, -3.84, 3.49, 3.91]], joins: [], moves: ['links', 'elevator', 'roughneck', 'spin', 'tighten', 'torque', 'lamp_there', 'lamp_tight', 'lamp_stand'], anchors: ['links', 'elevator', 'roughneck', 'spin', 'tighten', 'torque'] },
   crane_station: { tris: 1100, kb: 66, draws: 12, floor: 14, areas: [[-5.56, -4.84, 14.4, 14.8]], joins: [], moves: ['lamp', 'radio'], anchors: ['unit', 'radio', 'cabinet'] },
   crane_unit: { tris: 2200, kb: 120, draws: 23, joins: [], middle: ['slew', 'boom', 'hoist'], moves: ['slew', 'boom', 'hoist', 'stop', 'speed', 'lamp', 'strap_worn', 'strap_neck', 'strap_hung', 'radio'], anchors: ['slew', 'boom', 'hoist', 'stop', 'speed'] },
   shale_shaker: {
@@ -50,7 +51,7 @@ const MODELS = {
   },
   accumulator: { tris: 10000, kb: 700, draws: 7, floor: 0, areas: [farArea(/^far_accumulator$/)], joins: [], moves: [], anchors: ['bottles', 'panel', 'pumps', 'tank'] },
   drawworks: { tris: 16000, kb: 870, draws: 11, floor: 7, areas: [[-6.0, -3.4, -2.8, 2.8]], joins: [], moves: ['drum', 'brake'], anchors: ['drum', 'line', 'brake', 'motors', 'gearbox', 'guard'] },
-  top_drive: { tris: 22000, kb: 870, draws: 11, joins: [layout.topDrive.hoseEnd], gap: 0.2, moves: ['quill', 'sheaves', 'links'], anchors: ['block', 'motor', 'gooseneck', 'quill', 'links', 'elevators', 'dolly'] },
+  top_drive: { tris: 22000, kb: 870, draws: 14, joins: [layout.topDrive.hoseEnd], gap: 0.2, moves: ['quill', 'sheaves', 'links', 'elevator', 'elev_door'], anchors: ['block', 'motor', 'gooseneck', 'quill', 'links', 'elevators', 'dolly'] },
   crown_block: { tris: 6000, kb: 870, draws: 6, floor: 46.5, areas: [farArea(/^far_crown$/)], joins: [], moves: ['sheaves', 'fast_sheave'], anchors: ['sheaves', 'platform'] },
   // the strip along the discharge line where nobody can walk (site_nav.bin)
   standpipe_manifold: { tris: 12000, kb: 870, draws: 9, floor: 7, areas: [[-6.15, -2.75, -4.25, -2.6]], joins: [[-3.1, 7.6, -3.9], [-6.0, 7.6, -3.9]], gap: 0.2, moves: ['sp_valve_a', 'sp_valve_b', 'sp_bleed', 'needle'], anchors: ['sp_valve_a', 'sp_valve_b', 'sp_bleed', 'needle', 'standpipe'] },
@@ -61,10 +62,10 @@ const MODELS = {
   choke_manifold: { tris: 18000, kb: 870, draws: 20, floor: 0, areas: [farArea(/^far_choke$/), [13.4, 13.75, 5, 9.65]], joins: [[9.6, 1.17, 4.5], [13.1, 1.17, 6.2], [13.6, 0.44, 9.5]], gap: 0.2,
     moves: ['choke_hand', ...seq(9, (k) => 'valve_' + k), 'needle1', 'needle2'], anchors: ['buffer', 'hand_choke', 'remote_choke', 'valves', 'gauges'] },
   // tools standing on the floor beside the well: between the drawworks, the doghouse and the V-door (1f.2)
-  drill_floor: { tris: 36000, kb: 1200, draws: 8, floor: 7, areas: [[-3.4, 4.3, -6.35, 5.35]], joins: [], moves: [], anchors: ['roughneck', 'slips', 'winch', 'subs'] },
+  drill_floor: { tris: 36000, kb: 1320, draws: 28, floor: 7, areas: [[-3.4, 4.3, -6.35, 5.35]], joins: [], moves: ['rn_travel', 'rn_head', 'rn_torque', 'rn_roller1', 'rn_roller2', 'rn_roller3', 'rn_roller4', 'rn_needle1', 'rn_needle2', 'rn_needle3', 'slip1', 'slip2', 'slip3'], anchors: ['roughneck', 'roughneck_head', 'power_slips', 'slips', 'winch', 'subs'] },
 };
 const NAMES = Object.keys(MODELS);
-const SMALL = ['pump_control', 'crane_unit', 'driller_desk'], TWINLESS = ['drill_floor', 'pump_control', 'crane_station', 'driller_desk'], ON_STAGE = ['bop_cut', 'crane_unit']; // boxes one stands close to; without a simple version; not in a place of their own
+const SMALL = ['pump_control', 'crane_unit', 'driller_desk', 'pipe_panel'], TWINLESS = ['drill_floor', 'pump_control', 'crane_station', 'driller_desk', 'pipe_panel'], ON_STAGE = ['bop_cut', 'crane_unit']; // boxes one stands close to; without a simple version; not in a place of their own
 const RIG_MATERIALS = [...readFileSync(fileURLToPath(new URL('../tools/blender/build_rig.py', import.meta.url)), 'utf8').matchAll(/^ {4}'([A-Z]\w+)': \(0x/gm)].map((m) => m[1]);
 const KEYS = ['schema', 'class', 'model', 'file', 'units', 'bounds', 'places', 'moves', 'groups', 'anchors', 'view'];
 const point = (p) => Array.isArray(p) && p.length === 3 && p.every(Number.isFinite);

@@ -74,6 +74,22 @@ export function createAmbience(win = window) {
     s.start(t, Math.random());
     s.stop(t + dur + 0.02);
   }
+  /** A tone that rises and falls again, through the same way out as everything else: electric motors and hydraulics. */
+  function hum(freq, to, dur, gain, type = 'sawtooth') {
+    const t = ctx.currentTime, o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, t);
+    o.frequency.linearRampToValueAtTime(to, t + dur * 0.8);
+    f.type = 'lowpass';
+    f.frequency.value = 900;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(gain, t + Math.min(0.25, dur * 0.3));
+    g.gain.setValueAtTime(gain, t + dur * 0.75);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(f).connect(g).connect(nodes.master);
+    o.start(t);
+    o.stop(t + dur + 0.02);
+  }
   return {
     available: () => Boolean(AC),
     get enabled() { return on; },
@@ -110,6 +126,19 @@ export function createAmbience(win = window) {
       else if (what === 'flap') { burst(1500, 0.06, 0.14, 'bandpass'); later(0.55, 620, 0.1, 0.3, 'bandpass'); }
       else if (what === 'lever') { burst(900, 0.07, 0.14, 'bandpass'); later(0.35, 700, 0.22, 0.07, 'bandpass'); later(1.4, 420, 0.1, 0.3); }
       else for (let i = 0; i < 9; i++) later(0.05 + i * 0.165, 1500 + 260 * Math.sin(i * 2.1), 0.12, 0.05 + 0.02 * (i % 2), 'bandpass');
+    },
+    /** What a machine answers (src/audio/machineSounds.js): 'air' | 'latch' | 'seat' | 'strike' | 'slips' | 'motor' | 'rollers' | 'pull'; near: 0..1. */
+    machine(what, near = 1) {
+      if (!on || !ctx) return;
+      const n = near;
+      if (what === 'air') { burst(3400, 0.45, 0.13 * n, 'highpass'); burst(1200, 0.05, 0.1 * n, 'bandpass'); }
+      else if (what === 'latch') { burst(700, 0.12, 0.42 * n, 'bandpass'); burst(2300, 0.05, 0.2 * n, 'bandpass', 0.07); }
+      else if (what === 'seat') { burst(180, 0.3, 0.5 * n); burst(1250, 0.22, 0.18 * n, 'bandpass'); }
+      else if (what === 'strike') { burst(140, 0.5, 0.9 * n); burst(980, 0.6, 0.45 * n, 'bandpass'); burst(2700, 0.25, 0.3 * n, 'bandpass'); }
+      else if (what === 'slips') for (const [at, v] of [[0, 0.3], [0.13, 0.24], [0.21, 0.4]]) { burst(820, 0.16, v * n, 'bandpass', at); burst(230, 0.2, v * n, 'lowpass', at); }
+      else if (what === 'motor') hum(70, 128, 1.6, 0.11 * n);
+      else if (what === 'rollers') { hum(150, 210, 2.6, 0.08 * n); for (let i = 0; i < 12; i++) burst(1500, 0.05, 0.1 * n, 'bandpass', 0.2 + i * 0.2); }
+      else if (what === 'pull') { hum(96, 58, 2.2, 0.15 * n); burst(520, 0.4, 0.2 * n, 'bandpass', 1.9); }
     },
     /** s: { pos: [x, y, z], strokes, stride, walking, underground (or under water), sea: height of the sea or null, machines: { gens, pumps }, where the diesels and mud pumps stand (null: none), quiet: 0..1, how much a shut door keeps out } */
     update(s) {
