@@ -42,8 +42,8 @@ export const OPS_VIEWS = {
     models: ['tank_fittings', 'mud_pump', 'pit_panel'], view: { pos: [2, 13, 34], target: [-9.5, 1.6, 14.6] },
     parts: {
       tank1: { at: 'tank_fittings:level1', view: { pos: [13.5, 7.5, 23.5], target: [3.5, 2.6, 14] } }, tank2: 'tank_fittings:level2', tank3: 'tank_fittings:level3',
-      tank1_suction: { at: 'tank_fittings:tank1_suction', view: { pos: [2.2, 5.6, 21.2], target: [-1.6, 2.5, 15.7] } }, tank2_suction: { at: 'tank_fittings:tank2_suction', view: { pos: [-1.9, 5.6, 21.2], target: [-5.75, 2.5, 15.7] } }, tank3_suction: { at: 'tank_fittings:tank3_suction', view: { pos: [-13.4, 5.6, 21.2], target: [-17.5, 2.5, 15.7] } },
-      equalizer12: { at: 'tank_fittings:equalizer12', view: { pos: [-5.0, 4.9, 8.9], target: [-2.9, 2.7, 13.3] } }, equalizer23: { at: 'tank_fittings:equalizer23', view: { pos: [-12.5, 4.9, 8.9], target: [-14.6, 2.7, 13.3] } },
+      tank1_suction: { at: 'tank_fittings:tank1_suction', view: { pos: [-3.7, 5.5, 19.7], target: [-1.7, 3.0, 15.7] } }, tank2_suction: { at: 'tank_fittings:tank2_suction', view: { pos: [-3.6, 5.5, 19.7], target: [-5.75, 3.0, 15.7] } }, tank3_suction: { at: 'tank_fittings:tank3_suction', view: { pos: [-15.3, 5.5, 19.7], target: [-17.5, 3.0, 15.7] } },
+      equalizer12: { at: 'tank_fittings:equalizer12', view: { pos: [-4.5, 5.8, 10.8], target: [-2.9, 3.4, 13.5] } }, equalizer23: { at: 'tank_fittings:equalizer23', view: { pos: [-13.0, 5.8, 10.8], target: [-14.6, 3.4, 13.5] } },
       agitator1: 'tank_fittings:agitator1', agitator2: { at: 'tank_fittings:agitator2b', view: { pos: [-1.5, 6.6, 19.5], target: [-7.5, 3, 14] } }, agitator3: 'tank_fittings:agitator3b', return: [0.6, 4.0, 14.2], suction_line: [-11.6, 1.05, 18.2],
       panel: { at: 'pit_panel:flow', view: { pos: [-4.3, 4.75, 13.6], target: [-4.6, 3.7, 15.3] } },
     },
