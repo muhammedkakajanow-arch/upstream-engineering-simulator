@@ -29,6 +29,7 @@ import { createDoorways } from './doorways.js';
 import { doorsOf } from '../nav/doors.js';
 import { createLoads } from './loads.js';
 import { thingsOf } from '../hands/loads.js';
+import { COMPANY, createCompany, crewThings } from '../people/company.js';
 import { WELL_VIEW } from './subsurface.js';
 import { createPumpSection, PUMP_VIEW } from './pumpSection.js';
 import { createConsole } from './console.js';
@@ -83,7 +84,7 @@ export function createOnshoreWorld(shell, { files, tracker }) {
   let doorways = null; // the doors one opens by hand (1h.5)
   let loads = null; // what one can lift and carry (1h.5)
   let ladderGate = null, gateAt = 0; // at the head of the tank ladder (1h.5): the group and how far it is open
-  const site = { layout: null, nav: null, smoke: null, glow: null, water: null, sock: null, crew: null, vehicles: null, traffic: null, pump: null, dust: null, console: null, far: null, farLoose: null };
+  const site = { layout: null, nav: null, smoke: null, glow: null, water: null, sock: null, crew: null, vehicles: null, traffic: null, company: null, pump: null, dust: null, console: null, far: null, farLoose: null };
 
   // ------------------------------------------------------------ loading (1e.1)
   // 1. the rig itself; as soon as it stands, the scene is usable. 2. in the background: the site,
@@ -143,7 +144,7 @@ export function createOnshoreWorld(shell, { files, tracker }) {
       site.console = createConsole(layout.screens || [], layout.floorY + 0.77); // screens of the driller's cabin (1d.7)
       rig.add(site.console.group);
       doorways = createDoorways({ list: doorsOf('site'), parent: rig, shadows: tier.shadows !== 'off' });
-      loads = createLoads({ list: thingsOf('site'), parent: rig, shadows: tier.shadows !== 'off', at: () => ({ place: 'site', grid: site.nav, traffic: site.traffic }), bodiesOf: () => site.traffic && site.traffic.bodies });
+      loads = createLoads({ list: thingsOf('site'), others: crewThings('site'), parent: rig, shadows: tier.shadows !== 'off', at: () => ({ place: 'site', grid: site.nav, traffic: site.traffic }), bodiesOf: () => site.traffic && site.traffic.bodies });
       rig.traverse((o) => { if (o.isMesh && o.material.isMeshStandardMaterial) applyWorldFx(o.material); });
       surface.add(terrain.group);
       terrain.group.visible = false;
@@ -293,6 +294,7 @@ export function createOnshoreWorld(shell, { files, tracker }) {
     // people, vehicles and the player go around each other (1h.1); drill string and sign posts are not in the walking grid
     site.traffic = createTraffic({ grid: site.nav, people: site.crew.people, vehicles: site.vehicles.list, things: [drillString(layout.floorY), ...signPosts()] });
     site.crew.guided = true;
+    site.company = createCompany({ plan: COMPANY.site, people: site.crew.people, bodies: site.traffic.bodies, things: loads.others, floor: (x, z, y) => floorAt(site.nav, x, z, y) });
     director.setBodies(site.traffic.bodies);
     diag.crew = CREW.length;
   }
@@ -403,7 +405,9 @@ export function createOnshoreWorld(shell, { files, tracker }) {
       const walker = director.mode === 'walk' ? director.walker : null;
       loads.before(frameDt, walker);
       const me = ownFigure(walker, { third: director.third, act: hands }); // one's own body is seen while the hands work
+      site.company.step(frameDt);
       site.traffic.step(frameDt, walker);
+      site.company.settle();
       gateAt = Math.max(gateOpen(walker && walker.ride), gateAt - frameDt / 0.7);
       ladderGate.rotation.y = -1.75 * gateAt;
       doorways.update(frameDt, { bodies: site.traffic.bodies, walker, eye: camera.position });
@@ -443,7 +447,7 @@ export function createOnshoreWorld(shell, { files, tracker }) {
     areas: ['hs-mast', 'hs-camp'],
     get people() { return site.crew ? site.crew.people : null; },
     crewAt(id) { const c = site.crew && site.crew.people.find((p) => p.id === id); return c ? [c.pos.x, c.pos.y + 2.15, c.pos.z] : null; },
-    ladders: laddersOf('site'), get doors() { return doorways; }, get loads() { return loads; },
+    ladders: laddersOf('site'), get doors() { return doorways; }, get loads() { return loads; }, get company() { return site.company; },
     get nav() { return site.nav; }, get equipment() { return equipment; }, get traffic() { return site.traffic; },
     /** Training on the detailed machines: load the models, start, feed { moves, effects }, stop. */
     ops: {

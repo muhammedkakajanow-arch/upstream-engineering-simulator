@@ -104,6 +104,20 @@ function heeding(p, t, s) {
   return { pose: kind === 'face' && speaks ? 'talk' : 'idle', look: [0, 1.55, 1.6], talk: speaks, tools, moves: speaks };
 }
 
+/** What ./company.js wants of somebody right now: local places as above, or places where the person stands (there). */
+function together(p, t, s) {
+  const d = p.duty, own = p.act && ACTS[p.act] ? ACTS[p.act](t, s) : {}, tools = (own.tools || []).filter((n) => n !== 'spark');
+  if (d.kind === 'talk') {
+    const nod = d.hears && (t * 0.31 + s) % 1 < 0.2 ? 0.16 * Math.max(0, sin(t * 7.5)) : 0, look = [d.look[0], d.look[1] - nod, d.look[2]];
+    if (own.seat) return { there: { look }, act: { ...own, talk: d.speaks, look: null } };
+    return { there: { look }, act: { pose: d.speaks ? 'talk' : tools.length ? 'idle' : s % 1 < 0.5 ? 'wait' : 'hips', talk: d.speaks, tools, moves: d.speaks } };
+  }
+  if (d.kind === 'act') return { there: {}, act: (ACTS[d.name] || ACTS.idle)(d.t, 0) };
+  if (d.kind === 'watch') return { there: { look: d.look }, act: { pose: s % 1 < 0.5 ? 'hips' : 'wait' } };
+  if (d.kind === 'pass' || d.kind === 'lift') return { there: { look: d.look, hands: d.hands || null }, act: { pose: d.pose || (d.speaks ? 'talk' : 'idle'), talk: d.speaks, tools: d.tools || [], slip: d.slip || 0, bend: d.bend || 0, stoop: d.kind === 'lift', moves: true } };
+  return { there: {}, act: { pose: 'idle' } };
+}
+
 /** What the older words for a figure mean here; a lesson that leads somebody uses them. */
 export const ACT_OF = { idle: 'idle', work: 'inspect', signal: 'signal', note: 'note', walk: 'walk' };
 export const TOOLS = { wrench: 'handR', board: 'handL', pen: 'handR', torch: 'handR', spark: 'handR', radio: 'handR' };
@@ -118,8 +132,13 @@ export function placed(act, at, yaw, size = 1) {
  * Somebody who stands near and is not busy looks at the player; who works glances over now and then.
  */
 export function actOf(p, t, seed, at, yaw, eye = null, size = 1) {
+  const load = p.hold && !(p.duty && p.duty.kind === 'lift') ? p.hold : null, held = (a) => (load ? { ...a, pose: load.both ? 'loadBoth' : 'load', hands: load.hands } : a); // the box stays in the hands, whatever else there is
+  if (p.duty && !p.heed) {
+    const { act, there } = together(p, t, seed), mine = placed(held(act), at, yaw, size);
+    return { ...mine, look: there.look || mine.look, hands: load ? mine.hands : there.hands || mine.hands };
+  }
   const walks = p.route ? p.go > 0.06 : p.anim === 'walk', name = walks ? 'walk' : p.anim === p.home && p.act ? p.act : ACT_OF[p.anim] || 'idle';
-  const act = placed(p.heed ? heeding(p, t, seed) : (ACTS[name] || ACTS.idle)(t, seed), at, yaw, size);
+  const act = placed(held(p.heed ? heeding(p, t, seed) : (ACTS[name] || ACTS.idle)(t, seed)), at, yaw, size);
   if (!eye) return act;
   if (p.heed) return p.heed.kind === 'face' ? { ...act, look: eye } : act;
   const d = [eye[0] - at[0], eye[1] - at[1], eye[2] - at[2]], far = Math.hypot(d[0], d[2]), side = Math.abs(Math.atan2(Math.sin(Math.atan2(d[0], d[2]) - yaw), Math.cos(Math.atan2(d[0], d[2]) - yaw)));

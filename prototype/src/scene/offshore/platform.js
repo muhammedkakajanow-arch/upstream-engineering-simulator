@@ -50,8 +50,8 @@ function createFlame(at, size) {
   return { mesh, uniforms };
 }
 
-/** kits(): parts that came with the rig: { offshore, detail, crew }, already set up. bridge: the bridge to the wellhead platform is there, so the rail is open for it. carrying: createCarryBinding, for things that somebody on foot takes and uses (1h.4). doors: () => createDoorways(…) of ../doorways.js for doors that move instead of the open ones in the model (1h.5). */
-export function createPlatform(shell, { files, kits, bridge = false, carrying = null, doors = null }) {
+/** kits(): parts that came with the rig: { offshore, detail, crew }, already set up. bridge: the bridge to the wellhead platform is there, so the rail is open for it. carrying: createCarryBinding, for things that somebody on foot takes and uses (1h.4). doors: () => createDoorways(…) of ../doorways.js for doors that move instead of the open ones in the model (1h.5). company: (o) => createCompany(…) of ../../people/company.js: what the crew does together. */
+export function createPlatform(shell, { files, kits, bridge = false, carrying = null, doors = null, company: together = null }) {
   const { diag, camera, director, surface, tier, upgradeMaterials, prepareEquipment, compile, reveal, yieldNow } = shell;
   const group = new THREE.Group(), dry = new THREE.Group(), near = new THREE.Group(), wet = new THREE.Group();
   group.name = 'platform';
@@ -61,7 +61,7 @@ export function createPlatform(shell, { files, kits, bridge = false, carrying = 
   surface.add(group);
   dry.add(near); // what only counts when one is there
   const text = (buf) => JSON.parse(new TextDecoder().decode(buf));
-  let layout = null, nav = null, crew = null, traffic = null, cranes = null, sock = null, smoke = null, glow = null, beams = null, flame = null, lamps = [], here = false, under = false, close = false, built = false, ready = false, kitScene = null, doorways = null;
+  let layout = null, nav = null, crew = null, traffic = null, cranes = null, sock = null, smoke = null, glow = null, beams = null, flame = null, lamps = [], here = false, under = false, close = false, built = false, ready = false, kitScene = null, doorways = null, company = null;
 
   // the control unit of the crane and the radio, in a cabinet at the rail (1h.4)
   const carry = carrying && carrying({ files, parent: dry, prepare: prepareEquipment, compile, origin: PLATFORM_AT, carries: 'crane', onShown: () => shell.redrawShadows(), onLoaded: ([x, y, z], [hx, h, hz]) => traffic.bodies.put('crane_station', { kind: 'thing', x, y, z, hx, hz, h, yaw: 0 }) });
@@ -120,6 +120,7 @@ export function createPlatform(shell, { files, kits, bridge = false, carrying = 
     crew = createCrew(figures, layout.crewPivots, CREW_PLATFORM, { shadows: tier.shadows !== 'off' });
     traffic = createTraffic({ grid: nav, people: crew.people, origin: [AX, AZ] });
     crew.guided = true;
+    if (together) company = together({ people: crew.people, bodies: traffic.bodies, origin: [AX, AZ], floor: (x, z, y) => floorAt(nav, x, z, y) });
     sock = createWindsock(layout.windsock);
     near.add(crew.group, sock.mesh);
     if (tier.puffs > 0) { smoke = createSmoke(layout.smoke.map((p, i) => ({ pos: toWorld(p), size: 0.8, rise: 1.1 + i * 0.15 })), tier.puffs); near.add(smoke.mesh); }
@@ -170,7 +171,7 @@ export function createPlatform(shell, { files, kits, bridge = false, carrying = 
     /** What the learner takes and carries: see ../carryBinding.js. */
     get carry() { return ready ? carry : null; },
     get doors() { return ready ? doorways : null; },
-    get ready() { return ready; }, get nav() { return nav; }, get traffic() { return traffic; }, get lamps() { return { lamps, area: PLATFORM_AREA }; },
+    get ready() { return ready; }, get nav() { return nav; }, get traffic() { return traffic; }, get company() { return company; }, get lamps() { return { lamps, area: PLATFORM_AREA }; },
     clearAt: (x, y, z) => floorAt(nav, x, z, y - 1.4, 1.6, 9) !== null,
     /** Where the people stand in the world. */
     get people() { return crew ? crew.people.map((p) => ({ id: p.id, yaw: p.yaw, pos: { x: p.pos.x + AX, y: p.pos.y, z: p.pos.z + AZ } })) : null; },
@@ -190,7 +191,9 @@ export function createPlatform(shell, { files, kits, bridge = false, carrying = 
       if (!here && !close) return;
       const walker = director.mode === 'walk' ? director.walker : null, act = carry && here ? carry.act : null, me = here ? ownFigure(walker, { third: director.third, act, at: PLATFORM_AT }) : null; // one's own body is seen while the hands work
       traffic.refresh(); // a lesson may lead some of them
+      if (company) company.step(dt);
       traffic.step(dt, walker);
+      if (company) company.settle();
       if (doorways) doorways.update(dt, { bodies: traffic.bodies, walker: here ? walker : null, eye: camera.position });
       eye.copy(camera.position).sub(group.position);
       crew.update(clock, dt, me, eye, walker && !walker.ride ? [walker.x - AX, walker.eyeY, walker.z - AZ] : null);

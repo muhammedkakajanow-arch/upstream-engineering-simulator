@@ -21,6 +21,7 @@ import { CABIN_ROOM } from '../../nav/cameraDirector.js';
 import { createDoorways } from '../doorways.js';
 import { createLoads } from '../loads.js';
 import { thingsOf } from '../../hands/loads.js';
+import { COMPANY, createCompany, crewThings } from '../../people/company.js';
 import { createPlatform } from './platform.js';
 import { createWellhead } from './wellhead.js';
 import { createVessel } from './vessel.js';
@@ -108,7 +109,8 @@ export function createOffshoreWorld(shell, { files, tracker }) {
   if (!tier.people.count) tracker.leaveOut(PEOPLE);
   let loads = null; // what one can lift and carry (1h.5), on both installations
   let sea = null, bed = null, around = null, run = 0, shown = false, diving = false, close = false, station = 'rig';
-  const rig = createJackup(shell, { files }), platform = createPlatform(shell, { files, kits: rig.kits, bridge: true, carrying: createCarryBinding, doors: (o) => createDoorways({ list: doorsOf('platform', PLATFORM_AT), ...o }) }), wellhead = createWellhead(shell, { files });
+  const company = (place) => (o) => createCompany({ plan: COMPANY[place], things: loads.others.filter((d) => d.homePlace === place), ...o }); // what the crew does together
+  const rig = createJackup(shell, { files, company: company('jackup') }), platform = createPlatform(shell, { files, kits: rig.kits, bridge: true, carrying: createCarryBinding, doors: (o) => createDoorways({ list: doorsOf('platform', PLATFORM_AT), ...o }), company: company('platform') }), wellhead = createWellhead(shell, { files });
   const vessel = createVessel(shell, { files, kits: rig.kits });
   let lifting = null, lesson = null, working = 0, past = false; // working: how many load() have not ended yet; past: the present one goes on without the vessel
   let moving = null, active = null; // the exercise with the whole rig; the exercise that runs
@@ -133,7 +135,7 @@ export function createOffshoreWorld(shell, { files, tracker }) {
     for (const g of [around.group, bed.group]) g.traverse((o) => { if (o.isMesh) applyWorldFx(o.material); });
     bed.group.visible = false;
     const bodiesOf = (place) => { const p = place === 'jackup' ? rig : platform; return p.traffic ? p.traffic.bodies : null; };
-    loads = createLoads({ list: [...thingsOf('jackup'), ...thingsOf('platform', PLATFORM_AT)], parent: surface, shadows: tier.shadows !== 'off', fx: applyWorldFx, bodiesOf, at: () => ({ place: station === 'rig' ? 'jackup' : 'platform', grid: now().nav, traffic: now().traffic }) });
+    loads = createLoads({ list: [...thingsOf('jackup'), ...thingsOf('platform', PLATFORM_AT)], others: [...crewThings('jackup'), ...crewThings('platform', PLATFORM_AT)], parent: surface, shadows: tier.shadows !== 'off', fx: applyWorldFx, bodiesOf, at: () => ({ place: station === 'rig' ? 'jackup' : 'platform', grid: now().nav, traffic: now().traffic }) });
   }
   async function load() {
     working += 1;
@@ -391,7 +393,7 @@ export function createOffshoreWorld(shell, { files, tracker }) {
       if (diving) { diving = false; sky.mesh.visible = true; scene.background = null; }
     },
     crowds: () => [...crowds.values()],
-    areas: [], get people() { return aboard(now().people); }, crewAt, get nav() { return now().nav; }, get ladders() { return ladders[now() === rig ? 'jackup' : 'platform']; }, get doors() { return now().doors; }, get loads() { return loads; }, get traffic() { return now().traffic; }, get equipment() { return rig.equipment; },
+    areas: [], get people() { return aboard(now().people); }, crewAt, get nav() { return now().nav; }, get ladders() { return ladders[now() === rig ? 'jackup' : 'platform']; }, get doors() { return now().doors; }, get loads() { return loads; }, get company() { return now().company; }, get traffic() { return now().traffic; }, get equipment() { return rig.equipment; },
     /** What the learner can take, carry and use: the control unit of the crane and a radio (../carryBinding.js). */
     get hands() { return platform.carry; },
     /** The working crane, for checks and pictures; null while the vessel is not there. */

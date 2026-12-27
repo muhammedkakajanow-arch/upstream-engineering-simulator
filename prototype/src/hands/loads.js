@@ -13,6 +13,7 @@ export const KINDS = {
   toolbox: { half: [0.25, 0.11], h: 0.27, bar: [0, 0.262, 0] },
   bucket: { half: [0.15, 0.15], h: 0.3, bar: [0, 0.43, 0], down: 0.3, wide: 0.04 }, // the handle lies down when nobody holds it
   parts: { half: [0.24, 0.17], h: 0.22, sides: [0.245, 0.17] },
+  tools: { half: [0.26, 0.15], h: 0.2, stays: true }, // an open toolbox that somebody of the crew takes from; nobody carries it
 };
 /** Where the things stand at the beginning, in the frame of their place, and who asks for them. yaw as for a figure. */
 export const THINGS = {

@@ -26,7 +26,7 @@ import { doorsOf } from '../../nav/doors.js';
 import { MACHINES, DECK_AREA } from './layout.js';
 import { createJackupMove } from './jackupMove.js';
 
-export function createJackup(shell, { files }) {
+export function createJackup(shell, { files, company: together = null }) {
   const { diag, camera, director, tier, governor, surface, upgradeMaterials, prepareEquipment, compile, reveal, yieldNow } = shell;
   const rig = new THREE.Group();
   rig.name = 'jackup';
@@ -39,7 +39,7 @@ export function createJackup(shell, { files }) {
   let layout = null, nav = null, far = null, topDrive = null, equipment = null, hoist = null, cranes = null, machines = null, flow = null, console_ = null, doorways = null;
   const kits = { offshore: null, detail: null, crew: null }; // for the platform, which uses the same parts
   let lamps = [], here = true, close = false;
-  let glow = null, beams = null, smoke = null, sock = null, crew = null, traffic = null, clock = 0, phase = 0;
+  let glow = null, beams = null, smoke = null, sock = null, crew = null, traffic = null, company = null, clock = 0, phase = 0;
   const rotary = [];
   let legs = []; // bays of the legs, the uppermost first
   let move = null; // the positioning exercise takes the rig apart, see ./jackupMove.js
@@ -144,6 +144,7 @@ export function createJackup(shell, { files }) {
     applyWorldFx(crew.material);
     traffic = createTraffic({ grid: nav, people: crew.people, things: [drillString(layout.floorY)] });
     crew.guided = true;
+    if (together) company = together({ people: crew.people, bodies: traffic.bodies, floor: (x, z, y) => floorAt(nav, x, z, y) });
     sock = createWindsock(layout.windsock);
     applyWorldFx(sock.mesh.material);
     part.add(crew.group, sock.mesh);
@@ -159,7 +160,7 @@ export function createJackup(shell, { files }) {
   return {
     group: rig, build, furnish, show, kits: () => kits,
     get lamps() { return { lamps, area: DECK_AREA }; }, clearAt: (x, y, z) => floorAt(nav, x, z, y - 1.4, 1.6, 9) !== null,
-    get nav() { return nav; }, get traffic() { return traffic; }, get equipment() { return equipment; }, get people() { return crew ? crew.people : null; }, get flow() { return flow; }, get doors() { return doorways; },
+    get nav() { return nav; }, get traffic() { return traffic; }, get company() { return company; }, get equipment() { return equipment; }, get people() { return crew ? crew.people : null; }, get flow() { return flow; }, get doors() { return doorways; },
     machines: Object.keys(MACHINES),
     /** The rig in parts, for the positioning exercise: start(), pose(metres, slot, set), stop(). */
     move: {
@@ -207,7 +208,9 @@ export function createJackup(shell, { files }) {
       if (move.running) { glow.uniforms.time.value = clock; restCranes(cranes, layout.cranes, clock); return; }
       if (crew && (here || close)) {
         const walker = director.mode === 'walk' ? director.walker : null, me = here ? ownFigure(walker, { third: director.third }) : null;
+        if (company) company.step(dt);
         traffic.step(dt, walker);
+        if (company) company.settle();
         doorways.update(dt, { bodies: traffic.bodies, walker, eye: camera.position });
         if (here) director.setLean(eyesOf(me, crew.bodies));
         crew.update(clock, dt, me, camera.position, walker && !walker.ride ? [walker.x, walker.eyeY, walker.z] : null);

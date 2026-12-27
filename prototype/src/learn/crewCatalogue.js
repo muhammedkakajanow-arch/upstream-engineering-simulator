@@ -17,7 +17,7 @@ const GREY = [0.3, 0.32, 0.35];
 const GREEN = [0.07, 0.24, 0.13];
 
 const ROLE_TEXTS = ['title', 'what', 'task'];
-const ROLE_IDS = ['driller', 'assistant', 'derrickman', 'mudwatch', 'mudengineer', 'mechanic', 'electrician', 'slinger', 'welder', 'toolpusher', 'guard', 'offshift', 'operator', 'controlroom', 'platmechanic', 'instrument', 'shipmate'];
+const ROLE_IDS = ['driller', 'assistant', 'derrickman', 'mudwatch', 'mudengineer', 'mechanic', 'electrician', 'slinger', 'welder', 'toolpusher', 'guard', 'offshift', 'operator', 'controlroom', 'platmechanic', 'instrument', 'shipmate', 'roustabout'];
 const roleTexts = (role, obj = {}) => bindText(obj, 'crew.' + role, ROLE_TEXTS);
 
 /** Role texts (locales/<lang>/crew.json), always in the selected language. */
@@ -29,8 +29,9 @@ export const CREW = [
   { id: 'crew-floor-2', role: 'assistant', look: 'floor2', act: 'slips', place: [-1.5, 7, 1.5], yaw: 2.35, anim: 'work', cloth: ORANGE },
   { id: 'crew-derrickman', role: 'derrickman', look: 'derrick', act: 'note', place: [3.9, 34.04, 0.1], yaw: -1.57, anim: 'note', cloth: ORANGE },
   { id: 'crew-shaker', role: 'mudwatch', look: 'shaker', act: 'wait', place: [2.5, 2.77, 14.7], yaw: -1.75, anim: 'idle', cloth: ORANGE },
-  { id: 'crew-mud-engineer', role: 'mudengineer', look: 'mudeng', act: 'note', place: [5.0, 2.77, 13.7], yaw: 0.4, anim: 'note', cloth: BLUE },
+  { id: 'crew-mud-engineer', role: 'mudengineer', look: 'mudeng', act: 'note', place: [3.8, 2.77, 14.35], yaw: 0.4, anim: 'note', cloth: BLUE },
   { id: 'crew-mechanic', role: 'mechanic', look: 'mechanic', act: 'wrench', place: [-3.7, 0, 23.62], yaw: 3.14, anim: 'work', cloth: BLUE },
+  { id: 'crew-helper', role: 'roustabout', look: 'helper1', act: 'wait', place: [-2.55, 0, 24.05], yaw: -2.1, anim: 'idle', cloth: ORANGE },
   { id: 'crew-electrician', role: 'electrician', look: 'electric', act: 'inspect', place: [-25.4, 0, 7.4], yaw: 3.14, anim: 'work', cloth: BLUE },
   { id: 'crew-slinger', role: 'slinger', look: 'slinger', act: 'signal', place: [27.0, 0, 8.4], yaw: 0.9, anim: 'signal', cloth: ORANGE },
   { id: 'crew-welder', role: 'welder', look: 'welder', act: 'weld', place: [-42.6, 0.09, 38.6], yaw: 3.0, anim: 'work', cloth: GREY },
@@ -49,10 +50,11 @@ export const CREW_OFFSHORE = [
   { id: 'of-crew-shaker', role: 'mudwatch', look: 'shaker', act: 'wait', place: [2.9, 2.77, 13.9], yaw: -1.75, anim: 'idle', cloth: ORANGE },
   { id: 'of-crew-mud-engineer', role: 'mudengineer', look: 'mudeng', act: 'note', place: [28.6, -7, -8.4], yaw: -0.5, anim: 'note', cloth: BLUE },
   { id: 'of-crew-mechanic', role: 'mechanic', look: 'mechanic', act: 'wrench', place: [41, -7, 1.55], yaw: 3.14, anim: 'work', cloth: BLUE },
+  { id: 'of-crew-helper', role: 'roustabout', look: 'helper1', act: 'wait', place: [42.15, -7, 1.95], yaw: -2.1, anim: 'idle', cloth: ORANGE },
   { id: 'of-crew-electrician', role: 'electrician', look: 'electric', act: 'note', place: [52.0, 0, 11.6], yaw: 0, anim: 'note', cloth: BLUE },
   { id: 'of-crew-slinger', role: 'slinger', look: 'slinger', act: 'signal', place: [36.4, 0, -22.6], yaw: 2.6, anim: 'signal', cloth: ORANGE },
-  { id: 'of-crew-deck-1', role: 'slinger', look: 'deck1', act: 'inspect', place: [33.6, 0, -23.0], yaw: 2.9, anim: 'work', cloth: ORANGE },
-  { id: 'of-crew-deck-2', role: 'slinger', look: 'deck2', act: 'wait', place: [36.9, 0, 22.3], yaw: 1.5, anim: 'idle', cloth: ORANGE },
+  { id: 'of-crew-deck-1', role: 'slinger', look: 'deck1', act: 'inspect', place: [35.25, 0, -23.2], yaw: 2.9, anim: 'work', cloth: ORANGE },
+  { id: 'of-crew-deck-2', role: 'roustabout', look: 'deck2', yaw: 0, anim: 'walk', cloth: ORANGE, route: [[37.4, 17.9], [56.2, 17.9], [56.2, 18.6], [37.4, 18.6]] },
   { id: 'of-crew-welder', role: 'welder', look: 'welder', act: 'weld', place: [33.5, 0, 18.3], yaw: 0, anim: 'work', cloth: GREY },
   { id: 'of-crew-toolpusher', role: 'toolpusher', look: 'pusher', yaw: 0, anim: 'walk', cloth: RED, route: [[58.5, -15.2], [58.5, -19], [54, -21], [51.5, -23.2], [47, -24.6], [44.2, -26.6], [43.8, -23.4], [50.2, -22.6], [50.2, -15.6]] },
 ];
@@ -63,8 +65,9 @@ export const CREW_PLATFORM = [
   { id: 'pf-crew-separator', role: 'operator', look: 'separator', act: 'note', place: [-13.2, 7, 8.95], yaw: 3.14, anim: 'note', cloth: ORANGE },
   { id: 'pf-crew-round', role: 'operator', look: 'rounds', yaw: 0, anim: 'walk', cloth: ORANGE, route: [[-24, -14.2], [2, -14.2], [2.4, -13.4], [1.4, -13.2], [0.5, -13.85], [-23.4, -13.85], [-24.4, -13.4]] },
   { id: 'pf-crew-control-1', role: 'controlroom', look: 'control1', act: 'desk', place: [10.6, 7.03, -8.18], yaw: 3.14, anim: 'work', cloth: BLUE },
-  { id: 'pf-crew-control-2', role: 'controlroom', look: 'control2', act: 'wait', place: [11.25, 7.03, -10.6], yaw: 3.14, anim: 'idle', cloth: BLUE },
+  { id: 'pf-crew-control-2', role: 'controlroom', look: 'control2', act: 'wait', place: [11.3, 7.03, -8.05], yaw: 3.14, anim: 'idle', cloth: BLUE },
   { id: 'pf-crew-mechanic', role: 'platmechanic', look: 'platmech', act: 'wrench', place: [-8.3, 7.3, -4.7], yaw: 2.5, anim: 'work', cloth: BLUE },
+  { id: 'pf-crew-helper', role: 'roustabout', look: 'helper2', act: 'wait', place: [-7.5, 7, -3.8], yaw: -2.4, anim: 'idle', cloth: ORANGE },
   { id: 'pf-crew-instrument', role: 'instrument', look: 'instrument', act: 'note', place: [-9.9, 0, -10.2], yaw: 3.14, anim: 'note', cloth: GREY },
   { id: 'pf-crew-rigger-1', role: 'slinger', look: 'rigger1', act: 'signal', place: [-1.4, 14, 8.9], yaw: 1.9, anim: 'signal', cloth: ORANGE },
   { id: 'pf-crew-rigger-2', role: 'slinger', look: 'rigger2', act: 'inspect', place: [-4.4, 14, 7.4], yaw: 0.9, anim: 'work', cloth: ORANGE },
