@@ -45,7 +45,7 @@ const FIRST_IDS = ['hs-mud-tanks', 'hs-mud-pump-1', 'hs-mud-pump-2', 'hs-standpi
 const SITE_IDS = ['hs-crown-block', 'hs-racking-board', 'hs-doghouse', 'hs-mixing-hopper', 'hs-choke-manifold',
   'hs-gas-separator', 'hs-cuttings', 'hs-flare', 'hs-fuel-tank', 'hs-water-tank', 'hs-water-pit', 'hs-casing',
   'hs-crane', 'hs-workshop', 'hs-warehouse', 'hs-chem-store', 'hs-camp', 'hs-gate', 'hs-bit', 'hs-annulus',
-  'hs-wellhead'];
+  'hs-wellhead', 'hs-iron-roughneck'];
 
 // Candidate records listed in USC-RIG-EQP-REG-001 §6.3–6.5 (Draft; "proposed pending approval").
 const REGISTER_CANDIDATES = new Set([
@@ -115,10 +115,10 @@ describe('equipment hotspot catalogue (1c.1)', () => {
     HOTSPOTS.forEach((a, i) => HOTSPOTS.slice(i + 1).forEach((b) => {
       if (overlap(a.bounds, b.bounds)) nested.push([a.id, b.id].sort().join(' + '));
     }));
-    expect(nested.sort()).toEqual(['hs-drill-string + hs-mast', 'hs-mast + hs-racking-board', 'hs-mast + hs-standpipe', 'hs-mast + hs-top-drive']);
+    expect(nested.sort()).toEqual(['hs-drill-string + hs-mast', 'hs-iron-roughneck + hs-mast', 'hs-mast + hs-racking-board', 'hs-mast + hs-standpipe', 'hs-mast + hs-top-drive']);
     // so a tap that picks the smallest box still reaches the thing inside
     const volume = ([lo, hi]) => lo.reduce((v, c, i) => v * (hi[i] - c), 1);
-    for (const id of ['hs-drill-string', 'hs-racking-board', 'hs-standpipe', 'hs-top-drive']) {
+    for (const id of ['hs-drill-string', 'hs-iron-roughneck', 'hs-racking-board', 'hs-standpipe', 'hs-top-drive']) {
       expect(volume(byId(id).bounds), id).toBeLessThan(volume(byId('hs-mast').bounds));
     }
   });

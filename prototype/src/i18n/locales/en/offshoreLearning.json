@@ -284,6 +284,11 @@
    "clue": "Find the work platform where the pipe goes down into the well",
    "hint": "It lies at the foot of the derrick, inside its legs and around them."
   },
+  "hs-ju-roughneck": {
+   "name": "Find the iron roughneck",
+   "clue": "Find the machine that screws the pipes together without anyone holding tongs",
+   "hint": "It is red and stands on the drill floor, close to the rotary table."
+  },
   "hs-ju-bop": {
    "name": "Find the blowout preventers",
    "clue": "Find the equipment that can close the well",

@@ -13,6 +13,8 @@ import { turnTo } from '../people/acts.js';
 
 const FAR = 4.2; // m: so far somebody goes by himself to a control that was tapped
 const SOUND = { wheel: 'wheel', lever: 'lever', pull: 'lever', flap: 'flap', press: 'button', knob: 'button' };
+/** Where one stands in front of a panel to work this control. */
+const homeOf = (point, module, n) => (point.stand ? { x: point.stand[0], y: point.stand[1], z: point.stand[2] } : beginAt(module, n));
 const flat = (a, b) => Math.hypot(a[0] - b.x, a[2] - b.z);
 /** The view from behind while the hands work: this far round to the side and down, in radians. */
 const BESIDE = 0.9, DOWN = -0.55;
@@ -102,7 +104,7 @@ export function createByHand({ scene, ambience, act, view, wanted, walking, say,
     // where the feet are is good enough, or a place an arm's length in front of the control
     const ahead = (w.x - g.at[0]) * from[0] + (w.z - g.at[2]) * from[2], beside = Math.abs((w.x - g.at[0]) * from[2] - (w.z - g.at[2]) * from[0]);
     let to = null;
-    const best = point.far || 0.5, def = HANDS[on.module], home = def.square ? beginAt(on.module, on.n) : null;
+    const best = point.far || 0.5, def = HANDS[on.module], home = def.square ? homeOf(point, on.module, on.n) : null;
     if (home) {
       if (Math.hypot(w.x - home.x, w.z - home.z) > 0.12) to = [home.x, home.y, home.z];
       if (to && (flat(to, w) > FAR || !clearWay(scene.nav, w, to))) { say(t('ui.hands.closer')); return false; }

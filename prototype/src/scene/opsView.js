@@ -5,11 +5,13 @@ import * as THREE from 'three';
 import { FLOWS, OPS_VIEWS, blockY, partOf } from './opsBinding.js';
 import { moveValue } from './equipment.js';
 import { PER_MACHINE } from '../hands/points.js';
+import { LINKS, STAND, createStand, elevatorAt, stepStand } from './standPose.js';
 
 const ease = (from, to, dt, rate = 9) => from + (to - from) * (1 - Math.exp(-rate * dt));
 /** The model steps ten times a second, a hand on a wheel is seen in every picture: an even way in between. */
 const glide = (from, to, dt, perSecond) => (from === undefined ? to : from + Math.max(-perSecond * dt, Math.min(perSecond * dt, to - from)));
 const MUD = 0x6b4a2f;
+const HOISTING = new Set(['hoist', 'cabin', 'connection']), SLIPS = ['slip1', 'slip2', 'slip3'];
 const wetColor = new THREE.Color(0x6a5238);
 
 /** Rings that run along a line; `amount` 0..1 sets how many are seen and how fast they are. */
@@ -108,49 +110,45 @@ function shakerMud(deck) {
   };
 }
 
-/** Three wedges with handles around the pipe in the rotary table; 1 = set, 0 = pulled and out of the way. */
-function slipsMesh(floorY) {
-  const g = new THREE.Group();
-  const steel = new THREE.MeshStandardMaterial({ color: 0x8b9097, metalness: 0.75, roughness: 0.42 }), red = new THREE.MeshStandardMaterial({ color: 0xa8231c, roughness: 0.55 });
-  const parts = [0, 1, 2].map((k) => {
-    const p = new THREE.Group();
-    const wedge = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.13, 0.34, 10, 1, false, -0.95, 1.9), steel);
-    const handle = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.014, 6, 14, Math.PI), red);
-    handle.position.set(0, 0.17, 0.17);
-    p.add(wedge, handle);
-    p.rotation.y = (k * Math.PI * 2) / 3;
-    p.traverse((o) => { if (o.isMesh) o.castShadow = true; });
-    g.add(p);
-    return p;
-  });
-  let at = 1;
-  g.position.y = floorY + 0.36;
-  return {
-    group: g,
-    set(v, dt) {
-      at = ease(at, v, dt, 6);
-      const out = 1 - at;
-      for (const p of parts) p.children.forEach((c, i) => { c.position.z = (i ? 0.17 : 0) + out * 0.85; });
-      g.position.y = floorY + 0.36 + Math.sin(Math.min(1, out) * Math.PI) * 0.3 - out * 0.12;
-    },
-    get value() { return at; },
-  };
+/** One stand of drill pipe with its thick ends; built along +Y from its lower end. The marks show that it turns. */
+function standMesh() {
+  const g = new THREE.Group(), steel = new THREE.MeshStandardMaterial({ color: 0x3d4450, metalness: 0.6, roughness: 0.45 }), bright = new THREE.MeshStandardMaterial({ color: 0x9aa0a6, metalness: 0.8, roughness: 0.3 }), paint = new THREE.MeshStandardMaterial({ color: 0xe8e6de, roughness: 0.7 });
+  const add = (geometry, material, y) => { const m = new THREE.Mesh(geometry, material); m.position.y = y; m.castShadow = true; g.add(m); return m; }, L = STAND.length;
+  add(new THREE.CylinderGeometry(0.064, 0.064, L, 10), steel, L / 2);
+  add(new THREE.CylinderGeometry(0.075, 0.045, 0.1, 14), bright, -0.05); // the thread at the lower end
+  for (let k = 0; k < 3; k++) {
+    const y = L - (k * L) / 3;
+    add(new THREE.CylinderGeometry(0.088, 0.088, STAND.box, 14), steel, y - STAND.box / 2);
+    add(new THREE.BoxGeometry(0.03, 0.34, 0.012), paint, y - STAND.box / 2).position.z = 0.088;
+    add(new THREE.CylinderGeometry(0.088, 0.088, STAND.pin, 14), steel, y - L / 3 + STAND.pin / 2);
+  }
+  const from = new THREE.Vector3(0, 1, 0), to = new THREE.Vector3(), about = new THREE.Quaternion();
+  return { group: g, set(p) { g.visible = Boolean(p); if (p) { g.position.fromArray(p.at); g.quaternion.setFromUnitVectors(from, to.fromArray(p.up)).multiply(about.setFromAxisAngle(from, p.turn)); } } };
 }
 
-export function createOpsView({ parent, equipment, floorY, setStage, desk = () => null }) {
+export function createOpsView({ parent, equipment, setStage, desk = () => null }) {
   let run = null; // the lesson on the screen: { module, place, ... }
   const flows = {};
-  let slips = null;
+  let stand = null;
   let collar = null;
-  const spin = { drive: 0, sheave: 0, quill: 0, stir: [0, 0, 0] };
+  const spin = { drive: 0, sheave: 0, quill: 0, roller: 0, stir: [0, 0, 0] };
 
   const place = (model) => equipment.place(model + '#' + (run && PER_MACHINE.has(model) ? run.pump : 0)) || equipment.stage(model);
   const put = (p, name, v) => { if (p && p.moves[name]) equipment.set(p.moves[name], v); };
   const part = (p, name, v) => { if (p && p.moves[name]) equipment.set(p.moves[name], moveValue(p.moves[name], v)); };
 
+  /** What swings or moves while a stand is added: its label goes along. Null: the part stays where the model has it. */
+  function goingAlong(id, blockAt) {
+    const links = run.at.swing || 0, p = run.pose;
+    if (id === 'elevator') return elevatorAt(blockAt, links);
+    if (id === 'links') { const e = elevatorAt(blockAt, links); return [e[0] * 0.55, e[1] + (blockAt + LINKS.pivot - e[1]) * 0.45, 0.2]; }
+    if (id === 'stand' && p) { const along = run.stand.where === 'joint' ? 1.7 : STAND.length - 2.2; return p.at.map((v, i) => v + p.up[i] * along); }
+    return null;
+  }
   /** World position of a part, or null when its model is not there. blockAt: height of the block now. */
   function anchor(moduleId, id, blockAt = 0) {
-    const p = partOf(moduleId, id);
+    const p = partOf(moduleId, id), live = run && run.module === 'connection' && moduleId === run.module && goingAlong(id, blockAt);
+    if (live) return live;
     if (!p || !p.at) return null;
     const shift = (v) => (run && run.module === 'mudPump' && run.pump ? [v[0] + 10, v[1], v[2]] : v);
     if (Array.isArray(p.at)) return shift(p.at);
@@ -168,7 +166,7 @@ export function createOpsView({ parent, equipment, floorY, setStage, desk = () =
     const p = id ? partOf(moduleId, id) : null;
     const v = p ? p.view : def.view;
     if (!v) return null;
-    if (v.pos) return def.follow && !p ? { pos: [v.pos[0], v.pos[1] + blockAt - blockY(0), v.pos[2]], target: [v.target[0], v.target[1] + blockAt - blockY(0), v.target[2]] } : v;
+    if (v.pos) return def.follow && (!p || v.ride) ? { ...v, pos: [v.pos[0], v.pos[1] + blockAt - blockY(0), v.pos[2]], target: [v.target[0], v.target[1] + blockAt - blockY(0), v.target[2]] } : v;
     const info = equipment.info(v.model);
     if (!info) return null;
     const x = PER_MACHINE.has(v.model) && run && run.pump ? 10 : 0;
@@ -186,8 +184,11 @@ export function createOpsView({ parent, equipment, floorY, setStage, desk = () =
       flows[id].mesh.position.x = run.pump * 10;
       parent.add(flows[id].mesh);
     }
-    if ((moduleId === 'hoist' || moduleId === 'cabin') && !slips) slips = slipsMesh(floorY);
-    if (moduleId === 'hoist' || moduleId === 'cabin') parent.add(slips.group);
+    if (moduleId === 'connection') {
+      stand = stand || standMesh();
+      run.stand = createStand();
+      parent.add(stand.group);
+    }
     const deck = place('shale_shaker');
     if ((moduleId === 'shaker' || moduleId === 'circulation') && deck) run.mud = shakerMud(deck.moves.deck.objs[0].obj);
   }
@@ -195,12 +196,38 @@ export function createOpsView({ parent, equipment, floorY, setStage, desk = () =
     if (!run) return;
     if (run.mud) run.mud.dispose();
     for (const f of Object.values(flows)) f.mesh.removeFromParent();
-    if (slips) slips.group.removeFromParent();
+    if (stand) stand.group.removeFromParent();
     if (run.def.stage) setStage('surface');
     // valves and levers go back to the pose of the file; the normal picture drives the rest again
     for (const m of run.def.models) { const p = place(m); if (p) for (const mv of Object.values(p.moves)) if (mv.kind !== 'static') equipment.set(mv, 0); }
     equipment.pin([]);
     run = null;
+  }
+
+  /** The three wedges of the powered slips: 0 around the pipe .. 1 lifted. */
+  function setSlips(p, up, dt) {
+    run.at.up = ease(run.at.up === undefined ? up : run.at.up, up, dt, 6);
+    for (const n of SLIPS) part(p, n, run.at.up);
+  }
+  /** Elevator, iron roughneck, the stand between them and their panel. */
+  function pipeHandling(m, fx, dt) {
+    const top = place('top_drive'), floor = place('drill_floor'), box = place('pipe_panel');
+    const smooth = (name, to, perSecond) => (run.at[name] = glide(run.at[name], to, dt, perSecond)), move = (p, name, to, perSecond) => part(p, name, smooth((p ? p.id : '') + name, to, perSecond));
+    const links = smooth('swing', m.links, 0.6), there = smooth('travel', m.wrench, 0.4);
+    part(top, 'links', links);
+    put(top, 'elevator', -LINKS.swing * links); // it hangs upright, however far the links are out
+    part(top, 'elev_door', 1 - smooth('door', m.elevator, 2));
+    part(floor, 'rn_travel', there);
+    part(floor, 'rn_head', there * m.wrench_lift);
+    part(floor, 'rn_torque', smooth('pull', m.squeeze ? fx.torque : 0, 0.6));
+    spin.roller += m.rollers * dt * 14;
+    for (const k of [1, 2, 3, 4]) put(floor, 'rn_roller' + k, spin.roller);
+    for (const [k, to] of [[1, 0.6], [2, m.rollers ? 0.45 : 0], [3, m.squeeze ? 0.8 * fx.torque : 0]]) part(floor, 'rn_needle' + k, run.at['n' + k] = ease(run.at['n' + k] || 0, to, dt, 5));
+    for (const [name, on] of [['links', m.links_switch], ['elevator', m.elevator_switch], ['roughneck', m.wrench_switch]]) move(box, name, on, 3.5);
+    part(box, 'torque', run.at.torque = ease(run.at.torque || 0, m.torque, dt, 6));
+    for (const [name, on] of [['lamp_there', m.wrench > 0.99], ['lamp_tight', fx.tight], ['lamp_stand', fx.stand === 'elevator' || (fx.stand === 'joint' && m.elevator > 0.99)]]) part(box, name, on ? 1 : 0);
+    run.pose = stepStand(run.stand, fx, { block: run.block, links, quill: spin.quill }, dt);
+    stand.set(run.pose);
   }
 
   /**
@@ -254,10 +281,10 @@ export function createOpsView({ parent, equipment, floorY, setStage, desk = () =
       part(p, 'feed_gate', m.feed_gate);
       if (run.mud) run.mud.set({ ...fx, feed: m.feed_gate }, m.deck, dt);
     }
-    if (run.module === 'hoist' || run.module === 'cabin') {
+    if (HOISTING.has(run.module)) {
       run.block = run.block === null ? blockY(m.block) : ease(run.block, blockY(m.block), dt, 14);
       part(place('drawworks'), 'brake', m.brake);
-      slips.set(m.slips, dt);
+      setSlips(place('drill_floor'), 1 - m.slips, dt);
       if (desk()) desk().set({ lever: m.lever, brake: m.brake, rotation: m.drive_lamp, pump: m.pump_lamp || 0 }, dt);
       const d = place('driller_desk'), move = (name, to, perSecond) => part(d, name, run.at[name] = glide(run.at[name], to, dt, perSecond));
       move('lever', 0.5 + m.lever / 2, 1.5);
@@ -269,6 +296,7 @@ export function createOpsView({ parent, equipment, floorY, setStage, desk = () =
       for (const [name, on] of [['drive_lamp', m.drive_lamp], ['pumps_lamp', m.pump_lamp], ['lamp_slips', m.slips > 0.98], ['lamp_limit', Boolean(fx.limit)], ['lamp_relief', m.relief]]) part(d, name, on ? 1 : 0);
       spin.quill -= (m.quill / 60) * Math.PI * 2 * dt;
       around = { block: run.block, quill: spin.quill, string: fx.connected ? run.block : blockY(fx.stringHeight), connected: Boolean(fx.connected) };
+      if (run.module === 'connection') pipeHandling(m, fx, dt);
     }
     if (run.module === 'bop') {
       const p = place('bop_cut');

@@ -156,6 +156,11 @@ export const HOTSPOTS = [
     connects: [{ to: 'hs-drill-string' }, { to: 'hs-pipe-rack' }, { to: 'hs-driller-cabin' }],
   },
   {
+    id: 'hs-iron-roughneck', system: 'pipe', area: 'rig', priority: 2, registerCandidate: null,
+    anchor: [-1.4, 10.6, -1.5], bounds: [[-2.28, 7.32, -2.6], [-0.42, 10.25, -0.42]],
+    connects: [{ to: 'hs-drill-string' }, { to: 'hs-driller-cabin' }, { to: 'hs-drill-floor' }],
+  },
+  {
     id: 'hs-driller-cabin', system: 'control', area: 'rig', priority: 2, registerCandidate: null,
     anchor: [-4.75, 9.4, 4.6], bounds: [[-6.2, 7.3, 2.9], [-3.3, 10.1, 6.5]],
     connects: [{ to: 'hs-drawworks' }, { to: 'hs-top-drive' }, { to: 'hs-mud-pump-1' }],

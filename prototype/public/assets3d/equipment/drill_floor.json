@@ -4,14 +4,32 @@
  "model": "Tools on the drill floor",
  "file": "drill_floor.glb",
  "units": "m",
- "bounds": [[-3.37, 7.0, -6.303], [4.222, 9.356, 5.294]],
+ "bounds": [[-3.37, 7.0, -6.303], [4.222, 10.23, 5.294]],
  "places": [
-  {"offset": [0.0, 0.0, 0.0], "replaces": [], "at": [0.43, 8.18, -0.5]}
+  {"offset": [0.0, 0.0, 0.0], "replaces": [], "at": [0.43, 8.62, -0.5]}
  ],
- "moves": {},
+ "moves": {
+  "rn_needle1": {"kind": "needle", "axis": [0.7323, 0.0, -0.681], "range": [0.0, 4.2], "rest": 0.0, "nodes": ["move_rn_needle1__Paint_Red"]},
+  "rn_needle2": {"kind": "needle", "axis": [0.7323, 0.0, -0.681], "range": [0.0, 4.2], "rest": 0.0, "nodes": ["move_rn_needle2__Paint_Red"]},
+  "rn_needle3": {"kind": "needle", "axis": [0.7323, 0.0, -0.681], "range": [0.0, 4.2], "rest": 0.0, "nodes": ["move_rn_needle3__Paint_Red"]},
+  "rn_travel": {"kind": "slide", "axis": [0.681, 0.0, 0.7323], "range": [0.0, 1.2912], "rest": 0.0, "nodes": ["move_rn_travel__Chrome", "move_rn_travel__Paint_Red"]},
+  "rn_head": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 0.78], "rest": 0.0, "nodes": ["move_rn_head__Paint_Dark", "move_rn_head__Paint_Red", "move_rn_head__Steel_Bare"], "parent": "rn_travel"},
+  "rn_roller1": {"kind": "spin", "axis": [0.0, 1.0, 0.0], "range": null, "rest": 0.0, "nodes": ["move_rn_roller1__Steel_Bare"], "parent": "rn_head"},
+  "rn_roller2": {"kind": "spin", "axis": [0.0, 1.0, 0.0], "range": null, "rest": 0.0, "nodes": ["move_rn_roller2__Steel_Bare"], "parent": "rn_head"},
+  "rn_roller3": {"kind": "spin", "axis": [0.0, 1.0, 0.0], "range": null, "rest": 0.0, "nodes": ["move_rn_roller3__Steel_Bare"], "parent": "rn_head"},
+  "rn_roller4": {"kind": "spin", "axis": [0.0, 1.0, 0.0], "range": null, "rest": 0.0, "nodes": ["move_rn_roller4__Steel_Bare"], "parent": "rn_head"},
+  "rn_torque": {"kind": "lever", "axis": [0.0, 1.0, 0.0], "range": [0.0, 0.42], "rest": 0.0, "nodes": ["move_rn_torque__Paint_Dark", "move_rn_torque__Paint_Red", "move_rn_torque__Steel_Bare"], "parent": "rn_head"},
+  "slip1": {"kind": "lever", "axis": [-0.866, 0.0, 0.5], "range": [0.0, 1.45], "rest": 0.0, "nodes": ["move_slip1__Paint_Yellow", "move_slip1__Steel_Bare"]},
+  "slip2": {"kind": "lever", "axis": [0.0, 0.0, -1.0], "range": [0.0, 1.45], "rest": 0.0, "nodes": ["move_slip2__Paint_Yellow", "move_slip2__Steel_Bare"]},
+  "slip3": {"kind": "lever", "axis": [0.866, 0.0, 0.5], "range": [0.0, 1.45], "rest": 0.0, "nodes": ["move_slip3__Paint_Yellow", "move_slip3__Steel_Bare"]}
+ },
  "groups": {},
  "anchors": {
-  "roughneck": [-0.961, 9.35, -1.033],
+  "gauges": [-2.144, 8.3, -1.572],
+  "roughneck": [-0.961, 9.62, -1.033],
+  "roughneck_head": [-1.099, 8.77, -0.741],
+  "roughneck_console": [-2.144, 8.32, -1.572],
+  "power_slips": [0.0, 7.8, 0.2],
   "slips": [0.35, 7.65, 1.62],
   "winch": [2.2, 8.25, 4.35],
   "subs": [-0.55, 8.05, 4.75]

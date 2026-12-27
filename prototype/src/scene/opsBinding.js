@@ -4,7 +4,7 @@
 
 // Travel of the block shown for the height 0..1 of the hoist model: tip of the saver sub, m.
 export const BLOCK_LOW = 8.35;
-export const BLOCK_HIGH = 38;
+export const BLOCK_HIGH = 39;
 export const blockY = (h) => BLOCK_LOW + (BLOCK_HIGH - BLOCK_LOW) * h;
 /** The other way round, for a lesson that begins where the block hangs. */
 export const blockHeight = (y) => Math.max(0, Math.min(1, (y - BLOCK_LOW) / (BLOCK_HIGH - BLOCK_LOW)));
@@ -17,6 +17,7 @@ export const JACKUP_PARTS = ['hull', 'legs', 'feet', 'jacks', 'tanks', 'gap', 'c
 // view: { model } uses the camera direction of that model; { pos, target } is a fixed camera.
 // 'desk:<id>' is a lever on the desk of the driller's cabin (src/scene/console.js).
 // parts: position, and optionally its own camera (used when a step is about this part).
+const AT_WELL = { pos: [1.7, 9.6, 2.3], target: [-0.4, 8.2, -0.5], w: 2.1, h: 2.4 }, AT_DRIVE = { pos: [-0.3, 9.22, 1.45], target: [0.7, 7.92, 0], w: 1.4, h: 1.6, ride: true };
 export const OPS_VIEWS = {
   mudPump: {
     models: ['mud_pump', 'pump_control'], view: { model: 'mud_pump', wide: 1.12 }, hud: ['spm', 'psi'],
@@ -49,10 +50,20 @@ export const OPS_VIEWS = {
     parts: { feed_gate: 'shale_shaker:gate', header_box: 'shale_shaker:feeder', deck: 'shale_shaker:basket', screen: 'shale_shaker:screens', pool: [0.05, 4.2, 14.2], motor: 'shale_shaker:motors', tilt: 'shale_shaker:angle', chute: 'shale_shaker:discharge', tank: [2.6, 2.95, 14.9] },
   },
   hoist: {
-    models: ['drawworks', 'top_drive', 'crown_block', 'driller_desk'], hud: ['height', 'load'], view: { pos: [18.5, 13.6, 1.6], target: [-1, 11, 0] }, follow: true,
+    models: ['drawworks', 'top_drive', 'crown_block', 'drill_floor', 'driller_desk'], hud: ['height', 'load'], view: { pos: [18.5, 13.6, 1.6], target: [-1, 11, 0] }, follow: true,
     parts: {
       drum: { at: 'drawworks:drum', view: { model: 'drawworks', wide: 1.25 } }, brake: { at: 'drawworks:brake', view: { model: 'drawworks', wide: 1.25 } }, lever: 'desk:lever', line: 'drawworks:line', crown: 'crown_block:sheaves',
       block: 'top_drive:block', top_drive: 'top_drive:motor', quill: 'top_drive:quill', slips: [0, 7.55, 0], string: [0, 9.6, 0], weight: 'top_drive:links',
+    },
+  },
+  // clear: the crew steps back from the well while this goes on
+  // a view with `ride` moves with the block; it is given for the block at its lowest place
+  connection: {
+    models: ['drill_floor', 'top_drive', 'drawworks', 'driller_desk', 'pipe_panel'], clear: true, hud: ['height', 'load'], view: { pos: [18.5, 13.6, 1.6], target: [-1, 11, 0] }, follow: true,
+    parts: {
+      string: { at: [0, 9.6, 0], view: AT_WELL }, slips: { at: 'drill_floor:power_slips', view: AT_WELL }, joint: { at: [0, 8.35, 0], view: AT_WELL }, wrench: { at: 'drill_floor:roughneck', view: AT_WELL },
+      block: 'top_drive:block', top_drive: 'top_drive:motor', quill: { at: 'top_drive:quill', view: AT_DRIVE }, links: { at: 'top_drive:links', view: AT_DRIVE }, elevator: { at: 'top_drive:elevators', view: AT_DRIVE },
+      stand: { at: 'top_drive:elevators', view: AT_DRIVE }, board: { at: [3.4, 34.6, 0.1], view: AT_DRIVE }, lever: 'desk:lever', brake: 'desk:brake', weight: 'top_drive:links',
     },
   },
   bop: {
@@ -72,7 +83,7 @@ export const OPS_VIEWS = {
     parts: Object.fromEntries(JACKUP_PARTS.map((p) => [p, 'jackup:' + p])),
   },
   cabin: {
-    models: ['drawworks', 'top_drive', 'driller_desk'], room: 'hs-driller-cabin', flow: true, hud: ['height', 'spm', 'sppPsi'],
+    models: ['drawworks', 'top_drive', 'drill_floor', 'driller_desk'], room: 'hs-driller-cabin', flow: true, hud: ['height', 'spm', 'sppPsi'],
     parts: { screen_left: [-3.72, 8.36, 4.17], screen_right: [-3.72, 8.36, 4.97], console: 'desk:pump', pump: 'desk:pump', lever: 'desk:lever', brake: 'desk:brake', top_drive: 'desk:rotation', block: 'top_drive:block', slips: [0, 7.55, 0] },
   },
 };

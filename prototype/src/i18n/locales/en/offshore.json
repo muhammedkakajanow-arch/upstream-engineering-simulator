@@ -137,17 +137,24 @@
    },
    {
     "name": "Slips",
-    "text": "Grip the pipe and hold the drill string suspended. They are not shown in the model."
+    "text": "Grip the pipe and hold the drill string suspended. Here they lie around the opening and are set from the cabin."
    },
    {
     "name": "Tongs",
-    "text": "Used to tighten and loosen the threaded joints. They are not shown in the model."
+    "text": "Used to tighten and loosen the threaded joints by hand. Here the iron roughneck does that work."
    }
   ],
   "connects": {
    "hs-ju-pipe-deck": "Receives pipe from the pipe deck",
    "hs-ju-cabin": "The driller directs the work on the floor from the cabin",
    "hs-ju-bop": "The blowout preventers stand directly below it"
+  }
+ },
+ "hs-ju-roughneck": {
+  "ask": "the iron roughneck",
+  "connects": {
+   "hs-ju-drill-floor": "Stands on the drill floor beside the rotary table",
+   "hs-ju-cabin": "Is controlled from the driller's cabin"
   }
  },
  "hs-ju-bop": {

@@ -92,7 +92,7 @@ describe('search: English queries', () => {
     ['flair', 'hs-flare'], ['electricity', 'hs-generators'], ['genset', 'hs-generators'], ['fuel', 'hs-fuel-tank'], ['SPP', 'hs-standpipe'], ['kelly hose', 'hs-standpipe'], ['drill bit', 'hs-bit'], ['annular space', 'hs-annulus'],
     ['manifoild', 'hs-choke-manifold'], ['MGS', 'hs-gas-separator'], ['poor boy degasser', 'hs-gas-separator'], ['seperator', 'hs-gas-separator'], ['dog house', 'hs-doghouse'], ['crane', 'hs-crane'], ['spare parts', 'hs-warehouse'],
     ['barite', 'hs-chem-store'], ['mud hopper', 'hs-mixing-hopper'], ['cuttings', 'hs-cuttings'], ['main gate', 'hs-gate'], ['mess hall', 'hs-camp'], ['toolpusher', 'hs-camp'], ['welding', 'hs-workshop'], ['wellhead', 'hs-wellhead'],
-    ['well centre', 'hs-wellhead'], ['red bottles', 'hs-bop-accumulator'], ['VFD', 'hs-vfd-house'], ['crown', 'hs-crown-block'], ['rotary table', 'hs-drill-floor'], ['slips', 'hs-drill-floor'], ['return line', 'hs-flowline'],
+    ['well centre', 'hs-wellhead'], ['red bottles', 'hs-bop-accumulator'], ['VFD', 'hs-vfd-house'], ['crown', 'hs-crown-block'], ['rotary table', 'hs-drill-floor'], ['slips', 'hs-drill-floor'], ['iron roughneck', 'hs-iron-roughneck'], ['power tongs', 'hs-iron-roughneck'], ['roughneck', 'hs-drill-floor'], ['return line', 'hs-flowline'],
     ['mud pits', 'hs-mud-tanks'], ['tanks', 'hs-mud-tanks'], ["driller's chair", 'hs-driller-cabin'],
   ];
   it.each(cases)('%s → %s', (q, id) => {
@@ -154,7 +154,7 @@ describe('search: Russian queries', () => {
     ['насос', 'hs-mud-pump-1'], ['насосам', 'hs-mud-pump-1'], ['второй насос', 'hs-mud-pump-2'], ['буровой насос номер два', 'hs-mud-pump-2'],
     ['вышк', 'hs-mast'], ['мачта', 'hs-mast'], ['превентор', 'hs-bop'], ['ПВО', 'hs-bop'], ['bop', 'hs-bop'],
     ['где сито', 'hs-shaker'], ['вибро-сито', 'hs-shaker'], ['mud pump', 'hs-mud-pump-1'], ['лебедка', 'hs-drawworks'], ['лебёдку', 'hs-drawworks'],
-    ['лебётка', 'hs-drawworks'], ['бурильшик', 'hs-driller-cabin'], ['верховой', 'hs-racking-board'], ['полати', 'hs-racking-board'],
+    ['буровой ключ', 'hs-iron-roughneck'], ['автоматический ключ', 'hs-iron-roughneck'], ['клинья', 'hs-drill-floor'], ['лебётка', 'hs-drawworks'], ['бурильшик', 'hs-driller-cabin'], ['верховой', 'hs-racking-board'], ['полати', 'hs-racking-board'],
     ['СВП', 'hs-top-drive'], ['вертлюг', 'hs-top-drive'], ['обсадные трубы', 'hs-casing'], ['бурильные трубы', 'hs-drill-string'],
     ['где хранят трубы', 'hs-pipe-rack'], ['вода', 'hs-water-tank'], ['котлован', 'hs-water-pit'], ['факил', 'hs-flare'], ['электричество', 'hs-generators'],
     ['солярка', 'hs-fuel-tank'], ['стояк', 'hs-standpipe'], ['шланг', 'hs-standpipe'], ['долото', 'hs-bit'], ['затруб', 'hs-annulus'],

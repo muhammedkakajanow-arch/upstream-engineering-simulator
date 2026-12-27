@@ -202,3 +202,55 @@ describe('the player comes first', () => {
     expect(Math.hypot(p.pos.x - at.x, p.pos.z - at.z)).toBeGreaterThan(2);
   });
 });
+
+describe('who stands where a machine moves', () => {
+  it('steps back, looks at it, and goes on with the work afterwards', () => {
+    const w = world('site'), { asides } = w.company, before = asides.map(({ p }) => [p.pos.x, p.pos.z, p.yaw]);
+    w.run(5);
+    asides.forEach(({ p }, i) => expect([p.pos.x, p.pos.z, p.yaw]).toEqual(before[i]));
+    w.company.standClear(true);
+    let steps = 0;
+    const last = asides.map(({ p }) => [p.pos.x, p.pos.z]);
+    const walkers = () => asides.forEach(({ p }, i) => {
+      const s = Math.hypot(p.pos.x - last[i][0], p.pos.z - last[i][1]);
+      expect(s).toBeLessThan(1.05 * DT); // nobody jumps
+      if (s > 0.9 * DT) { steps += 1; expect(p.anim).toBe('walk'); }
+      expect(floorAt(w.nav, p.pos.x, p.pos.z, 7), p.id).not.toBe(null);
+      last[i] = [p.pos.x, p.pos.z];
+      const b = w.traffic.bodies.get(p.id);
+      expect(Math.hypot(b.x - p.pos.x, b.z - p.pos.z)).toBeLessThan(1e-9);
+    });
+    w.run(9, walkers);
+    expect(steps).toBeGreaterThan(50);
+    for (const { p, look } of asides) {
+      expect(Math.hypot(p.pos.x, p.pos.z), p.id).toBeGreaterThan(3.5); // from the middle of the rotary table
+      expect(angle(p.yaw - Math.atan2(look[0] - p.pos.x, look[2] - p.pos.z))).toBeLessThan(0.05);
+      expect(p.duty.kind).toBe('watch');
+    }
+    expect(Math.hypot(asides[0].p.pos.x - asides[1].p.pos.x, asides[0].p.pos.z - asides[1].p.pos.z)).toBeGreaterThan(1);
+    w.company.standClear(false);
+    w.run(1.7, walkers);
+    w.company.standClear(true); // turned around half way
+    w.run(6, walkers);
+    for (const { p } of asides) expect(Math.hypot(p.pos.x, p.pos.z)).toBeGreaterThan(3.5);
+    w.company.standClear(false);
+    w.run(10, walkers);
+    asides.forEach(({ p }, i) => { expect([p.pos.x, p.pos.z]).toEqual(before[i].slice(0, 2)); expect(angle(p.yaw - before[i][2])).toBeLessThan(0.04); expect(p.anim).toBe(p.home); expect(p.duty).toBe(null); });
+  });
+  it('waits while the player speaks to them or stands in the way', () => {
+    const w = world('site'), [A] = w.company.asides, { p } = A, eye = [p.pos.x + 1, 8.6, p.pos.z + 1];
+    attend(p, eye);
+    w.company.standClear(true);
+    w.run(3);
+    expect(A.at).toBe(0);
+    release(p);
+    for (let k = 0; k < 60 && p.heed; k++) stepHeed(p, DT);
+    w.traffic.bodies.put('somebody', { kind: 'person', x: 1.15, y: 7, z: 2.3, r: PERSON.r, h: PERSON.h });
+    w.run(6);
+    expect(A.at).toBeGreaterThan(0);
+    expect(A.at).toBeLessThan(1);
+    w.traffic.bodies.drop('somebody');
+    w.run(8);
+    expect(A.at).toBe(A.length);
+  });
+});

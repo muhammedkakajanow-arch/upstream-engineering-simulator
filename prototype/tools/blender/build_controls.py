@@ -14,6 +14,7 @@ no statement about protection against explosion or about an emergency stop.
 import math
 import os
 import sys
+from types import SimpleNamespace
 
 sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -213,12 +214,10 @@ def crane_unit():
     return a, {'az': PI, 'el': 0.9, 'dist': 1.2, 'target': (0, 0.05, 0)}, {}, {}
 
 
-def driller_desk():
-    """Control panel on the desk of the driller's cabin. Left the mud pumps and the brake, in the middle two turning
-    switches for slips and connection, right the lever of the drawworks and the top drive; beside it a small box with
-    three lamps. Counted from the top of the desk; whoever works there looks to +X."""
-    a = Equip(origin=(-4.0, 7.77, 4.57), floor=0.0)
-    x0, x1, h0, h1, half = -0.175, 0.155, 0.034, 0.092, 0.655
+def panel(a):
+    """What a sloping panel on the desk of the driller is made of: places on it and the controls that stand there.
+    Counted from the top of the desk; whoever works there looks to +X."""
+    x0, x1, h0, h1 = -0.175, 0.155, 0.034, 0.092
     k = (h1 - h0) / (x1 - x0)
     N, T = Vector((-k, 1, 0)).normalized(), Vector((1, k, 0)).normalized()  # out of the panel; up along it
 
@@ -231,16 +230,15 @@ def driller_desk():
     def mark(outline, x, z, s=1.0):  # a white sign, drawn with u to the right hand and v up the panel
         slab(a, WHITE, [(-u * s, v * s) for u, v in outline][::-1], N, 0.003, 0.0042, 0, u=-Z, c=on(x, z))
 
-    # --- the case: rounded front edge for the wrists, sides, sloping top
-    side(a, GREY, [(x0, 0.0), (x1, 0.0), (x1, h1), (x0, h0)], -half, half, 0.008, 2, 0.12)
-    bar(a, RUBBER, (x0 - 0.004, h0 - 0.010, -half + 0.02), (x0 - 0.004, h0 - 0.010, half - 0.02), 0.017, 0.006, 10, True)
-    plate(-0.012, -0.425, 0.37, 0.262)
-    plate(-0.012, 0.0, 0.39, 0.262)
-    plate(-0.012, 0.425, 0.37, 0.262)
-    for z in (-0.625, 0.625):
-        for x in (-0.13, 0.12):
-            bolt_at = on(x, z)
-            bar(a, STEEL, bolt_at, bolt_at + N * 0.003, 0.006, seg=6)
+    def case(half, plates):  # rounded front edge for the wrists, sides, sloping top; plates: [middle, depth, width]
+        side(a, GREY, [(x0, 0.0), (x1, 0.0), (x1, h1), (x0, h0)], -half, half, 0.008, 2, 0.12)
+        bar(a, RUBBER, (x0 - 0.004, h0 - 0.010, -half + 0.02), (x0 - 0.004, h0 - 0.010, half - 0.02), 0.017, 0.006, 10, True)
+        for z, w, d in plates:
+            plate(-0.012, z, w, d)
+        for z in (-half + 0.03, half - 0.03):
+            for x in (-0.13, 0.12):
+                bolt_at = on(x, z)
+                bar(a, STEEL, bolt_at, bolt_at + N * 0.003, 0.006, seg=6)
 
     def push(name, mat, x, z, r, mushroom=False):
         C = on(x, z, 0.003)
@@ -280,6 +278,21 @@ def driller_desk():
         with a.move(name, 'lamp', n, tuple(C), (0, 1)):
             bar(a, mat, C, C + n * 0.009, r, 0.003, 12)
 
+    def boot(C, r):
+        turn(a, RUBBER, C, N, [(r, 0.0), (r, 0.006), (r * 0.72, 0.012), (r * 0.78, 0.020), (r * 0.50, 0.028), (r * 0.55, 0.036), (0.012, 0.046)], 16)
+
+    return SimpleNamespace(N=N, T=T, on=on, plate=plate, mark=mark, case=case, push=push, knob=knob, switch=switch, lamp_at=lamp_at, boot=boot)
+
+
+def driller_desk():
+    """Control panel on the desk of the driller's cabin. Left the mud pumps and the brake, in the middle two turning
+    switches for slips and connection, right the lever of the drawworks and the top drive; beside it a small box with
+    three lamps. Counted from the top of the desk; whoever works there looks to +X."""
+    a = Equip(origin=(-4.0, 7.77, 4.57), floor=0.0)
+    p = panel(a)
+    N, T, on, plate, mark, push, knob, switch, lamp_at, boot = p.N, p.T, p.on, p.plate, p.mark, p.push, p.knob, p.switch, p.lamp_at, p.boot
+    p.case(0.655, ((-0.425, 0.37, 0.262), (0.0, 0.39, 0.262), (0.425, 0.37, 0.262)))
+
     # --- one group for the pumps, one for the top drive: start, stop, a knob for the rate, a lamp
     turn_all = (-2.3, 2.3)
     for name, z0, dz in (('pumps', -0.425, 1), ('drive', 0.425, 1)):
@@ -295,9 +308,6 @@ def driller_desk():
         mark([(q * 0.018, 0.016), (q * 0.026, 0.0), (q * 0.018, -0.016), (q * 0.014, -0.012), (q * 0.020, 0.0), (q * 0.014, 0.012)][::q], 0.062, 0.300)
 
     # --- the brake: a lever with a cross grip for the left hand; pushed away it holds
-    def boot(C, r):
-        turn(a, RUBBER, C, N, [(r, 0.0), (r, 0.006), (r * 0.72, 0.012), (r * 0.78, 0.020), (r * 0.50, 0.028), (r * 0.55, 0.036), (0.012, 0.046)], 16)
-
     B = on(0.020, -0.225, 0.0)
     block(a, DARK, on(0.012, -0.225, 0.0025), (0.20, 0.005, 0.10), 0.0, xd=T, yd=N)
     boot(B, 0.040)
@@ -349,11 +359,53 @@ def driller_desk():
     return a, {'az': -PI / 2, 'el': 0.75, 'dist': 1.3}, {}, {}
 
 
+def pipe_panel():
+    """Second panel on the desk, at the left hand of the driller (1h.7a): the elevator and its links, the iron roughneck
+    with its travel, spinning and tightening, a gauge for the tightening and two lamps."""
+    a = Equip(origin=(-4.0, 7.77, 3.70), floor=0.0)
+    p = panel(a)
+    N, T, on = p.N, p.T, p.on
+    p.case(0.205, ((-0.059, 0.254, 0.262), (0.131, 0.114, 0.262)))
+    LINKS, ELEVATOR, WRENCH = -0.060, 0.022, 0.125
+    for name, z in (('links', LINKS), ('elevator', ELEVATOR), ('roughneck', WRENCH)):
+        p.switch(name, -0.085, z, (-0.75, 0.75))
+        for q in (-1, 1):
+            d = Matrix.Rotation(0.75 * q, 3, -N) @ T
+            C = on(-0.085, z, 0.004)
+            strip(a, WHITE, C + d * 0.031, C + d * 0.042, N, 0.0035, 0.001)
+    # signs: a hanging link that swings out; a ring with its door open; a jaw
+    p.mark([(-0.004, 0.022), (0.004, 0.022), (0.004, -0.018), (-0.004, -0.018)][::-1], -0.020, LINKS - 0.008)
+    p.mark([(-0.004, 0.022), (0.004, 0.022), (0.028, -0.012), (0.021, -0.016)][::-1], -0.020, LINKS - 0.008)
+    ring = [(0.018 * math.cos(PI / 2 + 0.7 + q * (2 * PI - 1.4) / 12), 0.018 * math.sin(PI / 2 + 0.7 + q * (2 * PI - 1.4) / 12)) for q in range(13)]
+    inner = [(u * 0.6, v * 0.6) for u, v in ring[::-1]]
+    for k in range(12):
+        p.mark([ring[k], ring[k + 1], inner[11 - k], inner[12 - k]], -0.020, ELEVATOR)
+    p.mark([(-0.020, 0.016), (0.0, 0.016), (0.006, 0.006), (-0.004, 0.006), (-0.004, -0.006), (0.006, -0.006), (0.0, -0.016), (-0.020, -0.016)][::-1], -0.020, WRENCH + 0.007)
+    # --- behind the switch of the roughneck: spin, tighten
+    p.push('spin', GREEN, 0.040, WRENCH - 0.032, 0.018)
+    p.push('tighten', YELLOW, 0.040, WRENCH + 0.038, 0.018)
+    p.mark([(-0.016, -0.004), (0.004, -0.004), (0.004, -0.014), (0.018, 0.0), (0.004, 0.014), (0.004, 0.004), (-0.016, 0.004)], 0.088, WRENCH - 0.032)
+    for s in (-1, 1):
+        p.mark([(s * 0.016, 0.012), (s * 0.016, -0.012), (s * 0.002, 0.0)][::s], 0.088, WRENCH + 0.038)
+    # --- gauge of the tightening; lamps: joint tight, stand in the elevator, roughneck at the pipe
+    G = on(0.050, -0.128, 0.003)
+    gp, ge = dial(a, tuple(G + N * 0.012), N, 0.040, STEEL, WHITE, depth=0.012)
+    with a.move('torque', 'needle', -N, gp, (0, 1.5 * PI)):
+        pointer(a, RUBBER, gp, N, ge, 0.040)
+    p.lamp_at('lamp_tight', on(0.050, -0.058, 0.003), GREEN)
+    p.lamp_at('lamp_stand', on(0.050, ELEVATOR, 0.003), GREEN)
+    p.lamp_at('lamp_there', on(0.088, WRENCH + 0.003, 0.003), YELLOW)
+    a.anchors = {'links': tuple(on(-0.085, LINKS, 0.05)), 'elevator': tuple(on(-0.085, ELEVATOR, 0.05)), 'roughneck': tuple(on(-0.085, WRENCH, 0.05)),
+                 'spin': tuple(on(0.040, WRENCH - 0.032, 0.04)), 'tighten': tuple(on(0.040, WRENCH + 0.038, 0.04)), 'torque': tuple(on(0.050, -0.128, 0.05))}
+    return a, {'az': -PI / 2, 'el': 0.75, 'dist': 1.05}, {}, {}
+
+
 MODELS = {
     'pump_control': (pump_control, 'Local control station of a mud pump'),
     'crane_station': (crane_station, 'Cabinet for the control unit of a crane and a radio'),
     'crane_unit': (crane_unit, 'Control unit of a crane, carried on a strap'),
     'driller_desk': (driller_desk, 'Control panel on the desk of the driller'),
+    'pipe_panel': (pipe_panel, 'Panel for the elevator and the iron roughneck'),
 }
 
 

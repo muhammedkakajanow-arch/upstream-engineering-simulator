@@ -1,6 +1,9 @@
 // Drill pipe with its joints, drill lines and rotary hose of a rig: they follow the traveling block.
 // Shared by the land rig (./rig.js) and the jack-up rig (./offshore/jackup.js). Presentation only.
 import * as THREE from 'three';
+import { STAND } from './standPose.js';
+
+const JOINT = STAND.length / 3; // from one joint to the next: three pipes make a stand
 
 /** layout: { floorY, crownY, gooseneck, topDrive: { hoseEnd, sheaveY, nominalY } } in metres. */
 export function createHoist({ parent, layout, wireMat }) {
@@ -10,13 +13,14 @@ export function createHoist({ parent, layout, wireMat }) {
   parent.add(string);
   string.add(pipe);
   // thicker ends of the pipes; the white marks show that the string turns
-  const joints = Array.from({ length: 4 }, () => {
+  const joints = Array.from({ length: 4 }, (_, i) => {
     const j = new THREE.Group();
     const body = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.088, 0.5, 14), pipeMat);
     const mark = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.34, 0.012), new THREE.MeshStandardMaterial({ color: 0xe8e6de, roughness: 0.7 }));
     mark.position.z = 0.088;
     body.castShadow = true;
     j.add(body, mark);
+    if (i) { const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.088, STAND.pin, 14), pipeMat); pin.position.y = 0.25 + STAND.pin / 2; j.add(pin); } // lower end of the pipe above
     string.add(j);
     return j;
   });
@@ -52,7 +56,7 @@ export function createHoist({ parent, layout, wireMat }) {
       pipe.scale.y = Math.max(0.01, string - bottom);
       pipe.position.set(0, (string + bottom) / 2, 0);
       joints.forEach((j, i) => {
-        j.position.y = string - 0.26 - i * 9.4;
+        j.position.y = string - 0.25 - i * JOINT;
         j.visible = j.position.y > bottom + 0.1;
         j.rotation.y = turn;
       });

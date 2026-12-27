@@ -449,7 +449,7 @@ def top_drive(out):
         for z in (-0.1, 0.0, 0.1):
             h.box(GREY, (-0.63, 1.74, z), (0.06, 0.07, 0.06), 0.006)
 
-    # ---------------------------------------------- links and elevator (swing out together)
+    # ---------------------------------------------- links that carry the elevator and swing out
     LZ, EY = 0.44, -0.74
     with h.move('links', 'tilt', (0, 1.14, 0), Z, [0.0, 0.6]), h.on(tag='links'):
         for s in (-1, 1):
@@ -461,18 +461,29 @@ def top_drive(out):
                 for q in (-1, 1):
                     a = math.radians(35)
                     h.sweep(STEEL, [vec((q * 0.095 * math.cos(a), y - k * 0.095 * math.sin(a), z)), vec((q * 0.045, y - k * 0.13, z)), vec((0, y + (ye - y) * 0.95, z))], [0.034, 0.034, 0.036], 7)
-        # elevator: two hinged halves with latch, ears in the links
-        h.lathe(YEL, (0, EY, 0), Y, [(0.075, 0.15), (0.075, -0.13), (0.185, -0.13), (0.205, -0.11), (0.205, 0.12), (0.18, 0.15)], 20, loop=True)
-        h.lathe(STEEL, (0, EY, 0), Y, [(0.068, 0.155), (0.068, 0.1), (0.1, 0.155)], 18, loop=True)
+    # elevator: body with two ears in the links and a door towards the racking board (1h.7a). It hangs upright
+    # however far the links swing out; the door opens to let the pipe in.
+    def ring(mat, prof, a0, a1, n):
+        h.skin(mat, [[(r * math.cos(a), EY + y, r * math.sin(a)) for r, y in prof] for a in [a0 + (a1 - a0) * k / n for k in range(n + 1)]], True, True)
+
+    door, body, seat = 1.22, [(0.075, 0.15), (0.075, -0.13), (0.185, -0.13), (0.205, -0.11), (0.205, 0.12), (0.18, 0.15)], [(0.068, 0.155), (0.068, 0.1), (0.1, 0.155)]
+    with h.move('elevator', 'tilt', (0, EY, 0), Z, [-0.6, 0.0], parent='links'), h.on(tag='elevator'):
+        ring(YEL, body, door + 0.02, 2 * PI - door - 0.02, 14)
+        ring(STEEL, seat, door + 0.02, 2 * PI - door - 0.02, 12)
         for s in (-1, 1):
-            h.box(YEL, (0, EY, s * 0.235), (0.17, 0.16, 0.12), 0.012)
+            h.box(YEL, (-0.03, EY, s * 0.235), (0.15, 0.16, 0.12), 0.012)
             h.lathe(YEL, (0, EY, 0), (0, 0, s), [(0.056, 0.28), (0.05, 0.36), (0.05, 0.485), (0.075, 0.5), (0.075, 0.525), (0.066, 0.535)], 12, caps='end')
-        h.disc(STEEL, (-0.235, EY, 0), Y, 0.028, -0.13, 0.13, 10, 0.005)  # hinge pin
-        for y in (-0.07, 0.07):
-            h.box(YEL, (-0.21, EY + y, 0), (0.08, 0.055, 0.075), 0.006)
-        h.box(YEL, (0.225, EY, 0.02), (0.09, 0.14, 0.1), 0.01)  # latch
-        h.disc(STEEL, (0.245, EY, 0.0), Y, 0.022, -0.1, 0.1, 9, 0.004)
-        h.sweep(STEEL, [vec((0.26, EY + 0.03, 0.05)), vec((0.33, EY + 0.03, 0.12)), vec((0.33, EY + 0.03, 0.24))], 0.014, 6, True)
+        hx, hz = 0.095, -0.215  # hinge of the door
+        h.disc(STEEL, (hx, EY, hz), Y, 0.024, -0.13, 0.13, 10, 0.005)
+        for y in (-0.09, 0.09):
+            h.box(YEL, (hx - 0.035, EY + y, hz), (0.08, 0.05, 0.05), 0.006)
+        h.box(YEL, (0.075, EY, 0.215), (0.07, 0.13, 0.05), 0.008)  # keeper of the latch
+    with h.move('elev_door', 'lever', (hx, EY, hz), Y, [0.0, 1.9], parent='elevator'), h.on(tag='elevator'):
+        ring(YEL, body, -door, door, 10)
+        ring(STEEL, seat, -door, door, 8)
+        h.box(YEL, (hx + 0.012, EY, hz + 0.01), (0.06, 0.10, 0.05), 0.006)
+        h.box(YEL, (0.115, EY, 0.205), (0.08, 0.12, 0.07), 0.01)  # latch with its handle
+        h.sweep(YEL, [vec((0.15, EY + 0.03, 0.2)), vec((0.235, EY + 0.03, 0.18)), vec((0.265, EY + 0.03, 0.07))], 0.013, 6, True)
     h.anchor('links', (0.0, 0.3, LZ + 0.06))
     h.anchor('elevators', (0.2, EY + 0.2, 0.0))
 

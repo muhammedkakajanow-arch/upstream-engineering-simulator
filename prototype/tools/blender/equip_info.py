@@ -34,6 +34,7 @@ PLACES = {  # name: [(offset, replaced node groups)]
     'drill_floor': [(HERE, [])],
     'pump_control': [(HERE, []), ((10.0, 0.0, 0.0), [])],
     'driller_desk': [(HERE, [])],
+    'pipe_panel': [(HERE, [])],
     'crane_station': [(HERE, [])],  # counted like the platform it stands on (offshore)
     'crane_unit': [(None, [])],  # wherever somebody carries it
     'bit_pdc': [(None, [])],

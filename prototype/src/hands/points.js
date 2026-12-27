@@ -17,6 +17,7 @@
 // weight   the higher, the earlier it is offered among its neighbours
 // keep     the hand stays on the lever until it is needed elsewhere or the person walks
 // far      how far in front of it one stands, m
+// stand    at a panel with several places to stand (`square`): the one for this control; without it the first one
 /** The control panel in the driller's cabin (equipment/driller_desk): the left hand has pumps, brake and slips, the right one the lever and the top drive. */
 const DESK = [
   { id: 'lever', move: 'lever', how: 'lever', tip: [0, 0.123, 0], side: 1, control: 'lever', keep: true, weight: 0.3 },
@@ -30,6 +31,14 @@ const DESK = [
   { id: 'drive_stop', move: 'drive_stop', how: 'press', deep: 0.034, side: 1, cmd: 'stopRotation' },
   { id: 'drive_rate', move: 'drive_rate', how: 'knob', deep: 0.024, side: 1, control: 'rpm' },
 ].map((p) => ({ ...p, model: 'driller_desk' }));
+/** Second panel, at the left hand (equipment/pipe_panel): elevator and iron roughneck. For it one takes a step to the left. */
+const PIPE = [
+  { id: 'links', move: 'links', how: 'knob', deep: 0.024, control: 'links' },
+  { id: 'elevator', move: 'elevator', how: 'knob', deep: 0.024, control: 'elevator' },
+  { id: 'wrench', move: 'roughneck', how: 'knob', deep: 0.024, control: 'wrench' },
+  { id: 'spin', move: 'spin', how: 'press', deep: 0.017, cmd: 'spinIn' },
+  { id: 'tighten', move: 'tighten', how: 'press', deep: 0.017, cmd: 'tighten' },
+].map((p) => ({ ...p, model: 'pipe_panel', side: 0, stand: [-4.5, 7.07, 4.2] }));
 /** At the desk one stands in one place in front of the whole panel (`square`): the body does not turn to each control, the eyes only a little. */
 const AT_DESK = { begin: { at: [-4.46, 7.07, 4.57], yaw: -Math.PI / 2, pitch: -0.9 }, near: 1.5, from: [-1, 0, 0], square: true };
 export const HANDS = {
@@ -56,6 +65,10 @@ export const HANDS = {
   },
   cabin: { ...AT_DESK, machines: [{ item: 'hs-driller-cabin', offset: [0, 0, 0] }], points: DESK },
   hoist: { ...AT_DESK, machines: [{ item: 'hs-drawworks', offset: [0, 0, 0] }], points: DESK.filter((p) => !p.id.startsWith('pumps_')) },
+  connection: {
+    ...AT_DESK, machines: [{ item: 'hs-iron-roughneck', offset: [0, 0, 0] }],
+    points: [...DESK.filter((p) => !p.id.endsWith('_rate')).map((p) => (p.id === 'pumps_start' ? { ...p, cmd: 'startPumps' } : p.id === 'pumps_stop' ? { ...p, cmd: 'stopPumps' } : p)), ...PIPE],
+  },
 };
 /** Models that belong to one machine and stand once beside each of them. */
 export const PER_MACHINE = new Set(['mud_pump', 'pump_control']);

@@ -34,7 +34,9 @@ export function createMachineDrive(equipment) {
             put('brake', m.brake.range[1]); put('lever', 0); put('slips', m.slips.range[0]); put('connection', m.connection.range[1]);
             for (const n of ['lamp_slips', 'lamp_limit', 'lamp_relief']) put(n, 0);
             break;
+          case 'pipe_panel': for (const n of ['links', 'elevator', 'roughneck']) put(n, m[n].range[0]); break;
           case 'shale_shaker': put('deck', flowFrac > 0.01 || view.flowOutGpm > 4 ? Math.sin(clock * 61) * 0.004 : 0); break;
+          case 'drill_floor': for (const n of ['slip1', 'slip2', 'slip3']) put(n, m[n].range[1]); break; // the string turns: the wedges are lifted
           case 'drawworks': put('drum', spin.drum); break;
           case 'top_drive': put('quill', hoisting ? hoisting.quill : spin.quill); put('sheaves', spin.drum * 1.5); break;
           case 'crown_block': put('sheaves', spin.drum * 1.5); put('fast_sheave', spin.drum * 2.2); break;

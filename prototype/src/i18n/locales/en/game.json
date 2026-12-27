@@ -100,6 +100,11 @@
    "clue": "Find the place where the crew screws pipe together and makes the string longer",
    "hint": "It is raised above the ground, and the mast stands right on it."
   },
+  "hs-iron-roughneck": {
+   "name": "Find the iron roughneck",
+   "clue": "Find the machine that screws the pipes together without anyone holding tongs",
+   "hint": "It is red and stands on the rig floor, close to the rotary table."
+  },
   "hs-driller-cabin": {
    "name": "Find the driller's cabin",
    "clue": "Find the place from which the driller controls the drawworks, the top drive and the pumps",

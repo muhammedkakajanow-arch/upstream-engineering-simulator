@@ -138,7 +138,7 @@ export function createTrainingUi({ scene, syncButtons, show, hide, hud, toast, a
     const v = (part && scene.ops.view(R.module.id, part)) || scene.ops.view(R.module.id, null);
     const key = (part && scene.ops.view(R.module.id, part) ? part : 'all') + (v && v.bounds ? JSON.stringify(v.bounds) : '');
     if (!v || key === R.camera) return;
-    scene.ops.follow(Boolean(OPS_VIEWS[R.module.id].follow && v.pos && !(part && scene.ops.view(R.module.id, part))));
+    scene.ops.follow(Boolean(OPS_VIEWS[R.module.id].follow && v.pos && (v.ride || !(part && scene.ops.view(R.module.id, part)))));
     R.camera = key;
     if (v.bounds) director.frame(v.bounds, { hint: v.hint, seconds: fly(seconds) }); else director.flyFit(v, fly(seconds));
   }
