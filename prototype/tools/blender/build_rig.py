@@ -705,7 +705,8 @@ def build_shaker(a, cx, cz):
     box(a, 'Paint_Grey', (cx, y + 0.3, cz + 0.2), (1.9, 0.6, 2.6), bevel=0.03)
     for s in (-1, 1):
         beam(a, 'Paint_Blue', (cx + s * 0.88, y + 0.9, cz - 1.0), (cx + s * 0.88, y + 1.25, cz + 1.4), 0.12, 0.6, up=(0, 1, 0), node='shaker_deck')
-        cyl(a, 'Paint_Dark', (cx + s * 1.1, y + 1.25, cz + 0.2), 0.22, 0.4, axis='x', seg=16, node='shaker_deck')
+        x, w = (cx + 1.1, 0.4) if s > 0 else (cx - 0.96, 0.26)  # on the other side stands the panel of the shaker
+        cyl(a, 'Paint_Dark', (x, y + 1.25, cz + 0.2), 0.22, w, axis='x', seg=16, node='shaker_deck')
     beam(a, 'Grating', (cx, y + 0.75, cz - 0.95), (cx, y + 1.05, cz + 1.35), 1.6, 0.04, up=(0, 1, 0), node='shaker_deck')  # vibrates at runtime (1b.4)
     box(a, 'Paint_Grey', (cx, y + 1.5, cz - 1.15), (1.8, 0.75, 0.6), bevel=0.03)  # header box / possum belly
 
@@ -1391,6 +1392,10 @@ def merge_kit(a, node, kit, pos, axis=(1, 0, 0), up=(0, 1, 0), r=None, s=None):
 AX_X, AX_Y, AX_Z = (1, 0, 0), (0, 1, 0), (0, 0, 1)
 
 
+# valves of the mud tanks: beside the wall, within reach of the decks (the same in build_equipment_b.py, tank_fittings)
+VALVE_Z, EQUAL_Z = 15.72, 13.35
+
+
 def build_pipework_detail(a):
     """Valves, flanges, unions, supports and gauges on the mud lines + new small lines.
 
@@ -1399,8 +1404,9 @@ def build_pipework_detail(a):
     """
     # --- suction side (tanks -> pumps), line r = 0.18 / 0.16 -------------------
     for x in (-17.5, -5.75):  # tank 3 and tank 2 outlets
-        place('flange_bolted', (x, 0.62, 15.8), AX_Z, r=0.17)
-        merge_kit(a, 'far_tank_valves', 'valve_butterfly', (x, 0.62, 16.6), AX_Z, r=0.18)
+        place('flange_bolted', (x, 0.62, 16.6), AX_Z, r=0.17)
+        merge_kit(a, 'far_tank_valves', 'valve_butterfly', (x, 0.62, VALVE_Z), AX_Z, r=0.18)
+        rod(a, 'Paint_Grey', (x, 1.0, VALVE_Z), (x, 3.93, VALVE_Z), 0.026, 6, 'far_tank_valves')  # its rod up to the deck
     for px in (-14.0, -4.0):  # pump suction branches
         place('valve_butterfly', (px + 2.4, 0.62, 19.12), AX_Z, r=0.16)
         place('flange_bolted', (px + 2.4, 0.62, 20.45), AX_Z, r=0.16)
@@ -1433,8 +1439,9 @@ def build_pipework_detail(a):
 
     # --- equalizer lines between adjacent tanks (static pipe + instanced valve) --
     for x0, x1 in ((-3.3, -2.45), (-15.05, -14.2)):
-        rod(a, 'Paint_Grey', (x0, 1.0, 13.0), (x1, 1.0, 13.0), 0.12, 12)
-        merge_kit(a, 'far_tank_valves', 'valve_butterfly', ((x0 + x1) / 2, 1.0, 13.0), AX_X, r=0.12)
+        rod(a, 'Paint_Grey', (x0, 1.0, EQUAL_Z), (x1, 1.0, EQUAL_Z), 0.12, 12)
+        merge_kit(a, 'far_tank_valves', 'valve_butterfly', ((x0 + x1) / 2, 1.0, EQUAL_Z), AX_X, r=0.12)
+        rod(a, 'Paint_Grey', ((x0 + x1) / 2, 1.2, EQUAL_Z), ((x0 + x1) / 2, 3.93, EQUAL_Z), 0.026, 6, 'far_tank_valves')
 
     # --- mud-gun lines on tanks 2 and 3 (static) + ball valves (instanced) -----
     for cx in (-8.75, -20.5):

@@ -1,0 +1,37 @@
+{
+ "schema": "use.equipment/1",
+ "class": "C (illustrative)",
+ "model": "Panel of the shaker and rack with new screens",
+ "file": "shaker_panel.glb",
+ "units": "m",
+ "bounds": [[-0.909, 2.77, 12.54], [-0.585, 3.925, 14.555]],
+ "places": [
+  {"offset": [0.0, 0.0, 0.0], "replaces": [], "at": [-0.75, 3.35, 13.55]}
+ ],
+ "moves": {
+  "start": {"kind": "slide", "axis": [0.6919, -0.722, 0.0], "range": [0.0, 0.009], "rest": 0.0, "nodes": ["move_start__Button_Green"]},
+  "stop": {"kind": "slide", "axis": [0.6919, -0.722, 0.0], "range": [0.0, 0.009], "rest": 0.0, "nodes": ["move_stop__Paint_Red"]},
+  "shake": {"kind": "needle", "axis": [0.6919, -0.722, 0.0], "range": [0.0, 4.7124], "rest": 0.0, "nodes": ["move_shake__Rubber"]},
+  "lamp_run": {"kind": "lamp", "axis": [-0.6919, 0.722, 0.0], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp_run__Button_Green"]},
+  "lamp_over": {"kind": "lamp", "axis": [-0.6919, 0.722, 0.0], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp_over__Paint_Red"]},
+  "feed": {"kind": "lever", "axis": [0.6919, -0.722, 0.0], "range": [-1.2, 1.2], "rest": 0.0, "nodes": ["move_feed__Paint_White", "move_feed__Rubber"]},
+  "angle": {"kind": "lever", "axis": [0.6919, -0.722, 0.0], "range": [-0.8, 0.8], "rest": 0.0, "nodes": ["move_angle__Paint_White", "move_angle__Rubber"]},
+  "screen_fine": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 0.36], "rest": 0.0, "nodes": ["move_screen_fine__Paint_Red", "move_screen_fine__Steel_Bare"]},
+  "screen_coarse": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 0.36], "rest": 0.0, "nodes": ["move_screen_coarse__Paint_Yellow", "move_screen_coarse__Steel_Bare"]}
+ },
+ "groups": {},
+ "anchors": {
+  "start": [-0.9, 3.729, 14.185],
+  "stop": [-0.9, 3.729, 14.27],
+  "feed": [-0.778, 3.845, 14.43],
+  "angle": [-0.887, 3.741, 14.43],
+  "shake": [-0.78, 3.843, 14.215],
+  "screens": [-0.735, 3.86, 13.69]
+ },
+ "view": {
+  "az": -1.5707963267948966,
+  "el": 0.55,
+  "dist": 2.4,
+  "target": [-0.75, 3.35, 13.55]
+ }
+}

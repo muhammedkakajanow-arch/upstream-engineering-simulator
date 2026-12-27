@@ -804,15 +804,15 @@
    },
    "tank1_suction": {
     "name": "Suction valve 1",
-    "text": "Connects the first tank with the suction line of the pumps."
+    "text": "Connects the first tank with the suction line of the pumps. Its lever stands above the rail of the deck, on a long rod."
    },
    "tank2_suction": {
     "name": "Suction valve 2",
-    "text": "Connects the second tank with the suction line of the pumps."
+    "text": "Connects the second tank with the suction line of the pumps. Its lever stands above the rail of the deck, on a long rod."
    },
    "tank3_suction": {
     "name": "Suction valve 3",
-    "text": "Connects the third tank with the suction line of the pumps."
+    "text": "Connects the third tank with the suction line of the pumps. Its lever stands above the rail of the deck, on a long rod."
    },
    "equalizer12": {
     "name": "Equalizer 1–2",
@@ -841,6 +841,10 @@
    "suction_line": {
     "name": "Suction line",
     "text": "Collects the mud from the open suction valves and leads it to the pumps."
+   },
+   "panel": {
+    "name": "Tank panel",
+    "text": "Shows the level in each tank. From here the agitators and the pump are started and stopped."
    }
   },
   "names": {
@@ -1117,6 +1121,14 @@
    "tank": {
     "name": "Tank under the shaker",
     "text": "Catches the cleaned mud."
+   },
+   "panel": {
+    "name": "Shaker panel",
+    "text": "Starts and stops the shaker. Two knobs set the feed and the angle of the deck."
+   },
+   "rack": {
+    "name": "Rack with new screens",
+    "text": "Holds a new fine screen and a new coarse screen, ready to be fitted."
    }
   },
   "names": {

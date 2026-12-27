@@ -7,7 +7,7 @@ import { answer, begin, busy, createHands, letGo, standFor, stepHands, withinRea
 import { gripOf } from '../hands/grip.js';
 import { HANDS, actionOf, actionsOf, beginAt, pointOf, wantedOf } from '../hands/points.js';
 import { moduleById } from '../ops/index.js';
-import { commandName } from '../ops/training.js';
+import { commandName, partName } from '../ops/training.js';
 import { floorAt } from '../nav/navGrid.js';
 import { HOTSPOTS } from '../learn/equipmentCatalogue.js';
 import { turnTo } from '../people/acts.js';
@@ -15,7 +15,7 @@ import { turnTo } from '../people/acts.js';
 const FAR = 4.2; // m: so far somebody goes by himself to a control that was tapped
 const SOUND = { wheel: 'wheel', lever: 'lever', pull: 'lever', flap: 'flap', press: 'button', knob: 'button' };
 /** Where one stands in front of a panel to work this control. */
-const homeOf = (point, module, n) => (point.stand ? { x: point.stand[0], y: point.stand[1], z: point.stand[2] } : beginAt(module, n));
+const homeOf = (point, module, n) => (point.stand ? { x: point.stand[0], y: point.stand[1], z: point.stand[2] } : beginAt(module, point.place || n));
 const itemTitle = (id) => HOTSPOTS.find((h) => h.id === id).title;
 const flat = (a, b) => Math.hypot(a[0] - b.x, a[2] - b.z);
 /** The view from behind while the hands work: this far round to the side and down, in radians. */
@@ -66,7 +66,7 @@ export function createByHand({ scene, ambience, act, view, wanted, walking, say,
     walking();
     document.body.classList.add('by-hand');
   }
-  /** To the other machine of the lesson, which stands too far off to walk there for every step. */
+  /** To another place of the lesson, too far off or behind too many rails to walk there for every step. */
   function hop(n) {
     if (!on || busy(H)) return;
     const { module } = on;
@@ -138,6 +138,14 @@ export function createByHand({ scene, ambience, act, view, wanted, walking, say,
     const w = director.walker, far = HANDS[on.module].machines.map((_, n) => { const b = beginAt(on.module, n); return Math.hypot(w.x - b.x, w.z - b.z); });
     return far.indexOf(Math.min(...far));
   }
+  /** The place one works from now, or the one of a control: where, which way, how far down the eyes look. */
+  const place = (point = null) => beginAt(on.module, !HANDS[on.module].apart ? on.n : point ? point.place || 0 : nearest());
+  /** The other places to go to: the next one to either side along the row. */
+  function beside() {
+    const { machines } = HANDS[on.module], row = machines.map((m, n) => ({ n, x: beginAt(on.module, n).x, name: m.part ? partName(moduleById(on.module), m.part) : itemTitle(m.item) })).sort((a, b) => a.x - b.x);
+    const at = row.findIndex((r) => r.n === nearest());
+    return [row[at - 1], row[at + 1]].filter(Boolean);
+  }
   const facing = (g, w) => Math.atan2(-(g.at[0] - w.x), -(g.at[2] - w.z));
 
   function drawBar() {
@@ -159,14 +167,13 @@ export function createByHand({ scene, ambience, act, view, wanted, walking, say,
       return all.length > 1 ? { id: p.id, text: nameOf(point, v), ways: all.map((a) => ({ sign: a.sign, text: label(point, a), cmd: a.cmd, arg: a.arg, main: a === best })) } : all.length ? { id: p.id, text: label(point, all[0]) } : null;
     }).filter(Boolean) : [];
     if (way) now.unshift({ id: way, way: true, text: t('ui.hands.goTo', { name: nameOf(pointOf(on.module, way), v, false) }) });
-    now.splice(touch ? 3 : 4);
+    now.splice((touch ? 3 : 4) - (HANDS[on.module].machines.length > 2 && HANDS[on.module].apart ? 1 : 0)); // two ways to go need room as well
     if (HANDS[on.module].square) { // the same buttons keep the same places
       const order = HANDS[on.module].points.map((p) => p.id), rank = (x) => (x.id === goal ? -2 : x.id === pick ? -1 : order.indexOf(x.id));
       now.sort((a, b) => rank(a) - rank(b));
     }
     if (HANDS[on.module].apart && idle && w && !(way && (pointOf(on.module, way).place || 0) !== nearest())) {
-      const n = nearest() ? 0 : 1; // the way back and forth is always there
-      now.push({ id: 'place' + n, hop: n, text: t('ui.hands.goTo', { name: itemTitle(HANDS[on.module].machines[n].item) }) });
+      for (const { n, name } of beside()) now.push({ id: 'place' + n, hop: n, text: t('ui.hands.goTo', { name }) }); // the way back and forth is always there
     }
     const key = JSON.stringify(now);
     if (key === drawn) return;
@@ -183,7 +190,7 @@ export function createByHand({ scene, ambience, act, view, wanted, walking, say,
     if (!on || !director.walker) return;
     const w = director.walker, def = HANDS[on.module];
     list = scene.hands.list(on.module, on.n);
-    if (def.square && behind !== director.third) atPanel(def.begin);
+    if (def.square && behind !== director.third) atPanel(place());
     if (held && Math.hypot(input.forward, input.right) > 0.3) held = null;
     if (go) {
       const g = grip(go.id), wants = Math.hypot(input.forward, input.right) > 0.3;
@@ -228,7 +235,7 @@ export function createByHand({ scene, ambience, act, view, wanted, walking, say,
       else { turnView(w, grip(eyes.job.id), dt, eyes.job.side); eyes.pitch = w.pitch; }
     }
   }
-  const bodyYaw = (def, g, w) => (def.square ? def.begin.yaw : facing(g, w)) + Math.PI;
+  const bodyYaw = (def, g, w) => (def.square ? place(g.point).yaw : facing(g, w)) + Math.PI;
   /** The hand on the lever goes along with it, whatever the other one does. */
   function withHeld(hands) {
     if (!held) return hands;
@@ -237,7 +244,7 @@ export function createByHand({ scene, ambience, act, view, wanted, walking, say,
   }
   /** The eyes follow the hands. The camera behind the player goes to the side of the working hand and looks down on it. */
   function turnView(w, g, dt, hand = go ? go.side : H.job && H.job.side) {
-    const third = director.third, side = hand === 0 ? -1 : 1, narrow = innerWidth < innerHeight * 0.8, { square, begin: ahead } = HANDS[on.module], turn = facing(g, w), level = g.point.pitch === undefined ? ahead.pitch : g.point.pitch;
+    const third = director.third, side = hand === 0 ? -1 : 1, narrow = innerWidth < innerHeight * 0.8, { square } = HANDS[on.module], ahead = place(g.point), turn = facing(g, w), level = g.point.pitch === undefined ? ahead.pitch : g.point.pitch;
     const to = square ? ahead.yaw + Math.atan2(Math.sin(turn - ahead.yaw), Math.cos(turn - ahead.yaw)) * (narrow ? 0.6 : 0.25) : turn;
     w.yaw = turnTo(w.yaw, to + (third ? BESIDE * side : 0), dt, 2.6);
     if (third) { w.pitch += (DOWN - w.pitch) * (1 - Math.exp(-dt * 5)); return; }

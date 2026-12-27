@@ -52,6 +52,15 @@ describe('lessons on the machines: binding', () => {
     }
     for (const n of ['links', 'elevator', 'roughneck', 'lamp_there', 'lamp_tight', 'lamp_stand', 'spin', 'tighten']) expect(info.pipe_panel.moves[n], n).toBeTruthy();
     for (const n of ['slip1', 'slip2', 'slip3']) expect(info.drill_floor.moves[n], n).toBeTruthy();
+    // the panels at the tanks and at the shaker (1h.7b2): their gauges, lamps and knobs, in a lesson and outside
+    const drive = readFileSync(new URL('../src/scene/machineDrive.js', import.meta.url), 'utf8');
+    for (const [model, block] of [['pit_panel', src.slice(src.indexOf("place('pit_panel')"), src.indexOf("place('pit_panel')") + 700)], ['shaker_panel', src.slice(src.indexOf("const box = place('shaker_panel')"), src.indexOf('takeScreen(box, fx, dt);'))]]) {
+      const at = drive.indexOf(`case '${model}'`), outside = drive.slice(at, drive.indexOf('break;', at));
+      const names = [...block.matchAll(/part\(box, '([a-z_]+)'( \+ n)?/g), ...outside.matchAll(/put\('([a-z_]+)'( \+ n)?/g)];
+      expect(names.length, model).toBeGreaterThan(8);
+      for (const [, name, many] of names) for (const n of many ? [1, 2, 3].map((k) => name + k) : [name]) expect(info[model].moves[n], `${model} ${n}`).toBeTruthy();
+    }
+    for (const n of ['screen_fine', 'screen_coarse']) expect(info.shaker_panel.moves[n], n).toBeTruthy();
     expect(src).toContain("'sp_valve_a'");
     expect(info.standpipe_manifold.moves.sp_valve_a && info.shale_shaker.moves.deck && info.shale_shaker.moves.tilt && info.shale_shaker.moves.feed_gate && info.drawworks.moves.brake).toBeTruthy();
   });

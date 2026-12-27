@@ -27,7 +27,7 @@ sys.argv = [sys.argv[0], OUT]  # build_rig reads its output directory at import 
 import bpy  # noqa: E402,F401
 from mathutils import Matrix, Vector  # noqa: E402
 
-from equip_solid import PI, X, Y, Z, Equip, bake, bar, block, bolts, dial, grip, member, pipe, pointer, side, slab, strip, torus, turn, write  # noqa: E402
+from equip_solid import PI, X, Y, Z, Equip, bake, bar, block, bolts, dial, grip, member, pipe, pointer, side, slab, strip, torus, turn, wires, write  # noqa: E402
 
 RED, GREEN, YELLOW, WHITE, GREY, DARK = 'Paint_Red', 'Button_Green', 'Paint_Yellow', 'Paint_White', 'Paint_Grey', 'Paint_Dark'
 STEEL, RUBBER, GLASS, BLUE = 'Steel_Bare', 'Rubber', 'Glass', 'Paint_Blue'
@@ -442,7 +442,19 @@ def board(a, c, n, w, h):
         with a.move(name, 'needle', -N, gp, (0, 1.5 * PI)):
             pointer(a, RUBBER, gp, N, ge, r)
 
-    return SimpleNamespace(N=N, T=T, R=R, on=on, mark=mark, push=push, lamp=lamp, gauge=gauge)
+    def knob(name, u, v, r, rng, ticks):
+        """Turning knob with a white stroke; ticks around it."""
+        P = on(u, v, 0.003)
+        for q in range(ticks):
+            d = Matrix.Rotation(rng[0] + (rng[1] - rng[0]) * q / (ticks - 1), 3, -N) @ T
+            strip(a, WHITE, P + d * (r + 0.008) + N * 0.001, P + d * (r + 0.019) + N * 0.001, N, 0.004, 0.001)
+        bar(a, STEEL, P, P + N * 0.004, r + 0.003, seg=18)
+        with a.move(name, 'lever', -N, tuple(P), rng):
+            with a.look(ang=25):
+                bar(a, RUBBER, P + N * 0.004, P + N * 0.030, r, 0.004, 12)
+            strip(a, WHITE, P + T * (r * 0.25) + N * 0.0315, P + T * (r * 0.86) + N * 0.0315, N, 0.004, 0.001)
+
+    return SimpleNamespace(N=N, T=T, R=R, on=on, mark=mark, push=push, lamp=lamp, gauge=gauge, knob=knob)
 
 
 CONE = [(-0.012, 0.018), (0.012, 0.018), (0.012, 0.010), (0.003, -0.018), (-0.003, -0.018), (-0.012, 0.010)]
@@ -506,6 +518,112 @@ def bowl_panel():
     return a, {'az': PI, 'el': 0.6, 'dist': 1.05}, {}, {}
 
 
+def line_sign(b, points, u, v, w=0.003, s=1.0):
+    """A white line on a board through points (u, v), counted from (u, v)."""
+    for (x0, y0), (x1, y1) in zip(points, points[1:]):
+        k = w / 2 / math.hypot(x1 - x0, y1 - y0)
+        dx, dy = -(y1 - y0) * k, (x1 - x0) * k
+        b.mark([(x0 + dx, y0 + dy), (x0 - dx, y0 - dy), (x1 - dx, y1 - dy), (x1 + dx, y1 + dy)], u, v, s)
+
+
+def pit_panel():
+    """At the rail of the middle tank, for whoever watches the tanks: level and agitator of each tank, one column per
+    tank in the order in which they stand there; on the right hand the pump that draws from them."""
+    a = Equip(origin=(-4.55, 2.77, 15.22), floor=0.0)
+    b = board(a, (0.0, 0.985, 0.0), (0, 0.72, -0.69), 0.68, 0.34)
+    HIGH, LAMP, ON, OFF = 0.082, 0.018, -0.034, -0.112
+    columns = [('1', -0.245), ('2', -0.095), ('3', 0.055)]
+    for n, u in columns:
+        b.gauge('level' + n, u, HIGH, 0.044)
+        b.lamp('lamp' + n, GREEN, u, LAMP, 0.010)
+        b.push('start' + n, GREEN, u, ON, 0.021)
+        b.push('stop' + n, RED, u, OFF, 0.025, True)
+        for k in range(int(n)):  # one, two, three bars: the number of the tank
+            b.mark([(-0.003, -0.008), (0.003, -0.008), (0.003, 0.008), (-0.003, 0.008)], u + (k - (int(n) - 1) / 2) * 0.012, HIGH + 0.064)
+        # blades on a shaft: the agitator
+        line_sign(b, [(0, 0.016), (0, -0.010)], u + 0.052, LAMP - 0.004)
+        line_sign(b, [(-0.014, -0.014), (0, -0.007), (0.014, -0.014)], u + 0.052, LAMP - 0.004, 0.0045)
+    b.mark([(-0.0015, -0.145), (0.0015, -0.145), (0.0015, 0.145), (-0.0015, 0.145)], 0.147, -0.005)
+    u = 0.232
+    b.gauge('flow', u, HIGH, 0.044)
+    b.lamp('lamp_pump', GREEN, u, LAMP, 0.010)
+    b.lamp('lamp_air', YELLOW, u + 0.060, LAMP, 0.010)
+    b.push('pump_start', GREEN, u, ON, 0.021)
+    b.push('pump_stop', RED, u, OFF, 0.025, True)
+    ring = [(0.017 * math.cos(q * PI / 9), 0.017 * math.sin(q * PI / 9)) for q in range(19)]
+    line_sign(b, ring, u - 0.052, LAMP - 0.002)  # a wheel with a point: the pump
+    b.mark([(-0.009, 0.010), (-0.009, -0.010), (0.013, 0.0)], u - 0.052, LAMP - 0.002)
+    for v, sign in ((ON, STROKE), (OFF, RING)):
+        b.mark(sign, -0.318, v)
+        if sign is RING:
+            b.mark([(x * 0.6, y * 0.6) for x, y in RING], -0.318, v, mat=RUBBER)
+    # two arms to the rail behind, a conduit down to the deck beside the line of the mud guns
+    for s in (-1, 1):
+        member(a, GREY, (s * 0.24, 0.96, 0.05), (s * 0.24, 1.04, 0.18), 0.04, 0.04)
+        block(a, GREY, (s * 0.24, 1.07, 0.20), (0.05, 0.062, 0.062), 0.006)
+    pipe(a, STEEL, [(0.05, 0.92, 0.03), (0.05, 0.82, 0.11), (0.05, 0.0, 0.12)], 0.014, 6, 0.04, 2)
+    bar(a, STEEL, (0.05, 0.0, 0.12), (0.05, 0.012, 0.12), 0.035, seg=8)
+    a.anchors = {**{k + n: tuple(b.on(u, v, 0.05)) for n, u in columns for k, v in (('level', HIGH), ('start', ON), ('stop', OFF))}, 'flow': tuple(b.on(u, HIGH, 0.05)), 'pump': tuple(b.on(u, ON, 0.05))}
+    return a, {'az': PI, 'el': 0.6, 'dist': 1.15}, {}, {}
+
+
+def shaker_panel():
+    """Beside the shaker, on the side where the deck can be seen: vibrators, feed, angle; next to it a rack with two new screens."""
+    a = Equip(origin=(-0.80, 2.77, 14.32), floor=0.0)
+    b = board(a, (0.0, 0.985, 0.0), (-0.69, 0.72, 0), 0.44, 0.31)
+    b.push('start', GREEN, -0.135, -0.090, 0.021)
+    b.push('stop', RED, -0.050, -0.090, 0.026, True)
+    b.mark(STROKE, -0.135, -0.048)
+    b.mark(RING, -0.050, -0.043)
+    b.mark([(x * 0.6, y * 0.6) for x, y in RING], -0.050, -0.043, mat=RUBBER)
+    b.gauge('shake', -0.105, 0.075, 0.046)
+    b.lamp('lamp_run', GREEN, -0.020, 0.100)
+    b.lamp('lamp_over', RED, -0.020, 0.045)
+    b.knob('feed', 0.110, 0.078, 0.026, (-1.2, 1.2), 5)
+    b.knob('angle', 0.110, -0.072, 0.026, (-0.8, 0.8), 3)
+    line_sign(b, [(-0.020, 0), (-0.012, 0.010), (-0.004, -0.010), (0.004, 0.010), (0.012, -0.010), (0.020, 0)], -0.105, 0.009)  # it shakes
+    line_sign(b, [(-0.014, 0.014), (-0.014, -0.012), (0.014, -0.012), (0.014, 0.014)], 0.176, 0.078)  # a trough with an arrow into it
+    b.mark([(-0.007, 0.004), (0.0, -0.007), (0.007, 0.004)], 0.176, 0.078)
+    line_sign(b, [(0, 0.018), (0, 0.004)], 0.176, 0.078)
+    line_sign(b, [(-0.018, -0.010), (0.016, 0.006)], 0.176, -0.072, 0.0045)  # a deck whose end goes up and down
+    for s in (-1, 1):
+        b.mark([(-0.006, 0), (0.006, 0), (0.0, 0.009 * s)], 0.186, -0.072 + (0.013 if s > 0 else -0.010))
+    # a post on the deck
+    bar(a, GREY, (0.05, 0.0, 0.0), (0.05, 0.93, 0.0), 0.030, seg=10)
+    block(a, GREY, (0.05, 0.006, 0.0), (0.18, 0.012, 0.18), 0.003)
+    # --- rack with two spare screens on edge, their handles towards the panel: the fine one in front
+    zc, low, L, H = -1.05, 0.46, 1.46, 0.51
+    for z in (zc - 0.60, zc + 0.60):
+        for x in (-0.035, 0.165):
+            bar(a, GREY, (x, 0.0, z), (x, low + 0.34, z), 0.018, seg=6)
+        block(a, GREY, (0.065, low - 0.02, z), (0.236, 0.036, 0.036), 0.003)
+        block(a, GREY, (0.065, 0.006, z), (0.30, 0.012, 0.07), 0.002)
+        for x in (-0.035, 0.065, 0.165):
+            bar(a, GREY, (x, low, z), (x, low + 0.20, z), 0.012, seg=6)
+    for x in (-0.035, 0.165):
+        block(a, GREY, (x, 0.16, zc), (0.03, 0.03, 1.20), 0.003)
+    for name, x, n, w in (('fine', 0.015, 104, 0.0030), ('coarse', 0.115, 40, 0.0075)):
+        with a.move('screen_' + name, 'slide', Y, (x, low, zc), (0, 0.36)):
+            for y in (0.0125, H - 0.0125):
+                block(a, STEEL, (x, low + y, zc), (0.036, 0.025, L), 0.0)
+            for s in (-1, 0, 1):
+                block(a, STEEL, (x, low + H / 2, zc + s * (L / 2 - 0.0125)), (0.034, H - 0.05, 0.025), 0.0)
+            with a.look(tint=0.45):
+                block(a, STEEL, (x, low + H / 2, zc), (0.006, H - 0.05, L - 0.05), 0.0)
+            for q in (-1, 1):  # the cloth, seen from both sides
+                N = Vector((q, 0, 0))
+                with a.look(tint=1.3):
+                    wires(a, STEEL, [(Vector((x + q * 0.007, low + 0.025, zc - 0.70 + 1.40 * (i + 0.5) / n)), Vector((x + q * 0.007, low + H - 0.025, zc - 0.70 + 1.40 * (i + 0.5) / n))) for i in range(n)], N, w)
+                    m = round(n / 3)
+                    wires(a, STEEL, [(Vector((x + q * 0.0075, low + 0.03 + 0.45 * (i + 0.5) / m, zc - 0.705)), Vector((x + q * 0.0075, low + 0.03 + 0.45 * (i + 0.5) / m, zc + 0.705))) for i in range(m)], N, w)
+            # a bow handle on the upper edge
+            G = Vector((x, low + H, zc + 0.42))
+            pipe(a, RED if name == 'fine' else YELLOW, [G - Z * 0.075, G - Z * 0.075 + Y * 0.055, G + Z * 0.075 + Y * 0.055, G + Z * 0.075], 0.010, 8, 0.02, 2)
+    a.anchors = {'start': tuple(b.on(-0.135, -0.090, 0.05)), 'stop': tuple(b.on(-0.050, -0.090, 0.05)), 'feed': tuple(b.on(0.110, 0.078, 0.05)), 'angle': tuple(b.on(0.110, -0.072, 0.05)), 'shake': tuple(b.on(-0.105, 0.075, 0.05)),
+                 'screens': (0.065, low + H + 0.12, zc + 0.42)}
+    return a, {'az': -PI / 2, 'el': 0.55, 'dist': 2.4}, {}, {}
+
+
 MODELS = {
     'pump_control': (pump_control, 'Local control station of a mud pump'),
     'crane_station': (crane_station, 'Cabinet for the control unit of a crane and a radio'),
@@ -514,6 +632,8 @@ MODELS = {
     'pipe_panel': (pipe_panel, 'Panel for the elevator and the iron roughneck'),
     'cone_panel': (cone_panel, 'Panel of the desander and the desilter'),
     'bowl_panel': (bowl_panel, 'Panel of the centrifuge'),
+    'pit_panel': (pit_panel, 'Panel of the mud tanks'),
+    'shaker_panel': (shaker_panel, 'Panel of the shaker and rack with new screens'),
 }
 
 

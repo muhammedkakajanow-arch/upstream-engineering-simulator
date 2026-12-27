@@ -6,7 +6,7 @@
 // ILLUSTRATIVE (Class C).
 import * as THREE from 'three';
 
-export const EQUIPMENT = ['drill_floor', 'mud_pump', 'shale_shaker', 'drawworks', 'top_drive', 'bop_stack', 'standpipe_manifold', 'tank_fittings', 'hydrocyclones', 'centrifuge', 'choke_manifold', 'accumulator', 'crown_block', 'pump_control', 'cone_panel', 'bowl_panel', 'driller_desk', 'pipe_panel', 'bop_cut'];
+export const EQUIPMENT = ['drill_floor', 'mud_pump', 'shale_shaker', 'drawworks', 'top_drive', 'bop_stack', 'standpipe_manifold', 'tank_fittings', 'hydrocyclones', 'centrifuge', 'pit_panel', 'shaker_panel', 'choke_manifold', 'accumulator', 'crown_block', 'pump_control', 'cone_panel', 'bowl_panel', 'driller_desk', 'pipe_panel', 'bop_cut'];
 /** Only at sea: a cabinet on the platform and what hangs in it (./carryBinding.js). */
 export const CARRIED = ['crane_station', 'crane_unit'];
 

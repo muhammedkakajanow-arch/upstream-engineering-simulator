@@ -129,7 +129,7 @@ const tankControls = [1, 2, 3].flatMap((n) => [
 export const tanks = {
   id: 'tanks',
   items: ['hs-mud-tanks', 'hs-mixing-hopper'],
-  parts: ['tank1', 'tank2', 'tank3', 'tank1_suction', 'tank2_suction', 'tank3_suction', 'equalizer12', 'equalizer23', 'agitator1', 'agitator2', 'agitator3', 'return', 'suction_line'],
+  parts: ['tank1', 'tank2', 'tank3', 'tank1_suction', 'tank2_suction', 'tank3_suction', 'equalizer12', 'equalizer23', 'agitator1', 'agitator2', 'agitator3', 'return', 'suction_line', 'panel'],
   machine, effects, rules, hints,
   controls: [
     ...tankControls,
@@ -143,11 +143,11 @@ export const tanks = {
   ],
   /**
    * moves   tank1_suction .. tank3_suction, equalizer12, equalizer23 0 closed .. 1 open; agitator1 .. agitator3 0..1 of full speed
-   * effects level1 .. level3 0..1 of a full tank; sediment1 .. sediment3 0..1; returnFlow, draw 0..1; spill 0 | 1; air 0 | 1
+   * effects level1 .. level3 0..1 of a full tank; sediment1 .. sediment3 0..1; returnFlow, draw 0..1; spill, air, pump 0 | 1
    */
   scene(v) {
     const moves = { equalizer12: v.eq12, equalizer23: v.eq23 };
-    const out = { returnFlow: round(v.back / P.flowGpm, 3), draw: round(v.flow / P.flowGpm, 3), spill: v.spill ? 1 : 0, air: v.air ? 1 : 0 };
+    const out = { returnFlow: round(v.back / P.flowGpm, 3), draw: round(v.flow / P.flowGpm, 3), spill: v.spill ? 1 : 0, air: v.air ? 1 : 0, pump: v.pump ? 1 : 0 };
     for (const n of [1, 2, 3]) {
       moves[`tank${n}_suction`] = v['suction' + n]; moves['agitator' + n] = v['speed' + n];
       out['level' + n] = v['level' + n]; out['sediment' + n] = v['settled' + n];

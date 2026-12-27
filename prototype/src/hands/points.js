@@ -20,7 +20,7 @@
 // stand    at a panel with several places to stand (`square`): the one for this control; without it the first one
 // pitch    how far one looks down at it (`square`); without it as at the beginning
 // only     field of the machine view that must be true for it to be offered: nothing to wash, no button for it; a tap on it still works
-// place    number of the machine it belongs to, when the machines of one lesson stand far apart (`apart`)
+// place    number of the place it is worked from, when one lesson has several of them (`apart`)
 /** The control panel in the driller's cabin (equipment/driller_desk): the left hand has pumps, brake and slips, the right one the lever and the top drive. */
 const DESK = [
   { id: 'lever', move: 'lever', how: 'lever', tip: [0, 0.123, 0], side: 1, control: 'lever', keep: true, weight: 0.3 },
@@ -43,7 +43,7 @@ const PIPE = [
   { id: 'tighten', move: 'tighten', how: 'press', deep: 0.017, cmd: 'tighten' },
 ].map((p) => ({ ...p, model: 'pipe_panel', side: 0, stand: [-4.5, 7.07, 4.2] }));
 /** At the desk one stands in one place in front of the whole panel (`square`): the body does not turn to each control, the eyes only a little. */
-const AT_DESK = { begin: { at: [-4.46, 7.07, 4.57], yaw: -Math.PI / 2, pitch: -0.9 }, near: 1.5, from: [-1, 0, 0], square: true };
+const AT_DESK = { desk: true, begin: { at: [-4.46, 7.07, 4.57], yaw: -Math.PI / 2, pitch: -0.9 }, near: 1.5, from: [-1, 0, 0], square: true };
 /** The cones on the end tank (1h.7b): a panel for both banks, desander at the right hand, desilter at the left; the levers of the tips a step to each side. */
 const CONES = [
   { id: 'start1', move: 'start1', how: 'press', deep: 0.017, side: 1, cmd: 'desanderOn' }, { id: 'stop1', move: 'stop1', how: 'press', deep: 0.034, side: 1, cmd: 'desanderOff' }, { id: 'wash1', move: 'wash1', how: 'press', deep: 0.017, side: 1, cmd: 'desanderClean', only: 'dirty1' },
@@ -55,6 +55,21 @@ const CONES = [
 const BOWL = [
   { id: 'start', move: 'start', how: 'press', deep: 0.017, side: 0, cmd: 'bowlOn' }, { id: 'stop', move: 'stop', how: 'press', deep: 0.034, side: 1, cmd: 'bowlOff' }, { id: 'wash', move: 'wash', how: 'press', deep: 0.017, side: 1, cmd: 'flush', only: 'inBowl' },
 ].map((p) => ({ ...p, model: 'bowl_panel', stand: [-20.4, 2.77, 13.14] })).concat({ id: 'feed_valve', model: 'centrifuge', move: 'feed_valve', how: 'lever', tip: [-0.155, 0, -0.012], bar: [1, 0, 0], side: 1, control: 'feed', pitch: -0.55, stand: [-21.92, 2.77, 13.5] }).map((p) => ({ ...p, place: 1 }));
+/** The mud tanks (1h.7b2): a panel at the rail of the middle tank, and the levers of the valves, which stand above the rails of the decks on rods. */
+const PITS = [1, 2, 3].flatMap((n) => [
+  { id: 'start' + n, move: 'start' + n, how: 'press', deep: 0.017, side: n > 1 ? 1 : 0, cmd: 'startAgitator' + n }, { id: 'stop' + n, move: 'stop' + n, how: 'press', deep: 0.034, side: n > 1 ? 1 : 0, cmd: 'stopAgitator' + n },
+]).concat([{ id: 'pump_start', move: 'pump_start', how: 'press', deep: 0.017, side: 1, cmd: 'startPump' }, { id: 'pump_stop', move: 'pump_stop', how: 'press', deep: 0.034, side: 1, cmd: 'stopPump' }]).map((p) => ({ ...p, model: 'pit_panel' }));
+const TANK_LEVER = { model: 'tank_fittings', how: 'lever', pitch: -0.32 };
+const TANK_VALVES = [
+  ...[[2, 0, { stand: [-5.6, 2.77, 15] }], [3, 1, {}], [1, 2, {}]].map(([n, place, more]) => ({ ...TANK_LEVER, id: 'suction' + n, move: `tank${n}_suction`, tip: n === 1 ? [-0.27, 0.08, 0] : [0, 0.08, -0.27], side: 1, control: 'suction' + n, place, ...more })),
+  ...[['equalizer12', 3], ['equalizer23', 4]].map(([id, place]) => ({ ...TANK_LEVER, id, move: id, tip: [-0.25, 0.058, 0], side: 0, control: id, place, pitch: -0.42 })),
+];
+/** The shaker (1h.7b2): a panel beside it, and a rack with new screens a step to the left. */
+const SHAKER = [
+  { id: 'start', move: 'start', how: 'press', deep: 0.017, side: 0, cmd: 'motorOn' }, { id: 'stop', move: 'stop', how: 'press', deep: 0.034, side: 0, cmd: 'motorOff' },
+  { id: 'feed', move: 'feed', how: 'knob', deep: 0.024, side: 1, control: 'feed' }, { id: 'angle', move: 'angle', how: 'knob', deep: 0.024, side: 1, control: 'tilt' },
+  ...['fine', 'coarse'].map((k) => ({ id: 'screen_' + k, move: 'screen_' + k, how: 'pull', bar: [0, 0, 1], tip: [0, 0.565, 0.42], side: 0, cmd: k === 'fine' ? 'fitFine' : 'fitCoarse', pitch: -0.95, stand: [-1.3, 2.77, 13.75] })),
+].map((p) => ({ ...p, model: 'shaker_panel' }));
 export const HANDS = {
   mudPump: {
     /** One place for every machine of this kind, by the number of the machine: where one begins to work. */
@@ -83,11 +98,21 @@ export const HANDS = {
     ...AT_DESK, machines: [{ item: 'hs-iron-roughneck', offset: [0, 0, 0] }],
     points: [...DESK.filter((p) => !p.id.endsWith('_rate')).map((p) => (p.id === 'pumps_start' ? { ...p, cmd: 'startPumps' } : p.id === 'pumps_stop' ? { ...p, cmd: 'stopPumps' } : p)), ...PIPE],
   },
-  // two places far from each other (`apart`): a point with `place` belongs to that machine of the list, the others to the first one
+  // Several places (`apart`): a point with `place` belongs to that one of the list, the others to the first one. A place is a machine
+  // some way off the first one (`offset`), or is given by itself: at, yaw, pitch, from; part: a part of the module, for its name.
   solids: {
     begin: { at: [4.32, 2.77, 14.05], yaw: Math.PI, pitch: -0.8 }, near: 1.6, from: [0, 0, -1], square: true, apart: true,
     machines: [{ item: 'hs-hydrocyclones', offset: [0, 0, 0] }, { item: 'hs-centrifuge', offset: [-24.72, 0, -0.91] }], points: [...CONES, ...BOWL],
   },
+  tanks: {
+    begin: { at: [-4.55, 2.77, 14.75], yaw: Math.PI, pitch: -0.88 }, near: 1.4, from: [0, 0, -1], square: true, apart: true,
+    machines: [
+      { item: 'hs-mud-tanks', offset: [0, 0, 0], part: 'panel' }, { item: 'hs-mud-tanks', at: [-17.35, 2.77, 15], part: 'tank3_suction' }, { item: 'hs-mud-tanks', at: [-1.45, 2.77, 15], part: 'tank1_suction' },
+      { item: 'hs-mud-tanks', at: [-2.875, 2.77, 14], yaw: 0, from: [0, 0, 1], part: 'equalizer12' }, { item: 'hs-mud-tanks', at: [-14.625, 2.77, 14], yaw: 0, from: [0, 0, 1], part: 'equalizer23' },
+    ],
+    points: [...PITS, ...TANK_VALVES],
+  },
+  shaker: { begin: { at: [-1.3, 2.77, 14.3], yaw: -Math.PI / 2, pitch: -0.8 }, near: 1.4, from: [-1, 0, 0], square: true, machines: [{ item: 'hs-shaker', offset: [0, 0, 0] }], points: SHAKER },
 };
 /** Models that belong to one machine and stand once beside each of them. */
 export const PER_MACHINE = new Set(['mud_pump', 'pump_control']);
@@ -124,11 +149,16 @@ export function wantedOf(actions, hint) {
 /** The machine whose controls are nearest to somebody at (x, y, z), or null when nobody could begin there: { module, n, item }. */
 export function machineNear(x, y, z) {
   let best = null;
-  for (const [module, def] of Object.entries(HANDS)) def.machines.forEach(({ item, offset }, n) => {
-    const [bx, by, bz] = def.begin.at.map((v, i) => v + offset[i]), d = Math.hypot(x - bx, z - bz);
-    if (Math.abs(y - by) < 1 && d < def.near && (!best || d < best.d)) best = { module, n, item, d };
+  for (const [module, def] of Object.entries(HANDS)) def.machines.forEach(({ item }, n) => {
+    const at = beginAt(module, n), d = Math.hypot(x - at.x, z - at.z);
+    if (Math.abs(y - at.y) < 1 && d < def.near && (!best || d < best.d)) best = { module, n, item, d };
   });
   return best;
 }
 /** Where one begins to work at machine number n. */
-export function beginAt(moduleId, n) { const { begin, machines } = HANDS[moduleId], [x, y, z] = begin.at.map((v, i) => v + machines[n].offset[i]); return { x, y, z, yaw: begin.yaw, pitch: begin.pitch || 0, faceItem: true }; }
+export function beginAt(moduleId, n) {
+  const { begin, machines } = HANDS[moduleId], { at, offset, yaw = begin.yaw, pitch = begin.pitch || 0 } = machines[n], [x, y, z] = at || begin.at.map((v, i) => v + offset[i]);
+  return { x, y, z, yaw, pitch, faceItem: true };
+}
+/** Direction from a control to the person who works it, in its model. */
+export const fromOf = (moduleId, point) => { const def = HANDS[moduleId]; return (def.apart && def.machines[point.place || 0].from) || def.from; };

@@ -854,3 +854,51 @@ They are loaded with the other detailed machines after the start, not before it.
 | Everything else in a browser | 834 checks in 17 runs, all passed: loads, ladders, doors, desk, hands on the pump, voice, environments, traffic, sea, start, geology, languages |
 | Add-on (the game) | 173 passed; the game still adds 1474.0 kB and nothing of it is in the normal build |
 | Size | web build 41.34 → 42.48 MB |
+
+## 18. 1h.7b2 — mud tanks and shaker by hand
+
+**What was there.** Both exercises existed on the screen only. The valves of the tanks sat low on the outside of the tank walls, behind the rails, where nobody on the decks can reach them. Agitators and shaker had no switches at all.
+
+**What it is now.** Every control of both exercises has a place where a person stands and takes hold of it.
+
+| Place | What one works there | What answers |
+|---|---|---|
+| Panel at the rail of the middle tank | start and stop of the three agitators and of the pump that draws from the tanks | three level gauges, one flow gauge, lamps for each agitator, for the pump and for air in the suction |
+| Suction valves of tanks 1, 2 and 3 | red levers above the rails; a rod leads down to the valve | the valve below turns with the lever, the level falls or stands |
+| The two lines that let the tanks level out | levers at the gaps between the tanks | the levels meet |
+| Panel beside the shaker | start and stop, knob for the feed, knob for the angle of the deck | gauge for the shaking, lamps for running and for mud that runs over |
+| Rack with new screens | one lifts a fine or a coarse screen out of the rack | it goes away with the hand and is on the deck; the next one stands in the rack |
+
+**Several places in one exercise.** The tanks are five places along twenty meters of deck. A button leads to the control that the step asks for, two more lead to the next place on either side. The learner arrives facing the control. The panel has one column per tank, in the order in which the tanks stand there, with one, two or three bars above it.
+
+**Outside the exercise** the same gauges and lamps follow the circulation: levels, flow and shaking are those of the running rig.
+
+**What was reused.** Exercises, state machines and texts of 1e, the panels and the hands of 1h.4 and 1h.7b. New is the ability to have more than two places, and the pull of something that one takes away.
+
+| Model | Triangles | Size |
+|---|---|---|
+| `pit_panel` (new) | 4,044 | 200 kB |
+| `shaker_panel` with the rack (new) | 3,232 | 178 kB |
+| `tank_fittings` with levers, rods and brackets | 16,782 | 727 → 765 kB |
+
+**Not done here**
+
+- The **mixing hopper** has a card but no exercise, so there is nothing yet that a hand could work. It needs a small lesson of its own and is item 1h.7g now.
+- The panels stand on the land rig only.
+- Levels, shaking and feed are shares. No volumes, no rates, no limits of real equipment, no working instruction. ILLUSTRATIVE (Class C).
+
+![Levers above the rails at the three tanks and between them, panel of the tanks, panel and rack at the shaker](modern-1h/1h7b2-places.jpg)
+![By hand on a phone: panel, suction lever, line between two tanks, screen, knobs](modern-1h/1h7b2-phone.jpg)
+
+**Checked.** By programs, not on a phone.
+
+| Check | Result |
+|---|---|
+| `npm test` | 1881 passed in 62 files |
+| `check_panels.cjs`, desktop English | 56 checks, all passed: the guided lessons of cones, tanks and shaker done with the buttons of the hands, the ways between the places, free practice |
+| `check_panels.cjs`, phone Russian | 58 of 59 passed. The one failure was the script's: it asked for the next work while the hand was still on its way back. It waits now; the part concerned was run again twice, 22 of 22 passed |
+| `check_training.cjs`: phone, desktop | 98 checks in 2 runs, all passed |
+| `check_explore.cjs`: phone, desktop | 45 of 46 passed on the desktop in the first round (a walk came 1.41 m far instead of 1.5 m, with three browsers running). Run again: all 46 passed; phone 46 |
+| Everything else in a browser | loads 88, crew 80, geology 49, ladders 47, environments 33, languages 28, hands on the pump 23, start 20; all passed |
+| Add-on (the game) | 173 passed; the game still adds 1474.0 kB and nothing of it is in the normal build |
+| Size | web build 42.48 → 42.91 MB |

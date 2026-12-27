@@ -3,20 +3,24 @@
 // PART=<module> does the lessons of one module, Q=minimal|low|medium the tier. The hands need real time, some minutes with software graphics.
 const { chromium } = require('playwright');
 const base = process.argv[2] || 'http://localhost:4173/', phone = (process.argv[3] || 'phone') === 'phone', lang = process.argv[4] || 'en', shots = process.argv[5], tier = process.env.Q || 'low';
-// module, machine one begins at, guided lesson, controls that must have been used, does it lead to another machine; free: buttons in the free practice and what they must do
+// module, machine one begins at, guided lesson, controls that must have been used, how often a button leads to a place farther than five meters; free: buttons in the free practice and what they must do
 const LESSONS = [
-  ['solids', 'hs-hydrocyclones', 'chain', ['start1', 'start2', 'start', 'feed_valve'], true],
-  ['solids', 'hs-centrifuge', 'stop', ['feed_valve', 'stop', 'stop2', 'stop1'], true],
+  ['solids', 'hs-hydrocyclones', 'chain', ['start1', 'start2', 'start', 'feed_valve'], 1],
+  ['solids', 'hs-centrifuge', 'stop', ['feed_valve', 'stop', 'stop2', 'stop1'], 1],
+  ['tanks', 'hs-mud-tanks', 'drawThree', ['start3', 'suction3', 'suction1', 'equalizer12', 'equalizer23'], 3],
+  ['shaker', 'hs-shaker', 'setUp', ['screen_fine', 'start', 'feed', 'angle'], 0],
 ].filter((x) => !process.env.PART || process.env.PART === x[0]);
 const FREE = {
   solids: { item: 'hs-hydrocyclones', steps: [['start1', '', 'pump1', true], ['lever1', '+', 'apexStep1', 2], ['start1', '', 'pump1', true], ['stop1', '', 'pump1', false], ['place1'], ['start', '', 'motor', true], ['feed_valve', '', 'feed', false], ['place0'], ['start2', '', 'pump2', true]] },
+  tanks: { item: 'hs-mud-tanks', steps: [['stop2', '', 'agitator2', false], ['start2', '', 'agitator2', true], ['pump_start', '', 'pump', true], ['suction2', '', 'suctionOpen2', true], ['place3'], ['equalizer12', '', 'eqOpen12', true], ['place2'], ['suction1', '', 'suctionOpen1', false], ['place3'], ['place0'], ['place4'], ['equalizer23', '', 'eqOpen23', true], ['place1'], ['suction3', '', 'suctionOpen3', true]] },
+  shaker: { item: 'hs-shaker', steps: [['screen_fine', '', 'screen', 'fine'], ['start', '', 'motor', true], ['feed', '+', 'feedStep', 1], ['angle', '−', 'tiltStep', 0], ['stop', '', 'motor', false]] },
 };
 let failed = 0;
 const ok = (name, cond, info) => { if (!cond) failed += 1; console.log((cond ? 'ok   ' : 'FAIL ') + name + (cond ? '' : '  ' + JSON.stringify(info))); };
 
 (async () => {
   const browser = await chromium.launch({ args: ['--ignore-gpu-blocklist', '--enable-unsafe-swiftshader'] });
-  const c = await browser.newContext({ viewport: phone ? { width: 390, height: 844 } : { width: 1100, height: 700 }, reducedMotion: 'reduce', deviceScaleFactor: shots ? 2 : 1, isMobile: phone, hasTouch: phone });
+  const c = await browser.newContext({ viewport: phone ? { width: 390, height: 844 } : { width: 1100, height: 700 }, reducedMotion: 'reduce', deviceScaleFactor: shots ? Number(process.env.DPR || 2) : 1, isMobile: phone, hasTouch: phone });
   await c.addInitScript((l) => { localStorage.setItem('use.lang', l); localStorage.setItem('use.environment', 'onshore'); }, lang);
   const p = await c.newPage(), errors = [];
   p.on('pageerror', (e) => errors.push(String(e).slice(0, 300)));
@@ -64,7 +68,7 @@ const ok = (name, cond, info) => { if (!cond) failed += 1; console.log((cond ? '
       last = main[0];
     }
     ok('it was done with the controls on the machines', must.every((x) => did.has(x)), [[...did], s]);
-    if (far) ok('a button leads to the other machine', went === 1, [went, from, s.at]);
+    ok(`buttons lead to places farther off: ${far}`, went === far, [went, from, s.at]);
     ok('at the end the result opens', await wait(() => !document.getElementById('sheet').hidden && window.__USE_APP.explore.training.view && window.__USE_APP.explore.training.view.phase === 'done', 40000), s);
     await ev(() => window.__USE_APP.explore.training.leave());
   }
@@ -75,15 +79,16 @@ const ok = (name, cond, info) => { if (!cond) failed += 1; console.log((cond ? '
     for (const [id, way, field, want] of steps) {
       const before = await state();
       if (id.startsWith('place')) {
-        ok('there is a way to the other machine', await press(id), before.bar);
+        ok(`there is a way to ${id}`, await press(id), before.bar);
         await p.waitForTimeout(900);
         await free();
         const now = await state();
-        ok('and one stands there, in front of the panel', Math.hypot(now.at[0] - before.at[0], now.at[2] - before.at[2]) > 5 && now.bar.length > 0, now);
+        ok('and one stands there, in front of the panel', Math.hypot(now.at[0] - before.at[0], now.at[2] - before.at[2]) > 1 && now.bar.length > 0, now);
         await shot('at-' + id);
         continue;
       }
-      await ev(([x, w]) => { const T = window.__USE_APP.explore.training; if (!document.querySelector(`#handBar [data-hand="${x}"]${w ? `[data-way="${w}"]` : ''}`)) T.hands.use(x, Boolean(w)); }, [id, way]);
+      // a hand that is still on its way back refuses the next work: ask again until it is free
+      await wait(([x, w]) => { const T = window.__USE_APP.explore.training; return Boolean(document.querySelector(`#handBar [data-hand="${x}"]${w ? `[data-way="${w}"]` : ''}`)) || T.hands.use(x, Boolean(w)); }, 25000, [id, way]);
       await wait(([x, w]) => !window.__USE_APP.explore.training.hands.busy && document.querySelector(`#handBar [data-hand="${x}"]${w ? `[data-way="${w}"]` : ''}`), 15000, [id, way]);
       if ((await machine(field)) !== want) { await press(id, way); await p.waitForTimeout(400); await free(); }
       await shot('free-' + id);

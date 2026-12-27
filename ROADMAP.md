@@ -140,7 +140,7 @@ Priority 2 — physical interaction
 - [x] 1h.4a Hands on the mud pumps: walk there, turn wheels, move levers, open the flap, press buttons; every action is a command of the existing machine model. All lessons of the pump on foot, phone and desktop.
 - [x] 1h.4b The crane of the platform worked on foot: portable control unit on a strap and a radio as real objects in a cabinet at the rail; take, carry, use, hang back; the lessons of the lift from beginning to end.
 - [x] 1h.4c The driller's place worked by hand: a detailed desk with hoisting lever, brake, switches, dials and buttons; own arms on them, one hand stays on the lever; the lessons of the console and of the hoist from beginning to end.
-- Shale shaker, tanks, manifold valves and the panel of the preventers need walkways and control stations that are not there yet. They are worked by hand as soon as their group in 1h.7 brings these.
+- Manifold valves and the panel of the preventers need walkways and control stations that are not there yet. They are worked by hand as soon as their group in 1h.7 brings these.
 
 Priority 3 — human realism
 - [x] 1h.5a People with a skeleton on all installations: bodies, faces, hands, workwear and PPE; walking and stairs without sliding, work with both hands, tools, radio; the player's figure in the view from behind. Came before 1h.4, because a hand that presses a button needs a body.
@@ -155,11 +155,12 @@ Priority 4 — equipment
 1h.7 Equipment and instruments in coherent groups after the gap list in section 16 of the report. Every group brings machines that work, gauges that follow the illustrative model, and exercises. One PR each.
 - [x] 1h.7a Making a connection on the land rig: elevators and links that move, slips, iron roughneck with rollers, wrenches and gauges, a stand from the racking board to the joint, a second panel in the driller's cabin; three lessons, free practice and self-check, on the screen and by hand.
 - [x] 1h.7b Solids control on the land rig: desander, desilter and centrifuge behind the shaker with two panels, chutes and a third cuttings bin; the way from sand to the finest solids as one exercise, on the screen and by hand at both places.
-- [ ] 1h.7b2 The other fluid machines by hand: control station of the shaker, valves between the mud tanks, mixing hopper.
+- [x] 1h.7b2 The other fluid machines by hand: panel and rack of screens at the shaker, panel of the mud tanks, valve levers above the rails, five places along the decks.
 - [ ] 1h.7c Well control: accumulator with levers and gauges, panels of the preventers, choke manifold with its valves and gauges. Shares of full only, no pressures or limits of real equipment, no well-control procedure.
 - [ ] 1h.7d Production: from the well over manifold and separator to the pumps, with gauges, level, flow and alarms, and the emergency shutdown.
 - [ ] 1h.7e Power: diesel generators, switchgear, drives, local panels and the control-room screens.
 - [ ] 1h.7f Safety at sea: fire water, detectors and alarms, lifeboats, helideck.
+- [ ] 1h.7g Mixing hopper: a small exercise on adding material to the mud, on the screen and by hand (from 1h.7b2; there was no exercise yet that a hand could work).
 
 Priority 5 — voice
 - [x] 1h.8 Voice assistant: explains what is on the screen, answers prepared questions, understands a set of spoken commands, guides exercises; free and on the device.

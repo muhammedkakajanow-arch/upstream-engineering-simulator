@@ -366,6 +366,7 @@ function keyFor(module, key) {
 const absolute = (group, key) => (group === 'help' && key.includes('.') ? key : null);
 const text = (t, group, key) => tr(absolute(group, key) || keyFor(t.def.module, group + '.' + key));
 /** What a command of a module is called on its button. */
+export const partName = (module, id) => tr(keyFor(module, `parts.${id}.name`));
 export const commandName = (module, cmd) => tr(keyFor(module, 'controls.' + cmd));
 const optional = (module, key) => { const k = keyFor(module, key); return has(k) ? tr(k) : null; };
 const lessonKey = (t, rest) => `ops.${t.module}.lessons.${t.lesson}.${rest}`;
