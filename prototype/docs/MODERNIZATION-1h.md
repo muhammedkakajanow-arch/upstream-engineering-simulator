@@ -902,3 +902,63 @@ They are loaded with the other detailed machines after the start, not before it.
 | Everything else in a browser | loads 88, crew 80, geology 49, ladders 47, environments 33, languages 28, hands on the pump 23, start 20; all passed |
 | Add-on (the game) | 173 passed; the game still adds 1474.0 kB and nothing of it is in the normal build |
 | Size | web build 42.48 → 42.91 MB |
+
+## 19. 1h.7c — the control unit of the preventers
+
+**What was there.** The accumulator stood on the site as a model with a card. Nothing on it moved, the card said that it could not be operated, and the exercise on the preventers closed them with buttons that belong to no machine.
+
+**What it is now.** An exercise of its own on one idea: the energy to close the preventers has to be stored **before** it is needed. Pumps push fluid into bottles with gas; the squeezed gas closes the preventers later, also when no pump runs.
+
+| On the board | What one does | What answers |
+|---|---|---|
+| Three levers with three positions: annular preventer, pipe rams, blind rams | open, middle, close | the element of the stack moves in the drawing; a green or a red lamp shows its end position; the store falls by what the movement took |
+| Yellow cover over the lever of the blind rams | lift it, lower it | under it the lever cannot be moved; it cannot be lowered while the lever stands in its way |
+| Two switches: electric pump, air pump | off, automatic | the pumps start by themselves when the store has fallen, the electric one first, and stop when it is full; a lamp for each |
+| Valve of the bottles | shut, open | with the bottles cut off the pumps fill only the lines, and one movement empties these |
+| Three gauges | read | the store, and what stands behind the annular preventer and behind the rams |
+
+**Lessons.** How it works (6 steps) · *Make the unit ready* (guided: bottles, pumps, levers, cover, full store) · *Close without pumps* (guided: both pumps off, two elements closed from the store, then back to ready) · free practice with nine things to find out · self-check: one of four causes why the unit is not ready, found from what gauges and lamps show, and put right. All of it on the screen and by hand at the board.
+
+**Refusals with a reason.** While pipe is in the stack the blind rams do not close, and the comment says why. A lever under its cover asks for the cover to be lifted first. A store that has run down does not finish a movement, and the comment says why.
+
+**The preventers stand under the drill floor** and cannot be seen from the board. A small drawing beside the picture shows the stack with its three elements, green for open and red for closed; a tap enlarges it. It uses the drawing of the jack-up exercise, which is now one shared part with two contents.
+
+**Outside the exercise** the gauges of the unit show a full store, and pumps and lamps stand ready.
+
+**Defects found on the way**
+
+- A fire extinguisher stood exactly where one has to stand in front of the board. It is 1.5 m farther along now.
+- The label of the control in work ran under the drawing or over the edge of a narrow screen when neither side had room for it. It goes below its point then, in every exercise.
+- `check_offshore.cjs` was behind the simulator in two places: the button of the training report on the start page at sea (1h.10) and the number of exercises on land. Corrected.
+
+**What was reused.** State machine, lessons, comments, hands and panels of 1e, 1h.4 and 1h.7. No new state system.
+
+| Model | Triangles | Size |
+|---|---|---|
+| `accumulator` with working levers, cover, switches, valve, gauges, lamps | 12,299 | 460 → 573 kB |
+
+**Sources**, for terms and principles only; no value was taken from them: [Offshore Magazine on accumulators](https://www.offshore-mag.com/drilling-completion/article/16763701/selecting-sizing-maintaining-accumulators-for-bops), [DrillingFormulas on accumulators](https://www.drillingformulas.com/accumulators-for-surface-well-control-system-and-requirements/), [Drilling Manual on accumulator units](https://drillingmanual.com/bop-accumulator-units-rig-operations-requirement), [IWCF glossary](https://www.iwcf.org/glossary/master-control-valve/), IADC safety alerts [20-4](https://iadc.org/wp-content/uploads/2020/05/SA-20-4.pdf) and [8-20](https://iadc.org/wp-content/uploads/2020/10/Safety-Alert-8-20.pdf) on levers left in the wrong position.
+
+**Not done here**
+
+- The store is a share of a full one. No pressures, no closing times, no required reserve, no test, and no order of actions for a well that flows. ILLUSTRATIVE (Class C).
+- The second panel of the preventers at the driller's place is not there; the exercise of 1e on what closes around what still uses buttons on the screen.
+- The choke manifold is the second half of 1h.7c and gets a PR of its own.
+
+![The board with two elements closed, and the whole unit with the cover lifted and all three closed](modern-1h/1h7c-board.jpg)
+![By hand on a phone: valve of the bottles, pumps on automatic, cover, levers, bottles cut off](modern-1h/1h7c-phone.jpg)
+
+**Checked.** By programs, not on a phone.
+
+| Check | Result |
+|---|---|
+| `npm test` | 1906 passed in 63 files |
+| `check_panels.cjs`, desktop English, phone Russian | 18 and 19 checks, all passed: both guided lessons done with the hands at the unit, free practice |
+| `check_training.cjs`: phone, desktop | 54 checks each, all passed; the new exercise is in the list |
+| `check_explore.cjs`: phone, desktop | 46 each, all passed |
+| `check_offshore.cjs`, phone | 146 of 148 in the first round. Both failures were old expectations of the script: it did not know the report button on the start page and counted the exercises on land before this one. Corrected; the parts concerned were run again, 29 of 29 passed |
+| Everything else in a browser | loads 88, crew 80, geology 49, ladders 47, environments 33, languages 28, hands on the pump 23, start 20; all passed |
+| Add-on (the game) | 173 passed; the game still adds 1474.0 kB and nothing of it is in the normal build |
+| Size | web build 42.91 → 43.08 MB |
+
+After the first round one thing changed in the program: a label goes below its point when neither side has room. The unit tests and the parts in the table that show labels (exercises on a phone, hands at the unit, exercises at sea) were run again after that.
