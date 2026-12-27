@@ -47,10 +47,10 @@ Hints get clearer: at first only the sentence, after one mistake or some time wi
 | `tanks` (`hs-mud-tanks`, `hs-mixing-hopper`) | learn `works` · guided `drawThree` · `practice` · assess `lineUp` | `tank1_suction`…`tank3_suction`, `equalizer12`, `equalizer23`, `agitator1`…`agitator3` | `level1`…`level3`, `sediment1`…`sediment3`, `returnFlow`, `draw`, `spill`, `air` |
 | `shaker` (`hs-shaker`, `hs-cuttings`) | learn `works` · guided `setUp` · `practice` · assess `runsOff` | `deck`, `tilt`, `feed_gate` | `pool`, `overflow`, `cuttings`, `wet`, `screen { type, blinded }` |
 | `hoist` (`hs-drawworks`, `hs-top-drive`, `hs-crown-block`) | learn `works` · guided `raiseLower`, `takeWeight` · `practice` · assess `hangOff` | `drum`, `brake`, `block`, `quill`, `slips` | `load`, `connected`, `stringHeight`, `limit` |
-| `bop` (`hs-bop`, `hs-bop-accumulator`) | learn `works` · `practice` · assess `whatCloses` | `annular`, `ram_pipe`, `ram_blind` | `hole`, `tight`, `seals`, `outOfService` |
+| `bop` (`hs-bop`) | learn `works` · `practice` · assess `whatCloses` | `annular`, `ram_pipe`, `ram_blind` | `hole`, `tight`, `seals`, `outOfService` |
 | `cabin` (`hs-driller-cabin`) | guided `console` (the five steps of 1d.7), `combine` · `practice` | those of `circulation` and `hoist` | the same, and `cuttings` |
 
-The specification named `hs-bop-control`; the catalogue has `hs-bop-accumulator` for the control unit, which is used.
+The specification named `hs-bop-control`; the catalogue has `hs-bop-accumulator` for the control unit. Since ROADMAP 1h.7c it has a module of its own, `closing` (docs/MODERNIZATION-1h.md, section 19).
 Ranges of all moves and effects stand above `scene` in each module.
 
 ## 4. State, behavior and assumptions

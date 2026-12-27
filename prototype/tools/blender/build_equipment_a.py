@@ -33,9 +33,10 @@ from mathutils import Vector  # noqa: E402
 
 from equip_solid import (PI, X, Y, Z, Equip, bake, bar, block, bolt, bolts, circle, coil, cover, dial, disc, flange, frame, grip,  # noqa: E402
                          handwheel, hose, hull, lattice, loft, lug, member, pipe, pointer, rib, side, slab, sleeve, strip, torus, turn, wires, write)
+from build_controls import board, line_sign  # noqa: E402
 
 BLUE, GREY, RED, YELLOW, WHITE, STEEL, CHROME, RUBBER = 'Paint_Blue', 'Paint_Grey', 'Paint_Red', 'Paint_Yellow', 'Paint_White', 'Steel_Bare', 'Chrome', 'Rubber'
-PLATE, GRATE = 'Floor_Plate', 'Grating'
+PLATE, GRATE, GREEN = 'Floor_Plate', 'Grating', 'Button_Green'
 
 
 # -------------------------------------------------------------- shared fittings
@@ -1061,33 +1062,106 @@ def accumulator():
         block(a, STEEL, (tx - 0.6, top + y, tz + 0.32), (0.04, 0.04, 0.04), 0)
     bar(a, STEEL, (tx + 0.8, top + 0.53, tz - 0.12), (tx + 0.8, top + 0.6, tz - 0.12), 0.05)
 
-    # --- valve panel above the tank: three-position valves with levers, gauges
-    py = top + 0.54
-    for x in (tx - 0.86, tx + 0.86):
-        member(a, GREY, (x, py, tz - 0.1), (x, py + 0.98, tz - 0.1), 0.05, 0.05, 0.006)
-        member(a, GREY, (x, py, tz + 0.2), (x, py + 0.46, tz - 0.08), 0.03, 0.04, 0)
-    block(a, GREY, (tx, py + 0.8, tz - 0.09), (1.78, 0.36, 0.03), 0.007, 1, 0.45)
-    block(a, GREY, (tx, py + 0.99, tz - 0.02), (1.84, 0.02, 0.24), 0)
-    bar(a, STEEL, (tx - 0.82, py + 0.34, tz - 0.06), (tx + 0.82, py + 0.34, tz - 0.06), 0.034)  # manifold
-    bar(a, STEEL, (tx - 0.82, py + 0.14, tz - 0.06), (tx + 0.82, py + 0.14, tz - 0.06), 0.026)
+    # --- the board above the tank (ROADMAP 1h.7c), worked by somebody who stands in front of it. From the left hand to the
+    #     right: the switches of both pumps, the levers of the annular preventer, the pipe rams and the blind rams, each to the
+    #     left for open and to the right for close, the last one under a cover; at the end the valve of the bottles
+    py, F, N = top + 0.54, tz + 0.24, Z  # over the front edge of the tank, an arm away from who stands before it
+    pivot, step = py + 0.34, 0.27
+    for x in (tx - 0.84, tx + 0.84):
+        member(a, GREY, (x, top + 0.5, F - 0.12), (x, py + 1.0, F - 0.12), 0.05, 0.05, 0.006)
+    b = board(a, (tx, py + 0.523, F), N, 1.78, 0.96)
+    vp = pivot - (py + 0.523)  # height of the pivots, counted from the middle of the board
+    levers = [('annular', -0.24), ('pipe', -0.24 + step), ('blind', -0.24 + 2 * step)]
+    # the way of the fluid: from the pumps past the gauge of the store to the levers, from the right hand the bottles
+    line_sign(b, [(-0.49, vp + 0.19), (-0.49, vp + 0.135), (0.73, vp + 0.135)], 0, 0, 0.006)
+    for n, u in levers:
+        line_sign(b, [(u, vp + 0.135), (u, vp - 0.03)], 0, 0, 0.006)
+        for s in (-1, 1):
+            line_sign(b, [(u, vp - 0.03), (u + s * 0.055, vp - 0.085)], 0, 0, 0.004)
+    for u in (-0.56, -0.42):
+        line_sign(b, [(u, vp + 0.05), (u, vp + 0.10), (-0.49, vp + 0.135)], 0, 0, 0.004)
+    for n, u in levers:
+        P = b.on(u, vp)
+        bar(a, STEEL, P, P + N * 0.045, 0.036, 0.004, 12)
+        for s in (-1, 0, 1):  # three places
+            d = Vector((math.sin(0.5 * s), math.cos(0.5 * s), 0))
+            strip(a, WHITE, P + d * 0.215 + N * 0.0042, P + d * (0.235 if s else 0.228) + N * 0.0042, N, 0.008, 0.001)
+        with a.move('lever_' + n, 'lever', -N, tuple(P), (-0.5, 0.5)):
+            bar(a, STEEL, P + N * 0.045, P + N * 0.072, 0.024, 0.003, 10)
+            member(a, STEEL, P + N * 0.060 - Y * 0.012, P + N * 0.060 + Y * 0.10, 0.022, 0.012, 0, up=N)
+            bar(a, YELLOW if n == 'blind' else RED, P + N * 0.060 + Y * 0.092, P + N * 0.060 + Y * 0.205, 0.0165, 0.005, 12, True)
+        b.lamp(f'lamp_{n}_open', GREEN, u - 0.055, vp - 0.115, 0.015)
+        b.lamp(f'lamp_{n}_shut', RED, u + 0.055, vp - 0.115, 0.015)
+    # signs below the lamps, seen from above: a ring around pipe; two blocks with a hollow each around pipe; two flat blocks
+    ring = [(math.cos(q * PI / 10), math.sin(q * PI / 10)) for q in range(20)]
+    vs = vp - 0.185
+    (ua, up_, ub) = (u for _, u in levers)
+    b.mark([(x * 0.030, y * 0.030) for x, y in ring], ua, vs)
+    b.mark([(x * 0.0155, y * 0.0155) for x, y in ring], ua, vs, mat=RUBBER)
+    b.mark([(x * 0.0085, y * 0.0085) for x, y in ring], ua, vs)
+    for s in (-1, 1):
+        hollow = [(s * 0.015 * math.cos(q * PI / 6), 0.015 * math.sin(q * PI / 6)) for q in range(-3, 4)]
+        b.mark([(s * 0.002, -0.020), (s * 0.045, -0.020), (s * 0.045, 0.020), (s * 0.002, 0.020), *[(x + s * 0.002, y) for x, y in hollow][::-1]], up_, vs)
+        b.mark([(s * 0.002, -0.020), (s * 0.045, -0.020), (s * 0.045, 0.020), (s * 0.002, 0.020)], ub, vs)
+    b.mark([(x * 0.0085, y * 0.0085) for x, y in ring], up_, vs)
+    # cover over the lever of the blind rams: a hood of sheet with a wide window. It hangs on two arms by the
+    # upper edge of its front, so it turns up and over without touching the board; one lifts it by its grip
+    hw, hh, hd = 0.128, 0.335, 0.125
+    H = b.on(ub, vp + 0.268, hd + 0.006)
+    for s in (-1, 1):
+        member(a, STEEL, H + X * s * (hw + 0.012) - N * (hd + 0.004), H + X * s * (hw + 0.012) + N * 0.010, 0.006, 0.026, 0, up=Y)
+        bar(a, STEEL, H + X * s * (hw - 0.03), H + X * s * (hw + 0.018), 0.008, seg=8)
+    with a.move('cover', 'tilt', -X, tuple(H), (0, 2.9)):
+        for s in (-1, 1):
+            block(a, YELLOW, H + X * s * hw - Y * hh / 2 - N * hd / 2, (0.008, hh, hd), 0.002)
+            block(a, YELLOW, H + X * s * (hw - 0.014) - Y * hh / 2, (0.036, hh, 0.008), 0.002)
+        for y in (-0.018, -hh + 0.024):
+            block(a, YELLOW, H + Y * y, (2 * hw - 0.05, 0.044, 0.008), 0.002)
+        block(a, YELLOW, H - Y * 0.002 - N * hd / 2, (2 * hw, 0.008, hd), 0.002)
+        for k in (-0.045, 0.0, 0.045):
+            bar(a, YELLOW, H + X * k - Y * 0.03, H + X * k - Y * (hh - 0.03), 0.004, seg=5)
+        grip(a, STEEL, tuple(H - Y * (hh - 0.024) + N * 0.004), N, X, 0.12, 0.008, 0.042)
+    # gauges in the height of the eyes: the store (large), the annular preventer, the rams
+    vg = 0.325
+    b.gauge('store', -0.49, vg - 0.02, 0.095)
+    b.gauge('on_annular', ua, vg, 0.068)
+    b.gauge('on_rams', up_, vg, 0.068)
+    tri = [(-0.062, -0.050), (0.062, -0.050), (0.0, 0.060)]  # careful with the lever below
+    b.mark(tri, ub, vg - 0.01, mat=YELLOW)
+    slab(a, RUBBER, [(-0.006, -0.012), (0.006, -0.012), (0.008, 0.030), (-0.008, 0.030)], N, 0.0052, 0.0060, 0, u=X, c=tuple(b.on(ub, vg - 0.01)))
+    slab(a, RUBBER, [(-0.007, -0.036), (0.007, -0.036), (0.007, -0.022), (-0.007, -0.022)], N, 0.0052, 0.0060, 0, u=X, c=tuple(b.on(ub, vg - 0.01)))
+    # switches of the pumps: a bar across a round plate; to the left off, to the right automatic
+    for n, u in (('electric', -0.56), ('air', -0.42)):
+        P = b.on(u, vp, 0.003)
+        for s, mark in ((-1, [(0.6 * x * 0.010, 0.6 * y * 0.010) for x, y in ring]), (1, [(-0.007, -0.008), (0.007, -0.008), (0.0, 0.010)])):
+            b.mark(mark, u + s * 0.036, vp + 0.050)
+        bar(a, STEEL, P, P + N * 0.006, 0.036, 0.002, 16)
+        with a.move(n, 'lever', -N, tuple(P), (-0.6, 0.6)):
+            bar(a, RUBBER, P + N * 0.006, P + N * 0.026, 0.020, 0.003, 12)
+            member(a, WHITE, P + N * 0.034 - Y * 0.040, P + N * 0.034 + Y * 0.040, 0.018, 0.022, 0.003, up=N)
+            strip(a, RUBBER, P + N * 0.0456 + Y * 0.012, P + N * 0.0456 + Y * 0.036, N, 0.005, 0.001)
+    b.lamp('lamp_run', GREEN, -0.56, vp - 0.115, 0.015)
+    b.lamp('lamp_air', GREEN, -0.42, vp - 0.115, 0.015)
+    line_sign(b, [(0.006, 0.016), (-0.006, 0.002), (0.006, -0.002), (-0.006, -0.016)], -0.56, vs, 0.004, 1.3)  # a spark; three waves of air
+    for k in (-0.012, 0.0, 0.012):
+        line_sign(b, [(-0.018, k - 0.004), (-0.006, k + 0.004), (0.006, k - 0.004), (0.018, k + 0.004)], -0.42, vs, 0.0035)
+    # valve of the bottles on their line: its lever lies along the line when it is open
+    V = b.on(0.60, vp, 0.055)
+    bar(a, STEEL, V - X * 0.13, V + X * 0.24, 0.017, seg=8)
+    for x in (-0.13, 0.24):
+        bar(a, STEEL, V + X * x, V + X * x - N * 0.06, 0.017, seg=8)
+        bar(a, STEEL, V + X * x - N * 0.052, V + X * x - N * 0.044, 0.030, seg=6)
+    block(a, STEEL, V, (0.075, 0.062, 0.062), 0.008)
+    bar(a, STEEL, V + N * 0.03, V + N * 0.048, 0.014, seg=8)
+    with a.move('bank', 'lever', -N, tuple(V + N * 0.048), (0, PI / 2)):
+        member(a, RED, V + N * 0.054 - Y * 0.018, V + N * 0.054 + Y * 0.10, 0.026, 0.008, 0, up=N)
+        bar(a, RED, V + N * 0.054 + Y * 0.08, V + N * 0.054 + Y * 0.19, 0.0145, 0.005, 10, True)
+    for k in (-0.045, 0.0, 0.045):  # three bottles
+        b.mark([(-0.012, -0.030), (0.012, -0.030), (0.012, 0.014), (0.005, 0.024), (0.005, 0.032), (-0.005, 0.032), (-0.005, 0.024), (-0.012, 0.014)], 0.62 + k, vp - 0.115)
+    # two lines from each lever down behind the board to the hose connections
     for i in range(6):
-        x = tx - 0.7 + 0.28 * i
-        block(a, STEEL, (x, py + 0.34, tz), (0.11, 0.13, 0.12), 0.01)
-        bar(a, STEEL, (x, py + 0.34, tz + 0.05), (x, py + 0.34, tz + 0.1), 0.042)
-        k = (0.5, 0.5, -0.5, 0.5, 0.5, -0.5)[i]
-        e = Vector((math.sin(k), math.cos(k), 0))
-        c = Vector((x, py + 0.34, tz + 0.105))
-        member(a, RED if i < 5 else YELLOW, c - e * 0.02, c + e * 0.24, 0.026, 0.014, 0, up=Z)
-        bar(a, RUBBER, c + e * 0.16, c + e * 0.26, 0.017)
-        bar(a, STEEL, (x, py + 0.14, tz - 0.06), (x, py + 0.3, tz - 0.03), 0.014)
-        block(a, WHITE, (x, py + 0.555, tz - 0.066), (0.15, 0.045, 0.02), 0)
-        # outlet to the hose connections at the back
-        pipe(a, STEEL, [(x + 0.035, py + 0.34, tz - 0.04), (x + 0.035, py + 0.34, tz - 0.17), (x + 0.035, py + 0.02, tz - 0.17), (x + 0.035, py + 0.02, tz - 0.34)], 0.013, None, 0.04, 1)
-    for i in range(4):
-        x = tx - 0.6 + 0.4 * i
-        gp, ge = dial(a, (x, py + 0.8, tz - 0.045), Z, 0.082, STEEL, WHITE, RUBBER, 7)
-        pointer(a, RUBBER, gp, Z, (ge, Vector((-0.5, 0.86, 0)), Vector((0.3, 0.95, 0)), Vector((0.1, 1.0, 0)))[i].normalized(), 0.082)
-        pipe(a, STEEL, [(x, py + 0.8, tz - 0.1), (x, py + 0.8, tz - 0.13), (x, py + 0.36, tz - 0.13), (x, py + 0.36, tz - 0.07)], 0.008, 4, 0.0, 1)
+        x = tx + levers[i // 2][1] + (-0.03 if i % 2 == 0 else 0.03)
+        pipe(a, STEEL, [(x, pivot, F - 0.085), (x, pivot, F - 0.14), (x, py + 0.02, F - 0.14), (x, py + 0.02, tz - 0.34)], 0.013, None, 0.04, 1)
 
     # --- electric pump: motor, coupling guard, crank case with three plungers
     mx, mz = -1.62, 0.42
@@ -1126,8 +1200,10 @@ def accumulator():
         y, z = top + 0.24 + 0.16 * (i // 4), 0.2 + 0.146 * (i % 4)
         bar(a, STEEL, (-2.02, y, z), (-2.09, y, z), 0.03, seg=6)
         bar(a, STEEL, (-2.08, y, z), (-2.13, y, z), 0.019)
-    plate_blank(a, (tx, py + 0.92, tz - 0.074), Z, 0.4, 0.06)
-    a.anchors = {'bottles': (0.0, 2.05, -0.42), 'panel': (tx, py + 1.12, tz), 'pumps': (-1.25, 1.2, 0.42), 'tank': (tx + 0.5, 0.75, 0.78)}
+    at = lambda u, v, up=0.08: tuple(b.on(u, v, up))  # noqa: E731
+    a.anchors = {'bottles': (0.0, 2.05, -0.42), 'panel': (tx, py + 1.12, tz), 'pumps': (-1.25, 1.2, 0.42), 'tank': (tx + 0.5, 0.75, 0.78),
+                 'store': at(-0.49, vg - 0.02), 'on_annular': at(ua, vg), 'on_rams': at(up_, vg), 'electric': at(-0.56, vp), 'air': at(-0.42, vp), 'bank': at(0.60, vp + 0.05, 0.14), 'lamps': at(up_, vp - 0.115),
+                 'lever_annular': at(ua, vp + 0.15, 0.12), 'lever_pipe': at(up_, vp + 0.15, 0.12), 'lever_blind': at(ub, vp + 0.15, 0.12), 'cover': at(ub, vp - 0.02, 0.18)}
     return a, {'az': -0.45, 'el': 0.28, 'dist': 5.4}, {}, {}
 
 

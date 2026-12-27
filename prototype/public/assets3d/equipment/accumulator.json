@@ -8,13 +8,43 @@
  "places": [
   {"offset": [0.0, 0.0, 0.0], "replaces": ["far_accumulator"], "at": [12.0, 0.97, -10.0]}
  ],
- "moves": {},
+ "moves": {
+  "lever_annular": {"kind": "lever", "axis": [0.0, 0.0, -1.0], "range": [-0.5, 0.5], "rest": 0.0, "nodes": ["move_lever_annular__Paint_Red", "move_lever_annular__Steel_Bare"]},
+  "lamp_annular_open": {"kind": "lamp", "axis": [0.0, 0.0, 1.0], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp_annular_open__Button_Green"]},
+  "lamp_annular_shut": {"kind": "lamp", "axis": [0.0, 0.0, 1.0], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp_annular_shut__Paint_Red"]},
+  "lever_pipe": {"kind": "lever", "axis": [0.0, 0.0, -1.0], "range": [-0.5, 0.5], "rest": 0.0, "nodes": ["move_lever_pipe__Paint_Red", "move_lever_pipe__Steel_Bare"]},
+  "lamp_pipe_open": {"kind": "lamp", "axis": [0.0, 0.0, 1.0], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp_pipe_open__Button_Green"]},
+  "lamp_pipe_shut": {"kind": "lamp", "axis": [0.0, 0.0, 1.0], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp_pipe_shut__Paint_Red"]},
+  "lever_blind": {"kind": "lever", "axis": [0.0, 0.0, -1.0], "range": [-0.5, 0.5], "rest": 0.0, "nodes": ["move_lever_blind__Paint_Yellow", "move_lever_blind__Steel_Bare"]},
+  "lamp_blind_open": {"kind": "lamp", "axis": [0.0, 0.0, 1.0], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp_blind_open__Button_Green"]},
+  "lamp_blind_shut": {"kind": "lamp", "axis": [0.0, 0.0, 1.0], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp_blind_shut__Paint_Red"]},
+  "cover": {"kind": "tilt", "axis": [-1.0, 0.0, 0.0], "range": [0.0, 2.9], "rest": 0.0, "nodes": ["move_cover__Paint_Yellow", "move_cover__Steel_Bare"]},
+  "store": {"kind": "needle", "axis": [0.0, 0.0, -1.0], "range": [0.0, 4.7124], "rest": 0.0, "nodes": ["move_store__Rubber"]},
+  "on_annular": {"kind": "needle", "axis": [0.0, 0.0, -1.0], "range": [0.0, 4.7124], "rest": 0.0, "nodes": ["move_on_annular__Rubber"]},
+  "on_rams": {"kind": "needle", "axis": [0.0, 0.0, -1.0], "range": [0.0, 4.7124], "rest": 0.0, "nodes": ["move_on_rams__Rubber"]},
+  "electric": {"kind": "lever", "axis": [0.0, 0.0, -1.0], "range": [-0.6, 0.6], "rest": 0.0, "nodes": ["move_electric__Paint_White", "move_electric__Rubber"]},
+  "air": {"kind": "lever", "axis": [0.0, 0.0, -1.0], "range": [-0.6, 0.6], "rest": 0.0, "nodes": ["move_air__Paint_White", "move_air__Rubber"]},
+  "lamp_run": {"kind": "lamp", "axis": [0.0, 0.0, 1.0], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp_run__Button_Green"]},
+  "lamp_air": {"kind": "lamp", "axis": [0.0, 0.0, 1.0], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp_air__Button_Green"]},
+  "bank": {"kind": "lever", "axis": [0.0, 0.0, -1.0], "range": [0.0, 1.5708], "rest": 0.0, "nodes": ["move_bank__Paint_Red"]}
+ },
  "groups": {},
  "anchors": {
   "bottles": [12.0, 2.05, -10.42],
   "panel": [12.95, 1.967, -9.58],
   "pumps": [10.75, 1.2, -9.58],
-  "tank": [13.45, 0.75, -9.22]
+  "tank": [13.45, 0.75, -9.22],
+  "store": [12.46, 1.675, -9.26],
+  "on_annular": [12.71, 1.695, -9.26],
+  "on_rams": [12.98, 1.695, -9.26],
+  "electric": [12.39, 1.187, -9.26],
+  "air": [12.53, 1.187, -9.26],
+  "bank": [13.55, 1.237, -9.2],
+  "lamps": [12.98, 1.072, -9.26],
+  "lever_annular": [12.71, 1.337, -9.22],
+  "lever_pipe": [12.98, 1.337, -9.22],
+  "lever_blind": [13.25, 1.337, -9.22],
+  "cover": [13.25, 1.167, -9.16]
  },
  "view": {
   "az": -0.45,

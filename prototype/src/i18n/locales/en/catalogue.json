@@ -510,12 +510,12 @@
   "label": "BOP control",
   "title": "Blowout preventer control unit",
   "what": "A set of hydraulic accumulators, the red bottles, with pumps and control valves.",
-  "purpose": "Stores hydraulic energy under pressure, so that the blowout preventers can be closed even when the pumps of the unit are stopped. It is not simulated in this prototype.",
+  "purpose": "Stores hydraulic energy under pressure, so that the blowout preventers can be closed even when the pumps of the unit are stopped.",
   "who": "The driller gives the command to the blowout preventers. The rig mechanic and the toolpusher check that the unit is in working order.",
   "parts": [
    { "name": "Accumulator bottles", "text": "Compressed gas inside them keeps the hydraulic fluid under pressure." },
-   { "name": "Pumps of the unit", "text": "Pump hydraulic fluid into the bottles. They are not shown in the model." },
-   { "name": "Control valves", "text": "Direct the fluid to close or to open the preventers." }
+   { "name": "Pumps of the unit", "text": "Pump hydraulic fluid into the bottles. An electric pump does the everyday work, an air pump helps when much is needed." },
+   { "name": "Board with the levers", "text": "One lever for each preventer sends the fluid to its closing or its opening side. A cover protects the lever of the blind rams from a mistaken grip." }
   ],
   "connects": {
    "hs-bop": "Supplies hydraulic fluid under pressure to the blowout preventers"

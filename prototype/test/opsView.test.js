@@ -60,6 +60,7 @@ describe('lessons on the machines: binding', () => {
       expect(names.length, model).toBeGreaterThan(8);
       for (const [, name, many] of names) for (const n of many ? [1, 2, 3].map((k) => name + k) : [name]) expect(info[model].moves[n], `${model} ${n}`).toBeTruthy();
     }
+    for (const n of Object.keys(trainingView(createTraining(MODULES.find((m) => m.id === 'closing'), 'practice')).scene.moves)) if (!/^(annular|ram_)/.test(n)) { expect(info.accumulator.moves[n], n).toBeTruthy(); expect(src, n).toContain(`'${n}'`); } // 1h.7c; the preventers themselves are in the drawing beside it
     for (const n of ['screen_fine', 'screen_coarse']) expect(info.shaker_panel.moves[n], n).toBeTruthy();
     expect(src).toContain("'sp_valve_a'");
     expect(info.standpipe_manifold.moves.sp_valve_a && info.shale_shaker.moves.deck && info.shale_shaker.moves.tilt && info.shale_shaker.moves.feed_gate && info.drawworks.moves.brake).toBeTruthy();

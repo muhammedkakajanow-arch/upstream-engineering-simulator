@@ -10,6 +10,7 @@ import { act, advance, answer, back, createTraining, handIn, replay, sceneOf, ti
 import { createProgress } from '../ops/progress.js';
 import { OPS_VIEWS } from '../scene/opsBinding.js';
 import { createJackupSide } from '../ui/jackupSide.js';
+import { createStackSide } from '../ui/stackSide.js';
 import { HANDS } from '../hands/points.js';
 import { CARRY } from '../hands/carry.js';
 import { createByHand } from './byHand.js';
@@ -144,7 +145,7 @@ export function createTrainingUi({ scene, syncButtons, show, hide, hud, toast, a
     if (v.bounds) director.frame(v.bounds, { hint: v.hint, seconds: fly(seconds) }); else director.flyFit(v, fly(seconds));
   }
   /** A drawing beside the 3D picture for what the picture cannot show; a tap makes it larger. */
-  const drawings = { jackup: createJackupSide };
+  const drawings = { jackup: createJackupSide, stack: createStackSide };
   function drawSide(kind) {
     if (R.side) { R.side.el.remove(); R.side = null; }
     if (!kind) return;
@@ -358,7 +359,8 @@ export function createTrainingUi({ scene, syncButtons, show, hide, hud, toast, a
     const right = wide && sheet.left > width * 0.3 ? sheet.left : width;
     const bottom = Math.min(wide ? height : sheet.top, dock.height ? dock.top : height);
     const boxOf = (id) => { const b = $(id).getBoundingClientRect(); return b.width ? { l: b.left, t: b.top, r: b.right, b: b.bottom } : null; };
-    const cover = R.side ? R.side.place(top + 4, bottom - 8) : R.foot ? boxOf('handBar') : null, text = R.foot ? boxOf('taskHud') : null;
+    const text = R.foot ? boxOf('taskHud') : null, talk = R.foot ? null : boxOf('xTalk'), edge = talk && talk.b > top && talk.l < right ? talk.l + 2 : right; // on a narrow screen the microphone has a place of its own below the bar
+    const cover = R.side ? R.side.place((text && text.r > edge - 170 ? text.b + 2 : top) + 4, bottom - 8, OPS_VIEWS[v.module].sideRight ? edge : null) : R.foot ? boxOf('handBar') : null;
     const under = (x, y) => [cover, text].some((q) => q && x > q.l - 10 && x < q.r + 10 && y > q.t - 10 && y < q.b + 10);
     const items = ids.map((x, i) => {
       const [id, c] = x, p = R.out[i];

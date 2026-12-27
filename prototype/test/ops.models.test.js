@@ -64,7 +64,7 @@ describe('modules', () => {
     expect(modulesOf('offshore').map((m) => m.id)).toEqual(['jackup', 'crane']);
     expect(new Set(items).size).toBe(items.length);
     expect(moduleFor('hs-mud-pump-2').id).toBe('mudPump');
-    expect(moduleFor('hs-bop-accumulator').id).toBe('bop');
+    expect(moduleFor('hs-bop-accumulator').id).toBe('closing');
     expect(moduleFor('hs-camp')).toBe(null);
     for (const m of MODULES) for (const list of [m.parts, m.controls.map((c) => c.id), m.readouts.map((r) => r.id), m.lessons.map((l) => l.id)]) expect(new Set(list).size, m.id).toBe(list.length);
   });
@@ -126,6 +126,9 @@ describe('every reason to refuse', () => {
       rotateNotConnected: [{}, 'startRotation'], rotateInSlips: [{ connected: true }, 'startRotation'],
     },
     bop: { already: [{}, 'openAnnular'], unknown: [{}, 'setHole', 'cable'], blindOnPipe: [{}, 'closeBlindRams'], ramsTooSmall: [{ hole: 'collar' }, 'closePipeRams'], closedNow: [{ annularCmd: 1 }, 'setHole', 'empty'], outOfService: [{ outOfService: 'annular' }, 'closeAnnular'] },
+    closing: {
+      already: [{}, 'setAnnular', -1], unknown: [{}, 'setPipeRams', 2], covered: [{}, 'setBlindRams', 1], blindOnPipe: [{ cover: false }, 'setBlindRams', 1], leverInWay: [{ cover: false, hole: 'empty', blindRamsLever: 0 }, 'coverDown'],
+    },
     crane: {
       already: [{}, 'goSlow'], unknown: [{}, 'choose', 'whale'], slungNow: [SLUNG, 'choose', 'tank'], hookLow: [{ slew: 0.2, reach: 0.8, height: 0.06 }, 'choose', 'tank'], peopleNear: [{ ...SLUNG, crew: true, crewPos: 1 }, 'hoist', 1], loadStands: [SLUNG, 'slew', 1],
       standsStill: [{}, 'halt'], loadHangs: [HANGING, 'callIn'], craneMoves: [{ ...SLUNG, vh: 0.02 }, 'callIn'], hookHigh: [{}, 'callIn'], slingsTight: [{ ...SLUNG, height: LOADS.box.hook + 0.008 }, 'callIn'], nobodyThere: [{ ...SLUNG, slung: false }, 'attach'],
@@ -368,6 +371,60 @@ describe('solids control', () => {
         for (const f of ['sand', 'silt', 'fine', 'head1', 'head2', 'apex1', 'apex2', 'plug1', 'plug2', 'bowl', 'load']) { expect(m.s[f], f).toBeGreaterThanOrEqual(0); expect(m.s[f], f).toBeLessThanOrEqual(1); }
         expect(m.s.feed && m.s.bowl < 0.8).toBe(false);
         expect(m.s.packed && m.s.motor).toBe(false);
+      }
+    }
+  });
+});
+
+describe('closing unit', () => {
+  const OFF = { electric: false, air: false }, all = (m) => ['annular', 'pipeRams', 'blindRams'].map((id) => v(m)[id]);
+  it('fills its store, stops by itself, and starts again when something has moved', () => {
+    const m = run(make('closing', { store: 0.3, line: 0.3 }), 1);
+    expect(v(m)).toMatchObject({ runs: true, airRuns: true, pumps: 'run' });
+    run(m, 40); expect(v(m)).toMatchObject({ store: 1, pumps: 'wait', ready: true });
+    play(m, ['setAnnular', 1], 1.4); expect(v(m)).toMatchObject({ annularState: 'moving', runs: true });
+    run(m, 25); expect(v(m)).toMatchObject({ annularState: 'closed', store: 1, pumps: 'wait', ready: false });
+    play(m, ['setPipeRams', 1], 2.8); expect(v(m).runs).toBe(true); expect(v(m).airRuns).toBe(false); // a small use: the air pump may wait
+  });
+  it('closes what is needed without any pump, and stops halfway when the store is used up', () => {
+    const m = play(make('closing', OFF), ['setAnnular', 1], 4); // the annular preventer takes the most
+    const first = 1 - v(m).store;
+    play(m, ['setPipeRams', 1], 4);
+    expect(v(m)).toMatchObject({ annularState: 'closed', pipeRamsState: 'closed', pumps: 'off' });
+    expect(first).toBeGreaterThan(2 * (1 - first - v(m).store));
+    play(m, ['setAnnular', -1], 30, ['setPipeRams', -1], 30);
+    expect(v(m)).toMatchObject({ weak: true }); expect(v(m)).toMatchObject({ annularState: 'open', pipeRamsState: 'halfway' });
+    play(m, 'electricAuto', 40); expect(all(m)).toEqual([0, 0, 0]); // and goes on as soon as a pump runs
+  });
+  it('is nearly helpless with its bottles shut off, although the gauge shows a full store', () => {
+    const m = make('closing', { ...OFF, bank: false, bankAt: 0 });
+    expect(v(m).store).toBe(1); expect(v(m).ready).toBe(false);
+    play(m, ['setAnnular', 1], 20);
+    expect(v(m)).toMatchObject({ annularState: 'halfway', weak: true });
+    play(m, 'bankOpen', 10); expect(v(m).annularState).toBe('closed');
+  });
+  it('holds nothing with a lever in the middle', () => {
+    const m = play(make('closing'), ['setAnnular', 1], 1, ['setAnnular', 0], 0.1), at = v(m).annular;
+    run(m, 20); expect(v(m)).toMatchObject({ annular: at, annularState: 'halfway' });
+    expect(moduleById('closing').scene(v(m)).moves).toMatchObject({ on_annular: 0, lever_annular: 0.5, lamp_annular_open: 0, lamp_annular_shut: 0 });
+  });
+  it('shows a leak only through the pumps, and no more once the lever is in the middle', () => {
+    const starts = (m, seconds) => { let n = 0, before = false; for (let k = 0; k < seconds * 5; k++) { run(m, 0.2); const now = v(m).runs; if (now && !before) n++; before = now; } return n; };
+    const m = make('closing', { leak: 'annular' });
+    expect(v(m)).toEqual(v(make('closing')));
+    expect(starts(m, 40)).toBeGreaterThanOrEqual(3);
+    play(m, ['setAnnular', 0], 20); expect(starts(m, 30)).toBe(0);
+    expect(starts(make('closing'), 40)).toBe(0);
+  });
+  it('keeps every share between nothing and all, and the blind rams away from pipe, whatever is tried', () => {
+    const { commands } = moduleById('closing').machine, names = Object.keys(commands);
+    for (let seed = 1; seed <= 60; seed++) {
+      const rng = seededRng(seed * 17), m = make('closing', seed % 2 ? {} : { hole: 'empty' });
+      for (let k = 0; k < 120; k++) {
+        dispatch(m, names[Math.floor(rng() * names.length)], Math.floor(rng() * 3) - 1); run(m, rng() * 4);
+        for (const f of ['store', 'line', 'bankAt', 'annular', 'pipeRams', 'blindRams']) { expect(m.s[f], f).toBeGreaterThanOrEqual(0); expect(m.s[f], f).toBeLessThanOrEqual(1); }
+        if (m.s.hole === 'pipe') expect(m.s.blindRams).toBe(0);
+        if (m.s.cover) expect(m.s.blindRamsLever).toBe(-1);
       }
     }
   });

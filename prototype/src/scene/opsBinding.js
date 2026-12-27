@@ -20,6 +20,7 @@ export const JACKUP_PARTS = ['hull', 'legs', 'feet', 'jacks', 'tanks', 'gap', 'c
 const AT_CONES = { pos: [3.7, 5.35, 11.4], target: [4.35, 4.25, 14.95], w: 2.8, h: 3 }, AT_TIPS = { pos: [3.95, 4.62, 13.25], target: [4.35, 4.16, 14.95], w: 2.2, h: 1 };
 const AT_BOWL = { pos: [-19.6, 5.5, 10.4], target: [-20.4, 4.1, 14.2], w: 4.2, h: 2.6 }, AT_CAKE = { pos: [-24.4, 5.4, 19.0], target: [-21.0, 2.7, 15.9], w: 2.8, h: 3.4 };
 const AT_WELL = { pos: [1.7, 9.6, 2.3], target: [-0.4, 8.2, -0.5], w: 2.1, h: 2.4 }, AT_DRIVE = { pos: [-0.3, 9.22, 1.45], target: [0.7, 7.92, 0], w: 1.4, h: 1.6, ride: true };
+const AT_BOARD = { pos: [12.95, 2.0, -7.3], target: [12.95, 1.5, -9.35], w: 1.75, h: 1.3 }, AT_LEVERS = { pos: [13.05, 1.75, -8.1], target: [12.98, 1.25, -9.3], w: 1.05, h: 0.6 };
 export const OPS_VIEWS = {
   mudPump: {
     models: ['mud_pump', 'pump_control'], view: { model: 'mud_pump', wide: 1.12 }, hud: ['spm', 'psi'],
@@ -83,6 +84,15 @@ export const OPS_VIEWS = {
   bop: {
     models: ['bop_cut'], stage: 'bop', view: { model: 'bop_cut', wide: 1.25 },
     parts: { annular: 'bop_cut:annular', ram_pipe: 'bop_cut:pipe_rams', ram_blind: 'bop_cut:blind_rams', hole: 'bop_cut:pipe', side_outlets: [-0.75, -0.95, 0.2], control_unit: null },
+  },
+  // the board of the control unit (1h.7c). side: what the preventers do, cut open (src/ui/stackSide.js): they stand too far off to be seen from here. At the right, where the board has no gauges
+  closing: {
+    models: ['accumulator'], side: 'stack', sideRight: true, hud: ['store', 'pumps'], view: AT_BOARD,
+    parts: {
+      bottles: { at: 'accumulator:bottles', view: { model: 'accumulator', wide: 1.02 } }, pumps: { at: 'accumulator:pumps', view: { pos: [9.4, 2.7, -6.2], target: [11.3, 1.0, -9.9], w: 3.4, h: 1.9 } }, tank: 'accumulator:tank', panel: { at: 'accumulator:panel', view: AT_BOARD },
+      gauge_store: { at: 'accumulator:store', view: AT_BOARD }, gauge_annular: 'accumulator:on_annular', gauge_rams: 'accumulator:on_rams', electric: { at: 'accumulator:electric', view: AT_BOARD }, air: { at: 'accumulator:air', view: AT_BOARD }, bank: { at: 'accumulator:bank', view: AT_BOARD },
+      lever_annular: { at: 'accumulator:lever_annular', view: AT_LEVERS }, lever_pipe: { at: 'accumulator:lever_pipe', view: AT_LEVERS }, lever_blind: { at: 'accumulator:lever_blind', view: AT_LEVERS }, cover: { at: 'accumulator:cover', view: AT_LEVERS }, lamps: { at: 'accumulator:lamps', view: AT_LEVERS },
+    },
   },
   // offshore (1g.5b): the crane with its load and the people is one moving scene; src/scene/offshore/craneLesson.js
   // knows where every part is just now. whole: without it the lesson cannot be shown.

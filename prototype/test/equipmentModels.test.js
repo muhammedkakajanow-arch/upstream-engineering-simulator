@@ -49,7 +49,11 @@ const MODELS = {
     tris: 16000, kb: 700, draws: 23, joins: [], moves: ['ram_pipe_l', 'ram_pipe_r', 'ram_blind_l', 'ram_blind_r', 'annular_piston', ...seq(6, (k) => 'annular_' + k), 'pipe'],
     anchors: ['annular', 'pipe_rams', 'blind_rams', 'bore', 'pipe'],
   },
-  accumulator: { tris: 10000, kb: 700, draws: 7, floor: 0, areas: [farArea(/^far_accumulator$/)], joins: [], moves: [], anchors: ['bottles', 'panel', 'pumps', 'tank'] },
+  accumulator: {
+    tris: 12600, kb: 700, draws: 31, floor: 0, areas: [farArea(/^far_accumulator$/)], joins: [], middle: ['lever_annular', 'lever_pipe', 'lever_blind', 'electric', 'air'],
+    moves: ['lever_annular', 'lever_pipe', 'lever_blind', 'cover', 'bank', 'electric', 'air', 'store', 'on_annular', 'on_rams', 'lamp_run', 'lamp_air', ...['annular', 'pipe', 'blind'].flatMap((n) => [`lamp_${n}_open`, `lamp_${n}_shut`])],
+    anchors: ['bottles', 'panel', 'pumps', 'tank', 'store', 'on_annular', 'on_rams', 'electric', 'air', 'bank', 'lamps', 'lever_annular', 'lever_pipe', 'lever_blind', 'cover'],
+  },
   drawworks: { tris: 16000, kb: 870, draws: 11, floor: 7, areas: [[-6.0, -3.4, -2.8, 2.8]], joins: [], moves: ['drum', 'brake'], anchors: ['drum', 'line', 'brake', 'motors', 'gearbox', 'guard'] },
   top_drive: { tris: 22000, kb: 870, draws: 14, joins: [layout.topDrive.hoseEnd], gap: 0.2, moves: ['quill', 'sheaves', 'links', 'elevator', 'elev_door'], anchors: ['block', 'motor', 'gooseneck', 'quill', 'links', 'elevators', 'dolly'] },
   crown_block: { tris: 6000, kb: 870, draws: 6, floor: 46.5, areas: [farArea(/^far_crown$/)], joins: [], moves: ['sheaves', 'fast_sheave'], anchors: ['sheaves', 'platform'] },

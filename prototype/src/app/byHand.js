@@ -43,6 +43,8 @@ export function createByHand({ scene, ambience, act, view, wanted, walking, say,
   let drawn = null, list = [], calm = 0, eyes = null; // eyes: how the view was left when the hands were done, until the player looks somewhere
   const grip = (id) => list.find((g) => g.id === id);
   const label = (point, a) => a.label || commandName(moduleById(on.module), a.cmd);
+  /** The words on the button of a control with one way to go. named: two of them side by side do the same to different things. */
+  const wordsOf = (point, a, v) => { const x = label(point, a); return point.named ? nameOf(point, v, false) + ': ' + x[0].toLowerCase() + x.slice(1) : x; };
   /** Name of a control, with the state it is in. */
   function nameOf(point, v, state = true) {
     const c = point.control && v.controls.find((x) => x.id === point.control);
@@ -164,7 +166,7 @@ export function createByHand({ scene, ambience, act, view, wanted, walking, say,
     way = goal && there < 0 ? goal : null;
     const hint = goal ? wanted() : null, now = idle ? offer.map((p) => { // nothing to choose while the hands are at work
       const point = pointOf(on.module, p.id), all = actionsOf(point, v.controls), best = p.id === goal ? wantedOf(all, hint) : null;
-      return all.length > 1 ? { id: p.id, text: nameOf(point, v), ways: all.map((a) => ({ sign: a.sign, text: label(point, a), cmd: a.cmd, arg: a.arg, main: a === best })) } : all.length ? { id: p.id, text: label(point, all[0]) } : null;
+      return all.length > 1 ? { id: p.id, text: nameOf(point, v), ways: all.map((a) => ({ sign: a.sign, text: label(point, a), cmd: a.cmd, arg: a.arg, main: a === best })) } : all.length ? { id: p.id, text: wordsOf(point, all[0], v) } : null;
     }).filter(Boolean) : [];
     if (way) now.unshift({ id: way, way: true, text: t('ui.hands.goTo', { name: nameOf(pointOf(on.module, way), v, false) }) });
     now.splice((touch ? 3 : 4) - (HANDS[on.module].machines.length > 2 && HANDS[on.module].apart ? 1 : 0)); // two ways to go need room as well
