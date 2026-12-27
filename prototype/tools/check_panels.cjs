@@ -87,7 +87,8 @@ const ok = (name, cond, info) => { if (!cond) failed += 1; console.log((cond ? '
         await shot('at-' + id);
         continue;
       }
-      await ev(([x, w]) => { const T = window.__USE_APP.explore.training; if (!document.querySelector(`#handBar [data-hand="${x}"]${w ? `[data-way="${w}"]` : ''}`)) T.hands.use(x, Boolean(w)); }, [id, way]);
+      // a hand that is still on its way back refuses the next work: ask again until it is free
+      await wait(([x, w]) => { const T = window.__USE_APP.explore.training; return Boolean(document.querySelector(`#handBar [data-hand="${x}"]${w ? `[data-way="${w}"]` : ''}`)) || T.hands.use(x, Boolean(w)); }, 25000, [id, way]);
       await wait(([x, w]) => !window.__USE_APP.explore.training.hands.busy && document.querySelector(`#handBar [data-hand="${x}"]${w ? `[data-way="${w}"]` : ''}`), 15000, [id, way]);
       if ((await machine(field)) !== want) { await press(id, way); await p.waitForTimeout(400); await free(); }
       await shot('free-' + id);
