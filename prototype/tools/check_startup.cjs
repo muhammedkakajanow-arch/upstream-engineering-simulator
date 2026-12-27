@@ -2,7 +2,7 @@
 // purpose and takes the graphics context away.   npm run build && node tools/check_startup.cjs [shots-dir]
 const http = require('http'), fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
-const root = path.join(__dirname, '..', 'dist');
+const root = path.join(__dirname, '..', process.env.USE_DIST || 'dist'); // USE_DIST: another build, relative to prototype/
 const shots = process.argv[2];
 const TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.jpg': 'image/jpeg', '.webp': 'image/webp' };
 
