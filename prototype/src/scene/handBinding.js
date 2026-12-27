@@ -1,7 +1,7 @@
 // Where the grips of the detailed machines are in the world (ROADMAP 1h.4). Reads the models that stand on the
 // site and how far each part has moved; src/hands works out from it where a hand goes. ILLUSTRATIVE (Class C).
 import * as THREE from 'three';
-import { HANDS, PER_MACHINE } from '../hands/points.js';
+import { HANDS, PER_MACHINE, fromOf } from '../hands/points.js';
 import { gripPoint } from '../hands/grip.js';
 
 export function createHandBinding(equipment) {
@@ -19,7 +19,7 @@ export function createHandBinding(equipment) {
     holder.updateWorldMatrix(true, false);
     holder.matrixWorld.decompose(p, q, s);
     const world = (d) => v.fromArray(d).applyQuaternion(q).toArray();
-    const part = { how: point.how, r: point.r, hold: point.hold, sweep: point.sweep, deep: point.deep, move, pivot: holder.localToWorld(v.copy(o.pos)).toArray(), axis: world(move.axis), tip: point.tip && world(point.tip), bar: point.bar && world(point.bar), from: world(HANDS[module].from) };
+    const part = { how: point.how, r: point.r, hold: point.hold, sweep: point.sweep, deep: point.deep, move, pivot: holder.localToWorld(v.copy(o.pos)).toArray(), axis: world(move.axis), tip: point.tip && world(point.tip), bar: point.bar && world(point.bar), from: world(fromOf(module, point)) };
     parts.set(key, part);
     return part;
   }

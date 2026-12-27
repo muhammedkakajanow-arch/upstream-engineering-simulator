@@ -16,7 +16,7 @@ const mod = (a, n) => ((a % n) + n) % n;
 export function gripPoint(part, value) {
   const { pivot, axis } = part;
   if (part.how === 'wheel') return pivot;
-  if (part.how === 'pull') return add(pivot, mul(axis, value));
+  if (part.how === 'pull') return add(part.tip ? add(pivot, part.tip) : pivot, mul(axis, value));
   if (part.how === 'press') return sub(pivot, mul(axis, part.deep - value));
   if (part.how === 'knob') return sub(pivot, mul(axis, part.deep)); // it only turns
   return add(pivot, turn(about(axis, value), part.tip));

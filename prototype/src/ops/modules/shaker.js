@@ -88,7 +88,7 @@ const inside = (v) => v.motor && !v.over && v.pool >= 0.4 && v.pool <= 0.99;
 export const shaker = {
   id: 'shaker',
   items: ['hs-shaker', 'hs-cuttings'],
-  parts: ['feed_gate', 'header_box', 'deck', 'screen', 'pool', 'motor', 'tilt', 'chute', 'tank'],
+  parts: ['feed_gate', 'header_box', 'deck', 'screen', 'pool', 'motor', 'tilt', 'chute', 'tank', 'panel', 'rack'],
   machine, effects, rules, hints,
   controls: [
     { id: 'motor', kind: 'toggle', on: 'motorOn', off: 'motorOff', field: 'motor', words: 'motor', part: 'motor' },
@@ -103,11 +103,12 @@ export const shaker = {
   /**
    * moves   deck 0..1 amplitude of the shaking; tilt 0 end lowered .. 0.5 level .. 1 end raised; feed_gate 0 closed .. 1 open
    * effects pool 0..1.4 share of the deck under mud (above 1 it runs over the end); overflow 0..1; cuttings 0..1 flow of
-   *         cuttings to the chute; wet 'none' | 'dry' | 'damp' | 'soaked'; screen { type: 'fine' | 'coarse', blinded 0..1 }
+   *         cuttings to the chute; wet 'none' | 'dry' | 'damp' | 'soaked'; screen { type: 'fine' | 'coarse', blinded 0..1 };
+   *         fitted: new screens so far; feedSet, tiltSet 0..1 where the knobs of the panel stand
    */
   scene: (v) => ({
     moves: { deck: v.amp, tilt: v.tilt, feed_gate: v.feed },
-    effects: { pool: v.pool, overflow: round(clamp(v.overflow * 2, 0, 1), 3), cuttings: clamp(v.cuttings, 0, 1), wet: { none: 0, dry: 0.1, damp: 0.5, soaked: 1 }[v.wetness], screen: { type: v.screen, blinded: v.covered } },
+    effects: { pool: v.pool, overflow: round(clamp(v.overflow * 2, 0, 1), 3), cuttings: clamp(v.cuttings, 0, 1), wet: { none: 0, dry: 0.1, damp: 0.5, soaked: 1 }[v.wetness], screen: { type: v.screen, blinded: v.covered }, fitted: v.fitted, feedSet: v.feedStep / FEED_STEPS, tiltSet: v.tiltStep / 2 },
   }),
   lessons: [
     {

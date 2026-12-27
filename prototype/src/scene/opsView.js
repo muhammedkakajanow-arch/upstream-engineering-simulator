@@ -10,6 +10,7 @@ import { createSolidsFlow } from './solidsFlow.js';
 
 const ease = (from, to, dt, rate = 9) => from + (to - from) * (1 - Math.exp(-rate * dt));
 /** The model steps ten times a second, a hand on a wheel is seen in every picture: an even way in between. */
+const TAKE = { lift: 0.8, gone: 1.3, back: 3.5 }; // s: a new screen out of the rack, away with it, the next one there
 const glide = (from, to, dt, perSecond) => (from === undefined ? to : from + Math.max(-perSecond * dt, Math.min(perSecond * dt, to - from)));
 const MUD = 0x6b4a2f;
 const HOISTING = new Set(['hoist', 'cabin', 'connection']), SLIPS = ['slip1', 'slip2', 'slip3'];
@@ -205,6 +206,8 @@ export function createOpsView({ parent, equipment, setStage, desk = () => null }
     for (const f of Object.values(flows)) f.mesh.removeFromParent();
     if (stand) stand.group.removeFromParent();
     if (run.def.stage) setStage('surface');
+    const rack = place('shaker_panel');
+    if (rack) for (const name of ['screen_fine', 'screen_coarse']) if (rack.moves[name]) for (const o of rack.moves[name].objs) o.obj.visible = true;
     // valves and levers go back to the pose of the file; the normal picture drives the rest again
     for (const m of run.def.models) { const p = place(m); if (p) for (const mv of Object.values(p.moves)) if (mv.kind !== 'static') equipment.set(mv, 0); }
     equipment.pin([]);
@@ -215,6 +218,17 @@ export function createOpsView({ parent, equipment, setStage, desk = () => null }
   function setSlips(p, up, dt) {
     run.at.up = ease(run.at.up === undefined ? up : run.at.up, up, dt, 6);
     for (const n of SLIPS) part(p, n, run.at.up);
+  }
+  /** A new screen leaves the rack upwards and is gone while it is fitted; then the next new one stands there. */
+  function takeScreen(box, fx, dt) {
+    if (run.fitted !== undefined && fx.fitted > run.fitted) run.taken = { name: 'screen_' + fx.screen.type, t: 0 };
+    run.fitted = fx.fitted;
+    for (const name of ['screen_fine', 'screen_coarse']) {
+      if (!box || !box.moves[name]) continue;
+      const t = run.taken && run.taken.name === name ? (run.taken.t += dt) : Infinity;
+      part(box, name, t < TAKE.gone ? Math.min(1, t / TAKE.lift) : 0);
+      for (const o of box.moves[name].objs) o.obj.visible = t < TAKE.gone || t > TAKE.back;
+    }
   }
   /** Elevator, iron roughneck, the stand between them and their panel. */
   function pipeHandling(m, fx, dt) {
@@ -279,7 +293,15 @@ export function createOpsView({ parent, equipment, setStage, desk = () => null }
       const p = place('tank_fittings');
       for (const n of ['tank1_suction', 'tank2_suction', 'tank3_suction', 'equalizer12', 'equalizer23']) part(p, n, m[n]);
       [['agitator1'], ['agitator2a', 'agitator2b'], ['agitator3a', 'agitator3b']].forEach((names, i) => { spin.stir[i] += dt * 5 * m['agitator' + (i + 1)]; for (const n of names) put(p, n, spin.stir[i]); });
-      for (const n of [1, 2, 3]) part(p, 'level' + n, fx['level' + n]);
+      const box = place('pit_panel');
+      for (const n of [1, 2, 3]) {
+        part(p, 'level' + n, fx['level' + n]);
+        part(box, 'level' + n, fx['level' + n]);
+        part(box, 'lamp' + n, m['agitator' + n] > 0.05 ? 1 : 0);
+      }
+      part(box, 'flow', run.at.flow = ease(run.at.flow || 0, Math.min(1, fx.draw * 0.8), dt, 6));
+      part(box, 'lamp_pump', fx.pump);
+      part(box, 'lamp_air', fx.air);
     }
     if (run.module === 'shaker') {
       const p = place('shale_shaker');
@@ -287,6 +309,13 @@ export function createOpsView({ parent, equipment, setStage, desk = () => null }
       part(p, 'tilt', m.tilt);
       part(p, 'feed_gate', m.feed_gate);
       if (run.mud) run.mud.set({ ...fx, feed: m.feed_gate }, m.deck, dt);
+      const box = place('shaker_panel');
+      part(box, 'shake', Math.max(0, run.at.shake = ease(run.at.shake || 0, m.deck * 0.7, dt, 6)) + (m.deck > 0.05 ? 0.012 * Math.sin(clock * 29) : 0));
+      part(box, 'lamp_run', m.deck > 0.05 ? 1 : 0);
+      part(box, 'lamp_over', fx.overflow > 0 ? 1 : 0);
+      part(box, 'feed', run.at.knob = glide(run.at.knob, fx.feedSet, dt, 1.2));
+      part(box, 'angle', run.at.angle = glide(run.at.angle, fx.tiltSet, dt, 1.2));
+      takeScreen(box, fx, dt);
     }
     if (run.module === 'solids') {
       const cones = place('hydrocyclones'), box = place('cone_panel'), bowl = place('centrifuge'), panel = place('bowl_panel');

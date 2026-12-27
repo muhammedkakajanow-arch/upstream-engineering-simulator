@@ -39,17 +39,18 @@ export const OPS_VIEWS = {
     },
   },
   tanks: {
-    models: ['tank_fittings', 'mud_pump'], view: { pos: [2, 13, 34], target: [-9.5, 1.6, 14.6] },
+    models: ['tank_fittings', 'mud_pump', 'pit_panel'], view: { pos: [2, 13, 34], target: [-9.5, 1.6, 14.6] },
     parts: {
       tank1: { at: 'tank_fittings:level1', view: { pos: [13.5, 7.5, 23.5], target: [3.5, 2.6, 14] } }, tank2: 'tank_fittings:level2', tank3: 'tank_fittings:level3',
-      tank1_suction: 'tank_fittings:tank1_suction', tank2_suction: { at: 'tank_fittings:tank2_suction', view: { pos: [-1.5, 4.2, 22.5], target: [-5.75, 1.4, 15.8] } }, tank3_suction: { at: 'tank_fittings:tank3_suction', view: { pos: [-12.5, 4.6, 22.8], target: [-17.5, 1.4, 15.8] } },
-      equalizer12: { at: 'tank_fittings:equalizer12', view: { pos: [-5.2, 2.7, 8.6], target: [-2.9, 1.2, 13] } }, equalizer23: { at: 'tank_fittings:equalizer23', view: { pos: [-12.2, 2.7, 8.6], target: [-14.6, 1.2, 13] } },
+      tank1_suction: { at: 'tank_fittings:tank1_suction', view: { pos: [2.2, 5.6, 21.2], target: [-1.6, 2.5, 15.7] } }, tank2_suction: { at: 'tank_fittings:tank2_suction', view: { pos: [-1.9, 5.6, 21.2], target: [-5.75, 2.5, 15.7] } }, tank3_suction: { at: 'tank_fittings:tank3_suction', view: { pos: [-13.4, 5.6, 21.2], target: [-17.5, 2.5, 15.7] } },
+      equalizer12: { at: 'tank_fittings:equalizer12', view: { pos: [-5.0, 4.9, 8.9], target: [-2.9, 2.7, 13.3] } }, equalizer23: { at: 'tank_fittings:equalizer23', view: { pos: [-12.5, 4.9, 8.9], target: [-14.6, 2.7, 13.3] } },
       agitator1: 'tank_fittings:agitator1', agitator2: { at: 'tank_fittings:agitator2b', view: { pos: [-1.5, 6.6, 19.5], target: [-7.5, 3, 14] } }, agitator3: 'tank_fittings:agitator3b', return: [0.6, 4.0, 14.2], suction_line: [-11.6, 1.05, 18.2],
+      panel: { at: 'pit_panel:flow', view: { pos: [-4.3, 4.75, 13.6], target: [-4.6, 3.7, 15.3] } },
     },
   },
   shaker: {
-    models: ['shale_shaker'], view: { model: 'shale_shaker', wide: 1.08 },
-    parts: { feed_gate: 'shale_shaker:gate', header_box: 'shale_shaker:feeder', deck: 'shale_shaker:basket', screen: 'shale_shaker:screens', pool: [0.05, 4.2, 14.2], motor: 'shale_shaker:motors', tilt: 'shale_shaker:angle', chute: 'shale_shaker:discharge', tank: [2.6, 2.95, 14.9] },
+    models: ['shale_shaker', 'shaker_panel'], view: { model: 'shale_shaker', wide: 1.08 },
+    parts: { feed_gate: 'shale_shaker:gate', header_box: 'shale_shaker:feeder', deck: 'shale_shaker:basket', screen: 'shale_shaker:screens', pool: [0.05, 4.2, 14.2], motor: 'shale_shaker:motors', tilt: 'shale_shaker:angle', chute: 'shale_shaker:discharge', tank: [2.6, 2.95, 14.9], panel: { at: 'shaker_panel:shake', view: { pos: [-2.7, 5.0, 14.9], target: [-0.7, 3.6, 13.9] } }, rack: { at: 'shaker_panel:screens', view: { pos: [-2.7, 5.0, 14.9], target: [-0.7, 3.5, 13.7] } } },
   },
   hoist: {
     models: ['drawworks', 'top_drive', 'crown_block', 'drill_floor', 'driller_desk'], hud: ['height', 'load'], view: { pos: [18.5, 13.6, 1.6], target: [-1, 11, 0] }, follow: true,

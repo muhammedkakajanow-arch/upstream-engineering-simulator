@@ -622,10 +622,11 @@ def gate_valve(h, name, r, out, wheel, body=GREY, wcol=RED, L=0.46, seg=14, rim=
     h.anchor(name, (0, out + 0.06, 0))
 
 
-def butterfly(h, name, r, body=GREY, nb=8, seg=24, lever=0.42, is_open=True, blind=False, R=None):
+def butterfly(h, name, r, body=GREY, nb=8, seg=24, lever=0.42, is_open=True, blind=False, R=None, reach=0.0):
     """Lug butterfly valve between two flanges. Local +X = pipe, +Y = stem.
 
-    The lever stands along the pipe when the valve is open; at 0 it is drawn in its rest position."""
+    The lever stands along the pipe when the valve is open; at 0 it is drawn in its rest position.
+    reach: so much higher stands the lever, on a rod inside a tube, for somebody on a deck above the valve."""
     R = R or r * 1.62
     w, t = r * 0.24, r * 0.2
     prof = [(r * 1.02, -w - t - r * 0.1), (R, -w - t), (R, -w), (R * 0.93, -w + 0.002), (R * 0.93, w - 0.002), (R, w), (R, w + t)]
@@ -640,9 +641,14 @@ def butterfly(h, name, r, body=GREY, nb=8, seg=24, lever=0.42, is_open=True, bli
         for q, rr in ((0.0, 0.98), (0.55, 0.98), (0.56, 0.84), (0.99, 0.84)):
             a = math.radians(-14 + (118 / n) * (k + q))
             sect.append((math.cos(a) * r * rr, -math.sin(a) * r * rr))
+    foot, top = top, top + reach
     h.cast(body, sect + [(-r * 0.3, -r * 0.3), (-r * 0.3, r * 0.3), (r * 0.2, r * 0.3)], top, top + 0.008, 'y')
+    if reach:
+        h.lathe(body, (0, 0, 0), Y, [(0.034, foot + 0.16), (0.026, foot + 0.17), (0.026, top - 0.03), (0.055, top - 0.025), (0.055, top)], 8, caps='end')
     q = round(PI / 2, 4)
     with h.move(name, 'lever', (0, top, 0), Y, [q, 0.0] if is_open else [0.0, -q]):
+        if reach:
+            h.lathe(RED, (0, 0, 0), Y, [(0.03, foot), (0.03, foot + 0.09), (0.014, foot + 0.1), (0.014, foot + 0.2)], 6, caps=False)
         with h.at((0, top + 0.008, 0), X if is_open else NZ, Y):
             h.disc(RED, (0, 0, 0), Y, r * 0.17, 0, r * 0.2, 6, smooth=20, caps='end')
             h.sweep(RED, [vec((-r * 0.12, r * 0.12, 0)), vec((r * 0.7, r * 0.12, 0)), vec((r * 1.0, r * 0.3, 0)), vec((lever, r * 0.42, 0))], [r * 0.1, r * 0.1, r * 0.085, r * 0.12], 6, True)
@@ -747,6 +753,16 @@ DECK = 2.77
 def tank_fittings(out):
     h = Hero('tank_fittings', 'Mud tank fittings', floor=0.0)
     tanks = {1: 3.0, 2: -8.75, 3: -20.5}
+    # the same places in build_rig.py, for the simple twins and the pipes
+    VALVE_Z, EQUAL_Z, REACH = 15.72, 13.35, 2.93
+
+    def tube_clamp(x, z, wall):
+        """Holds the tube of a valve rod at the edge of the deck."""
+        s = 1 if z > wall else -1
+        h.box(GREY, (x, DECK - 0.09, (z + wall) / 2), (0.09, 0.012, abs(z - wall) + 0.05))
+        h.disc(GREY, (x, DECK - 0.09, z), Y, 0.045, -0.03, 0.03, 8)
+        h.box(GREY, (x, DECK - 0.12, wall + s * 0.006), (0.09, 0.08, 0.012))
+
     h.occ = [((cx - 5.55, 0.3, 12.5), (cx + 5.55, DECK - 0.005, 15.5)) for cx in tanks.values()]
 
     def agitator(name, x):
@@ -777,24 +793,28 @@ def tank_fittings(out):
         agitator(name, x)
 
     with h.on(tag='suction'):
+        # Every valve is worked from the deck: its lever stands above the rail, on a rod inside a tube (1h.7b2).
         for n, x in ((2, -5.75), (3, -17.5)):  # in the present suction lines (radius 0.18)
-            with h.at((x, 0.62, 16.6), Z, Y):
-                butterfly(h, f'tank{n}_suction', 0.18, lever=0.44)
+            with h.at((x, 0.62, VALVE_Z), NZ, Y):
+                butterfly(h, f'tank{n}_suction', 0.18, lever=0.31, reach=REACH)
+            tube_clamp(x, VALVE_Z, 15.56)
             for d in (0.42,):
                 h.bar(GREY, (x, 0.0, 16.6 + d), (x, 0.4, 16.6 + d), 0.07, 0.07)
                 h.box(GREY, (x, 0.01, 16.6 + d), (0.26, 0.02, 0.2))
                 h.cast(GREY, [(x + 0.2 * math.cos(math.radians(a)), 0.62 + 0.2 * math.sin(math.radians(a))) for a in (205, 230, 255, 285, 310, 335)] + [(x + 0.08, 0.38), (x - 0.08, 0.38)], 16.6 + d - 0.04, 16.6 + d + 0.04, 'z')
         # tank 1 is the settling tank under the shaker: outlet with a valve, closed by a blind flange
         h.box(GREY, (-1.6, 0.62, 15.51), (0.72, 0.62, 0.02))
-        h.disc(GREY, (-1.6, 0.62, 15.5), Z, 0.18, 0, 0.12, 20)
-        with h.at((-1.6, 0.62, 15.685), Z, Y):
-            butterfly(h, 'tank1_suction', 0.18, lever=0.44, is_open=False, blind=True)
+        h.disc(GREY, (-1.6, 0.62, 15.5), Z, 0.18, 0, VALVE_Z - 15.57, 20)
+        with h.at((-1.6, 0.62, VALVE_Z), NZ, Y):
+            butterfly(h, 'tank1_suction', 0.18, lever=0.31, is_open=False, blind=True, reach=REACH)
+        tube_clamp(-1.6, VALVE_Z, 15.56)
     with h.on(tag='equalizers'):
         for name, x in (('equalizer12', -2.875), ('equalizer23', -14.625)):
-            with h.at((x, 1.0, 13.0), X, Y):
-                butterfly(h, name, 0.12, nb=4, seg=18, lever=0.3)
+            with h.at((x, 1.0, EQUAL_Z), NX, Y):
+                butterfly(h, name, 0.12, nb=4, seg=18, lever=0.29, reach=REACH - 0.25)
+            tube_clamp(x, EQUAL_Z, 13.62)
             for s in (-1, 1):  # reinforcing rings on the tank walls
-                h.lathe(GREY, (x + s * 0.27, 1.0, 13.0), (-s, 0, 0), [(0.2, 0.0), (0.2, 0.014)], 18, caps='end')
+                h.lathe(GREY, (x + s * 0.27, 1.0, EQUAL_Z), (-s, 0, 0), [(0.2, 0.0), (0.2, 0.014)], 18, caps='end')
 
     # --- level gauges on the north side of the decks
     with h.on(tag='level'):

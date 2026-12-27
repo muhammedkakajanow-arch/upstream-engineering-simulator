@@ -1,0 +1,50 @@
+{
+ "schema": "use.equipment/1",
+ "class": "C (illustrative)",
+ "model": "Panel of the mud tanks",
+ "file": "pit_panel.glb",
+ "units": "m",
+ "bounds": [[-4.905, 2.77, 15.095], [-4.195, 3.935, 15.451]],
+ "places": [
+  {"offset": [0.0, 0.0, 0.0], "replaces": [], "at": [-4.55, 3.35, 15.27]}
+ ],
+ "moves": {
+  "level1": {"kind": "needle", "axis": [0.0, -0.722, 0.6919], "range": [0.0, 4.7124], "rest": 0.0, "nodes": ["move_level1__Rubber"]},
+  "lamp1": {"kind": "lamp", "axis": [0.0, 0.722, -0.6919], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp1__Button_Green"]},
+  "start1": {"kind": "slide", "axis": [0.0, -0.722, 0.6919], "range": [0.0, 0.009], "rest": 0.0, "nodes": ["move_start1__Button_Green"]},
+  "stop1": {"kind": "slide", "axis": [0.0, -0.722, 0.6919], "range": [0.0, 0.009], "rest": 0.0, "nodes": ["move_stop1__Paint_Red"]},
+  "level2": {"kind": "needle", "axis": [0.0, -0.722, 0.6919], "range": [0.0, 4.7124], "rest": 0.0, "nodes": ["move_level2__Rubber"]},
+  "lamp2": {"kind": "lamp", "axis": [0.0, 0.722, -0.6919], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp2__Button_Green"]},
+  "start2": {"kind": "slide", "axis": [0.0, -0.722, 0.6919], "range": [0.0, 0.009], "rest": 0.0, "nodes": ["move_start2__Button_Green"]},
+  "stop2": {"kind": "slide", "axis": [0.0, -0.722, 0.6919], "range": [0.0, 0.009], "rest": 0.0, "nodes": ["move_stop2__Paint_Red"]},
+  "level3": {"kind": "needle", "axis": [0.0, -0.722, 0.6919], "range": [0.0, 4.7124], "rest": 0.0, "nodes": ["move_level3__Rubber"]},
+  "lamp3": {"kind": "lamp", "axis": [0.0, 0.722, -0.6919], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp3__Button_Green"]},
+  "start3": {"kind": "slide", "axis": [0.0, -0.722, 0.6919], "range": [0.0, 0.009], "rest": 0.0, "nodes": ["move_start3__Button_Green"]},
+  "stop3": {"kind": "slide", "axis": [0.0, -0.722, 0.6919], "range": [0.0, 0.009], "rest": 0.0, "nodes": ["move_stop3__Paint_Red"]},
+  "flow": {"kind": "needle", "axis": [0.0, -0.722, 0.6919], "range": [0.0, 4.7124], "rest": 0.0, "nodes": ["move_flow__Rubber"]},
+  "lamp_pump": {"kind": "lamp", "axis": [0.0, 0.722, -0.6919], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp_pump__Button_Green"]},
+  "lamp_air": {"kind": "lamp", "axis": [0.0, 0.722, -0.6919], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp_air__Paint_Yellow"]},
+  "pump_start": {"kind": "slide", "axis": [0.0, -0.722, 0.6919], "range": [0.0, 0.009], "rest": 0.0, "nodes": ["move_pump_start__Button_Green"]},
+  "pump_stop": {"kind": "slide", "axis": [0.0, -0.722, 0.6919], "range": [0.0, 0.009], "rest": 0.0, "nodes": ["move_pump_stop__Paint_Red"]}
+ },
+ "groups": {},
+ "anchors": {
+  "level1": [-4.305, 3.848, 15.245],
+  "start1": [-4.305, 3.768, 15.161],
+  "stop1": [-4.305, 3.714, 15.105],
+  "level2": [-4.455, 3.848, 15.245],
+  "start2": [-4.455, 3.768, 15.161],
+  "stop2": [-4.455, 3.714, 15.105],
+  "level3": [-4.605, 3.848, 15.245],
+  "start3": [-4.605, 3.768, 15.161],
+  "stop3": [-4.605, 3.714, 15.105],
+  "flow": [-4.782, 3.848, 15.245],
+  "pump": [-4.782, 3.768, 15.161]
+ },
+ "view": {
+  "az": 3.141592653589793,
+  "el": 0.6,
+  "dist": 1.15,
+  "target": [-4.55, 3.35, 15.27]
+ }
+}

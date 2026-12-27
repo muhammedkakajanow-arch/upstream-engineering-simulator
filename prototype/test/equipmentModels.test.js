@@ -56,7 +56,7 @@ const MODELS = {
   // the strip along the discharge line where nobody can walk (site_nav.bin)
   standpipe_manifold: { tris: 12000, kb: 870, draws: 9, floor: 7, areas: [[-6.15, -2.75, -4.25, -2.6]], joins: [[-3.1, 7.6, -3.9], [-6.0, 7.6, -3.9]], gap: 0.2, moves: ['sp_valve_a', 'sp_valve_b', 'sp_bleed', 'needle'], anchors: ['sp_valve_a', 'sp_valve_b', 'sp_bleed', 'needle', 'standpipe'] },
   // the tank row with the suction valves, and the corner of the mixing hopper
-  tank_fittings: { tris: 16000, kb: 870, draws: 21, floor: 0, areas: [[-26.1, 8.5, 12.4, 17.2], farArea(/^far_hopper$/)], joins: [[-17.5, 0.8, 16.6], [-5.75, 0.8, 16.6], [-26.05, 0.75, 13.6]], gap: 0.2,
+  tank_fittings: { tris: 16800, kb: 870, draws: 21, floor: 0, areas: [[-26.1, 8.5, 12.4, 17.2], farArea(/^far_hopper$/)], joins: [[-17.5, 0.8, 15.72], [-5.75, 0.8, 15.72], [-26.05, 0.75, 13.6]], gap: 0.2,
     moves: [...AGITATORS, ...TANK_VALVES, ...LEVELS], anchors: [...AGITATORS, ...TANK_VALVES, ...LEVELS, 'hopper', 'mud_gun', 'deck'] },
   // the skid, and the outlet to the flare beside the present separator line
   // what follows the shaker (1h.7b): the cones on the end tank with their chute to the ground, the centrifuge on the far tank, a panel at each
@@ -66,6 +66,9 @@ const MODELS = {
   },
   cone_panel: { tris: 2800, kb: 130, draws: 15, floor: 2.77, areas: [[4.0, 4.65, 14.43, 14.71]], joins: [], moves: ['start1', 'stop1', 'wash1', 'start2', 'stop2', 'wash2', 'head1', 'head2', 'lamp1', 'lamp2', 'lamp_plug'], anchors: ['start1', 'stop1', 'wash1', 'head1', 'start2', 'stop2', 'wash2', 'head2'] },
   centrifuge: { tris: 6800, kb: 280, draws: 14, floor: 0, areas: [farArea(/^far_centrifuge$/)], joins: [], moves: ['bowl', 'feed_valve'], anchors: ['bowl', 'feed', 'cake', 'return', 'gear', 'bin'] },
+  // a panel at the rail of the middle tank; a panel beside the shaker with a rack of new screens (1h.7b2)
+  pit_panel: { tris: 4500, kb: 210, draws: 21, floor: 2.77, areas: [[-4.93, -4.17, 15.05, 15.47]], joins: [], moves: ['1', '2', '3'].flatMap((n) => ['start' + n, 'stop' + n, 'level' + n, 'lamp' + n]).concat(['pump_start', 'pump_stop', 'flow', 'lamp_pump', 'lamp_air']), anchors: ['1', '2', '3'].flatMap((n) => ['level' + n, 'start' + n, 'stop' + n]).concat(['flow', 'pump']) },
+  shaker_panel: { tris: 3600, kb: 190, draws: 17, floor: 2.77, areas: [[-0.95, -0.55, 12.5, 14.56]], joins: [], middle: ['feed', 'angle'], moves: ['start', 'stop', 'feed', 'angle', 'shake', 'lamp_run', 'lamp_over', 'screen_fine', 'screen_coarse'], anchors: ['start', 'stop', 'feed', 'angle', 'shake', 'screens'] },
   bowl_panel: { tris: 2300, kb: 110, draws: 12, floor: 2.77, areas: [[-20.62, -20.18, 13.51, 13.84]], joins: [], moves: ['start', 'stop', 'wash', 'speed', 'load', 'lamp_bowl', 'lamp_feed', 'lamp_fault'], anchors: ['start', 'stop', 'wash', 'speed', 'load'] },
   choke_manifold: { tris: 18000, kb: 870, draws: 20, floor: 0, areas: [farArea(/^far_choke$/), [13.4, 13.75, 5, 9.65]], joins: [[9.6, 1.17, 4.5], [13.1, 1.17, 6.2], [13.6, 0.44, 9.5]], gap: 0.2,
     moves: ['choke_hand', ...seq(9, (k) => 'valve_' + k), 'needle1', 'needle2'], anchors: ['buffer', 'hand_choke', 'remote_choke', 'valves', 'gauges'] },
@@ -73,7 +76,7 @@ const MODELS = {
   drill_floor: { tris: 36000, kb: 1320, draws: 28, floor: 7, areas: [[-3.4, 4.3, -6.35, 5.35]], joins: [], moves: ['rn_travel', 'rn_head', 'rn_torque', 'rn_roller1', 'rn_roller2', 'rn_roller3', 'rn_roller4', 'rn_needle1', 'rn_needle2', 'rn_needle3', 'slip1', 'slip2', 'slip3'], anchors: ['roughneck', 'roughneck_head', 'power_slips', 'slips', 'winch', 'subs'] },
 };
 const NAMES = Object.keys(MODELS);
-const SMALL = ['pump_control', 'crane_unit', 'driller_desk', 'pipe_panel', 'cone_panel', 'bowl_panel'], TWINLESS = ['drill_floor', 'pump_control', 'crane_station', 'driller_desk', 'pipe_panel', 'cone_panel', 'bowl_panel'], ON_STAGE = ['bop_cut', 'crane_unit']; // boxes one stands close to; without a simple version; not in a place of their own
+const SMALL = ['pump_control', 'crane_unit', 'driller_desk', 'pipe_panel', 'cone_panel', 'bowl_panel', 'pit_panel', 'shaker_panel'], TWINLESS = ['drill_floor', 'pump_control', 'crane_station', 'driller_desk', 'pipe_panel', 'cone_panel', 'bowl_panel', 'pit_panel', 'shaker_panel'], ON_STAGE = ['bop_cut', 'crane_unit']; // boxes one stands close to; without a simple version; not in a place of their own
 const RIG_MATERIALS = [...readFileSync(fileURLToPath(new URL('../tools/blender/build_rig.py', import.meta.url)), 'utf8').matchAll(/^ {4}'([A-Z]\w+)': \(0x/gm)].map((m) => m[1]);
 const KEYS = ['schema', 'class', 'model', 'file', 'units', 'bounds', 'places', 'moves', 'groups', 'anchors', 'view'];
 const point = (p) => Array.isArray(p) && p.length === 3 && p.every(Number.isFinite);
