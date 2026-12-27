@@ -6,6 +6,7 @@ import { FLOWS, OPS_VIEWS, blockY, partOf } from './opsBinding.js';
 import { moveValue } from './equipment.js';
 import { PER_MACHINE } from '../hands/points.js';
 import { LINKS, STAND, createStand, elevatorAt, stepStand } from './standPose.js';
+import { createSolidsFlow } from './solidsFlow.js';
 
 const ease = (from, to, dt, rate = 9) => from + (to - from) * (1 - Math.exp(-rate * dt));
 /** The model steps ten times a second, a hand on a wheel is seen in every picture: an even way in between. */
@@ -131,7 +132,7 @@ export function createOpsView({ parent, equipment, setStage, desk = () => null }
   const flows = {};
   let stand = null;
   let collar = null;
-  const spin = { drive: 0, sheave: 0, quill: 0, roller: 0, stir: [0, 0, 0] };
+  const spin = { drive: 0, sheave: 0, quill: 0, roller: 0, bowl: 0, stir: [0, 0, 0] };
 
   const place = (model) => equipment.place(model + '#' + (run && PER_MACHINE.has(model) ? run.pump : 0)) || equipment.stage(model);
   const put = (p, name, v) => { if (p && p.moves[name]) equipment.set(p.moves[name], v); };
@@ -189,12 +190,18 @@ export function createOpsView({ parent, equipment, setStage, desk = () => null }
       run.stand = createStand();
       parent.add(stand.group);
     }
+    if (moduleId === 'solids') {
+      const [cones, bowl] = ['hydrocyclones', 'centrifuge'].map((id) => (equipment.info(id) || {}).flow);
+      run.solids = createSolidsFlow(cones, bowl);
+      parent.add(run.solids.group);
+    }
     const deck = place('shale_shaker');
     if ((moduleId === 'shaker' || moduleId === 'circulation') && deck) run.mud = shakerMud(deck.moves.deck.objs[0].obj);
   }
   function stop() {
     if (!run) return;
     if (run.mud) run.mud.dispose();
+    if (run.solids) run.solids.dispose();
     for (const f of Object.values(flows)) f.mesh.removeFromParent();
     if (stand) stand.group.removeFromParent();
     if (run.def.stage) setStage('surface');
@@ -280,6 +287,26 @@ export function createOpsView({ parent, equipment, setStage, desk = () => null }
       part(p, 'tilt', m.tilt);
       part(p, 'feed_gate', m.feed_gate);
       if (run.mud) run.mud.set({ ...fx, feed: m.feed_gate }, m.deck, dt);
+    }
+    if (run.module === 'solids') {
+      const cones = place('hydrocyclones'), box = place('cone_panel'), bowl = place('centrifuge'), panel = place('bowl_panel');
+      for (const n of ['1', '2']) {
+        const open = run.at['apex' + n] = glide(run.at['apex' + n], m['apex' + n], dt, 0.8), head = run.at['head' + n] = ease(run.at['head' + n] || 0, m['head' + n], dt, 6);
+        part(cones, 'apex' + n, open);
+        part(cones, 'lever' + n, open);
+        const shown = Math.min(1, head * 0.66 + (head > 0.05 ? 0.008 * Math.sin(clock * 23 + Number(n)) : 0)); // the usual head stands well below the end of the scale
+        part(cones, 'gauge' + n, shown);
+        part(box, 'head' + n, shown);
+        part(box, 'lamp' + n, m['lamp' + n]);
+      }
+      part(box, 'lamp_plug', m.lamp_plug);
+      spin.bowl += dt * 26 * m.speed;
+      put(bowl, 'bowl', spin.bowl);
+      part(bowl, 'feed_valve', run.at.valve = glide(run.at.valve, m.feed, dt, 1.6));
+      part(panel, 'speed', run.at.speed = ease(run.at.speed || 0, m.speed * 0.8, dt, 6));
+      part(panel, 'load', run.at.load = ease(run.at.load || 0, m.load * 0.85, dt, 6));
+      for (const n of ['lamp_bowl', 'lamp_feed', 'lamp_fault']) part(panel, n, m[n]);
+      run.solids.set(fx, dt);
     }
     if (HOISTING.has(run.module)) {
       run.block = run.block === null ? blockY(m.block) : ease(run.block, blockY(m.block), dt, 14);

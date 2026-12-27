@@ -142,7 +142,7 @@ describe('site assets: placements', () => {
     for (const k of ['crew_bus', 'dump_truck', 'pipe_truck', 'telehandler']) expect(n(k), k).toBe(1);
     expect(n('tanker_truck')).toBe(0);
     expect(n('camp_wagon') + n('camp_wagon_b')).toBe(8);
-    expect(n('cuttings_bin')).toBe(2);
+    expect(n('cuttings_bin')).toBe(3); // the third one belongs to the centrifuge (1h.7b)
   });
 
   it('kit parts that stand on the ground start at the ground', () => {

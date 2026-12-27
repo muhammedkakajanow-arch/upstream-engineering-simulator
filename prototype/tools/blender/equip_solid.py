@@ -473,10 +473,10 @@ def coil(a, mat, p, q, R, r=0.014, turns=5, per=10, sec=5):
     pipe(a, mat, pts, r, sec, bend=0.0, n=1, ang=80)
 
 
-def dial(a, c, face, R=0.075, body='Steel_Bare', plate='Steel_Bare', mark='Rubber', ticks=9, sweep=1.5 * PI, depth=0.05):
+def dial(a, c, face, R=0.075, body='Steel_Bare', plate='Steel_Bare', mark='Rubber', ticks=9, sweep=1.5 * PI, depth=0.05, up=Y):
     """Pressure gauge without any figures: case, dial, marks. Returns (pivot, direction of the low mark)."""
     C, f = Vector(c), Vector(face).normalized()
-    right, up = f.cross(Y) * -1, Y  # as seen by someone who looks at the dial
+    right = f.cross(up) * -1  # as seen by someone who looks at the dial; up lies in its plane
     turn(a, body, C, f, [(R, -depth), (R, 0.004), (R * 0.9, 0.008), (R * 0.88, 0.0)], 18)
     bar(a, plate, C - f * 0.002, C + f * 0.001, R * 0.89, seg=18)
     for k in range(ticks):

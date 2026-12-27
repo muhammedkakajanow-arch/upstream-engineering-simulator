@@ -115,6 +115,10 @@ describe('every reason to refuse', () => {
       running: [{ motor: true }, 'motorOn'], standing: [{}, 'motorOff'], feedFull: [{ feedCmd: 4 }, 'feedUp'], feedShut: [{}, 'feedDown'], tiltTop: [{ tiltCmd: 2 }, 'tiltUp'], tiltBottom: [{ tiltCmd: 0 }, 'tiltDown'],
       motorFirst: [{ amp: 0.4 }, 'fitFine'], feedFirst: [{ feedCmd: 1 }, 'fitFine'], sameScreen: [{}, 'fitCoarse'],
     },
+    solids: {
+      already: [{}, 'desanderOff'], widest: [{ apexCmd1: 2 }, 'desanderWider'], narrowest: [{ apexCmd2: 0 }, 'desilterNarrower'], pumpFirst: [{ pump1: true, head1: 1, plug1: 1 }, 'desanderClean'], conesFree: [{}, 'desilterClean'],
+      isPacked: [{ packed: true, load: 0.5 }, 'bowlOn'], bowlSlow: [{ motor: true, bowl: 0.5 }, 'feedOn'], bowlTurns: [{ bowl: 0.3, load: 0.5 }, 'flush'], bowlEmpty: [{}, 'flush'],
+    },
     hoist: {
       already: [{}, 'setBrake'], unknown: [{}, 'lever', 7], highest: [{ rpmTarget: 120 }, 'rpmUp'], lowest: [{ rpmTarget: 20 }, 'rpmDown'],
       connected: [hook, 'connect'], notConnected: [{}, 'disconnect'], blockMoves: [{ ...hook, v: 0.04 }, 'setSlips'], tooHigh: [{}, 'connect'], wouldDrop: [hook, 'disconnect'], turns: [{ ...hook, rpm: 30 }, 'setSlips'],
@@ -323,6 +327,49 @@ describe('shaker', () => {
   it('plugs a fine screen sooner than a coarse one', () => {
     const long = (screen) => v(run(make('shaker', { motor: true, amp: 1, feedCmd: 2, screen }), 200)).covered;
     expect(long('fine')).toBeGreaterThan(2 * long('coarse'));
+  });
+});
+
+describe('solids control', () => {
+  const RUNS = { pump1: true, head1: 1, pump2: true, head2: 1, motor: true, bowl: 1, feed: true, sand: 0.1, silt: 0.1, fine: 0.2, load: 0.4 };
+  const after = (over, seconds) => v(run(make('solids', { ...RUNS, ...over }), seconds));
+  it('stays clean when everything runs, and each machine answers for its own solids', () => {
+    expect(after({}, 200)).toMatchObject({ clean: true, tip1: 'spray', tip2: 'spray', trips: 0, plug1: 0, plug2: 0 });
+    expect(after({ pump1: false, pump2: false, head1: 0, head2: 0 }, 120)).toMatchObject({ clean: false, tip1: 'none', tip2: 'none' });
+    expect(after({ feed: false }, 200)).toMatchObject({ clean: false, tip1: 'spray', tip2: 'spray' });
+    expect(after({ feed: false }, 200).fine).toBeGreaterThan(0.8);
+    expect(after({ feed: false }, 200).sand).toBeLessThan(0.15);
+  });
+  it('ropes when the opening is too narrow for the load, wastes mud when it is too wide, and plugs in the end', () => {
+    const at = (apex, sand) => after({ apexCmd1: apex, apex1: apex / 2, sand }, 1).tip1;
+    expect([at(0, 0.9), at(1, 0.9), at(2, 0.9)]).toEqual(['rope', 'rope', 'spray']);
+    expect([at(0, 0.1), at(1, 0.1), at(2, 0.1)]).toEqual(['spray', 'spray', 'wet']);
+    expect(after({ apexCmd1: 0, apex1: 0, sand: 0.8 }, 60)).toMatchObject({ tip1: 'plugged', plug1: 1 });
+  });
+  it('makes the next machine pay for the one that stands', () => {
+    expect(after({ pump1: false, head1: 0 }, 150)).toMatchObject({ tip2: 'plugged', feed: false, trips: 1 }); // sand plugs the small cones, then silt overloads the centrifuge
+    expect(after({ apexCmd2: 1 }, 150)).toMatchObject({ tip2: 'spray', feed: true, trips: 0 });
+  });
+  it('needs its speed before the feed and an empty bowl before the stop', () => {
+    const m = play(make('solids', { ...RUNS, motor: false, bowl: 0, feed: false, load: 0 }), 'bowlOn', 2);
+    expect(dispatch(m, 'feedOn')).toEqual({ ok: false, key: 'bowlSlow' });
+    play(m, 7, 'feedOn', 10, 'bowlOff', 10);
+    expect(v(m)).toMatchObject({ packed: true, bowl: 0, feed: false });
+    expect(dispatch(m, 'bowlOn')).toEqual({ ok: false, key: 'isPacked' });
+    play(m, 'flush', 'bowlOn', 9, 'feedOn', 10, 'feedOff', 12, 'bowlOff', 10);
+    expect(v(m)).toMatchObject({ packed: false, bowl: 0, load: 0 });
+  });
+  it('keeps every share between nothing and all, whatever is tried', () => {
+    const names = Object.keys(moduleById('solids').machine.commands);
+    for (let seed = 1; seed <= 60; seed++) {
+      const rng = seededRng(seed * 17), m = make('solids');
+      for (let k = 0; k < 120; k++) {
+        dispatch(m, names[Math.floor(rng() * names.length)]); run(m, rng() * 6);
+        for (const f of ['sand', 'silt', 'fine', 'head1', 'head2', 'apex1', 'apex2', 'plug1', 'plug2', 'bowl', 'load']) { expect(m.s[f], f).toBeGreaterThanOrEqual(0); expect(m.s[f], f).toBeLessThanOrEqual(1); }
+        expect(m.s.feed && m.s.bowl < 0.8).toBe(false);
+        expect(m.s.packed && m.s.motor).toBe(false);
+      }
+    }
   });
 });
 

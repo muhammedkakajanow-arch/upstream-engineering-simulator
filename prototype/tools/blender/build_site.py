@@ -627,6 +627,7 @@ def build_mud_side(a):
         heap(a, 'mud', x, 0.0, z, r, r * 0.8, h, 9)
     put('cuttings_bin', 2.6, 18.1, key='cuttings_bins')
     put('cuttings_bin', 6.4, 18.1, yaw=PI, key='cuttings_bins')
+    put('cuttings_bin', -21.1, 17.75, yaw=PI, key='centrifuge_bin')  # what the centrifuge throws out (1h.7b)
 
     # --- fire point
     a.key = 'fire_point'

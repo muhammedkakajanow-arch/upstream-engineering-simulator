@@ -30,7 +30,7 @@ from mathutils import Matrix, Vector  # noqa: E402
 from equip_solid import PI, X, Y, Z, Equip, bake, bar, block, bolts, dial, grip, member, pipe, pointer, side, slab, strip, torus, turn, write  # noqa: E402
 
 RED, GREEN, YELLOW, WHITE, GREY, DARK = 'Paint_Red', 'Button_Green', 'Paint_Yellow', 'Paint_White', 'Paint_Grey', 'Paint_Dark'
-STEEL, RUBBER, GLASS = 'Steel_Bare', 'Rubber', 'Glass'
+STEEL, RUBBER, GLASS, BLUE = 'Steel_Bare', 'Rubber', 'Glass', 'Paint_Blue'
 
 
 def push_button(a, name, mat, c, r, mushroom=False):
@@ -400,12 +400,120 @@ def pipe_panel():
     return a, {'az': -PI / 2, 'el': 0.75, 'dist': 1.05}, {}, {}
 
 
+def board(a, c, n, w, h):
+    """Sloping panel for somebody who stands in front of it: c = its middle, n = out of it, w and h across and along
+    it. Places on it are counted from the middle: u to the right hand, v upwards."""
+    C, N = Vector(c), Vector(n).normalized()
+    T = (Y - N * Y.dot(N)).normalized()
+    R = T.cross(N)
+
+    def on(u, v, up=0.0):
+        return C + R * u + T * v + N * up
+
+    block(a, GREY, on(0, 0, -0.045), (w, h, 0.09), 0.010, 2, 0.12, xd=R, yd=T)
+    block(a, RUBBER, on(0, 0, 0.0015), (w - 0.03, h - 0.03, 0.003), 0.0, xd=R, yd=T)
+    block(a, GREY, on(0, h / 2 + 0.012, 0.0), (w + 0.03, 0.010, 0.14), 0.0, xd=R, yd=T)  # small roof
+    for s in (-1, 1):
+        for q in (-1, 1):
+            bar(a, STEEL, on(s * (w / 2 - 0.03), q * (h / 2 - 0.03), 0.003), on(s * (w / 2 - 0.03), q * (h / 2 - 0.03), 0.006), 0.006, seg=6)
+
+    def mark(outline, u, v, s=1.0, mat=WHITE):
+        area = sum(p[0] * q[1] - q[0] * p[1] for p, q in zip(outline, outline[1:] + outline[:1]))
+        slab(a, mat, [(x * s, y * s) for x, y in (outline if area > 0 else outline[::-1])], N, 0.0032, 0.0044 + (0.0008 if mat != WHITE else 0), 0, u=R, c=on(u, v))
+
+    def push(name, mat, u, v, r, mushroom=False):
+        P = on(u, v, 0.003)
+        bar(a, STEEL, P, P + N * 0.006, r + 0.009, 0.003, 18)
+        with a.move(name, 'slide', -N, tuple(P), (0, 0.009)):
+            if mushroom:
+                bar(a, mat, P, P + N * 0.020, r * 0.55, seg=10)
+                bar(a, mat, P + N * 0.018, P + N * 0.034, r, 0.008, 18)
+            else:
+                bar(a, mat, P, P + N * 0.017, r, 0.004, 16)
+
+    def lamp(name, mat, u, v, r=0.012):
+        P = on(u, v, 0.003)
+        bar(a, STEEL, P, P + N * 0.003, r + 0.005, 0.001, 14)
+        with a.move(name, 'lamp', N, tuple(P), (0, 1)):
+            bar(a, mat, P, P + N * 0.010, r, 0.003, 12)
+
+    def gauge(name, u, v, r):
+        gp, ge = dial(a, tuple(on(u, v, 0.016)), N, r, STEEL, WHITE, depth=0.014, up=T)
+        with a.move(name, 'needle', -N, gp, (0, 1.5 * PI)):
+            pointer(a, RUBBER, gp, N, ge, r)
+
+    return SimpleNamespace(N=N, T=T, R=R, on=on, mark=mark, push=push, lamp=lamp, gauge=gauge)
+
+
+CONE = [(-0.012, 0.018), (0.012, 0.018), (0.012, 0.010), (0.003, -0.018), (-0.003, -0.018), (-0.012, 0.010)]
+STROKE = [(-0.003, -0.010), (0.003, -0.010), (0.003, 0.010), (-0.003, 0.010)]
+RING = [(0.010 * math.cos(q * PI / 8), 0.010 * math.sin(q * PI / 8)) for q in range(16)]
+DROP = [(0.0, 0.013), (0.006, 0.002), (0.0075, -0.004), (0.005, -0.009), (0.0, -0.011), (-0.005, -0.009), (-0.0075, -0.004), (-0.006, 0.002)]
+
+
+def start_stop_wash(b, n, u, v):
+    """Three buttons in a row with their signs above: start (a stroke), stop (a ring), wash (a drop)."""
+    b.push('start' + n, GREEN, u - 0.085, v, 0.021)
+    b.push('stop' + n, RED, u, v, 0.026, True)
+    b.push('wash' + n, BLUE, u + 0.085, v, 0.021)
+    b.mark(STROKE, u - 0.085, v + 0.042)
+    b.mark(RING, u, v + 0.047)
+    b.mark([(x * 0.6, y * 0.6) for x, y in RING], u, v + 0.047, mat=RUBBER)
+    b.mark(DROP, u + 0.085, v + 0.042)
+
+
+def cone_panel():
+    """In front of the cones on tank 1, below eye level: on the right hand the desander, on the left hand the desilter."""
+    a = Equip(origin=(4.32, 2.77, 14.52), floor=0.0)
+    b = board(a, (0.0, 0.955, 0.0), (0, 0.72, -0.69), 0.62, 0.25)
+    for n, u, cones in (('1', 0.155, 1), ('2', -0.155, 3)):
+        start_stop_wash(b, n, u, -0.065)
+        b.gauge('head' + n, u + 0.030, 0.066, 0.040)
+        b.lamp('lamp' + n, GREEN, u - 0.085, 0.030)
+        for k in range(cones):
+            b.mark(CONE, u - 0.085 + (k - (cones - 1) / 2) * 0.020, 0.080, 1.0 if cones == 1 else 0.62)
+    b.mark([(-0.0015, -0.10), (0.0015, -0.10), (0.0015, 0.10), (-0.0015, 0.10)], 0.0, -0.012)
+    b.lamp('lamp_plug', YELLOW, 0.0, 0.100, 0.010)
+    # two arms to the frame behind, a conduit down to the deck
+    for s in (-1, 1):
+        member(a, GREY, (s * 0.2, 0.93, 0.05), (s * 0.2, 1.06, 0.17), 0.04, 0.04)
+    pipe(a, STEEL, [(0.05, 0.90, 0.03), (0.05, 0.80, 0.06), (0.05, 0.0, 0.10)], 0.014, 6, 0.04, 2)
+    bar(a, STEEL, (0.05, 0.0, 0.10), (0.05, 0.012, 0.10), 0.035, seg=8)
+    a.anchors = {**{k + n: tuple(b.on(u + du, dv, 0.05)) for n, u in (('1', 0.155), ('2', -0.155)) for k, du, dv in (('start', -0.085, -0.065), ('stop', 0.0, -0.065), ('wash', 0.085, -0.065), ('head', 0.030, 0.066))}}
+    return a, {'az': PI, 'el': 0.6, 'dist': 1.1}, {}, {}
+
+
+def bowl_panel():
+    """In front of the centrifuge on tank 3: start, stop and wash, the speed of the bowl and the load of its screw."""
+    a = Equip(origin=(-20.40, 2.77, 13.62), floor=0.0)
+    b = board(a, (0.0, 1.0, 0.0), (0, 0.72, -0.69), 0.40, 0.29)
+    start_stop_wash(b, '', 0.0, -0.085)
+    b.gauge('speed', -0.095, 0.070, 0.044)
+    b.gauge('load', 0.095, 0.070, 0.044)
+    turn_sign = [(0.016 * math.cos(q * PI / 9 + 0.6), 0.016 * math.sin(q * PI / 9 + 0.6)) for q in range(15)]
+    for p0, p1 in zip(turn_sign, turn_sign[1:]):  # an arc with a point: it turns
+        b.mark([p0, p1, (p1[0] * 0.75, p1[1] * 0.75), (p0[0] * 0.75, p0[1] * 0.75)], -0.095, 0.004, 0.75)
+    b.mark([(0.021, -0.004), (0.007, -0.004), (0.014, 0.010)], -0.095, 0.005, 0.75)
+    b.mark([(-0.014, -0.009), (0.014, -0.009), (0.009, 0.004), (0.004, 0.004), (0.004, 0.010), (-0.004, 0.010), (-0.004, 0.004), (-0.009, 0.004)], 0.095, 0.005, 0.8)  # a weight
+    b.lamp('lamp_bowl', GREEN, 0.0, 0.110)
+    b.lamp('lamp_feed', GREEN, 0.0, 0.070)
+    b.lamp('lamp_fault', RED, 0.0, 0.030)
+    for s in (-1, 1):
+        member(a, GREY, (s * 0.12, 0.98, 0.05), (s * 0.12, 1.20, 0.20), 0.04, 0.04)
+    pipe(a, STEEL, [(0.05, 0.93, 0.03), (0.05, 0.80, 0.08), (0.05, 0.0, 0.14)], 0.014, 6, 0.04, 2)
+    bar(a, STEEL, (0.05, 0.0, 0.14), (0.05, 0.012, 0.14), 0.035, seg=8)
+    a.anchors = {'start': tuple(b.on(-0.085, -0.085, 0.05)), 'stop': tuple(b.on(0, -0.085, 0.05)), 'wash': tuple(b.on(0.085, -0.085, 0.05)), 'speed': tuple(b.on(-0.095, 0.07, 0.05)), 'load': tuple(b.on(0.095, 0.07, 0.05))}
+    return a, {'az': PI, 'el': 0.6, 'dist': 1.05}, {}, {}
+
+
 MODELS = {
     'pump_control': (pump_control, 'Local control station of a mud pump'),
     'crane_station': (crane_station, 'Cabinet for the control unit of a crane and a radio'),
     'crane_unit': (crane_unit, 'Control unit of a crane, carried on a strap'),
     'driller_desk': (driller_desk, 'Control panel on the desk of the driller'),
     'pipe_panel': (pipe_panel, 'Panel for the elevator and the iron roughneck'),
+    'cone_panel': (cone_panel, 'Panel of the desander and the desilter'),
+    'bowl_panel': (bowl_panel, 'Panel of the centrifuge'),
 }
 
 

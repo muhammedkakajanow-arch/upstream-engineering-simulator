@@ -17,6 +17,8 @@ export const JACKUP_PARTS = ['hull', 'legs', 'feet', 'jacks', 'tanks', 'gap', 'c
 // view: { model } uses the camera direction of that model; { pos, target } is a fixed camera.
 // 'desk:<id>' is a lever on the desk of the driller's cabin (src/scene/console.js).
 // parts: position, and optionally its own camera (used when a step is about this part).
+const AT_CONES = { pos: [3.7, 5.35, 11.4], target: [4.35, 4.25, 14.95], w: 2.8, h: 3 }, AT_TIPS = { pos: [3.95, 4.62, 13.25], target: [4.35, 4.16, 14.95], w: 2.2, h: 1 };
+const AT_BOWL = { pos: [-19.6, 5.5, 10.4], target: [-20.5, 4.1, 14.2], w: 3.6, h: 2.6 }, AT_CAKE = { pos: [-23.6, 5.2, 18.6], target: [-21.0, 3.1, 15.6], w: 2.6, h: 3 };
 const AT_WELL = { pos: [1.7, 9.6, 2.3], target: [-0.4, 8.2, -0.5], w: 2.1, h: 2.4 }, AT_DRIVE = { pos: [-0.3, 9.22, 1.45], target: [0.7, 7.92, 0], w: 1.4, h: 1.6, ride: true };
 export const OPS_VIEWS = {
   mudPump: {
@@ -64,6 +66,17 @@ export const OPS_VIEWS = {
       string: { at: [0, 9.6, 0], view: AT_WELL }, slips: { at: 'drill_floor:power_slips', view: AT_WELL }, joint: { at: [0, 8.35, 0], view: AT_WELL }, wrench: { at: 'drill_floor:roughneck', view: AT_WELL },
       block: 'top_drive:block', top_drive: 'top_drive:motor', quill: { at: 'top_drive:quill', view: AT_DRIVE }, links: { at: 'top_drive:links', view: AT_DRIVE }, elevator: { at: 'top_drive:elevators', view: AT_DRIVE },
       stand: { at: 'top_drive:elevators', view: AT_DRIVE }, board: { at: [3.4, 34.6, 0.1], view: AT_DRIVE }, lever: 'desk:lever', brake: 'desk:brake', weight: 'top_drive:links',
+    },
+  },
+  // two machines at the two ends of the tank row (1h.7b); without a part in question the cones are shown
+  solids: {
+    models: ['hydrocyclones', 'cone_panel', 'centrifuge', 'bowl_panel'], hud: ['sand', 'silt', 'fine'], view: AT_CONES,
+    parts: {
+      desander: { at: 'hydrocyclones:desander', view: AT_CONES }, desilter: { at: 'hydrocyclones:desilter', view: AT_CONES }, gauge1: { at: 'hydrocyclones:gauge1', view: AT_CONES }, gauge2: { at: 'hydrocyclones:gauge2', view: AT_CONES },
+      desander_tips: { at: 'hydrocyclones:desander_tips', view: AT_TIPS }, desilter_tips: { at: 'hydrocyclones:desilter_tips', view: AT_TIPS }, apex1: { at: 'hydrocyclones:desander_tips', view: AT_TIPS }, apex2: { at: 'hydrocyclones:desilter_tips', view: AT_TIPS },
+      pump1: { at: 'hydrocyclones:pump1', view: AT_CONES }, pump2: { at: 'hydrocyclones:pump2', view: AT_CONES }, return: { at: 'hydrocyclones:return', view: AT_CONES },
+      bowl: { at: 'centrifuge:bowl', view: AT_BOWL }, feed: { at: 'centrifuge:feed', view: AT_BOWL }, bowl_gauge: { at: 'bowl_panel:speed', view: AT_BOWL }, load_gauge: { at: 'bowl_panel:load', view: AT_BOWL },
+      cake: { at: 'centrifuge:cake', view: AT_CAKE }, bin: { at: 'centrifuge:bin', view: AT_CAKE },
     },
   },
   bop: {

@@ -1,0 +1,35 @@
+{
+ "schema": "use.equipment/1",
+ "class": "C (illustrative)",
+ "model": "Decanting centrifuge",
+ "file": "centrifuge.glb",
+ "units": "m",
+ "bounds": [[-22.16, 0.0, 13.72], [-18.62, 5.357, 16.925]],
+ "places": [
+  {"offset": [0.0, 0.0, 0.0], "replaces": ["far_centrifuge"], "at": [-20.39, 2.68, 15.32]}
+ ],
+ "moves": {
+  "bowl": {"kind": "spin", "axis": [1.0, 0.0, 0.0], "range": null, "rest": 0.0, "nodes": ["move_bowl__Paint_Grey", "move_bowl__Paint_Red", "move_bowl__Paint_White", "move_bowl__Steel_Bare"]},
+  "feed_valve": {"kind": "lever", "axis": [0.0, 0.0, -1.0], "range": [0.0, 1.5708], "rest": 0.0, "nodes": ["move_feed_valve__Paint_Red", "move_feed_valve__Steel_Bare"]}
+ },
+ "groups": {},
+ "anchors": {
+  "bowl": [-20.41, 4.93, 14.22],
+  "feed": [-21.92, 4.07, 14.1],
+  "cake": [-21.1, 3.99, 14.72],
+  "return": [-19.66, 3.37, 14.22],
+  "gear": [-18.91, 4.83, 14.22],
+  "bin": [-21.1, 1.5, 17.1]
+ },
+ "view": {
+  "az": 3.541592653589793,
+  "el": 0.24,
+  "dist": 4.6,
+  "target": [-20.31, 4.02, 14.22]
+ },
+ "flow": {
+  "chute": [[-21.1, 3.8099999999999996, 14.200000000000001], [-21.1, 3.19, 15.78], [-21.1, 1.72, 16.75]],
+  "hopper": [-21.1, 3.9899999999999998, 14.32],
+  "fall": [-21.1, 1.36, 16.98]
+ }
+}
