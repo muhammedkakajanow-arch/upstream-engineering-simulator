@@ -145,7 +145,7 @@ export function createByHand({ scene, ambience, act, view, wanted, walking, say,
     if (idle && v && v.can.act) {
       offer = withinReach(list.map((g) => ({ id: g.id, at: g.at, weight: pointOf(on.module, g.id).weight })), w, { pitch: w.pitch, keep: offer[0] && offer[0].id }).filter((p) => {
         const point = pointOf(on.module, p.id), all = actionsOf(point, v.controls);
-        return all.length && !all[0].idle && (!point.behind || v.machine[point.behind]); // a tap on the control itself can still be tried
+        return all.length && !all[0].idle && (!point.behind || v.machine[point.behind]) && (!point.only || v.machine[point.only]); // a tap on the control itself can still be tried
       });
     } else if (idle) offer = [];
     // the control that the lesson waits for comes first; out of reach, the button leads there
@@ -237,12 +237,12 @@ export function createByHand({ scene, ambience, act, view, wanted, walking, say,
   }
   /** The eyes follow the hands. The camera behind the player goes to the side of the working hand and looks down on it. */
   function turnView(w, g, dt, hand = go ? go.side : H.job && H.job.side) {
-    const third = director.third, side = hand === 0 ? -1 : 1, narrow = innerWidth < innerHeight * 0.8, { square, begin: ahead } = HANDS[on.module], turn = facing(g, w);
+    const third = director.third, side = hand === 0 ? -1 : 1, narrow = innerWidth < innerHeight * 0.8, { square, begin: ahead } = HANDS[on.module], turn = facing(g, w), level = g.point.pitch === undefined ? ahead.pitch : g.point.pitch;
     const to = square ? ahead.yaw + Math.atan2(Math.sin(turn - ahead.yaw), Math.cos(turn - ahead.yaw)) * (narrow ? 0.6 : 0.25) : turn;
     w.yaw = turnTo(w.yaw, to + (third ? BESIDE * side : 0), dt, 2.6);
     if (third) { w.pitch += (DOWN - w.pitch) * (1 - Math.exp(-dt * 5)); return; }
     // bending over a panel brings the eyes nearer to it: they look down more, so that it stays in the middle
-    w.pitch += ((square ? Math.max(-1.35, ahead.pitch - (narrow ? 0.17 : 0) - Math.hypot(director.leaning[0], director.leaning[2]) * 1.1) : Math.atan2(g.at[1] - w.eyeY, Math.max(0.3, flat(g.at, w))) * 0.8) - w.pitch) * (1 - Math.exp(-dt * 5));
+    w.pitch += ((square ? Math.max(-1.35, level - (narrow ? 0.17 : 0) - Math.hypot(director.leaning[0], director.leaning[2]) * 1.1) : Math.atan2(g.at[1] - w.eyeY, Math.max(0.3, flat(g.at, w))) * 0.8) - w.pitch) * (1 - Math.exp(-dt * 5));
   }
 
   return {

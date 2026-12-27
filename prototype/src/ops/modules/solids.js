@@ -53,6 +53,7 @@ function step(s, dt) {
 function view(s) {
   const v = {
     motor: s.motor, bowl: round(s.bowl, 3), bowlPercent: round(s.bowl * 100), feed: s.feed, load: round(s.load, 3), loadPercent: round(s.load * 100), packed: s.packed, trips: s.trips,
+    dirty1: s.plug1 >= 0.05, dirty2: s.plug2 >= 0.05, inBowl: s.packed || s.load >= 0.02, // there is something to clear
     calm: round(s.calm, 1), clean: s.sand < CLEAN && s.silt < CLEAN && s.fine < CLEAN,
   };
   for (const k of ['sand', 'silt', 'fine']) { v[k] = round(s[k], 3); v[k + 'Percent'] = round(s[k] * 100); }

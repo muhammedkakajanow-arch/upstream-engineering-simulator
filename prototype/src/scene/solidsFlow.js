@@ -7,8 +7,8 @@ import * as THREE from 'three';
 const ease = (from, to, dt, rate) => from + (to - from) * (1 - Math.exp(-rate * dt));
 const UP = new THREE.Vector3(0, 1, 0);
 /** Look of a tip: r0, r1 radius above and below as a multiple of the outlet; opacity; wobble. The same drop for all, down to the trough. */
-export const TIP_LOOK = { spray: { r0: 0.8, r1: 3.6, opacity: 0.4, wobble: 0 }, rope: { r0: 0.75, r1: 0.85, opacity: 0.96, wobble: 0.35 }, wet: { r0: 1.1, r1: 1.5, opacity: 0.75, wobble: 0 }, plugged: { r0: 0.9, r1: 0.5, opacity: 1, wobble: 0 } };
-const SAND = 0x8a7350, SILT = 0x6f5c45, PASTE = 0x5b4a38, WET = 0x6b4a2f;
+export const TIP_LOOK = { spray: { r0: 0.9, r1: 4.6, opacity: 0.55, wobble: 0 }, rope: { r0: 0.75, r1: 0.85, opacity: 0.96, wobble: 0.35 }, wet: { r0: 1.1, r1: 1.5, opacity: 0.75, wobble: 0 }, plugged: { r0: 0.9, r1: 0.5, opacity: 1, wobble: 0 } };
+const SAND = 0xa08860, SILT = 0x857055, PASTE = 0x5b4a38, WET = 0x6b4a2f;
 
 /** A layer lying on a chute from a to b, `width` wide; `amount` 0..1 makes it longer and thicker to the eye. */
 function layer(a, b, width, color) {

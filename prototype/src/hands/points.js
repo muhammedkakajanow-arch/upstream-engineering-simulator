@@ -18,6 +18,8 @@
 // keep     the hand stays on the lever until it is needed elsewhere or the person walks
 // far      how far in front of it one stands, m
 // stand    at a panel with several places to stand (`square`): the one for this control; without it the first one
+// pitch    how far one looks down at it (`square`); without it as at the beginning
+// only     field of the machine view that must be true for it to be offered: nothing to wash, no button for it; a tap on it still works
 // place    number of the machine it belongs to, when the machines of one lesson stand far apart (`apart`)
 /** The control panel in the driller's cabin (equipment/driller_desk): the left hand has pumps, brake and slips, the right one the lever and the top drive. */
 const DESK = [
@@ -44,15 +46,15 @@ const PIPE = [
 const AT_DESK = { begin: { at: [-4.46, 7.07, 4.57], yaw: -Math.PI / 2, pitch: -0.9 }, near: 1.5, from: [-1, 0, 0], square: true };
 /** The cones on the end tank (1h.7b): a panel for both banks, desander at the right hand, desilter at the left; the levers of the tips a step to each side. */
 const CONES = [
-  { id: 'start1', move: 'start1', how: 'press', deep: 0.017, side: 1, cmd: 'desanderOn' }, { id: 'stop1', move: 'stop1', how: 'press', deep: 0.034, side: 1, cmd: 'desanderOff' }, { id: 'wash1', move: 'wash1', how: 'press', deep: 0.017, side: 1, cmd: 'desanderClean' },
-  { id: 'start2', move: 'start2', how: 'press', deep: 0.017, side: 0, cmd: 'desilterOn' }, { id: 'stop2', move: 'stop2', how: 'press', deep: 0.034, side: 0, cmd: 'desilterOff' }, { id: 'wash2', move: 'wash2', how: 'press', deep: 0.017, side: 0, cmd: 'desilterClean' },
+  { id: 'start1', move: 'start1', how: 'press', deep: 0.017, side: 1, cmd: 'desanderOn' }, { id: 'stop1', move: 'stop1', how: 'press', deep: 0.034, side: 1, cmd: 'desanderOff' }, { id: 'wash1', move: 'wash1', how: 'press', deep: 0.017, side: 1, cmd: 'desanderClean', only: 'dirty1' },
+  { id: 'start2', move: 'start2', how: 'press', deep: 0.017, side: 0, cmd: 'desilterOn' }, { id: 'stop2', move: 'stop2', how: 'press', deep: 0.034, side: 0, cmd: 'desilterOff' }, { id: 'wash2', move: 'wash2', how: 'press', deep: 0.017, side: 0, cmd: 'desilterClean', only: 'dirty2' },
 ].map((p) => ({ ...p, model: 'cone_panel' })).concat([
-  { id: 'lever1', move: 'lever1', how: 'lever', tip: [0, 0.19, 0], side: 1, control: 'apex1', stand: [3.78, 2.77, 14.08] }, { id: 'lever2', move: 'lever2', how: 'lever', tip: [0, 0.19, 0], side: 0, control: 'apex2', stand: [4.86, 2.77, 14.08] },
+  { id: 'lever1', move: 'lever1', how: 'lever', tip: [0, 0.19, 0], side: 1, control: 'apex1', pitch: -0.28, stand: [3.78, 2.77, 14.08] }, { id: 'lever2', move: 'lever2', how: 'lever', tip: [0, 0.19, 0], side: 0, control: 'apex2', pitch: -0.28, stand: [4.86, 2.77, 14.08] },
 ].map((p) => ({ ...p, model: 'hydrocyclones' })));
 /** The centrifuge on the tank at the other end of the row: its panel, and the valve of its feed line. */
 const BOWL = [
-  { id: 'start', move: 'start', how: 'press', deep: 0.017, side: 0, cmd: 'bowlOn' }, { id: 'stop', move: 'stop', how: 'press', deep: 0.034, side: 1, cmd: 'bowlOff' }, { id: 'wash', move: 'wash', how: 'press', deep: 0.017, side: 1, cmd: 'flush' },
-].map((p) => ({ ...p, model: 'bowl_panel', stand: [-20.4, 2.77, 13.14] })).concat({ id: 'feed_valve', model: 'centrifuge', move: 'feed_valve', how: 'lever', tip: [-0.155, 0, -0.012], bar: [1, 0, 0], side: 1, control: 'feed', stand: [-21.92, 2.77, 13.5] }).map((p) => ({ ...p, place: 1 }));
+  { id: 'start', move: 'start', how: 'press', deep: 0.017, side: 0, cmd: 'bowlOn' }, { id: 'stop', move: 'stop', how: 'press', deep: 0.034, side: 1, cmd: 'bowlOff' }, { id: 'wash', move: 'wash', how: 'press', deep: 0.017, side: 1, cmd: 'flush', only: 'inBowl' },
+].map((p) => ({ ...p, model: 'bowl_panel', stand: [-20.4, 2.77, 13.14] })).concat({ id: 'feed_valve', model: 'centrifuge', move: 'feed_valve', how: 'lever', tip: [-0.155, 0, -0.012], bar: [1, 0, 0], side: 1, control: 'feed', pitch: -0.55, stand: [-21.92, 2.77, 13.5] }).map((p) => ({ ...p, place: 1 }));
 export const HANDS = {
   mudPump: {
     /** One place for every machine of this kind, by the number of the machine: where one begins to work. */

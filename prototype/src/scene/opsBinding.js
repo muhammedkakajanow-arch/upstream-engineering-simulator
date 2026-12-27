@@ -18,7 +18,7 @@ export const JACKUP_PARTS = ['hull', 'legs', 'feet', 'jacks', 'tanks', 'gap', 'c
 // 'desk:<id>' is a lever on the desk of the driller's cabin (src/scene/console.js).
 // parts: position, and optionally its own camera (used when a step is about this part).
 const AT_CONES = { pos: [3.7, 5.35, 11.4], target: [4.35, 4.25, 14.95], w: 2.8, h: 3 }, AT_TIPS = { pos: [3.95, 4.62, 13.25], target: [4.35, 4.16, 14.95], w: 2.2, h: 1 };
-const AT_BOWL = { pos: [-19.6, 5.5, 10.4], target: [-20.5, 4.1, 14.2], w: 3.6, h: 2.6 }, AT_CAKE = { pos: [-23.6, 5.2, 18.6], target: [-21.0, 3.1, 15.6], w: 2.6, h: 3 };
+const AT_BOWL = { pos: [-19.6, 5.5, 10.4], target: [-20.4, 4.1, 14.2], w: 4.2, h: 2.6 }, AT_CAKE = { pos: [-24.4, 5.4, 19.0], target: [-21.0, 2.7, 15.9], w: 2.8, h: 3.4 };
 const AT_WELL = { pos: [1.7, 9.6, 2.3], target: [-0.4, 8.2, -0.5], w: 2.1, h: 2.4 }, AT_DRIVE = { pos: [-0.3, 9.22, 1.45], target: [0.7, 7.92, 0], w: 1.4, h: 1.6, ride: true };
 export const OPS_VIEWS = {
   mudPump: {
