@@ -335,7 +335,7 @@ const parts = chosen('dive,back,walk,platform,vessel,bridge,places,search,learn,
     await t.ready('offshore');
     if (lesson === 'learn') {
     v = await t.state();
-    ok('the start page offers lessons, practice and the self-check', v.starts.join() === 'explore,sea-tour,sea-mud,oil-path,geology,bit,place,lift,game,quiz' && v.wide <= 0, v);
+    ok('the start page offers lessons, practice and the self-check', v.starts.join() === 'explore,sea-tour,sea-mud,oil-path,geology,bit,place,lift,game,quiz,report' && v.wide <= 0, v);
     await t.shot('learn-home');
     await t.p.click('[data-start="oil-path"]');
     await t.p.waitForTimeout(600);

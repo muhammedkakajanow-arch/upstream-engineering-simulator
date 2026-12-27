@@ -34,19 +34,19 @@ export function labelParts(v) {
   return names;
 }
 /**
- * Side of the text of every label: 'right', 'left' or 'none' (only the dot). A text never covers a dot
+ * Side of the text of every label: 'right', 'left', 'below' (only for the part of the step, when the sides have no room) or 'none' (only the dot). A text never covers a dot
  * or another text; the part of the step and the part touched last keep theirs, and a side that still fits is kept, so
  * that labels do not jump while the camera moves.
  */
 export function placeTexts(items, right, cover = null) {
-  const box = (q, side) => (side === 'left' ? { l: q.x - 18 - q.w, r: q.x - 12, t: q.y - 13, b: q.y + 13 } : { l: q.x + 12, r: q.x + 18 + q.w, t: q.y - 13, b: q.y + 13 });
+  const box = (q, side) => (side === 'below' ? { l: q.x - 4 - q.w / 2, r: q.x + 4 + q.w / 2, t: q.y + 13, b: q.y + 41 } : side === 'left' ? { l: q.x - 18 - q.w, r: q.x - 12, t: q.y - 13, b: q.y + 13 } : { l: q.x + 12, r: q.x + 18 + q.w, t: q.y - 13, b: q.y + 13 });
   const hit = (a, b) => a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t;
   const dots = items.map((q) => ({ l: q.x - 9, r: q.x + 9, t: q.y - 9, b: q.y + 9 }));
   const texts = [], out = items.map(() => 'none');
   items.map((q, i) => i).sort((a, b) => Number(items[b].focus) - Number(items[a].focus)).forEach((i) => {
     const q = items[i];
     const inside = (r) => r.l >= 4 && r.r <= right - 4 && !(cover && hit(r, cover)); // cover: something that lies in front of the picture
-    const order = q.was === 'left' ? ['left', 'right'] : ['right', 'left'];
+    const order = [...(q.was === 'left' ? ['left', 'right'] : ['right', 'left']), ...(q.focus ? ['below'] : [])];
     const fits = order.filter((s) => inside(box(q, s)));
     const side = fits.find((s) => { const r = box(q, s); return !texts.some((x) => hit(r, x)) && !dots.some((d, k) => k !== i && hit(r, d)); }) || (q.focus ? fits[0] || 'right' : 'none');
     out[i] = side;
@@ -384,6 +384,7 @@ export function createTrainingUi({ scene, syncButtons, show, hide, hud, toast, a
       el.side = sides[i];
       el.classList.toggle('bare', sides[i] === 'none');
       el.classList.toggle('left', sides[i] === 'left');
+      el.classList.toggle('below', sides[i] === 'below');
       el.classList.toggle('focus', q.id === focus);
       el.classList.toggle('works', R.foot || Boolean(q.c));
       el.style.transform = `translate(${q.x.toFixed(1)}px,${q.y.toFixed(1)}px)`;

@@ -421,6 +421,7 @@ body[data-step="explore"] .perf-hud { left: calc(10px + var(--safe-l)); top: aut
 .part i::before { content: ''; position: absolute; inset: -13px; }
 .part span { position: absolute; left: 14px; top: -13px; height: 26px; line-height: 26px; padding: 0 9px; border-radius: 8px; background: rgba(10,16,24,.84); color: #eaf2f7; font-size: 12.5px; font-weight: 600; white-space: nowrap; pointer-events: auto; cursor: pointer; }
 .part.left span { left: auto; right: 14px; }
+.part.below span { left: 0; top: 14px; transform: translateX(-50%); }
 .part.bare span { display: none; }
 .part.works i { background: var(--accent); border-color: #fff; }
 .part.focus i { background: #ffc24a; border-color: #fff; animation: part-pulse 1.4s infinite; }
