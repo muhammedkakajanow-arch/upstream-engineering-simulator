@@ -522,7 +522,7 @@ const parts = chosen('dive,back,walk,platform,vessel,bridge,places,search,learn,
     await t.until(() => window.__USE_APP.explore.training.running);
     await ev(() => window.__USE_APP.environment.set('onshore'));
     ok('Onshore can be entered from the middle of a lift', await t.ready('onshore') && await ev(() => !window.__USE_APP.explore.training.running), await t.state());
-    ok('and has all its own markers and lessons', (await t.state()).markers > 10 && await ev(() => { window.__USE_APP.explore.training.openMenu(); return document.querySelectorAll('#sheet [data-module]').length === 7 && !document.querySelector('#sheet [data-module="crane"]'); }), await t.state());
+    ok('and has all its own markers and lessons', (await t.state()).markers > 10 && await ev(() => { window.__USE_APP.explore.training.openMenu(); return document.querySelectorAll('#sheet [data-module]').length >= 10 && !document.querySelector('#sheet [data-module="crane"]'); }), await t.state());
     ok('no errors in the lifting exercise', errorsOf().length === 0, errorsOf());
     await t.end();
   }
