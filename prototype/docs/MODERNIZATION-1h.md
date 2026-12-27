@@ -702,3 +702,85 @@ Three people are new, one helper on each installation, and with them the job "Ro
 | Everything else in a browser | 539 checks in 19 runs, all passed: machines, desk, radio and control unit, doors, voice, sea, exercises, start, geology, languages, traffic |
 | Add-on (the game) | 173 passed; the game still adds 1474.0 kB and nothing of it is in the normal build |
 | Size | web build 41.00 → 41.02 MB |
+
+## 16. 1h.7 — the gap list, and making a connection (1h.7a)
+
+### What was there, and what was missing
+
+Looked up in the catalogue, the models and the lesson modules before the first change of 1h.7. "Works" means: it has a control, the machine model answers and the picture shows it.
+
+| Group | Works | To be seen, with a card | Only decoration or missing |
+|---|---|---|---|
+| Hoisting and pipe handling | drawworks, brake, travelling block, crown block, top drive, slips | drill string, drill collars (in the geology), rotary table: with a top drive it only carries the slips | iron roughneck, elevators, links and tongs stood still; the stands never moved; no exercise for the most frequent work on the floor |
+| Drilling fluids | mud pumps, suction and discharge valves, tanks, equalizers, agitators, hopper, shaker, standpipe manifold | flow line, chemicals, water | desander, desilter and centrifuge do not exist; no control station at shaker and tanks, so they cannot be worked by hand |
+| Well control | preventers: which element closes around what | accumulator, choke manifold, gas separator, flare | nothing moves at the accumulator and at the choke manifold; the lines have no valves to work; no panel |
+| Power and control | screens and desk of the driller | generators, VFD house, switch room, control rooms | none of them has a control or a gauge that lives |
+| Production | — | wells, manifold, separators, pumps, compressors, metering, coolers, flare | no working machine, no gauge that follows a state, no shutdown |
+| Offshore and support | cranes, jacking, cantilever; trucks and loader drive | lifeboats, helideck, fire pump, fire wall, boat landing | life-saving and fire equipment have no function |
+| Instruments | pump pressure, standpipe pressure, tank levels, block height, hook load, revolutions | — | temperature, vibration, alarm panel |
+
+From this come the groups 1h.7a to 1h.7f in the ROADMAP. The first one is the work a drilling crew does most often.
+
+### Making a connection
+
+**What was there.** One could raise the block, set slips and turn the string. How the string becomes longer was not shown: the iron roughneck was a statue and the stands at the racking board were part of the mast.
+
+**What it is now.** The whole way of one stand, on the land rig:
+
+1. Rotation and pumps off, string down to the floor, slips set, weight given to them, top drive unscrewed.
+2. Block up to the racking board. The links swing out with the open elevator, the derrickman leads a stand in, the elevator closes.
+3. The stand is lifted off the floor, the links swing back, the lower end goes over the well and slowly down into the joint.
+4. The iron roughneck comes to the pipe, its rollers spin the stand in, its wrenches tighten the joint. It goes back.
+5. The top drive takes the string, the slips come out, the elevator opens, pumps first and then rotation.
+
+**Everything that moves has a reason in the model.** `src/ops/modules/connection.js` builds on the machine of the hoist (`hoist.js`) and adds links, elevator, stand, joint, roughneck and pumps. There is no second hoist.
+
+**What does not go is refused with a reason.** Twenty kinds of refusal, for example: the elevator does not open while a stand hangs in it, the roughneck does not come while a stand swings, the wrenches do not pull before the thread is spun in, the pumps do not start with an open pipe, the links do not swing into a pipe with the elevator closed. Who lowers too fast hits the joint. That is told and costs a star.
+
+**Lessons**
+
+| Lesson | Kind |
+|---|---|
+| How a stand is added | shown |
+| Hang the string in the slips · Fetch a stand and set it in · Screw it in and take over | step by step |
+| Try everything | free practice |
+| Make a whole connection | self-check, from drilling to drilling without hints |
+
+**By hand.** A second panel stands at the left of the driller's desk: links, elevator, roughneck, spin, tighten, three lamps and a gauge for the joint. All steps can be done standing there, the lever and the brake with the desk of 1h.4c.
+
+**The crew steps back.** The two floorhands leave the rotary table when the exercise begins and come back afterwards.
+
+**One hears the machine.** Slips, elevator, pipe on pipe, rollers and wrenches have a sound when it happens, quieter from inside the cabin. The hoist and the driller's place got the same. Synthesised, no recording.
+
+**Equipment**
+
+| Model | Change |
+|---|---|
+| `drill_floor` | iron roughneck new: column, carriage, head with four rollers, two wrenches, console with three gauges; it travels on rails and its head goes to the height of the joint. 1167 → 1303 kB |
+| `top_drive` | links and elevator with a door as moving parts. 829 → 841 kB |
+| `pipe_panel` | new, 1912 triangles, 104 kB |
+| Stand of pipe | made in code, no file |
+
+New card "Iron roughneck" on land and on the jack-up, with a clue for the game and words for the search. Three texts that said "not shown" were corrected.
+
+**Not done here**
+
+- The exercise runs on the land rig only. On the jack-up the machine stands there with its card.
+- Tongs, air winch and subs remain things to look at.
+- One stand is added, none is laid down or tripped out. Drill collars and heavy pipe are not handled.
+- Order, heights and speeds are chosen for teaching the relations. There is no torque, weight or time of a real rig in it, and it is no working instruction. ILLUSTRATIVE (Class C).
+
+![Stand in the elevator at the racking board, open joint, stand set in, iron roughneck at the joint](modern-1h/1h7a-connection.jpg)
+![By hand on a phone](modern-1h/1h7a-phone.jpg)
+
+**Checked.** By programs, not on a phone.
+
+| Check | Result |
+|---|---|
+| `npm test` | 1789 passed in 60 files, among them 11 for the connection and 4 for the sounds of machines |
+| `check_desk.cjs`: phone Russian, desktop English, sea | 84 checks in 3 runs, all passed. Two lessons of the connection were done from the first to the last step with the buttons of the hands |
+| `check_training.cjs`: phone, desktop | 88 checks in 2 runs, all passed: every lesson of all eight machines played to its end |
+| Everything else in a browser | 1024 checks in 19 runs, all passed: crew, loads, ladders, doors, hand controls, voice, exploring, environments, traffic, start, geology, languages, sea. Two scripts were corrected first: one counted 36 places at sea, there are 37 with the iron roughneck, and one looked for the build only in `dist` |
+| Slow picture | With twice the pixels and software graphics (one or two pictures a second) the block cannot be stopped in time and the lesson does not end. With about four pictures a second it does. A phone has to show how it feels |
+| Add-on (the game) | 173 passed; the game still adds 1474.0 kB and nothing of it is in the normal build |
+| Size | web build 41.02 → 41.34 MB |
