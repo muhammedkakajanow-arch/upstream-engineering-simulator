@@ -527,7 +527,7 @@
   "title": "Choke manifold",
   "say": "Choke manifold",
   "what": "An assembly of pipes, valves and two chokes. A choke is an adjustable restriction that narrows the path of the flow.",
-  "purpose": "When the blowout preventers are closed, mud with gas is led out of the well to this manifold. The choke holds back the flow, and this is how the pressure in the well is controlled. Its operation is not simulated in this prototype.",
+  "purpose": "When the blowout preventers are closed, mud with gas is led out of the well to this manifold. The choke holds back the flow, and this is how the pressure in the well is controlled.",
   "who": "The driller and the toolpusher work with the chokes. On difficult jobs the company man, who represents the oil company, watches over this work.",
   "parts": [
    { "name": "Inlet line", "text": "Brings the flow from the blowout preventer stack. It is called the choke line." },

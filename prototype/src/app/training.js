@@ -274,6 +274,7 @@ export function createTrainingUi({ scene, syncButtons, show, hide, hud, toast, a
       e.controls.replaceChildren(...v.controls.map((c) => makeControl(c)));
       e.controls.classList.toggle('many', v.controls.some(small));
     }
+    e.controls.classList.toggle('large-first', Boolean(v.step) && !v.controls.some((c) => small(c) && c.part === v.step.part)); // the step is about one of the few large controls
     for (const c of v.controls) e.ctl.get(c.id).update(c);
   }
   const small = (c) => (R.module.controls.find((x) => x.id === c.id) || {}).small;
@@ -363,7 +364,8 @@ export function createTrainingUi({ scene, syncButtons, show, hide, hud, toast, a
     const bottom = Math.min(wide ? height : sheet.top, dock.height ? dock.top : height);
     const boxOf = (id) => { const b = $(id).getBoundingClientRect(); return b.width ? { l: b.left, t: b.top, r: b.right, b: b.bottom } : null; };
     const text = R.foot ? boxOf('taskHud') : null, talk = R.foot ? null : boxOf('xTalk'), edge = talk && talk.b > top && talk.l < right ? talk.l + 2 : right; // on a narrow screen the microphone has a place of its own below the bar
-    const cover = R.side ? R.side.place((text && text.r > edge - 170 ? text.b + 2 : top) + 4, bottom - 8, OPS_VIEWS[v.module].sideRight ? edge : null) : R.foot ? boxOf('handBar') : null;
+    if (R.side) R.side.el.hidden = Boolean(R.foot && width <= 700 && hands.spot && hands.spot.clear);
+    const cover = R.side && !R.side.el.hidden ? R.side.place((text && text.r > edge - 170 ? text.b + 2 : top) + 4, bottom - 8, OPS_VIEWS[v.module].sideRight ? edge : null) : R.foot ? boxOf('handBar') : null;
     const under = (x, y) => [cover, text].some((q) => q && x > q.l - 10 && x < q.r + 10 && y > q.t - 10 && y < q.b + 10);
     const items = ids.map((x, i) => {
       const [id, c] = x, p = R.out[i];

@@ -61,6 +61,9 @@ describe('lessons on the machines: binding', () => {
       for (const [, name, many] of names) for (const n of many ? [1, 2, 3].map((k) => name + k) : [name]) expect(info[model].moves[n], `${model} ${n}`).toBeTruthy();
     }
     for (const n of Object.keys(trainingView(createTraining(MODULES.find((m) => m.id === 'closing'), 'practice')).scene.moves)) if (!/^(annular|ram_)/.test(n)) { expect(info.accumulator.moves[n], n).toBeTruthy(); expect(src, n).toContain(`'${n}'`); } // 1h.7c; the preventers themselves are in the drawing beside it
+    for (const n of Object.keys(trainingView(createTraining(MODULES.find((m) => m.id === 'manifold'), 'practice')).scene.moves)) expect(n === 'position' ? info.choke_panel.moves[n] : info.choke_manifold.moves[n], n).toBeTruthy(); // 1h.7c2
+    for (let n = 1; n <= 9; n++) expect(info.choke_manifold.moves['flag_' + n], 'flag ' + n).toBeTruthy();
+    for (const n of ['before', 'lamp_end', 'narrower', 'wider']) expect(info.choke_panel.moves[n], n).toBeTruthy();
     for (const n of ['screen_fine', 'screen_coarse']) expect(info.shaker_panel.moves[n], n).toBeTruthy();
     expect(src).toContain("'sp_valve_a'");
     expect(info.standpipe_manifold.moves.sp_valve_a && info.shale_shaker.moves.deck && info.shale_shaker.moves.tilt && info.shale_shaker.moves.feed_gate && info.drawworks.moves.brake).toBeTruthy();

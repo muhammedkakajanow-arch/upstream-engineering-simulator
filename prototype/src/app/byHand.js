@@ -274,6 +274,8 @@ export function createByHand({ scene, ambience, act, view, wanted, walking, say,
       const v = view(), aim = goalOf(v), few = HANDS[on.module].square; // a panel full of controls: only what is offered and what the step is about
       return HANDS[on.module].points.filter((p) => (few ? p.id === aim || (offer[0] && p.id === offer[0].id) : !p.behind || v.machine[p.behind])).map((p) => { const g = grip(p.id), a = actionOf(p, v.controls); return g && a && [p.id, { at: g.at, text: nameOf(p, v), focus: p.id === aim }]; }).filter(Boolean);
     },
+    /** The place at the machine where the player stands now. */
+    get spot() { return on ? HANDS[on.module].machines[HANDS[on.module].apart ? nearest() : on.n] : null; },
     get on() { return Boolean(on); }, get busy() { return Boolean(go) || busy(H); }, get state() { return { on, held: held && held.id, go: go && go.id, phase: H.phase, id: H.job && H.job.id, offer: offer.map((p) => p.id), goal }; },
   };
 }

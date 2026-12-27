@@ -435,7 +435,7 @@ body[data-step="explore"] .perf-hud { left: calc(10px + var(--safe-l)); top: aut
 .ctl { border-radius: 12px; padding: 8px 10px 10px; background: rgba(63,208,255,.08); border: 1px solid transparent; }
 /* the name beside short buttons: more levers fit on a phone */
 .ctl.row { display: flex; align-items: center; gap: 8px; grid-column: 1 / -1; padding: 6px 8px; } .ctl.row .n { flex: 0 0 58px; } .ctl.row .ctl-p { flex: 1; flex-wrap: nowrap; margin: 0; } .ctl.row .act { flex: 1 1 auto; font-size: 13px; padding: 4px 5px; }
-.ops-controls.many { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } .ops-controls.many .ctl:not(.small) { grid-column: 1 / -1; }
+.ops-controls.many { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } .ops-controls.many .ctl:not(.small) { grid-column: 1 / -1; } .ops-controls.many.large-first .ctl:not(.small) { order: -1; }
 .ctl.small { padding: 5px 7px 7px; } .ctl.small .ctl-t { flex-direction: row; align-items: center; margin-bottom: 4px; } .ctl.small .ctl-t b { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .ctl.small .ctl-t::after { content: ''; flex: none; width: 12px; height: 12px; border-radius: 50%; background: #ff5d52; } .ctl.small.is-on .ctl-t::after { background: #4be08a; }
 .ctl.hint, .ctl.ping { border-color: #ffc24a; background: rgba(255,194,74,.12); }
 .ctl .n { font-size: 13px; color: var(--muted); }

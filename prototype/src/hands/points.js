@@ -132,7 +132,7 @@ export const HANDS = {
     begin: { at: [10.25, 0, 3.55], yaw: Math.PI, pitch: -0.5 }, near: 1.8, from: [0, 0, -1], square: true, apart: true,
     machines: [
       { item: 'hs-choke-manifold', offset: [0, 0, 0], part: 'choke_hand' }, { item: 'hs-choke-manifold', at: [10.26, 0, 6.85], yaw: 0, from: [0, 0, 1], part: 'choke_far' },
-      { item: 'hs-choke-manifold', at: [14.5, 0, 6.035], yaw: Math.PI / 2, from: [1, 0, 0], part: 'flare_line' }, { item: 'hs-choke-manifold', at: [-2.42, 7.07, 5.9], yaw: Math.PI / 2, pitch: -0.72, from: [1, 0, 0], part: 'panel' },
+      { item: 'hs-choke-manifold', at: [14.5, 0, 6.035], yaw: Math.PI / 2, from: [1, 0, 0], part: 'flare_line' }, { item: 'hs-choke-manifold', at: [-2.42, 7.07, 5.9], yaw: Math.PI / 2, pitch: -0.72, from: [1, 0, 0], part: 'panel', clear: true }, // clear: on a narrow screen no drawing in front of the gauges here
     ],
     points: MANIFOLD,
   },
