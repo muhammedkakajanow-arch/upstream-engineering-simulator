@@ -13,10 +13,15 @@ const LESSONS = [
   ['closing', 'hs-bop-accumulator', 'dark', ['electric', 'air', 'lever_annular', 'lever_pipe'], 0],
   ['manifold', 'hs-choke-manifold', 'lineUp', ['valve6', 'valve4', 'valve5', 'valve8', 'valve7', 'narrower'], 1],
   ['manifold', 'hs-choke-manifold', 'swap', ['wider', 'choke_hand', 'valve3', 'valve1', 'valve2', 'valve5', 'valve4', 'valve6'], 2],
+  ['separator', 'hs-pf-test-separator', 'start', ['gas', 'inlet_open', 'well_open', 'oil', 'water'], 0],
+  ['separator', 'hs-pf-test-separator', 'stop', ['stop', 'release', 'reset', 'inlet_open', 'well_open'], 0],
 ].filter((x) => !process.env.PART || process.env.PART === x[0]);
+const AT_SEA = ['separator'];
 const FREE = {
   solids: { item: 'hs-hydrocyclones', steps: [['start1', '', 'pump1', true], ['lever1', '+', 'apexStep1', 2], ['start1', '', 'pump1', true], ['stop1', '', 'pump1', false], ['place1'], ['start', '', 'motor', true], ['feed_valve', '', 'feed', false], ['place0'], ['start2', '', 'pump2', true]] },
   tanks: { item: 'hs-mud-tanks', steps: [['stop2', '', 'agitator2', false], ['start2', '', 'agitator2', true], ['pump_start', '', 'pump', true], ['suction2', '', 'suctionOpen2', true], ['place3'], ['equalizer12', '', 'eqOpen12', true], ['place2'], ['suction1', '', 'suctionOpen1', false], ['place3'], ['place0'], ['place4'], ['equalizer23', '', 'eqOpen23', true], ['place1'], ['suction3', '', 'suctionOpen3', true]] },
+  // a switch goes straight to the place that is chosen; the button that stops everything stays in until somebody pulls it out
+  separator: { item: 'hs-pf-test-separator', steps: [['oil', 'half', 'oilMode', 'half'], ['oil', 'auto', 'oilMode', 'auto'], ['narrower', '', 'chokeStep', 1], ['wider', '', 'chokeStep', 2], ['test', '', 'test', true], ['stop', '', 'button', true], ['release', '', 'button', false], ['well_shut', '', 'wellOpen', false]] },
   shaker: { item: 'hs-shaker', steps: [['screen_fine', '', 'screen', 'fine'], ['start', '', 'motor', true], ['feed', '+', 'feedStep', 1], ['angle', '−', 'tiltStep', 0], ['stop', '', 'motor', false]] },
   // the lever under the cover gives way only when the cover is up; the empty hole of the free practice takes the blind rams
   closing: { item: 'hs-bop-accumulator', steps: [['cover', '', 'cover', false], ['lever_blind', '▶', 'blindRamsLever', 1], ['lever_annular', '▶', 'annularLever', 1], ['electric', '', 'electric', false], ['bank', '', 'bank', false], ['bank', '', 'bank', true], ['lever_blind', '◀', 'blindRamsLever', -1], ['cover', '', 'cover', true]] },
@@ -26,14 +31,21 @@ let failed = 0;
 const ok = (name, cond, info) => { if (!cond) failed += 1; console.log((cond ? 'ok   ' : 'FAIL ') + name + (cond ? '' : '  ' + JSON.stringify(info))); };
 
 (async () => {
+  for (const place of ['onshore', 'offshore']) { const here = (m) => AT_SEA.includes(m) === (place === 'offshore'); await at(place, LESSONS.filter((x) => here(x[0])), Object.entries(FREE).filter(([m]) => here(m) && (!process.env.PART || process.env.PART === m))); }
+  console.log(failed ? failed + ' failed' : 'all checks passed');
+  process.exit(failed ? 1 : 0);
+})().catch((e) => { console.log('FAIL ' + e.message.slice(0, 400)); process.exit(1); });
+
+async function at(place, lessons, practice) {
+  if (!practice.length) return;
   const browser = await chromium.launch({ args: ['--ignore-gpu-blocklist', '--enable-unsafe-swiftshader'] });
   const c = await browser.newContext({ viewport: phone ? { width: 390, height: 844 } : { width: 1100, height: 700 }, reducedMotion: 'reduce', deviceScaleFactor: shots ? Number(process.env.DPR || 2) : 1, isMobile: phone, hasTouch: phone });
-  await c.addInitScript((l) => { localStorage.setItem('use.lang', l); localStorage.setItem('use.environment', 'onshore'); }, lang);
+  await c.addInitScript(([l, e]) => { localStorage.setItem('use.lang', l); localStorage.setItem('use.environment', e); }, [lang, place]);
   const p = await c.newPage(), errors = [];
   p.on('pageerror', (e) => errors.push(String(e).slice(0, 300)));
   p.on('console', (m) => { if (m.type() === 'error') errors.push(m.text().slice(0, 300)); });
   await p.goto(base.replace(/\/?$/, '/') + '?debug&quality=' + tier);
-  await p.waitForFunction(() => window.__USE_APP && window.__USE_DIAG.assets === 'ready', null, { timeout: 280000 });
+  await p.waitForFunction(() => window.__USE_APP && window.__USE_DIAG.assets === 'ready', null, { timeout: 400000 });
   const ev = (f, a) => p.evaluate(f, a), wait = (f, ms = 20000, a = null) => p.waitForFunction(f, a, { timeout: ms }).then(() => true, () => false);
   let n = 0;
   const shot = async (name) => { if (shots) await p.screenshot({ path: `${shots}/panel-${phone ? 'phone' : 'desktop'}-${lang}-${String(n++).padStart(2, '0')}-${name}.jpg`, type: 'jpeg', quality: 85 }); };
@@ -55,7 +67,7 @@ const ok = (name, cond, info) => { if (!cond) failed += 1; console.log((cond ? '
   };
   await ev(() => document.querySelector('[data-start=explore]').click());
   await p.waitForTimeout(400);
-  for (const [module, item, lesson, must, far] of LESSONS) {
+  for (const [module, item, lesson, must, far] of lessons) {
     ok(`${module} ${lesson}: begins on foot`, await begin(module, item, lesson), await state());
     await shot(lesson);
     const did = new Set(), from = (await state()).at;
@@ -79,8 +91,7 @@ const ok = (name, cond, info) => { if (!cond) failed += 1; console.log((cond ? '
     ok('at the end the result opens', await wait(() => !document.getElementById('sheet').hidden && window.__USE_APP.explore.training.view && window.__USE_APP.explore.training.view.phase === 'done', 40000), s);
     await ev(() => window.__USE_APP.explore.training.leave());
   }
-  for (const [module, { item, steps }] of Object.entries(FREE)) {
-    if (process.env.PART && process.env.PART !== module) continue;
+  for (const [module, { item, steps }] of practice) {
     ok(`${module}: free practice begins`, await begin(module, item, 'practice'), await state());
     if (phone) ok('nothing lies on the stick, and all buttons are large enough', await ev(() => { const st = document.getElementById('stick').getBoundingClientRect(); return [...document.querySelectorAll('#handBar button')].every((b) => { const r = b.getBoundingClientRect(); return r.height >= 40 && r.width >= 40 && (r.bottom <= st.top || r.top >= st.bottom || r.left >= st.right || r.right <= st.left); }); }), (await state()).bar);
     for (const [id, way, field, want] of steps) {
@@ -105,6 +116,4 @@ const ok = (name, cond, info) => { if (!cond) failed += 1; console.log((cond ? '
   }
   ok('no errors', errors.length === 0, errors);
   await browser.close();
-  console.log(failed ? failed + ' failed' : 'all checks passed');
-  process.exit(failed ? 1 : 0);
-})().catch((e) => { console.log('FAIL ' + e.message.slice(0, 400)); process.exit(1); });
+}

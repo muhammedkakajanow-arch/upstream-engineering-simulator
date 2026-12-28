@@ -85,6 +85,15 @@ const MANIFOLD = [
   VALVE(4, 1), VALVE(5, 1), VALVE(6, 1, { stand: [12.12, 0, 6.72] }), VALVE(9, 2),
   { id: 'narrower', model: 'choke_panel', move: 'narrower', how: 'press', deep: 0.017, side: 0, cmd: 'farNarrower', place: 3 }, { id: 'wider', model: 'choke_panel', move: 'wider', how: 'press', deep: 0.017, side: 1, cmd: 'farWider', place: 3 },
 ];
+/** The panel of the test separator on the production platform (1h.7d2): what opens and shuts the well at the left hand, valves above, emergency button at the right.
+ *  A switch with four places is turned straight to one of them. The button that stops everything stays in; to let it out one takes hold of it. */
+const SEPARATOR = [
+  ...['well', 'inlet'].flatMap((n) => ['open', 'shut'].map((k) => ({ id: `${n}_${k}`, move: `${n}_${k}`, how: 'press', deep: 0.017, side: 0, named: true, cmd: (k === 'open' ? 'open' : 'close') + (n === 'well' ? 'Well' : 'Inlet') }))),
+  { id: 'narrower', move: 'narrower', how: 'press', deep: 0.017, side: 1, cmd: 'chokeNarrower' }, { id: 'wider', move: 'wider', how: 'press', deep: 0.017, side: 1, cmd: 'chokeWider' },
+  ...['gas', 'oil', 'water'].map((n) => ({ id: n, move: n, how: 'knob', deep: 0.024, side: 0, control: n, named: true })),
+  { id: 'test', move: 'test', how: 'press', deep: 0.017, side: 1, control: 'test', named: true }, { id: 'reset', move: 'reset', how: 'press', deep: 0.017, side: 1, control: 'reset', named: true },
+  { id: 'stop', move: 'stop', how: 'press', deep: 0.034, side: 1, cmd: 'stop', named: true }, { id: 'release', move: 'stop', how: 'knob', deep: 0.024, side: 1, cmd: 'release', named: true },
+].map((p) => ({ ...p, model: 'separator_panel' }));
 export const HANDS = {
   mudPump: {
     /** One place for every machine of this kind, by the number of the machine: where one begins to work. */
@@ -136,6 +145,9 @@ export const HANDS = {
     ],
     points: MANIFOLD,
   },
+  // at sea; places are counted in the world, like the walker
+  // narrow: how much farther down one looks on a narrow screen; bend: how much farther down with every metre that the head comes nearer; turn: how far the eyes turn to a control on a narrow screen, 1: all the way; aside: the drawing of the vessel, which lies above the switches, goes out of the way of the hand that works
+  separator: { environment: 'offshore', narrow: 0.12, bend: 0.4, turn: 0.95, aside: true, begin: { at: [-88.95, 0, 13.27], yaw: Math.PI, pitch: -0.62 }, near: 1.6, from: [0, 0, -1], square: true, machines: [{ item: 'hs-pf-test-separator', offset: [0, 0, 0] }], points: SEPARATOR },
   shaker: { begin: { at: [-1.3, 2.77, 14.3], yaw: -Math.PI / 2, pitch: -0.8 }, near: 1.4, from: [-1, 0, 0], square: true, machines: [{ item: 'hs-shaker', offset: [0, 0, 0] }], points: SHAKER },
 };
 /** Models that belong to one machine and stand once beside each of them. */
@@ -157,6 +169,7 @@ export function actionOf(point, controls) {
 export function actionsOf(point, controls) {
   const c = point.control && controls.find((x) => x.id === point.control);
   if (c && c.enabled !== false && c.kind === 'stepper') return c.actions.map((a, i) => ({ ...a, sign: i ? '+' : '−' }));
+  if (c && c.enabled !== false && c.kind === 'select') return c.actions.filter((a) => !a.active).map((a) => ({ ...a, sign: a.label, words: true })); // straight to any of its places
   if (c && c.enabled !== false && c.kind === 'lever' && point.turns) { // from the left to the right: one goes straight to each of its places
     const at = c.actions.findIndex((a) => a.active);
     return c.actions.map((a, i) => ({ ...a, sign: a.arg === 0 ? '■' : i < at ? '◀' : '▶' })).filter((a, i) => i !== at);
@@ -171,13 +184,14 @@ export function actionsOf(point, controls) {
 /** The one of them that a hint { cmd, arg } asks for, or the one that leads there; null: none. */
 export function wantedOf(actions, hint) {
   const same = hint ? actions.filter((a) => a.cmd === hint.cmd && !a.idle) : [];
+  if (hint && typeof hint.arg === 'string') return same.find((a) => a.arg === hint.arg) || null;
   if (hint && hint.arg !== undefined && same.length && same[0].arg !== undefined) return same.reduce((best, a) => (Math.abs(a.arg - hint.arg) < Math.abs(best.arg - hint.arg) ? a : best));
   return same[0] || null;
 }
-/** The machine whose controls are nearest to somebody at (x, y, z), or null when nobody could begin there: { module, n, item }. */
-export function machineNear(x, y, z) {
+/** The machine whose controls are nearest to somebody at (x, y, z), or null when nobody could begin there: { module, n, item }. environment: only what stands there. */
+export function machineNear(x, y, z, environment = 'onshore') {
   let best = null;
-  for (const [module, def] of Object.entries(HANDS)) def.machines.forEach(({ item }, n) => {
+  for (const [module, def] of Object.entries(HANDS)) if ((def.environment || 'onshore') === environment) def.machines.forEach(({ item }, n) => {
     const at = beginAt(module, n), d = Math.hypot(x - at.x, z - at.z);
     if (Math.abs(y - at.y) < 1 && d < def.near && (!best || d < best.d)) best = { module, n, item, d };
   });

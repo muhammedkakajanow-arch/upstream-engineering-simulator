@@ -15,6 +15,7 @@ import { createSurroundings } from './buoys.js';
 import { MAX_WAVE } from './waves.js';
 import { createJackup } from './jackup.js';
 import { createCarryBinding } from '../carryBinding.js';
+import { createHandBinding } from '../handBinding.js';
 import { laddersOf } from '../../nav/ladders.js';
 import { doorsOf } from '../../nav/doors.js';
 import { CABIN_ROOM } from '../../nav/cameraDirector.js';
@@ -114,7 +115,7 @@ export function createOffshoreWorld(shell, { files, tracker }) {
   const rig = createJackup(shell, { files, company: company('jackup') }), platform = createPlatform(shell, { files, kits: rig.kits, bridge: true, carrying: createCarryBinding, doors: (o) => createDoorways({ list: doorsOf('platform', PLATFORM_AT), ...o }), company: company('platform') }), wellhead = createWellhead(shell, { files });
   const vessel = createVessel(shell, { files, kits: rig.kits });
   let lifting = null, lesson = null, working = 0, past = false; // working: how many load() have not ended yet; past: the present one goes on without the vessel
-  let moving = null, plant = null, active = null; // the exercise with the whole rig; the one on the separator; the exercise that runs
+  let grips = null, moving = null, plant = null, active = null; // the exercise with the whole rig; the one on the separator; the exercise that runs
   const waiting = [], ready = { crane: () => lesson, jackup: () => moving, separator: () => plant }; // exercises that wait for what they show
   let early = null; // the first state comes before the start
   const wake = () => { for (const w of [...waiting]) if (ready[w.id]()) { waiting.splice(waiting.indexOf(w), 1); w.ok(); } };
@@ -400,8 +401,11 @@ export function createOffshoreWorld(shell, { files, tracker }) {
     },
     crowds: () => [...crowds.values()],
     areas: [], get people() { return aboard(now().people); }, crewAt, get nav() { return now().nav; }, get ladders() { return ladders[now() === rig ? 'jackup' : 'platform']; }, get doors() { return now().doors; }, get loads() { return loads; }, get company() { return now().company; }, get traffic() { return now().traffic; }, get equipment() { return rig.equipment; },
-    /** What the learner can take, carry and use: the control unit of the crane and a radio (../carryBinding.js). */
-    get hands() { return platform.carry; },
+    /** What the learner can take, carry and use: the control unit of the crane and a radio (../carryBinding.js); and the panels of the platform (../handBinding.js). */
+    get hands() {
+      if (!grips && platform.carry && platform.equipment) grips = Object.assign(platform.carry, createHandBinding(platform.equipment));
+      return platform.carry;
+    },
     /** The working crane, for checks and pictures; null while the vessel is not there. */
     get lift() { return lifting; },
     /** The lifting exercise (1g.5b) and the one with the whole rig (1h.3b), the same calls as for the machines of the land rig. */

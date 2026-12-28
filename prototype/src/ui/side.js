@@ -18,7 +18,7 @@ export function createSide(view, label) {
     place(top, bottom, right = null) {
       el.setAttribute('aria-label', label());
       el.style.top = Math.round(top) + 'px';
-      if (right !== null) Object.assign(el.style, { left: 'auto', right: Math.round(innerWidth - right + 10) + 'px' });
+      Object.assign(el.style, right === null ? { left: '', right: '' } : { left: 'auto', right: Math.round(innerWidth - right + 10) + 'px' });
       el.style.maxWidth = Math.max(90, Math.round((bottom - top - 10) * view.w / view.h + 10)) + 'px';
       const r = el.getBoundingClientRect();
       return { l: r.left, r: r.right, t: r.top, b: r.bottom };
