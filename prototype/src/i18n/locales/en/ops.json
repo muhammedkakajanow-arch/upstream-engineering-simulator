@@ -5110,5 +5110,445 @@
     "why": "First let the healthy pump take over, then take the other one off. So the protection does not have to act either."
    }
   }
+ },
+ "power": {
+  "title": "Electric power",
+  "purpose": "Start a second generator, join it to the first one in step, share the load, and bring the light back after a blackout.",
+  "note": "Teaching model (Class C): all readings are shares of the usual ones, and everything goes much faster than on a rig. No real ratings, limits or approved procedures are shown. On a rig only trained electricians and mechanics work here, by approved instructions.",
+  "parts": {
+   "engine": {
+    "name": "Diesel engine",
+    "text": "Burns fuel and turns the generator. The more electricity is taken, the harder it has to work."
+   },
+   "radiator": {
+    "name": "Radiator",
+    "text": "A fan blows air through it and carries the heat of the engine away. Dirt between its ribs keeps the heat inside."
+   },
+   "generator": {
+    "name": "Generator",
+    "text": "Turns with the engine and makes electric current. How fast it turns decides the frequency."
+   },
+   "governor": {
+    "name": "Speed knob",
+    "text": "Tells the engine to push more or less. Alone, it changes the speed. Together with another generator, it moves the load."
+   },
+   "switch": {
+    "name": "Generator switch",
+    "text": "Joins the generator to the busbar and parts it again. A sync check keeps it open while the two are out of step."
+   },
+   "scope": {
+    "name": "Synchroscope",
+    "text": "Its needle shows how the new generator runs beside the busbar. At the top, both are in step. To the right means that the new one is a little faster."
+   },
+   "bar": {
+    "name": "Busbar",
+    "text": "Thick copper bars behind the cabinets. All generators feed them, and the whole rig is fed from them."
+   },
+   "freq_gauge": {
+    "name": "Frequency gauge",
+    "text": "Shows how fast the generators on the busbar turn. It sinks a little when more load is taken."
+   },
+   "load_gauge": {
+    "name": "Load gauges",
+    "text": "One for each generator. They show how much of the load each of them carries."
+   },
+   "heat_gauge": {
+    "name": "Engine temperature",
+    "text": "Rises with the load. When it goes too high, the protection stops the engine."
+   },
+   "drives": {
+    "name": "Drives",
+    "text": "Cabinets with electronics. They make their own frequency for each motor, so its speed can be set smoothly."
+   },
+   "drive_gauge": {
+    "name": "Drive temperature",
+    "text": "The electronics get warm under load. Fans and air conditioners keep them cool."
+   },
+   "leak_gauge": {
+    "name": "Leakage gauge",
+    "text": "Shows whether current finds a way to the steel through wet or worn insulation."
+   },
+   "lights": {
+    "name": "Lights and cabins",
+    "text": "Light, heating and control of the whole rig. They come back first after a blackout."
+   },
+   "battery": {
+    "name": "Battery lamp",
+    "text": "Lights by itself when the busbar is dead, so that nobody stands in the dark."
+   }
+  },
+  "names": {
+   "runA": "Engine 1",
+   "switchA": "Switch 1",
+   "runB": "Engine 2",
+   "switchB": "Switch 2",
+   "trimA": "Speed 1",
+   "trimB": "Speed 2",
+   "pumps": "Mud pumps",
+   "top": "Top drive",
+   "lights": "Lights"
+  },
+  "controls": {
+   "startA": "Start",
+   "stopA": "Stop",
+   "closeA": "Close",
+   "openA": "Open",
+   "startB": "Start",
+   "stopB": "Stop",
+   "closeB": "Close",
+   "openB": "Open",
+   "slowerA": "Speed 1: less",
+   "fasterA": "Speed 1: more",
+   "slowerB": "Speed 2: less",
+   "fasterB": "Speed 2: more",
+   "pumpsDown": "Pumps: slower",
+   "pumpsUp": "Pumps: faster",
+   "topOn": "On",
+   "topOff": "Off",
+   "lightsOn": "On",
+   "lightsOff": "Off"
+  },
+  "readouts": {
+   "freq": {
+    "name": "Frequency",
+    "unit": "%"
+   },
+   "needle": {
+    "name": "Synchroscope"
+   },
+   "stateA": {
+    "name": "Generator 1"
+   },
+   "loadA": {
+    "name": "Load 1",
+    "unit": "%"
+   },
+   "heatA": {
+    "name": "Engine 1",
+    "unit": "%"
+   },
+   "stateB": {
+    "name": "Generator 2"
+   },
+   "loadB": {
+    "name": "Load 2",
+    "unit": "%"
+   },
+   "heatB": {
+    "name": "Engine 2",
+    "unit": "%"
+   },
+   "mud": {
+    "name": "Speed of the pumps",
+    "unit": "%"
+   },
+   "driveHeat": {
+    "name": "Drive temperature",
+    "unit": "%"
+   },
+   "leak": {
+    "name": "Leakage",
+    "unit": "%"
+   }
+  },
+  "states": {
+   "engine": {
+    "on": "running",
+    "off": "stands"
+   },
+   "switch": {
+    "on": "closed",
+    "off": "open"
+   },
+   "consumer": {
+    "on": "on",
+    "off": "off"
+   },
+   "trim": {
+    "-3": "−3",
+    "-2": "−2",
+    "-1": "−1",
+    "0": "0",
+    "1": "+1",
+    "2": "+2",
+    "3": "+3"
+   },
+   "pumps": {
+    "0": "stopped",
+    "1": "slow",
+    "2": "usual",
+    "3": "fast"
+   },
+   "needle": {
+    "off": "no signal",
+    "still": "stands still",
+    "right": "turns slowly",
+    "left": "turns backwards",
+    "fast": "turns too fast"
+   },
+   "state": {
+    "stands": "stands",
+    "runs": "runs without load",
+    "waits": "waits for the needle",
+    "gives": "on the busbar",
+    "tripped": "cut off by protection"
+   }
+  },
+  "lessons": {
+   "works": {
+    "title": "How the power gets to the machines",
+    "intro": "One generator feeds the rig, the second one stands ready. Watch how it starts, comes into step and takes its share.",
+    "outro": "In step first, then close, then share. The drives give way when the generators have no more to give.",
+    "steps": {
+     "engine": {
+      "title": "The engine turns the generator",
+      "text": "The second engine starts and gains speed. Its generator makes voltage now, but it does not feed anything yet."
+     },
+     "bar": {
+      "title": "One bar for everything",
+      "text": "The top drive is switched on. The load rises, the first engine works harder, and the frequency sinks a little."
+     },
+     "drives": {
+      "title": "A drive for each motor",
+      "text": "The pumps go faster, although the frequency of the busbar sinks. The drive makes its own frequency for the motor."
+     },
+     "scope": {
+      "title": "Coming into step",
+      "text": "The second engine is set a little faster. The needle turns slowly to the right: the new generator overtakes the busbar bit by bit."
+     },
+     "join": {
+      "title": "Closing at the top",
+      "text": "The switch closes when the needle is at the top. Now both generators turn as one, and each carries a part."
+     },
+     "share": {
+      "title": "Moving the load",
+      "text": "The first engine is told to push less. The frequency hardly changes, but the load moves to the second one, and then back again."
+     },
+     "lost": {
+      "title": "One is lost",
+      "text": "One generator drops out while everything is running. The drives hold back at once, the pumps get slower, and the light stays on."
+     }
+    }
+   },
+   "join": {
+    "title": "Bring in the second generator",
+    "intro": "The driller needs the pumps at full speed. One generator is not enough for that. Start the second one and join it to the busbar.",
+    "outro": "Both carry the same load, and there is something in reserve again.",
+    "steps": {
+     "engine": {
+      "title": "Start the engine",
+      "text": "Start the second engine and let it gain speed.",
+      "why": "A generator can only join when it turns about as fast as the others."
+     },
+     "pace": {
+      "title": "Set the speed",
+      "text": "Turn the speed knob of the second engine until the needle turns slowly to the right.",
+      "why": "A little faster is right: so the new generator takes load at once. If it were slower, the others would have to pull it along."
+     },
+     "close": {
+      "title": "Close at the top",
+      "text": "Close the switch of the second generator when the needle is at the top.",
+      "why": "At the top, both make the same voltage at the same moment. Anywhere else, closing would be like letting in the clutch with a hard blow."
+     },
+     "share": {
+      "title": "Share the load",
+      "text": "Turn the speed knobs until both load gauges show the same.",
+      "why": "Whoever pushes harder carries more. With the same share, both engines get equally warm and both have a reserve."
+     },
+     "more": {
+      "title": "Now the pumps",
+      "text": "Set the pumps to fast and look at both load gauges.",
+      "why": "More power is there before it is needed. In the wrong order the drives would have had to hold back."
+     }
+    }
+   },
+   "leave": {
+    "title": "Take a generator off",
+    "intro": "The first generator is due for service. The second one can carry the load alone. Take the first one off without anybody noticing.",
+    "outro": "First the load, then the switch, then a little rest, then the engine. Nobody on the rig noticed anything.",
+    "steps": {
+     "shift": {
+      "title": "Take its load away",
+      "text": "Turn the speed knobs until the first generator carries almost nothing.",
+      "why": "A switch that opens under full load gets a hard blow, and the other generator has to take everything at once."
+     },
+     "open": {
+      "title": "Open its switch",
+      "text": "Open the switch of the first generator.",
+      "why": "Hardly any current flows through it now, so nothing jumps. The second one carries on as before."
+     },
+     "cool": {
+      "title": "Let it rest",
+      "text": "Let the first engine run without load until it has cooled down a little.",
+      "why": "Oil and water carry the heat out evenly while it turns. Stopped at once, the heat would stay in the hottest places."
+     },
+     "stop": {
+      "title": "Stop the engine",
+      "text": "Stop the first engine.",
+      "why": "It has cooled evenly and can be handed over for service."
+     }
+    }
+   },
+   "dark": {
+    "title": "After a blackout",
+    "intro": "The busbar is dead. Only the battery lamps are lit, and nothing turns. Bring the rig back step by step.",
+    "outro": "Engine, busbar, light, then one drive after the other. In this order the first generator is never asked for too much.",
+    "steps": {
+     "engine": {
+      "title": "Start an engine",
+      "text": "Start the first engine and let it gain speed.",
+      "why": "It has its own battery for starting, so it does not need the busbar."
+     },
+     "bar": {
+      "title": "Feed the busbar",
+      "text": "Close the switch of this generator.",
+      "why": "The busbar is dead, so there is nothing to be in step with. The first one may close without the needle."
+     },
+     "lights": {
+      "title": "Light first",
+      "text": "Switch on the lights and cabins.",
+      "why": "People have to see what they do, and the control of the machines needs electricity as well."
+     },
+     "mud": {
+      "title": "Then the pumps",
+      "text": "Bring the pumps back step by step to the usual speed.",
+      "why": "Mud that stands still lets the drilled rock sink. Step by step, the engine can follow the growing load."
+     },
+     "top": {
+      "title": "Then the top drive",
+      "text": "Switch on the top drive and watch the load gauge.",
+      "why": "Everything runs again. One generator is nearly fully loaded now, so the second one should follow soon."
+     }
+    }
+   },
+   "practice": {
+    "title": "Try everything",
+    "intro": "One generator feeds the rig, the other one stands ready. Try what engines, switches, knobs and drives do.",
+    "outro": "You have found everything that was on the list."
+   },
+   "drift": {
+    "title": "Something is not right",
+    "intro": "One generator feeds the rig as usual, but something has changed. Find out what, and put it right without a blackout.",
+    "outro": "You have compared the gauges and kept the rig supplied.",
+    "question": "What is wrong here?",
+    "task": "Compare frequency, load, temperatures and leakage. Name the cause before you change anything: the first answer counts.",
+    "after": "Now bring the readings back to normal and keep light and pumps running. Then hand in your work."
+   }
+  },
+  "discover": {
+   "waits": "What does the switch do when the needle is not at the top?",
+   "even": "How do two generators come to carry the same load?",
+   "shifted": "How can the load be moved from one to the other?",
+   "tripBack": "What happens when a generator is only pulled along?",
+   "holds": "What do the drives do when the generators have no more to give?",
+   "goesDark": "What happens when the last generator leaves the busbar?",
+   "firstOn": "What is different when the busbar is dead?",
+   "tripOver": "What happens when one generator has to carry too much?"
+  },
+  "help": {
+   "startA": "Start the first engine.",
+   "stopA": "Stop the first engine.",
+   "closeA": "The needle is near the top. Close the switch of the first generator.",
+   "openA": "Open the switch of the first generator.",
+   "fasterA": "Turn the speed knob of the first engine up by one step.",
+   "slowerA": "Turn the speed knob of the first engine down by one step.",
+   "startB": "Start the second engine.",
+   "stopB": "Stop the second engine.",
+   "closeB": "The needle is near the top. Close the switch of the second generator.",
+   "openB": "Open the switch of the second generator.",
+   "fasterB": "Turn the speed knob of the second engine up by one step.",
+   "slowerB": "Turn the speed knob of the second engine down by one step.",
+   "pumpsUp": "Set the pumps one step faster.",
+   "pumpsDown": "Set the pumps one step slower.",
+   "topOn": "Switch on the top drive.",
+   "topOff": "Switch off the top drive.",
+   "lightsOn": "Switch on the lights.",
+   "speedsUp": "The engine is still changing its speed. Wait a moment.",
+   "needleTurns": "Watch the needle and wait until it comes to the top.",
+   "coolsDown": "The engine is still warm. Give it a little time.",
+   "loadMoves": "The load is still moving. Leave everything as it is."
+  },
+  "reject": {
+   "stillOn": "The generator is still on the busbar. Take its load away and open its switch first.",
+   "noVoltage": "The generator is not up to speed yet, so there is nothing to join.",
+   "tooDifferent": "The needle turns too fast. The sync check does not let the switch close. Bring the speeds closer together.",
+   "tooHot": "The engine is still too hot. Let it cool down first.",
+   "fastest": "The knob is at its upper end.",
+   "slowest": "The knob is at its lower end.",
+   "dark": "The busbar is dead. A generator has to feed it first.",
+   "fullPumps": "The pumps are already set to fast.",
+   "driveHot": "The drive is still too hot. Let it cool down first."
+  },
+  "wrong": {
+   "closeOutOfStep": "The needle was not at the top. The sync check holds the switch back until both are in step.",
+   "closeTooSlow": "The new generator turns more slowly than the busbar. It will be pulled along instead of helping.",
+   "lastOne": "This was the last generator on the busbar. Let another one take over first.",
+   "openUnderLoad": "The generator still carried load. Move the load to the other one first, then open.",
+   "stopHot": "The engine is still hot from its work. Let it run without load for a while, then stop.",
+   "lightsFirst": "First light and control, then the big motors. People have to see what is starting.",
+   "lightsNeeded": "Now people stand in the dark, and the control has no power. The lights stay on during work."
+  },
+  "effects": {
+   "starts": "The engine starts.",
+   "atSpeed": "The engine is up to speed. The synchroscope shows how it runs beside the busbar.",
+   "stops": "The engine runs down.",
+   "waits": "The switch waits until the needle comes to the top.",
+   "givesUp": "The needle did not come to the top in time. The switch stays open.",
+   "joins": "The switch closes in step. Both generators turn as one now.",
+   "firstOn": "The busbar has voltage again. There was nothing to be in step with.",
+   "leaves": "The switch is open. The generator no longer feeds the busbar.",
+   "quicker": "The engine pushes a little more.",
+   "slower": "The engine pushes a little less.",
+   "even": "Both generators carry the same share.",
+   "pulled": "This generator gives nothing any more. The other one pulls it along.",
+   "shifted": "Almost all the load is on the other generator now.",
+   "tripOver": "The protection has cut the generator off because it carried too much.",
+   "tripBack": "The protection has cut the generator off because it was only pulled along.",
+   "tripHot": "The protection has stopped the engine because it got too hot.",
+   "getsHot": "The engine gets too hot.",
+   "goesDark": "Blackout. All motors run down, and only the battery lamps are lit.",
+   "lightsOn": "Lights and cabins have electricity.",
+   "lightsOff": "The lights go out.",
+   "pumpsUp": "The pumps get faster.",
+   "pumpsDown": "The pumps get slower.",
+   "topOn": "The top drive has electricity.",
+   "topOff": "The top drive is switched off.",
+   "holds": "The generators have no more to give. The drives hold back by themselves, and the pumps get slower.",
+   "holdsNoMore": "There is enough power again. The drives no longer hold back.",
+   "sinks": "The frequency sinks too low: the engine cannot keep up with the load.",
+   "steadyAgain": "The frequency is back at its usual place.",
+   "driveGetsHot": "The drive of the pumps gets too hot.",
+   "driveStops": "The drive has switched itself off because it got too hot. The pumps stand still.",
+   "leaks": "The leakage gauge rises: somewhere current finds a way to the steel.",
+   "dryAgain": "The leakage is gone. It came from what has just been switched off."
+  },
+  "faults": {
+   "fuel": {
+    "name": "The first engine gets too little fuel",
+    "explain": "The load is as usual, but the frequency is too low. The engine cannot push as hard as it should, because its fuel filter is clogged."
+   },
+   "cool": {
+    "name": "The radiator of the first engine is blocked",
+    "explain": "Load and frequency are as usual, but the engine gets hotter and hotter. So the heat cannot get out."
+   },
+   "earth": {
+    "name": "The cable of the top drive is wet",
+    "explain": "Only the leakage gauge stands high. When the top drive is switched off, the leakage is gone, so it came from there."
+   },
+   "fan": {
+    "name": "The fan of the pump drive has failed",
+    "explain": "Generators and frequency are as usual. Only the drive is too warm, and it cools down when the pumps run more slowly."
+   }
+  },
+  "criteria": {
+   "normal": {
+    "name": "Usual readings with light and pumps running",
+    "why": "Relieve what is ill: bring in the second generator, slow the pumps, or switch off what leaks."
+   },
+   "kept": {
+    "name": "No blackout and no trip",
+    "why": "Let the healthy part take over first. So the protection does not have to act."
+   }
+  }
  }
 }

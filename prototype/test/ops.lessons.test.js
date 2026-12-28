@@ -133,6 +133,8 @@ describe('guided', () => {
       ['separator', 'stop', [['setGas', 'shut'], 13], 'chokeWider', 'widerWhileHigh'], ['separator', 'stop', [['setOil', 'open'], 9], ['setOil', 'half'], 'oilTooLow'], ['separator', 'stop', [['setWater', 'open'], 20], ['setWater', 'half'], 'waterTooLow'],
       ['export', 'start', ['openSuctionB', 4], 'startB', 'startWithAir'], ['export', 'change', ['widerB', 'widerB', 2], 'startB', 'startAgainstOpen'], ['export', 'change', [], 'shutSuctionA', 'suctionWhileRuns'], ['export', 'change', [], 'stopA', 'flowWillBreak'],
       ['export', 'change', ['startB', 4, 'widerB', 1, 'widerB', 1, 'widerB', 4], 'stopA', 'stopWithOpen'], ['export', 'change', [], 'widerB', 'openBeforeStart'],
+      ['power', 'join', ['startB', 6], 'closeB', 'closeOutOfStep'], ['power', 'join', ['pumpsDown', 'pumpsDown', 'topOff', 'startB', 8.5], 'closeB', 'closeTooSlow'], ['power', 'join', [], 'openA', 'lastOne'], ['power', 'join', [], 'lightsOff', 'lightsNeeded'],
+      ['power', 'leave', [], 'openA', 'openUnderLoad'], ['power', 'leave', ['slowerA', 'slowerA', 'slowerA', 2, 'openA', 1], 'stopA', 'stopHot'], ['power', 'dark', ['startA', 8, 'closeA', 1], 'topOn', 'lightsFirst'],
       ['closing', 'dark', [], 'bankShut', 'shutAway'], ['closing', 'dark', [], 'coverUp', 'coverForNothing'],
       ['manifold', 'swap', [], 'shut5', 'lastWay'], ['manifold', 'swap', [], 'open9', 'mudToFlare'], ['manifold', 'swap', ['open7'], 'open8', 'pastChokes'],
       ['hoist', 'raiseLower', [['lever', 1]], 'releaseBrake', 'releaseLever'], ['hoist', 'raiseLower', ['releaseBrake', ['lever', 1], 2], 'setBrake', 'brakeMoving'], ['hoist', 'raiseLower', ['releaseBrake', ['lever', 1], 18], ['lever', 2], 'fastAtTop'],
@@ -194,6 +196,7 @@ describe('practice', () => {
     closing: ['coverUp', ['setAnnular', 1], 4, ['setPipeRams', 1], 3, ['setBlindRams', 1], 4, ['setAnnular', 0], 40, 'electricOff', 'airOff', 'bankShut', ['setAnnular', -1], 12],
     separator: ['testStart', 3, ['setGas', 'shut'], 25, ['setGas', 'auto'], 20, 'reset', 'openInlet', 30, ['setOil', 'open'], 15, 'reset', ['setOil', 'auto'], 40, ['setWater', 'open'], 30, 'reset', ['setWater', 'auto'], 40, ['setWater', 'shut'], 70, ['setWater', 'auto'], 60, ['setOil', 'shut'], 90, 'closeWell', ['setGas', 'open'], 60],
     export: ['openSuctionB', 5, 'startB', 12, 'openVentB', 5, 'shutVentB', 12, 'startB', 6, 'widerB', 1, 'widerB', 1, 'widerB', 6, ['setMeter', 'compare'], 8, 'stopA', 4, 'narrowerA', 'narrowerA', 'narrowerA', 3, 'shutSuctionB', 12],
+    power: ['startB', 8, 'closeB', 6, 'slowerA', 'slowerA', 'slowerA', 4, 'fasterB', 'fasterB', 8, 'pumpsUp', 5, 'fasterA', 'fasterA', 'fasterA', 1, 'closeA', 13, 'slowerA', 'fasterB', 10, 'openA', 3, 'closeA', 2],
     manifold: ['farNarrower', 4, 'farWider', 40, 'open3', 'open1', 'open2', 3, 'shut5', 'shut4', 3, 'open7', 'open8', 3, 'shut8', 'shut2', 3],
     crane: ['goFast', ['slew', 1], 6, ['slew', 0], 20, 'goSlow', ['slew', -1], 50, ['boom', 1], 14, ['boom', 1], 2.2, ['boom', 0], 1, ['hoist', -1], 28, 'callIn', 7, 'attach', 'sendAway', 7, ['hoist', 1], 4, ['slew', 1], 63, ['hoist', -1], 8, ['hoist', 1], 8, ['boom', -1], 30, ['hoist', -1], 45],
     jackup: ['goFast', ['tow', -1], 12, 'goSlow', ['tow', -1], 16, ['jack', 1], 42, ['jack', 1], 9, 'fill', 9, 'drain', 6, ['jack', -1], 14, ['jack', 1], 20, ['reach', 1], 39],
@@ -302,6 +305,18 @@ const solve = {
       expect(until(t, (v) => v.both, 30)).toBe(true);
       for (let k = 0; k < 3; k++) { ok(t, 'narrowerA'); wait(t, 1); }
       until(t, (v) => v.outAtA === 0); ok(t, 'stopA');
+    }
+    expect(until(t, (v) => v.fine >= 3.5, 60), id).toBe(true); handIn(t);
+  },
+  'power/drift'(t) {
+    const r = read(t), id = r.leak.value > 50 ? 'earth' : r.driveHeat.value > 70 ? 'fan' : r.freq.value < 95 ? 'fuel' : 'cool';
+    if (id === 'cool') expect(r.heatA.value).toBeGreaterThan(85);
+    answer(t, id);
+    if (id === 'earth') ok(t, 'topOff'); else if (id === 'fan') ok(t, 'pumpsDown'); else {
+      ok(t, 'startB'); wait(t, 9);
+      for (let k = 0; k < 6 && t.view.turns === 'fast'; k++) { ok(t, 'slowerB'); wait(t, 5); }
+      expect(until(t, (v) => v.turns === 'right' && v.top12, 60)).toBe(true); ok(t, 'closeB'); wait(t, 3);
+      for (let k = 0; k < 6 && t.view.loadA - t.view.loadB > 10; k++) { ok(t, 'fasterB'); wait(t, 2); }
     }
     expect(until(t, (v) => v.fine >= 3.5, 60), id).toBe(true); handIn(t);
   },
