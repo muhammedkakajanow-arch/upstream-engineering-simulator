@@ -1,0 +1,51 @@
+{
+ "schema": "use.equipment/1",
+ "class": "C (illustrative)",
+ "model": "Centrifugal pump with motor, valves and gauges",
+ "file": "export_pump.glb",
+ "units": "m",
+ "bounds": [[-3.48, 0.0, -6.798], [1.72, 2.435, -5.54]],
+ "places": [
+  {"offset": [0.0, 0.0, 0.0], "replaces": ["far_export_pump_1"], "at": [-0.88, 1.22, -6.17]},
+  {"offset": [0.0, 0.0, -2.7], "replaces": ["far_export_pump_2"], "at": [-0.88, 1.22, -8.87]},
+  {"offset": [0.0, 0.0, -5.4], "replaces": ["far_export_pump_3"], "at": [-0.88, 1.22, -11.57]}
+ ],
+ "moves": {
+  "suction": {"kind": "wheel", "axis": [0.0, 0.0, 1.0], "range": [0.0, 25.1327], "rest": 0.0, "nodes": ["move_suction__Paint_Red"]},
+  "shaft": {"kind": "spin", "axis": [1.0, 0.0, 0.0], "range": null, "rest": 0.0, "nodes": ["move_shaft__Paint_Red", "move_shaft__Paint_White", "move_shaft__Steel_Bare"]},
+  "check": {"kind": "lever", "axis": [0.0, 0.0, 1.0], "range": [0.0, -0.95], "rest": 0.0, "nodes": ["move_check__Paint_Yellow", "move_check__Steel_Bare"]},
+  "outlet": {"kind": "wheel", "axis": [0.0, 0.0, 1.0], "range": [0.0, 25.1327], "rest": 0.0, "nodes": ["move_outlet__Paint_Red"]},
+  "back": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 0.07], "rest": 0.0, "nodes": ["move_back__Paint_Red", "move_back__Steel_Bare"]},
+  "vent": {"kind": "lever", "axis": [0.0, 0.0, 1.0], "range": [0.0, -1.5708], "rest": 0.0, "nodes": ["move_vent__Paint_Red"]},
+  "in": {"kind": "needle", "axis": [0.0, 0.0, 1.0], "range": [0.0, -4.7124], "rest": 0.0, "nodes": ["move_in__Paint_Red"]},
+  "press": {"kind": "needle", "axis": [0.0, 0.0, 1.0], "range": [0.0, -4.7124], "rest": 0.0, "nodes": ["move_press__Paint_Red"]}
+ },
+ "groups": {},
+ "anchors": {
+  "suction": [-2.42, 0.99, -5.78],
+  "outlet": [-2.22, 1.77, -5.78],
+  "vent": [-1.13, 1.16, -5.7],
+  "in": [-1.64, 1.261, -6.2],
+  "press": [-1.36, 1.886, -6.2],
+  "strainer": [-1.9, 1.15, -6.2],
+  "casing": [-1.15, 0.85, -5.82],
+  "motor": [0.85, 1.17, -6.1],
+  "back": [-1.74, 1.86, -6.6],
+  "check": [-1.66, 1.77, -6.15],
+  "bearing": [-0.6, 0.95, -6.2]
+ },
+ "view": {
+  "az": 0.0,
+  "el": 0.35,
+  "dist": 5.2,
+  "target": [-0.9, 1.0, -6.2]
+ },
+ "flow": {
+  "in": [[-2.95, 0.75, -6.2], [-1.45, 0.75, -6.2]],
+  "out": [[-1.15, 1.15, -6.2], [-1.15, 1.55, -6.2], [-2.76, 1.55, -6.2], [-2.76, 2.35, -6.2], [-3.6, 2.35, -6.2]],
+  "back": [[-1.15, 1.36, -6.26], [-1.15, 1.36, -6.6], [-2.71, 1.36, -6.6], [-2.71, 0.75, -6.6], [-2.71, 0.75, -6.2]],
+  "vent": [[-1.15, 1.13, -5.8], [-1.15, 1.13, -5.74], [-1.15, 0.5, -5.74]],
+  "shaft": [0.75, -6.2],
+  "casing": [-1.15, 0.33]
+ }
+}

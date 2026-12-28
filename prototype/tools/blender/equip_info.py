@@ -37,6 +37,10 @@ PLACES = {  # name: [(offset, replaced node groups)]
     'choke_panel': [(HERE, [])],
     'test_separator': [(HERE, ['far_test_separator'])],  # at sea, counted like the platform
     'separator_panel': [(HERE, ['far_separator_panel'])],
+    'export_pump': [((0.0, 0.0, -2.7 * k), [f'far_export_pump_{k + 1}']) for k in range(3)],
+    'pump_post': [((0.0, 0.0, -2.7 * k), [f'far_pump_post_{k + 1}']) for k in range(3)],
+    'meter_skid': [(HERE, ['far_meter_skid'])],
+    'meter_panel': [(HERE, ['far_meter_panel'])],
     'pit_panel': [(HERE, [])],
     'shaker_panel': [(HERE, [])],
     'choke_manifold': [(HERE, ['far_choke'])],

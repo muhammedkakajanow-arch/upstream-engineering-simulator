@@ -4682,5 +4682,433 @@
     "why": "The drift can be stopped in time. The protection is there for the case that nobody does it."
    }
   }
+ },
+ "export": {
+  "title": "Export pumps",
+  "purpose": "Fill a pump, start it against a shut outlet, let it take over from the other one, and check the meters that count the oil.",
+  "note": "Training model (Class C): all readings are shares of the usual one, and everything goes much faster than on a platform. It shows no real pressures, no limits and no approved procedure. On a platform, only trained people work here, by approved procedures.",
+  "parts": {
+   "suction": {
+    "name": "Inlet valve",
+    "text": "Lets the oil from the separators into the pump. While the pump turns, this valve stays wide open."
+   },
+   "strainer": {
+    "name": "Strainer",
+    "text": "A basket that catches dirt before the pump. When it fills up, too little oil gets through."
+   },
+   "in_gauge": {
+    "name": "Inlet gauge",
+    "text": "Shows the pressure in front of the pump. When it sinks, the pump gets too little oil."
+   },
+   "casing": {
+    "name": "Pump",
+    "text": "A wheel with blades throws the oil outwards. That gives it speed and pressure, but only when the casing is full."
+   },
+   "vent": {
+    "name": "Vent",
+    "text": "A small valve at the highest place of the casing. Air leaves here before the pump is started."
+   },
+   "motor": {
+    "name": "Motor",
+    "text": "Turns the pump. The buttons on the stand beside it start and stop it."
+   },
+   "out_gauge": {
+    "name": "Outlet gauge",
+    "text": "Shows how hard the pump pushes. It tells at once whether the pump has gripped the oil."
+   },
+   "heat_gauge": {
+    "name": "Bearing temperature",
+    "text": "The bearings carry the shaft. When one wears out, or the pump turns without oil, it gets warm."
+   },
+   "shake_gauge": {
+    "name": "Vibration",
+    "text": "Shows how strongly the pump shakes. A healthy pump runs quietly."
+   },
+   "back": {
+    "name": "Small line back",
+    "text": "Opens by itself when hardly any oil goes out. So the pump always has enough flow to stay cool."
+   },
+   "check": {
+    "name": "Check valve",
+    "text": "A flap that the oil lifts on its way out. When the pump stops, it falls shut and nothing runs back."
+   },
+   "outlet": {
+    "name": "Outlet valve",
+    "text": "Opens the way into the pipeline to the shore. It is shut at the start and opened slowly."
+   },
+   "line_gauge": {
+    "name": "Pipeline gauge",
+    "text": "Shows the pressure where the long pipeline to the shore begins."
+   },
+   "meters": {
+    "name": "Oil meters",
+    "text": "Two meters side by side count the oil that is sold. One works, the other waits or checks it."
+   },
+   "selector": {
+    "name": "Meter switch",
+    "text": "Sends the oil through the first meter, through the second, or through both one after the other."
+   }
+  },
+  "names": {
+   "suctionA": "Inlet 1",
+   "ventA": "Vent 1",
+   "runA": "Pump 1",
+   "outA": "Outlet 1",
+   "suctionB": "Inlet 2",
+   "ventB": "Vent 2",
+   "runB": "Pump 2",
+   "outB": "Outlet 2",
+   "meter": "Meter"
+  },
+  "controls": {
+   "openSuctionA": "Open",
+   "shutSuctionA": "Shut",
+   "openVentA": "Open",
+   "shutVentA": "Shut",
+   "startA": "Start",
+   "stopA": "Stop",
+   "narrowerA": "Outlet 1: less",
+   "widerA": "Outlet 1: more",
+   "openSuctionB": "Open",
+   "shutSuctionB": "Shut",
+   "openVentB": "Open",
+   "shutVentB": "Shut",
+   "startB": "Start",
+   "stopB": "Stop",
+   "narrowerB": "Outlet 2: less",
+   "widerB": "Outlet 2: more",
+   "setMeter": "Set the meter switch"
+  },
+  "options": {
+   "meter": {
+    "first": "First",
+    "second": "Second",
+    "compare": "Compare"
+   }
+  },
+  "readouts": {
+   "meterA": {
+    "name": "Meter 1",
+    "unit": "%"
+   },
+   "meterB": {
+    "name": "Meter 2",
+    "unit": "%"
+   },
+   "line": {
+    "name": "Pipeline",
+    "unit": "%"
+   },
+   "stateA": {
+    "name": "Pump 1"
+   },
+   "inA": {
+    "name": "Inlet pressure 1",
+    "unit": "%"
+   },
+   "pressA": {
+    "name": "Outlet pressure 1",
+    "unit": "%"
+   },
+   "heatA": {
+    "name": "Bearing 1",
+    "unit": "%"
+   },
+   "shakeA": {
+    "name": "Vibration 1",
+    "unit": "%"
+   },
+   "stateB": {
+    "name": "Pump 2"
+   },
+   "inB": {
+    "name": "Inlet pressure 2",
+    "unit": "%"
+   },
+   "pressB": {
+    "name": "Outlet pressure 2",
+    "unit": "%"
+   },
+   "heatB": {
+    "name": "Bearing 2",
+    "unit": "%"
+   },
+   "shakeB": {
+    "name": "Vibration 2",
+    "unit": "%"
+   }
+  },
+  "states": {
+   "valve": {
+    "on": "open",
+    "off": "shut"
+   },
+   "pump": {
+    "on": "running",
+    "off": "stands"
+   },
+   "out": {
+    "0": "shut",
+    "1": "a little",
+    "2": "half open",
+    "3": "open"
+   },
+   "state": {
+    "empty": "not filled",
+    "ready": "full, stands",
+    "dry": "turns, no grip",
+    "returns": "little flow",
+    "pushes": "pumping",
+    "tripped": "stopped by protection",
+    "backwards": "turns backwards"
+   }
+  },
+  "lessons": {
+   "works": {
+    "title": "How the pumps work",
+    "intro": "The first pump sends oil to the shore. The second one was repaired and is empty. Watch how it is filled and takes over.",
+    "outro": "A pump needs oil in front of it, no air inside, and a way out that opens slowly. The check valve sees to the rest.",
+    "steps": {
+     "fill": {
+      "title": "Oil runs in",
+      "text": "The inlet valve opens and oil runs in by itself. It presses the air together, but the air cannot get out."
+     },
+     "vent": {
+      "title": "Let the air out",
+      "text": "The vent opens and the air leaves. When only oil comes, the pump is full and the vent is shut."
+     },
+     "spin": {
+      "title": "Start against a shut outlet",
+      "text": "The pump turns and the pressure rises, but nothing goes out yet. A little oil runs back through the small line and keeps it cool."
+     },
+     "open": {
+      "title": "Open slowly",
+      "text": "The outlet opens step by step. Two pumps push more than one, but not twice as much: the pipeline resists."
+     },
+     "check": {
+      "title": "One takes over",
+      "text": "The first pump is shut off and stopped. Its check valve is down, and the flow to the shore never stopped."
+     },
+     "meters": {
+      "title": "Two meters, one flow",
+      "text": "Now the same oil runs through both meters, one after the other. Both must show the same."
+     },
+     "guard": {
+      "title": "Without oil",
+      "text": "The inlet is shut on purpose. The inlet gauge falls, the pump shakes, and the protection stops it before it breaks."
+     }
+    }
+   },
+   "start": {
+    "title": "Put a pump into work",
+    "intro": "The second pump comes back from repair and is empty. Fill it, start it, and let it help the first one.",
+    "outro": "Full, tight, turning, and only then open. In this order a pump starts gently.",
+    "steps": {
+     "fill": {
+      "title": "Let the oil in",
+      "text": "Open the inlet valve of the second pump.",
+      "why": "The oil comes from the separators by its own weight. The pump can push, but it cannot pull well."
+     },
+     "vent": {
+      "title": "Let the air out",
+      "text": "Open the vent, wait until only oil comes, and shut it again.",
+      "why": "A wheel full of air throws nothing. The pump would only turn and get hot."
+     },
+     "spin": {
+      "title": "Start it",
+      "text": "Start the pump while its outlet is still shut.",
+      "why": "With the outlet shut, the motor has the least to do. The small line back keeps the pump cool meanwhile."
+     },
+     "open": {
+      "title": "Open the outlet",
+      "text": "Open the outlet valve step by step until it is fully open.",
+      "why": "Opened slowly, the oil in the long pipeline gets time to move. A sudden push would strike like a hammer."
+     },
+     "watch": {
+      "title": "Look at the meter",
+      "text": "Do nothing and watch the meter until it stands still.",
+      "why": "Both pumps push into the same pipeline. The flow grows, but it does not double."
+     }
+    }
+   },
+   "change": {
+    "title": "Change pumps without a break",
+    "intro": "The first pump has worked long enough. Let the second one take over, and never let the flow to the shore stop.",
+    "outro": "First the new pump in, then the old one out. The shore has noticed nothing.",
+    "steps": {
+     "spin": {
+      "title": "Start the second pump",
+      "text": "It is full already. Start it with its outlet shut.",
+      "why": "The first pump goes on working. There is no hurry."
+     },
+     "open": {
+      "title": "Let it push",
+      "text": "Open the outlet of the second pump step by step.",
+      "why": "For a while both push together. That is what makes the change smooth."
+     },
+     "shut": {
+      "title": "Take the first one off",
+      "text": "Shut the outlet of the first pump step by step.",
+      "why": "Watch the meter: it goes back to its usual place, and does not fall below it."
+     },
+     "stop": {
+      "title": "Stop it",
+      "text": "Stop the first pump.",
+      "why": "With the outlet shut, nothing can strike back when it stops."
+     },
+     "watch": {
+      "title": "Look at the flow",
+      "text": "Watch the meter until it stands still.",
+      "why": "One pump does all the work again, and the other one can rest."
+     }
+    }
+   },
+   "trust": {
+    "title": "Can the meter be trusted?",
+    "intro": "The meter shows less than usual. Yet nobody has touched the pumps. Find out whether the oil or the meter is wrong.",
+    "outro": "A reading alone proves nothing. A second meter on the same oil does.",
+    "steps": {
+     "look": {
+      "title": "Look at the other gauges",
+      "text": "Look at the pipeline gauge and at the gauges of the pump. Compare them with the meter.",
+      "why": "They all stand where they always stand. If less oil went out, the pressure in the pipeline would be lower too."
+     },
+     "compare": {
+      "title": "Compare the meters",
+      "text": "Turn the meter switch to compare and wait until both readings stand still.",
+      "why": "The same oil now runs through both, one after the other. They should show the same, but they do not."
+     },
+     "second": {
+      "title": "Use the good one",
+      "text": "Turn the meter switch to the second meter.",
+      "why": "The first meter can be repaired now, and the oil is still counted correctly."
+     }
+    }
+   },
+   "practice": {
+    "title": "Try everything",
+    "intro": "The first pump is working, the second is empty. Try what the pumps, valves and meters do.",
+    "outro": "You have found everything that was on the list."
+   },
+   "drift": {
+    "title": "Something is not right",
+    "intro": "The first pump should send its usual flow to the shore, but something has changed. Find out what, and put it right without stopping the flow.",
+    "outro": "You have compared the gauges and kept the oil flowing.",
+    "question": "What is wrong here?",
+    "task": "Compare both pumps, the pipeline and the meters. Name the cause before you change anything: the first answer counts.",
+    "after": "Now bring the usual flow back with healthy equipment only, and do not let it stop. Then hand in your work."
+   }
+  },
+  "discover": {
+   "noGrip": "What does a pump do that still has air inside?",
+   "tripHot": "And what happens if it goes on like that?",
+   "returns": "Where does the oil go while the outlet is shut?",
+   "both": "How much do two pumps push together?",
+   "checkHolds": "What happens in the pump when it stops with its outlet open?",
+   "breaks": "What happens when no pump pushes any more?",
+   "tripDry": "What happens when a turning pump gets no oil?",
+   "agree": "Do both meters show the same for the same oil?"
+  },
+  "help": {
+   "openSuctionA": "Open the inlet valve of the first pump.",
+   "openVentA": "There is still air in the first pump. Open its vent.",
+   "shutVentA": "Only oil comes now. Shut the vent of the first pump.",
+   "startA": "The first pump is ready. Start it.",
+   "stopA": "Stop the first pump.",
+   "widerA": "Open the outlet of the first pump one step further.",
+   "narrowerA": "Shut the outlet of the first pump by one step.",
+   "openSuctionB": "Open the inlet valve of the second pump.",
+   "openVentB": "There is still air in the second pump. Open its vent.",
+   "shutVentB": "Only oil comes now. Shut the vent of the second pump.",
+   "startB": "The second pump is ready. Start it.",
+   "stopB": "Stop the second pump.",
+   "widerB": "Open the outlet of the second pump one step further.",
+   "narrowerB": "Shut the outlet of the second pump by one step.",
+   "toCompare": "Turn the meter switch to compare.",
+   "toSecond": "Turn the meter switch to the second meter.",
+   "toFirst": "Turn the meter switch to the first meter.",
+   "valveMoves": "The valve is still moving. Wait a moment.",
+   "airLeaves": "Air is still coming out. Wait until only oil comes.",
+   "speedsUp": "The pump is still gaining speed. Watch the outlet gauge.",
+   "coolsDown": "The pump is still too hot. Wait until it has cooled down.",
+   "flowSettles": "The flow is still changing. Leave everything as it is."
+  },
+  "reject": {
+   "suctionShut": "The inlet valve is shut, so the pump would get no oil. It does not start.",
+   "ventOpen": "The vent is still open. Shut it first, or oil sprays out.",
+   "underPressure": "The pump is turning and full of pressure. The vent is opened only while it stands still.",
+   "turnsBack": "The shaft is turning backwards. Shut its outlet first and wait until it stands still.",
+   "tooHot": "The pump is still too hot. Let it cool down first.",
+   "widest": "The outlet valve is fully open.",
+   "alreadyShut": "The outlet valve is shut already."
+  },
+  "wrong": {
+   "startWithAir": "There is still air in the pump. It turns, but it cannot push any oil. Fill and vent it first.",
+   "startAgainstOpen": "The outlet is far open. The motor has to push the whole flow from the first moment. Start against a shut outlet.",
+   "suctionWhileRuns": "The pump is still turning and now gets no oil. Stop it first, then shut the inlet.",
+   "flowWillBreak": "Only this pump sends oil to the shore. If there is time, let the other one take over first.",
+   "stopWithOpen": "The outlet is still open, so the check valve has to catch the flow with a blow. Shut the outlet first, then stop.",
+   "openBeforeStart": "The pump is not turning yet. Start it first against the shut outlet, then open."
+  },
+  "effects": {
+   "suctionOpens": "Oil runs from the separators into the pump.",
+   "suctionShuts": "The inlet is shut. No more oil comes.",
+   "airTrapped": "The oil has pressed the air together at the top. It stays there until the vent is opened.",
+   "ventOpens": "The vent is open.",
+   "ventShuts": "The vent is shut.",
+   "airGone": "Only oil comes out of the vent now. The pump is full.",
+   "starts": "The motor starts.",
+   "stops": "The motor is off, and the pump runs down.",
+   "noGrip": "The wheel turns in air. The outlet gauge hardly moves, and the bearings get warm.",
+   "returns": "Nothing goes out, so the small line back has opened by itself. It keeps the pump cool.",
+   "outWider": "The outlet valve opens a little further.",
+   "outNarrower": "The outlet valve closes a little.",
+   "outShut": "The outlet valve shuts.",
+   "pushes": "The check valve lifts, and the pump pushes oil into the pipeline.",
+   "both": "Both pumps push together. The flow grows, but it does not double, because the pipeline resists more.",
+   "checkHolds": "The check valve has fallen shut. The pipeline is still under pressure, but nothing runs back.",
+   "turnsBack": "Oil runs back through this pump and turns it backwards.",
+   "backStops": "Nothing runs back any more, and the shaft stands still.",
+   "starves": "The inlet gauge falls and the pump rattles: too little oil comes in.",
+   "getsHot": "The bearing gets too hot.",
+   "shakes": "The pump shakes strongly.",
+   "tripDry": "The protection has stopped the pump because no oil came in.",
+   "tripHot": "The protection has stopped the pump because it got too hot.",
+   "breaks": "No more oil goes to the shore. The separators will fill up now.",
+   "flowsAgain": "Oil is flowing to the shore again.",
+   "toFirst": "The oil goes through the first meter. The new way opens before the old one shuts.",
+   "toSecond": "The oil goes through the second meter. The new way opens before the old one shuts.",
+   "compares": "The same oil now goes through both meters, one after the other.",
+   "differ": "The same oil, but two different readings. One of the meters is wrong.",
+   "agree": "Both meters show the same. They can be trusted."
+  },
+  "faults": {
+   "strainer": {
+    "name": "The strainer of the first pump is clogged",
+    "explain": "The inlet gauge of the first pump stands low and the pump shakes, because too little oil gets through. So it also pushes less."
+   },
+   "bearing": {
+    "name": "A bearing of the first pump is worn",
+    "explain": "Flow and pressures are as usual, but the bearing is hot and the pump shakes. So the oil has nothing to do with it."
+   },
+   "check": {
+    "name": "The check valve of the second pump does not shut",
+    "explain": "The second pump stands still and yet turns backwards. Part of the oil runs back through it instead of to the shore."
+   },
+   "meter": {
+    "name": "The first meter shows too little",
+    "explain": "Pumps and pipeline stand as usual. Only the meter shows less, so less oil is counted, not less sent."
+   }
+  },
+  "criteria": {
+   "normal": {
+    "name": "The usual flow with healthy equipment",
+    "why": "Bring the flow back to its usual place, and use only a pump and a meter that are in order."
+   },
+   "kept": {
+    "name": "The flow to the shore never stopped",
+    "why": "First let the healthy pump take over, then take the other one off. So the protection does not have to act either."
+   }
+  }
  }
 }

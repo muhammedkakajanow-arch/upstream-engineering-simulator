@@ -7,6 +7,7 @@ import { contentOf } from '../src/learn/content.js';
 import { LOADS, MARKS, HEIGHTS, EDGE } from '../src/ops/modules/crane.js';
 import { PLACE, STANDING, TARGETS, WAYS, hullOf, legsOf, metersOf } from '../src/ops/modules/jackup.js';
 import { LOCALES } from '../src/i18n/locales/index.js';
+import { EMPTY, STANDS } from '../src/ops/modules/export.js';
 import { seededRng } from '../src/learn/rng.js';
 
 const make = (id, over) => createMachine(moduleById(id).machine, over);
@@ -61,7 +62,7 @@ describe('modules', () => {
     const items = MODULES.flatMap((m) => m.items), offshore = [contentOf('offshore'), ...Object.values(contentOf('offshore').stations)].flatMap((s) => s.hotspots || []);
     for (const [environment, list] of [['onshore', HOTSPOTS], ['offshore', offshore]]) for (const m of modulesOf(environment)) for (const id of m.items) expect(list.some((h) => h.id === id), id).toBe(true);
     expect(modulesOf('onshore').length + modulesOf('offshore').length).toBe(MODULES.length);
-    expect(modulesOf('offshore').map((m) => m.id)).toEqual(['jackup', 'crane', 'separator']);
+    expect(modulesOf('offshore').map((m) => m.id)).toEqual(['jackup', 'crane', 'separator', 'export']);
     expect(new Set(items).size).toBe(items.length);
     expect(moduleFor('hs-mud-pump-2').id).toBe('mudPump');
     expect(moduleFor('hs-bop-accumulator').id).toBe('closing');
@@ -132,6 +133,10 @@ describe('every reason to refuse', () => {
     separator: {
       already: [{}, 'openWell'], held: [{ tripP: true, inletCmd: 0 }, 'openInlet'], widest: [{ choke: 4 }, 'chokeWider'], narrowest: [{ choke: 0 }, 'chokeNarrower'], unknown: [{}, 'setGas', 'slowly'], noFlow: [{ q: 0 }, 'testStart'],
       nothingHeld: [{}, 'reset'], buttonIn: [{ stopped: true, button: true }, 'reset'], causeThere: [{ tripP: true, p: 1.5 }, 'reset'],
+    },
+    export: {
+      already: [{}, 'startA'], unknown: [{}, 'setMeter', 'third'], widest: [{}, 'widerA'], alreadyShut: [{}, 'narrowerB'], suctionShut: [{ B: EMPTY }, 'startB'], ventOpen: [{ B: { ...STANDS, ventCmd: 1, vent: 1 } }, 'startB'], underPressure: [{}, 'openVentA'],
+      turnsBack: [{ fault: 'check', B: { ...STANDS, out: 3, outAt: 3, wide: 1, turn: -0.4 } }, 'startB'], tooHot: [{ B: { ...STANDS, heat: 0.95 } }, 'startB'],
     },
     manifold: { already: [{}, 'open4'], narrowest: [{ handStep: 0 }, 'handNarrower'], widest: [{ farStep: 4 }, 'farWider'] },
     crane: {
