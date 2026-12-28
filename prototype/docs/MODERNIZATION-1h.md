@@ -1169,4 +1169,13 @@ The browser checks ran once before and partly once more after the last correctio
 ![Change of the pumps, by hand](modern-1h/1h7d3-pumps.jpg)
 ![On a phone](modern-1h/1h7d3-phone.jpg)
 
-**Checked.** @CHECKS
+**Checked.** By programs with software graphics, not on a phone.
+
+| Check | Result |
+|---|---|
+| `npm test` | 2072 passed in 66 files |
+| `check_panels.cjs`, export pumps | phone Russian 31, desktop English 28 checks, all passed: both guided changes done with the hands only, the meters, free practice at all three places |
+| The exercise from the screen, whole platform, places, tours, lift, vessel | `check_offshore.cjs` phone 185, desktop 42 checks, all passed |
+| Everything else in a browser | training on phone and desktop 59 each, both environments 33 each, exploring 46, separator by hand 19, choke manifold 27, hands on the pump 23, helper at sea 8, languages at sea 29, start-up 20; all passed |
+| Add-on (the game) | 173 tests passed; it adds 1474.0 kB, nothing of it is in the normal build |
+| Size | web build 44.56 → 46.21 MB, mostly the four models |
