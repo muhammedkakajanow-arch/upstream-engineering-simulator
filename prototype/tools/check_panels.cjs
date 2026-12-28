@@ -15,13 +15,18 @@ const LESSONS = [
   ['manifold', 'hs-choke-manifold', 'swap', ['wider', 'choke_hand', 'valve3', 'valve1', 'valve2', 'valve5', 'valve4', 'valve6'], 2],
   ['separator', 'hs-pf-test-separator', 'start', ['gas', 'inlet_open', 'well_open', 'oil', 'water'], 0],
   ['separator', 'hs-pf-test-separator', 'stop', ['stop', 'release', 'reset', 'inlet_open', 'well_open'], 0],
+  ['export', 'hs-pf-export-pumps', 'start', ['suctionB', 'ventB', 'startB', 'outletB'], 0],
+  ['export', 'hs-pf-export-pumps', 'change', ['startB', 'outletB', 'outletA', 'stopA'], 0],
+  ['export', 'hs-pf-export-pumps', 'trust', ['meter'], 1],
 ].filter((x) => !process.env.PART || process.env.PART === x[0]);
-const AT_SEA = ['separator'];
+const AT_SEA = ['separator', 'export'];
 const FREE = {
   solids: { item: 'hs-hydrocyclones', steps: [['start1', '', 'pump1', true], ['lever1', '+', 'apexStep1', 2], ['start1', '', 'pump1', true], ['stop1', '', 'pump1', false], ['place1'], ['start', '', 'motor', true], ['feed_valve', '', 'feed', false], ['place0'], ['start2', '', 'pump2', true]] },
   tanks: { item: 'hs-mud-tanks', steps: [['stop2', '', 'agitator2', false], ['start2', '', 'agitator2', true], ['pump_start', '', 'pump', true], ['suction2', '', 'suctionOpen2', true], ['place3'], ['equalizer12', '', 'eqOpen12', true], ['place2'], ['suction1', '', 'suctionOpen1', false], ['place3'], ['place0'], ['place4'], ['equalizer23', '', 'eqOpen23', true], ['place1'], ['suction3', '', 'suctionOpen3', true]] },
   // a switch goes straight to the place that is chosen; the button that stops everything stays in until somebody pulls it out
   separator: { item: 'hs-pf-test-separator', steps: [['oil', 'half', 'oilMode', 'half'], ['oil', 'auto', 'oilMode', 'auto'], ['narrower', '', 'chokeStep', 1], ['wider', '', 'chokeStep', 2], ['test', '', 'test', true], ['stop', '', 'button', true], ['release', '', 'button', false], ['well_shut', '', 'wellOpen', false]] },
+  // the same controls stand at both pumps: each works its own
+  export: { item: 'hs-pf-export-pumps', steps: [['outletA', '−', 'outA', 2], ['place1'], ['suctionB', '', 'suctionOpenB', true], ['ventB', '', 'ventOpenB', true], ['ventB', '', 'ventOpenB', false], ['startB', '', 'runB', true], ['stopB', '', 'runB', false], ['place0'], ['outletA', '+', 'outA', 3], ['place2'], ['meter', 'compare', 'meter', 'compare']] },
   shaker: { item: 'hs-shaker', steps: [['screen_fine', '', 'screen', 'fine'], ['start', '', 'motor', true], ['feed', '+', 'feedStep', 1], ['angle', '−', 'tiltStep', 0], ['stop', '', 'motor', false]] },
   // the lever under the cover gives way only when the cover is up; the empty hole of the free practice takes the blind rams
   closing: { item: 'hs-bop-accumulator', steps: [['cover', '', 'cover', false], ['lever_blind', '▶', 'blindRamsLever', 1], ['lever_annular', '▶', 'annularLever', 1], ['electric', '', 'electric', false], ['bank', '', 'bank', false], ['bank', '', 'bank', true], ['lever_blind', '◀', 'blindRamsLever', -1], ['cover', '', 'cover', true]] },

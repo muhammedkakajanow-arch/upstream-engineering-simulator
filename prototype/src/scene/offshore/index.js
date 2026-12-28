@@ -416,7 +416,7 @@ export function createOffshoreWorld(shell, { files, tracker }) {
       load: (models, id = 'crane') => (ready[id]() ? Promise.resolve() : new Promise((ok, no) => { waiting.push({ id, ok, no }); if (!working || (past && id === 'crane')) load(); })).then(() => (ready[id]().load ? ready[id]().load() : null)),
       start(id) { active = ready[id](); if (early) active.set(early); early = null; active.start(id); }, set(state) { if (active) active.set(state); else early = state; }, follow(on) { if (active) active.follow(on); },
       stop() { const was = active; active = early = null; if (was && was.running) { was.stop(); if (was === lesson) lifting.rest(); } },
-      anchor: (id, part) => (active ? active.anchor(part) : null), view: (id, part, of) => (ready[id] && ready[id]() ? ready[id]().view(part, of) : null),
+      anchor: (id, part, of) => (active ? active.anchor(part, of) : null), view: (id, part, of) => (ready[id] && ready[id]() ? ready[id]().view(part, of) : null),
       get running() { return active ? active.running : null; }, get pose() { return moving ? moving.pose : null; },
     },
     showFlow(on) { if (rig.flow) rig.flow.on = Boolean(on); },

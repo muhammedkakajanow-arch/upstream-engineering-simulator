@@ -4,7 +4,7 @@ import { MODULES } from '../src/ops/index.js';
 import { createTraining, tickTraining, trainingView, act } from '../src/ops/training.js';
 import { OPS_VIEWS, FLOWS, blockHeight, blockY, partOf, BLOCK_LOW, BLOCK_HIGH, CRANE_PARTS, JACKUP_PARTS, SEPARATOR_PARTS, EXPORT_PARTS } from '../src/scene/opsBinding.js';
 import { EQUIPMENT } from '../src/scene/equipment.js';
-import { controlForPart, labelParts, loopSnapshot, placeTexts } from '../src/app/training.js';
+import { controlForPart, labelParts, loopSnapshot, placeTexts, readoutsFor } from '../src/app/training.js';
 import { DESK } from '../src/scene/console.js';
 
 const info = Object.fromEntries(EQUIPMENT.map((id) => [id, JSON.parse(readFileSync(new URL(`../public/assets3d/equipment/${id}.json`, import.meta.url), 'utf8'))]));
@@ -96,6 +96,14 @@ describe('lessons on the machines: screen', () => {
     expect(labelParts(v).has(v.focus)).toBe(true);
     const g = trainingView(createTraining(pump, 'bringOnLine', { seed: 1 }));
     for (const c of g.controls) expect(labelParts(g).has(c.part)).toBe(true);
+  });
+  it('keeps two pumps of a kind apart: a tap on the second one works the second one', () => {
+    const module = MODULES.find((m) => m.id === 'export'), all = trainingView(createTraining(module, 'practice', { seed: 1 })), ids = [...labelParts(all).keys()];
+    for (const n of ['A', 'B']) for (const p of ['suction', 'vent', 'motor', 'outlet']) { expect(ids).toContain(`${p}@${n}`); expect(controlForPart(all.controls, `${p}@${n}`).id.endsWith(n), p + n).toBe(true); }
+    expect(controlForPart(all.controls, 'selector').id).toBe('meter');
+    const step = trainingView(createTraining(module, 'start', { seed: 1 })); // about the second pump
+    expect(step).toMatchObject({ focus: 'suction', focusOf: 'B' }); expect([...labelParts(step).keys()].filter((k) => k.endsWith('@A'))).toEqual([]); expect(labelParts(step).has('suction@B')).toBe(true);
+    expect(readoutsFor(all)).toHaveLength(module.readouts.length); expect(readoutsFor(step).map((r) => r.id)).toEqual(['meterA', 'meterB', 'line', 'stateB', 'inB', 'pressB', 'heatB', 'shakeB']);
   });
   it('puts the text of a label where it covers no other marker', () => {
     const q = (x, y, w, o = {}) => ({ x, y, w, focus: false, was: undefined, ...o });

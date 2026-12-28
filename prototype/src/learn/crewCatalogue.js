@@ -68,7 +68,7 @@ export const CREW_PLATFORM = [
   { id: 'pf-crew-control-2', role: 'controlroom', look: 'control2', act: 'wait', place: [11.3, 7.03, -8.05], yaw: 3.14, anim: 'idle', cloth: BLUE },
   { id: 'pf-crew-mechanic', role: 'platmechanic', look: 'platmech', act: 'wrench', place: [-8.3, 7.3, -4.7], yaw: 2.5, anim: 'work', cloth: BLUE },
   { id: 'pf-crew-helper', role: 'roustabout', look: 'helper2', act: 'wait', place: [-7.5, 7, -3.8], yaw: -2.4, anim: 'idle', cloth: ORANGE },
-  { id: 'pf-crew-instrument', role: 'instrument', look: 'instrument', act: 'note', place: [-9.9, 0, -10.2], yaw: 3.14, anim: 'note', cloth: GREY },
+  { id: 'pf-crew-instrument', role: 'instrument', look: 'instrument', act: 'note', place: [-11.4, 0, -10.2], yaw: 3.14, anim: 'note', cloth: GREY },
   { id: 'pf-crew-rigger-1', role: 'slinger', look: 'rigger1', act: 'signal', place: [-1.4, 14, 8.9], yaw: 1.9, anim: 'signal', cloth: ORANGE },
   { id: 'pf-crew-rigger-2', role: 'slinger', look: 'rigger2', act: 'inspect', place: [-4.4, 14, 7.4], yaw: 0.9, anim: 'work', cloth: ORANGE },
   { id: 'pf-crew-boats', role: 'instrument', look: 'boats', act: 'radio', place: [23.9, 0, 12.6], yaw: 0.3, anim: 'idle', cloth: GREEN },

@@ -195,11 +195,11 @@ const changeHelp = (v) => takenHelp(v) || (v.runA ? 'stopA' : null);
 
 const CAUSES = ['strainer', 'bearing', 'check', 'meter'];
 const PAIR = (n) => [
-  { id: 'suction' + n, kind: 'toggle', small: true, on: 'openSuction' + n, off: 'shutSuction' + n, field: 'suctionOpen' + n, words: 'valve', part: 'suction' },
-  { id: 'vent' + n, kind: 'toggle', small: true, on: 'openVent' + n, off: 'shutVent' + n, field: 'ventOpen' + n, words: 'valve', part: 'vent', dot: (v) => (v['ventOpen' + n] ? 'bad' : 'rest') },
-  { id: 'run' + n, kind: 'toggle', small: true, on: 'start' + n, off: 'stop' + n, field: 'run' + n, words: 'pump', part: 'motor', dot: (v) => (v['trip' + n] ? 'bad' : v['run' + n] ? 'good' : 'rest') },
+  { id: 'suction' + n, kind: 'toggle', small: true, on: 'openSuction' + n, off: 'shutSuction' + n, field: 'suctionOpen' + n, words: 'valve', part: 'suction', of: n },
+  { id: 'vent' + n, kind: 'toggle', small: true, on: 'openVent' + n, off: 'shutVent' + n, field: 'ventOpen' + n, words: 'valve', part: 'vent', of: n, dot: (v) => (v['ventOpen' + n] ? 'bad' : 'rest') },
+  { id: 'run' + n, kind: 'toggle', small: true, on: 'start' + n, off: 'stop' + n, field: 'run' + n, words: 'pump', part: 'motor', of: n, dot: (v) => (v['trip' + n] ? 'bad' : v['run' + n] ? 'good' : 'rest') },
 ];
-const OUT = (n) => ({ id: 'out' + n, kind: 'stepper', row: true, down: 'narrower' + n, up: 'wider' + n, field: 'out' + n, words: 'out', part: 'outlet' });
+const OUT = (n) => ({ id: 'out' + n, kind: 'stepper', row: true, down: 'narrower' + n, up: 'wider' + n, field: 'out' + n, words: 'out', part: 'outlet', of: n });
 const POSITIONS = Object.keys(LINES).map((id) => ({ id, arg: id }));
 const fresh = { B: EMPTY };
 
@@ -211,7 +211,7 @@ export const exporting = {
   controls: [...PAIR('A'), ...PAIR('B'), OUT('A'), OUT('B'), { id: 'meter', kind: 'select', tight: true, cmd: 'setMeter', positions: POSITIONS, field: 'meter', part: 'selector' }],
   readouts: [
     { id: 'meterA', field: 'meterA', max: 150 }, { id: 'meterB', field: 'meterB', max: 150 }, { id: 'line', field: 'linePercent', max: 150 },
-    ...PUMPS.flatMap((n) => [{ id: 'state' + n, words: 'state' }, { id: 'in' + n, field: 'in' + n, max: 150 }, { id: 'press' + n, field: 'press' + n, max: 150 }, { id: 'heat' + n, field: 'heat' + n, max: 120 }, { id: 'shake' + n, field: 'shake' + n, max: 120 }]),
+    ...PUMPS.flatMap((n) => [{ id: 'state' + n, words: 'state' }, { id: 'in' + n, field: 'in' + n, max: 150 }, { id: 'press' + n, field: 'press' + n, max: 150 }, { id: 'heat' + n, field: 'heat' + n, max: 120 }, { id: 'shake' + n, field: 'shake' + n, max: 120 }].map((r) => ({ ...r, of: n }))),
   ],
   /**
    * moves   for each pump A | B: suction, vent, outlet, back 0 shut .. 1 open; check 0 shut .. 1 lifted; needles in, press, heat, shake 0..1; button 0 | 1 (runs); lamp_run, lamp_trip, lamp_warn 0 | 1

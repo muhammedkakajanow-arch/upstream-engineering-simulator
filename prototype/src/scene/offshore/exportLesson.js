@@ -16,10 +16,10 @@ export const PART_AT = {
   suction: 'export_pump:suction', strainer: 'export_pump:strainer', in_gauge: 'export_pump:in', casing: 'export_pump:casing', vent: 'export_pump:vent', motor: 'export_pump:motor', out_gauge: 'export_pump:press',
   back: 'export_pump:back', check: 'export_pump:check', outlet: 'export_pump:outlet', heat_gauge: 'pump_post:heat', shake_gauge: 'pump_post:shake', line_gauge: 'meter_panel:line', meters: 'meter_skid:meters', selector: 'meter_panel:selector',
 };
-// cameras, counted like the platform and for the first pump; w, h: m that have to be seen
-const WHOLE = { pos: [-0.4, 4.7, -1.9], target: [-1.1, 0.9, -7.5], w: 5.4, h: 3.1 };
+// cameras, counted like the platform and for the first pump; w, h: m that have to be seen. From these sides there is room below the main deck also as far back as a narrow screen needs
+const WHOLE = { pos: [1.0, 3.1, -3.3], target: [-1.1, 0.95, -7.3], w: 5.2, h: 3.0 };
 const near = (x, y, w, h, up = 1.75, out = 3.1, side = 0.35) => ({ pos: [x + side, y + up, -6.2 + out], target: [x, y, -6.2], w, h, pump: true });
-const PANEL = { pos: [-9.58, 1.9, -9.2], target: [-9.6, 1.02, -10.38], w: 1.0, h: 0.6 }, METERS = { pos: [-9.7, 4.0, -7.4], target: [-9.75, 1.0, -11.9], w: 7.4, h: 2.4 };
+const PANEL = { pos: [-9.58, 1.9, -9.2], target: [-9.6, 1.02, -10.38], w: 1.0, h: 0.6 }, METERS = { pos: [-11.1, 2.8, -6.6], target: [-9.75, 0.9, -11.6], w: 6.6, h: 2.6 };
 const VIEWS = {
   suction: near(-1.9, 0.95, 2.6, 1.6), strainer: near(-1.8, 0.95, 2.2, 1.4), in_gauge: near(-1.6, 1.15, 1.7, 1.1), casing: near(-1.0, 0.95, 2.4, 1.5), vent: near(-1.1, 0.95, 1.7, 1.1), motor: near(-0.2, 0.9, 3.4, 1.7),
   out_gauge: near(-1.6, 1.55, 2.0, 1.2), back: near(-1.9, 1.4, 2.4, 1.5, 2.1, 2.9), check: near(-1.7, 1.45, 2.0, 1.3), outlet: near(-1.8, 1.35, 2.6, 1.7), heat_gauge: { pos: [0.46, 1.95, -4.2], target: [0.45, 1.05, -5.34], w: 0.8, h: 0.6, pump: true },
@@ -92,9 +92,9 @@ export function createExportLesson({ shell, platform }) {
       machines(s, dt);
       if (body) for (const { f, amount } of body.rings) f.set(running ? Math.min(1, amount(s)) : 0, dt);
     },
-    anchor(part) {
+    anchor(part, of) {
       const [model, name] = (PART_AT[part] || ':').split(':'), info = model && equipment.info(model);
-      return info && info.anchors[name] ? world(info.anchors[name], EACH.includes(model) ? pump : 0) : null;
+      return info && info.anchors[name] ? world(info.anchors[name], EACH.includes(model) ? (of ? PUMPS.indexOf(of) : pump) : 0) : null;
     },
     /** of: 'A' | 'B', the pump a step is about. */
     view(part, of) {
