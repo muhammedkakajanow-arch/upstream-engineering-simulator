@@ -1083,3 +1083,42 @@ have done their work. A new test follows the help of every guided lesson of ever
 | Add-on | 173 tests passed; it adds 1474.0 kB; nothing of it in the normal build |
 
 The browser checks ran once before and partly once more after the last correction. Two of them failed in the first round: one still expected the old list on the start page, the other found the missing separator described above. Both passed after that. Not repeated after the correction: people, loads, ladders, geology, training and the panels, all on land. The site stands at the origin, so nothing moves there.
+
+## 22. 1h.7d2 — the test separator by hand
+
+**What was there.** The exercise at the separator (1h.7d) with buttons on the screen. By hand one could work only on land.
+
+**What it is now.** The learner walks up to the panel on the platform and works it.
+
+| Control | What the hand does | What answers |
+|---|---|---|
+| Well, inlet: green and red button each | presses | lamp, oil and gas on their way, drawing |
+| Choke: two buttons | presses | what the well gives |
+| Three valves | takes the knob and turns it straight to *by itself, shut, half* or *open* | stem of the valve in the pipe, levels, pressure |
+| Measurement, reset | presses | lamp, comment |
+| Emergency button | the palm pushes it in, and it stays in. To let it out one takes hold of it and pulls | the well and all valves shut; the reset works only after the button is out |
+
+**Switches with several places.** Until now a switch went one step to the left or to the right. A valve with four places would have passed through *shut* on its way from *by itself* to *half*, and the protection would have answered. The buttons of the hand now name the places, and the knob goes straight there.
+
+**On a narrow screen** the drawing of the vessel lies over the upper part of the panel, where the valves are. It moves to the other side while the left hand works, and stays there until the right hand takes over.
+
+**What was reused.** The one state, the lessons and the texts of 1h.7d; the hands, the grips and the ways to a machine of 1h.4 and 1h.7b. New is that this works at sea as well: places to stand are counted in the world, and only machines of the site one is on offer themselves.
+
+**Not done here**
+
+- Shares of a scale only. No pressures, no set points, no operating procedure. ILLUSTRATIVE (Class C).
+- Export pumps and metering follow in 1h.7d3.
+
+![At the panel, emergency button](modern-1h/1h7d2-panel.jpg)
+![On a phone: emergency button, measurement, valve with named places](modern-1h/1h7d2-phone.jpg)
+
+**Checked.** By programs with software graphics, not on a phone.
+
+| Check | Result |
+|---|---|
+| `npm test` | 2007 passed in 65 files |
+| `check_panels.cjs`, separator | phone Russian 19, desktop English 18 checks, all passed: two guided lessons done with the hands only, free practice |
+| `check_panels.cjs`, the five panels on land, phone Russian | 107 checks, all passed |
+| Everything else in a browser | hands on the pump 45, choke console 40, loads 28, training 59, exploring 46, both environments 33, languages at sea 29, separator, lift and placing from the screen 67; all passed |
+| Add-on (the game) | 173 tests passed; it adds 1474.0 kB, nothing of it is in the normal build |
+| Size | web build 44.55 → 44.56 MB |
