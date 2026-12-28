@@ -135,7 +135,7 @@ jobs:
           if grep -q 'OK (2 tests)' $OUT/instrument.txt; then exit 0; fi
           set +x
           echo '--- the test failed: what logcat says about it (the whole file is in the artifact)'
-          grep -E 'FATAL|Fatal signal|has died|Process .* exited|lowmemorykiller|lmkd|onRenderProcessGone|Render process|am_crash|am_kill|OutOfMemory|E/chromium|F/chromium' $OUT/logcat.txt | tail -80 || true
+          grep -E 'FATAL|Fatal signal|Killing [0-9]+:|has died|Process .* exited|lowmemorykiller|lmkd|onRenderProcessGone|Render process|am_crash|am_kill|OutOfMemory|E/chromium|F/chromium' $OUT/logcat.txt | tail -80 || true
           echo '--- Java stack'
           grep -A 40 -m 1 'FATAL EXCEPTION' $OUT/logcat.txt || true
           echo '--- native stack'
