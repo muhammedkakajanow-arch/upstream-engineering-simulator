@@ -24,7 +24,7 @@ const nav = decodeNavGrid(bytes('models/site_nav.bin'));
 const files = new Map(), file = (n) => { if (!files.has(n)) files.set(n, { ...readGlb(`equipment/${n}.glb`), info: infoOf(n) }); return files.get(n); };
 const packed = inflateSync(readFileSync(ASSETS + PEOPLE[0])), RIG = createRig(readPeople(packed.buffer.slice(packed.byteOffset, packed.byteOffset + packed.byteLength)).jointsOf('player'));
 
-describe.each(['solids', 'tanks', 'shaker'])('hands on the controls: %s', (id) => {
+describe.each(['solids', 'tanks', 'shaker', 'closing'])('hands on the controls: %s', (id) => {
   const module = moduleById(id), DEF = HANDS[id];
   const PARTS = DEF.points.map((p) => {
     const { nodes, rows, info } = file(p.model), own = nodes.filter((n) => n.id === 'move_' + p.move), points = [], m = info.moves[p.move];

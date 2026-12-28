@@ -60,6 +60,7 @@ describe('lessons on the machines: binding', () => {
       expect(names.length, model).toBeGreaterThan(8);
       for (const [, name, many] of names) for (const n of many ? [1, 2, 3].map((k) => name + k) : [name]) expect(info[model].moves[n], `${model} ${n}`).toBeTruthy();
     }
+    for (const n of Object.keys(trainingView(createTraining(MODULES.find((m) => m.id === 'closing'), 'practice')).scene.moves)) if (!/^(annular|ram_)/.test(n)) { expect(info.accumulator.moves[n], n).toBeTruthy(); expect(src, n).toContain(`'${n}'`); } // 1h.7c; the preventers themselves are in the drawing beside it
     for (const n of ['screen_fine', 'screen_coarse']) expect(info.shaker_panel.moves[n], n).toBeTruthy();
     expect(src).toContain("'sp_valve_a'");
     expect(info.standpipe_manifold.moves.sp_valve_a && info.shale_shaker.moves.deck && info.shale_shaker.moves.tilt && info.shale_shaker.moves.feed_gate && info.drawworks.moves.brake).toBeTruthy();
@@ -99,6 +100,8 @@ describe('lessons on the machines: screen', () => {
     expect(placeTexts([q(760, 100, 120)], 800)).toEqual(['left']); // the panel begins at 800
     expect(placeTexts([q(300, 100, 120, { was: 'left' })], 800)).toEqual(['left']); // stays where it was
     expect(placeTexts([q(300, 100, 120, { was: 'left' })], 800, { l: 0, r: 200, t: 60, b: 220 })).toEqual(['right']); // something lies in front on the left
+    expect(placeTexts([q(190, 100, 175, { focus: true })], 390, { l: 285, r: 380, t: 60, b: 220 })).toEqual(['below']); // narrow screen, a drawing on the right
+    expect(placeTexts([q(190, 100, 175)], 390, { l: 285, r: 380, t: 60, b: 220 })).toEqual(['none']);
     expect(placeTexts([q(300, 100, 40), q(330, 100, 400, { focus: true })], 700)[1]).not.toBe('none'); // the part of the step or touched last keeps its text
   });
   it('gives the site a complete snapshot from the loop of a lesson', () => {

@@ -291,7 +291,8 @@
   "round": "Situation {n} of {total}",
   "before": "at the start: {v}",
   "side": {
-   "jackup": "The rig from the side with legs and seabed, and the slots from above. Tap to change the size."
+   "jackup": "The rig from the side with legs and seabed, and the slots from above. Tap to change the size.",
+   "stack": "The preventers cut open: annular preventer, pipe rams, blind rams. Tap to change the size."
   },
   "how": "How do you want to work?",
   "onScreen": "With buttons on the screen",

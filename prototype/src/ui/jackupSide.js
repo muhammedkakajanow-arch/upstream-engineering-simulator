@@ -3,8 +3,8 @@
 // drawing shows both: the rig between seabed and derrick, and the slots from above with the well centre as a
 // cross. To scale with our own scene; ILLUSTRATIVE (Class C). It only shows the state of the exercise.
 import { metersOf, PLACE, TARGETS } from '../ops/modules/jackup.js';
+import { createSide } from './side.js';
 
-const NS = 'http://www.w3.org/2000/svg';
 export const VIEW = { x: -24, top: 96, w: 146, h: 172 }; // m
 const SEA = -20, BED = -70, LEG_TOP = 44.5, PLAN = { x: -7, y: 74, k: 3.4 }; // middle of the slots seen from above, and how much larger they are drawn
 const SLOTS = [0, -3, -6].flatMap((x) => [-3, 0, 3].map((z) => [x, z]));
@@ -19,12 +19,7 @@ export function sideOf({ moves, effects }) {
 }
 
 export function createJackupSide({ label }) {
-  const el = document.createElement('button');
-  el.type = 'button';
-  el.className = 'ops-side';
-  el.setAttribute('aria-expanded', 'false');
-  const make = (name, attrs, parent) => { const e = document.createElementNS(NS, name); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); if (parent) parent.append(e); return e; };
-  const svg = make('svg', { viewBox: `${VIEW.x} ${-VIEW.top} ${VIEW.w} ${VIEW.h}`, 'aria-hidden': 'true' });
+  const { el, svg, make, place } = createSide(VIEW, label);
   const up = make('g', { transform: 'scale(1,-1)' }, svg), box = (g, c, x0, y0, x1, y1) => make('rect', { class: c, x: x0, y: y0, width: x1 - x0, height: y1 - y0 }, g), way = (g, c, d) => make('path', { class: c, d }, g);
   box(up, 'bed', VIEW.x, -76, VIEW.x + VIEW.w, BED);
   // the wellhead platform with its finished wells
@@ -57,20 +52,10 @@ export function createJackupSide({ label }) {
   const dots = SLOTS.map(([x, z]) => make('circle', { cx: x + 3, cy: z, r: 0.95, class: free.includes([x, z].join()) ? 'free' : 'taken' }, plan));
   const cross = make('g', { class: 'cross' }, plan);
   make('path', { d: 'M-1.7,0 H1.7 M0,-1.7 V1.7' }, cross);
-  el.append(svg);
-  el.addEventListener('click', () => { const on = el.getAttribute('aria-expanded') !== 'true'; el.setAttribute('aria-expanded', String(on)); });
   return {
-    el,
-    /** Puts the drawing between two heights of the screen, px, as large as fits; gives back what it covers: { l, r, t, b }. */
-    place(top, bottom) {
-      el.style.top = Math.round(top) + 'px';
-      el.style.maxWidth = Math.max(90, Math.round((bottom - top - 10) * VIEW.w / VIEW.h + 10)) + 'px';
-      const r = el.getBoundingClientRect();
-      return { l: r.left, r: r.right, t: r.top, b: r.bottom };
-    },
+    el, place,
     update(scene) {
       const s = sideOf(scene), at = ([x, y]) => `translate(${x.toFixed(2)},${y.toFixed(2)})`;
-      el.setAttribute('aria-label', label());
       legs.setAttribute('transform', at(s.legs));
       hull.setAttribute('transform', at(s.hull));
       pack.setAttribute('transform', at(s.package));

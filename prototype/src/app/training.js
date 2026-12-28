@@ -10,6 +10,7 @@ import { act, advance, answer, back, createTraining, handIn, replay, sceneOf, ti
 import { createProgress } from '../ops/progress.js';
 import { OPS_VIEWS } from '../scene/opsBinding.js';
 import { createJackupSide } from '../ui/jackupSide.js';
+import { createStackSide } from '../ui/stackSide.js';
 import { HANDS } from '../hands/points.js';
 import { CARRY } from '../hands/carry.js';
 import { createByHand } from './byHand.js';
@@ -33,19 +34,19 @@ export function labelParts(v) {
   return names;
 }
 /**
- * Side of the text of every label: 'right', 'left' or 'none' (only the dot). A text never covers a dot
+ * Side of the text of every label: 'right', 'left', 'below' (only for the part of the step, when the sides have no room) or 'none' (only the dot). A text never covers a dot
  * or another text; the part of the step and the part touched last keep theirs, and a side that still fits is kept, so
  * that labels do not jump while the camera moves.
  */
 export function placeTexts(items, right, cover = null) {
-  const box = (q, side) => (side === 'left' ? { l: q.x - 18 - q.w, r: q.x - 12, t: q.y - 13, b: q.y + 13 } : { l: q.x + 12, r: q.x + 18 + q.w, t: q.y - 13, b: q.y + 13 });
+  const box = (q, side) => (side === 'below' ? { l: q.x - 4 - q.w / 2, r: q.x + 4 + q.w / 2, t: q.y + 13, b: q.y + 41 } : side === 'left' ? { l: q.x - 18 - q.w, r: q.x - 12, t: q.y - 13, b: q.y + 13 } : { l: q.x + 12, r: q.x + 18 + q.w, t: q.y - 13, b: q.y + 13 });
   const hit = (a, b) => a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t;
   const dots = items.map((q) => ({ l: q.x - 9, r: q.x + 9, t: q.y - 9, b: q.y + 9 }));
   const texts = [], out = items.map(() => 'none');
   items.map((q, i) => i).sort((a, b) => Number(items[b].focus) - Number(items[a].focus)).forEach((i) => {
     const q = items[i];
     const inside = (r) => r.l >= 4 && r.r <= right - 4 && !(cover && hit(r, cover)); // cover: something that lies in front of the picture
-    const order = q.was === 'left' ? ['left', 'right'] : ['right', 'left'];
+    const order = [...(q.was === 'left' ? ['left', 'right'] : ['right', 'left']), ...(q.focus ? ['below'] : [])];
     const fits = order.filter((s) => inside(box(q, s)));
     const side = fits.find((s) => { const r = box(q, s); return !texts.some((x) => hit(r, x)) && !dots.some((d, k) => k !== i && hit(r, d)); }) || (q.focus ? fits[0] || 'right' : 'none');
     out[i] = side;
@@ -144,7 +145,7 @@ export function createTrainingUi({ scene, syncButtons, show, hide, hud, toast, a
     if (v.bounds) director.frame(v.bounds, { hint: v.hint, seconds: fly(seconds) }); else director.flyFit(v, fly(seconds));
   }
   /** A drawing beside the 3D picture for what the picture cannot show; a tap makes it larger. */
-  const drawings = { jackup: createJackupSide };
+  const drawings = { jackup: createJackupSide, stack: createStackSide };
   function drawSide(kind) {
     if (R.side) { R.side.el.remove(); R.side = null; }
     if (!kind) return;
@@ -358,7 +359,8 @@ export function createTrainingUi({ scene, syncButtons, show, hide, hud, toast, a
     const right = wide && sheet.left > width * 0.3 ? sheet.left : width;
     const bottom = Math.min(wide ? height : sheet.top, dock.height ? dock.top : height);
     const boxOf = (id) => { const b = $(id).getBoundingClientRect(); return b.width ? { l: b.left, t: b.top, r: b.right, b: b.bottom } : null; };
-    const cover = R.side ? R.side.place(top + 4, bottom - 8) : R.foot ? boxOf('handBar') : null, text = R.foot ? boxOf('taskHud') : null;
+    const text = R.foot ? boxOf('taskHud') : null, talk = R.foot ? null : boxOf('xTalk'), edge = talk && talk.b > top && talk.l < right ? talk.l + 2 : right; // on a narrow screen the microphone has a place of its own below the bar
+    const cover = R.side ? R.side.place((text && text.r > edge - 170 ? text.b + 2 : top) + 4, bottom - 8, OPS_VIEWS[v.module].sideRight ? edge : null) : R.foot ? boxOf('handBar') : null;
     const under = (x, y) => [cover, text].some((q) => q && x > q.l - 10 && x < q.r + 10 && y > q.t - 10 && y < q.b + 10);
     const items = ids.map((x, i) => {
       const [id, c] = x, p = R.out[i];
@@ -382,6 +384,7 @@ export function createTrainingUi({ scene, syncButtons, show, hide, hud, toast, a
       el.side = sides[i];
       el.classList.toggle('bare', sides[i] === 'none');
       el.classList.toggle('left', sides[i] === 'left');
+      el.classList.toggle('below', sides[i] === 'below');
       el.classList.toggle('focus', q.id === focus);
       el.classList.toggle('works', R.foot || Boolean(q.c));
       el.style.transform = `translate(${q.x.toFixed(1)}px,${q.y.toFixed(1)}px)`;

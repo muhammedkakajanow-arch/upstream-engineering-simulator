@@ -2652,6 +2652,357 @@
    }
   }
  },
+ "closing": {
+  "title": "Control unit of the preventers",
+  "purpose": "Keep energy ready before it is needed: a unit that can close the preventers even when no pump runs.",
+  "note": "Training model (Class C): the store is a share of a full one and all times are illustrative. It shows no pressures, no required reserve and no well control procedure. Real units are checked and operated only by trained people and by approved procedures.",
+  "parts": {
+   "bottles": {
+    "name": "Accumulator bottles",
+    "text": "Each bottle holds gas behind a rubber wall. Fluid that is pumped in squeezes the gas together, and the gas pushes it out again when a preventer has to move."
+   },
+   "bank": {
+    "name": "Valve of the bottles",
+    "text": "Connects the bottles with the levers. When it is shut, the bottles may be full, but nothing of it reaches the preventers."
+   },
+   "pumps": {
+    "name": "Pumps of the unit",
+    "text": "Push fluid from the tank into the bottles. They start by themselves when the store sinks, and stop when it is full."
+   },
+   "electric": {
+    "name": "Switch of the electric pump",
+    "text": "On automatic, the pump starts and stops by itself. Switched off, it never comes to help."
+   },
+   "air": {
+    "name": "Switch of the air pump",
+    "text": "This pump runs on compressed air, so it can still work when the electric power is gone. It is slower."
+   },
+   "tank": {
+    "name": "Fluid tank",
+    "text": "Holds the hydraulic fluid without pressure. What the preventers push out when they move comes back here."
+   },
+   "panel": {
+    "name": "Valve panel",
+    "text": "Three levers send the fluid to the preventers. Above them are the gauges and the lamps."
+   },
+   "gauge_store": {
+    "name": "Gauge of the store",
+    "text": "Shows how much is ready at the levers. It falls with every movement and rises when the pumps run."
+   },
+   "gauge_annular": {
+    "name": "Gauge of the annular preventer",
+    "text": "Shows how hard the fluid holds the annular preventer closed."
+   },
+   "gauge_rams": {
+    "name": "Gauge of the rams",
+    "text": "Shows how hard the fluid holds the rams closed."
+   },
+   "lever_annular": {
+    "name": "Lever of the annular preventer",
+    "text": "At one end it sends fluid to close, at the other end to open. In the middle it shuts the fluid off."
+   },
+   "lever_pipe": {
+    "name": "Lever of the pipe rams",
+    "text": "Works the pipe rams. It belongs at the end of its way, never in the middle."
+   },
+   "lever_blind": {
+    "name": "Lever of the blind rams",
+    "text": "Works the rams without cutouts. A cover protects it, because pipe in the stack would be crushed."
+   },
+   "cover": {
+    "name": "Cover of the blind ram lever",
+    "text": "Has to be lifted first. So nobody moves this lever by accident or mistakes it for the one beside it."
+   },
+   "lamps": {
+    "name": "Lamps of the preventers",
+    "text": "Green means fully open, red means fully closed. While neither is lit, the element is still on its way or has stopped halfway."
+   }
+  },
+  "names": {
+   "annular": "Annular preventer",
+   "pipeRams": "Pipe rams",
+   "blindRams": "Blind rams",
+   "cover": "Cover of the blind rams",
+   "electric": "Electric pump",
+   "air": "Air pump",
+   "bank": "Valve of the bottles"
+  },
+  "controls": {
+   "setAnnular": "Turn the lever of the annular preventer",
+   "setPipeRams": "Turn the lever of the pipe rams",
+   "setBlindRams": "Turn the lever of the blind rams",
+   "coverUp": "Lift the cover",
+   "coverDown": "Lower the cover",
+   "electricAuto": "Set to automatic",
+   "electricOff": "Switch off",
+   "airAuto": "Set to automatic",
+   "airOff": "Switch off",
+   "bankOpen": "Open",
+   "bankShut": "Shut"
+  },
+  "options": {
+   "annular": {
+    "open": "Open",
+    "middle": "Middle",
+    "close": "Close"
+   },
+   "pipeRams": {
+    "open": "Open",
+    "middle": "Middle",
+    "close": "Close"
+   },
+   "blindRams": {
+    "open": "Open",
+    "middle": "Middle",
+    "close": "Close"
+   }
+  },
+  "readouts": {
+   "store": {
+    "name": "Store",
+    "unit": "%"
+   },
+   "pumps": {
+    "name": "Pumps"
+   },
+   "annular": {
+    "name": "Annular preventer"
+   },
+   "pipeRams": {
+    "name": "Pipe rams"
+   },
+   "blindRams": {
+    "name": "Blind rams"
+   }
+  },
+  "states": {
+   "element": {
+    "open": "open",
+    "closed": "closed",
+    "moving": "moving",
+    "halfway": "halfway"
+   },
+   "pumps": {
+    "run": "running",
+    "wait": "waiting",
+    "off": "switched off"
+   },
+   "cover": {
+    "on": "down",
+    "off": "lifted"
+   },
+   "auto": {
+    "on": "automatic",
+    "off": "off"
+   },
+   "valve": {
+    "on": "open",
+    "off": "shut"
+   }
+  },
+  "discover": {
+   "annularShut": "Which element takes the most out of the store?",
+   "pipeShut": "How much does it take to close the pipe rams?",
+   "blindShut": "How do you get to the lever that is under a cover?",
+   "pumpStarts": "What does the electric pump do when the store sinks?",
+   "airHelps": "When does the air pump come to help?",
+   "pumpsStop": "When do the pumps stop by themselves?",
+   "middle": "What happens to an element when its lever stands in the middle?",
+   "tooWeak": "What happens when an element has to move and the store is used up?",
+   "bottlesShut": "What is left when the bottles are shut off?"
+  },
+  "help": {
+   "bankOpen": "The valve of the bottles is shut. Open it.",
+   "electricAuto": "The electric pump is off. Set it to automatic.",
+   "airAuto": "The air pump is off. Set it to automatic.",
+   "electricOff": "Switch the electric pump off.",
+   "airOff": "Switch the air pump off too.",
+   "storeRises": "The pumps are filling the bottles. Watch the gauge of the store.",
+   "evens": "The bottles and the lines are coming to the same level. Watch the gauge of the store.",
+   "moves": "The element is on its way. Wait for its lamp.",
+   "coverDown": "The lever of the blind rams is unprotected. Lower its cover.",
+   "annularOpen": "Set the lever of the annular preventer to open, all the way.",
+   "annularShut": "Set the lever of the annular preventer to close, all the way.",
+   "pipeOpen": "Set the lever of the pipe rams to open, all the way.",
+   "pipeShut": "Set the lever of the pipe rams to close, all the way.",
+   "blindOpen": "Set the lever of the blind rams to open, all the way.",
+   "blindShut": "Set the lever of the blind rams to close, all the way."
+  },
+  "reject": {
+   "covered": "This lever is under a cover. Lift the cover first.",
+   "blindOnPipe": "Pipe is in the stack. Blind rams have no cutouts and would crush it. Rams that are built to cut pipe are a different kind: shear rams.",
+   "leverInWay": "The cover does not go down over this lever. Set the lever to open first."
+  },
+  "wrong": {
+   "shutAway": "Now the bottles are cut off. The pumps fill only the lines, and that is hardly enough for one movement.",
+   "coverForNothing": "Pipe is in the stack, so this lever is not needed. Leave it covered: that is what the cover is for."
+  },
+  "effects": {
+   "annularGoes": "The fluid is on its way to the annular preventer. Watch the gauge of the store fall.",
+   "annularShut": "The annular preventer is closed. It took more out of the store than any other element.",
+   "annularBack": "The fluid now pushes the annular preventer open. That takes just as much out of the store.",
+   "annularOpen": "The annular preventer is open again.",
+   "pipeGoes": "The fluid is pushing the pipe rams together.",
+   "pipeShut": "The pipe rams are closed. They took much less out of the store than the annular preventer.",
+   "pipeBack": "The fluid is pushing the pipe rams apart.",
+   "pipeOpen": "The pipe rams are open again.",
+   "blindGoes": "The fluid is pushing the blind rams together.",
+   "blindShut": "The blind rams are closed. Nothing may be in the stack for this.",
+   "blindBack": "The fluid is pushing the blind rams apart.",
+   "blindOpen": "The blind rams are open again.",
+   "middle": "The lever stands in the middle. The fluid is shut off, so the element stays where it is and nothing holds it there.",
+   "tooWeak": "The store is used up. The element has stopped halfway and seals nothing.",
+   "pumpStarts": "The store has sunk, and the electric pump has started by itself.",
+   "airHelps": "The store has sunk further. The air pump has started too.",
+   "pumpsStop": "The store is full. The pumps have stopped by themselves and wait.",
+   "electricOn": "The electric pump is on automatic. It runs when it is needed.",
+   "airOn": "The air pump is on automatic. It runs when it is needed.",
+   "oneOff": "One pump is off. The other one has to do the work alone.",
+   "pumpsOff": "Both pumps are off. What is in the bottles now is all there is.",
+   "bottlesShut": "The bottles are shut off. Only the lines still hold a little fluid.",
+   "bottlesOpen": "The bottles are connected again.",
+   "coverUp": "The cover is up. Now the lever of the blind rams can be moved.",
+   "coverDown": "The cover is down. Nobody moves this lever by accident now."
+  },
+  "faults": {
+   "pumpsOff": {
+    "name": "The pumps are switched off",
+    "explain": "The store is low, and yet no pump starts. Both switches are off. The unit would still close something once, but nothing would fill it up again."
+   },
+   "bottlesShut": {
+    "name": "The bottles are shut off",
+    "explain": "The gauge shows a full store, but it only sees the lines. The valve of the bottles is shut, so almost nothing stands behind this number."
+   },
+   "leverMiddle": {
+    "name": "A lever stands in the middle",
+    "explain": "The store and the pumps are fine. But one lever is not at the end of its way, so the fluid to its element is shut off and nothing holds it."
+   },
+   "leaks": {
+    "name": "Fluid is leaking away",
+    "explain": "No element moves, and yet the store sinks and the pumps start again and again. So fluid is getting lost somewhere. That is a job for the mechanic: report it."
+   }
+  },
+  "criteria": {
+   "ready": {
+    "name": "The unit is ready",
+    "why": "Bottles open, both pumps on automatic, all levers all the way at open, the cover down and the store full. A leak cannot be cured with the levers, only reported."
+   },
+   "quiet": {
+    "name": "No preventer was closed",
+    "why": "This was a check. A preventer that closes without need can damage what is in the stack."
+   }
+  },
+  "lessons": {
+   "works": {
+    "title": "Energy in bottles",
+    "intro": "See how the unit stores energy and what a preventer takes out of it.",
+    "outro": "The unit works beforehand, so that nobody has to wait for a pump later.",
+    "steps": {
+     "store": {
+      "title": "Filling the bottles",
+      "text": "The pumps push fluid into the bottles. Inside, gas is squeezed together like a spring. When the store is full, the pumps stop by themselves."
+     },
+     "lever": {
+      "title": "One turn of a lever",
+      "text": "The lever goes through the middle to close. The squeezed gas pushes the fluid to the annular preventer, and the rubber ring closes. The gauge of the store falls."
+     },
+     "refill": {
+      "title": "The store fills up again",
+      "text": "The pumps notice that the store has sunk and fill it up. Opening takes fluid as well, so they start once more."
+     },
+     "dark": {
+      "title": "Without any pump",
+      "text": "Now both pumps are off, as in a power failure. The preventers still close, because the energy is already in the bottles. But nothing comes back."
+     },
+     "cover": {
+      "title": "The lever under the cover",
+      "text": "The blind rams would crush pipe in the stack. So their lever has a cover. It is lifted here only to show you what is under it."
+     },
+     "ready": {
+      "title": "Ready for the case of need",
+      "text": "Bottles open, pumps on automatic, every lever at the end of its way, the cover down and the store full. This is how the unit should always stand."
+     }
+    }
+   },
+   "ready": {
+    "title": "Make the unit ready",
+    "intro": "After a repair the unit stands anyhow. Bring it to the state in which it can help at any moment.",
+    "outro": "The unit is ready. It now looks after its store by itself.",
+    "steps": {
+     "bottles": {
+      "title": "Connect the bottles",
+      "text": "Open the valve of the bottles at the right side of the panel. Watch the gauge of the store.",
+      "why": "Now the gauge shows what is really there. With the valve shut it sees only the lines, and those hold hardly anything."
+     },
+     "pumps": {
+      "title": "Wake up the pumps",
+      "text": "Set both pumps to automatic. They will start by themselves, because the store is low.",
+      "why": "On automatic nobody has to think of the pumps. Two kinds of drive mean that one failure does not stop both."
+     },
+     "levers": {
+      "title": "Look at the levers",
+      "text": "One of the three levers stands in the middle. Set it to open, all the way.",
+      "why": "In the middle the fluid is shut off, and nothing holds the element. At the end of its way the lever keeps it open for certain."
+     },
+     "cover": {
+      "title": "Protect the blind rams",
+      "text": "The cover over the lever of the blind rams is up. Lower it.",
+      "why": "Three equal levers side by side are easy to mix up. The cover makes you stop and think before you touch this one."
+     },
+     "full": {
+      "title": "Wait for a full store",
+      "text": "Watch the gauge until the store is full and the pumps stop.",
+      "why": "The pumps stopped by themselves. If they started again although nothing moves, fluid would be leaking somewhere."
+     }
+    }
+   },
+   "dark": {
+    "title": "Close without a pump",
+    "intro": "The pumps fail. See how far the store alone will go. Drill pipe is in the stack.",
+    "outro": "The store was enough for two elements. That is why it has to be full before it is needed.",
+    "steps": {
+     "off": {
+      "title": "Take the pumps away",
+      "text": "Switch off both pumps. This stands for a power failure in the exercise.",
+      "why": "The gauge stays where it was. The energy is in the bottles, not in the pumps."
+     },
+     "annular": {
+      "title": "Close the annular preventer",
+      "text": "Set its lever to close, all the way. Watch the gauge of the store and the lamp.",
+      "why": "The annular preventer moves the most fluid, so the gauge fell a long way."
+     },
+     "rams": {
+      "title": "Close the pipe rams",
+      "text": "Now set the lever of the pipe rams to close. Compare how much the gauge falls this time.",
+      "why": "The rams need much less. What remains now is all there is until a pump runs again."
+     },
+     "back": {
+      "title": "The power is back",
+      "text": "Set both pumps to automatic again and let the store rise.",
+      "why": "Pumps first, levers second. Opening also takes fluid, and without the pumps it would have used up the rest."
+     },
+     "open": {
+      "title": "Leave it ready",
+      "text": "Open both elements and wait until the store is full again.",
+      "why": "The exercise ends only when the unit could do the same once more."
+     }
+    }
+   },
+   "practice": {
+    "title": "Try everything",
+    "intro": "There is no pipe in the stack now, so all three elements may move. Try them, and see how the store and the pumps answer.",
+    "outro": "You have found everything on the list."
+   },
+   "check": {
+    "title": "Is the unit ready?",
+    "intro": "You take over the shift. Check the unit and find out why it is not ready.",
+    "outro": "Compare your result with the list.",
+    "task": "Watch the gauge, the lamps, the switches and the levers for a while. Name the reason before you change anything: the first answer counts.",
+    "question": "Why is the unit not ready?",
+    "after": "Now put right what can be put right at the panel, and hand in. If fluid is leaking, naming it is enough: the mechanic will take over."
+   }
+  }
+ },
  "cabin": {
   "title": "Driller's console",
   "purpose": "Run pumps, block and rotation from one place and see how they depend on each other.",

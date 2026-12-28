@@ -48,6 +48,11 @@ export function createMachineDrive(equipment) {
           case 'cone_panel': for (const n of ['1', '2']) { put('head' + n, moveValue(m['head' + n], 0.66 * spin.clean)); put('lamp' + n, cleans ? 1 : 0); } put('lamp_plug', 0); break;
           case 'centrifuge': put('bowl', spin.bowl); put('feed_valve', moveValue(m.feed_valve, spin.clean)); break;
           case 'bowl_panel': put('speed', moveValue(m.speed, 0.8 * spin.clean)); put('load', moveValue(m.load, 0.36 * spin.clean)); put('lamp_bowl', spin.clean > 0.9 ? 1 : 0); put('lamp_feed', cleans && spin.clean > 0.9 ? 1 : 0); put('lamp_fault', 0); break;
+          case 'accumulator': // ready: bottles open, pumps waiting, everything open, the cover down
+            for (const n of ['annular', 'pipe', 'blind']) { put('lever_' + n, m['lever_' + n].range[0]); put(`lamp_${n}_open`, 1); put(`lamp_${n}_shut`, 0); }
+            for (const n of ['bank', 'electric', 'air', 'store']) put(n, m[n].range[1]);
+            for (const n of ['on_annular', 'on_rams', 'cover', 'lamp_run', 'lamp_air']) put(n, 0);
+            break;
           case 'pit_panel':
             for (const n of ['1', '2', '3']) { put('level' + n, moveValue(m['level' + n], 0.5 + ((view.pitBbl || 400) - 400) / 12)); put('lamp' + n, 1); }
             put('flow', moveValue(m.flow, (view.spm || 0) / PARAMS.spmMax)); put('lamp_pump', view.pumpOn ? 1 : 0); put('lamp_air', 0);

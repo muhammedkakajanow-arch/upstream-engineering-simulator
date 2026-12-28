@@ -70,6 +70,13 @@ const SHAKER = [
   { id: 'feed', move: 'feed', how: 'knob', deep: 0.024, side: 1, control: 'feed' }, { id: 'angle', move: 'angle', how: 'knob', deep: 0.024, side: 1, control: 'tilt' },
   ...['fine', 'coarse'].map((k) => ({ id: 'screen_' + k, move: 'screen_' + k, how: 'pull', bar: [0, 0, 1], tip: [0, 0.565, 0.42], side: 0, cmd: k === 'fine' ? 'fitFine' : 'fitCoarse', pitch: -0.95, stand: [-1.3, 2.77, 13.75] })),
 ].map((p) => ({ ...p, model: 'shaker_panel' }));
+/** The control unit of the preventers (1h.7c): three levers side by side, the last one under a hood; the switches of the pumps a step to the left, the valve of the bottles a step to the right. */
+const CLOSING = [
+  ...['annular', 'pipe', 'blind'].map((n) => ({ id: 'lever_' + n, move: 'lever_' + n, how: 'lever', tip: [0, 0.15, 0.06], side: 1, control: n === 'annular' ? n : n + 'Rams', turns: true, ...(n === 'blind' && { behind: 'coverOpen', opener: 'cover' }) })),
+  { id: 'cover', move: 'cover', how: 'flap', tip: [0, -0.311, 0.046], bar: [1, 0, 0], side: 1, control: 'cover' },
+  ...['electric', 'air'].map((n) => ({ id: n, move: n, how: 'lever', tip: [0, 0, 0.034], bar: [0, 1, 0], side: 0, control: n, named: true, stand: [12.62, 0, -8.74] })),
+  { id: 'bank', move: 'bank', how: 'lever', tip: [0, 0.135, 0.006], side: 1, control: 'bank', named: true, stand: [13.3, 0, -8.74] },
+].map((p) => ({ ...p, model: 'accumulator' }));
 export const HANDS = {
   mudPump: {
     /** One place for every machine of this kind, by the number of the machine: where one begins to work. */
@@ -112,6 +119,7 @@ export const HANDS = {
     ],
     points: [...PITS, ...TANK_VALVES],
   },
+  closing: { begin: { at: [12.95, 0, -8.74], yaw: 0, pitch: -0.42 }, near: 1.6, from: [0, 0, 1], square: true, machines: [{ item: 'hs-bop-accumulator', offset: [0, 0, 0] }], points: CLOSING },
   shaker: { begin: { at: [-1.3, 2.77, 14.3], yaw: -Math.PI / 2, pitch: -0.8 }, near: 1.4, from: [-1, 0, 0], square: true, machines: [{ item: 'hs-shaker', offset: [0, 0, 0] }], points: SHAKER },
 };
 /** Models that belong to one machine and stand once beside each of them. */
@@ -133,6 +141,10 @@ export function actionOf(point, controls) {
 export function actionsOf(point, controls) {
   const c = point.control && controls.find((x) => x.id === point.control);
   if (c && c.enabled !== false && c.kind === 'stepper') return c.actions.map((a, i) => ({ ...a, sign: i ? '+' : '−' }));
+  if (c && c.enabled !== false && c.kind === 'lever' && point.turns) { // from the left to the right: one goes straight to each of its places
+    const at = c.actions.findIndex((a) => a.active);
+    return c.actions.map((a, i) => ({ ...a, sign: a.arg === 0 ? '■' : i < at ? '◀' : '▶' })).filter((a, i) => i !== at);
+  }
   if (c && c.enabled !== false && c.kind === 'lever') {
     const at = c.actions.findIndex((a) => a.active), zero = c.actions.findIndex((a) => a.arg === 0);
     return [[at - 1, '▼'], [at === zero ? -1 : zero, '■'], [at + 1, '▲']].filter(([i], k, all) => c.actions[i] && all.findIndex(([j]) => j === i) === k).map(([i, sign]) => ({ ...c.actions[i], sign: i === zero ? '■' : sign })).sort((a, b) => a.arg - b.arg);

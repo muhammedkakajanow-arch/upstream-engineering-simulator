@@ -337,6 +337,15 @@ export function createOpsView({ parent, equipment, setStage, desk = () => null }
       for (const n of ['lamp_bowl', 'lamp_feed', 'lamp_fault']) part(panel, n, m[n]);
       run.solids.set(fx, dt);
     }
+    if (run.module === 'closing') {
+      const p = place('accumulator'), move = (name, to, perSecond) => part(p, name, run.at[name] = glide(run.at[name], to, dt, perSecond));
+      for (const n of ['lever_annular', 'lever_pipe', 'lever_blind']) move(n, m[n], 1.8);
+      for (const n of ['electric', 'air']) move(n, m[n], 3.5);
+      move('cover', m.cover, 1.5);
+      move('bank', m.bank, 1.6);
+      for (const n of ['store', 'on_annular', 'on_rams']) part(p, n, run.at[n] = ease(run.at[n] === undefined ? m[n] : run.at[n], m[n], dt, 6)); // a full store stands at the end of the scale
+      for (const n of ['lamp_run', 'lamp_air', 'lamp_annular_open', 'lamp_annular_shut', 'lamp_pipe_open', 'lamp_pipe_shut', 'lamp_blind_open', 'lamp_blind_shut']) part(p, n, m[n]);
+    }
     if (HOISTING.has(run.module)) {
       run.block = run.block === null ? blockY(m.block) : ease(run.block, blockY(m.block), dt, 14);
       part(place('drawworks'), 'brake', m.brake);

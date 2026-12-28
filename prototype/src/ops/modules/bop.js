@@ -54,7 +54,7 @@ const SITUATIONS = HOLES.flatMap((hole) => [{ id: hole, state: { hole } }, { id:
 
 export const bop = {
   id: 'bop',
-  items: ['hs-bop', 'hs-bop-accumulator'],
+  items: ['hs-bop'],
   parts: ['annular', 'ram_pipe', 'ram_blind', 'hole', 'side_outlets', 'control_unit'],
   machine, effects, rules: {}, hints: {},
   controls: [
