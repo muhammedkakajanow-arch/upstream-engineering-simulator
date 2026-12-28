@@ -87,15 +87,17 @@ export function createSeparatorLesson({ shell, platform }) {
   }
   const putDrop = (i, x, y, z, r) => body.drops.setMatrixAt(i, m4.compose(at.set(x, y, z), q, size.setScalar(Math.max(1e-5, r))));
 
+  const stand = {}; // where the switches and the button are now: a hand takes them along, they do not jump
+  const turnTo = (n, want, most) => (stand[n] = stand[n] === undefined ? want : stand[n] + Math.max(-most, Math.min(most, want - stand[n])));
   /** Valves, needles, knobs and lamps of both models. */
-  function machines(s) {
+  function machines(s, dt = Infinity) {
     const { moves: v, effects: e } = s, sep = equipment.place('test_separator#0'), panel = equipment.place('separator_panel#0');
     const put = (p, name, share) => { if (p && p.moves[name]) equipment.set(p.moves[name], p.moves[name].kind === 'lamp' ? share : moveValue(p.moves[name], share)); };
     for (const n of ['inlet', 'gas', 'oil', 'water', 'vent']) put(sep, n, v[n]);
     put(sep, 'pressure', v.needle);
-    for (const n of ['gas', 'oil', 'water']) { put(sep, 'flow_' + n, v['flow_' + n]); put(panel, n, POSITION[e.modes[n]] / 3); }
+    for (const n of ['gas', 'oil', 'water']) { put(sep, 'flow_' + n, v['flow_' + n]); put(panel, n, turnTo(n, POSITION[e.modes[n]] / 3, dt * 1.6)); }
     put(panel, 'position', v.choke);
-    put(panel, 'stop', v.button);
+    put(panel, 'stop', turnTo('stop', v.button, dt * 12));
     for (const n of LAMPS) put(panel, 'lamp_' + n, v['lamp_' + n]);
     if (sep) for (const { obj } of sep.moves.cover.objs) obj.visible = !running;
   }
@@ -116,7 +118,7 @@ export function createSeparatorLesson({ shell, platform }) {
       const s = running && state ? state : rest, shown = there.group.visible;
       group.visible = shown;
       if (!shown) return;
-      machines(s);
+      machines(s, dt);
       // the model steps ten times a second: an even way in between
       const e = s.effects, k = now ? 1 - Math.exp(-8 * dt) : 1, g = now || (now = {});
       for (const n of ['border', 'level', 'chamber', 'inflow', 'over', 'mixed']) g[n] = g[n] === undefined ? e[n] : g[n] + (e[n] - g[n]) * k;

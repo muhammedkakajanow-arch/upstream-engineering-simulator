@@ -48,6 +48,7 @@ export function createByHand({ scene, ambience, act, view, wanted, walking, say,
   let held = null; // the lever that a hand stays on while the other one works or the eyes go elsewhere: { id, side }
   let go = null; // on the way to a control: { id, side, to, t, last, only: to go there and no more }
   let offer = [], goal = null, way = null, pick = null; // pick: the lever or knob in use; its buttons stay where they are, for the next notch
+  let last = null; // the hand that worked last
   let behind = false; // the view was from behind when it was last looked after
   let drawn = null, list = [], calm = 0, eyes = null; // eyes: how the view was left when the hands were done, until the player looks somewhere
   const grip = (id) => list.find((g) => g.id === id);
@@ -56,7 +57,7 @@ export function createByHand({ scene, ambience, act, view, wanted, walking, say,
   const wordsOf = (point, a, v) => { const x = label(point, a); return point.named ? nameOf(point, v, false) + ': ' + x[0].toLowerCase() + x.slice(1) : x; };
   /** Name of a control, with the state it is in. */
   function nameOf(point, v, state = true) {
-    const c = point.control && v.controls.find((x) => x.id === point.control);
+    const c = v.controls.find((x) => (point.control ? x.id === point.control : point.named && x.actions.some((a) => a.cmd === point.cmd)));
     return c ? c.name + (state && c.valueText ? ' · ' + c.valueText : '') : commandName(moduleById(on.module), point.cmd);
   }
   /** The control that the next step of a guided lesson asks for; behind a closed flap that is the flap. */
@@ -67,7 +68,7 @@ export function createByHand({ scene, ambience, act, view, wanted, walking, say,
 
   function start(module, n) {
     on = { module, n };
-    go = null;
+    go = last = null;
     drawn = held = pick = eyes = null;
     letGo(H);
     list = scene.hands.list(module, n);
@@ -91,11 +92,12 @@ export function createByHand({ scene, ambience, act, view, wanted, walking, say,
       walking();
     });
   }
+  const lower = () => { const { narrow = 0.17 } = HANDS[on.module]; return narrow; }; // above the buttons of a narrow screen
   /** The first look at a panel: straight at it, above the buttons of a narrow screen, or from behind over the shoulder. */
   function atPanel({ yaw, pitch }) {
     const w = director.walker;
     behind = director.third;
-    if (w) Object.assign(w, behind ? { yaw: yaw - BESIDE, pitch: DOWN } : { yaw, pitch: pitch - (innerWidth < innerHeight * 0.8 ? 0.17 : 0) });
+    if (w) Object.assign(w, behind ? { yaw: yaw - BESIDE, pitch: DOWN } : { yaw, pitch: pitch - (innerWidth < innerHeight * 0.8 ? lower() : 0) });
   }
   function stop() {
     if (!on) return;
@@ -141,6 +143,7 @@ export function createByHand({ scene, ambience, act, view, wanted, walking, say,
       if (!to || flat(to, w) > FAR || !clearWay(scene.nav, w, to)) { say(t('ui.hands.closer')); return false; }
     }
     if (held && (to || held.side === point.side || !one)) held = null;
+    last = point.side;
     go = { id, side: point.side === undefined ? 1 : point.side, to: legs ? legs.shift() : to, legs, t: 0, last: Infinity, stuck: 0, only, todo };
     return true;
   }
@@ -175,7 +178,7 @@ export function createByHand({ scene, ambience, act, view, wanted, walking, say,
     way = goal && there < 0 ? goal : null;
     const hint = goal ? wanted() : null, now = idle ? offer.map((p) => { // nothing to choose while the hands are at work
       const point = pointOf(on.module, p.id), all = actionsOf(point, v.controls), best = p.id === goal ? wantedOf(all, hint) : null;
-      return all.length > 1 ? { id: p.id, text: nameOf(point, v), ways: all.map((a) => ({ sign: a.sign, text: label(point, a), cmd: a.cmd, arg: a.arg, main: a === best })) } : all.length ? { id: p.id, text: wordsOf(point, all[0], v) } : null;
+      return all.length > 1 ? { id: p.id, text: nameOf(point, v), words: Boolean(all[0].words), ways: all.map((a) => ({ sign: a.sign, way: a.words ? a.arg : a.sign, text: label(point, a), cmd: a.cmd, arg: a.arg, main: a === best })) } : all.length ? { id: p.id, text: wordsOf(point, all[0], v) } : null;
     }).filter(Boolean) : [];
     if (way) now.unshift({ id: way, way: true, text: t('ui.hands.goTo', { name: nameOf(pointOf(on.module, way), v, false) }) });
     now.splice((touch ? 3 : 4) - (HANDS[on.module].machines.length > 2 && HANDS[on.module].apart ? 1 : 0)); // two ways to go need room as well
@@ -193,8 +196,8 @@ export function createByHand({ scene, ambience, act, view, wanted, walking, say,
     bar.replaceChildren(...now.map((x, i, all) => (x.ways ? row(x, all.find((y) => y.ways)) : h('button', { type: 'button', class: 'act' + (i ? '' : ' main'), data: { hand: x.id }, onclick: () => (x.hop === undefined ? use(x.id, Boolean(x.way)) : hop(x.hop)) }, i ? null : icon(x.way || x.hop !== undefined ? 'walk' : 'hand'), h('span', {}, x.text), i || touch ? null : h('kbd', {}, 'E')))));
   }
   /** A lever or a knob: its name with the place it is in, and a button for every way it can go. */
-  const row = (x, first) => h('div', { class: 'way-row' + (x.id === goal ? ' main' : ''), role: 'group', 'aria-label': x.text, data: { row: x.id } }, h('span', {}, x.text),
-    h('div', {}, x.ways.map((w, i) => h('button', { type: 'button', class: 'act' + (w.main ? ' main' : ''), 'aria-label': w.text, title: w.text, data: { hand: x.id, way: w.sign }, onclick: () => use(x.id, false, w) }, w.sign, touch || x !== first ? null : h('kbd', {}, String(i + 1))))));
+  const row = (x, first) => h('div', { class: 'way-row' + (x.id === goal ? ' main' : '') + (x.words ? ' words' : ''), role: 'group', 'aria-label': x.text, data: { row: x.id } }, h('span', {}, x.text),
+    h('div', {}, x.ways.map((w, i) => h('button', { type: 'button', class: 'act' + (w.main ? ' main' : ''), 'aria-label': w.text, title: w.text, data: { hand: x.id, way: w.way }, onclick: () => use(x.id, false, w) }, w.sign, touch || x !== first ? null : h('kbd', {}, String(i + 1))))));
 
   /** Every drawn picture, before the walker moves. input: what the player asks of the feet; it is changed here. */
   function frame(dt, input) {
@@ -256,12 +259,12 @@ export function createByHand({ scene, ambience, act, view, wanted, walking, say,
   }
   /** The eyes follow the hands. The camera behind the player goes to the side of the working hand and looks down on it. */
   function turnView(w, g, dt, hand = go ? go.side : H.job && H.job.side) {
-    const third = director.third, side = hand === 0 ? -1 : 1, narrow = innerWidth < innerHeight * 0.8, { square } = HANDS[on.module], ahead = place(g.point), turn = facing(g, w), level = g.point.pitch === undefined ? ahead.pitch : g.point.pitch;
-    const to = square ? ahead.yaw + Math.atan2(Math.sin(turn - ahead.yaw), Math.cos(turn - ahead.yaw)) * (narrow ? 0.6 : 0.25) : turn;
+    const third = director.third, side = hand === 0 ? -1 : 1, narrow = innerWidth < innerHeight * 0.8, { square, bend = 1.1, turn: most = 0.6 } = HANDS[on.module], ahead = place(g.point), turn = facing(g, w), level = g.point.pitch === undefined ? ahead.pitch : g.point.pitch;
+    const to = square ? ahead.yaw + Math.atan2(Math.sin(turn - ahead.yaw), Math.cos(turn - ahead.yaw)) * (narrow ? most : 0.25) : turn;
     w.yaw = turnTo(w.yaw, to + (third ? BESIDE * side : 0), dt, 2.6);
     if (third) { w.pitch += (DOWN - w.pitch) * (1 - Math.exp(-dt * 5)); return; }
     // bending over a panel brings the eyes nearer to it: they look down more, so that it stays in the middle
-    w.pitch += ((square ? Math.max(-1.35, level - (narrow ? 0.17 : 0) - Math.hypot(director.leaning[0], director.leaning[2]) * 1.1) : Math.atan2(g.at[1] - w.eyeY, Math.max(0.3, flat(g.at, w))) * 0.8) - w.pitch) * (1 - Math.exp(-dt * 5));
+    w.pitch += ((square ? Math.max(-1.35, level - (narrow ? lower() : 0) - Math.hypot(director.leaning[0], director.leaning[2]) * bend) : Math.atan2(g.at[1] - w.eyeY, Math.max(0.3, flat(g.at, w))) * 0.8) - w.pitch) * (1 - Math.exp(-dt * 5));
   }
 
   return {
@@ -275,6 +278,8 @@ export function createByHand({ scene, ambience, act, view, wanted, walking, say,
       return HANDS[on.module].points.filter((p) => (few ? p.id === aim || (offer[0] && p.id === offer[0].id) : !p.behind || v.machine[p.behind])).map((p) => { const g = grip(p.id), a = actionOf(p, v.controls); return g && a && [p.id, { at: g.at, text: nameOf(p, v), focus: p.id === aim }]; }).filter(Boolean);
     },
     /** The place at the machine where the player stands now. */
+    /** On a narrow screen a drawing belongs to the right now, for the left hand is at work or was the last. */
+    get left() { return Boolean(on && HANDS[on.module].aside && last === 0 && !director.third && innerWidth < innerHeight * 0.8); },
     get spot() { return on ? HANDS[on.module].machines[HANDS[on.module].apart ? nearest() : on.n] : null; },
     get on() { return Boolean(on); }, get busy() { return Boolean(go) || busy(H); }, get state() { return { on, held: held && held.id, go: go && go.id, phase: H.phase, id: H.job && H.job.id, offer: offer.map((p) => p.id), goal }; },
   };

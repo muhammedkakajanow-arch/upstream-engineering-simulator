@@ -1189,9 +1189,9 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
   /** On foot: a vehicle that has to wait for the walker sounds its horn, and nobody stands below a load. */
   /** Where the hands could begin to work: a machine, or a cabinet with things to take. */
   function workNear(w) {
-    const { carries } = scene.hands;
-    if (!carries) return machineNear(w.x, w.y, w.z);
-    return atCabinet(carries, w, CARRY[carries].near) ? { module: carries, item: CARRY[carries].item } : null;
+    const { carries, list } = scene.hands;
+    if (carries && atCabinet(carries, w, CARRY[carries].near)) return { module: carries, item: CARRY[carries].item };
+    return list ? machineNear(w.x, w.y, w.z, getEnvironment()) : null;
   }
   function heed() {
     const T = scene.traffic, w = director.walker;

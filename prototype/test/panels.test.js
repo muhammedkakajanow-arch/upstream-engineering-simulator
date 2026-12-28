@@ -7,30 +7,35 @@ import { moduleById } from '../src/ops/index.js';
 import { OPS_VIEWS } from '../src/scene/opsBinding.js';
 import { CREW } from '../src/learn/crewCatalogue.js';
 import { PEOPLE } from '../src/core/loadPlan.js';
-import { HANDS, beginAt, fromOf, machineNear } from '../src/hands/points.js';
+import { HANDS, actionsOf, beginAt, fromOf, machineNear, pointOf, wantedOf } from '../src/hands/points.js';
 import { wayTo } from '../src/app/byHand.js';
 import { flatOn, gripOf, gripPoint, tipOf } from '../src/hands/grip.js';
 import { REACH, withinReach } from '../src/hands/reach.js';
-import { partName } from '../src/ops/training.js';
+import { act, createTraining, partName, trainingView } from '../src/ops/training.js';
 import { decodeNavGrid, floorAt } from '../src/nav/navGrid.js';
 import { palm } from '../src/people/acts.js';
 import { about, add, len, mul, sub, turn } from '../src/people/math.js';
 import { readPeople } from '../src/people/model.js';
 import { createMotion, createRig, placeOf, solve, stepMotion } from '../src/people/motion.js';
+import { PLATFORM_AT } from '../src/scene/offshore/layout.js';
 import { ASSETS, readGlb } from './glb.js';
 
 const infoOf = (name) => JSON.parse(readFileSync(ASSETS + `equipment/${name}.json`, 'utf8'));
 const bytes = (p) => { const b = readFileSync(ASSETS + p); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); };
-const nav = decodeNavGrid(bytes('models/site_nav.bin'));
+const siteNav = decodeNavGrid(bytes('models/site_nav.bin')), seaNav = decodeNavGrid(bytes('offshore/platform_nav.bin')); // the platform and its models are counted from its own middle
+seaNav.minX += PLATFORM_AT[0];
+seaNav.minZ += PLATFORM_AT[2];
 const files = new Map(), file = (n) => { if (!files.has(n)) files.set(n, { ...readGlb(`equipment/${n}.glb`), info: infoOf(n) }); return files.get(n); };
 const packed = inflateSync(readFileSync(ASSETS + PEOPLE[0])), RIG = createRig(readPeople(packed.buffer.slice(packed.byteOffset, packed.byteOffset + packed.byteLength)).jointsOf('player'));
 
-describe.each(['solids', 'tanks', 'shaker', 'closing', 'manifold'])('hands on the controls: %s', (id) => {
-  const module = moduleById(id), DEF = HANDS[id];
+describe.each(['solids', 'tanks', 'shaker', 'closing', 'manifold', 'separator'])('hands on the controls: %s', (id) => {
+  const module = moduleById(id), DEF = HANDS[id], sea = module.environment === 'offshore', nav = sea ? seaNav : siteNav, from0 = sea ? PLATFORM_AT : [0, 0, 0];
+  const people = CREW.filter((c) => c.place && (!sea || c.id.startsWith('pf-'))).map((c) => ({ id: c.id, place: add(c.place, from0) }));
+  it('stand where the lesson says', () => { expect(DEF.environment || 'onshore').toBe(module.environment || 'onshore'); });
   const PARTS = DEF.points.map((p) => {
     const { nodes, rows, info } = file(p.model), own = nodes.filter((n) => n.id === 'move_' + p.move), points = [], m = info.moves[p.move];
-    for (const n of own) { const pts = n.points(); points.push(...pts); const idx = rows(n.prim.indices).map((r) => pts[r[0]]); for (let i = 0; i + 2 < idx.length; i += 3) for (const [a, b, c] of [[1, 1, 1], [1, 1, 0], [0, 1, 1], [1, 0, 1]]) points.push(mul(add(add(mul(idx[i], a), mul(idx[i + 1], b)), mul(idx[i + 2], c)), 1 / (a + b + c))); }
-    return { ...p, pivot: own[0].at, axis: m.axis, range: m.range, kind: m.kind, points };
+    for (const n of own) { const pts = n.points().map((q) => add(q, from0)); points.push(...pts); const idx = rows(n.prim.indices).map((r) => pts[r[0]]); for (let i = 0; i + 2 < idx.length; i += 3) for (const [a, b, c] of [[1, 1, 1], [1, 1, 0], [0, 1, 1], [1, 0, 1]]) points.push(mul(add(add(mul(idx[i], a), mul(idx[i + 1], b)), mul(idx[i + 2], c)), 1 / (a + b + c))); }
+    return { ...p, pivot: add(own[0].at, from0), axis: m.axis, range: m.range, kind: m.kind, points };
   });
   const moved = (part, x) => part.points.map((q) => (part.kind === 'slide' ? add(q, mul(part.axis, x)) : add(part.pivot, turn(about(part.axis, x), sub(q, part.pivot)))));
   /** Both ends of a way; a wheel is taken hold of again and again. */
@@ -41,11 +46,18 @@ describe.each(['solids', 'tanks', 'shaker', 'closing', 'manifold'])('hands on th
     const reached = DEF.points.map((p) => p.control).filter(Boolean), pressed = DEF.points.map((p) => p.cmd).filter(Boolean);
     for (const c of module.controls) expect(reached.includes(c.id) || pressed.includes(c.cmd) || (pressed.includes(c.on) && pressed.includes(c.off)) || (pressed.includes(c.down) && pressed.includes(c.up)), c.id).toBe(true);
   });
+  it('can do whatever the help asks for', () => {
+    for (const [key, hint] of Object.entries(module.hints)) {
+      if (!hint.cmd) continue;
+      const control = module.controls.find((c) => Object.values(c).includes(hint.cmd));
+      expect(DEF.points.some((p) => (p.cmd ? p.cmd === hint.cmd : p.control === control.id)), key).toBe(true);
+    }
+  });
   it('work from free floor, with nobody of the crew in that place', () => {
     for (const part of PARTS) {
       const [x, y, z] = homeOf(part);
       expect(floorAt(nav, x, z, y), part.id).not.toBe(null);
-      for (const p of CREW.filter((c) => c.place && Math.abs(c.place[1] - y) < 1)) expect(Math.hypot(p.place[0] - x, p.place[2] - z), part.id + ' ' + p.id).toBeGreaterThan(0.56);
+      for (const p of people.filter((c) => Math.abs(c.place[1] - y) < 1)) expect(Math.hypot(p.place[0] - x, p.place[2] - z), part.id + ' ' + p.id).toBeGreaterThan(0.56);
     }
   });
   it('can be walked to from each other, also past what sticks out of the machine', () => {
@@ -92,6 +104,25 @@ describe.each(['solids', 'tanks', 'shaker', 'closing', 'manifold'])('hands on th
     if (DEF.apart && DEF.machines.length > 2) expect(names).toHaveLength(DEF.machines.length);
   });
   it('are offered at the machine one stands at', () => {
-    DEF.machines.forEach(({ item }, n) => { const { x, y, z } = beginAt(id, n); expect(machineNear(x, y, z)).toMatchObject({ module: id, n, item }); });
+    DEF.machines.forEach(({ item }, n) => { const { x, y, z } = beginAt(id, n); expect(machineNear(x, y, z, module.environment)).toMatchObject({ module: id, n, item }); expect(machineNear(x, y, z, sea ? 'onshore' : 'offshore')).toBe(null); });
+  });
+});
+
+describe('a switch with several places', () => {
+  it('is turned straight to one of them, and the help names the right one', () => {
+    const run = createTraining(moduleById('separator'), 'practice', { seed: 1, byHand: true }), point = pointOf('separator', 'oil'), now = () => actionsOf(point, trainingView(run).controls);
+    expect(now().map((a) => a.arg)).toEqual(['shut', 'half', 'open']);
+    expect(now().every((a) => a.words && a.sign === a.label)).toBe(true);
+    expect(wantedOf(now(), { cmd: 'setOil', arg: 'open' }).arg).toBe('open');
+    expect(wantedOf(now(), { cmd: 'setOil', arg: 'auto' })).toBe(null); // it stands there already
+    expect(wantedOf(now(), { cmd: 'setGas', arg: 'open' })).toBe(null);
+    act(run, 'setOil', 'half');
+    expect(now().map((a) => a.arg)).toEqual(['auto', 'shut', 'open']);
+  });
+  it('and the button that stops everything is pressed first and pulled out then', () => {
+    const run = createTraining(moduleById('separator'), 'practice', { seed: 1, byHand: true }), can = (id) => actionsOf(pointOf('separator', id), trainingView(run).controls).some((a) => !a.idle);
+    expect([can('stop'), can('release')]).toEqual([true, false]);
+    act(run, 'stop');
+    expect([can('stop'), can('release')]).toEqual([false, true]);
   });
 });
