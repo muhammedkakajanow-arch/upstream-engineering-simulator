@@ -660,6 +660,57 @@ def choke_panel():
     return a, {'az': PI / 2, 'el': 0.55, 'dist': 2.2}, {}, {}
 
 
+def separator_panel():
+    """On the lower deck of the production platform, beside the test separator (counted like the platform): lamps of the
+    protection, the three valves of the separator on automatic or by hand, valve and choke of the well, inlet valve,
+    measurement, reset, and the button that stops everything."""
+    a = Equip(origin=(-18.95, 0.0, 5.05), floor=0.0)
+    b = board(a, (0.0, 1.02, 0.0), (0, 0.72, -0.69), 0.96, 0.50)
+    LAMPS, MID, LOW = 0.185, 0.045, -0.145
+    for name, u, mat in (('lamp_pressure', -0.40, RED), ('lamp_level', -0.31, RED), ('lamp_oil', -0.22, RED), ('lamp_water', -0.13, RED), ('lamp_stop', 0.40, RED), ('lamp_ready', 0.27, GREEN), ('lamp_test', 0.14, GREEN)):
+        b.lamp(name, mat, u, LAMPS, 0.013)
+    # what the lamps mean: a gauge, a level at the top, a drop of oil and a drop of water at the bottom
+    b.mark([(x * 0.9, y * 0.9) for x, y in RING], -0.40, LAMPS - 0.032)
+    b.mark([(-0.010, -0.002), (0.010, -0.002), (0.010, 0.001), (-0.010, 0.001)], -0.31, LAMPS - 0.026)
+    b.mark([(-0.010, -0.012), (0.010, -0.012), (0.010, -0.009), (-0.010, -0.009)], -0.31, LAMPS - 0.028)
+    b.mark(DROP, -0.22, LAMPS - 0.032, 0.9, YELLOW)
+    b.mark(DROP, -0.13, LAMPS - 0.032, 0.9, BLUE)
+    # valves: automatic, shut, half, open
+    for name, u, mat in (('gas', -0.36, YELLOW), ('oil', -0.22, STEEL), ('water', -0.08, BLUE)):
+        b.knob(name, u, MID, 0.030, (-PI / 3, PI / 3), 4)
+        b.mark([(-0.030, -0.004), (0.030, -0.004), (0.030, 0.004), (-0.030, 0.004)], u, MID - 0.062, mat=mat)
+    b.gauge('position', 0.10, MID, 0.056)
+    b.push('test', GREEN, 0.23, MID, 0.021)
+    b.mark([(-0.006, -0.012), (0.010, 0.0), (-0.006, 0.012)], 0.23, MID + 0.045)
+    b.push('reset', BLUE, 0.33, MID, 0.021)
+    b.mark([(math.cos(t) * r, math.sin(t) * r) for r, ts in ((0.012, [0.4 + 0.5 * k for k in range(11)]), (0.007, [5.4 - 0.5 * k for k in range(11)])) for t in ts], 0.33, MID + 0.045)
+    # two pairs of buttons: open (a stroke) and shut (a ring); the well on the left hand, the way into the vessel beside it
+    for n, u in (('well', -0.36), ('inlet', -0.14)):
+        b.push(n + '_open', GREEN, u - 0.045, LOW, 0.021)
+        b.push(n + '_shut', RED, u + 0.045, LOW, 0.021)
+        b.mark(STROKE, u - 0.045, LOW + 0.040)
+        b.mark(RING, u + 0.045, LOW + 0.040, 0.8)
+        b.mark([(x * 0.48, y * 0.48) for x, y in RING], u + 0.045, LOW + 0.040, mat=RUBBER)
+    line_sign(b, [(0.0, -0.016), (0.0, 0.016)], -0.36, LOW + 0.045)
+    line_sign(b, [(-0.010, 0.006), (0.010, 0.006)], -0.36, LOW + 0.045)
+    b.mark([(-0.018, -0.008), (0.018, -0.008), (0.018, 0.008), (-0.018, 0.008)], -0.14, LOW + 0.045)
+    TIP = [(-0.007, 0.007), (-0.007, -0.007), (0.007, 0.0)]
+    for name, u, s in (('narrower', 0.055, 1), ('wider', 0.145, -1)):
+        b.push(name, GREEN, u, LOW, 0.021)
+        for q in (-1, 1):
+            b.mark([(x * -q * s, y) for x, y in TIP], u + q * 0.012, LOW + 0.042)
+    b.mark([(-0.075, -0.075), (0.075, -0.075), (0.075, 0.075), (-0.075, 0.075)], 0.36, LOW + 0.010, mat=YELLOW)
+    b.push('stop', RED, 0.36, LOW + 0.010, 0.042, True)
+    for x in (-0.36, 0.36):
+        bar(a, GREY, (x, 0.0, 0.05), (x, 0.95, 0.05), 0.030, seg=10)
+        block(a, GREY, (x, 0.006, 0.05), (0.20, 0.012, 0.22), 0.003)
+    block(a, GREY, (0.0, 0.42, 0.05), (0.72, 0.04, 0.04), 0.003)
+    for x in (-0.06, 0.0, 0.06):
+        pipe(a, RUBBER, [(x, 0.93, 0.05), (x, 0.70, 0.11), (x, 0.0, 0.11)], 0.012, 7, 0.08, 3)
+    a.anchors = {n: tuple(b.on(u, v, 0.05)) for n, u, v in (('well', -0.36, LOW), ('choke', 0.10, LOW), ('inlet', -0.14, LOW), ('gas', -0.36, MID), ('oil', -0.22, MID), ('water', -0.08, MID), ('test', 0.23, MID), ('reset', 0.33, MID), ('stop', 0.36, LOW + 0.010), ('lamps', -0.27, LAMPS))}
+    return a, {'az': PI, 'el': 0.55, 'dist': 2.4}, {}, {}
+
+
 MODELS = {
     'pump_control': (pump_control, 'Local control station of a mud pump'),
     'crane_station': (crane_station, 'Cabinet for the control unit of a crane and a radio'),
@@ -671,6 +722,7 @@ MODELS = {
     'choke_panel': (choke_panel, 'Panel of the remote choke on the drill floor'),
     'pit_panel': (pit_panel, 'Panel of the mud tanks'),
     'shaker_panel': (shaker_panel, 'Panel of the shaker and rack with new screens'),
+    'separator_panel': (separator_panel, 'Panel of the test separator'),
 }
 
 

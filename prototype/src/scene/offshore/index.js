@@ -28,6 +28,7 @@ import { createVessel } from './vessel.js';
 import { createLifting, settleLoads } from './lifting.js';
 import { createCraneLesson } from './craneLesson.js';
 import { createJackupLesson } from './jackupLesson.js';
+import { createSeparatorLesson } from './separatorLesson.js';
 import { PEOPLE, planOf } from '../../core/loadPlan.js';
 import { applyWorldFx, fxUniforms, setSea, createPoolTexture, clearPools } from '../worldFx.js';
 
@@ -113,8 +114,8 @@ export function createOffshoreWorld(shell, { files, tracker }) {
   const rig = createJackup(shell, { files, company: company('jackup') }), platform = createPlatform(shell, { files, kits: rig.kits, bridge: true, carrying: createCarryBinding, doors: (o) => createDoorways({ list: doorsOf('platform', PLATFORM_AT), ...o }), company: company('platform') }), wellhead = createWellhead(shell, { files });
   const vessel = createVessel(shell, { files, kits: rig.kits });
   let lifting = null, lesson = null, working = 0, past = false; // working: how many load() have not ended yet; past: the present one goes on without the vessel
-  let moving = null, active = null; // the exercise with the whole rig; the exercise that runs
-  const waiting = [], ready = { crane: () => lesson, jackup: () => moving }; // exercises that wait for what they show
+  let moving = null, plant = null, active = null; // the exercise with the whole rig; the one on the separator; the exercise that runs
+  const waiting = [], ready = { crane: () => lesson, jackup: () => moving, separator: () => plant }; // exercises that wait for what they show
   let early = null; // the first state comes before the start
   const wake = () => { for (const w of [...waiting]) if (ready[w.id]()) { waiting.splice(waiting.indexOf(w), 1); w.ok(); } };
   const stations = { rig, platform }, now = () => stations[station], placeNow = () => PLACES[station][diving ? 1 : 0];
@@ -200,6 +201,8 @@ export function createOffshoreWorld(shell, { files, tracker }) {
       if (mine !== run) return;
       await tracker.run('build-platform', async () => { await platform.build(parts); await wellhead.link(platform.kit); });
       if (rig.traffic) rig.traffic.bodies.drop('bridge');
+      plant = createSeparatorLesson({ shell, platform });
+      wake();
       for (const f of filesOf('platform')) got.delete(f);
     });
     if (mine !== run) return false;
@@ -217,6 +220,8 @@ export function createOffshoreWorld(shell, { files, tracker }) {
     if (tier.people.count && [rig, platform, vessel].some((p) => p.figuresReady && !crowds.has(p))) { done.delete('people'); await one('people', loadPeople); }
     // detailed machines last, one after the other
     if (tier.closeups.count > 0) for (const id of rig.machines) { if (mine !== run) return false; await one('machine ' + id, () => rig.equipment.load(id)); }
+    if (mine !== run) return false;
+    if (tier.closeups.count > 0 && platform.ready) for (const id of platform.machines) { if (mine !== run) return false; await one('machine ' + id, () => platform.equipment.load(id)); }
     if (mine !== run) return false;
     if (tier.closeups.count > 0 && platform.carry) await one('machine crane_station', () => platform.carry.load());
     if (mine !== run) return false;
@@ -370,6 +375,7 @@ export function createOffshoreWorld(shell, { files, tracker }) {
       rig.after(view, dt);
       wellhead.after(clock);
       platform.after(dt, clock);
+      if (plant && station === 'platform' && !diving) plant.update(dt, clock);
       const crowd = crowds.get(now()); // the player is drawn with the people of the place
       loads.after(dt, { eye: shell.camera.position, walker, figure: crowd && crowd.frame, from: station === 'rig' ? undefined : PLATFORM_AT });
       if (vessel.ready) {
@@ -401,7 +407,7 @@ export function createOffshoreWorld(shell, { files, tracker }) {
     /** The lifting exercise (1g.5b) and the one with the whole rig (1h.3b), the same calls as for the machines of the land rig. */
     ops: {
       /** Resolves when everything is there that the exercise shows; asks for it once more when loading had ended without it. id: of the module */
-      load: (models, id = 'crane') => (ready[id]() ? Promise.resolve() : new Promise((ok, no) => { waiting.push({ id, ok, no }); if (!working || (past && id === 'crane')) load(); })),
+      load: (models, id = 'crane') => (ready[id]() ? Promise.resolve() : new Promise((ok, no) => { waiting.push({ id, ok, no }); if (!working || (past && id === 'crane')) load(); })).then(() => (ready[id]().load ? ready[id]().load() : null)),
       start(id) { active = ready[id](); if (early) active.set(early); early = null; active.start(id); }, set(state) { if (active) active.set(state); else early = state; }, follow(on) { if (active) active.follow(on); },
       stop() { const was = active; active = early = null; if (was && was.running) { was.stop(); if (was === lesson) lifting.rest(); } },
       anchor: (id, part) => (active ? active.anchor(part) : null), view: (id, part) => (ready[id] && ready[id]() ? ready[id]().view(part) : null),

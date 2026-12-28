@@ -11,6 +11,8 @@ export const blockHeight = (y) => Math.max(0, Math.min(1, (y - BLOCK_LOW) / (BLO
 
 /** Moving parts of the lifting exercise. */
 export const CRANE_PARTS = ['house', 'boom', 'winch', 'hook', 'slings', 'load', 'crew', 'rails', 'marks'];
+/** What the exercise on the test separator can show. */
+export const SEPARATOR_PARTS = ['vessel', 'inlet', 'well', 'choke', 'weir', 'gas_space', 'gas_valve', 'oil_valve', 'water_valve', 'glass', 'oil_glass', 'gauge', 'meters', 'panel', 'stop', 'relief'];
 /** Parts of the jack-up rig on its way over the well. */
 export const JACKUP_PARTS = ['hull', 'legs', 'feet', 'jacks', 'tanks', 'gap', 'cantilever', 'floor', 'slot', 'string'];
 
@@ -113,6 +115,12 @@ export const OPS_VIEWS = {
   crane: {
     models: [], station: 'platform', whole: true, follow: true, view: { live: true }, hud: ['height', 'swing'],
     parts: Object.fromEntries(CRANE_PARTS.map((p) => [p, 'crane:' + p])),
+  },
+  // offshore (1h.7d): the test separator of the platform with its front taken away; src/scene/offshore/separatorLesson.js.
+  // side: all levels, valves and the pressure at one glance, for the camera is often at the panel (src/ui/separatorSide.js)
+  separator: {
+    models: [], station: 'platform', whole: true, side: 'separator', sideTop: true, view: { live: true }, hud: ['pressure', 'guard'],
+    parts: Object.fromEntries(SEPARATOR_PARTS.map((p) => [p, 'separator:' + p])),
   },
   // offshore (1h.3b): the whole rig moves; src/scene/offshore/jackupLesson.js. side: a drawing of the rig from the side
   // shows what the sea hides (src/ui/jackupSide.js).

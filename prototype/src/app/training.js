@@ -12,6 +12,7 @@ import { OPS_VIEWS } from '../scene/opsBinding.js';
 import { createJackupSide } from '../ui/jackupSide.js';
 import { createStackSide } from '../ui/stackSide.js';
 import { createManifoldSide } from '../ui/manifoldSide.js';
+import { createSeparatorSide } from '../ui/separatorSide.js';
 import { HANDS } from '../hands/points.js';
 import { CARRY } from '../hands/carry.js';
 import { createByHand } from './byHand.js';
@@ -146,7 +147,7 @@ export function createTrainingUi({ scene, syncButtons, show, hide, hud, toast, a
     if (v.bounds) director.frame(v.bounds, { hint: v.hint, seconds: fly(seconds) }); else director.flyFit(v, fly(seconds));
   }
   /** A drawing beside the 3D picture for what the picture cannot show; a tap makes it larger. */
-  const drawings = { jackup: createJackupSide, stack: createStackSide, manifold: createManifoldSide };
+  const drawings = { jackup: createJackupSide, stack: createStackSide, manifold: createManifoldSide, separator: createSeparatorSide };
   function drawSide(kind) {
     if (R.side) { R.side.el.remove(); R.side = null; }
     if (!kind) return;
@@ -275,19 +276,19 @@ export function createTrainingUi({ scene, syncButtons, show, hide, hud, toast, a
       e.controls.classList.toggle('many', v.controls.some(small));
     }
     e.controls.classList.toggle('large-first', Boolean(v.step) && !v.controls.some((c) => small(c) && c.part === v.step.part)); // the step is about one of the few large controls
-    for (const c of v.controls) e.ctl.get(c.id).update(c);
+    for (const c of v.controls) { const x = e.ctl.get(c.id); x.update(c); x.el.classList.toggle('now', Boolean(v.step) && c.part === v.step.part); }
   }
   const small = (c) => (R.module.controls.find((x) => x.id === c.id) || {}).small;
   const single = (el, get) => el.addEventListener('click', () => { const a = get(); if (a) doAct(a.cmd, a.arg); });
   function makeControl(c) {
-    const name = h('span', { class: 'n' }), val = h('b'), box = h('div', { class: 'ctl ' + c.kind + (c.row ? ' row' : '') + (small(c) ? ' small' : ''), data: { control: c.id } });
+    const name = h('span', { class: 'n' }), val = h('b'), box = h('div', { class: 'ctl ' + c.kind + (c.row ? ' row' : '') + (c.tight ? ' tight' : '') + (small(c) ? ' small' : ''), data: { control: c.id } });
     let now = c;
     let update;
     if (c.kind === 'toggle' || c.kind === 'button') {
       const b = h('button', { type: 'button', class: 'act' }, h('span'));
       single(b, () => now.actions[0]);
       box.append(h('div', { class: 'ctl-t' }, name, val), b);
-      update = () => { b.firstChild.textContent = now.actions[0] ? now.actions[0].label : ''; if (c.kind === 'toggle') box.classList.toggle('is-on', Boolean(now.value)); };
+      update = () => { b.firstChild.textContent = now.actions[0] ? now.actions[0].label : ''; if (c.kind === 'toggle' || now.dot) { box.classList.toggle('is-on', now.dot ? now.dot === 'good' : Boolean(now.value)); box.classList.toggle('is-rest', now.dot === 'rest'); } };
     } else if (c.kind === 'stepper') {
       const less = h('button', { type: 'button', class: 'act' }, h('span', {}, '−')), more = h('button', { type: 'button', class: 'act' }, h('span', {}, '+'));
       single(less, () => now.actions[0]);

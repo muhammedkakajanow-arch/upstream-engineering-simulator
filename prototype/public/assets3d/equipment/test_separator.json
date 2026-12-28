@@ -1,0 +1,65 @@
+{
+ "schema": "use.equipment/1",
+ "class": "C (illustrative)",
+ "model": "Test separator that can be opened",
+ "file": "test_separator.glb",
+ "units": "m",
+ "bounds": [[-25.587, -0.02, 4.122], [-18.014, 6.9, 7.787]],
+ "places": [
+  {"offset": [0.0, 0.0, 0.0], "replaces": ["far_test_separator"], "at": [-21.8, 3.44, 5.95]}
+ ],
+ "moves": {
+  "cover": {"kind": "static", "axis": [0.0, 1.0, 0.0], "range": null, "rest": 0.0, "nodes": ["move_cover__Paint_White"]},
+  "inlet": {"kind": "lever", "axis": [0.0, 1.0, 0.0], "range": [0.0, 1.5708], "rest": 0.0, "nodes": ["move_inlet__Paint_Yellow", "move_inlet__Steel_Bare"]},
+  "flow_water": {"kind": "needle", "axis": [0.0, 0.0, -1.0], "range": [0.0, -4.7124], "rest": 0.0, "nodes": ["move_flow_water__Paint_Red"]},
+  "water": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 0.07], "rest": 0.0, "nodes": ["move_water__Paint_Red", "move_water__Steel_Bare"]},
+  "flow_oil": {"kind": "needle", "axis": [0.0, 0.0, -1.0], "range": [0.0, -4.7124], "rest": 0.0, "nodes": ["move_flow_oil__Paint_Red"]},
+  "oil": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 0.07], "rest": 0.0, "nodes": ["move_oil__Paint_Red", "move_oil__Steel_Bare"]},
+  "flow_gas": {"kind": "needle", "axis": [0.0, 0.0, -1.0], "range": [0.0, -4.7124], "rest": 0.0, "nodes": ["move_flow_gas__Paint_Red"]},
+  "gas": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 0.07], "rest": 0.0, "nodes": ["move_gas__Paint_Red", "move_gas__Steel_Bare"]},
+  "vent": {"kind": "lever", "axis": [0.0, 1.0, 0.0], "range": [0.0, 1.5708], "rest": 0.0, "nodes": ["move_vent__Paint_Yellow", "move_vent__Steel_Bare"]},
+  "pressure": {"kind": "needle", "axis": [0.0, 0.0, -1.0], "range": [0.0, -4.7124], "rest": 0.0, "nodes": ["move_pressure__Paint_Red"]}
+ },
+ "groups": {},
+ "anchors": {
+  "flow_water": [-21.5, 0.867, 5.8],
+  "flow_oil": [-24.42, 0.867, 5.8],
+  "flow_gas": [-22.78, 3.403, 7.0],
+  "pressure": [-20.75, 2.933, 7.0],
+  "vessel": [-21.9, 2.62, 6.75],
+  "inlet": [-18.25, 2.12, 7.0],
+  "weir": [-22.9, 1.86, 6.5],
+  "gas_space": [-21.4, 2.25, 6.5],
+  "gas_valve": [-21.95, 3.51, 7.0],
+  "oil_valve": [-25.0, 0.97, 5.8],
+  "water_valve": [-20.7, 0.97, 5.8],
+  "glass": [-21.55, 2.42, 6.05],
+  "oil_glass": [-23.62, 2.42, 6.05],
+  "gauge": [-20.95, 2.75, 6.8],
+  "meters": [-21.5, 0.86, 5.72],
+  "relief": [-20.15, 3.0, 6.9],
+  "vent": [-24.1, 3.45, 7.0]
+ },
+ "view": {
+  "az": 3.141592653589793,
+  "el": 0.2,
+  "dist": 7.0,
+  "target": [-21.9, 1.85, 6.6]
+ },
+ "flow": {
+  "axis": [1.75, 7.0],
+  "radius": 0.758,
+  "ends": [-19.23, -24.67],
+  "open": [-19.55, -24.35],
+  "weir": [-22.9, 1.826],
+  "inlet": [-19.45, 1.7, 7.0],
+  "plate": [-19.86, 1.7, 7.0],
+  "glass": {"border": -21.55, "oil": -23.62},
+  "glassAt": [6.092, 1.1, 2.4],
+  "gas": [[-23.4, 2.5300000000000002, 7.0], [-23.4, 3.05, 7.0], [-21.2, 3.05, 7.0], [-21.2, 5.4, 7.0]],
+  "vent": [[-23.4, 3.05, 7.0], [-24.62, 3.05, 7.0], [-24.62, 6.0, 7.0]],
+  "oil": [[-23.9, 0.97, 7.0], [-23.9, 0.55, 7.0], [-23.9, 0.55, 5.8], [-25.48, 0.55, 5.8], [-25.48, 0.0, 5.8]],
+  "water": [[-22.3, 0.97, 7.0], [-22.3, 0.55, 7.0], [-22.3, 0.55, 5.8], [-20.12, 0.55, 5.8], [-20.12, 0.0, 5.8]],
+  "feed": [[-17.4, 3.6, 7.2], [-17.4, 1.7, 7.0], [-19.1, 1.7, 7.0]]
+ }
+}

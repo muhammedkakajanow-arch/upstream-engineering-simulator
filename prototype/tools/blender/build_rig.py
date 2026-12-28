@@ -86,6 +86,7 @@ MATS = {
     'Line_Suction': (0x4E5560, 0.4, 0.5),
     'Line_Discharge': (0x8E2A22, 0.3, 0.5),
     'Line_Return': (0x4E5560, 0.4, 0.5),
+    'Line_Oil': (0x66492F, 0.3, 0.5),  # crude on the platform, the brown of build_platform.py
 }
 # texture-space metres per UV unit (world-space box projection)
 UV_SCALE = {'Grating': 1.0, 'Floor_Plate': 1.5, 'Concrete': 3.0}

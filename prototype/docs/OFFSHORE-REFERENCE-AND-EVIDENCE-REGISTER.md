@@ -49,6 +49,12 @@ textbook knowledge without an extract; "picture" means it is visible in the refe
 | O24 | The barge engineer looks after stability, ballast and towing; how deep the feet of a jack-up will go into the soil is predicted beforehand and watched while the legs are lowered | extract | apprenticeship standard, jack-up barge master [37]; ABS, jackup safety [38] |
 | O25 | Depths of a well are counted from the drill floor (rotary table, kelly bushing); height of the floor and depth of the water are recorded beside them | extract | course text on floating drilling shown by the search [39]; US Federal Register 68/34 [40] |
 | O26 | The conductor pipe is set first; it keeps loose ground from falling into the hole and leads the mud back to the rig | extract | SLB Energy Glossary [41]; IADC Lexicon [42] |
+| O27 | In a separator for three phases the liquids rest and part by weight; oil runs over a weir, controllers move the outlet valves for water and oil, a valve on the gas outlet holds the pressure | extract | PetroWiki, Separator types [43]; Wikipedia, Production separator [44] |
+| O28 | If a liquid valve sticks open or the level gets too low, gas leaves with the liquid; if the level gets too high, liquid is carried over | extract | PetroWiki, Separator process control [45], Separator sizing [46] |
+| O29 | A high level closes the inflow before the vessel overflows; a low level acts before gas gets through the liquid outlet; a high pressure shuts the source in before the relief valve has to open | extract | PetroWiki, Recommended methods for safety analysis [47]; 30 CFR 250.1630 [48] |
+| O30 | After an emergency shutdown the system stays locked out until somebody resets it by hand | extract | Canadian regulations SOR/96-118, section 18 [49] |
+| O31 | An emergency shutdown closes valves and can open a blowdown valve that leads gas to the flare | extract | Wikipedia, Shutdown valve [50] |
+| O32 | The choke at the well limits its flow; the wing valve opens and shuts it | extract | Wikipedia, Christmas tree (oil well) [51] |
 
 Sources: [1] https://www.bsee.gov/sites/bsee.gov/files/fact-sheet/bsee/select-glossery.pdf · [2] https://glossary.slb.com/en/terms/j/jackup ·
 [3] https://petrowiki.spe.org/Jackups · [4] https://www.rigzone.com/insights/how-it-works-3/how-do-jackups-work-1145 ·
@@ -71,7 +77,12 @@ Sources: [1] https://www.bsee.gov/sites/bsee.gov/files/fact-sheet/bsee/select-gl
 [37] https://instituteforapprenticeships.org/media/fvlcrv0r/st1336-jack-up-barge-master-non-propelled-unit-l4-standard.pdf ·
 [38] https://cloudstage.eagle.org/content/dam/eagle/publications/whitepapers/ABS_Jackup_Safety_White_Paper.pdf ·
 [39] https://www.scribd.com/document/392117150/78499430-Well-Design-pdf · [40] https://www.govinfo.gov/content/pkg/FR-2003-02-20/html/03-3425.htm ·
-[41] https://glossary.slb.com/en/terms/c/conductor_pipe · [42] https://iadclexicon.org/conductor-casing-or-conductor-pipe-onshore-and-bottom-supported-offshore-installations/
+[41] https://glossary.slb.com/en/terms/c/conductor_pipe · [42] https://iadclexicon.org/conductor-casing-or-conductor-pipe-onshore-and-bottom-supported-offshore-installations/ ·
+[43] https://petrowiki.spe.org/Separator_types · [44] https://www.wikipedia.org/wiki/Production_separator · [45] https://petrowiki.spe.org/Separator_process_control ·
+[46] https://petrowiki.spe.org/Separator_sizing · [47] https://petrowiki.spe.org/Recommended_methods_for_safety_analysis · [48] https://www.law.cornell.edu/cfr/text/30/250.1630 ·
+[49] https://laws-lois.justice.gc.ca/eng/regulations/SOR-96-118/section-18.html · [50] https://en.wikipedia.org/wiki/Shutdown_valve · [51] https://en.wikipedia.org/wiki/Christmas_tree_(oil_well)
+
+O27 to O32 were read the same way on 28 Dec 2026: extracts shown by a web search, the pages themselves could not be opened from here.
 
 The search also showed web articles with limits for waves, motion and loads in crane work. They contradict each other and are not used: no such number appears in the application.
 
@@ -136,10 +147,18 @@ The search also showed web articles with limits for waves, motion and loads in c
 - General knowledge without an opened source: waves and currents move the sand of the seabed, its pores hold sea water, old beds below a sea may have been laid down on land.
 - Invented: that such a block lies below a sea 50 m deep, the ripples of the seabed, the place of the installations on the block.
 
+### Test separator (1h.7d)
+- Supported by a statement of section 2: what holds pressure, border and oil (O27), what follows when an outlet stays open or shut (O28), which readings close the inlet or an outlet (O29), reset by hand
+  after a trip and after an emergency stop (O30), gas to the flare (O31), choke and well valve (O32).
+- General knowledge without an opened source: a measurement needs steady flow; the outlets are opened before the well; liquids leave a vessel without pressure only slowly.
+- Invented: size and shape of the vessel, the arrangement of valves and panel, all shares, times and the points at which the protection acts. They are chosen so that a learner can see each effect within a minute
+  or two. The readings are shares of a scale. No pressure, limit, set point or operating procedure of real equipment is shown, and the exercise says so.
+
 ## 4. Open points for a specialist
+- Review the exercise on the test separator (1h.7d): order of the first start, what the protection closes, and whether the reset of all protections with one button teaches a wrong expectation.
 - Review the vessel beside the platform and the way of the load (1g.5a), above all the side on which a vessel would lie and where a load may pass.
 - Review the texts of the seabed and of the depth reference (1g.7).
-- Confirm the passages in [1] to [42] in the full documents before anything is raised to Class B.
+- Confirm the passages in [1] to [51] in the full documents before anything is raised to Class B.
 - Review the arrangement of the jack-up rig (1g.3), above all the way of the mud from the pits in the hull to the derrick and back.
 - Review the arrangement of the platform decks (1g.4): the order wells, manifold, separators, compressors, and what stands on the side of the quarters.
 - Review the lifting exercise (1g.5b): order of the steps, words, and whether an automatic stop in line with the load teaches a wrong expectation.

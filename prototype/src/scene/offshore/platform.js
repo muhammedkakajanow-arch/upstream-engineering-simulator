@@ -14,6 +14,8 @@ import { CREW_PLATFORM } from '../../learn/crewCatalogue.js';
 import { decodeNavGrid, floorAt } from '../../nav/navGrid.js';
 import { createTraffic } from '../../nav/traffic.js';
 import { eyesOf, ownFigure } from '../ownFigure.js';
+import { createEquipment, ON_PLATFORM } from '../equipment.js';
+import { joinFarParts } from '../farParts.js';
 import { PLATFORM_AT, PLATFORM_AREA } from './layout.js';
 
 const [AX, , AZ] = PLATFORM_AT;
@@ -61,7 +63,7 @@ export function createPlatform(shell, { files, kits, bridge = false, carrying = 
   surface.add(group);
   dry.add(near); // what only counts when one is there
   const text = (buf) => JSON.parse(new TextDecoder().decode(buf));
-  let layout = null, nav = null, crew = null, traffic = null, cranes = null, sock = null, smoke = null, glow = null, beams = null, flame = null, lamps = [], here = false, under = false, close = false, built = false, ready = false, kitScene = null, doorways = null, company = null;
+  let layout = null, nav = null, crew = null, traffic = null, equipment = null, cranes = null, sock = null, smoke = null, glow = null, beams = null, flame = null, lamps = [], here = false, under = false, close = false, built = false, ready = false, kitScene = null, doorways = null, company = null;
 
   // the control unit of the crane and the radio, in a cabinet at the rail (1h.4)
   const carry = carrying && carrying({ files, parent: dry, prepare: prepareEquipment, compile, origin: PLATFORM_AT, carries: 'crane', onShown: () => shell.redrawShadows(), onLoaded: ([x, y, z], [hx, h, hz]) => traffic.bodies.put('crane_station', { kind: 'thing', x, y, z, hx, hz, h, yaw: 0 }) });
@@ -76,6 +78,7 @@ export function createPlatform(shell, { files, kits, bridge = false, carrying = 
     dry.visible = !under;
     wet.visible = under;
     near.visible = here || close;
+    if (equipment && !(here && !under)) equipment.select(camera.position, { count: 0, dist: -1 }, 1); // the simple machines do
   }
 
   async function build([main, kit, plan, lent, fit, lay, grid]) {
@@ -101,6 +104,9 @@ export function createPlatform(shell, { files, kits, bridge = false, carrying = 
     // the jacket reaches from the deck into the water: seen from above and from below
     for (const o of mainGlb.scene.children.filter((k) => /^(jacket|pipes_sea|landing)(__|$)/.test(k.name))) group.add(o);
     for (const o of mainGlb.scene.children.filter((k) => /^piles(__|$)/.test(k.name))) wet.add(o);
+    // machines that have a detailed twin (1h.7d)
+    const far = joinFarParts(mainGlb.scene);
+    equipment = createEquipment({ files, parent: near, far, prepare: prepareEquipment, compile, onShown: () => shell.redrawShadows() });
     await yieldNow();
     const own = buildInstancedDetails(kitGlb.scene, text(plan)), shared = buildInstancedDetails(offshore, text(lent)), fittings = buildInstancedDetails(detail, text(fit));
     dry.add(own.group, shared.group);
@@ -110,7 +116,7 @@ export function createPlatform(shell, { files, kits, bridge = false, carrying = 
     near.add(fittings.group);
     // seen from the rig only the coolers on the top deck count
     for (const o of own.group.children.filter((k) => !/^(anode|cooler_bay)/.test(k.name))) near.add(o);
-    const inner = tier.scenery ? /^(rooms|leaf)(__|$)/ : /^(rooms|leaf|lower|wells|landing)(__|$)/;
+    const inner = tier.scenery ? /^(rooms|leaf)(__|$)/ : /^(rooms|leaf|lower|wells|landing|joined|far_[a-z_]+?)(__|$)/;
     const leaves = mainGlb.scene.children.filter((k) => k.name.startsWith('leaf__'));
     for (const o of mainGlb.scene.children.filter((k) => inner.test(k.name))) near.add(o);
     if (doors) { doorways = doors({ parent: near, at: PLATFORM_AT, shadows: tier.shadows !== 'off' }); doorways.replace(leaves); }
@@ -160,7 +166,9 @@ export function createPlatform(shell, { files, kits, bridge = false, carrying = 
   }
 
   return {
-    group, build, show,
+    group, dry, build, show,
+    /** Detailed machines of this platform, shown to somebody near them (../equipment.js). */
+    get equipment() { return equipment; }, machines: ON_PLATFORM,
     /** Its own small parts, which the wellhead platform uses as well. */
     get kit() { return kitScene; },
     /** The figures themselves: a lesson lets some of them walk. */
@@ -196,6 +204,7 @@ export function createPlatform(shell, { files, kits, bridge = false, carrying = 
       if (company) company.settle();
       if (doorways) doorways.update(dt, { bodies: traffic.bodies, walker: here ? walker : null, eye: camera.position });
       eye.copy(camera.position).sub(group.position);
+      if (here) equipment.select(eye, { count: Math.ceil(tier.closeups.count * shell.governor.now.closeups), dist: tier.closeups.dist }, dt);
       crew.update(clock, dt, me, eye, walker && !walker.ride ? [walker.x - AX, walker.eyeY, walker.z - AZ] : null);
       if (here) director.setLean(eyesOf(me, crew.bodies));
       if (carry && here) {

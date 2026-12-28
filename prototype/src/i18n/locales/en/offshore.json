@@ -1100,6 +1100,14 @@
    {
     "name": "Meters",
     "text": "Measure each of the three flows."
+   },
+   {
+    "name": "Valves",
+    "text": "One on each outlet. They hold the pressure and the levels by themselves."
+   },
+   {
+    "name": "Panel",
+    "text": "Switches, lamps and the emergency button of this separator."
    }
   ],
   "connects": {

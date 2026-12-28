@@ -1024,3 +1024,62 @@ After the first round one thing changed in the program: a label goes below its p
 **A dead end of 1h.7c found and corrected.** In the second guided lesson at the control unit of the preventers, the last step waited for an almost full store. The pumps start again only below a somewhat
 lower mark. Whoever moved the levers at a certain pace got a store between the two: the pumps rested, and the lesson went on saying that the store was still rising. Now a store is full enough when the pumps
 have done their work. A new test follows the help of every guided lesson of every machine at eleven paces, from very quick to slow; without the correction it finds this lesson and no other.
+
+## 21. 1h.7d — the test separator on the platform
+
+**What was there.** Wells, manifold, separators and pumps of the platform as shapes with cards. Nothing of the production part could be worked, no gauge followed a state, and there was no shutdown.
+
+**What it is now.** The first exercise on production. One well is led into the small separator beside the wells. The learner sees **gas, oil and water part**, holds pressure and levels, measures what the well gives, and sees what the protection does when something goes wrong.
+
+| Part | What it does | What answers |
+|---|---|---|
+| Vessel, cut open during the exercise | water sinks, oil floats on it and runs over the weir, gas rises | liquids at the height of the model, drops, what runs over the weir |
+| Gas valve | holds the pressure | gauge with a green part, stem of the valve, rings in the pipe |
+| Water valve, oil valve | hold the border between water and oil, and the oil behind the weir | two level glasses, stems, rings |
+| Meter on each outlet | show what leaves; a measurement counts only while everything stands still | three pointers, a lamp when the measurement is done |
+| Panel (new): well, inlet, choke, three valves with *by itself, shut, half, open*, measurement, reset, emergency button | each switch works on the one state of the exercise | seven lamps, a gauge |
+| Protection | shuts the inlet at high pressure or a high level, and an outlet at a low level. It never opens anything by itself | lamp, red frame in the drawing, comment |
+
+**Lessons.** How it works (7 steps) · *Take a well in* (guided: a way for the gas, inlet, well, pressure, a way for the liquids, let it settle) · *Measure the well* (guided) · *Emergency stop and restart* (guided) · free practice with eight things to find out · self-check: one of four causes makes a reading drift; name it, put it right before the protection acts.
+
+**The drawing beside the picture** is a section along the vessel with pressure, both levels and the three valves. It stays in view when the camera looks at the panel.
+
+**Somebody who reads slowly.** The liquids would go on rising while the text of a step is read. In this lesson the machine stands still after each demonstration.
+
+**Found and corrected on the way**
+
+- After an emergency stop the protection could sometimes not be reset, because the cause could not go away with all valves shut. Each protection is released on its own now, and liquids leave slowly by their own weight.
+- A green pipe of the upper separator ran through a leg of the jacket and ended in the air. It goes down behind the vessel now and reaches the water treatment.
+- In the list of lessons, stars that had not been earned yet were shown bright blue, as if they had. They are grey now, in every exercise.
+- Seen from afar and on the lowest quality tier, the separator was missing from the deck: its simple shape had been drawn shifted by the place of the platform, into the sea. The joined simple shapes are now counted from their own root, and a test holds it.
+- On a narrow phone, words like "half open" were cut off beside the plus and minus buttons, and protection and emergency button would have had red dots while all was well.
+
+**What was reused.** State machine, lessons, comments and assessment of 1e; equipment loader, close-ups and simple far shapes of 1h.4 and 1h.7; the frame of the drawings from 1h.3b; the rings in pipes from the mud pump; pipes, valves, gauges and materials of the Blender generator. The place on the platform is the one the test separator had before.
+
+| Model | Triangles | Size |
+|---|---|---|
+| `test_separator` (new): vessel with a cover that is hidden during the exercise, weir, inlet plate, demister, valves, meters, glasses, relief valve | 23,826 | 885 kB |
+| `separator_panel` (new) | 4,212 | 202 kB |
+
+**Sources**, for terms and principles only: statements O27 to O32 of `OFFSHORE-REFERENCE-AND-EVIDENCE-REGISTER.md`. They rest on extracts shown by a web search; the pages could not be opened from here.
+
+**Not done here**
+
+- All readings are shares of a scale. No pressures, no set points, no residence times, no limits, no operating procedure. ILLUSTRATIVE (Class C).
+- The switches of the panel are worked with buttons on the screen; by hand comes with 1h.7d2.
+- The two large separators, the pumps and the metering are still cards (1h.7d3).
+
+![The vessel cut open, the panel, the drawing](modern-1h/1h7d-separator.jpg)
+![On a phone](modern-1h/1h7d-phone.jpg)
+
+**Checked.** By programs, not on a phone.
+
+| What | Result |
+|---|---|
+| `npm test` | 1985 passed in 65 files |
+| `npm run build` | `dist` 44.55 MB (43.34 MB before) |
+| Browser, exercise at the separator | phone and desktop: all passed |
+| Browser, everything else | site, panels, people, loads, ladders, traffic, geology, training, helper, both environments, languages, start-up: passed |
+| Add-on | 173 tests passed; it adds 1474.0 kB; nothing of it in the normal build |
+
+The browser checks ran once before and partly once more after the last correction. Two of them failed in the first round: one still expected the old list on the start page, the other found the missing separator described above. Both passed after that. Not repeated after the correction: people, loads, ladders, geology, training and the panels, all on land. The site stands at the origin, so nothing moves there.

@@ -1,0 +1,52 @@
+{
+ "schema": "use.equipment/1",
+ "class": "C (illustrative)",
+ "model": "Panel of the test separator",
+ "file": "separator_panel.glb",
+ "units": "m",
+ "bounds": [[-19.445, 0.0, 4.874], [-18.455, 1.255, 5.291]],
+ "places": [
+  {"offset": [0.0, 0.0, 0.0], "replaces": ["far_separator_panel"], "at": [-18.95, 0.63, 5.08]}
+ ],
+ "moves": {
+  "lamp_pressure": {"kind": "lamp", "axis": [0.0, 0.722, -0.6919], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp_pressure__Paint_Red"]},
+  "lamp_level": {"kind": "lamp", "axis": [0.0, 0.722, -0.6919], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp_level__Paint_Red"]},
+  "lamp_oil": {"kind": "lamp", "axis": [0.0, 0.722, -0.6919], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp_oil__Paint_Red"]},
+  "lamp_water": {"kind": "lamp", "axis": [0.0, 0.722, -0.6919], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp_water__Paint_Red"]},
+  "lamp_stop": {"kind": "lamp", "axis": [0.0, 0.722, -0.6919], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp_stop__Paint_Red"]},
+  "lamp_ready": {"kind": "lamp", "axis": [0.0, 0.722, -0.6919], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp_ready__Button_Green"]},
+  "lamp_test": {"kind": "lamp", "axis": [0.0, 0.722, -0.6919], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp_test__Button_Green"]},
+  "gas": {"kind": "lever", "axis": [0.0, -0.722, 0.6919], "range": [-1.0472, 1.0472], "rest": 0.0, "nodes": ["move_gas__Paint_White", "move_gas__Rubber"]},
+  "oil": {"kind": "lever", "axis": [0.0, -0.722, 0.6919], "range": [-1.0472, 1.0472], "rest": 0.0, "nodes": ["move_oil__Paint_White", "move_oil__Rubber"]},
+  "water": {"kind": "lever", "axis": [0.0, -0.722, 0.6919], "range": [-1.0472, 1.0472], "rest": 0.0, "nodes": ["move_water__Paint_White", "move_water__Rubber"]},
+  "position": {"kind": "needle", "axis": [0.0, -0.722, 0.6919], "range": [0.0, 4.7124], "rest": 0.0, "nodes": ["move_position__Rubber"]},
+  "test": {"kind": "slide", "axis": [0.0, -0.722, 0.6919], "range": [0.0, 0.009], "rest": 0.0, "nodes": ["move_test__Button_Green"]},
+  "reset": {"kind": "slide", "axis": [0.0, -0.722, 0.6919], "range": [0.0, 0.009], "rest": 0.0, "nodes": ["move_reset__Paint_Blue"]},
+  "well_open": {"kind": "slide", "axis": [0.0, -0.722, 0.6919], "range": [0.0, 0.009], "rest": 0.0, "nodes": ["move_well_open__Button_Green"]},
+  "well_shut": {"kind": "slide", "axis": [0.0, -0.722, 0.6919], "range": [0.0, 0.009], "rest": 0.0, "nodes": ["move_well_shut__Paint_Red"]},
+  "inlet_open": {"kind": "slide", "axis": [0.0, -0.722, 0.6919], "range": [0.0, 0.009], "rest": 0.0, "nodes": ["move_inlet_open__Button_Green"]},
+  "inlet_shut": {"kind": "slide", "axis": [0.0, -0.722, 0.6919], "range": [0.0, 0.009], "rest": 0.0, "nodes": ["move_inlet_shut__Paint_Red"]},
+  "narrower": {"kind": "slide", "axis": [0.0, -0.722, 0.6919], "range": [0.0, 0.009], "rest": 0.0, "nodes": ["move_narrower__Button_Green"]},
+  "wider": {"kind": "slide", "axis": [0.0, -0.722, 0.6919], "range": [0.0, 0.009], "rest": 0.0, "nodes": ["move_wider__Button_Green"]},
+  "stop": {"kind": "slide", "axis": [0.0, -0.722, 0.6919], "range": [0.0, 0.009], "rest": 0.0, "nodes": ["move_stop__Paint_Red"]}
+ },
+ "groups": {},
+ "anchors": {
+  "well": [-18.59, 0.956, 4.911],
+  "choke": [-19.05, 0.956, 4.911],
+  "inlet": [-18.81, 0.956, 4.911],
+  "gas": [-18.59, 1.087, 5.048],
+  "oil": [-18.73, 1.087, 5.048],
+  "water": [-18.87, 1.087, 5.048],
+  "test": [-19.18, 1.087, 5.048],
+  "reset": [-19.28, 1.087, 5.048],
+  "stop": [-19.31, 0.963, 4.918],
+  "lamps": [-18.68, 1.184, 5.149]
+ },
+ "view": {
+  "az": 3.141592653589793,
+  "el": 0.55,
+  "dist": 2.4,
+  "target": [-18.95, 0.63, 5.08]
+ }
+}

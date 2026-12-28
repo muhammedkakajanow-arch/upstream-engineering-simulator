@@ -124,6 +124,51 @@ def heads(r, L, n=5):
     return [(max(p, 0.01), q) for p, q in e] + [(p, L - q) for p, q in reversed(e[1:])] + [(0.01, L)]
 
 
+def far_separator(a):
+    """Test separator and its panel from afar; build_equipment_e.py and build_controls.py have the same machine in detail and give the places."""
+    keep, a.node = a.node, 'far_test_separator'
+    y, z = 1.75, 7.0
+    vessel_h(a, -24.9, -19.0, y, z, 0.78, 'white', D1, 20, (), 0, -1)
+    rod(a, 'oilp*', (-17.9, 1.7, z), (-19.2, 1.7, z), 0.13, 12)
+    for x in (-21.55, -23.62):  # level glasses
+        beam(a, 'dgrey', (x, 1.1, 6.12), (x, 2.4, 6.12), 0.09, 0.05)
+        for q in (1.08, 2.42):
+            beam(a, 'steel', (x, q, 6.12), (x, q, 6.62), 0.04)
+    for col, x, end, valve, meter in (('green*', -22.3, -20.12, -20.7, -21.5), ('oilp*', -23.9, -25.48, -25.0, -24.42)):
+        tube(a, col, [(x, 0.98, z), (x, 0.55, z), (x, 0.55, 5.8), (end, 0.55, 5.8), (end, 0.0, 5.8)], 0.055, 8, 0.13)
+        control(a, (valve, 0.55, 5.8), 0.055)
+        dial(a, (meter, 0.55, 5.8), 0.055)
+    tube(a, 'gasp*', [(-23.4, 2.5, z), (-23.4, 3.05, z), (-21.2, 3.05, z), (-21.2, 5.4, z), (-21.2, 5.4, 4.2), (-23.4, 5.4, 4.2), (-23.4, 6.9, 4.2)], 0.08, 10, 0.24)
+    control(a, (-21.95, 3.05, z), 0.08)
+    dial(a, (-22.78, 3.05, z), 0.08)
+    tube(a, 'gasp*', [(-23.2, 3.05, z), (-24.62, 3.05, z), (-24.62, 6.9, z)], 0.06, 8, 0.18)
+    tube(a, 'gasp*', [(-20.15, 2.74, z), (-19.72, 2.74, z), (-19.72, 6.9, z)], 0.06, 8, 0.16)
+    rod(a, 'steel', (-20.15, 2.5, z), (-20.15, 3.1, z), 0.07, 10)
+    rod(a, 'steel', (-20.75, 2.5, z), (-20.75, 2.7, z), 0.02, 6)
+    rod(a, 'white', (-20.75, 2.77, 6.95), (-20.75, 2.77, 7.02), 0.14, 14, caps=True)
+    for x, q, r, l in ((-18.25, 1.7, 0.13, 0.42), (-24.1, 3.05, 0.06, 0.24)):  # on-off valves
+        rod(a, 'steel', (x - 0.2, q, z), (x + 0.2, q, z), r * 1.7, 12, caps=True)
+        rod(a, 'dgrey', (x, q + r * 1.8 + 0.12, z - 0.2), (x, q + r * 1.8 + 0.12, z + 0.1 + l), 0.075, 10, caps=True)
+    a.node = 'far_separator_panel'
+    prism(a, 'dgrey', [(4.86, 1.18), (5.20, 0.83), (5.28, 0.90), (4.94, 1.25)][::-1], 'x', -19.43, -18.47)
+    for x in (-19.31, -18.59):
+        rod(a, 'dgrey', (x, 0.0, 5.1), (x, 0.95, 5.1), 0.03, 8)
+    a.node = keep
+
+
+def control(a, c, r):
+    x, y, z = c
+    rod(a, 'dgrey', (x - 0.13, y, z), (x + 0.13, y, z), r * 1.7, 10, caps=True)
+    rod(a, 'steel', (x, y + r, z), (x, y + r + 0.28, z), 0.03, 6)
+    rod(a, 'red', (x, y + r * 1.2 + 0.25, z), (x, y + r * 1.2 + 0.34, z), 0.14, 14, caps=True)
+
+
+def dial(a, c, r):
+    x, y, z = c
+    rod(a, 'dgrey', (x - 0.11, y, z), (x + 0.11, y, z), r * 1.5, 10, caps=True)
+    rod(a, 'white', (x, y + r + 0.16, z - 0.03), (x, y + r + 0.16, z + 0.03), 0.085, 12, caps=True)
+
+
 def hung_tray(a, x0, x1, y, z, w=0.3):
     """Long cable tray below a deck: side rails, rungs and the cables as one bundle (much lighter than the tray of the detail kit)."""
     for s in (-1, 1):
@@ -136,8 +181,8 @@ def hung_tray(a, x0, x1, y, z, w=0.3):
         B2(a, 'black', x0, x1, y - 0.01, y - 0.01 + 2 * r, z + q - r, z + q + r, 0.012)
 
 
-def vessel_h(a, x0, x1, y, z, r, col, base, seg=22, nozzles=(0.25, 0.5, 0.78), gauge=1):
-    """Horizontal vessel on two saddles, with nozzles, a manway and a level glass."""
+def vessel_h(a, x0, x1, y, z, r, col, base, seg=22, nozzles=(0.25, 0.5, 0.78), gauge=1, manway=1):
+    """Horizontal vessel on two saddles, with nozzles, a level glass and a manway at the end x1 (manway=-1: at x0)."""
     L = x1 - x0
     a.smooth = 40
     lathe(a, col, (x0, y, z), (1, 0, 0), heads(r, L), seg)
@@ -154,9 +199,9 @@ def vessel_h(a, x0, x1, y, z, r, col, base, seg=22, nozzles=(0.25, 0.5, 0.78), g
         x = x0 + L * f
         rod(a, col, (x, y + r * 0.9, z), (x, y + r + 0.28, z), 0.11, 12)
         site.flange(a, (x, y + r + 0.3, z), (0, 1, 0), 0.11, 0.035, 'steel', 6)
-    c = (x1 - r * 0.5 + 0.38 * r, y, z)  # manway
-    rod(a, col, c, (x1 + 0.12, y, z), 0.3, 16)
-    site.flange(a, (x1 + 0.14, y, z), (1, 0, 0), 0.24, 0.04, 'steel', 10, 16)
+    e, k = (x1 if manway > 0 else x0), manway
+    rod(a, col, (e - k * (r * 0.5 - 0.38 * r), y, z), (e + k * 0.12, y, z), 0.3, 16)
+    site.flange(a, (e + k * 0.14, y, z), (k, 0, 0), 0.24, 0.04, 'steel', 10, 16)
     if gauge:
         zz = z + gauge * (r + 0.16)
         x = x0 + L * 0.62
@@ -471,7 +516,7 @@ def build_wells(a):
                 B2(a, 'dgrey', xs - 0.05, xs + 0.05, D1, 0.35, lane - 0.12, lane + 0.12)
             k += 1
     tube(a, 'oilp*', [(-3.4, 1.3, -4.3), (-3.4, 1.3, 5.2), (-3.4, 11.6, 5.2)], 0.18, 14, 0.5)
-    tube(a, 'oilp*', [(-1.9, 1.3, -4.3), (-1.9, 1.3, 5.9), (-1.9, 4.6, 5.9), (-1.9, 4.6, 7.4), (-17.4, 4.6, 7.4), (-17.4, 1.7, 7.0), (-18.9, 1.7, 7.0)], 0.13, 12, 0.45)
+    tube(a, 'oilp*', [(-1.9, 1.3, -4.3), (-1.9, 1.3, 5.9), (-1.9, 4.6, 5.9), (-1.9, 4.6, 7.0), (-17.4, 4.6, 7.0), (-17.4, 1.7, 7.0), (-18.1, 1.7, 7.0)], 0.13, 12, 0.45)
     for x, r in ((-3.4, 0.18), (-1.9, 0.13)):
         site.flange(a, (x, 1.3, -4.34), (0, 0, 1), r, 0.05, 'steel', 8)
     for z in (-4.0, 0.0, 4.0):
@@ -492,8 +537,8 @@ def build_wells(a):
         rod(a, 'steel', (-20.2, 2.15, z), (-20.2, 5.7, z), 0.018, 5)
     a.node = 'lower'
     # test separator, treatment of the produced water, closed drain
-    vessel_h(a, -24.9, -19.0, 1.75, 7.0, 0.78, 'white', D1, 20)
-    tube(a, 'gasp*', [(-23.4, 2.8, 7.0), (-23.4, 5.4, 7.0), (-23.4, 5.4, 4.2), (-23.4, 11.2, 4.2)], 0.08, 10, 0.3)
+    far_separator(a)
+    tube(a, 'gasp*', [(-23.4, 6.9, 4.2), (-23.4, 11.2, 4.2)], 0.08, 10)
     for j, (y, z) in enumerate(((1.0, 6.4), (1.0, 7.5), (1.9, 6.95))):
         vessel_h(a, -14.6, -10.6, y, z, 0.3, 'green', D1, 14, (), 0)
         tube(a, 'green*', [(-15.3, y, z), (-14.6, y, z)], 0.07, 8)
@@ -658,7 +703,8 @@ def build_main(a):
         tube(a, 'oilp*', [(x, y + 0.95, 7.0), (x, y + 0.45, 7.0), (x, y + 0.45, 5.1)], 0.1, 10, 0.25)
         rig.place('valve_gate', (x, y + 0.45, 5.5), (0, 0, 1), r=0.1)
     tube(a, 'oilp*', [(-14.0, y + 0.45, 5.1), (-14.0, y + 0.45, 4.4), (-20.9, y + 0.45, 4.4), (-22.0, y + 1.85, 3.6), (-22.0, y + 1.85, 2.7), (-20.6, y + 1.85, 2.7)], 0.1, 10, 0.3)
-    tube(a, 'green*', [(-19.0, y + 0.45, 5.1), (-19.0, y + 0.45, 4.7), (-23.0, y + 0.45, 4.7), (-23.0, y - 5.4, 8.6), (-15.3, 1.4, 8.6)], 0.09, 10, 0.3)
+    # the water: down, over the test separator, past the leg to the header of the water treatment
+    tube(a, 'green*', [(-19.0, y + 0.45, 5.1), (-19.0, y + 0.45, 4.7), (-23.0, y + 0.45, 4.7), (-23.0, y - 1.2, 4.7), (-23.0, y - 1.2, 8.0), (-23.0, 1.45, 8.0), (-10.0, 1.45, 8.0), (-10.0, 1.0, 7.5)], 0.09, 10, 0.3)
     # access platform beside the first separator
     B2(a, 'Grating', -20.8, -11.0, y + 2.0, y + 2.06, 8.42, 9.3 + 0.4)
     rail_x(a, -20.8, -12.1, y + 2.06, 9.66)

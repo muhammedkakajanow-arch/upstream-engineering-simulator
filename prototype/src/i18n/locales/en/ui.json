@@ -59,7 +59,8 @@
   "seaGeologyText": "Layers, folds, a fault and an oil trap under the water, in a block you can cut open",
   "lift": "Lift from the supply vessel",
   "liftText": "Work the platform crane yourself: sling the load, lift it, set it down",
-  "placeText": "Bring the rig beside the platform, stand it on its legs and move the derrick over a slot"
+  "placeText": "Bring the rig beside the platform, stand it on its legs and move the derrick over a slot",
+  "separatorText": "Take a well into the separator, hold pressure and levels, and measure what it gives"
  },
  "brief": {
   "kicker": "Guided lesson · Driller · about 2 minutes",
@@ -293,7 +294,8 @@
   "side": {
    "jackup": "The rig from the side with legs and seabed, and the slots from above. Tap to change the size.",
    "stack": "The preventers cut open: annular preventer, pipe rams, blind rams. Tap to change the size.",
-   "manifold": "The three lines from above with the numbers of their valves: green is open, red is shut. Tap to change the size."
+   "manifold": "The three lines from above with the numbers of their valves: green is open, red is shut. Tap to change the size.",
+   "separator": "The separator cut lengthwise: water, oil and gas, the three valves and the pressure. Tap to change the size."
   },
   "how": "How do you want to work?",
   "onScreen": "With buttons on the screen",

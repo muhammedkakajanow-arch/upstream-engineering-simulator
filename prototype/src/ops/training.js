@@ -73,7 +73,7 @@
 //   rules     { cmd: (view, arg) => key or null }: unwise actions in the present state; the key is a text in `wrong`
 //   hints     { helpKey: { cmd, arg, part } }: what to do about a help sentence; without cmd: wait
 // Lessons: { id, mode, start: overrides or (rng) => overrides, warm: seconds, controls?: ids, ... } and
-//   learn     steps: [{ id, part, demo: [[cmd, arg] | seconds | (view) => bool] }]
+//   learn     steps: [{ id, part, demo: [[cmd, arg] | seconds | (view) => bool] }], pauses? (after a demonstration the machine stands still, however long somebody reads)
 //   guided    steps: [{ id, part, goal(view, ctx), hold?, help(view, ctx) -> key, wrong?, mem?(view), why? }]
 //   practice  discover: [effect keys]
 //   assess    criteria: [{ id, must, repeat, test(ctx) }], question?, rounds?, need?(view), end?(view, ctx)
@@ -323,6 +323,7 @@ function runDemo(t) {
 
 /** One fixed step of the machine and of the lesson. Call it FIXED_DT seconds of model time apart. */
 export function tickTraining(t) {
+  if (t.mode === 'learn' && t.def.lesson.pauses && !t.demo) return t;
   if (t.demo) runDemo(t);
   step(t);
   if (t.phase === 'done') return t;
@@ -429,7 +430,7 @@ function controlsView(t, hint) {
       const now = c.positions.find((p) => p.arg === value);
       valueText = now ? option(now.id) : null;
     }
-    return { id: c.id, kind: c.kind, row: Boolean(c.row), name: tr(keyFor(module, 'names.' + c.id)), part: c.part || null, value, valueText, enabled, highlight: hint.control === c.id, actions };
+    return { id: c.id, kind: c.kind, row: Boolean(c.row), tight: Boolean(c.tight), dot: c.dot ? c.dot(t.view) : null, name: tr(keyFor(module, 'names.' + c.id)), part: c.part || null, value, valueText, enabled, highlight: hint.control === c.id, actions };
   });
 }
 
