@@ -30,11 +30,13 @@ export function joinFarParts(root) {
       loose.set(g, [...(loose.get(g) || []), o]);
     }
   });
+  root.updateWorldMatrix(true, false);
+  const home = root.matrixWorld.clone().invert(); // the joined mesh hangs on the root, wherever that stands
   const joined = [];
   const users = new Map(); // group -> joined meshes that contain it
   for (const [name, list] of byMaterial) {
     if (list.length === 1 && list[0].name.startsWith('static')) continue;
-    const geoms = list.map((o) => { o.updateWorldMatrix(true, false); const g = o.geometry.index ? o.geometry : o.geometry.clone().setIndex([...Array(o.geometry.attributes.position.count).keys()]); return o.matrixWorld.equals(new THREE.Matrix4()) ? g : g.clone().applyMatrix4(o.matrixWorld); });
+    const geoms = list.map((o) => { o.updateWorldMatrix(true, false); const g = o.geometry.index ? o.geometry : o.geometry.clone().setIndex([...Array(o.geometry.attributes.position.count).keys()]), m = home.clone().multiply(o.matrixWorld); return m.equals(new THREE.Matrix4()) ? g : g.clone().applyMatrix4(m); });
     const geometry = mergeGeometries(geoms, false);
     if (!geometry) { for (const o of list) { const g = groupOf(o.name); loose.set(g, [...(loose.get(g) || []), o]); } continue; }
     const parts = [];

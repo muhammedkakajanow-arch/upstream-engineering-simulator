@@ -335,7 +335,7 @@ const parts = chosen('dive,back,walk,platform,vessel,bridge,places,search,learn,
     await t.ready('offshore');
     if (lesson === 'learn') {
     v = await t.state();
-    ok('the start page offers lessons, practice and the self-check', v.starts.join() === 'explore,sea-tour,sea-mud,oil-path,geology,bit,place,lift,game,quiz,report' && v.wide <= 0, v);
+    ok('the start page offers lessons, practice and the self-check', v.starts.join() === 'explore,sea-tour,sea-mud,oil-path,geology,bit,place,lift,separator,game,quiz,report' && v.wide <= 0, v);
     await t.shot('learn-home');
     await t.p.click('[data-start="oil-path"]');
     await t.p.waitForTimeout(600);
@@ -595,8 +595,11 @@ const parts = chosen('dive,back,walk,platform,vessel,bridge,places,search,learn,
     await t.p.waitForTimeout(900);
     v = await T();
     await ev(() => window.__USE_APP.explore.openItem('hs-pf-test-separator', { speak: false }));
-    for (let k = 0; k < 30 && !(s = await vessel()).cover; k++) await t.p.waitForTimeout(400); // from afar there is only the simple shape
-    ok('leaving closes the vessel and takes the drawing away', !v.ops && !v.running && v.side === 0 && s.cover === true && s.inside < 6, [v, s]);
+    /** The simple shape stands where the detailed vessel was: points of it, in the world. */
+    const simple = () => ev(() => { let n = 0; window.__USE_APP.scene.root.traverse((o) => { if (!/^joined__/.test(o.name) || !o.visible) return; const g = o.geometry, p = new o.position.constructor(); for (const i of g.index.array) { p.fromBufferAttribute(g.attributes.position, i).applyMatrix4(o.matrixWorld); if (p.x > -95.5 && p.x < -88 && p.y > 0.3 && p.y < 3 && p.z > 14.8 && p.z < 17.2) n += 1; } }); return n; });
+    let far = 0;
+    for (let k = 0; k < 30 && !((s = await vessel()).cover || (far = await simple()) > 900); k++) await t.p.waitForTimeout(400); // a tier without close-ups has only the simple shape
+    ok('leaving closes the vessel and takes the drawing away', !v.ops && !v.running && v.side === 0 && (s.cover === true || far > 900) && s.inside < 6, [v, s, far]);
     await t.p.waitForTimeout(1500);
     await t.shot('sep-card');
     await ev(() => window.__USE_APP.explore.openItem('hs-pf-well-panel', { speak: false }));
