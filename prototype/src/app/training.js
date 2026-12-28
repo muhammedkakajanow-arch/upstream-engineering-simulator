@@ -13,6 +13,7 @@ import { createJackupSide } from '../ui/jackupSide.js';
 import { createStackSide } from '../ui/stackSide.js';
 import { createManifoldSide } from '../ui/manifoldSide.js';
 import { createSeparatorSide } from '../ui/separatorSide.js';
+import { createPumpsSide } from '../ui/pumpsSide.js';
 import { HANDS } from '../hands/points.js';
 import { CARRY } from '../hands/carry.js';
 import { createByHand } from './byHand.js';
@@ -131,23 +132,24 @@ export function createTrainingUi({ scene, syncButtons, show, hide, hud, toast, a
       syncButtons();
       drawSide(def.side);
       draw(true);
-      if (def.room && !R.foot) goInside(def.room); else look(def.follow && R.view.step ? R.view.step.part : null, 0);
+      if (def.room && !R.foot) goInside(def.room); else look(def.follow && R.view.step ? R.view.step.part : null, 0, R.view.step && R.view.step.of);
       document.body.classList.toggle('at-console', Boolean(def.room && !R.foot));
       layout();
     };
     fade(begin);
   }
-  function look(part, seconds = 1.4) {
+  /** of: which of several machines of one kind the step is about. */
+  function look(part, seconds = 1.4, of = null) {
     if (!R.module || OPS_VIEWS[R.module.id].room || director.mode === 'walk') return;
-    const v = (part && scene.ops.view(R.module.id, part)) || scene.ops.view(R.module.id, null);
-    const key = (part && scene.ops.view(R.module.id, part) ? part : 'all') + (v && v.bounds ? JSON.stringify(v.bounds) : '');
+    const own = part && scene.ops.view(R.module.id, part, of), v = own || scene.ops.view(R.module.id, null);
+    const key = (own ? part + (of || '') : 'all') + (v && v.bounds ? JSON.stringify(v.bounds) : '');
     if (!v || key === R.camera) return;
-    scene.ops.follow(Boolean(OPS_VIEWS[R.module.id].follow && v.pos && (v.ride || !(part && scene.ops.view(R.module.id, part)))));
+    scene.ops.follow(Boolean(OPS_VIEWS[R.module.id].follow && v.pos && (v.ride || !own)));
     R.camera = key;
     if (v.bounds) director.frame(v.bounds, { hint: v.hint, seconds: fly(seconds) }); else director.flyFit(v, fly(seconds));
   }
   /** A drawing beside the 3D picture for what the picture cannot show; a tap makes it larger. */
-  const drawings = { jackup: createJackupSide, stack: createStackSide, manifold: createManifoldSide, separator: createSeparatorSide };
+  const drawings = { jackup: createJackupSide, stack: createStackSide, manifold: createManifoldSide, separator: createSeparatorSide, pumps: createPumpsSide };
   function drawSide(kind) {
     if (R.side) { R.side.el.remove(); R.side = null; }
     if (!kind) return;
@@ -229,7 +231,7 @@ export function createTrainingUi({ scene, syncButtons, show, hide, hud, toast, a
     drawActions(v);
     if (stepNew) {
       $('sheetBody').scrollTop = 0;
-      if (v.step) look(v.step.part);
+      if (v.step) look(v.step.part, 1.4, v.step.of);
       layout();
     }
     tell(v);
@@ -449,7 +451,7 @@ export function createTrainingUi({ scene, syncButtons, show, hide, hud, toast, a
     /** Free practice at the machine the visitor stands in front of. */
     beginByHand(moduleId, itemId) { R.byHand = true; return start(moduleId, moduleById(moduleId).lessons.find((l) => l.mode === 'practice').id, itemId); },
     get flow() { return Boolean(R.run && OPS_VIEWS[R.module.id].flow); },
-    lookAgain() { R.camera = null; look(R.view && R.view.step ? R.view.step.part : null); },
+    lookAgain() { R.camera = null; look(R.view && R.view.step ? R.view.step.part : null, 1.4, R.view && R.view.step && R.view.step.of); },
     /** One fixed step of the model; called from the loop that drives every other model. */
     tick(dt) { if (R.run) { tickTraining(R.run); const m = R.run.view; if (m && m.spm) R.strokes += (m.spm / 60) * dt; } },
     /** Snapshot that replaces the one of the site while a lesson has its own mud loop, or null. */

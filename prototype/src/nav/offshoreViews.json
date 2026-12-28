@@ -44,7 +44,7 @@
  "hs-pf-test-separator": {"az":3.14,"el":0.24,"max":10},
  "hs-pf-water": {"az":0.26,"el":0.36},
  "hs-pf-export-pumps": {"az":2.62,"el":0.5,"max":10},
- "hs-pf-metering": {"az":2.36,"el":0.5,"max":14},
+ "hs-pf-metering": {"az":2.62,"el":0.5,"max":14},
  "hs-pf-launcher": {"az":3.93,"el":0.24},
  "hs-pf-sea-pumps": {"az":0.79,"el":0.36,"max":14},
  "hs-pf-switch-room": {"az":5.76,"el":0.06,"max":10},

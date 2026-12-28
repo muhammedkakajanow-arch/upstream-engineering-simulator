@@ -490,7 +490,7 @@ export function trainingView(t) {
   let task = null;
   if (t.mode === 'practice') task = lessonText(t, 'intro');
   else if (t.mode === 'assess' && t.phase === 'run') task = t.rounds ? text(t, 'rounds', t.rounds[t.round].id + '.text') : lessonText(t, t.answered ? 'after' : 'task') || lessonText(t, 'task');
-  const step = now ? { id: now.id, index: t.index, count: steps.length, title: stepText(t, now, 'title'), text: stepText(t, now, 'text'), part: now.part || null, hold: now.hold ? { done: Math.min(now.hold, seconds(t.hold / FIXED_DT)), need: now.hold } : null } : null;
+  const step = now ? { id: now.id, index: t.index, count: steps.length, title: stepText(t, now, 'title'), text: stepText(t, now, 'text'), part: now.part || null, of: now.of || null, hold: now.hold ? { done: Math.min(now.hold, seconds(t.hold / FIXED_DT)), need: now.hold } : null } : null;
   let say = { id: 'task', text: task };
   if (step) say = { id: 'step:' + step.id, text: step.text };
   else if (t.phase === 'done' || (t.mode === 'practice' && t.result)) say = { id: 'end', text: t.mode === 'assess' ? tr(`ops.common.${t.result.passed ? 'passed' : 'failed'}`) : lessonText(t, 'outro') };

@@ -4745,7 +4745,7 @@
     "text": "Two meters side by side count the oil that is sold. One works, the other waits or checks it."
    },
    "selector": {
-    "name": "Meter switch",
+    "name": "Meter selector",
     "text": "Sends the oil through the first meter, through the second, or through both one after the other."
    }
   },
@@ -4777,7 +4777,7 @@
    "stopB": "Stop",
    "narrowerB": "Outlet 2: less",
    "widerB": "Outlet 2: more",
-   "setMeter": "Set the meter switch"
+   "setMeter": "Set the meter selector"
   },
   "options": {
    "meter": {
@@ -4975,12 +4975,12 @@
      },
      "compare": {
       "title": "Compare the meters",
-      "text": "Turn the meter switch to compare and wait until both readings stand still.",
+      "text": "Turn the meter selector to compare and wait until both readings stand still.",
       "why": "The same oil now runs through both, one after the other. They should show the same, but they do not."
      },
      "second": {
       "title": "Use the good one",
-      "text": "Turn the meter switch to the second meter.",
+      "text": "Turn the meter selector to the second meter.",
       "why": "The first meter can be repaired now, and the oil is still counted correctly."
      }
     }
@@ -5024,9 +5024,9 @@
    "stopB": "Stop the second pump.",
    "widerB": "Open the outlet of the second pump one step further.",
    "narrowerB": "Shut the outlet of the second pump by one step.",
-   "toCompare": "Turn the meter switch to compare.",
-   "toSecond": "Turn the meter switch to the second meter.",
-   "toFirst": "Turn the meter switch to the first meter.",
+   "toCompare": "Turn the meter selector to compare.",
+   "toSecond": "Turn the meter selector to the second meter.",
+   "toFirst": "Turn the meter selector to the first meter.",
    "valveMoves": "The valve is still moving. Wait a moment.",
    "airLeaves": "Air is still coming out. Wait until only oil comes.",
    "speedsUp": "The pump is still gaining speed. Watch the outlet gauge.",

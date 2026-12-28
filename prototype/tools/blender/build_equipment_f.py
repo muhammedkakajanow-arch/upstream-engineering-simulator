@@ -30,7 +30,7 @@ from build_equipment_e import control_valve, shut_valve  # noqa: E402
 from hero_mesh import NX, NY, PI, X, Y, Z, Hero, vec  # noqa: E402
 
 BLUE, YEL, RED, GREY, WHITE = 'Paint_Blue', 'Paint_Yellow', 'Paint_Red', 'Paint_Grey', 'Paint_White'
-STEEL, RUB, OIL, GRAT = 'Steel_Bare', 'Rubber', 'Line_Oil', 'Grating'
+STEEL, RUB, OIL = 'Steel_Bare', 'Rubber', 'Line_Oil'
 
 # --- pump, shared with the simple twin in build_platform.py: middle line of the first one, distance to the next
 PUMP_Z, STEP = -6.2, -2.7
@@ -75,7 +75,7 @@ def export_pump(out):
                 h.channel(GREY, (-2.10, 0.09, s * 0.58), (1.72, 0.09, s * 0.58), 0.18, 0.08, 0.012)
             for x in (-2.06, -0.5, 0.75, 1.68):
                 h.box(GREY, (x, 0.09, 0), (0.08, 0.16, 1.12))
-            h.box(GRAT, (-0.19, 0.175, 0), (3.78, 0.012, 1.12))
+            h.box(GREY, (-0.19, 0.175, 0), (3.78, 0.012, 1.12))
             h.box(GREY, (-0.9, 0.24, 0), (1.10, 0.12, 0.44), 0.01)
             h.box(GREY, (0.80, 0.24, 0), (1.05, 0.12, 0.66), 0.01)
             for x in (-1.85, 1.45):
@@ -138,7 +138,7 @@ def export_pump(out):
                 h.rod(YEL, (-0.33, y, z), (0.03, y, z), 0.005, 5)
         # --- motor
         with h.on(tag='motor'):
-            h.motor(BLUE, (MOTOR, SHAFT, 0), X, 0.32, 1.32, ribs=20, seg=22, box=1, foot_drop=SHAFT - 0.30)
+            h.motor(BLUE, (MOTOR, SHAFT, 0), X, 0.32, 1.32, ribs=20, seg=22, box=1, foot_drop=SHAFT - 0.30, cowl=GREY)
         # --- outlet: up, over the check valve and the outlet valve to the header
         with h.on(tag='outlet'):
             h.tube(OIL, [(CASING, SHAFT + 0.475, 0), (CASING, HIGH, 0), (RISE, HIGH, 0), (RISE, 2.35, 0), (HEADER_OUT + 0.12, 2.35, 0)], RO, 16, 0.17, 4)

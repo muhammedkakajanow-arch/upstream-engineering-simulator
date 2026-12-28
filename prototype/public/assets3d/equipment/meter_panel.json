@@ -6,7 +6,7 @@
  "units": "m",
  "bounds": [[-10.035, 0.0, -10.721], [-9.165, 1.227, -10.234]],
  "places": [
-  {"offset": [0.0, 0.0, 0.0], "replaces": [], "at": [-9.6, 0.61, -10.48]}
+  {"offset": [0.0, 0.0, 0.0], "replaces": ["far_meter_panel"], "at": [-9.6, 0.61, -10.48]}
  ],
  "moves": {
   "meter1": {"kind": "needle", "axis": [0.0, -0.722, -0.6919], "range": [0.0, 4.7124], "rest": 0.0, "nodes": ["move_meter1__Rubber"]},

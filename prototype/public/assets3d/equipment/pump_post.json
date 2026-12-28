@@ -6,9 +6,9 @@
  "units": "m",
  "bounds": [[0.215, 0.0, -5.682], [0.685, 1.247, -5.211]],
  "places": [
-  {"offset": [0.0, 0.0, 0.0], "replaces": [], "at": [0.45, 0.62, -5.45]},
-  {"offset": [0.0, 0.0, -2.7], "replaces": [], "at": [0.45, 0.62, -8.15]},
-  {"offset": [0.0, 0.0, -5.4], "replaces": [], "at": [0.45, 0.62, -10.85]}
+  {"offset": [0.0, 0.0, 0.0], "replaces": ["far_pump_post_1"], "at": [0.45, 0.62, -5.45]},
+  {"offset": [0.0, 0.0, -2.7], "replaces": ["far_pump_post_2"], "at": [0.45, 0.62, -8.15]},
+  {"offset": [0.0, 0.0, -5.4], "replaces": ["far_pump_post_3"], "at": [0.45, 0.62, -10.85]}
  ],
  "moves": {
   "heat": {"kind": "needle", "axis": [0.0, -0.722, -0.6919], "range": [0.0, 4.7124], "rest": 0.0, "nodes": ["move_heat__Rubber"]},

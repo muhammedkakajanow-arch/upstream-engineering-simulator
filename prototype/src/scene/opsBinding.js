@@ -13,6 +13,8 @@ export const blockHeight = (y) => Math.max(0, Math.min(1, (y - BLOCK_LOW) / (BLO
 export const CRANE_PARTS = ['house', 'boom', 'winch', 'hook', 'slings', 'load', 'crew', 'rails', 'marks'];
 /** What the exercise on the test separator can show. */
 export const SEPARATOR_PARTS = ['vessel', 'inlet', 'well', 'choke', 'weir', 'gas_space', 'gas_valve', 'oil_valve', 'water_valve', 'glass', 'oil_glass', 'gauge', 'meters', 'panel', 'stop', 'relief'];
+/** What the exercise on the export pumps can show. */
+export const EXPORT_PARTS = ['suction', 'strainer', 'in_gauge', 'casing', 'vent', 'motor', 'out_gauge', 'heat_gauge', 'shake_gauge', 'back', 'check', 'outlet', 'line_gauge', 'meters', 'selector'];
 /** Parts of the jack-up rig on its way over the well. */
 export const JACKUP_PARTS = ['hull', 'legs', 'feet', 'jacks', 'tanks', 'gap', 'cantilever', 'floor', 'slot', 'string'];
 
@@ -121,6 +123,11 @@ export const OPS_VIEWS = {
   separator: {
     models: [], station: 'platform', whole: true, side: 'separator', sideTop: true, view: { live: true }, hud: ['pressure', 'guard'],
     parts: Object.fromEntries(SEPARATOR_PARTS.map((p) => [p, 'separator:' + p])),
+  },
+  // offshore (1h.7d3): two pumps and two meters; src/scene/offshore/exportLesson.js. side: both pumps cut open (src/ui/pumpsSide.js)
+  export: {
+    models: [], station: 'platform', whole: true, side: 'pumps', sideTop: true, view: { live: true }, hud: ['meterA', 'line'],
+    parts: Object.fromEntries(EXPORT_PARTS.map((p) => [p, 'export:' + p])),
   },
   // offshore (1h.3b): the whole rig moves; src/scene/offshore/jackupLesson.js. side: a drawing of the rig from the side
   // shows what the sea hides (src/ui/jackupSide.js).

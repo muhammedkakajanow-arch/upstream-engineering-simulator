@@ -9,8 +9,8 @@ import * as THREE from 'three';
 export const EQUIPMENT = ['drill_floor', 'mud_pump', 'shale_shaker', 'drawworks', 'top_drive', 'bop_stack', 'standpipe_manifold', 'tank_fittings', 'hydrocyclones', 'centrifuge', 'pit_panel', 'shaker_panel', 'choke_manifold', 'choke_panel', 'accumulator', 'crown_block', 'pump_control', 'cone_panel', 'bowl_panel', 'driller_desk', 'pipe_panel', 'bop_cut'];
 /** Only at sea: a cabinet on the platform and what hangs in it (./carryBinding.js). */
 export const CARRIED = ['crane_station', 'crane_unit'];
-/** Only on the production platform (1h.7d): the test separator with its panel (./offshore/platform.js). */
-export const ON_PLATFORM = ['test_separator', 'separator_panel'];
+/** Only on the production platform (1h.7d): the test separator, the export pumps and the oil meters with their panels (./offshore/platform.js). */
+export const ON_PLATFORM = ['test_separator', 'separator_panel', 'export_pump', 'pump_post', 'meter_skid', 'meter_panel'];
 
 /** Distance (m) from a point to a box [[x, y, z], [x, y, z]]; 0 inside. */
 export function boxDistance(p, b, lift = 0) {

@@ -30,6 +30,7 @@ import { createLifting, settleLoads } from './lifting.js';
 import { createCraneLesson } from './craneLesson.js';
 import { createJackupLesson } from './jackupLesson.js';
 import { createSeparatorLesson } from './separatorLesson.js';
+import { createExportLesson } from './exportLesson.js';
 import { PEOPLE, planOf } from '../../core/loadPlan.js';
 import { applyWorldFx, fxUniforms, setSea, createPoolTexture, clearPools } from '../worldFx.js';
 
@@ -115,8 +116,8 @@ export function createOffshoreWorld(shell, { files, tracker }) {
   const rig = createJackup(shell, { files, company: company('jackup') }), platform = createPlatform(shell, { files, kits: rig.kits, bridge: true, carrying: createCarryBinding, doors: (o) => createDoorways({ list: doorsOf('platform', PLATFORM_AT), ...o }), company: company('platform') }), wellhead = createWellhead(shell, { files });
   const vessel = createVessel(shell, { files, kits: rig.kits });
   let lifting = null, lesson = null, working = 0, past = false; // working: how many load() have not ended yet; past: the present one goes on without the vessel
-  let grips = null, moving = null, plant = null, active = null; // the exercise with the whole rig; the one on the separator; the exercise that runs
-  const waiting = [], ready = { crane: () => lesson, jackup: () => moving, separator: () => plant }; // exercises that wait for what they show
+  let grips = null, moving = null, plant = null, pumping = null, active = null; // the exercise with the whole rig; the one on the separator; on the export pumps; the exercise that runs
+  const waiting = [], ready = { crane: () => lesson, jackup: () => moving, separator: () => plant, export: () => pumping }; // exercises that wait for what they show
   let early = null; // the first state comes before the start
   const wake = () => { for (const w of [...waiting]) if (ready[w.id]()) { waiting.splice(waiting.indexOf(w), 1); w.ok(); } };
   const stations = { rig, platform }, now = () => stations[station], placeNow = () => PLACES[station][diving ? 1 : 0];
@@ -203,6 +204,7 @@ export function createOffshoreWorld(shell, { files, tracker }) {
       await tracker.run('build-platform', async () => { await platform.build(parts); await wellhead.link(platform.kit); });
       if (rig.traffic) rig.traffic.bodies.drop('bridge');
       plant = createSeparatorLesson({ shell, platform });
+      pumping = createExportLesson({ shell, platform });
       wake();
       for (const f of filesOf('platform')) got.delete(f);
     });
@@ -376,7 +378,7 @@ export function createOffshoreWorld(shell, { files, tracker }) {
       rig.after(view, dt);
       wellhead.after(clock);
       platform.after(dt, clock);
-      if (plant && station === 'platform' && !diving) plant.update(dt, clock);
+      if (plant && station === 'platform' && !diving) { plant.update(dt, clock); pumping.update(dt); }
       const crowd = crowds.get(now()); // the player is drawn with the people of the place
       loads.after(dt, { eye: shell.camera.position, walker, figure: crowd && crowd.frame, from: station === 'rig' ? undefined : PLATFORM_AT });
       if (vessel.ready) {
@@ -414,7 +416,7 @@ export function createOffshoreWorld(shell, { files, tracker }) {
       load: (models, id = 'crane') => (ready[id]() ? Promise.resolve() : new Promise((ok, no) => { waiting.push({ id, ok, no }); if (!working || (past && id === 'crane')) load(); })).then(() => (ready[id]().load ? ready[id]().load() : null)),
       start(id) { active = ready[id](); if (early) active.set(early); early = null; active.start(id); }, set(state) { if (active) active.set(state); else early = state; }, follow(on) { if (active) active.follow(on); },
       stop() { const was = active; active = early = null; if (was && was.running) { was.stop(); if (was === lesson) lifting.rest(); } },
-      anchor: (id, part) => (active ? active.anchor(part) : null), view: (id, part) => (ready[id] && ready[id]() ? ready[id]().view(part) : null),
+      anchor: (id, part) => (active ? active.anchor(part) : null), view: (id, part, of) => (ready[id] && ready[id]() ? ready[id]().view(part, of) : null),
       get running() { return active ? active.running : null; }, get pose() { return moving ? moving.pose : null; },
     },
     showFlow(on) { if (rig.flow) rig.flow.on = Boolean(on); },

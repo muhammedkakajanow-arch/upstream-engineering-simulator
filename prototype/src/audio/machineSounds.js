@@ -20,6 +20,10 @@ export const MACHINE_SOUND = {
     inletOpens: 'latch', inletCloses: 'seat', wellOpens: 'latch', wellCloses: 'seat', chokeWider: 'latch', chokeNarrower: 'latch', stops: 'strike', released: 'latch',
     tripPressure: 'strike', tripLevel: 'strike', tripOil: 'strike', tripWater: 'strike', pressureHigh: 'air', ready: 'latch', runsOver: 'wash', testDone: 'latch',
   },
+  export: {
+    suctionOpens: 'latch', suctionShuts: 'seat', ventOpens: 'air', ventShuts: 'latch', airGone: 'wash', starts: 'windUp', stops: 'windDown', noGrip: 'air', outWider: 'latch', outNarrower: 'latch', outShut: 'seat',
+    checkHolds: 'seat', turnsBack: 'rollers', starves: 'rollers', shakes: 'rollers', tripDry: 'strike', tripHot: 'strike', breaks: 'air', toFirst: 'latch', toSecond: 'latch', compares: 'latch',
+  },
   closing: {
     pumpStarts: 'motor', airHelps: 'air', annularGoes: 'air', annularBack: 'air', pipeGoes: 'air', pipeBack: 'air', blindGoes: 'air', blindBack: 'air',
     annularShut: 'seat', pipeShut: 'seat', blindShut: 'seat', pumpsStop: 'latch',
