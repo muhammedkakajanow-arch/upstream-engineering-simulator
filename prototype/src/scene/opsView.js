@@ -7,6 +7,7 @@ import { moveValue } from './equipment.js';
 import { PER_MACHINE } from '../hands/points.js';
 import { LINKS, STAND, createStand, elevatorAt, stepStand } from './standPose.js';
 import { createSolidsFlow } from './solidsFlow.js';
+import { ringFlow } from './ringFlow.js';
 
 const ease = (from, to, dt, rate = 9) => from + (to - from) * (1 - Math.exp(-rate * dt));
 /** The model steps ten times a second, a hand on a wheel is seen in every picture: an even way in between. */
@@ -15,34 +16,6 @@ const glide = (from, to, dt, perSecond) => (from === undefined ? to : from + Mat
 const MUD = 0x6b4a2f;
 const HOISTING = new Set(['hoist', 'cabin', 'connection']), SLIPS = ['slip1', 'slip2', 'slip3'];
 const wetColor = new THREE.Color(0x6a5238);
-
-/** Rings that run along a line; `amount` 0..1 sets how many are seen and how fast they are. */
-function ringFlow({ points, r }) {
-  const path = new THREE.CurvePath();
-  const P = points.map((p) => new THREE.Vector3(...p));
-  for (let i = 1; i < P.length; i++) path.add(new THREE.LineCurve3(P[i - 1], P[i]));
-  const n = Math.max(3, Math.round(path.getLength() / 0.42));
-  const mesh = new THREE.InstancedMesh(new THREE.CylinderGeometry(r, r, 0.16, 18, 1, true), new THREE.MeshBasicMaterial({ color: 0x46c8ff, transparent: true, opacity: 0.6, side: THREE.DoubleSide, depthWrite: false }), n);
-  mesh.frustumCulled = false;
-  mesh.visible = false;
-  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), one = new THREE.Vector3(1, 1, 1);
-  let phase = 0, level = 0;
-  return {
-    mesh,
-    set(amount, dt) {
-      level = ease(level, amount, dt, 5);
-      mesh.visible = level > 0.02;
-      if (!mesh.visible) return;
-      phase = (phase + (dt * (0.35 + 1.6 * level)) / path.getLength()) % 1;
-      for (let i = 0; i < n; i++) {
-        const u = (i / n + phase) % 1;
-        mesh.setMatrixAt(i, m.compose(path.getPointAt(u), q.setFromUnitVectors(up, path.getTangentAt(u)), one));
-      }
-      mesh.instanceMatrix.needsUpdate = true;
-      mesh.material.opacity = 0.2 + 0.5 * Math.min(1, level * 1.6);
-    },
-  };
-}
 
 /** Mud, cuttings and the runaway over the end on the shaker deck; `deck` is the shaking node. */
 function shakerMud(deck) {

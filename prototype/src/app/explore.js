@@ -952,6 +952,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     if (w === 'report') { leaveActivities(); enter(); report.open(); }
     if (w === 'lift') training.openMenu('crane');
     if (w === 'place') training.openMenu('jackup');
+    if (w === 'separator') training.openMenu('separator');
     if (w === 'geology') geology.openBlock();
     if (w === 'bit') geology.openDrill();
     if (w === 'hole') geology.openHole();

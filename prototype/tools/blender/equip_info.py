@@ -35,6 +35,8 @@ PLACES = {  # name: [(offset, replaced node groups)]
     'cone_panel': [(HERE, [])],
     'bowl_panel': [(HERE, [])],
     'choke_panel': [(HERE, [])],
+    'test_separator': [(HERE, ['far_test_separator'])],  # at sea, counted like the platform
+    'separator_panel': [(HERE, ['far_separator_panel'])],
     'pit_panel': [(HERE, [])],
     'shaker_panel': [(HERE, [])],
     'choke_manifold': [(HERE, ['far_choke'])],

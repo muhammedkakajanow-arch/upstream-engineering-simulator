@@ -1,9 +1,9 @@
 // Browser check of what can be done in the offshore environment (ROADMAP 1g.2 onwards).
 //   npm run build && node tools/check_offshore.cjs [phone|desktop] [shots-dir]
 // The parts can run side by side: PART=dive, PART=back, PART=walk, PART=platform, PART=vessel, PART=bridge, PART=places,
-// PART=search, PART=learn, PART=tours, PART=games, PART=lift, PART=place, PART=repair, PART=low, PART=medium, PART=high (default: all).
+// PART=search, PART=learn, PART=tours, PART=games, PART=lift, PART=place, PART=separator, PART=repair, PART=low, PART=medium, PART=high (default: all).
 const { start, ok, parts: chosen, failed } = require('./check_kit.cjs');
-const parts = chosen('dive,back,walk,platform,vessel,bridge,places,search,learn,tours,games,lift,place,repair,low,medium,high');
+const parts = chosen('dive,back,walk,platform,vessel,bridge,places,search,learn,tours,games,lift,place,separator,repair,low,medium,high');
 
 (async () => {
   const { open, close } = await start();
@@ -524,6 +524,87 @@ const parts = chosen('dive,back,walk,platform,vessel,bridge,places,search,learn,
     ok('Onshore can be entered from the middle of a lift', await t.ready('onshore') && await ev(() => !window.__USE_APP.explore.training.running), await t.state());
     ok('and has all its own markers and lessons', (await t.state()).markers > 10 && await ev(() => { window.__USE_APP.explore.training.openMenu(); return document.querySelectorAll('#sheet [data-module]').length >= 10 && !document.querySelector('#sheet [data-module="crane"]'); }), await t.state());
     ok('no errors in the lifting exercise', errorsOf().length === 0, errorsOf());
+    await t.end();
+  }
+  if (parts.includes('separator')) { // the test separator on the platform (1h.7d)
+    let broken = true;
+    t = await open({ 'test_separator.glb': () => (broken ? '404' : null) }, { 'use.environment': 'offshore', 'use.lang': 'ru' });
+    await t.ready('offshore');
+    const ev = (f, a) => t.p.evaluate(f, a);
+    const T = () => ev(() => { const x = window.__USE_APP.explore.training, v = x.view, s = window.__USE_APP.scene; return { running: x.running, lesson: x.training && x.training.lesson, step: v && v.step && v.step.id, phase: v && v.phase, ops: s.ops.running, station: s.station, side: document.querySelectorAll('.ops-side').length, text: document.getElementById('sheet').innerText.slice(0, 160) }; });
+    const follow = (step) => ev((id) => {
+      const E = window.__USE_APP.explore, run = E.training.training, H = run.def.module.hints;
+      for (let n = 0; n < 6000 && run.phase === 'run' && run.def.lesson.steps[run.index].id !== id; n++) { const h = H[run.helpKey]; if (h && h.cmd && n % 4 === 0) E.training.act(h.cmd, h.arg); E.tick(0.1); }
+      return [run.phase, run.index, run.mistakes, run.helpKey];
+    }, step);
+    const begin = async (lesson, seed) => { await ev(([l, s]) => { window.__USE_APP.explore.training.start('separator', l, null, s); }, [lesson, seed]); return t.until((l) => { const x = window.__USE_APP.explore.training; return x.training && x.training.lesson === l && x.view; }, 60000, lesson).then(() => true, () => false); };
+    const fits = () => ev(() => { const b = [...document.querySelectorAll('.ctl .act')].filter((e) => e.getClientRects().length); return { n: b.length, cut: b.filter((e) => e.scrollWidth > e.clientWidth + 1 || e.getBoundingClientRect().height < 40).map((e) => e.innerText), wide: document.documentElement.scrollWidth - innerWidth }; });
+    /** What the picture shows of the vessel: is it closed, and which of the things inside are there? */
+    const vessel = () => ev(() => { const r = window.__USE_APP.scene.root, on = (o) => { for (let q = o; q; q = q.parent) if (!q.visible) return false; return true; }, g = r.getObjectByName('separator-inside'); let cover = null, inside = 0; r.traverse((o) => { if (o.isMesh && /^move_cover/.test(o.name) && o.getWorldPosition(new o.position.constructor()).x < -60) cover = on(o); }); if (g) for (const o of g.children) if (on(o)) inside += 1; return { cover, inside }; });
+    ok('the start page offers it at sea', await ev(() => document.querySelector('[data-start="separator"]').getClientRects().length > 0), await t.state());
+    await t.p.click('[data-start="separator"]');
+    await t.p.waitForTimeout(400);
+    ok('its six lessons are listed', await ev(() => document.querySelectorAll('#sheet [data-lesson]').length) === 6, await T());
+    await t.shot('sep-menu');
+    await t.p.click('#sheet [data-lesson="works"]');
+    const again = () => t.p.locator('#sheet button', { hasText: 'Повторить' });
+    ok('without its model it says so and offers another try', await again().waitFor({ timeout: 90000 }).then(() => true, () => false) && !(await T()).running, await T());
+    broken = false;
+    for (let k = 0; k < 3 && !(await T()).running; k++) { await again().click({ timeout: 40000 }).catch(() => {}); await t.until(() => window.__USE_APP.explore.training.view || [...document.querySelectorAll('#sheet button')].some((b) => /Повторить/.test(b.innerText)), 60000); await t.p.waitForTimeout(400); }
+    let v = await T();
+    ok('the second try begins on the platform, with the drawing', v.running && v.lesson === 'works' && v.ops === 'separator' && v.station === 'platform' && v.side === 1, v);
+    await t.p.waitForTimeout(1500);
+    let s = await vessel();
+    ok('the vessel is cut open and one sees into it', s.cover === false && s.inside > 3, s);
+    await t.shot('sep-open');
+    const steps = [];
+    for (let k = 0; k < 7; k++) {
+      steps.push(await ev(() => { const x = window.__USE_APP.explore, v = x.training.view; for (let i = 0; i < 900 && x.training.training.demo; i++) x.tick(0.1); return [v.step.id, x.training.training.demo === null]; }));
+      await t.p.waitForTimeout(500);
+      if (k === 2) { const a = await ev(() => JSON.stringify(window.__USE_APP.explore.training.view.machine)); await ev(() => { for (let i = 0; i < 600; i++) window.__USE_APP.explore.tick(0.1); }); ok('it waits for somebody who reads slowly', a === await ev(() => JSON.stringify(window.__USE_APP.explore.training.view.machine)), a); }
+      await ev(() => document.querySelector('#sheetActions .act.main').click());
+    }
+    ok('seven steps are shown to the end', steps.length === 7 && steps.every((x) => x[1]) && (await T()).phase === 'done', [steps, await T()]);
+    await begin('start', 3);
+    let f = await fits();
+    ok('every button fits', f.n >= 18 && f.cut.length === 0 && f.wide <= 0, f);
+    let end = await follow('steady');
+    await t.p.waitForTimeout(1200);
+    ok('the well flows in and all outlets are open', end[1] === 5 && end[2] === 0, end);
+    ok('labels name the parts in Russian', await ev(() => [...document.querySelectorAll('#opsLabels .part')].map((e) => e.textContent).join()).then((x) => /Сепаратор/.test(x) && !/[a-z]/i.test(x)), await T());
+    await t.shot('sep-steady');
+    await ev(() => window.__USE_APP.i18n.setLang('en'));
+    await t.p.waitForTimeout(500);
+    v = await T();
+    ok('the language changes in the middle, and nothing else', v.step === 'steady' && /settle/i.test(v.text) && !/[а-яё]/i.test(v.text), v);
+    f = await fits();
+    ok('the English buttons fit too', f.cut.length === 0 && f.wide <= 0, f);
+    end = await follow('end');
+    ok('it settles, without a mistake', end[0] === 'done' && end[2] === 0 && await ev(() => window.__USE_APP.explore.training.progress.get('separator', 'start')), end);
+    for (const l of ['measure', 'stop']) { await begin(l, 4); end = await follow('-'); ok(l + ' can be done by following the help', end[0] === 'done' && end[2] === 0, end); }
+    await t.p.waitForTimeout(600);
+    await t.shot('sep-stop');
+    await begin('practice', 1);
+    v = await ev(() => { const E = window.__USE_APP.explore; E.training.act('setGas', 'shut'); const run = E.training.training; for (let i = 0; i < 900 && !run.view.tripP; i++) E.tick(0.1); for (let i = 0; i < 30; i++) E.tick(0.1); return run.view; });
+    ok('without a way for the gas the inlet shuts by itself', v.tripP && !v.inletOpen, v);
+    await t.p.waitForTimeout(900);
+    await t.shot('sep-trip');
+    await begin('drift', 5);
+    ok('the assessment asks for the cause and gives no help', await ev(() => { const v = window.__USE_APP.explore.training.view; return v.help === null && document.querySelectorAll('#sheet .opts .opt').length === 4; }), await T());
+    await ev(() => window.__USE_APP.explore.training.leave());
+    await t.p.waitForTimeout(900);
+    v = await T();
+    await ev(() => window.__USE_APP.explore.openItem('hs-pf-test-separator', { speak: false }));
+    for (let k = 0; k < 30 && !(s = await vessel()).cover; k++) await t.p.waitForTimeout(400); // from afar there is only the simple shape
+    ok('leaving closes the vessel and takes the drawing away', !v.ops && !v.running && v.side === 0 && s.cover === true && s.inside < 6, [v, s]);
+    await t.p.waitForTimeout(1500);
+    await t.shot('sep-card');
+    await ev(() => window.__USE_APP.explore.openItem('hs-pf-well-panel', { speak: false }));
+    await t.p.waitForTimeout(600);
+    ok('and the card of the well panel offers the exercise', await ev(() => /Operate/.test(document.getElementById('sheet').innerText)), await T());
+    await ev(() => window.__USE_APP.environment.set('onshore'));
+    ok('Onshore has no such exercise', await t.ready('onshore') && await ev(() => { window.__USE_APP.explore.training.openMenu(); return !document.querySelector('#sheet [data-module="separator"]'); }), await t.state());
+    ok('no errors in the exercise at the separator', errorsOf().length === 0, errorsOf());
     await t.end();
   }
   if (parts.includes('place')) { // putting the rig in place (1h.3b)

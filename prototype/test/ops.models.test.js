@@ -61,7 +61,7 @@ describe('modules', () => {
     const items = MODULES.flatMap((m) => m.items), offshore = [contentOf('offshore'), ...Object.values(contentOf('offshore').stations)].flatMap((s) => s.hotspots || []);
     for (const [environment, list] of [['onshore', HOTSPOTS], ['offshore', offshore]]) for (const m of modulesOf(environment)) for (const id of m.items) expect(list.some((h) => h.id === id), id).toBe(true);
     expect(modulesOf('onshore').length + modulesOf('offshore').length).toBe(MODULES.length);
-    expect(modulesOf('offshore').map((m) => m.id)).toEqual(['jackup', 'crane']);
+    expect(modulesOf('offshore').map((m) => m.id)).toEqual(['jackup', 'crane', 'separator']);
     expect(new Set(items).size).toBe(items.length);
     expect(moduleFor('hs-mud-pump-2').id).toBe('mudPump');
     expect(moduleFor('hs-bop-accumulator').id).toBe('closing');
@@ -128,6 +128,10 @@ describe('every reason to refuse', () => {
     bop: { already: [{}, 'openAnnular'], unknown: [{}, 'setHole', 'cable'], blindOnPipe: [{}, 'closeBlindRams'], ramsTooSmall: [{ hole: 'collar' }, 'closePipeRams'], closedNow: [{ annularCmd: 1 }, 'setHole', 'empty'], outOfService: [{ outOfService: 'annular' }, 'closeAnnular'] },
     closing: {
       already: [{}, 'setAnnular', -1], unknown: [{}, 'setPipeRams', 2], covered: [{}, 'setBlindRams', 1], blindOnPipe: [{ cover: false }, 'setBlindRams', 1], leverInWay: [{ cover: false, hole: 'empty', blindRamsLever: 0 }, 'coverDown'],
+    },
+    separator: {
+      already: [{}, 'openWell'], held: [{ tripP: true, inletCmd: 0 }, 'openInlet'], widest: [{ choke: 4 }, 'chokeWider'], narrowest: [{ choke: 0 }, 'chokeNarrower'], unknown: [{}, 'setGas', 'slowly'], noFlow: [{ q: 0 }, 'testStart'],
+      nothingHeld: [{}, 'reset'], buttonIn: [{ stopped: true, button: true }, 'reset'], causeThere: [{ tripP: true, p: 1.5 }, 'reset'],
     },
     manifold: { already: [{}, 'open4'], narrowest: [{ handStep: 0 }, 'handNarrower'], widest: [{ farStep: 4 }, 'farWider'] },
     crane: {

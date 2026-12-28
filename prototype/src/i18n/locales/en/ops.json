@@ -4233,5 +4233,454 @@
     "why": "Some commands came at the wrong moment and were refused."
    }
   }
+ },
+ "separator": {
+  "title": "Test separator",
+  "purpose": "Send one well into the separator, hold the pressure and both levels, and measure how much gas, oil and water it gives.",
+  "note": "Training model (Class C): all readings are shares of a scale, and everything goes much faster than on a platform. It shows no real pressures, no limits and no approved procedure. On a platform, only trained people work here, by approved procedures.",
+  "parts": {
+   "vessel": {
+    "name": "Separator",
+    "text": "Oil, gas and water arrive together. Here they get room and time, and each goes to its own place: water down, oil above it, gas on top."
+   },
+   "inlet": {
+    "name": "Inlet valve",
+    "text": "Lets the flow of the well into the vessel. The protection can shut it by itself."
+   },
+   "well": {
+    "name": "Well valve",
+    "text": "This switch opens and shuts the valve on the well that is being tested."
+   },
+   "choke": {
+    "name": "Well choke",
+    "text": "An adjustable opening on the well. It decides how much the well gives."
+   },
+   "weir": {
+    "name": "Weir",
+    "text": "A wall that ends halfway up. Only what floats on top runs over it, and that should be the oil."
+   },
+   "gas_space": {
+    "name": "Gas space",
+    "text": "Gas gathers above the liquids. Fine drops still have time to fall out of it here."
+   },
+   "gas_valve": {
+    "name": "Gas valve",
+    "text": "Lets out just as much gas as comes in. That is how it holds the pressure in the vessel."
+   },
+   "oil_valve": {
+    "name": "Oil valve",
+    "text": "Lets the oil out from behind the weir, and holds its level there."
+   },
+   "water_valve": {
+    "name": "Water valve",
+    "text": "Lets the water out at the bottom, and holds the border between water and oil."
+   },
+   "glass": {
+    "name": "Water level glass",
+    "text": "Here one sees with one's own eyes where the water ends and the oil begins."
+   },
+   "oil_glass": {
+    "name": "Oil level glass",
+    "text": "Shows how much oil stands behind the weir."
+   },
+   "gauge": {
+    "name": "Pressure gauge",
+    "text": "Shows the pressure in the vessel. The pressure is also what pushes the liquids out."
+   },
+   "meters": {
+    "name": "Meters",
+    "text": "One meter on each outlet: gas, oil and water. Together they tell what the well gives."
+   },
+   "panel": {
+    "name": "Separator panel",
+    "text": "Switches for the valves, and lamps that tell which protection has acted. Here it is also reset."
+   },
+   "stop": {
+    "name": "Emergency stop",
+    "text": "Shuts the well and all valves, and lets the gas out to the flare."
+   },
+   "relief": {
+    "name": "Relief valve",
+    "text": "The last protection against too much pressure. It opens by itself, without power and without a person."
+   }
+  },
+  "names": {
+   "well": "Well",
+   "choke": "Choke",
+   "inlet": "Inlet",
+   "gas": "Gas valve",
+   "oil": "Oil valve",
+   "water": "Water valve",
+   "test": "Meters",
+   "reset": "Protection",
+   "stop": "Emergency stop"
+  },
+  "controls": {
+   "openWell": "Open",
+   "closeWell": "Shut",
+   "chokeNarrower": "Choke narrower",
+   "chokeWider": "Choke wider",
+   "openInlet": "Open",
+   "closeInlet": "Shut",
+   "setGas": "Set the gas valve",
+   "setOil": "Set the oil valve",
+   "setWater": "Set the water valve",
+   "testStart": "Start",
+   "testStop": "End",
+   "reset": "Reset",
+   "stop": "Press",
+   "release": "Pull out"
+  },
+  "options": {
+   "gas": {
+    "auto": "Automatic",
+    "shut": "Shut",
+    "half": "Half",
+    "open": "Open"
+   },
+   "oil": {
+    "auto": "Automatic",
+    "shut": "Shut",
+    "half": "Half",
+    "open": "Open"
+   },
+   "water": {
+    "auto": "Automatic",
+    "shut": "Shut",
+    "half": "Half",
+    "open": "Open"
+   }
+  },
+  "readouts": {
+   "pressure": {
+    "name": "Pressure",
+    "unit": "%"
+   },
+   "border": {
+    "name": "Water before the weir",
+    "unit": "%"
+   },
+   "chamber": {
+    "name": "Oil behind the weir",
+    "unit": "%"
+   },
+   "gasFlow": {
+    "name": "Gas out",
+    "unit": "%"
+   },
+   "oilFlow": {
+    "name": "Oil out",
+    "unit": "%"
+   },
+   "waterFlow": {
+    "name": "Water out",
+    "unit": "%"
+   },
+   "quality": {
+    "name": "Oil outlet gives"
+   },
+   "result": {
+    "name": "Measurement"
+   },
+   "guard": {
+    "name": "Protection"
+   }
+  },
+  "states": {
+   "valve": {
+    "on": "open",
+    "off": "shut"
+   },
+   "choke": {
+    "0": "narrowest",
+    "1": "narrow",
+    "2": "half open",
+    "3": "wide",
+    "4": "widest"
+   },
+   "well": {
+    "on": "open",
+    "off": "shut"
+   },
+   "test": {
+    "on": "measuring",
+    "off": "no measurement"
+   },
+   "guard": {
+    "ready": "ready",
+    "tripped": "has acted",
+    "stopped": "emergency stop"
+   },
+   "button": {
+    "on": "pressed in",
+    "off": "out"
+   },
+   "quality": {
+    "none": "nothing",
+    "clean": "oil",
+    "wet": "oil with water"
+   },
+   "result": {
+    "none": "off",
+    "waits": "waits for steady flow",
+    "counts": "counting",
+    "done": "finished"
+   }
+  },
+  "lessons": {
+   "works": {
+    "title": "How the separator works",
+    "intro": "One well flows into the vessel. Watch how gas, oil and water part, and what holds each of them in its place.",
+    "outro": "Three outlets hold three things: the gas valve the pressure, the water valve the border, the oil valve the oil. When one goes too far, the protection acts.",
+    "steps": {
+     "enter": {
+      "title": "The well flows in",
+      "text": "The mixture hits a plate and slows down. In the calm, the heavy water sinks, the oil floats on it, and the gas rises."
+     },
+     "gas": {
+      "title": "Gas holds the pressure",
+      "text": "The gas gathers on top and the pressure rises. When it is high enough, the gas valve opens a little and holds it there."
+     },
+     "weir": {
+      "title": "Over the weir",
+      "text": "The liquid has reached the edge of the weir. The oil floats on top, so it is the oil that runs over."
+     },
+     "water": {
+      "title": "Water leaves at the bottom",
+      "text": "The water valve opens as much as needed. So the border between water and oil stays where it is."
+     },
+     "oil": {
+      "title": "Oil leaves behind the weir",
+      "text": "The oil valve holds the oil in its chamber. The pressure above pushes both liquids out, there is no pump."
+     },
+     "guard": {
+      "title": "When something goes wrong",
+      "text": "Now the gas valve is shut on purpose. The pressure rises, a lamp comes on, and the inlet shuts by itself."
+     },
+     "reset": {
+      "title": "Only a person resets it",
+      "text": "The pressure is back, but the inlet stays shut. First the cause is put right, then somebody resets the protection and opens again."
+     }
+    }
+   },
+   "start": {
+    "title": "Take a well in",
+    "intro": "The separator is shut and almost without pressure. Take the flow of the well into it, step by step.",
+    "outro": "Gas, oil and water leave by their own ways, and everything stands still. That is what a separator should look like.",
+    "steps": {
+     "gas": {
+      "title": "A way for the gas first",
+      "text": "Set the gas valve to automatic.",
+      "why": "Gas comes first and fastest. Without a way out, the pressure would rise at once."
+     },
+     "inlet": {
+      "title": "Open the inlet",
+      "text": "Open the inlet valve of the separator.",
+      "why": "One opens from the vessel towards the well. So the well never pushes against a shut valve."
+     },
+     "well": {
+      "title": "Open the well",
+      "text": "Now open the valve of the well.",
+      "why": "The mixture flows in. Look at the drawing: the vessel fills."
+     },
+     "pressure": {
+      "title": "Wait for the pressure",
+      "text": "Watch the gauge until the needle stands in the green part.",
+      "why": "The pressure pushes the liquids out later. Without it, oil and water would stay in the vessel."
+     },
+     "liquids": {
+      "title": "A way for the liquids",
+      "text": "Set the water valve and the oil valve to automatic.",
+      "why": "From now on each of them holds its own level. They open only as far as needed."
+     },
+     "steady": {
+      "title": "Let it settle",
+      "text": "Do nothing and watch the levels until they stand still.",
+      "why": "A steady vessel is the goal. Somebody who keeps turning things never gets there."
+     }
+    }
+   },
+   "measure": {
+    "title": "Measure a well",
+    "intro": "The well flows through a narrow choke. Open it wider and measure what the well gives then.",
+    "outro": "The meters have counted long enough. A measurement is worth something only if nothing changed while it ran.",
+    "steps": {
+     "wider": {
+      "title": "Open the choke wider",
+      "text": "Turn the choke to wide.",
+      "why": "The well gives more now, and all three valves have to find their places again."
+     },
+     "settle": {
+      "title": "Wait until it is steady",
+      "text": "Do not start yet. Wait until the pressure and both levels stand still.",
+      "why": "While the levels rise, more flows in than out. The meters would show too little."
+     },
+     "count": {
+      "title": "Measure",
+      "text": "Start the measurement and leave everything as it is until it is finished.",
+      "why": "What counts is a long, quiet stretch. Every change would make it begin again."
+     },
+     "end": {
+      "title": "End the measurement",
+      "text": "Read the three meters, then end the measurement.",
+      "why": "Now one knows what this well gives with this choke. Next would be the next well."
+     }
+    }
+   },
+   "stop": {
+    "title": "Emergency stop and restart",
+    "intro": "The separator works steadily. Press the emergency stop, see what it does, and bring everything back into work.",
+    "outro": "After an emergency stop nothing opens by itself. Every step back is made by a person, on purpose.",
+    "steps": {
+     "press": {
+      "title": "Press the emergency stop",
+      "text": "Press the large red button.",
+      "why": "One button shuts everything: the well, the inlet and all outlets."
+     },
+     "look": {
+      "title": "Look what happens",
+      "text": "Watch the gauge until the pressure is almost gone.",
+      "why": "The gas goes to the flare. Without pressure the vessel is far less dangerous."
+     },
+     "reset": {
+      "title": "Release and reset",
+      "text": "Pull the button out again, then reset the protection.",
+      "why": "The button alone changes nothing. Both are needed, so that nobody restarts by accident."
+     },
+     "again": {
+      "title": "Start in the right order",
+      "text": "Set the gas valve to automatic, open the inlet, then the well.",
+      "why": "It is the same order as at the first start: first the way out, then the way in."
+     },
+     "steady": {
+      "title": "Back to steady work",
+      "text": "Set water and oil to automatic, and wait until everything stands still.",
+      "why": "Only now is the restart finished."
+     }
+    }
+   },
+   "practice": {
+    "title": "Try everything",
+    "intro": "The well flows and everything stands well. Set valves by hand, change the choke, and see what the separator does.",
+    "outro": "You have found everything that was on the list."
+   },
+   "drift": {
+    "title": "Something is drifting",
+    "intro": "Nobody has touched anything, but one reading leaves its place. Find out why, and put it right before the protection acts.",
+    "outro": "You have compared the readings and brought the separator back.",
+    "question": "What is wrong here?",
+    "task": "Compare pressure, levels and meters. Name the cause before you change anything: the first answer counts.",
+    "after": "Now bring the pressure and the levels back to their places, without the protection acting. Then hand in your work."
+   }
+  },
+  "discover": {
+   "pressureHigh": "What happens when the gas cannot get out?",
+   "tripPressure": "And what happens if you go on waiting?",
+   "pressureLow": "What happens to the pressure when the gas valve stands open and nothing comes in?",
+   "waterOver": "What happens when the water cannot get out?",
+   "tripLevel": "And when the oil cannot get out?",
+   "tripOil": "What happens when the oil valve stays open too long?",
+   "tripWater": "And the water valve?",
+   "testSpoiled": "What does a change do to a running measurement?"
+  },
+  "help": {
+   "release": "The emergency button is still pressed in. Pull it out.",
+   "reset": "The protection has acted. Reset it.",
+   "gasAuto": "Set the gas valve to automatic.",
+   "oilAuto": "Set the oil valve to automatic.",
+   "waterAuto": "Set the water valve to automatic.",
+   "openInlet": "Open the inlet valve.",
+   "openWell": "Open the valve of the well.",
+   "wider": "Open the choke one step wider.",
+   "narrower": "Set the choke one step narrower.",
+   "testStart": "Everything is steady. Start the measurement.",
+   "testStop": "The measurement is finished. End it.",
+   "pressStop": "Press the emergency stop.",
+   "valveMoves": "The valve is still moving. Wait a moment.",
+   "pressureRises": "The pressure is still rising. Watch the gauge.",
+   "pressureFalls": "The pressure is still falling. Watch the gauge.",
+   "levelsSettle": "The levels are still moving. Leave everything as it is.",
+   "testCounts": "The measurement is running. Do not touch anything.",
+   "causeGone": "What set the protection off is still there. Wait until the reading has gone back."
+  },
+  "reject": {
+   "held": "The protection holds this valve shut. Reset the protection first.",
+   "widest": "The choke is as wide as it goes.",
+   "narrowest": "This is the narrowest place. To shut the well, use its valve.",
+   "noFlow": "Nothing flows into the separator, so there is nothing to measure.",
+   "nothingHeld": "The protection has not acted. There is nothing to reset.",
+   "buttonIn": "The emergency button is still pressed in. Pull it out first.",
+   "causeThere": "What set the protection off is still there. Put that right first."
+  },
+  "wrong": {
+   "wellAgainstInlet": "Now the well pushes against a shut inlet. Open from the separator towards the well: first the inlet, then the well.",
+   "noWayForGas": "The gas valve is shut, so the gas has no way out. The pressure will rise quickly.",
+   "wellFirst": "The well still pushes against the inlet you are shutting. When you have the time, shut the well first.",
+   "widerWhileHigh": "The reading is already high, and now even more comes in. Give it a way out first, or make the choke narrower.",
+   "gasShut": "The well goes on flowing, but the gas cannot get out. Watch the gauge.",
+   "oilTooLow": "There is hardly any oil behind the weir. If it runs empty, gas goes out through the oil line.",
+   "waterTooLow": "There is hardly any water left. If it runs out, oil goes into the water line.",
+   "testTooEarly": "The levels are still moving. The measurement begins to count only when everything stands still."
+  },
+  "effects": {
+   "wellOpens": "The well is open.",
+   "wellCloses": "The well is shut. Nothing more comes in, and the levels sink.",
+   "chokeWider": "The choke is wider. The well gives more, and the valves have to open further.",
+   "chokeNarrower": "The choke is narrower. The well gives less, and the valves close a little.",
+   "inletOpens": "The inlet opens.",
+   "inletCloses": "The inlet shuts. Nothing more comes in.",
+   "toAuto": "This valve works by itself again and holds its reading.",
+   "toHand": "This valve stays where you have put it now. It does not hold anything by itself any more.",
+   "handMoves": "The valve goes to its new place and stays there.",
+   "stops": "Emergency stop. The well and all valves shut, and the gas goes to the flare.",
+   "released": "The button is out. Everything stays shut until the protection is reset.",
+   "pressedAgain": "The button is pressed in again. Everything was shut already.",
+   "ready": "The protection is ready again. Nothing has opened by itself: that is up to you.",
+   "partly": "Part of the protection is ready again. The rest still holds, because its cause is still there.",
+   "tripPressure": "The pressure was too high. The protection has shut the inlet.",
+   "tripLevel": "The liquid stood too high. The protection has shut the inlet before the vessel could overflow.",
+   "tripOil": "Hardly any oil was left. The protection has shut the oil valve before gas could follow the oil.",
+   "tripWater": "Hardly any water was left. The protection has shut the water valve before oil could follow the water.",
+   "pressureHigh": "The pressure is getting too high. More gas comes in than goes out.",
+   "pressureBack": "The pressure is falling again.",
+   "pressureLow": "The pressure is almost gone. Now hardly anything pushes the liquids out.",
+   "pressureThere": "The pressure has reached its usual place.",
+   "runsOver": "Liquid runs over the weir.",
+   "waterOver": "The water has reached the edge of the weir and runs over with the oil.",
+   "oilClean": "The oil behind the weir is clean again.",
+   "testStarts": "The measurement is on. It counts only while everything stands still.",
+   "testStops": "The measurement is off.",
+   "testCounts": "Everything stands still. The measurement is counting.",
+   "testSpoiled": "Something has changed. The measurement begins again from the start.",
+   "testDone": "The measurement is finished. Read the three meters."
+  },
+  "faults": {
+   "gasSticks": {
+    "name": "The gas valve sticks",
+    "explain": "The pressure is too high, but both levels are normal and the choke is only half open. The gas meter shows less than the well brings: the gas valve does not open far enough by itself."
+   },
+   "oilSticks": {
+    "name": "The oil valve sticks",
+    "explain": "The oil behind the weir keeps rising, while water and pressure stay in place. The oil meter shows less than runs over the weir: the oil valve does not open far enough by itself."
+   },
+   "floatSticks": {
+    "name": "The water level is not followed",
+    "explain": "The water before the weir keeps rising and gets over it. Pressure and gas are normal. The water valve does not answer to the level any more."
+   },
+   "wellBringsMore": {
+    "name": "The well brings too much",
+    "explain": "Everything is high at once: pressure, levels and all three meters. The choke stands at its widest place. All valves work, the well simply brings more than they can lead away."
+   }
+  },
+  "criteria": {
+   "normal": {
+    "name": "Pressure and levels are back",
+    "why": "At the end the pressure, the water and the oil should stand in their usual places, with the well flowing."
+   },
+   "noTrip": {
+    "name": "The protection did not have to act",
+    "why": "The drift can be stopped in time. The protection is there for the case that nobody does it."
+   }
+  }
  }
 }

@@ -3,7 +3,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { ASSETS, readGlb } from './glb.js';
 
-// Close-up models of tools/blender/build_equipment_a.py, _b.py (ROADMAP 1e.4), _c.py (1f.2) and _d.py (1h.7b).
+// Close-up models of tools/blender/build_equipment_a.py, _b.py (ROADMAP 1e.4), _c.py (1f.2), _d.py (1h.7b) and _e.py (1h.7d).
 // ILLUSTRATIVE (Class C): these tests check the file contract (equip_info.py) and the fit into the
 // site, not engineering.
 const box = (pts) => pts.reduce((b, p) => { p.forEach((v, k) => { b[0][k] = Math.min(b[0][k], v); b[1][k] = Math.max(b[1][k], v); }); return b; }, [[Infinity, Infinity, Infinity], [-Infinity, -Infinity, -Infinity]]);
@@ -11,8 +11,9 @@ const infoOf = (name) => JSON.parse(readFileSync(ASSETS + `equipment/${name}.jso
 
 const rig = readGlb('models/rig_main.glb');
 const site = readGlb('models/site_main.glb');
+const platform = readGlb('offshore/platform_main.glb'); // its machines are counted from the middle of the platform
 const layout = JSON.parse(readFileSync(ASSETS + 'models/rig_layout.json', 'utf8'));
-const group = (re) => [...rig.nodes, ...site.nodes].filter((n) => re.test(n.id));
+const group = (re) => [...rig.nodes, ...site.nodes, ...platform.nodes].filter((n) => re.test(n.id));
 const far = (re) => box(group(re).flatMap((n) => n.points()));
 const farArea = (re) => { const b = far(re); return [b[0][0], b[1][0], b[0][2], b[1][2]]; };
 const seq = (n, f) => Array.from({ length: n }, (_, k) => f(k + 1));
@@ -78,11 +79,17 @@ const MODELS = {
     moves: ['choke_hand', ...seq(9, (k) => 'valve_' + k), ...seq(9, (k) => 'flag_' + k), 'needle1', 'needle2'], anchors: ['buffer', 'hand_choke', 'remote_choke', 'valves', 'gauges'] },
   // on the drill floor before the driller's cabin (1h.7c)
   choke_panel: { tris: 1800, kb: 95, draws: 10, floor: 7, areas: [[-3.25, -2.8, 5.75, 6.25]], joins: [], moves: ['before', 'position', 'lamp_end', 'narrower', 'wider'], anchors: ['before', 'position', 'narrower', 'wider'] },
+  // on the lower deck of the production platform (1h.7d): the vessel with its valves, and the panel in front of it
+  test_separator: {
+    tris: 26500, kb: 960, draws: 36, floor: -0.02, areas: [farArea(/^far_test_separator$/)], joins: [[-18.1, 1.7, 7.0], [-23.4, 6.9, 4.2]], gap: 0.3,
+    moves: ['cover', 'inlet', 'gas', 'oil', 'water', 'vent', 'pressure', 'flow_gas', 'flow_oil', 'flow_water'], anchors: ['vessel', 'inlet', 'weir', 'gas_space', 'gas_valve', 'oil_valve', 'water_valve', 'glass', 'oil_glass', 'gauge', 'meters', 'relief', 'vent'],
+  },
+  separator_panel: { tris: 4800, kb: 220, draws: 42, floor: 0, areas: [farArea(/^far_separator_panel$/)], joins: [], middle: ['gas', 'oil', 'water'], moves: ['gas', 'oil', 'water', 'position', 'test', 'reset', 'well_open', 'well_shut', 'inlet_open', 'inlet_shut', 'narrower', 'wider', 'stop', ...['pressure', 'level', 'oil', 'water', 'stop', 'ready', 'test'].map((n) => 'lamp_' + n)], anchors: ['well', 'choke', 'inlet', 'gas', 'oil', 'water', 'test', 'reset', 'stop'] },
   // tools standing on the floor beside the well: between the drawworks, the doghouse and the V-door (1f.2)
   drill_floor: { tris: 36000, kb: 1320, draws: 28, floor: 7, areas: [[-3.4, 4.3, -6.35, 5.35]], joins: [], moves: ['rn_travel', 'rn_head', 'rn_torque', 'rn_roller1', 'rn_roller2', 'rn_roller3', 'rn_roller4', 'rn_needle1', 'rn_needle2', 'rn_needle3', 'slip1', 'slip2', 'slip3'], anchors: ['roughneck', 'roughneck_head', 'power_slips', 'slips', 'winch', 'subs'] },
 };
 const NAMES = Object.keys(MODELS);
-const SMALL = ['pump_control', 'crane_unit', 'driller_desk', 'pipe_panel', 'cone_panel', 'bowl_panel', 'pit_panel', 'shaker_panel', 'choke_panel'], TWINLESS = ['drill_floor', 'pump_control', 'crane_station', 'driller_desk', 'pipe_panel', 'cone_panel', 'bowl_panel', 'pit_panel', 'shaker_panel', 'choke_panel'], ON_STAGE = ['bop_cut', 'crane_unit']; // boxes one stands close to; without a simple version; not in a place of their own
+const SMALL = ['pump_control', 'crane_unit', 'driller_desk', 'pipe_panel', 'cone_panel', 'bowl_panel', 'pit_panel', 'shaker_panel', 'choke_panel', 'separator_panel'], TWINLESS = ['drill_floor', 'pump_control', 'crane_station', 'driller_desk', 'pipe_panel', 'cone_panel', 'bowl_panel', 'pit_panel', 'shaker_panel', 'choke_panel'], ON_STAGE = ['bop_cut', 'crane_unit']; // boxes one stands close to; without a simple version; not in a place of their own
 const RIG_MATERIALS = [...readFileSync(fileURLToPath(new URL('../tools/blender/build_rig.py', import.meta.url)), 'utf8').matchAll(/^ {4}'([A-Z]\w+)': \(0x/gm)].map((m) => m[1]);
 const KEYS = ['schema', 'class', 'model', 'file', 'units', 'bounds', 'places', 'moves', 'groups', 'anchors', 'view'];
 const point = (p) => Array.isArray(p) && p.length === 3 && p.every(Number.isFinite);
@@ -206,7 +213,7 @@ describe.each(Object.entries(MODELS))('close-up model %s', (name, want) => {
 
 describe('simple versions of the machines', () => {
   const places = NAMES.flatMap((n) => infoOf(n).places.map((p) => ({ n, ...p })));
-  const ids = new Set([...rig.nodes, ...site.nodes].map((n) => n.id));
+  const ids = new Set([...rig.nodes, ...site.nodes, ...platform.nodes].map((n) => n.id));
   it('are node groups of their own, and each is hidden by exactly one close-up model', () => {
     const hidden = places.flatMap((p) => p.replaces);
     expect(new Set(hidden).size).toBe(hidden.length);
