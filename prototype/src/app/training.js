@@ -13,6 +13,7 @@ import { createJackupSide } from '../ui/jackupSide.js';
 import { createStackSide } from '../ui/stackSide.js';
 import { createManifoldSide } from '../ui/manifoldSide.js';
 import { createSeparatorSide } from '../ui/separatorSide.js';
+import { createPumpsSide } from '../ui/pumpsSide.js';
 import { HANDS } from '../hands/points.js';
 import { CARRY } from '../hands/carry.js';
 import { createByHand } from './byHand.js';
@@ -23,16 +24,20 @@ import { soundsSince } from '../audio/machineSounds.js';
 const tr = (key, p) => t('ui.train.' + key, p);
 const DRAW_EVERY = 0.12; // s between two updates of the text part
 
+/** Id of a label: the part, and which one it is of several machines of a kind. */
+const labelId = (part, of) => (of ? part + '@' + of : part);
 /** Which control a tap on a part means: a switch before a stepper, never a hidden choice. */
-export function controlForPart(controls, part) {
-  const mine = controls.filter((c) => c.part === part && c.enabled);
+export function controlForPart(controls, id) {
+  const mine = controls.filter((c) => labelId(c.part, c.of) === id && c.enabled);
   return mine.find((c) => c.kind === 'toggle') || mine.find((c) => c.kind === 'button') || mine[0] || null;
 }
-/** Parts that get a label in the 3D view: everything one can operate, and the part the step is about. */
+/** The instruments beside a step: of several machines of a kind those of the one it is about. */
+export const readoutsFor = (v) => v.readouts.filter((r) => !r.of || !v.step || !v.step.of || r.of === v.step.of);
+/** Parts that get a label in the 3D view: everything one can operate, and the part the step is about. Of several machines of a kind only the one the step is about. */
 export function labelParts(v) {
-  const names = new Map();
-  for (const c of v.controls) if (c.part && c.enabled !== false && !names.has(c.part)) names.set(c.part, c);
-  if (v.focus && !names.has(v.focus)) names.set(v.focus, null);
+  const names = new Map(), focus = v.focus && labelId(v.focus, v.focusOf);
+  for (const c of v.controls) if (c.part && c.enabled !== false && !(c.of && v.focusOf && c.of !== v.focusOf) && !names.has(labelId(c.part, c.of))) names.set(labelId(c.part, c.of), c);
+  if (focus && !names.has(focus)) names.set(focus, null);
   return names;
 }
 /**
@@ -131,23 +136,24 @@ export function createTrainingUi({ scene, syncButtons, show, hide, hud, toast, a
       syncButtons();
       drawSide(def.side);
       draw(true);
-      if (def.room && !R.foot) goInside(def.room); else look(def.follow && R.view.step ? R.view.step.part : null, 0);
+      if (def.room && !R.foot) goInside(def.room); else look(def.follow && R.view.step ? R.view.step.part : null, 0, R.view.step && R.view.step.of);
       document.body.classList.toggle('at-console', Boolean(def.room && !R.foot));
       layout();
     };
     fade(begin);
   }
-  function look(part, seconds = 1.4) {
+  /** of: which of several machines of one kind the step is about. */
+  function look(part, seconds = 1.4, of = null) {
     if (!R.module || OPS_VIEWS[R.module.id].room || director.mode === 'walk') return;
-    const v = (part && scene.ops.view(R.module.id, part)) || scene.ops.view(R.module.id, null);
-    const key = (part && scene.ops.view(R.module.id, part) ? part : 'all') + (v && v.bounds ? JSON.stringify(v.bounds) : '');
+    const own = part && scene.ops.view(R.module.id, part, of), v = own || scene.ops.view(R.module.id, null);
+    const key = (own ? part + (of || '') : 'all') + (v && v.bounds ? JSON.stringify(v.bounds) : '');
     if (!v || key === R.camera) return;
-    scene.ops.follow(Boolean(OPS_VIEWS[R.module.id].follow && v.pos && (v.ride || !(part && scene.ops.view(R.module.id, part)))));
+    scene.ops.follow(Boolean(OPS_VIEWS[R.module.id].follow && v.pos && (v.ride || !own)));
     R.camera = key;
     if (v.bounds) director.frame(v.bounds, { hint: v.hint, seconds: fly(seconds) }); else director.flyFit(v, fly(seconds));
   }
   /** A drawing beside the 3D picture for what the picture cannot show; a tap makes it larger. */
-  const drawings = { jackup: createJackupSide, stack: createStackSide, manifold: createManifoldSide, separator: createSeparatorSide };
+  const drawings = { jackup: createJackupSide, stack: createStackSide, manifold: createManifoldSide, separator: createSeparatorSide, pumps: createPumpsSide };
   function drawSide(kind) {
     if (R.side) { R.side.el.remove(); R.side = null; }
     if (!kind) return;
@@ -229,7 +235,7 @@ export function createTrainingUi({ scene, syncButtons, show, hide, hud, toast, a
     drawActions(v);
     if (stepNew) {
       $('sheetBody').scrollTop = 0;
-      if (v.step) look(v.step.part);
+      if (v.step) look(v.step.part, 1.4, v.step.of);
       layout();
     }
     tell(v);
@@ -306,18 +312,19 @@ export function createTrainingUi({ scene, syncButtons, show, hide, hud, toast, a
   }
   function drawReadouts(v) {
     const e = R.els;
-    e.readouts.hidden = v.readouts.length === 0;
-    const ids = v.readouts.map((r) => r.id + r.kind + (r.before !== null)).join();
+    const reads = readoutsFor(v);
+    e.readouts.hidden = reads.length === 0;
+    const ids = reads.map((r) => r.id + r.kind + (r.before !== null)).join();
     if (e.keys.rd !== ids) {
       e.keys.rd = ids;
       e.read.clear();
-      e.readouts.replaceChildren(...v.readouts.map((r) => {
+      e.readouts.replaceChildren(...reads.map((r) => {
         const name = h('span'), val = h('b'), bar = r.share !== null ? h('i', { class: 'share' }, h('i')) : null, before = r.before !== null ? h('small') : null;
         e.read.set(r.id, { name, val, bar, before });
         return h('div', { class: 'rd', data: { readout: r.id } }, name, val, bar, before);
       }));
     }
-    for (const r of v.readouts) {
+    for (const r of reads) {
       const x = e.read.get(r.id);
       x.name.textContent = r.name;
       x.val.textContent = r.text;
@@ -350,10 +357,10 @@ export function createTrainingUi({ scene, syncButtons, show, hide, hud, toast, a
     const v = R.view;
     const parts = R.foot ? hands.labels() : labelParts(v);
     const ids = [];
-    let focus = v.focus;
+    let focus = v.focus && labelId(v.focus, v.focusOf);
     R.points.length = 0;
     if (R.foot) { focus = null; for (const [id, p] of parts) { ids.push([id, p]); R.points.push(p.at); if (p.focus) focus = id; } }
-    else for (const [id, c] of parts) { const a = scene.ops.anchor(v.module, id); if (a) { ids.push([id, c]); R.points.push(a); } }
+    else for (const [id, c] of parts) { const a = scene.ops.anchor(v.module, ...id.split('@')); if (a) { ids.push([id, c]); R.points.push(a); } }
     for (const [id, el] of R.labels) if (!ids.some(([x]) => x === id)) { el.remove(); R.labels.delete(id); }
     scene.project(R.points, R.out);
     const { width, height } = scene.viewport;
@@ -399,8 +406,8 @@ export function createTrainingUi({ scene, syncButtons, show, hide, hud, toast, a
   }
   function partText(v, id, c) {
     if (R.foot) return c.text;
-    const key = ['ops.' + v.module + '.parts.' + id + '.name', ...(R.module.textFrom || []).map((m) => 'ops.' + m + '.parts.' + id + '.name')].find((k) => has(k));
-    const name = key ? t(key) : id;
+    const [part] = id.split('@'), key = ['ops.' + v.module + '.parts.' + part + '.name', ...(R.module.textFrom || []).map((m) => 'ops.' + m + '.parts.' + part + '.name')].find((k) => has(k));
+    const name = c && c.of ? c.name : key ? t(key) : part; // of two pumps each control says which one it belongs to
     return c && c.kind === 'toggle' && c.valueText ? name + ' · ' + c.valueText : name;
   }
   function tapPart(id) {
@@ -449,7 +456,7 @@ export function createTrainingUi({ scene, syncButtons, show, hide, hud, toast, a
     /** Free practice at the machine the visitor stands in front of. */
     beginByHand(moduleId, itemId) { R.byHand = true; return start(moduleId, moduleById(moduleId).lessons.find((l) => l.mode === 'practice').id, itemId); },
     get flow() { return Boolean(R.run && OPS_VIEWS[R.module.id].flow); },
-    lookAgain() { R.camera = null; look(R.view && R.view.step ? R.view.step.part : null); },
+    lookAgain() { R.camera = null; look(R.view && R.view.step ? R.view.step.part : null, 1.4, R.view && R.view.step && R.view.step.of); },
     /** One fixed step of the model; called from the loop that drives every other model. */
     tick(dt) { if (R.run) { tickTraining(R.run); const m = R.run.view; if (m && m.spm) R.strokes += (m.spm / 60) * dt; } },
     /** Snapshot that replaces the one of the site while a lesson has its own mud loop, or null. */

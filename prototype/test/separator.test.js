@@ -115,7 +115,7 @@ describe('test separator', () => {
 describe('test separator on the screen', () => {
   const info = Object.fromEntries(MODELS.map((m) => [m, JSON.parse(readFileSync(new URL(`../public/assets3d/equipment/${m}.json`, import.meta.url), 'utf8'))]));
   it('has a place in the models for every part of the exercise', () => {
-    expect(ON_PLATFORM).toEqual(MODELS); expect(SEPARATOR_PARTS).toEqual(separator.parts); expect(Object.keys(PART_AT).sort()).toEqual([...separator.parts].sort());
+    expect(ON_PLATFORM).toEqual(expect.arrayContaining(MODELS)); expect(SEPARATOR_PARTS).toEqual(separator.parts); expect(Object.keys(PART_AT).sort()).toEqual([...separator.parts].sort());
     for (const [part, at] of Object.entries(PART_AT)) { const [m, a] = at.split(':'); expect(Object.keys(info[m].anchors), part).toContain(a); }
     const moves = separator.scene(viewOf(make())).moves;
     for (const n of ['inlet', 'gas', 'oil', 'water', 'vent', 'pressure', 'flow_gas', 'flow_oil', 'flow_water', 'cover']) expect(Object.keys(info.test_separator.moves), n).toContain(n);

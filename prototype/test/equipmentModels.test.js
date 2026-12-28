@@ -85,11 +85,19 @@ const MODELS = {
     moves: ['cover', 'inlet', 'gas', 'oil', 'water', 'vent', 'pressure', 'flow_gas', 'flow_oil', 'flow_water'], anchors: ['vessel', 'inlet', 'weir', 'gas_space', 'gas_valve', 'oil_valve', 'water_valve', 'glass', 'oil_glass', 'gauge', 'meters', 'relief', 'vent'],
   },
   separator_panel: { tris: 4800, kb: 220, draws: 42, floor: 0, areas: [farArea(/^far_separator_panel$/)], joins: [], middle: ['gas', 'oil', 'water'], moves: ['gas', 'oil', 'water', 'position', 'test', 'reset', 'well_open', 'well_shut', 'inlet_open', 'inlet_shut', 'narrower', 'wider', 'stop', ...['pressure', 'level', 'oil', 'water', 'stop', 'ready', 'test'].map((n) => 'lamp_' + n)], anchors: ['well', 'choke', 'inlet', 'gas', 'oil', 'water', 'test', 'reset', 'stop'] },
+  // further along the same deck (1h.7d3): the pumps that send the oil ashore with a post at each, the meters behind them and their panel
+  export_pump: {
+    tris: 18500, kb: 700, draws: 20, floor: 0, areas: [farArea(/^far_export_pump_1$/)], joins: [], middle: ['check'], moves: ['suction', 'shaft', 'check', 'outlet', 'back', 'vent', 'in', 'press'],
+    anchors: ['suction', 'outlet', 'vent', 'in', 'press', 'strainer', 'casing', 'motor', 'back', 'check', 'bearing'],
+  },
+  pump_post: { tris: 2500, kb: 115, draws: 12, floor: 0, areas: [farArea(/^far_pump_post_1$/)], joins: [], moves: ['heat', 'shake', 'lamp_run', 'lamp_warn', 'lamp_trip', 'start', 'stop'], anchors: ['heat', 'shake', 'start', 'stop', 'lamps'] },
+  meter_skid: { tris: 16500, kb: 620, draws: 19, floor: 0, areas: [[-14.56, -5.04, -13.1, -10.65]], joins: [], moves: ['first_in', 'first_out', 'second_in', 'second_out', 'cross', 'read1', 'read2'], anchors: ['first_in', 'second_in', 'cross', 'read1', 'read2', 'meters'] },
+  meter_panel: { tris: 2700, kb: 125, draws: 12, floor: 0, areas: [[-10.05, -9.15, -10.76, -10.2]], joins: [], middle: ['selector'], moves: ['meter1', 'meter2', 'line', 'lamp_first', 'lamp_second', 'lamp_differ', 'selector'], anchors: ['meter1', 'meter2', 'line', 'selector', 'lamps'] },
   // tools standing on the floor beside the well: between the drawworks, the doghouse and the V-door (1f.2)
   drill_floor: { tris: 36000, kb: 1320, draws: 28, floor: 7, areas: [[-3.4, 4.3, -6.35, 5.35]], joins: [], moves: ['rn_travel', 'rn_head', 'rn_torque', 'rn_roller1', 'rn_roller2', 'rn_roller3', 'rn_roller4', 'rn_needle1', 'rn_needle2', 'rn_needle3', 'slip1', 'slip2', 'slip3'], anchors: ['roughneck', 'roughneck_head', 'power_slips', 'slips', 'winch', 'subs'] },
 };
 const NAMES = Object.keys(MODELS);
-const SMALL = ['pump_control', 'crane_unit', 'driller_desk', 'pipe_panel', 'cone_panel', 'bowl_panel', 'pit_panel', 'shaker_panel', 'choke_panel', 'separator_panel'], TWINLESS = ['drill_floor', 'pump_control', 'crane_station', 'driller_desk', 'pipe_panel', 'cone_panel', 'bowl_panel', 'pit_panel', 'shaker_panel', 'choke_panel'], ON_STAGE = ['bop_cut', 'crane_unit']; // boxes one stands close to; without a simple version; not in a place of their own
+const SMALL = ['pump_control', 'crane_unit', 'driller_desk', 'pipe_panel', 'cone_panel', 'bowl_panel', 'pit_panel', 'shaker_panel', 'choke_panel', 'separator_panel', 'pump_post', 'meter_panel'], TWINLESS = ['drill_floor', 'pump_control', 'crane_station', 'driller_desk', 'pipe_panel', 'cone_panel', 'bowl_panel', 'pit_panel', 'shaker_panel', 'choke_panel'], ON_STAGE = ['bop_cut', 'crane_unit']; // boxes one stands close to; without a simple version; not in a place of their own
 const RIG_MATERIALS = [...readFileSync(fileURLToPath(new URL('../tools/blender/build_rig.py', import.meta.url)), 'utf8').matchAll(/^ {4}'([A-Z]\w+)': \(0x/gm)].map((m) => m[1]);
 const KEYS = ['schema', 'class', 'model', 'file', 'units', 'bounds', 'places', 'moves', 'groups', 'anchors', 'view'];
 const point = (p) => Array.isArray(p) && p.length === 3 && p.every(Number.isFinite);

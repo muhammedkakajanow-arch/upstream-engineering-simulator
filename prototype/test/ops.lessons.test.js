@@ -131,6 +131,8 @@ describe('guided', () => {
       ['solids', 'chain', [], 'desilterOn', 'sandFirst'], ['solids', 'stop', [], 'desanderOff', 'stopOrder'], ['solids', 'chain', ['bowlOn', 9], 'feedOn', 'siltFirst'], ['solids', 'stop', ['feedOff', 1], 'bowlOff', 'stopFull'],
       ['separator', 'start', ['openInlet'], 'openWell', 'noWayForGas'], ['separator', 'start', [['setGas', 'auto']], 'openWell', 'wellAgainstInlet'], ['separator', 'measure', [], 'closeInlet', 'wellFirst'], ['separator', 'measure', [], ['setGas', 'shut'], 'gasShut'], ['separator', 'measure', ['chokeWider', 1], 'testStart', 'testTooEarly'],
       ['separator', 'stop', [['setGas', 'shut'], 13], 'chokeWider', 'widerWhileHigh'], ['separator', 'stop', [['setOil', 'open'], 9], ['setOil', 'half'], 'oilTooLow'], ['separator', 'stop', [['setWater', 'open'], 20], ['setWater', 'half'], 'waterTooLow'],
+      ['export', 'start', ['openSuctionB', 4], 'startB', 'startWithAir'], ['export', 'change', ['widerB', 'widerB', 2], 'startB', 'startAgainstOpen'], ['export', 'change', [], 'shutSuctionA', 'suctionWhileRuns'], ['export', 'change', [], 'stopA', 'flowWillBreak'],
+      ['export', 'change', ['startB', 4, 'widerB', 1, 'widerB', 1, 'widerB', 4], 'stopA', 'stopWithOpen'], ['export', 'change', [], 'widerB', 'openBeforeStart'],
       ['closing', 'dark', [], 'bankShut', 'shutAway'], ['closing', 'dark', [], 'coverUp', 'coverForNothing'],
       ['manifold', 'swap', [], 'shut5', 'lastWay'], ['manifold', 'swap', [], 'open9', 'mudToFlare'], ['manifold', 'swap', ['open7'], 'open8', 'pastChokes'],
       ['hoist', 'raiseLower', [['lever', 1]], 'releaseBrake', 'releaseLever'], ['hoist', 'raiseLower', ['releaseBrake', ['lever', 1], 2], 'setBrake', 'brakeMoving'], ['hoist', 'raiseLower', ['releaseBrake', ['lever', 1], 18], ['lever', 2], 'fastAtTop'],
@@ -191,6 +193,7 @@ describe('practice', () => {
     bop: ['closeAnnular', 3, 'openAnnular', 3, 'closePipeRams', 3, 'openPipeRams', 3, ['setHole', 'collar'], 'closeAnnular', 3, 'openAnnular', 3, ['setHole', 'empty'], 'closePipeRams', 3, 'openPipeRams', 3, 'closeBlindRams', 3, 'openBlindRams', 3, 'closeAnnular', 3],
     closing: ['coverUp', ['setAnnular', 1], 4, ['setPipeRams', 1], 3, ['setBlindRams', 1], 4, ['setAnnular', 0], 40, 'electricOff', 'airOff', 'bankShut', ['setAnnular', -1], 12],
     separator: ['testStart', 3, ['setGas', 'shut'], 25, ['setGas', 'auto'], 20, 'reset', 'openInlet', 30, ['setOil', 'open'], 15, 'reset', ['setOil', 'auto'], 40, ['setWater', 'open'], 30, 'reset', ['setWater', 'auto'], 40, ['setWater', 'shut'], 70, ['setWater', 'auto'], 60, ['setOil', 'shut'], 90, 'closeWell', ['setGas', 'open'], 60],
+    export: ['openSuctionB', 5, 'startB', 12, 'openVentB', 5, 'shutVentB', 12, 'startB', 6, 'widerB', 1, 'widerB', 1, 'widerB', 6, ['setMeter', 'compare'], 8, 'stopA', 4, 'narrowerA', 'narrowerA', 'narrowerA', 3, 'shutSuctionB', 12],
     manifold: ['farNarrower', 4, 'farWider', 40, 'open3', 'open1', 'open2', 3, 'shut5', 'shut4', 3, 'open7', 'open8', 3, 'shut8', 'shut2', 3],
     crane: ['goFast', ['slew', 1], 6, ['slew', 0], 20, 'goSlow', ['slew', -1], 50, ['boom', 1], 14, ['boom', 1], 2.2, ['boom', 0], 1, ['hoist', -1], 28, 'callIn', 7, 'attach', 'sendAway', 7, ['hoist', 1], 4, ['slew', 1], 63, ['hoist', -1], 8, ['hoist', 1], 8, ['boom', -1], 30, ['hoist', -1], 45],
     jackup: ['goFast', ['tow', -1], 12, 'goSlow', ['tow', -1], 16, ['jack', 1], 42, ['jack', 1], 9, 'fill', 9, 'drain', 6, ['jack', -1], 14, ['jack', 1], 20, ['reach', 1], 39],
@@ -286,6 +289,21 @@ const solve = {
     if (id === 'wellBringsMore') ok(t, 'chokeNarrower');
     if (id === 'gasSticks') { until(t, (v) => v.pressure < 1.15); }
     until(t, (v) => v.fine >= 3.5, 200); handIn(t);
+  },
+  'export/drift'(t) {
+    const r = read(t), id = r.stateB.value === 'backwards' ? 'check' : r.inA.value < 75 ? 'strainer' : r.heatA.value > 75 ? 'bearing' : 'meter';
+    if (id === 'meter') expect(r.line.value).toBeGreaterThan(97); // the pipeline knows better than the meter
+    answer(t, id);
+    if (id === 'meter') ok(t, ['setMeter', 'second']);
+    if (id === 'check') ok(t, 'narrowerB', 'narrowerB', 'narrowerB');
+    if (id === 'strainer' || id === 'bearing') {
+      ok(t, 'startB'); until(t, (v) => v.speedB > 0.95);
+      for (let k = 0; k < 3; k++) { ok(t, 'widerB'); wait(t, 1); }
+      expect(until(t, (v) => v.both, 30)).toBe(true);
+      for (let k = 0; k < 3; k++) { ok(t, 'narrowerA'); wait(t, 1); }
+      until(t, (v) => v.outAtA === 0); ok(t, 'stopA');
+    }
+    expect(until(t, (v) => v.fine >= 3.5, 60), id).toBe(true); handIn(t);
   },
   'manifold/trace'(t) {
     const on = (n) => t.view['open' + n], left = t.view.out, high = t.view.before; // what the wheels and the gauges show

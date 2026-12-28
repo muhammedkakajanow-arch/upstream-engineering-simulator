@@ -1158,7 +1158,7 @@
   "ask": "the export pumps",
   "what": "Three electric pumps side by side. A wide pipe brings them the oil from the separators.",
   "purpose": "Push the oil through the long pipeline to the shore or to another platform. One of them can rest while the others work.",
-  "who": "The control room starts and stops them. The platform mechanic maintains them.",
+  "who": "The operator starts them at the pump itself or from the control room. The platform mechanic maintains them.",
   "parts": [
    {
     "name": "Electric motor",
@@ -1169,8 +1169,12 @@
     "text": "A wheel with blades throws the oil outward and so raises its pressure."
    },
    {
-    "name": "Frame",
-    "text": "Holds pump and motor exactly in line."
+    "name": "Valves",
+    "text": "One in front of the pump, one behind it. The flap between them lets oil go one way only."
+   },
+   {
+    "name": "Stand with buttons",
+    "text": "Starts and stops the pump and shows how warm it is and how strongly it shakes."
    }
   ],
   "connects": {
@@ -1191,7 +1195,7 @@
   "label": "Metering",
   "title": "Oil metering",
   "ask": "the oil metering",
-  "what": "Several pipes side by side with a meter in each of them.",
+  "what": "Two pipes side by side with a meter in each. A third pipe can lead the oil from one meter to the other.",
   "purpose": "Measures how much oil leaves the platform. The seller and the buyer must be able to trust this figure.",
   "who": "An instrument technician checks the meters.",
   "parts": [
@@ -1201,7 +1205,11 @@
    },
    {
     "name": "Valves",
-    "text": "Shut off one line while its meter is checked."
+    "text": "Send the oil through one meter, or through both one after the other to compare them."
+   },
+   {
+    "name": "Panel",
+    "text": "Shows both meters and the pressure in the pipeline, and has the switch for the valves."
    }
   ],
   "connects": {

@@ -1,9 +1,9 @@
 // Browser check of what can be done in the offshore environment (ROADMAP 1g.2 onwards).
 //   npm run build && node tools/check_offshore.cjs [phone|desktop] [shots-dir]
 // The parts can run side by side: PART=dive, PART=back, PART=walk, PART=platform, PART=vessel, PART=bridge, PART=places,
-// PART=search, PART=learn, PART=tours, PART=games, PART=lift, PART=place, PART=separator, PART=repair, PART=low, PART=medium, PART=high (default: all).
+// PART=search, PART=learn, PART=tours, PART=games, PART=lift, PART=place, PART=separator, PART=export, PART=repair, PART=low, PART=medium, PART=high (default: all).
 const { start, ok, parts: chosen, failed } = require('./check_kit.cjs');
-const parts = chosen('dive,back,walk,platform,vessel,bridge,places,search,learn,tours,games,lift,place,separator,repair,low,medium,high');
+const parts = chosen('dive,back,walk,platform,vessel,bridge,places,search,learn,tours,games,lift,place,separator,export,repair,low,medium,high');
 
 (async () => {
   const { open, close } = await start();
@@ -335,7 +335,7 @@ const parts = chosen('dive,back,walk,platform,vessel,bridge,places,search,learn,
     await t.ready('offshore');
     if (lesson === 'learn') {
     v = await t.state();
-    ok('the start page offers lessons, practice and the self-check', v.starts.join() === 'explore,sea-tour,sea-mud,oil-path,geology,bit,place,lift,separator,game,quiz,report' && v.wide <= 0, v);
+    ok('the start page offers lessons, practice and the self-check', v.starts.join() === 'explore,sea-tour,sea-mud,oil-path,geology,bit,place,lift,separator,export,game,quiz,report' && v.wide <= 0, v);
     await t.shot('learn-home');
     await t.p.click('[data-start="oil-path"]');
     await t.p.waitForTimeout(600);
@@ -531,14 +531,7 @@ const parts = chosen('dive,back,walk,platform,vessel,bridge,places,search,learn,
     t = await open({ 'test_separator.glb': () => (broken ? '404' : null) }, { 'use.environment': 'offshore', 'use.lang': 'ru' });
     await t.ready('offshore');
     const ev = (f, a) => t.p.evaluate(f, a);
-    const T = () => ev(() => { const x = window.__USE_APP.explore.training, v = x.view, s = window.__USE_APP.scene; return { running: x.running, lesson: x.training && x.training.lesson, step: v && v.step && v.step.id, phase: v && v.phase, ops: s.ops.running, station: s.station, side: document.querySelectorAll('.ops-side').length, text: document.getElementById('sheet').innerText.slice(0, 160) }; });
-    const follow = (step) => ev((id) => {
-      const E = window.__USE_APP.explore, run = E.training.training, H = run.def.module.hints;
-      for (let n = 0; n < 6000 && run.phase === 'run' && run.def.lesson.steps[run.index].id !== id; n++) { const h = H[run.helpKey]; if (h && h.cmd && n % 4 === 0) E.training.act(h.cmd, h.arg); E.tick(0.1); }
-      return [run.phase, run.index, run.mistakes, run.helpKey];
-    }, step);
-    const begin = async (lesson, seed) => { await ev(([l, s]) => { window.__USE_APP.explore.training.start('separator', l, null, s); }, [lesson, seed]); return t.until((l) => { const x = window.__USE_APP.explore.training; return x.training && x.training.lesson === l && x.view; }, 60000, lesson).then(() => true, () => false); };
-    const fits = () => ev(() => { const b = [...document.querySelectorAll('.ctl .act')].filter((e) => e.getClientRects().length); return { n: b.length, cut: b.filter((e) => e.scrollWidth > e.clientWidth + 1 || e.getBoundingClientRect().height < 40).map((e) => e.innerText), wide: document.documentElement.scrollWidth - innerWidth }; });
+    const { T, follow, begin, fits } = exercise(t, 'separator');
     /** What the picture shows of the vessel: is it closed, and which of the things inside are there? */
     const vessel = () => ev(() => { const r = window.__USE_APP.scene.root, on = (o) => { for (let q = o; q; q = q.parent) if (!q.visible) return false; return true; }, g = r.getObjectByName('separator-inside'); let cover = null, inside = 0; r.traverse((o) => { if (o.isMesh && /^move_cover/.test(o.name) && o.getWorldPosition(new o.position.constructor()).x < -60) cover = on(o); }); if (g) for (const o of g.children) if (on(o)) inside += 1; return { cover, inside }; });
     ok('the start page offers it at sea', await ev(() => document.querySelector('[data-start="separator"]').getClientRects().length > 0), await t.state());
@@ -608,6 +601,69 @@ const parts = chosen('dive,back,walk,platform,vessel,bridge,places,search,learn,
     await ev(() => window.__USE_APP.environment.set('onshore'));
     ok('Onshore has no such exercise', await t.ready('onshore') && await ev(() => { window.__USE_APP.explore.training.openMenu(); return !document.querySelector('#sheet [data-module="separator"]'); }), await t.state());
     ok('no errors in the exercise at the separator', errorsOf().length === 0, errorsOf());
+    await t.end();
+  }
+  if (parts.includes('export')) { // the export pumps and the oil meters (1h.7d3)
+    t = await open({}, { 'use.environment': 'offshore', 'use.lang': 'ru' });
+    await t.ready('offshore');
+    const ev = (f, a) => t.p.evaluate(f, a), { T, follow, begin, fits } = exercise(t, 'export');
+    ok('the start page offers the pumps at sea', await ev(() => document.querySelector('[data-start="export"]').getClientRects().length > 0), await t.state());
+    await t.p.click('[data-start="export"]');
+    await t.p.waitForTimeout(400);
+    ok('their six lessons are listed', await ev(() => document.querySelectorAll('#sheet [data-lesson]').length) === 6, await T());
+    await begin('works', 2);
+    let v = await T();
+    ok('the first begins on the platform, with the drawing', v.running && v.ops === 'export' && v.station === 'platform' && v.side === 1, v);
+    const steps = [];
+    let meters = null;
+    for (let k = 0; k < 7; k++) {
+      steps.push(await ev(() => { const x = window.__USE_APP.explore, v = x.training.view; for (let i = 0; i < 900 && x.training.training.demo; i++) x.tick(0.1); return [v.step.id, x.training.training.demo === null]; }));
+      if (steps[k][0] === 'meters') meters = await ev(() => { const m = window.__USE_APP.explore.training.view.machine; return [m.meterA, m.meterB]; });
+      await t.p.waitForTimeout(400);
+      await ev(() => document.querySelector('#sheetActions .act.main').click());
+    }
+    ok('seven steps are shown to the end', steps.length === 7 && steps.every((x) => x[1]) && (await T()).phase === 'done', [steps, await T()]);
+    ok('with the same oil through both, the two meters show the same', meters && Math.abs(meters[0] - meters[1]) <= 1 && meters[0] > 90, meters);
+    await begin('start', 3);
+    let f = await fits();
+    ok('every button fits', f.n >= 12 && f.cut.length === 0 && f.wide <= 0, f);
+    // two pumps with the same parts: the label at a pump works that pump and no other
+    const labels = () => ev(() => [...document.querySelectorAll('#opsLabels .part')].filter((e) => e.getClientRects().length).map((e) => e.textContent));
+    await t.p.waitForTimeout(1500);
+    const names = await labels(), was = await ev(() => { const m = window.__USE_APP.explore.training.view.machine; return [m.suctionOpenA, m.suctionOpenB]; });
+    ok('labels name the pump of the step only, in Russian', names.length > 1 && names.every((x) => !/1 ·/.test(x) && !/[a-z]/i.test(x)) && names.some((x) => /2 ·/.test(x)), names);
+    await ev(() => [...document.querySelectorAll('#opsLabels .part')].find((e) => /^Вход 2/.test(e.textContent)).click());
+    await t.p.waitForTimeout(500);
+    const now = await ev(() => { const m = window.__USE_APP.explore.training.view.machine; return [m.suctionOpenA, m.suctionOpenB]; });
+    ok('a tap at the second pump opens its valve and leaves the first alone', was[0] === true && was[1] === false && now[0] === true && now[1] === true, [was, now]);
+    let end = await follow('watch');
+    await t.p.waitForTimeout(1200);
+    ok('the second pump helps, without a mistake', end[1] === 4 && end[2] === 0, end);
+    await t.shot('exp-watch');
+    await ev(() => window.__USE_APP.i18n.setLang('en'));
+    await t.p.waitForTimeout(500);
+    v = await T(); f = await fits();
+    ok('the language changes in the middle, and the English buttons fit too', v.step === 'watch' && !/[а-яё]/i.test(v.text) && f.cut.length === 0 && f.wide <= 0, [v, f]);
+    end = await follow('end');
+    ok('it ends well and is remembered', end[0] === 'done' && end[2] === 0 && await ev(() => window.__USE_APP.explore.training.progress.get('export', 'start')), end);
+    for (const l of ['change', 'trust']) { await begin(l, 4); end = await follow('-'); ok(l + ' can be done by following the help', end[0] === 'done' && end[2] === 0, end); }
+    await t.p.waitForTimeout(600);
+    await t.shot('exp-trust');
+    await begin('practice', 1);
+    v = await ev(() => { const E = window.__USE_APP.explore, run = E.training.training; E.training.act('shutSuctionA'); for (let i = 0; i < 900 && !run.view.tripA; i++) E.tick(0.1); for (let i = 0; i < 60; i++) E.tick(0.1); return run.view; });
+    ok('without oil the pump is stopped by its protection', v.tripA && !v.runA, v);
+    await t.p.waitForTimeout(900);
+    await t.shot('exp-trip');
+    await begin('drift', 5);
+    ok('the assessment asks for the cause and gives no help', await ev(() => { const v = window.__USE_APP.explore.training.view; return v.help === null && document.querySelectorAll('#sheet .opts .opt').length >= 3; }), await T());
+    await ev(() => window.__USE_APP.explore.training.leave());
+    await t.p.waitForTimeout(900);
+    v = await T();
+    ok('leaving takes the drawing away', !v.ops && !v.running && v.side === 0, v);
+    await ev(() => window.__USE_APP.explore.openItem('hs-pf-metering', { speak: false }));
+    await t.p.waitForTimeout(600);
+    ok('and the card of the metering offers the exercise', await ev(() => /Operate/.test(document.getElementById('sheet').innerText)), await T());
+    ok('no errors in the exercise at the pumps', errorsOf().length === 0, errorsOf());
     await t.end();
   }
   if (parts.includes('place')) { // putting the rig in place (1h.3b)
@@ -728,3 +784,17 @@ const parts = chosen('dive,back,walk,platform,vessel,bridge,places,search,learn,
   console.log(failed() ? failed() + ' check(s) failed' : 'all checks passed');
   process.exit(failed() ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });
+
+/** What every exercise on the platform needs: its state, doing it by following the help, beginning a lesson, and whether the buttons fit. */
+function exercise(t, module) {
+  const ev = (f, a) => t.p.evaluate(f, a);
+  const T = () => ev(() => { const x = window.__USE_APP.explore.training, v = x.view, s = window.__USE_APP.scene; return { running: x.running, lesson: x.training && x.training.lesson, step: v && v.step && v.step.id, phase: v && v.phase, ops: s.ops.running, station: s.station, side: document.querySelectorAll('.ops-side').length, text: document.getElementById('sheet').innerText.slice(0, 160) }; });
+  const follow = (step) => ev((id) => {
+    const E = window.__USE_APP.explore, run = E.training.training, H = run.def.module.hints;
+    for (let n = 0; n < 6000 && run.phase === 'run' && run.def.lesson.steps[run.index].id !== id; n++) { const h = H[run.helpKey]; if (h && h.cmd && n % 4 === 0) E.training.act(h.cmd, h.arg); E.tick(0.1); }
+    return [run.phase, run.index, run.mistakes, run.helpKey];
+  }, step);
+  const begin = async (lesson, seed) => { await ev(([l, s, m]) => { window.__USE_APP.explore.training.start(m, l, null, s); }, [lesson, seed, module]); return t.until((l) => { const x = window.__USE_APP.explore.training; return x.training && x.training.lesson === l && x.view; }, 60000, lesson).then(() => true, () => false); };
+  const fits = () => ev(() => { const b = [...document.querySelectorAll('.ctl .act')].filter((e) => e.getClientRects().length); return { n: b.length, cut: b.filter((e) => e.scrollWidth > e.clientWidth + 1 || e.getBoundingClientRect().height < 40).map((e) => e.innerText), wide: document.documentElement.scrollWidth - innerWidth }; });
+  return { T, follow, begin, fits };
+}

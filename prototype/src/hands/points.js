@@ -20,6 +20,7 @@
 // stand    at a panel with several places to stand (`square`): the one for this control; without it the first one
 // pitch    how far one looks down at it (`square`); without it as at the beginning
 // only     field of the machine view that must be true for it to be offered: nothing to wash, no button for it; a tap on it still works
+// nth      which one it is of several models of a kind that stand beside each other; without it the first one
 // place    number of the place it is worked from, when one lesson has several of them (`apart`)
 /** The control panel in the driller's cabin (equipment/driller_desk): the left hand has pumps, brake and slips, the right one the lever and the top drive. */
 const DESK = [
@@ -94,6 +95,17 @@ const SEPARATOR = [
   { id: 'test', move: 'test', how: 'press', deep: 0.017, side: 1, control: 'test', named: true }, { id: 'reset', move: 'reset', how: 'press', deep: 0.017, side: 1, control: 'reset', named: true },
   { id: 'stop', move: 'stop', how: 'press', deep: 0.034, side: 1, cmd: 'stop', named: true }, { id: 'release', move: 'stop', how: 'knob', deep: 0.024, side: 1, cmd: 'release', named: true },
 ].map((p) => ({ ...p, model: 'separator_panel' }));
+/** The export pumps of the platform (1h.7d3), worked from the side where the wheels are: valves at the inlet end, the post with the buttons some steps along the motor; and the panel of the oil meters. */
+const PUMP = (n, nth) => {
+  const x = -72.25, z = 3.75 - 2.7 * nth, post = { model: 'pump_post', how: 'press', named: true, pitch: -0.72, stand: [-69.55, 0, 4.32 - 2.7 * nth] };
+  return [
+    { id: 'suction' + n, model: 'export_pump', move: 'suction', how: 'wheel', r: 0.17, control: 'suction' + n, named: true, pitch: -0.82 },
+    { id: 'outlet' + n, model: 'export_pump', move: 'outlet', how: 'wheel', r: 0.16, control: 'out' + n, pitch: -0.2 },
+    { id: 'vent' + n, model: 'export_pump', move: 'vent', how: 'lever', tip: [0.125, 0, 0.021], bar: [1, 0, 0], side: 1, control: 'vent' + n, named: true, pitch: -0.72, stand: [-71.2, 0, z] },
+    { ...post, id: 'start' + n, move: 'start', deep: 0.017, side: 0, cmd: 'start' + n }, { ...post, id: 'stop' + n, move: 'stop', deep: 0.034, side: 1, cmd: 'stop' + n },
+  ].map((p) => ({ stand: [x, 0, z], ...p, nth, place: nth }));
+};
+const EXPORT = [...PUMP('A', 0), ...PUMP('B', 1), { id: 'meter', model: 'meter_panel', move: 'selector', how: 'knob', deep: 0.024, side: 1, control: 'meter', named: true, place: 2 }];
 export const HANDS = {
   mudPump: {
     /** One place for every machine of this kind, by the number of the machine: where one begins to work. */
@@ -148,6 +160,11 @@ export const HANDS = {
   // at sea; places are counted in the world, like the walker
   // narrow: how much farther down one looks on a narrow screen; bend: how much farther down with every metre that the head comes nearer; turn: how far the eyes turn to a control on a narrow screen, 1: all the way; aside: the drawing of the vessel, which lies above the switches, goes out of the way of the hand that works
   separator: { environment: 'offshore', narrow: 0.12, bend: 0.4, turn: 0.95, aside: true, begin: { at: [-88.95, 0, 13.27], yaw: Math.PI, pitch: -0.62 }, near: 1.6, from: [0, 0, -1], square: true, machines: [{ item: 'hs-pf-test-separator', offset: [0, 0, 0] }], points: SEPARATOR },
+  export: {
+    environment: 'offshore', narrow: 0.12, bend: 0.4, turn: 0.95, aside: true, apart: true, begin: { at: [-72.25, 0, 3.75], yaw: 0, pitch: -0.5 }, near: 1.8, from: [0, 0, 1], square: true,
+    machines: [{ item: 'hs-pf-export-pumps', offset: [0, 0, 0], name: 'runA' }, { item: 'hs-pf-export-pumps', offset: [0, 0, -2.7], name: 'runB' }, { item: 'hs-pf-metering', at: [-79.52, 0, -0.74], pitch: -0.72, part: 'selector' }],
+    points: EXPORT,
+  },
   shaker: { begin: { at: [-1.3, 2.77, 14.3], yaw: -Math.PI / 2, pitch: -0.8 }, near: 1.4, from: [-1, 0, 0], square: true, machines: [{ item: 'hs-shaker', offset: [0, 0, 0] }], points: SHAKER },
 };
 /** Models that belong to one machine and stand once beside each of them. */

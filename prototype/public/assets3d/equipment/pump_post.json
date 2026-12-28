@@ -1,0 +1,36 @@
+{
+ "schema": "use.equipment/1",
+ "class": "C (illustrative)",
+ "model": "Post beside an export pump: start, stop, warmth, shaking",
+ "file": "pump_post.glb",
+ "units": "m",
+ "bounds": [[0.215, 0.0, -5.682], [0.685, 1.247, -5.211]],
+ "places": [
+  {"offset": [0.0, 0.0, 0.0], "replaces": ["far_pump_post_1"], "at": [0.45, 0.62, -5.45]},
+  {"offset": [0.0, 0.0, -2.7], "replaces": ["far_pump_post_2"], "at": [0.45, 0.62, -8.15]},
+  {"offset": [0.0, 0.0, -5.4], "replaces": ["far_pump_post_3"], "at": [0.45, 0.62, -10.85]}
+ ],
+ "moves": {
+  "heat": {"kind": "needle", "axis": [0.0, -0.722, -0.6919], "range": [0.0, 4.7124], "rest": 0.0, "nodes": ["move_heat__Rubber"]},
+  "shake": {"kind": "needle", "axis": [0.0, -0.722, -0.6919], "range": [0.0, 4.7124], "rest": 0.0, "nodes": ["move_shake__Rubber"]},
+  "lamp_run": {"kind": "lamp", "axis": [0.0, 0.722, 0.6919], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp_run__Button_Green"]},
+  "lamp_warn": {"kind": "lamp", "axis": [0.0, 0.722, 0.6919], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp_warn__Paint_Yellow"]},
+  "lamp_trip": {"kind": "lamp", "axis": [0.0, 0.722, 0.6919], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp_trip__Paint_Red"]},
+  "start": {"kind": "slide", "axis": [0.0, -0.722, -0.6919], "range": [0.0, 0.009], "rest": 0.0, "nodes": ["move_start__Button_Green"]},
+  "stop": {"kind": "slide", "axis": [0.0, -0.722, -0.6919], "range": [0.0, 0.009], "rest": 0.0, "nodes": ["move_stop__Paint_Red"]}
+ },
+ "groups": {},
+ "anchors": {
+  "heat": [0.345, 1.148, -5.36],
+  "shake": [0.555, 1.148, -5.36],
+  "start": [0.36, 1.017, -5.222],
+  "stop": [0.54, 1.017, -5.222],
+  "lamps": [0.45, 1.072, -5.28]
+ },
+ "view": {
+  "az": 0.0,
+  "el": 0.5,
+  "dist": 1.6,
+  "target": [0.45, 0.62, -5.45]
+ }
+}

@@ -33,6 +33,7 @@
 //   help,                            guided: one sentence, what is missing now; null when nothing is
 //   hint: { level, part, control },  level 0: only `help`; 1: also point at the part; 2: also mark the control
 //   focus,                           id of the part to look at (anchor of the 3D model) or null
+//   focusOf,                         which of several machines of a kind that part belongs to ('A', 'B'), or null
 //   feedback: { ok, kind, key, text },      answer to the last action, or null. kind: 'mistake' (it was carried out, or
 //                                    refused, and is unwise here: text says why) | 'rejected'
 //   comments: [{ id, time, key, text, warn }],   guided and practice: what the machine did, the newest first
@@ -396,7 +397,7 @@ function readoutsView(t) {
   return module.readouts.filter((r) => !lesson.readouts || lesson.readouts.includes(r.id)).map((r) => {
     const value = t.view[r.field || r.id];
     return {
-      id: r.id, name: tr(keyFor(module, `readouts.${r.id}.name`)), kind: r.words ? 'word' : 'number', value,
+      id: r.id, of: r.of || null, name: tr(keyFor(module, `readouts.${r.id}.name`)), kind: r.words ? 'word' : 'number', value,
       unit: r.words ? null : optional(module, `readouts.${r.id}.unit`), text: readoutText(module, r, value),
       share: r.max ? Math.min(1, Math.max(0, value / r.max)) : null, trend: r.trend ? t.view[r.trend] : null,
       before: lesson.compare ? readoutText(module, r, t.start[r.field || r.id]) : null,
@@ -430,7 +431,7 @@ function controlsView(t, hint) {
       const now = c.positions.find((p) => p.arg === value);
       valueText = now ? option(now.id) : null;
     }
-    return { id: c.id, kind: c.kind, row: Boolean(c.row), tight: Boolean(c.tight), dot: c.dot ? c.dot(t.view) : null, name: tr(keyFor(module, 'names.' + c.id)), part: c.part || null, value, valueText, enabled, highlight: hint.control === c.id, actions };
+    return { id: c.id, kind: c.kind, row: Boolean(c.row), tight: Boolean(c.tight), dot: c.dot ? c.dot(t.view) : null, name: tr(keyFor(module, 'names.' + c.id)), part: c.part || null, of: c.of || null, value, valueText, enabled, highlight: hint.control === c.id, actions };
   });
 }
 
@@ -441,6 +442,8 @@ function hintView(t, key) {
   const control = lessonControls(t).find((c) => commandsOf(c).includes(h.cmd));
   return { level, part: level >= 1 ? h.part || (control && control.part) || null : null, control: level >= 2 && control ? control.id : null };
 }
+/** Which of several machines of a kind the help is about: 'A', 'B' or undefined. */
+const hintOf = (t, key) => { const h = key && t.def.module.hints[key], c = h && h.cmd && t.def.module.controls.find((x) => commandsOf(x).includes(h.cmd)); return c ? c.of : undefined; };
 
 function resultView(t) {
   if (!t.result) return null;
@@ -490,7 +493,7 @@ export function trainingView(t) {
   let task = null;
   if (t.mode === 'practice') task = lessonText(t, 'intro');
   else if (t.mode === 'assess' && t.phase === 'run') task = t.rounds ? text(t, 'rounds', t.rounds[t.round].id + '.text') : lessonText(t, t.answered ? 'after' : 'task') || lessonText(t, 'task');
-  const step = now ? { id: now.id, index: t.index, count: steps.length, title: stepText(t, now, 'title'), text: stepText(t, now, 'text'), part: now.part || null, hold: now.hold ? { done: Math.min(now.hold, seconds(t.hold / FIXED_DT)), need: now.hold } : null } : null;
+  const step = now ? { id: now.id, index: t.index, count: steps.length, title: stepText(t, now, 'title'), text: stepText(t, now, 'text'), part: now.part || null, of: now.of || null, hold: now.hold ? { done: Math.min(now.hold, seconds(t.hold / FIXED_DT)), need: now.hold } : null } : null;
   let say = { id: 'task', text: task };
   if (step) say = { id: 'step:' + step.id, text: step.text };
   else if (t.phase === 'done' || (t.mode === 'practice' && t.result)) say = { id: 'end', text: t.mode === 'assess' ? tr(`ops.common.${t.result.passed ? 'passed' : 'failed'}`) : lessonText(t, 'outro') };
@@ -503,7 +506,7 @@ export function trainingView(t) {
     steps: steps.map((s, i) => ({ id: s.id, title: stepText(t, s, 'title'), state: i < t.index || t.phase === 'done' ? 'done' : i === t.index ? 'now' : 'todo', why: i < t.index ? stepText(t, s, 'why') : null })),
     learned: t.fresh.map((id) => { const s = steps.find((x) => x.id === id); return { id, title: stepText(t, s, 'title'), text: stepText(t, s, 'why') }; }),
     help: helpKey ? text(t, 'help', helpKey) : reached && now.hold ? tr('ops.common.holding') : null, hint,
-    focus: hint.part || (now && now.part) || null,
+    focus: hint.part || (now && now.part) || null, focusOf: (hint.part && hintOf(t, helpKey)) || (now && now.of) || null,
     feedback: t.feedback ? { ok: t.feedback.ok, kind: t.feedback.kind, key: t.feedback.key, text: text(t, t.feedback.group, t.feedback.key) } : null,
     comments: [...t.comments].reverse().map((c) => ({ id: c.id, time: seconds(c.n), key: c.key, text: text(t, 'effects', c.key), warn: Boolean(c.warn) })),
     discover: lesson.discover ? { found: t.found.length, count: lesson.discover.length, items: lesson.discover.map((id) => ({ id, text: text(t, 'discover', id), found: t.found.includes(id) })) } : null,

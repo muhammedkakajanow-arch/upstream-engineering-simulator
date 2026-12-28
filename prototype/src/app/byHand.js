@@ -156,7 +156,7 @@ export function createByHand({ scene, ambience, act, view, wanted, walking, say,
   const place = (point = null) => beginAt(on.module, !HANDS[on.module].apart ? on.n : point ? point.place || 0 : nearest());
   /** The other places to go to: the next one to either side along the row. */
   function beside() {
-    const { machines } = HANDS[on.module], row = machines.map((m, n) => ({ n, x: beginAt(on.module, n).x, name: m.part ? partName(moduleById(on.module), m.part) : itemTitle(m.item) })).sort((a, b) => a.x - b.x);
+    const { machines } = HANDS[on.module], row = machines.map((m, n) => ({ n, x: beginAt(on.module, n).x, name: m.name ? t(`ops.${on.module}.names.${m.name}`) : m.part ? partName(moduleById(on.module), m.part) : itemTitle(m.item) })).sort((a, b) => a.x - b.x);
     const at = row.findIndex((r) => r.n === nearest());
     return [row[at - 1], row[at + 1]].filter(Boolean);
   }

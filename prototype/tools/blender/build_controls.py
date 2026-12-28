@@ -711,6 +711,72 @@ def separator_panel():
     return a, {'az': PI, 'el': 0.55, 'dist': 2.4}, {}, {}
 
 
+def pump_post():
+    """Beside each export pump of the production platform (counted like the platform): start and stop, warmth of the bearing,
+    shaking, lamps for running, warning and the protection."""
+    a = Equip(origin=(0.45, 0.0, -5.34), floor=0.0)
+    b = board(a, (0.0, 1.06, 0.0), (0, 0.72, 0.69), 0.44, 0.36)
+    TOP, MID, LOW = 0.075, -0.035, -0.115
+    b.gauge('heat', -0.105, TOP, 0.058, (0.71, 0.96))
+    b.gauge('shake', 0.105, TOP, 0.058, (0.5, 0.96))
+    # a thermometer; a line that shakes
+    b.mark([(-0.0025, 0.0), (0.0025, 0.0), (0.0025, 0.022), (-0.0025, 0.022)], 0.0, TOP + 0.022)
+    b.mark([(x * 0.55, y * 0.55) for x, y in RING], 0.0, TOP + 0.019)
+    for k in range(4):
+        b.mark([(-0.0015, -0.004 - 0.008 * (k in (1, 2))), (0.0015, -0.004 - 0.008 * (k in (1, 2))), (0.0015, 0.004 + 0.008 * (k in (1, 2))), (-0.0015, 0.004 + 0.008 * (k in (1, 2)))], -0.0105 + 0.007 * k, TOP - 0.030)
+    for name, u, mat in (('lamp_run', -0.09, GREEN), ('lamp_warn', 0.0, YELLOW), ('lamp_trip', 0.09, RED)):
+        b.lamp(name, mat, u, MID, 0.012)
+    b.push('start', GREEN, -0.09, LOW, 0.022)
+    b.push('stop', RED, 0.09, LOW, 0.028, True)
+    b.mark(STROKE, -0.09 - 0.045, LOW)
+    b.mark(RING, 0.09 + 0.052, LOW, 0.8)
+    b.mark([(x * 0.48, y * 0.48) for x, y in RING], 0.09 + 0.052, LOW, mat=RUBBER)
+    bar(a, GREY, (0.0, 0.0, -0.05), (0.0, 0.98, -0.05), 0.036, seg=12)
+    block(a, GREY, (0.0, 0.006, -0.05), (0.24, 0.012, 0.24), 0.003)
+    pipe(a, RUBBER, [(0.07, 0.96, -0.05), (0.07, 0.72, -0.12), (0.07, 0.16, -0.12), (0.07, 0.12, -0.34)], 0.011, 7, 0.08, 3)
+    a.anchors = {n: tuple(b.on(u, v, 0.05)) for n, u, v in (('heat', -0.105, TOP), ('shake', 0.105, TOP), ('start', -0.09, LOW), ('stop', 0.09, LOW), ('lamps', 0.0, MID))}
+    return a, {'az': 0.0, 'el': 0.5, 'dist': 1.6}, {}, {}
+
+
+def meter_panel():
+    """In front of the oil meters (counted like the platform): both readings, the pressure where the pipeline begins, and the
+    switch that sends the oil through one meter, the other, or both in turn."""
+    a = Equip(origin=(-9.60, 0.0, -10.36), floor=0.0)
+    b = board(a, (0.0, 1.04, 0.0), (0, 0.72, 0.69), 0.84, 0.36)
+    TOP, LOW = 0.045, -0.095
+    for name, u in (('meter1', -0.31), ('meter2', -0.14), ('line', 0.05)):
+        b.gauge(name, u, TOP, 0.066)
+    b.lamp('lamp_first', GREEN, -0.31, LOW, 0.013)
+    b.lamp('lamp_second', GREEN, -0.14, LOW, 0.013)
+    b.lamp('lamp_differ', YELLOW, -0.225, LOW, 0.013)
+    one = lambda u, v, s=1.0: b.mark(STROKE, u, v, s)  # noqa: E731
+    one(-0.31, LOW - 0.036)
+    one(-0.146, LOW - 0.036)
+    one(-0.134, LOW - 0.036)
+    b.mark([(-0.012, -0.0095), (0.012, 0.0065), (0.012, 0.0095), (-0.012, -0.0065)], -0.225, LOW - 0.036)  # not equal
+    b.mark([(-0.010, 0.003), (0.010, 0.003), (0.010, 0.006), (-0.010, 0.006)], -0.225, LOW - 0.036)
+    b.mark([(-0.010, -0.006), (0.010, -0.006), (0.010, -0.003), (-0.010, -0.003)], -0.225, LOW - 0.036)
+    line_sign(b, [(-0.028, 0.0), (0.028, 0.0)], 0.05, LOW + 0.010)
+    line_sign(b, [(0.014, 0.010), (0.028, 0.0), (0.014, -0.010)], 0.05, LOW + 0.010)
+    u, v = 0.28, 0.0
+    b.knob('selector', u, v, 0.036, (-PI / 3, PI / 3), 3)
+    one(u - 0.074, v + 0.040)
+    one(u + 0.068, v + 0.040)
+    one(u + 0.080, v + 0.040)
+    one(u - 0.018, v + 0.078)  # one meter after the other
+    one(u + 0.012, v + 0.078)
+    one(u + 0.024, v + 0.078)
+    line_sign(b, [(-0.010, 0.0), (0.004, 0.0)], u, v + 0.078)
+    for x in (-0.32, 0.32):
+        bar(a, GREY, (x, 0.0, -0.05), (x, 0.97, -0.05), 0.030, seg=10)
+        block(a, GREY, (x, 0.006, -0.05), (0.20, 0.012, 0.22), 0.003)
+    block(a, GREY, (0.0, 0.42, -0.05), (0.64, 0.04, 0.04), 0.003)
+    for x in (-0.03, 0.03):
+        pipe(a, RUBBER, [(x, 0.95, -0.05), (x, 0.72, -0.11), (x, 0.16, -0.11), (x, 0.14, -0.36)], 0.011, 7, 0.08, 3)
+    a.anchors = {n: tuple(b.on(p, q, 0.05)) for n, p, q in (('meter1', -0.31, TOP), ('meter2', -0.14, TOP), ('line', 0.05, TOP), ('selector', u, v), ('lamps', -0.225, LOW))}
+    return a, {'az': 0.0, 'el': 0.5, 'dist': 2.0}, {}, {}
+
+
 MODELS = {
     'pump_control': (pump_control, 'Local control station of a mud pump'),
     'crane_station': (crane_station, 'Cabinet for the control unit of a crane and a radio'),
@@ -723,6 +789,8 @@ MODELS = {
     'pit_panel': (pit_panel, 'Panel of the mud tanks'),
     'shaker_panel': (shaker_panel, 'Panel of the shaker and rack with new screens'),
     'separator_panel': (separator_panel, 'Panel of the test separator'),
+    'pump_post': (pump_post, 'Post beside an export pump: start, stop, warmth, shaking'),
+    'meter_panel': (meter_panel, 'Panel of the oil meters'),
 }
 
 

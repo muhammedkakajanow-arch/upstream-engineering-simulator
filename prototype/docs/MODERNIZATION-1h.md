@@ -1122,3 +1122,60 @@ The browser checks ran once before and partly once more after the last correctio
 | Everything else in a browser | hands on the pump 45, choke console 40, loads 28, training 59, exploring 46, both environments 33, languages at sea 29, separator, lift and placing from the screen 67; all passed |
 | Add-on (the game) | 173 tests passed; it adds 1474.0 kB, nothing of it is in the normal build |
 | Size | web build 44.55 → 44.56 MB |
+
+## 23. 1h.7d3 — export pumps and oil meters
+
+**What was there.** Three pumps and a metering line on the platform as simple shapes with cards. Nothing turned, no gauge followed a state.
+
+**What it is now.** The last part of the way of the oil on the platform: two pumps push it into the pipeline to the shore, and two meters count it. The learner fills an empty pump, lets the air out, starts it against a shut outlet, opens slowly, changes from one pump to the other without a gap, and finds out whether a meter can be trusted.
+
+| Part | What it does | What answers |
+|---|---|---|
+| Inlet valve, vent, outlet valve of each pump | let oil in, air out, oil out | wheels and lever, sight glass at the vent, inlet and outlet gauge |
+| Start and stop on a post beside each pump | motor | shaft turns, lamps, gauges for warmth and shaking |
+| Small line back | opens by itself while nothing goes out, and keeps the pump cool | valve, comment |
+| Check valve | holds the oil back when a pump stands | flap in the drawing; without it the pump turns backwards |
+| Protection of each pump | stops it when it gets no oil or too hot. It never starts anything | lamp, red ring in the drawing, comment |
+| Switch at the meter panel | first meter, second meter, or both one after the other | valves of the metering line, three pointers, a lamp when the two differ |
+
+**Lessons.** How it works (7 steps) · *Put a pump into work* · *Change the pumps* · *Can the meter be trusted?* (guided) · free practice with eight things to find out · self-check: one of four causes makes a reading drift; name it, put things right without a gap in the flow.
+
+**By hand.** All 11 controls have a place where one stands and takes hold of them: in front of each pump, at its post, at the meter panel. Buttons lead from one place to the next.
+
+**Two machines of the same kind.** Until now an exercise had one machine of each kind, and a label belonged to a part. Here every part exists twice. A tap on the outlet valve of the second pump would have turned the first one. Parts, labels, controls, readings and cameras now know which of the two they belong to, and a step shows only those of the pump it is about.
+
+**Found and corrected on the way**
+
+- The demonstration of the meters ended before the second one had come to rest: it showed 95 % while the text said that both show the same. A browser check found it; a test holds it now.
+- A crew member stood in front of the new meter panel. They stand beside it now.
+
+**What was reused.** State machine, lessons, comments and assessment of 1e; the hands of 1h.4 and 1h.7b; equipment loader, close-ups and far shapes; frame of the drawings from 1h.3b; pipes, valves, gauges and materials of the Blender generator. The three pumps use one model.
+
+| Model | Triangles | Size |
+|---|---|---|
+| `export_pump` (new, stands there three times) | 16,474 | 650 kB |
+| `pump_post` (new, three times) | 2,228 | 107 kB |
+| `meter_skid` (new) | 14,586 | 576 kB |
+| `meter_panel` (new) | 2,396 | 113 kB |
+
+**Sources**, for terms and principles only: statements O33 to O37 of `OFFSHORE-REFERENCE-AND-EVIDENCE-REGISTER.md`. They rest on extracts shown by a web search; the pages were not opened.
+
+**Not done here**
+
+- All readings are shares of what is usual. No pressures, flows, limits, or operating procedure. ILLUSTRATIVE (Class C).
+- A real metering station is checked with devices of its own. Two meters behind each other only show the idea.
+- The third pump stands beside the others and takes no part in the exercise.
+
+![Change of the pumps, by hand](modern-1h/1h7d3-pumps.jpg)
+![On a phone](modern-1h/1h7d3-phone.jpg)
+
+**Checked.** By programs with software graphics, not on a phone.
+
+| Check | Result |
+|---|---|
+| `npm test` | 2072 passed in 66 files |
+| `check_panels.cjs`, export pumps | phone Russian 31, desktop English 28 checks, all passed: both guided changes done with the hands only, the meters, free practice at all three places |
+| The exercise from the screen, whole platform, places, tours, lift, vessel | `check_offshore.cjs` phone 185, desktop 42 checks, all passed |
+| Everything else in a browser | training on phone and desktop 59 each, both environments 33 each, exploring 46, separator by hand 19, choke manifold 27, hands on the pump 23, helper at sea 8, languages at sea 29, start-up 20; all passed |
+| Add-on (the game) | 173 tests passed; it adds 1474.0 kB, nothing of it is in the normal build |
+| Size | web build 44.56 → 46.21 MB, mostly the four models |

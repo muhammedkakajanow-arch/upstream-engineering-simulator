@@ -13,6 +13,7 @@ import { flatOn, gripOf, gripPoint, tipOf } from '../src/hands/grip.js';
 import { REACH, withinReach } from '../src/hands/reach.js';
 import { act, createTraining, partName, trainingView } from '../src/ops/training.js';
 import { decodeNavGrid, floorAt } from '../src/nav/navGrid.js';
+import { t } from '../src/i18n/i18n.js';
 import { palm } from '../src/people/acts.js';
 import { about, add, len, mul, sub, turn } from '../src/people/math.js';
 import { readPeople } from '../src/people/model.js';
@@ -28,12 +29,12 @@ seaNav.minZ += PLATFORM_AT[2];
 const files = new Map(), file = (n) => { if (!files.has(n)) files.set(n, { ...readGlb(`equipment/${n}.glb`), info: infoOf(n) }); return files.get(n); };
 const packed = inflateSync(readFileSync(ASSETS + PEOPLE[0])), RIG = createRig(readPeople(packed.buffer.slice(packed.byteOffset, packed.byteOffset + packed.byteLength)).jointsOf('player'));
 
-describe.each(['solids', 'tanks', 'shaker', 'closing', 'manifold', 'separator'])('hands on the controls: %s', (id) => {
-  const module = moduleById(id), DEF = HANDS[id], sea = module.environment === 'offshore', nav = sea ? seaNav : siteNav, from0 = sea ? PLATFORM_AT : [0, 0, 0];
-  const people = CREW.filter((c) => c.place && (!sea || c.id.startsWith('pf-'))).map((c) => ({ id: c.id, place: add(c.place, from0) }));
+describe.each(['solids', 'tanks', 'shaker', 'closing', 'manifold', 'separator', 'export'])('hands on the controls: %s', (id) => {
+  const module = moduleById(id), DEF = HANDS[id], sea = module.environment === 'offshore', nav = sea ? seaNav : siteNav, origin = sea ? PLATFORM_AT : [0, 0, 0];
+  const people = CREW.filter((c) => c.place && (!sea || c.id.startsWith('pf-'))).map((c) => ({ id: c.id, place: add(c.place, origin) }));
   it('stand where the lesson says', () => { expect(DEF.environment || 'onshore').toBe(module.environment || 'onshore'); });
   const PARTS = DEF.points.map((p) => {
-    const { nodes, rows, info } = file(p.model), own = nodes.filter((n) => n.id === 'move_' + p.move), points = [], m = info.moves[p.move];
+    const { nodes, rows, info } = file(p.model), from0 = add(origin, info.places[p.nth || 0].offset), own = nodes.filter((n) => n.id === 'move_' + p.move), points = [], m = info.moves[p.move];
     for (const n of own) { const pts = n.points().map((q) => add(q, from0)); points.push(...pts); const idx = rows(n.prim.indices).map((r) => pts[r[0]]); for (let i = 0; i + 2 < idx.length; i += 3) for (const [a, b, c] of [[1, 1, 1], [1, 1, 0], [0, 1, 1], [1, 0, 1]]) points.push(mul(add(add(mul(idx[i], a), mul(idx[i + 1], b)), mul(idx[i + 2], c)), 1 / (a + b + c))); }
     return { ...p, pivot: add(own[0].at, from0), axis: m.axis, range: m.range, kind: m.kind, points };
   });
@@ -99,7 +100,7 @@ describe.each(['solids', 'tanks', 'shaker', 'closing', 'manifold', 'separator'])
     }
   });
   it('have names for their places, and the machine to each', () => {
-    const names = DEF.machines.filter((m) => m.part).map((m) => { expect(module.parts, m.part).toContain(m.part); expect(OPS_VIEWS[id].parts[m.part], m.part).toBeTruthy(); return partName(module, m.part); });
+    const names = DEF.machines.filter((m) => m.part || m.name).map((m) => { if (m.name) return t(`ops.${id}.names.${m.name}`); expect(module.parts, m.part).toContain(m.part); expect(OPS_VIEWS[id].parts[m.part], m.part).toBeTruthy(); return partName(module, m.part); });
     expect(new Set(names).size).toBe(names.length);
     if (DEF.apart && DEF.machines.length > 2) expect(names).toHaveLength(DEF.machines.length);
   });
