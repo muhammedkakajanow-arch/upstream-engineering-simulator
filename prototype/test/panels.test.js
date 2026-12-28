@@ -8,6 +8,7 @@ import { OPS_VIEWS } from '../src/scene/opsBinding.js';
 import { CREW } from '../src/learn/crewCatalogue.js';
 import { PEOPLE } from '../src/core/loadPlan.js';
 import { HANDS, beginAt, fromOf, machineNear } from '../src/hands/points.js';
+import { wayTo } from '../src/app/byHand.js';
 import { flatOn, gripOf, gripPoint, tipOf } from '../src/hands/grip.js';
 import { REACH, withinReach } from '../src/hands/reach.js';
 import { partName } from '../src/ops/training.js';
@@ -24,7 +25,7 @@ const nav = decodeNavGrid(bytes('models/site_nav.bin'));
 const files = new Map(), file = (n) => { if (!files.has(n)) files.set(n, { ...readGlb(`equipment/${n}.glb`), info: infoOf(n) }); return files.get(n); };
 const packed = inflateSync(readFileSync(ASSETS + PEOPLE[0])), RIG = createRig(readPeople(packed.buffer.slice(packed.byteOffset, packed.byteOffset + packed.byteLength)).jointsOf('player'));
 
-describe.each(['solids', 'tanks', 'shaker', 'closing'])('hands on the controls: %s', (id) => {
+describe.each(['solids', 'tanks', 'shaker', 'closing', 'manifold'])('hands on the controls: %s', (id) => {
   const module = moduleById(id), DEF = HANDS[id];
   const PARTS = DEF.points.map((p) => {
     const { nodes, rows, info } = file(p.model), own = nodes.filter((n) => n.id === 'move_' + p.move), points = [], m = info.moves[p.move];
@@ -32,11 +33,13 @@ describe.each(['solids', 'tanks', 'shaker', 'closing'])('hands on the controls: 
     return { ...p, pivot: own[0].at, axis: m.axis, range: m.range, kind: m.kind, points };
   });
   const moved = (part, x) => part.points.map((q) => (part.kind === 'slide' ? add(q, mul(part.axis, x)) : add(part.pivot, turn(about(part.axis, x), sub(q, part.pivot)))));
+  /** Both ends of a way; a wheel is taken hold of again and again. */
+  const waysOf = (part) => (part.how === 'wheel' ? [0, 0.5, 1.1, 1.8, 2.6, part.range[1]] : part.range);
   const homeOf = (part) => part.stand || Object.values(beginAt(id, part.place || 0)).slice(0, 3);
   it('reach every control of the lesson', () => {
     for (const p of DEF.points) if (p.cmd) expect(module.machine.commands[p.cmd], p.id).toBeTruthy(); else expect(module.controls.map((c) => c.id), p.id).toContain(p.control);
     const reached = DEF.points.map((p) => p.control).filter(Boolean), pressed = DEF.points.map((p) => p.cmd).filter(Boolean);
-    for (const c of module.controls) expect(reached.includes(c.id) || pressed.includes(c.cmd) || (pressed.includes(c.on) && pressed.includes(c.off)), c.id).toBe(true);
+    for (const c of module.controls) expect(reached.includes(c.id) || pressed.includes(c.cmd) || (pressed.includes(c.on) && pressed.includes(c.off)) || (pressed.includes(c.down) && pressed.includes(c.up)), c.id).toBe(true);
   });
   it('work from free floor, with nobody of the crew in that place', () => {
     for (const part of PARTS) {
@@ -45,21 +48,32 @@ describe.each(['solids', 'tanks', 'shaker', 'closing'])('hands on the controls: 
       for (const p of CREW.filter((c) => c.place && Math.abs(c.place[1] - y) < 1)) expect(Math.hypot(p.place[0] - x, p.place[2] - z), part.id + ' ' + p.id).toBeGreaterThan(0.56);
     }
   });
+  it('can be walked to from each other, also past what sticks out of the machine', () => {
+    for (const a of PARTS) for (const b of PARTS) {
+      if ((a.place || 0) !== (b.place || 0)) continue;
+      const [x, y, z] = homeOf(a), legs = wayTo(nav, { x, y, z }, homeOf(b), fromOf(id, b));
+      expect(legs, `${a.id} to ${b.id}`).not.toBe(null);
+      expect(legs[legs.length - 1]).toEqual(homeOf(b));
+    }
+  });
   it('get to each of them, at both ends of its way', () => {
     for (const part of PARTS) {
       const [x, y, z] = homeOf(part), at = { x, y, z, yaw: beginAt(id, part.place || 0).yaw + Math.PI };
-      for (const w of part.range) {
-        const m = createMotion(RIG, { ...at, seed: 0.3 }), hands = gripOf(part, w, { from: fromOf(id, part), side: part.side });
+      for (const w of waysOf(part)) {
+        const m = createMotion(RIG, { ...at, seed: 0.3 }), hands = gripOf(part, w, { from: fromOf(id, part), turned: w, side: part.side });
         for (let i = 0; i < 100; i++) { stepMotion(m, 1 / 60, { ...at, pose: 'work', stoop: true, hands, look: gripPoint(part, w) }); solve(m); }
-        expect(len(sub(placeOf(m, part.side ? 'handR' : 'handL'), hands[part.side].at)), part.id).toBeLessThan(0.02);
+        hands.forEach((h, i) => { if (h) expect(len(sub(placeOf(m, i ? 'handR' : 'handL'), h.at)), part.id).toBeLessThan(0.02); });
       }
     }
   });
   it('touch them where they really are', () => {
-    for (const part of PARTS) for (const w of part.range) {
-      const h = gripOf(part, w, { from: fromOf(id, part), side: part.side })[part.side], pts = moved(part, w);
-      const q = flatOn(part) ? add(h.at, tipOf(part.side, h.dir, h.thumb)) : add(add(h.at, mul(h.dir, 0.085)), mul(palm(part.side, h.dir, h.thumb), 0.03));
-      expect(pts.reduce((d, p) => Math.min(d, len(sub(p, q))), Infinity), part.id).toBeLessThan(0.035);
+    for (const part of PARTS) for (const w of waysOf(part)) {
+      const pts = moved(part, w), wheel = part.how === 'wheel';
+      gripOf(part, w, { from: fromOf(id, part), turned: w, side: part.side }).forEach((h, i) => {
+        if (!h || (wheel && h.grip < 0.5)) return; // the other hand of a wheel is on its way to the next hold
+        const q = flatOn(part) ? add(h.at, tipOf(i, h.dir, h.thumb)) : add(add(h.at, mul(h.dir, 0.085)), mul(palm(i, h.dir, h.thumb), 0.03));
+        expect(pts.reduce((d, p) => Math.min(d, len(sub(p, q))), Infinity), part.id).toBeLessThan(wheel ? 0.04 : 0.035);
+      });
     }
   });
   it('are offered from where one stands to work them, by day and with the eyes on them', () => {

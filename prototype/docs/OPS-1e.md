@@ -50,7 +50,7 @@ Hints get clearer: at first only the sentence, after one mistake or some time wi
 | `bop` (`hs-bop`) | learn `works` · `practice` · assess `whatCloses` | `annular`, `ram_pipe`, `ram_blind` | `hole`, `tight`, `seals`, `outOfService` |
 | `cabin` (`hs-driller-cabin`) | guided `console` (the five steps of 1d.7), `combine` · `practice` | those of `circulation` and `hoist` | the same, and `cuttings` |
 
-The specification named `hs-bop-control`; the catalogue has `hs-bop-accumulator` for the control unit. Since ROADMAP 1h.7c it has a module of its own, `closing` (docs/MODERNIZATION-1h.md, section 19).
+The specification named `hs-bop-control`; the catalogue has `hs-bop-accumulator` for the control unit. Since ROADMAP 1h.7c it has a module of its own, `closing` (docs/MODERNIZATION-1h.md, section 19). `hs-choke-manifold` has `manifold` since 1h.7c2 (section 20 there).
 Ranges of all moves and effects stand above `scene` in each module.
 
 ## 4. State, behavior and assumptions

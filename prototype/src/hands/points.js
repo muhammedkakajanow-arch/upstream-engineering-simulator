@@ -77,6 +77,14 @@ const CLOSING = [
   ...['electric', 'air'].map((n) => ({ id: n, move: n, how: 'lever', tip: [0, 0, 0.034], bar: [0, 1, 0], side: 0, control: n, named: true, stand: [12.62, 0, -8.74] })),
   { id: 'bank', move: 'bank', how: 'lever', tip: [0, 0.135, 0.006], side: 1, control: 'bank', named: true, stand: [13.3, 0, -8.74] },
 ].map((p) => ({ ...p, model: 'accumulator' }));
+/** The choke manifold (1h.7c): the lines are worked from both sides, the valve towards the flare from its end, the remote choke from its panel on the drill floor. */
+const VALVE = (n, place, more = {}) => ({ id: 'valve' + n, model: 'choke_manifold', move: 'valve_' + n, how: 'wheel', r: n > 6 ? 0.13 : 0.15, control: 'valve' + n, named: true, place, ...more });
+const MANIFOLD = [
+  VALVE(1, 0), VALVE(2, 0), VALVE(7, 0, { pitch: -0.2, hold: 90, sweep: 74, stand: [10.08, 0, 3.66] }), VALVE(8, 0, { pitch: -0.2, hold: 90, sweep: 74, stand: [10.46, 0, 3.66] }), VALVE(3, 0, { stand: [12.12, 0, 3.72] }),
+  { id: 'choke_hand', model: 'choke_manifold', move: 'choke_hand', how: 'wheel', r: 0.17, control: 'hand', place: 0, stand: [11.4, 0, 3.4] },
+  VALVE(4, 1), VALVE(5, 1), VALVE(6, 1, { stand: [12.12, 0, 6.72] }), VALVE(9, 2),
+  { id: 'narrower', model: 'choke_panel', move: 'narrower', how: 'press', deep: 0.017, side: 0, cmd: 'farNarrower', place: 3 }, { id: 'wider', model: 'choke_panel', move: 'wider', how: 'press', deep: 0.017, side: 1, cmd: 'farWider', place: 3 },
+];
 export const HANDS = {
   mudPump: {
     /** One place for every machine of this kind, by the number of the machine: where one begins to work. */
@@ -120,6 +128,14 @@ export const HANDS = {
     points: [...PITS, ...TANK_VALVES],
   },
   closing: { begin: { at: [12.95, 0, -8.74], yaw: 0, pitch: -0.42 }, near: 1.6, from: [0, 0, 1], square: true, machines: [{ item: 'hs-bop-accumulator', offset: [0, 0, 0] }], points: CLOSING },
+  manifold: {
+    begin: { at: [10.25, 0, 3.55], yaw: Math.PI, pitch: -0.5 }, near: 1.8, from: [0, 0, -1], square: true, apart: true,
+    machines: [
+      { item: 'hs-choke-manifold', offset: [0, 0, 0], part: 'choke_hand' }, { item: 'hs-choke-manifold', at: [10.26, 0, 6.85], yaw: 0, from: [0, 0, 1], part: 'choke_far' },
+      { item: 'hs-choke-manifold', at: [14.5, 0, 6.035], yaw: Math.PI / 2, from: [1, 0, 0], part: 'flare_line' }, { item: 'hs-choke-manifold', at: [-2.42, 7.07, 5.9], yaw: Math.PI / 2, pitch: -0.72, from: [1, 0, 0], part: 'panel', clear: true }, // clear: on a narrow screen no drawing in front of the gauges here
+    ],
+    points: MANIFOLD,
+  },
   shaker: { begin: { at: [-1.3, 2.77, 14.3], yaw: -Math.PI / 2, pitch: -0.8 }, near: 1.4, from: [-1, 0, 0], square: true, machines: [{ item: 'hs-shaker', offset: [0, 0, 0] }], points: SHAKER },
 };
 /** Models that belong to one machine and stand once beside each of them. */

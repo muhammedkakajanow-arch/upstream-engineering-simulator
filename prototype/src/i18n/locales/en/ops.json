@@ -3003,6 +3003,357 @@
    }
   }
  },
+ "manifold": {
+  "title": "Choke manifold",
+  "purpose": "Trace the way of the mud and hold it back at the right place: one line open, the others shut, a spare one ready.",
+  "note": "Training model (Class C): gauges show shares of their scale and all times are illustrative. It shows no real pressures, no limits and no well control procedure. On a rig, only trained people work here, by approved procedures.",
+  "parts": {
+   "inlet": {
+    "name": "Inlet",
+    "text": "Here the mud arrives from the closed preventers. From this block it can go into three lines."
+   },
+   "choke_far": {
+    "name": "Remote choke",
+    "text": "An adjustable opening that somebody turns from a panel on the drill floor. The narrower it is, the more it holds back."
+   },
+   "choke_hand": {
+    "name": "Hand choke",
+    "text": "Does the same work with a handwheel. It is the spare one, for the day when the remote choke plugs or wears out."
+   },
+   "middle": {
+    "name": "Middle line",
+    "text": "Goes straight through. It has valves but no choke, so nothing in it holds the mud back."
+   },
+   "buffer": {
+    "name": "Buffer chamber",
+    "text": "All three lines end here. From here the mud goes on to the gas separator."
+   },
+   "gauge_before": {
+    "name": "Gauge before the chokes",
+    "text": "Shows what is held back. This is the needle one watches while turning a choke."
+   },
+   "gauge_after": {
+    "name": "Gauge behind the chokes",
+    "text": "Stands low as long as the way to the gas separator is free."
+   },
+   "flare_line": {
+    "name": "Line to the flare",
+    "text": "A short way to the flare that bypasses the gas separator. In this exercise it stays shut."
+   },
+   "panel": {
+    "name": "Choke panel",
+    "text": "Stands on the drill floor. It shows the pressure before the chokes and how far the choke is open, but not how the valves stand."
+   },
+   "valve1": {
+    "name": "Valve 1",
+    "text": "The first valve of the hand choke line. It stands before the choke."
+   },
+   "valve2": {
+    "name": "Valve 2",
+    "text": "The second valve of the hand choke line. If one of the two leaks, the other still shuts the line."
+   },
+   "valve3": {
+    "name": "Valve 3",
+    "text": "Stands behind the hand choke. Without it the line is a dead end."
+   },
+   "valve4": {
+    "name": "Valve 4",
+    "text": "The first valve of the remote choke line. It stands before the choke."
+   },
+   "valve5": {
+    "name": "Valve 5",
+    "text": "The second valve of the remote choke line. A valve is either fully open or fully shut: half open, the mud would wear it out."
+   },
+   "valve6": {
+    "name": "Valve 6",
+    "text": "Stands behind the remote choke. Without it the line is a dead end."
+   },
+   "valve7": {
+    "name": "Valve 7",
+    "text": "The first valve of the middle line. A shaft brings its wheel to the edge, where a hand can reach it."
+   },
+   "valve8": {
+    "name": "Valve 8",
+    "text": "The second valve of the middle line. Shut, it forces the mud to go through a choke."
+   },
+   "valve9": {
+    "name": "Valve 9",
+    "text": "Opens the line to the flare. In this exercise it stays shut."
+   }
+  },
+  "names": {
+   "valve1": "Valve 1",
+   "valve2": "Valve 2",
+   "valve3": "Valve 3",
+   "valve4": "Valve 4",
+   "valve5": "Valve 5",
+   "valve6": "Valve 6",
+   "valve7": "Valve 7",
+   "valve8": "Valve 8",
+   "valve9": "Valve 9",
+   "hand": "Hand choke",
+   "far": "Remote choke"
+  },
+  "controls": {
+   "open1": "Open",
+   "open2": "Open",
+   "open3": "Open",
+   "open4": "Open",
+   "open5": "Open",
+   "open6": "Open",
+   "open7": "Open",
+   "open8": "Open",
+   "open9": "Open",
+   "shut1": "Shut",
+   "shut2": "Shut",
+   "shut3": "Shut",
+   "shut4": "Shut",
+   "shut5": "Shut",
+   "shut6": "Shut",
+   "shut7": "Shut",
+   "shut8": "Shut",
+   "shut9": "Shut",
+   "handNarrower": "Hand choke narrower",
+   "handWider": "Hand choke wider",
+   "farNarrower": "Choke narrower",
+   "farWider": "Choke wider"
+  },
+  "readouts": {
+   "before": {
+    "name": "Before the chokes",
+    "unit": "%"
+   },
+   "after": {
+    "name": "Behind the chokes",
+    "unit": "%"
+   },
+   "out": {
+    "name": "Flow",
+    "unit": "%"
+   },
+   "way": {
+    "name": "Way of the mud"
+   }
+  },
+  "states": {
+   "valve": {
+    "on": "open",
+    "off": "shut"
+   },
+   "place": {
+    "0": "narrowest",
+    "1": "narrow",
+    "2": "half open",
+    "3": "wide",
+    "4": "widest"
+   },
+   "way": {
+    "hand": "hand choke",
+    "far": "remote choke",
+    "middle": "straight through",
+    "several": "more than one",
+    "none": "no way out"
+   }
+  },
+  "discover": {
+   "narrower": "What does the gauge do when a choke gets narrower?",
+   "wider": "And when it gets wider?",
+   "plugs": "What does the gauge show when a choke plugs? Leave the mud running for a while.",
+   "twoWays": "What happens when both chokes are open to the mud?",
+   "handTakes": "How do you hand the work over to the hand choke?",
+   "middleWay": "What holds the mud back in the middle line?",
+   "noWay": "What happens when there is no way out at all?",
+   "shutTwice": "Why does each line have two valves in a row?"
+  },
+  "help": {
+   "open1": "The first valve of the hand choke line is shut. Open it.",
+   "open2": "The second valve of the hand choke line is shut. Open it.",
+   "open3": "The valve behind the hand choke is shut. Open it.",
+   "open4": "The first valve of the remote choke line is shut. Open it.",
+   "open5": "The second valve of the remote choke line is shut. Open it.",
+   "open6": "The valve behind the remote choke is shut. Open it.",
+   "open7": "The first valve of the middle line is shut. Open it.",
+   "open8": "The second valve of the middle line is shut. Open it.",
+   "open9": "The valve of the line to the flare is shut. Open it.",
+   "shut1": "The first valve of the hand choke line is open. Shut it.",
+   "shut2": "The second valve of the hand choke line is open. Shut it.",
+   "shut3": "The valve behind the hand choke is open. Shut it.",
+   "shut4": "The first valve of the remote choke line is open. Shut it.",
+   "shut5": "The second valve of the remote choke line is open. Shut it.",
+   "shut6": "The valve behind the remote choke is open. Shut it.",
+   "shut7": "The first valve of the middle line is open. Shut it.",
+   "shut8": "The second valve of the middle line is open. Shut it.",
+   "shut9": "The valve of the line to the flare is open. Shut it.",
+   "handNarrower": "Turn the hand choke one step narrower.",
+   "handWider": "Turn the hand choke one step wider.",
+   "farNarrower": "Turn the remote choke one step narrower.",
+   "farWider": "Turn the remote choke one step wider.",
+   "valveTurns": "It is still turning. Wait until it has reached its place.",
+   "needleMoves": "The needle is still moving. Give it a moment."
+  },
+  "reject": {
+   "narrowest": "This is the narrowest place. To shut a line, use its valves and not the choke.",
+   "widest": "The choke is as wide as it goes."
+  },
+  "wrong": {
+   "lastWay": "This was the only way out. The mud keeps coming, and the needle goes to the end of its scale. Open the new way first, then shut the old one.",
+   "pastChokes": "Now the mud goes straight through the middle line. Nothing holds it back there.",
+   "mudToFlare": "This way leads past the gas separator, straight to the flare. Mud does not belong there."
+  },
+  "effects": {
+   "noWay": "The mud has no way out now. Watch the needle before the chokes.",
+   "wayAgain": "The mud has a way out again.",
+   "middleWay": "The middle line is open. The needle falls, because nothing in this line holds back.",
+   "middleShut": "The middle line is shut. Now the mud has to go through a choke.",
+   "twoWays": "The mud goes through both chokes at the same time. Each holds back only half of it, so the needle falls.",
+   "handTakes": "The hand choke has taken over. The mud always had a way out.",
+   "farTakes": "The remote choke does the work now.",
+   "lineShut": "This line is shut. The mud takes the ways that are left.",
+   "stillShut": "This valve is open, but the line is still shut at another place.",
+   "shutTwice": "Two shut valves in a row. If one leaks, the other still holds.",
+   "narrower": "The choke is narrower. It holds back more, and the needle before it rises.",
+   "wider": "The choke is wider. It holds back less, and the needle before it falls.",
+   "widerForNothing": "The choke is wider, and still the needle stands high. Something is stuck in it.",
+   "setAhead": "This choke has no mud yet. One sets it before it is needed.",
+   "plugs": "Nobody touched anything, and yet the needle has risen. Something is stuck in the choke.",
+   "toTheEnd": "The needle stands at the end of its scale.",
+   "toFlare": "The line to the flare is open.",
+   "flareShut": "The line to the flare is shut again."
+  },
+  "faults": {
+   "deadEnd": {
+    "name": "The line is a dead end",
+    "explain": "The needle stands at the end of its scale and nothing flows. The choke is open, but the valve behind it is shut. The mud goes in and does not come out."
+   },
+   "plugged": {
+    "name": "The choke is plugged",
+    "explain": "All valves of the line are open and the choke is wide, yet the needle stands high. Something stuck in the choke holds the mud back."
+   },
+   "washed": {
+    "name": "The choke is worn out",
+    "explain": "The choke stands at its narrowest place, and still the needle is low. The mud has worn the opening away, so it cannot hold back any more."
+   },
+   "pastChoke": {
+    "name": "The mud goes past the choke",
+    "explain": "The choke is set well, but the middle line is open too. Most of the mud takes the easy way, and the needle stays low."
+   }
+  },
+  "criteria": {
+   "route": {
+    "name": "One good choke has the flow",
+    "why": "At the end exactly one line should be open, with a choke in it that works. The middle line and the line to the flare are shut."
+   },
+   "held": {
+    "name": "The needle stands in the marked range",
+    "why": "After every change of the way, the choke has to be set again until the needle stands in the middle part of the scale."
+   }
+  },
+  "lessons": {
+   "works": {
+    "title": "Three ways through",
+    "intro": "Follow the mud from the preventers to the gas separator, and see what holds it back.",
+    "outro": "Valves choose the way. The choke does the holding back.",
+    "steps": {
+     "inlet": {
+      "title": "The mud arrives",
+      "text": "The preventers are closed and mud comes slowly out of the well. It arrives here. Three lines lead on, and now only the one with the remote choke is open."
+     },
+     "choke": {
+      "title": "The choke holds back",
+      "text": "The remote choke gets narrower, and the needle before it rises. It gets wider, and the needle falls. Behind the choke the needle hardly moves."
+     },
+     "valves": {
+      "title": "Valves only open or shut",
+      "text": "Before each choke stand two valves in a row, behind it one more. They are fully open or fully shut. Holding back is the work of the choke."
+     },
+     "spare": {
+      "title": "The spare one takes over",
+      "text": "First the line of the hand choke opens, then the other one shuts. So the mud has a way out at every moment."
+     },
+     "middle": {
+      "title": "The line without a choke",
+      "text": "With the middle line open, the needle falls at once. The mud takes the easy way, and nothing holds it back."
+     },
+     "buffer": {
+      "title": "Together again",
+      "text": "All lines end in this chamber. From here the mud goes to the gas separator, which takes the gas out of it."
+     }
+    }
+   },
+   "lineUp": {
+    "title": "Lead the mud through the choke",
+    "intro": "The mud goes straight through the middle line, and nothing holds it back. Lead it through the remote choke.",
+    "outro": "One line is open, and the choke in it holds back as much as it should.",
+    "steps": {
+     "out": {
+      "title": "Begin at the outlet",
+      "text": "Open the valve behind the remote choke. The drawing shows its number.",
+      "why": "Whoever begins behind the choke never leads mud into a dead end."
+     },
+     "in": {
+      "title": "Open the way in",
+      "text": "Now open both valves before the remote choke.",
+      "why": "The new way is open from end to end. The needle has hardly moved, because the middle line is still the easier way."
+     },
+     "middle": {
+      "title": "Shut the easy way",
+      "text": "Shut both valves of the middle line. The mud can only go through the choke then.",
+      "why": "The needle rises: now the choke is doing its work. The mud had a way out the whole time."
+     },
+     "hold": {
+      "title": "Set the choke",
+      "text": "Turn the remote choke until the needle stands in the middle part of its scale, and let it settle.",
+      "why": "The needle answers with a delay. So one turns a little, waits and only then turns again."
+     }
+    }
+   },
+   "swap": {
+    "title": "Change over to the spare choke",
+    "intro": "The needle has risen by itself, although nobody turned anything. The mud goes through the remote choke.",
+    "outro": "The hand choke does the work, and the plugged one is cut off so that it can be cleaned.",
+    "steps": {
+     "wider": {
+      "title": "Try the choke first",
+      "text": "Open the remote choke as wide as it goes and watch the needle.",
+      "why": "It fell only a little. So it is not the place of the choke: something is stuck in it."
+     },
+     "ahead": {
+      "title": "Set the spare one ahead",
+      "text": "The hand choke stands at its narrowest place. Open it halfway before any mud gets there.",
+      "why": "Too narrow, it would hold back everything at the first moment. Too wide, it would hold back nothing."
+     },
+     "open": {
+      "title": "Open the new way",
+      "text": "Open the line of the hand choke. Begin with the valve behind the choke.",
+      "why": "For a moment both lines are open. That is intended: the mud must not be without a way out."
+     },
+     "shut": {
+      "title": "Cut off the plugged choke",
+      "text": "Now shut all three valves around the remote choke, before it and behind it.",
+      "why": "Shut on both sides, the plugged choke has no more to do with the flow."
+     },
+     "hold": {
+      "title": "Settle the needle",
+      "text": "Turn the hand choke until the needle stands in the middle part of its scale, and let it settle.",
+      "why": "Each choke is a little different. So after a change one always sets the new one by its gauge."
+     }
+    }
+   },
+   "practice": {
+    "title": "Try everything",
+    "intro": "The mud goes through the remote choke. Try the lines and the chokes and watch the needle. Something may happen by itself.",
+    "outro": "You have found everything that was on the list."
+   },
+   "trace": {
+    "title": "Trace the way",
+    "intro": "Somebody has set the manifold, and the needle does not stand where it should. Find out why, and put it right.",
+    "outro": "You have traced the way from the inlet to the outlet.",
+    "question": "What is wrong here?",
+    "task": "Compare the way on the drawing with what the gauges show. Name the cause before you change anything: the first answer counts.",
+    "after": "Now put it right: one line open, the needle in the middle part of its scale. Then hand in your work."
+   }
+  }
+ },
  "cabin": {
   "title": "Driller's console",
   "purpose": "Run pumps, block and rotation from one place and see how they depend on each other.",

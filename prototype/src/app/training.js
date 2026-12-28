@@ -11,6 +11,7 @@ import { createProgress } from '../ops/progress.js';
 import { OPS_VIEWS } from '../scene/opsBinding.js';
 import { createJackupSide } from '../ui/jackupSide.js';
 import { createStackSide } from '../ui/stackSide.js';
+import { createManifoldSide } from '../ui/manifoldSide.js';
 import { HANDS } from '../hands/points.js';
 import { CARRY } from '../hands/carry.js';
 import { createByHand } from './byHand.js';
@@ -145,7 +146,7 @@ export function createTrainingUi({ scene, syncButtons, show, hide, hud, toast, a
     if (v.bounds) director.frame(v.bounds, { hint: v.hint, seconds: fly(seconds) }); else director.flyFit(v, fly(seconds));
   }
   /** A drawing beside the 3D picture for what the picture cannot show; a tap makes it larger. */
-  const drawings = { jackup: createJackupSide, stack: createStackSide };
+  const drawings = { jackup: createJackupSide, stack: createStackSide, manifold: createManifoldSide };
   function drawSide(kind) {
     if (R.side) { R.side.el.remove(); R.side = null; }
     if (!kind) return;
@@ -271,19 +272,22 @@ export function createTrainingUi({ scene, syncButtons, show, hide, hud, toast, a
       e.keys.ctl = ids;
       e.ctl.clear();
       e.controls.replaceChildren(...v.controls.map((c) => makeControl(c)));
+      e.controls.classList.toggle('many', v.controls.some(small));
     }
+    e.controls.classList.toggle('large-first', Boolean(v.step) && !v.controls.some((c) => small(c) && c.part === v.step.part)); // the step is about one of the few large controls
     for (const c of v.controls) e.ctl.get(c.id).update(c);
   }
+  const small = (c) => (R.module.controls.find((x) => x.id === c.id) || {}).small;
   const single = (el, get) => el.addEventListener('click', () => { const a = get(); if (a) doAct(a.cmd, a.arg); });
   function makeControl(c) {
-    const name = h('span', { class: 'n' }), val = h('b'), box = h('div', { class: 'ctl ' + c.kind + (c.row ? ' row' : ''), data: { control: c.id } });
+    const name = h('span', { class: 'n' }), val = h('b'), box = h('div', { class: 'ctl ' + c.kind + (c.row ? ' row' : '') + (small(c) ? ' small' : ''), data: { control: c.id } });
     let now = c;
     let update;
     if (c.kind === 'toggle' || c.kind === 'button') {
       const b = h('button', { type: 'button', class: 'act' }, h('span'));
       single(b, () => now.actions[0]);
       box.append(h('div', { class: 'ctl-t' }, name, val), b);
-      update = () => { b.firstChild.textContent = now.actions[0] ? now.actions[0].label : ''; };
+      update = () => { b.firstChild.textContent = now.actions[0] ? now.actions[0].label : ''; if (c.kind === 'toggle') box.classList.toggle('is-on', Boolean(now.value)); };
     } else if (c.kind === 'stepper') {
       const less = h('button', { type: 'button', class: 'act' }, h('span', {}, '−')), more = h('button', { type: 'button', class: 'act' }, h('span', {}, '+'));
       single(less, () => now.actions[0]);
@@ -360,7 +364,8 @@ export function createTrainingUi({ scene, syncButtons, show, hide, hud, toast, a
     const bottom = Math.min(wide ? height : sheet.top, dock.height ? dock.top : height);
     const boxOf = (id) => { const b = $(id).getBoundingClientRect(); return b.width ? { l: b.left, t: b.top, r: b.right, b: b.bottom } : null; };
     const text = R.foot ? boxOf('taskHud') : null, talk = R.foot ? null : boxOf('xTalk'), edge = talk && talk.b > top && talk.l < right ? talk.l + 2 : right; // on a narrow screen the microphone has a place of its own below the bar
-    const cover = R.side ? R.side.place((text && text.r > edge - 170 ? text.b + 2 : top) + 4, bottom - 8, OPS_VIEWS[v.module].sideRight ? edge : null) : R.foot ? boxOf('handBar') : null;
+    if (R.side) R.side.el.hidden = Boolean(R.foot && width <= 700 && hands.spot && hands.spot.clear);
+    const cover = R.side && !R.side.el.hidden ? R.side.place((text && text.r > edge - 170 ? text.b + 2 : top) + 4, bottom - 8, OPS_VIEWS[v.module].sideRight ? edge : null) : R.foot ? boxOf('handBar') : null;
     const under = (x, y) => [cover, text].some((q) => q && x > q.l - 10 && x < q.r + 10 && y > q.t - 10 && y < q.b + 10);
     const items = ids.map((x, i) => {
       const [id, c] = x, p = R.out[i];
@@ -434,6 +439,8 @@ export function createTrainingUi({ scene, syncButtons, show, hide, hud, toast, a
     now: () => (R.run ? lessonNow(R.view, { wrong: R.wrong, textFrom: R.module.textFrom }) : null),
     /** The same as the buttons «next» and «back» of the lesson; false when that is not possible now. */
     go(forward) { if (!R.run || !R.view.can[forward ? 'next' : 'back']) return false; (forward ? advance : back)(R.run); draw(true); return true; },
+    /** What the drawing covers of a narrow screen when the picture is to begin below it, or null. */
+    aside: () => (R.side && !R.foot && innerWidth <= 700 && OPS_VIEWS[R.module.id].sideTop && R.side.el.getAttribute('aria-expanded') !== 'true' ? R.side.el.getBoundingClientRect() : null),
     /** The learner stands at the machine. */
     get onFoot() { return Boolean(R.foot && R.run); }, get hands() { return hands; }, closeDetails,
     /** The few lines on the screen again, after a change of language. */

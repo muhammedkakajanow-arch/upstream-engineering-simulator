@@ -32,6 +32,15 @@ export function clearWay(grid, w, to) {
   for (let i = 1; i <= n; i++) { y = floorAt(grid, w.x + ((to[0] - w.x) * i) / n, w.z + ((to[2] - w.z) * i) / n, y); if (y === null) return false; }
   return Math.abs(y - w.y) < 0.5;
 }
+/** The way to a place at the same machine as a list of points: straight on, or some steps back, past what sticks out and up to it again; null: neither. from: level direction from the machine to the person. */
+export function wayTo(grid, w, to, from) {
+  if (clearWay(grid, w, to)) return [to];
+  for (const back of [0.3, 0.6, 0.9]) {
+    const off = [from[0] * back, 0, from[2] * back], a = [w.x + off[0], w.y, w.z + off[2]], b = to.map((v, i) => v + off[i]), at = (p) => ({ x: p[0], y: p[1], z: p[2] });
+    if (clearWay(grid, w, a) && clearWay(grid, at(a), b) && clearWay(grid, at(b), to)) return [a, b, to];
+  }
+  return null;
+}
 
 export function createByHand({ scene, ambience, act, view, wanted, walking, say, touch, travel = (fn) => fn() }) {
   const bar = document.getElementById('handBar'), director = scene.director, H = createHands();
@@ -121,18 +130,18 @@ export function createByHand({ scene, ambience, act, view, wanted, walking, say,
     const from = g.part.from, one = point.how !== 'wheel', side = one ? point.side : null, d = flat(g.at, w);
     // where the feet are is good enough, or a place an arm's length in front of the control
     const ahead = (w.x - g.at[0]) * from[0] + (w.z - g.at[2]) * from[2], beside = Math.abs((w.x - g.at[0]) * from[2] - (w.z - g.at[2]) * from[0]);
-    let to = null;
+    let to = null, legs = null;
     const best = point.far || 0.5, def = HANDS[on.module], home = def.square ? homeOf(point, on.module, on.n) : null;
     if (home) {
       if (Math.hypot(w.x - home.x, w.z - home.z) > 0.12) to = [home.x, home.y, home.z];
       if (def.apart && (point.place || 0) !== nearest()) { hop(point.place || 0); return true; }
-      if (to && (flat(to, w) > FAR || !clearWay(scene.nav, w, to))) { say(t('ui.hands.closer')); return false; }
+      if (to && (flat(to, w) > FAR || !(legs = wayTo(scene.nav, w, to, from)))) { say(t('ui.hands.closer')); return false; }
     } else if (!(d < best + 0.16 && ahead > best - 0.1 && beside < 0.3)) {
       to = [0, 0.06, -0.06, 0.12].map((more) => standFor(g.at, from, side, best + more)).find((p) => floorAt(scene.nav, p[0], p[2], w.y) !== null);
       if (!to || flat(to, w) > FAR || !clearWay(scene.nav, w, to)) { say(t('ui.hands.closer')); return false; }
     }
     if (held && (to || held.side === point.side || !one)) held = null;
-    go = { id, side: point.side === undefined ? 1 : point.side, to, t: 0, last: Infinity, stuck: 0, only, todo };
+    go = { id, side: point.side === undefined ? 1 : point.side, to: legs ? legs.shift() : to, legs, t: 0, last: Infinity, stuck: 0, only, todo };
     return true;
   }
   /** Number of the machine of this lesson that one stands at, or on the way to. */
@@ -199,6 +208,7 @@ export function createByHand({ scene, ambience, act, view, wanted, walking, say,
       go.t += dt;
       if (wants) go = null; // the player goes somewhere else
       else {
+        if (go.legs && go.legs.length && flat(go.to, w) < 0.12) Object.assign(go, { to: go.legs.shift(), t: 0, last: Infinity, stuck: 0 });
         const far = go.to ? flat(go.to, w) : 0;
         go.stuck = far < go.last - 0.002 ? 0 : go.stuck + dt;
         go.last = Math.min(go.last, far);
@@ -264,6 +274,8 @@ export function createByHand({ scene, ambience, act, view, wanted, walking, say,
       const v = view(), aim = goalOf(v), few = HANDS[on.module].square; // a panel full of controls: only what is offered and what the step is about
       return HANDS[on.module].points.filter((p) => (few ? p.id === aim || (offer[0] && p.id === offer[0].id) : !p.behind || v.machine[p.behind])).map((p) => { const g = grip(p.id), a = actionOf(p, v.controls); return g && a && [p.id, { at: g.at, text: nameOf(p, v), focus: p.id === aim }]; }).filter(Boolean);
     },
+    /** The place at the machine where the player stands now. */
+    get spot() { return on ? HANDS[on.module].machines[HANDS[on.module].apart ? nearest() : on.n] : null; },
     get on() { return Boolean(on); }, get busy() { return Boolean(go) || busy(H); }, get state() { return { on, held: held && held.id, go: go && go.id, phase: H.phase, id: H.job && H.job.id, offer: offer.map((p) => p.id), goal }; },
   };
 }

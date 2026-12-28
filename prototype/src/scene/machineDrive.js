@@ -53,6 +53,11 @@ export function createMachineDrive(equipment) {
             for (const n of ['bank', 'electric', 'air', 'store']) put(n, m[n].range[1]);
             for (const n of ['on_annular', 'on_rams', 'cover', 'lamp_run', 'lamp_air']) put(n, 0);
             break;
+          case 'choke_manifold': // nothing comes from the preventers: all valves shut, no pressure
+            for (const n of [1, 2, 3, 4, 5, 6, 7, 8, 9]) { put('valve_' + n, 0); put('flag_' + n, 0); }
+            put('choke_hand', moveValue(m.choke_hand, 0.5)); put('needle1', 0); put('needle2', 0);
+            break;
+          case 'choke_panel': put('before', 0); put('position', moveValue(m.position, 0.5)); put('lamp_end', 0); break;
           case 'pit_panel':
             for (const n of ['1', '2', '3']) { put('level' + n, moveValue(m['level' + n], 0.5 + ((view.pitBbl || 400) - 400) / 12)); put('lamp' + n, 1); }
             put('flow', moveValue(m.flow, (view.spm || 0) / PARAMS.spmMax)); put('lamp_pump', view.pumpOn ? 1 : 0); put('lamp_air', 0);

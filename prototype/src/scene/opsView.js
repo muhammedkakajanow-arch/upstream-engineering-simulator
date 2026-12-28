@@ -346,6 +346,15 @@ export function createOpsView({ parent, equipment, setStage, desk = () => null }
       for (const n of ['store', 'on_annular', 'on_rams']) part(p, n, run.at[n] = ease(run.at[n] === undefined ? m[n] : run.at[n], m[n], dt, 6)); // a full store stands at the end of the scale
       for (const n of ['lamp_run', 'lamp_air', 'lamp_annular_open', 'lamp_annular_shut', 'lamp_pipe_open', 'lamp_pipe_shut', 'lamp_blind_open', 'lamp_blind_shut']) part(p, n, m[n]);
     }
+    if (run.module === 'manifold') {
+      const p = place('choke_manifold'), box = place('choke_panel');
+      for (const n of [1, 2, 3, 4, 5, 6, 7, 8, 9]) for (const name of ['valve_', 'flag_']) part(p, name + n, m['valve_' + n]);
+      part(p, 'choke_hand', m.choke_hand);
+      const needle = (q, name, to) => part(q, name, run.at[name] = ease(run.at[name] === undefined ? to : run.at[name], to, dt, 6));
+      needle(p, 'needle1', m.needle1); needle(p, 'needle2', m.needle2);
+      needle(box, 'before', m.needle1); needle(box, 'position', m.position);
+      part(box, 'lamp_end', m.needle1 > 0.96 ? 1 : 0);
+    }
     if (HOISTING.has(run.module)) {
       run.block = run.block === null ? blockY(m.block) : ease(run.block, blockY(m.block), dt, 14);
       part(place('drawworks'), 'brake', m.brake);

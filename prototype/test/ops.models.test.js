@@ -129,6 +129,7 @@ describe('every reason to refuse', () => {
     closing: {
       already: [{}, 'setAnnular', -1], unknown: [{}, 'setPipeRams', 2], covered: [{}, 'setBlindRams', 1], blindOnPipe: [{ cover: false }, 'setBlindRams', 1], leverInWay: [{ cover: false, hole: 'empty', blindRamsLever: 0 }, 'coverDown'],
     },
+    manifold: { already: [{}, 'open4'], narrowest: [{ handStep: 0 }, 'handNarrower'], widest: [{ farStep: 4 }, 'farWider'] },
     crane: {
       already: [{}, 'goSlow'], unknown: [{}, 'choose', 'whale'], slungNow: [SLUNG, 'choose', 'tank'], hookLow: [{ slew: 0.2, reach: 0.8, height: 0.06 }, 'choose', 'tank'], peopleNear: [{ ...SLUNG, crew: true, crewPos: 1 }, 'hoist', 1], loadStands: [SLUNG, 'slew', 1],
       standsStill: [{}, 'halt'], loadHangs: [HANGING, 'callIn'], craneMoves: [{ ...SLUNG, vh: 0.02 }, 'callIn'], hookHigh: [{}, 'callIn'], slingsTight: [{ ...SLUNG, height: LOADS.box.hook + 0.008 }, 'callIn'], nobodyThere: [{ ...SLUNG, slung: false }, 'attach'],
@@ -425,6 +426,48 @@ describe('closing unit', () => {
         for (const f of ['store', 'line', 'bankAt', 'annular', 'pipeRams', 'blindRams']) { expect(m.s[f], f).toBeGreaterThanOrEqual(0); expect(m.s[f], f).toBeLessThanOrEqual(1); }
         if (m.s.hole === 'pipe') expect(m.s.blindRams).toBe(0);
         if (m.s.cover) expect(m.s.blindRamsLever).toBe(-1);
+      }
+    }
+  });
+});
+
+describe('choke manifold', () => {
+  const OPEN = (...list) => Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8, 9].flatMap((n) => [['open' + n, list.includes(n)], ['at' + n, list.includes(n) ? 1 : 0]]));
+  it('holds back more the narrower the choke is, and hardly moves the gauge behind it', () => {
+    const at = [0, 1, 2, 3, 4].map((k) => v(run(make('manifold', { farStep: k, farAt: k }), 20)));
+    for (let k = 1; k < 5; k++) expect(at[k].before).toBeLessThan(at[k - 1].before - 0.05);
+    expect(at.map((x) => x.hold)).toEqual(['high', 'high', 'good', 'low', 'low']);
+    for (const x of at) { expect(x.after).toBeCloseTo(0.1, 2); expect(x.out).toBeGreaterThan(0.95); }
+  });
+  it('gives the work from one choke to the other without a moment without a way out', () => {
+    const m = run(make('manifold'), 5); let least = 1;
+    for (const c of ['open3', 'open1', 'open2', 'shut5', 'shut4', 'shut6']) { play(m, c); for (let k = 0; k < 20; k++) { run(m, 0.2); least = Math.min(least, v(m).out); } }
+    expect(v(m)).toMatchObject({ way: 'hand', ways: 1, hold: 'good' }); expect(least).toBeGreaterThan(0.6);
+  });
+  it('has the mud pile up when the old way shuts first, and lets it go again', () => {
+    const m = play(make('manifold'), 'shut6', 6);
+    expect(v(m)).toMatchObject({ way: 'none', end: true, out: 0 });
+    play(m, 'open6', 12); expect(v(m)).toMatchObject({ way: 'far', hold: 'good' });
+  });
+  it('holds nothing back in the middle line, and counts a valve as open only when both of a line are', () => {
+    const m = play(make('manifold'), 'open7', 5); expect(v(m)).toMatchObject({ way: 'far', hold: 'good' });
+    play(m, 'open8', 10); expect(v(m)).toMatchObject({ way: 'several', hold: 'low' }); expect(v(m).before).toBeLessThan(0.2);
+  });
+  it('keeps what is wrong with a choke out of sight: only the gauges tell', () => {
+    const well = make('manifold'), worn = make('manifold', { washed: 'far' }), stuck = make('manifold', { plugged: 'far', plug: 1 });
+    expect(v(worn)).toEqual(v(well)); expect(v(stuck)).toEqual(v(well));
+    expect(v(run(worn, 20)).hold).toBe('low'); expect(v(run(stuck, 20))).toMatchObject({ hold: 'high', odd: true });
+    play(stuck, 'farWider', 'farWider', 30); expect(v(stuck).before).toBeGreaterThan(0.7); // opening it does not help
+    expect(v(run(make('manifold', { plugs: true }), 20)).odd).toBe(false); expect(v(run(make('manifold', { plugs: true }), 50)).odd).toBe(true);
+  });
+  it('keeps every share between nothing and all, whatever is tried', () => {
+    const names = Object.keys(moduleById('manifold').machine.commands);
+    for (let seed = 1; seed <= 60; seed++) {
+      const rng = seededRng(seed * 13), m = make('manifold', seed % 3 ? {} : { ...OPEN(7, 8), plugs: true });
+      for (let k = 0; k < 120; k++) {
+        dispatch(m, names[Math.floor(rng() * names.length)]); run(m, rng() * 4);
+        for (const f of ['p', 'after', 'plug', 'at1', 'at9']) { expect(m.s[f], f).toBeGreaterThanOrEqual(0); expect(m.s[f], f).toBeLessThanOrEqual(1); }
+        expect(Number.isFinite(m.s.out)).toBe(true);
       }
     }
   });

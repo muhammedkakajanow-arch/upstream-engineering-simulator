@@ -449,8 +449,8 @@ class Hero:
             for i in (-1, 1):
                 self.lathe(mat, (i * (w / 2 - 0.012), 0, 0.005), Z, [(0.006, 0), (0.004, 0.005)], 5, caps='end', uv=False)
 
-    def gauge(self, name, c, face, R=0.075, stem=0.1, up=Y, stem_dir=None, body='Steel_Bare', dial='Interior', needle='Paint_Red'):
-        """Pressure gauge with a turning needle (move <name>); c = foot of the stem."""
+    def gauge(self, name, c, face, R=0.075, stem=0.1, up=Y, stem_dir=None, body='Steel_Bare', dial='Interior', needle='Paint_Red', band=None):
+        """Pressure gauge with a turning needle (move <name>); c = foot of the stem. band: a yellow arc on the scale between two shares of it."""
         F = unit(face)
         u = vec(up)
         s = unit(stem_dir) if stem_dir is not None else u
@@ -466,6 +466,12 @@ class Hero:
                 a = math.radians(225 - 45 * k)
                 e = vec((math.cos(a), math.sin(a), 0))
                 self.bar('Rubber', e * R * 0.68 + vec((0, 0, R * 0.142)), e * R * 0.84 + vec((0, 0, R * 0.142)), R * 0.05, R * 0.012, up=Z)
+            if band:
+                m = 6
+                a = [math.radians(225 - 270 * (band[0] + (band[1] - band[0]) * k / m)) for k in range(m + 1)]
+                for p, q in zip(a, a[1:]):
+                    ring = [vec((math.cos(t) * R * d, math.sin(t) * R * d, 0)) for t, d in ((p, 0.52), (q, 0.52), (q, 0.64), (p, 0.64))]
+                    self.skin('Paint_Yellow', [[v + vec((0, 0, R * 0.12)) for v in ring[::-1]], [v + vec((0, 0, R * 0.148)) for v in ring[::-1]]])
             with self.move(name, 'needle', (0, 0, R * 0.19), Z, [0.0, round(-1.5 * PI, 4)]):
                 a = math.radians(225)
                 e, f = vec((math.cos(a), math.sin(a), 0)), vec((-math.sin(a), math.cos(a), 0))

@@ -292,7 +292,8 @@
   "before": "at the start: {v}",
   "side": {
    "jackup": "The rig from the side with legs and seabed, and the slots from above. Tap to change the size.",
-   "stack": "The preventers cut open: annular preventer, pipe rams, blind rams. Tap to change the size."
+   "stack": "The preventers cut open: annular preventer, pipe rams, blind rams. Tap to change the size.",
+   "manifold": "The three lines from above with the numbers of their valves: green is open, red is shut. Tap to change the size."
   },
   "how": "How do you want to work?",
   "onScreen": "With buttons on the screen",

@@ -126,7 +126,7 @@ public class AppSmokeTest {
       tapElement(inst, webView, "homeBtn");
       expectStep(webView, "home", 30000);
       eval(webView, "document.querySelector('[data-start=ops]').click()");
-      assertEquals("machines not listed | " + diagNow(webView), 10L, waitForLong(webView, "document.querySelectorAll('[data-module]').length", 10, 60000));
+      assertEquals("machines not listed | " + diagNow(webView), 11L, waitForLong(webView, "document.querySelectorAll('[data-module]').length", 11, 60000));
       eval(webView, "document.querySelector('[data-module=mudPump]').click()");
       waitForLong(webView, "document.querySelectorAll('[data-lesson]').length", 6, 30000);
       eval(webView, "document.querySelector('[data-lesson=bringOnLine]').click()");

@@ -15,6 +15,7 @@ export const MACHINE_SOUND = {
     desanderStarts: 'motor', desilterStarts: 'motor', opensWider: 'latch', opensLess: 'latch', conesCleaned: 'wash', plugs: 'air', sandPlugs: 'air',
     bowlStarts: 'windUp', bowlStops: 'windDown', feedStarts: 'latch', feedStops: 'latch', trips: 'strike', packs: 'strike', flushed: 'wash',
   },
+  manifold: { narrower: 'latch', wider: 'latch', handTakes: 'seat', farTakes: 'seat', lineShut: 'seat', middleShut: 'seat', noWay: 'strike', toTheEnd: 'strike', plugs: 'air', toFlare: 'air' },
   closing: {
     pumpStarts: 'motor', airHelps: 'air', annularGoes: 'air', annularBack: 'air', pipeGoes: 'air', pipeBack: 'air', blindGoes: 'air', blindBack: 'air',
     annularShut: 'seat', pipeShut: 'seat', blindShut: 'seat', pumpsStop: 'latch',

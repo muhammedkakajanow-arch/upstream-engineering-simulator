@@ -604,8 +604,10 @@ def crown_block(out):
 TURNS = round(8 * PI, 4)  # handwheel: four turns between closed and open (illustrative)
 
 
-def gate_valve(h, name, r, out, wheel, body=GREY, wcol=RED, L=0.46, seg=14, rim=(20, 6), spokes=4, is_open=True, nb=6, fine=True):
-    """Gate valve without its end flanges. Local +X = pipe, +Y = stem; out = height of the wheel."""
+def gate_valve(h, name, r, out, wheel, body=GREY, wcol=RED, L=0.46, seg=14, rim=(20, 6), spokes=4, is_open=True, nb=6, fine=True, reach=0.0):
+    """Gate valve without its end flanges. Local +X = pipe, +Y = stem; out = height of the wheel.
+
+    reach: the wheel stands so far to the side (local -Z) on a shaft, driven through a pair of bevel gears in a case."""
     k = r / 0.07
     h.cast(body, [(-0.11 * k, -0.2 * k), (0.11 * k, -0.2 * k), (0.11 * k, 0.13 * k), (-0.11 * k, 0.13 * k)], -0.1 * k, 0.1 * k, 'z', 0.045 * k, 2, 0.014 * k, 1)
     for s in (-1, 1):
@@ -617,6 +619,14 @@ def gate_valve(h, name, r, out, wheel, body=GREY, wcol=RED, L=0.46, seg=14, rim=
     h.rod(STEEL, (0, y + 0.17 * k, 0), (0, out - wheel * 0.25, 0), 0.017 * k, 8 if fine else 6, caps=False)
     if fine:
         h.nut(STEEL, (0, -0.2 * k, 0), NY, 0.024 * k, 0.02 * k)
+    if reach:
+        h.box(body, (0, out, 0), (0.13, 0.13, 0.13), 0.014)
+        h.lathe(body, (0, out, -0.065), NZ, [(0.05, 0), (0.046, 0.05), (0.03, 0.056)], 12, caps='end')
+        h.rod(STEEL, (0, out, -0.11), (0, out, -reach + wheel * 0.1), 0.014, 8)
+        with h.move(name, 'wheel', (0, out, -reach), NZ, [0.0, TURNS]):
+            h.handwheel(wcol, (0, out, -reach), NZ, wheel, *rim, spokes=spokes, hub=wcol, phase=0.7 * ord(name[-1]))
+        h.anchor(name, (0, out, -reach - 0.06))
+        return
     with h.move(name, 'wheel', (0, out, 0), Y, [-TURNS, 0.0] if is_open else [0.0, TURNS]):
         h.handwheel(wcol, (0, out, 0), Y, wheel, *rim, spokes=spokes, hub=wcol, phase=0.7 * ord(name[-1]))
     h.anchor(name, (0, out + 0.06, 0))
@@ -933,6 +943,25 @@ def tank_fittings(out):
 
 
 # ================================================================ choke manifold
+SEGMENTS = {1: 'bc', 2: 'abged', 3: 'abgcd', 4: 'fgbc', 5: 'afgcd', 6: 'afgedc', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg'}
+
+
+def valve_tag(h, n, c, right, up):
+    """Plate on a valve: its number, and beside it a pointer (move flag_<n>) that lies along the pipe when the valve is
+    open and across it when it is shut. right, up: as seen by whoever reads it; the pipe runs from left to right."""
+    with h.at(c, right, up):
+        h.box(DARK, (0, 0, -0.008), (0.196, 0.092, 0.012), 0.002)
+        h.box('Interior', (-0.049, 0, 0), (0.080, 0.080, 0.006))
+        a, b, t = 0.015, 0.027, 0.0075  # half width, height of a half, stroke
+        bars = {'a': ((-a, b), (a, b)), 'g': ((-a, 0), (a, 0)), 'd': ((-a, -b), (a, -b)), 'f': ((-a, 0), (-a, b)), 'b': ((a, 0), (a, b)), 'e': ((-a, -b), (-a, 0)), 'c': ((a, -b), (a, 0))}
+        for k in SEGMENTS[n]:
+            (x0, y0), (x1, y1) = bars[k] if n > 1 else ((0, bars[k][0][1]), (0, bars[k][1][1]))
+            h.box(RUB, (-0.049 + (x0 + x1) / 2, (y0 + y1) / 2, 0.0036), (abs(x1 - x0) + t, abs(y1 - y0) + t, 0.0014))
+        h.disc(RUB, (0.049, 0, 0), Z, 0.041, -0.002, 0.003, 18, caps='end')
+        with h.move(f'flag_{n}', 'lever', (0.049, 0, 0), Z, [0.0, round(-PI / 2, 4)]):
+            h.box(YEL, (0.049, 0, 0.0048), (0.016, 0.068, 0.0036))
+
+
 def choke_manifold(out):
     h = Hero('choke_manifold', 'Choke manifold', floor=0.0)
     R, FR, y = 0.07, 0.133, 1.1
@@ -954,7 +983,7 @@ def choke_manifold(out):
         for z in (ZA, ZB):
             h.blind(RED, (x0 - 0.13, y, z), NX, R, FR, 0.026, 8, 14)
         h.blind(RED, (x0, y, ZB + 0.13), Z, R, FR, 0.026, 8, 14)
-        h.gauge('needle1', (x0, y + 0.135, ZC), NZ, R=0.1, stem=0.13)
+        h.gauge('needle1', (x0, y + 0.135, ZC), NZ, R=0.1, stem=0.13, band=(0.44, 0.64))
 
     # --- the two choke legs and the straight middle line
     order = iter(range(1, 9))
@@ -972,7 +1001,7 @@ def choke_manifold(out):
             joint(12.12, zi)
         valve(f'valve_{next(order)}', 10.02, z, o)
         valve(f'valve_{next(order)}', 10.48, z, o)
-        valve(f'valve_{next(order)}', 11.89, zi, o, 0.42)
+        valve(f'valve_{next(order)}', 11.89, zi, o, 0.56)
         with h.at((11.5, y, z), X, o), h.on(tag='chokes'):
             # body: flow enters from the side, turns past the stem tip and leaves along the axis into a target block
             h.lathe(YEL, (0, 0, 0), Y, [(0.1, -0.18), (0.128, -0.15), (0.128, 0.13), (0.115, 0.15), (0.09, 0.15)], 20, caps=False)
@@ -1012,8 +1041,24 @@ def choke_manifold(out):
         for x in (10.25, 10.71):
             joint(x, ZC)
         h.rod(GREY, (10.7, y, ZC), (12.95, y, ZC), R, 12, caps=False)
-    valve('valve_7', 10.02, ZC, Y)
-    valve('valve_8', 10.48, ZC, Y)
+    # the wheels of the middle line are brought to the edge, above those of the first line: nobody can reach over it
+    for n, x in ((7, 10.02), (8, 10.48)):
+        with h.at((x, y, ZC), X, Y), h.on(tag='valves'):
+            gate_valve(h, f'valve_{n}', R, 0.47, 0.13, RED, DARK, L=0.46, seg=12, rim=(16, 5), spokes=3, is_open=False, nb=4, fine=False, reach=1.05)
+    with h.on(tag='skid'):
+        h.box(DARK, (10.25, 0.915, 4.36), (0.05, 1.33, 0.05))
+        h.box(DARK, (10.25, 0.257, 4.36), (0.13, 0.014, 0.13))
+        h.box(DARK, (10.25, y + 0.47, 4.36), (0.56, 0.05, 0.03))
+        for x in (10.02, 10.48):
+            h.disc(DARK, (x, y + 0.47, 4.36), Z, 0.034, -0.025, 0.025, 12)
+    # numbers and pointers, turned towards whoever stands at the wheel
+    lie = 0.75  # how far a plate leans towards the reader
+    for n, x, z, s in ((1, 10.02, ZA, 1), (2, 10.48, ZA, 1), (3, 11.89, ZA + off, 1), (4, 10.02, ZB, -1), (5, 10.48, ZB, -1), (6, 11.89, ZB - off, -1)):
+        h.box(DARK, (x, y + 0.115, z), (0.03, 0.09, 0.03))
+        valve_tag(h, n, (x, y + 0.175, z), (-s, 0, 0), (0, math.sin(lie), s * math.cos(lie)))
+    for n, x in ((7, 10.02), (8, 10.48)):
+        h.box(DARK, (x, y + 0.55, ZC), (0.03, 0.05, 0.03))
+        valve_tag(h, n, (x, y + 0.60, ZC - 0.02), NX, (0, math.sin(1.0), math.cos(1.0)))
     h.anchor('valves', (10.25, y + 0.62, ZA - 0.1))
 
     # --- buffer chamber across the outlets
@@ -1036,8 +1081,10 @@ def choke_manifold(out):
         h.joint(GREY, (13.52, y, 5.83), Z, rf, rf * 1.85, 0.026, 8, 14, hub=0, plain=True)
         h.joint(GREY, (13.52, y, 6.24), Z, rf, rf * 1.85, 0.026, 8, 14, hub=0, plain=True)
         h.lathe(GREY, (13.6, 0.35, 9.5), Y, [(0.1, 0.04), (0.085, 0.12), (0.062, 0.16)], 12, caps=False)
-    with h.at((13.52, y, 6.035), Z, Y), h.on(tag='valves'):
+    with h.at((13.52, y, 6.035), Z, X), h.on(tag='valves'):
         gate_valve(h, 'valve_9', 0.06, 0.4, 0.13, RED, DARK, L=0.41, seg=12, rim=(16, 5), spokes=3, is_open=False, nb=4, fine=False)
+    h.box(DARK, (13.52, y + 0.115, 6.035), (0.03, 0.09, 0.03))
+    valve_tag(h, 9, (13.52, y + 0.175, 6.035), NZ, (-math.cos(lie), math.sin(lie), 0))
 
     # --- skid, walkway plate and supports
     with h.on(tag='skid'):

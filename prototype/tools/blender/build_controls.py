@@ -437,8 +437,13 @@ def board(a, c, n, w, h):
         with a.move(name, 'lamp', N, tuple(P), (0, 1)):
             bar(a, mat, P, P + N * 0.010, r, 0.003, 12)
 
-    def gauge(name, u, v, r):
+    def gauge(name, u, v, r, band=None):
         gp, ge = dial(a, tuple(on(u, v, 0.016)), N, r, STEEL, WHITE, depth=0.014, up=T)
+        if band:  # a yellow arc on the scale between two shares of it
+            t = [-0.75 * PI + 1.5 * PI * (band[0] + (band[1] - band[0]) * k / 8) for k in range(9)]
+            for p, q in zip(t, t[1:]):
+                slab(a, YELLOW, [(math.sin(p) * r * 0.50, math.cos(p) * r * 0.50), (math.sin(q) * r * 0.50, math.cos(q) * r * 0.50), (math.sin(q) * r * 0.63, math.cos(q) * r * 0.63), (math.sin(p) * r * 0.63, math.cos(p) * r * 0.63)][::-1],
+                     N, 0.0010, 0.0016, 0, u=R, c=on(u, v, 0.016))
         with a.move(name, 'needle', -N, gp, (0, 1.5 * PI)):
             pointer(a, RUBBER, gp, N, ge, r)
 
@@ -624,6 +629,37 @@ def shaker_panel():
     return a, {'az': -PI / 2, 'el': 0.55, 'dist': 2.4}, {}, {}
 
 
+def choke_panel():
+    """On the drill floor in front of the driller's cabin: pressure before the chokes, place of the remote choke, narrower, wider."""
+    a = Equip(origin=(-3.02, 7.0, 6.0), floor=0.0)
+    b = board(a, (0.0, 0.985, 0.0), (0.69, 0.72, 0), 0.46, 0.34)
+    b.gauge('before', -0.105, 0.060, 0.080, (0.44, 0.64))
+    b.gauge('position', 0.110, 0.078, 0.052)
+    b.lamp('lamp_end', RED, -0.012, 0.128)
+    LOW = -0.105
+    b.push('narrower', GREEN, 0.060, LOW, 0.022)
+    b.push('wider', GREEN, 0.160, LOW, 0.022)
+    TIP = [(-0.007, 0.007), (-0.007, -0.007), (0.007, 0.0)]
+    for u, s in ((0.060, 1), (0.160, -1)):  # points that go together and points that go apart
+        for q in (-1, 1):
+            b.mark([(x * -q * s, y) for x, y in TIP], u + q * 0.012, LOW + 0.044)
+    # a choke seen from the side: a cone in a pipe, over the gauge of its place
+    line_sign(b, [(-0.026, 0.012), (0.026, 0.012)], 0.110, 0.004)
+    line_sign(b, [(-0.026, -0.012), (0.026, -0.012)], 0.110, 0.004)
+    b.mark([(-0.020, 0.006), (-0.020, -0.006), (0.004, 0.0)], 0.110, 0.004)
+    # what the big gauge belongs to: the block before the chokes with its three lines
+    for q in (-1, 0, 1):
+        line_sign(b, [(-0.012, q * 0.012), (0.026, q * 0.012)], -0.105, -0.080)
+    b.mark([(-0.022, -0.017), (-0.012, -0.017), (-0.012, 0.017), (-0.022, 0.017)], -0.105, -0.080)
+    # post, foot and the hoses that lead below the floor
+    bar(a, GREY, (-0.05, 0.0, 0.0), (-0.05, 0.93, 0.0), 0.032, seg=10)
+    block(a, GREY, (-0.05, 0.006, 0.0), (0.22, 0.012, 0.26), 0.003)
+    for z in (-0.05, 0.05):
+        pipe(a, RUBBER, [(-0.05, 0.90, z * 0.6), (-0.10, 0.70, z), (-0.10, 0.0, z)], 0.011, 7, 0.08, 3)
+    a.anchors = {'before': tuple(b.on(-0.105, 0.060, 0.06)), 'position': tuple(b.on(0.110, 0.078, 0.06)), 'narrower': tuple(b.on(0.060, LOW, 0.05)), 'wider': tuple(b.on(0.160, LOW, 0.05))}
+    return a, {'az': PI / 2, 'el': 0.55, 'dist': 2.2}, {}, {}
+
+
 MODELS = {
     'pump_control': (pump_control, 'Local control station of a mud pump'),
     'crane_station': (crane_station, 'Cabinet for the control unit of a crane and a radio'),
@@ -632,6 +668,7 @@ MODELS = {
     'pipe_panel': (pipe_panel, 'Panel for the elevator and the iron roughneck'),
     'cone_panel': (cone_panel, 'Panel of the desander and the desilter'),
     'bowl_panel': (bowl_panel, 'Panel of the centrifuge'),
+    'choke_panel': (choke_panel, 'Panel of the remote choke on the drill floor'),
     'pit_panel': (pit_panel, 'Panel of the mud tanks'),
     'shaker_panel': (shaker_panel, 'Panel of the shaker and rack with new screens'),
 }

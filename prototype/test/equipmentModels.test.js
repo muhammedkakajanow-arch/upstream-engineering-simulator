@@ -74,13 +74,15 @@ const MODELS = {
   pit_panel: { tris: 4500, kb: 210, draws: 21, floor: 2.77, areas: [[-4.93, -4.17, 15.05, 15.47]], joins: [], moves: ['1', '2', '3'].flatMap((n) => ['start' + n, 'stop' + n, 'level' + n, 'lamp' + n]).concat(['pump_start', 'pump_stop', 'flow', 'lamp_pump', 'lamp_air']), anchors: ['1', '2', '3'].flatMap((n) => ['level' + n, 'start' + n, 'stop' + n]).concat(['flow', 'pump']) },
   shaker_panel: { tris: 3600, kb: 190, draws: 17, floor: 2.77, areas: [[-0.95, -0.55, 12.5, 14.56]], joins: [], middle: ['feed', 'angle'], moves: ['start', 'stop', 'feed', 'angle', 'shake', 'lamp_run', 'lamp_over', 'screen_fine', 'screen_coarse'], anchors: ['start', 'stop', 'feed', 'angle', 'shake', 'screens'] },
   bowl_panel: { tris: 2300, kb: 110, draws: 12, floor: 2.77, areas: [[-20.62, -20.18, 13.51, 13.84]], joins: [], moves: ['start', 'stop', 'wash', 'speed', 'load', 'lamp_bowl', 'lamp_feed', 'lamp_fault'], anchors: ['start', 'stop', 'wash', 'speed', 'load'] },
-  choke_manifold: { tris: 18000, kb: 870, draws: 20, floor: 0, areas: [farArea(/^far_choke$/), [13.4, 13.75, 5, 9.65]], joins: [[9.6, 1.17, 4.5], [13.1, 1.17, 6.2], [13.6, 0.44, 9.5]], gap: 0.2,
-    moves: ['choke_hand', ...seq(9, (k) => 'valve_' + k), 'needle1', 'needle2'], anchors: ['buffer', 'hand_choke', 'remote_choke', 'valves', 'gauges'] },
+  choke_manifold: { tris: 20500, kb: 900, draws: 29, floor: 0, areas: [farArea(/^far_choke$/), [13.4, 13.95, 5, 9.65]], joins: [[9.6, 1.17, 4.5], [13.1, 1.17, 6.2], [13.6, 0.44, 9.5]], gap: 0.2,
+    moves: ['choke_hand', ...seq(9, (k) => 'valve_' + k), ...seq(9, (k) => 'flag_' + k), 'needle1', 'needle2'], anchors: ['buffer', 'hand_choke', 'remote_choke', 'valves', 'gauges'] },
+  // on the drill floor before the driller's cabin (1h.7c)
+  choke_panel: { tris: 1800, kb: 95, draws: 10, floor: 7, areas: [[-3.25, -2.8, 5.75, 6.25]], joins: [], moves: ['before', 'position', 'lamp_end', 'narrower', 'wider'], anchors: ['before', 'position', 'narrower', 'wider'] },
   // tools standing on the floor beside the well: between the drawworks, the doghouse and the V-door (1f.2)
   drill_floor: { tris: 36000, kb: 1320, draws: 28, floor: 7, areas: [[-3.4, 4.3, -6.35, 5.35]], joins: [], moves: ['rn_travel', 'rn_head', 'rn_torque', 'rn_roller1', 'rn_roller2', 'rn_roller3', 'rn_roller4', 'rn_needle1', 'rn_needle2', 'rn_needle3', 'slip1', 'slip2', 'slip3'], anchors: ['roughneck', 'roughneck_head', 'power_slips', 'slips', 'winch', 'subs'] },
 };
 const NAMES = Object.keys(MODELS);
-const SMALL = ['pump_control', 'crane_unit', 'driller_desk', 'pipe_panel', 'cone_panel', 'bowl_panel', 'pit_panel', 'shaker_panel'], TWINLESS = ['drill_floor', 'pump_control', 'crane_station', 'driller_desk', 'pipe_panel', 'cone_panel', 'bowl_panel', 'pit_panel', 'shaker_panel'], ON_STAGE = ['bop_cut', 'crane_unit']; // boxes one stands close to; without a simple version; not in a place of their own
+const SMALL = ['pump_control', 'crane_unit', 'driller_desk', 'pipe_panel', 'cone_panel', 'bowl_panel', 'pit_panel', 'shaker_panel', 'choke_panel'], TWINLESS = ['drill_floor', 'pump_control', 'crane_station', 'driller_desk', 'pipe_panel', 'cone_panel', 'bowl_panel', 'pit_panel', 'shaker_panel', 'choke_panel'], ON_STAGE = ['bop_cut', 'crane_unit']; // boxes one stands close to; without a simple version; not in a place of their own
 const RIG_MATERIALS = [...readFileSync(fileURLToPath(new URL('../tools/blender/build_rig.py', import.meta.url)), 'utf8').matchAll(/^ {4}'([A-Z]\w+)': \(0x/gm)].map((m) => m[1]);
 const KEYS = ['schema', 'class', 'model', 'file', 'units', 'bounds', 'places', 'moves', 'groups', 'anchors', 'view'];
 const point = (p) => Array.isArray(p) && p.length === 3 && p.every(Number.isFinite);
