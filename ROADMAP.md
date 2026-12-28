@@ -157,7 +157,7 @@ Priority 4 — equipment
 - [x] 1h.7b Solids control on the land rig: desander, desilter and centrifuge behind the shaker with two panels, chutes and a third cuttings bin; the way from sand to the finest solids as one exercise, on the screen and by hand at both places.
 - [x] 1h.7b2 The other fluid machines by hand: panel and rack of screens at the shaker, panel of the mud tanks, valve levers above the rails, five places along the decks.
 - [x] 1h.7c Control unit of the preventers: board with three levers, cover, switches, valve and gauges; an exercise on energy that is stored before it is needed, on the screen and by hand. Shares of full only, no pressures or limits of real equipment, no well-control procedure.
-- [ ] 1h.7c2 Choke manifold with its valves, gauges and the panel of the remote choke, under the same limits.
+- [x] 1h.7c2 Choke manifold: nine numbered valves, two chokes, gauges and a new panel for the remote choke on the drill floor, with an exercise on tracing the way of the mud, on the screen and by hand. No pressures, no well-control procedure.
 - [ ] 1h.7d Production: from the well over manifold and separator to the pumps, with gauges, level, flow and alarms, and the emergency shutdown.
 - [ ] 1h.7e Power: diesel generators, switchgear, drives, local panels and the control-room screens.
 - [ ] 1h.7f Safety at sea: fire water, detectors and alarms, lifeboats, helideck.
