@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { exporting, EXPORT, STANDS, EMPTY, PUMPS } from '../src/ops/modules/export.js';
 import { createMachine, dispatch, tick, viewOf } from '../src/ops/machine.js';
-import { act, createTraining, trainingView, wait } from './opsPlayer.js';
+import { act, advance, createTraining, tickTraining, trainingView, wait } from './opsPlayer.js';
 import { seededRng } from '../src/learn/rng.js';
 import { pumpsOf } from '../src/ui/pumpsSide.js';
 import { MODELS, PART_AT, waysOf } from '../src/scene/offshore/exportLesson.js';
@@ -60,6 +60,12 @@ describe('export pumps', () => {
       expect([v(m).meterA > 50, v(m).meterB > 50], to).toEqual([a === 1, b === 1]); expect(v(m).differ).toBe(false);
     }
     expect(least).toBeGreaterThanOrEqual(0.98); expect(v(m).gaps).toBe(0);
+  });
+  it('ends the demonstration of the meters when both have come to rest', () => {
+    const t = createTraining(exporting, 'works'); let v = trainingView(t);
+    for (let k = 0; k < 40 && v.step.id !== 'meters'; k++) { while (t.demo) tickTraining(t); advance(t); v = trainingView(t); }
+    while (t.demo) tickTraining(t);
+    v = trainingView(t); expect(v.step.id).toBe('meters'); expect([v.machine.meterA, v.machine.meterB]).toEqual([100, 100]);
   });
   it('shows by comparing that one of the meters is wrong', () => {
     const m = run(make({ fault: 'meter' }), 5); expect(v(m).differ).toBe(false); give(m, 'setMeter', 'compare'); run(m, 12);

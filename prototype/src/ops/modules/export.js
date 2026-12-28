@@ -242,7 +242,7 @@ export const exporting = {
         { id: 'spin', part: 'casing', of: 'B', demo: [['startB'], (v) => v.backB > 0.8, 4] },
         { id: 'open', part: 'outlet', of: 'B', demo: [['widerB'], 2, ['widerB'], 2, ['widerB'], 5] },
         { id: 'check', part: 'check', of: 'A', demo: [['narrowerA'], 1, ['narrowerA'], 2, ['stopA'], 6] },
-        { id: 'meters', part: 'meters', demo: [['setMeter', 'compare'], (v) => v.calm > 2.5, 2] },
+        { id: 'meters', part: 'meters', demo: [['setMeter', 'compare'], 1, (v) => v.calm > 2.5, 2] }, // a moment first: it was calm before as well
         { id: 'guard', part: 'in_gauge', of: 'B', demo: [['shutSuctionB'], (v) => v.tripB, 4] },
       ],
     },

@@ -55,6 +55,11 @@ textbook knowledge without an extract; "picture" means it is visible in the refe
 | O30 | After an emergency shutdown the system stays locked out until somebody resets it by hand | extract | Canadian regulations SOR/96-118, section 18 [49] |
 | O31 | An emergency shutdown closes valves and can open a blowdown valve that leads gas to the flare | extract | Wikipedia, Shutdown valve [50] |
 | O32 | The choke at the well limits its flow; the wing valve opens and shuts it | extract | Wikipedia, Christmas tree (oil well) [51] |
+| O33 | A centrifugal pump is filled and vented before it is started; the inlet valve stands fully open, the outlet valve shut or almost shut and is then opened slowly | extract | Pumps & Systems, Basics of pump startup [52]; KSB, Priming [53]; Enggcyclopedia, Centrifugal pump start-up procedure [54] |
+| O34 | A pump that runs against a shut outlet warms its liquid; a small line back (minimum flow) protects it | extract | WaterWorld, Pump startup and shutdown [55]; Chemical Processing, Pump start-ups [56] |
+| O35 | Too little liquid at the inlet, for instance through a clogged strainer, makes a pump cavitate and rattle; a worn bearing shows as noise, shaking and heat | extract | Blackmer, Centrifugal pump troubleshooting guide [57]; Pumps & Systems, Pump troubleshooting [58]; Michael Smith Engineers [59] |
+| O36 | A check valve behind each pump keeps the liquid from flowing back through a pump that stands still and from turning it backwards | extract | KSB, Check valve [60]; POWER, Circulating water flow reversal [61]; Pump Industry, Check valve applications [62] |
+| O37 | Oil that leaves a platform goes through export pumps and is measured before it is handed over; meters are checked against a second device | extract | Rigzone, Crude oil transfer from offshore facilities [63]; OGA, Metering guidelines [64]; Offshore, Guidelines for offshore metering [65] |
 
 Sources: [1] https://www.bsee.gov/sites/bsee.gov/files/fact-sheet/bsee/select-glossery.pdf · [2] https://glossary.slb.com/en/terms/j/jackup ·
 [3] https://petrowiki.spe.org/Jackups · [4] https://www.rigzone.com/insights/how-it-works-3/how-do-jackups-work-1145 ·
@@ -80,7 +85,16 @@ Sources: [1] https://www.bsee.gov/sites/bsee.gov/files/fact-sheet/bsee/select-gl
 [41] https://glossary.slb.com/en/terms/c/conductor_pipe · [42] https://iadclexicon.org/conductor-casing-or-conductor-pipe-onshore-and-bottom-supported-offshore-installations/ ·
 [43] https://petrowiki.spe.org/Separator_types · [44] https://www.wikipedia.org/wiki/Production_separator · [45] https://petrowiki.spe.org/Separator_process_control ·
 [46] https://petrowiki.spe.org/Separator_sizing · [47] https://petrowiki.spe.org/Recommended_methods_for_safety_analysis · [48] https://www.law.cornell.edu/cfr/text/30/250.1630 ·
-[49] https://laws-lois.justice.gc.ca/eng/regulations/SOR-96-118/section-18.html · [50] https://en.wikipedia.org/wiki/Shutdown_valve · [51] https://en.wikipedia.org/wiki/Christmas_tree_(oil_well)
+[49] https://laws-lois.justice.gc.ca/eng/regulations/SOR-96-118/section-18.html · [50] https://en.wikipedia.org/wiki/Shutdown_valve · [51] https://en.wikipedia.org/wiki/Christmas_tree_(oil_well) ·
+[52] https://www.pumpsandsystems.com/basics-pump-startup · [53] https://ksb.com/en-global/centrifugal-pump-lexicon/article/priming-1118660 · [54] https://enggcyclopedia.com/2011/10/centrifugal-pump-start-up-procedure ·
+[55] https://www.waterworld.com/wastewater-treatment/article/16190928/power-precautions-analyzing-pump-startup-and-shutdown-best-practices ·
+[56] https://www.chemicalprocessing.com/processing-equipment/fluid-handling/article/11376427/process-engineering-pump-start-ups-chemical-processing ·
+[57] https://www.psgdover.com/blackmer/news/article/2022/05/04/centrifugal-pump-troubleshooting-guide · [58] https://www.pumpsandsystems.com/pump-troubleshooting-problems-and-failures ·
+[59] https://www.michael-smith-engineers.co.uk/resources/useful-info/pump-troubleshooting · [60] https://ksb.com/en-global/centrifugal-pump-lexicon/article/check-valve-1116276 ·
+[61] https://www.powermag.com/how-to-prevent-circulating-water-flow-reversal/ · [62] https://www.pumpindustry.com.au/check-valve-applications ·
+[63] https://www.rigzone.com/insights/operational-questions-8/what-is-the-process-of-crude-oil-transfer-from-offshore-facilities-1072 ·
+[64] https://www.nstauthority.co.uk/media/6235/oga-metering-guidelines-2019_revised_dec-19.pdf ·
+[65] https://www.offshore-mag.com/equipment-engineering/article/16757462/guidelines-for-choosing-installing-maintaining-offshore-metering
 
 O27 to O32 were read the same way on 28 Dec 2026: extracts shown by a web search, the pages themselves could not be opened from here.
 
@@ -154,11 +168,20 @@ The search also showed web articles with limits for waves, motion and loads in c
 - Invented: size and shape of the vessel, the arrangement of valves and panel, all shares, times and the points at which the protection acts. They are chosen so that a learner can see each effect within a minute
   or two. The readings are shares of a scale. No pressure, limit, set point or operating procedure of real equipment is shown, and the exercise says so.
 
+### Export pumps and oil meters (1h.7d3)
+- Supported by a statement of section 2: filling and venting, valves at the start (O33), the small line back (O34), what a clogged strainer and a worn bearing look like (O35), the check valve (O36), measuring on the
+  way out and comparing meters (O37).
+- General knowledge without an opened source: the second pump is started before the first one is taken off; an outlet valve is opened slowly, because the oil in a long pipe is heavy; oil can be led through two meters
+  one after the other to compare them.
+- Invented: size and shape of pumps, meters and panels, two pumps of which one is enough, the switch that leads the oil through the meters, all shares, times and the points at which the protection acts. No pressure,
+  flow, limit or operating procedure of real equipment is shown, and the exercise says so. A real metering station is checked with devices of its own (a prover or a master meter), not by a switch on a panel.
+
 ## 4. Open points for a specialist
+- Review the exercise on the export pumps (1h.7d3): order of the change from one pump to the other, the causes in the self-check, and whether two meters behind each other are a fair picture of checking a meter.
 - Review the exercise on the test separator (1h.7d): order of the first start, what the protection closes, and whether the reset of all protections with one button teaches a wrong expectation.
 - Review the vessel beside the platform and the way of the load (1g.5a), above all the side on which a vessel would lie and where a load may pass.
 - Review the texts of the seabed and of the depth reference (1g.7).
-- Confirm the passages in [1] to [51] in the full documents before anything is raised to Class B.
+- Confirm the passages in [1] to [65] in the full documents before anything is raised to Class B.
 - Review the arrangement of the jack-up rig (1g.3), above all the way of the mud from the pits in the hull to the derrick and back.
 - Review the arrangement of the platform decks (1g.4): the order wells, manifold, separators, compressors, and what stands on the side of the quarters.
 - Review the lifting exercise (1g.5b): order of the steps, words, and whether an automatic stop in line with the load teaches a wrong expectation.
