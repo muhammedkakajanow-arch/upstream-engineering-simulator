@@ -117,6 +117,13 @@ describe('simple machines step aside', () => {
     expect(get('joined__Red').visible && get('pump1_rod1__Red').visible).toBe(true);
     expect(get('joined__Blue').geometry.index.count).toBe(108);
   });
+  it('leaves every part where it was when the whole installation stands somewhere else', () => {
+    const box = (root) => { root.updateWorldMatrix(true, true); return new THREE.Box3().setFromObject(root); };
+    const away = () => { const place = new THREE.Group(), root = build(); place.position.set(-70, 0, 9); place.add(root); return root; };
+    const root = away(), before = box(away());
+    joinFarParts(root);
+    expect(box(root)).toEqual(before);
+  });
   it('keeps the order of the triangles that stay', () => {
     expect([...visibleIndex(new Uint16Array([0, 1, 2, 3, 4, 5]), [{ group: 'a', start: 0, count: 3 }, { group: 'b', start: 3, count: 3 }], new Set(['a']))]).toEqual([3, 4, 5]);
   });
