@@ -190,10 +190,11 @@ export const power = {
   parts: ['engine', 'radiator', 'generator', 'governor', 'switch', 'scope', 'bar', 'freq_gauge', 'load_gauge', 'heat_gauge', 'drives', 'drive_gauge', 'leak_gauge', 'lights', 'battery'],
   machine, effects, rules, hints,
   controls: [
-    ...PAIR('A'), ...PAIR('B'), KNOB('A'), KNOB('B'),
-    { id: 'pumps', kind: 'stepper', row: true, down: 'pumpsDown', up: 'pumpsUp', field: 'pumps', words: 'pumps', part: 'drives' },
+    ...PAIR('A'), ...PAIR('B'),
     { id: 'top', kind: 'toggle', small: true, on: 'topOn', off: 'topOff', field: 'top', words: 'consumer', part: 'drives', dot: (v) => (v.top ? 'good' : 'rest') },
     { id: 'lights', kind: 'toggle', small: true, on: 'lightsOn', off: 'lightsOff', field: 'lights', words: 'consumer', part: 'lights', dot: (v) => (v.lights ? 'good' : 'bad') },
+    KNOB('A'), KNOB('B'),
+    { id: 'pumps', kind: 'stepper', row: true, down: 'pumpsDown', up: 'pumpsUp', field: 'pumps', words: 'pumps', part: 'drives' },
   ],
   readouts: [
     { id: 'freq', field: 'freq', max: 120 }, { id: 'needle', words: 'needle', field: 'turns' },

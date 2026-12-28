@@ -154,12 +154,12 @@ export function createOpsView({ parent, equipment, setStage, desk = () => null }
     return { bounds: info.bounds.map((b) => [b[0] + x, b[1], b[2]]), hint: { az: info.view.az, el: info.view.el, wide: v.wide || 1, near: true, floor: def.stage ? -50 : 1.2 } };
   }
 
-  function start(moduleId, itemId) {
+  function start(moduleId, itemId, foot = false) {
     stop();
     const def = OPS_VIEWS[moduleId];
     run = { module: moduleId, def, pump: itemId === 'hs-mud-pump-2' ? 1 : 0, block: null, mud: null, at: {} };
     equipment.pin(keysOf(def, run.pump));
-    if (def.open) lookInside(def.open.walls, def.open.lids, true);
+    if (def.open && !foot) lookInside(def.open.walls, def.open.lids, true);
     if (def.stage) setStage(def.stage);
     if (moduleId === 'mudPump') for (const id of Object.keys(FLOWS)) {
       flows[id] = flows[id] || ringFlow(FLOWS[id]);
@@ -261,6 +261,7 @@ export function createOpsView({ parent, equipment, setStage, desk = () => null }
     part(box, 'lamp_top', fx.topAt); part(box, 'lamp_lights', m.lamp_light);
     for (const n of ['lamp_live', 'lamp_hold', 'lamp_leak', 'lamp_hot', 'lamp_battery', 'lamp_light', 'lamp_step']) part(box, n, m[n]);
     run.engines = ['A', 'B'].map((n) => (fx['speed' + n] > 0.4 ? 0.45 + 0.55 * Math.max(0, fx['give' + n]) : 0)); // smoke
+    run.dark = !m.lamp_light; // the lamps of the site; only what hangs on the batteries goes on shining
   }
 
   /**
@@ -399,5 +400,5 @@ export function createOpsView({ parent, equipment, setStage, desk = () => null }
     return around;
   }
 
-  return { start, stop, update, anchor, view, get running() { return run ? run.module : null; }, get block() { return run ? run.block : null; }, owns: (key) => Boolean(run && keysOf(run.def, run.pump).includes(key)), get engines() { return run && run.engines ? run.engines : null; } };
+  return { start, stop, update, anchor, view, get running() { return run ? run.module : null; }, get block() { return run ? run.block : null; }, owns: (key) => Boolean(run && keysOf(run.def, run.pump).includes(key)), get engines() { return run && run.engines ? run.engines : null; }, get supply() { return run && run.dark ? 0.16 : 1; } };
 }

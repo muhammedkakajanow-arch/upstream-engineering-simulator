@@ -118,7 +118,7 @@ describe('camera behind somebody in a room with a door', () => {
   const [px, , pz] = PLATFORM_AT, afar = grid('offshore/platform_nav.bin');
   afar.minX += px;
   afar.minZ += pz;
-  for (const [id, view, nav, k] of [['doghouse', ONSHORE_PLACE, PLACES.site.nav, 1], ['switch', SEA.platform[0], afar, 0], ['control', SEA.platform[0], afar, 1]]) it('stays inside: ' + id, () => {
+  for (const [id, view, nav, k, least = 1.4] of [['doghouse', ONSHORE_PLACE, PLACES.site.nav, 1], ['switchhouse', ONSHORE_PLACE, PLACES.site.nav, 2, 1.2 /* the way in front of the cabinets is less than two metres wide */], ['switch', SEA.platform[0], afar, 0], ['control', SEA.platform[0], afar, 1]]) it('stays inside: ' + id, () => {
     const camera = new THREE.PerspectiveCamera(), d = createCameraDirector(camera, canvas()), clear = (x, y, z) => floorAt(nav, x, z, y - 1.4, 1.6, 9) !== null;
     d.setPlace(view);
     d.setGrid(nav);
@@ -138,6 +138,6 @@ describe('camera behind somebody in a room with a door', () => {
       }
     }
     expect(n).toBeGreaterThan(30);
-    expect(far / n, 'most of the time one sees more than a back').toBeGreaterThan(1.4);
+    expect(far / n, 'most of the time one sees more than a back').toBeGreaterThan(least);
   });
 });

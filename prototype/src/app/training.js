@@ -132,7 +132,7 @@ export function createTrainingUi({ scene, syncButtons, show, hide, hud, toast, a
       R.view = trainingView(run);
       visit(def.station);
       scene.ops.set(sceneOf(run));
-      scene.ops.start(moduleId, R.item);
+      scene.ops.start(moduleId, R.item, R.foot);
       if (R.foot) { hide(); hands = CARRY[moduleId] ? carried : atMachine; hands.start(moduleId, n); } else { if (director.mode === 'walk' && foot) prepare(); build(missing); }
       syncButtons();
       drawSide(def.side);

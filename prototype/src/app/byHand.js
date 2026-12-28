@@ -189,11 +189,12 @@ export function createByHand({ scene, ambience, act, view, wanted, walking, say,
     if (HANDS[on.module].apart && idle && w && !(way && (pointOf(on.module, way).place || 0) !== nearest())) {
       for (const { n, name } of beside()) now.push({ id: 'place' + n, hop: n, text: t('ui.hands.goTo', { name }) }); // the way back and forth is always there
     }
-    const key = JSON.stringify(now);
+    const waits = Boolean(v) && v.mode === 'guided' && !goal; // the step only asks for patience: no button stands out
+    const key = JSON.stringify([now, waits]);
     if (key === drawn) return;
     drawn = key;
     bar.hidden = now.length === 0;
-    bar.replaceChildren(...now.map((x, i, all) => (x.ways ? row(x, all.find((y) => y.ways)) : h('button', { type: 'button', class: 'act' + (i ? '' : ' main'), data: { hand: x.id }, onclick: () => (x.hop === undefined ? use(x.id, Boolean(x.way)) : hop(x.hop)) }, i ? null : icon(x.way || x.hop !== undefined ? 'walk' : 'hand'), h('span', {}, x.text), i || touch ? null : h('kbd', {}, 'E')))));
+    bar.replaceChildren(...now.map((x, i, all) => (x.ways ? row(x, all.find((y) => y.ways)) : h('button', { type: 'button', class: 'act' + (i || waits ? '' : ' main'), data: { hand: x.id }, onclick: () => (x.hop === undefined ? use(x.id, Boolean(x.way)) : hop(x.hop)) }, i ? null : icon(x.way || x.hop !== undefined ? 'walk' : 'hand'), h('span', {}, x.text), i || touch ? null : h('kbd', {}, 'E')))));
   }
   /** A lever or a knob: its name with the place it is in, and a button for every way it can go. */
   const row = (x, first) => h('div', { class: 'way-row' + (x.id === goal ? ' main' : '') + (x.words ? ' words' : ''), role: 'group', 'aria-label': x.text, data: { row: x.id } }, h('span', {}, x.text),

@@ -300,9 +300,10 @@ export function createScene(canvas) {
   // ----------------------------------------------------------- time of day
   let timeName = (/[?&]time=(day|sunset|night)\b/.exec(location.search) || [])[1] || 'day';
   let timeFrom = mixTime(TIMES[timeName], TIMES[timeName], 0), timeNow = timeFrom, timeT = 1, timeDur = 1;
+  let supply = 1; // less when an exercise has switched the electric light off (world.supply, 1h.7e)
   function applyTime(s) {
     timeNow = s;
-    const under = underground;
+    const under = underground, lamps = s.lamps * supply;
     if (under) sunDir.set(-0.35, 0.35, 0.87); else sunDir.fromArray(s.sunDir);
     sun.color.setRGB(...(under ? [1, 0.95, 0.88] : s.sun));
     sun.intensity = under ? 2.4 : s.sunI;
@@ -323,10 +324,10 @@ export function createScene(canvas) {
     u.stars.value = s.stars;
     u.sunDir.value.copy(sunDir);
     u.sunColor.value.setRGB(...s.sun).multiplyScalar(s.stars > 0.5 ? 0.14 : 0.55);
-    fxUniforms.fxNight.value = under ? 0 : s.lamps * 1.55;
-    for (const m of glowMats.lamps) m.emissiveIntensity = 0.45 + s.lamps * 2.6;
-    for (const m of glowMats.windows) m.emissiveIntensity = s.windows * 0.95;
-    if (world && world.applyTime) world.applyTime(s, under);
+    fxUniforms.fxNight.value = under ? 0 : lamps * 1.55;
+    for (const m of glowMats.lamps) m.emissiveIntensity = 0.45 * supply + lamps * 2.6;
+    for (const m of glowMats.windows) m.emissiveIntensity = s.windows * supply * 0.95;
+    if (world && world.applyTime) world.applyTime(supply < 1 ? { ...s, lamps, headlamps: s.lamps } : s, under);
     placeSun(true);
   }
   let held = null; // light that an exercise needs; the learner's choice comes back afterwards
@@ -578,6 +579,8 @@ export function createScene(canvas) {
     }
     if (fxUniforms.fxSelAmt.value > 0) fxUniforms.fxSelAmt.value = selAmount * (0.8 + 0.2 * Math.sin(clock * 3.4));
     if (world.after) world.after(view, frameDt, clock);
+    const power = world.supply === undefined ? 1 : world.supply;
+    if (power !== supply) { supply = power; applyTime(timeNow); }
     if (geology && underground) geology.update(stage, frameDt);
     if (well && well.run && stage === 'well') well.update(frameDt, well.run.flow, well.run.turning);
     const every = tier.shadowEvery * governor.now.shadow;

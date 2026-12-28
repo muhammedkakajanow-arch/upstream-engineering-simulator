@@ -29,7 +29,7 @@ seaNav.minZ += PLATFORM_AT[2];
 const files = new Map(), file = (n) => { if (!files.has(n)) files.set(n, { ...readGlb(`equipment/${n}.glb`), info: infoOf(n) }); return files.get(n); };
 const packed = inflateSync(readFileSync(ASSETS + PEOPLE[0])), RIG = createRig(readPeople(packed.buffer.slice(packed.byteOffset, packed.byteOffset + packed.byteLength)).jointsOf('player'));
 
-describe.each(['solids', 'tanks', 'shaker', 'closing', 'manifold', 'separator', 'export'])('hands on the controls: %s', (id) => {
+describe.each(['solids', 'tanks', 'shaker', 'closing', 'manifold', 'separator', 'export', 'power'])('hands on the controls: %s', (id) => {
   const module = moduleById(id), DEF = HANDS[id], sea = module.environment === 'offshore', nav = sea ? seaNav : siteNav, origin = sea ? PLATFORM_AT : [0, 0, 0];
   const people = CREW.filter((c) => c.place && (!sea || c.id.startsWith('pf-'))).map((c) => ({ id: c.id, place: add(c.place, origin) }));
   it('stand where the lesson says', () => { expect(DEF.environment || 'onshore').toBe(module.environment || 'onshore'); });
@@ -84,7 +84,7 @@ describe.each(['solids', 'tanks', 'shaker', 'closing', 'manifold', 'separator', 
       const pts = moved(part, w), wheel = part.how === 'wheel';
       gripOf(part, w, { from: fromOf(id, part), turned: w, side: part.side }).forEach((h, i) => {
         if (!h || (wheel && h.grip < 0.5)) return; // the other hand of a wheel is on its way to the next hold
-        const q = flatOn(part) ? add(h.at, tipOf(i, h.dir, h.thumb)) : add(add(h.at, mul(h.dir, 0.085)), mul(palm(i, h.dir, h.thumb), 0.03));
+        const q = flatOn(part) || part.how === 'press' ? add(h.at, tipOf(i, h.dir, h.thumb)) : add(add(h.at, mul(h.dir, 0.085)), mul(palm(i, h.dir, h.thumb), 0.03));
         expect(pts.reduce((d, p) => Math.min(d, len(sub(p, q))), Infinity), part.id).toBeLessThan(wheel ? 0.04 : 0.035);
       });
     }

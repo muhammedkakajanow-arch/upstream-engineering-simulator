@@ -655,6 +655,7 @@
   "parts": [
    { "name": "Variable-frequency drives", "text": "Cabinets with electronics. They change the frequency of the current and with it the speed of the motor." },
    { "name": "Switchboard", "text": "Divides the electricity among the consumers and disconnects a faulty line." },
+   { "name": "Synchroscope", "text": "Shows when a new generator turns in step with the others and may be switched in." },
    { "name": "Air conditioners", "text": "Cool the electronics, which get very hot." },
    { "name": "Cable trays", "text": "The cables run in them to the mast, the pumps and the tanks." }
   ],

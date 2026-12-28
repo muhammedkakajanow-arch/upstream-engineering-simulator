@@ -13,6 +13,8 @@ const LESSONS = [
   ['closing', 'hs-bop-accumulator', 'dark', ['electric', 'air', 'lever_annular', 'lever_pipe'], 0],
   ['manifold', 'hs-choke-manifold', 'lineUp', ['valve6', 'valve4', 'valve5', 'valve8', 'valve7', 'narrower'], 1],
   ['manifold', 'hs-choke-manifold', 'swap', ['wider', 'choke_hand', 'valve3', 'valve1', 'valve2', 'valve5', 'valve4', 'valve6'], 2],
+  ['power', 'hs-vfd-house', 'join', ['startB', 'trimB', 'switchB'], 0],
+  ['power', 'hs-vfd-house', 'dark', ['lights', 'pumps', 'top'], 0],
   ['separator', 'hs-pf-test-separator', 'start', ['gas', 'inlet_open', 'well_open', 'oil', 'water'], 0],
   ['separator', 'hs-pf-test-separator', 'stop', ['stop', 'release', 'reset', 'inlet_open', 'well_open'], 0],
   ['export', 'hs-pf-export-pumps', 'start', ['suctionB', 'ventB', 'startB', 'outletB'], 0],
@@ -23,6 +25,7 @@ const AT_SEA = ['separator', 'export'];
 const FREE = {
   solids: { item: 'hs-hydrocyclones', steps: [['start1', '', 'pump1', true], ['lever1', '+', 'apexStep1', 2], ['start1', '', 'pump1', true], ['stop1', '', 'pump1', false], ['place1'], ['start', '', 'motor', true], ['feed_valve', '', 'feed', false], ['place0'], ['start2', '', 'pump2', true]] },
   tanks: { item: 'hs-mud-tanks', steps: [['stop2', '', 'agitator2', false], ['start2', '', 'agitator2', true], ['pump_start', '', 'pump', true], ['suction2', '', 'suctionOpen2', true], ['place3'], ['equalizer12', '', 'eqOpen12', true], ['place2'], ['suction1', '', 'suctionOpen1', false], ['place3'], ['place0'], ['place4'], ['equalizer23', '', 'eqOpen23', true], ['place1'], ['suction3', '', 'suctionOpen3', true]] },
+  power: { item: 'hs-vfd-house', steps: [['startB', '', 'runB', true], ['trimB', '+', 'trimB', 1], ['stopB', '', 'runB', false], ['place1'], ['lights', '', 'lights', false], ['lights', '', 'lights', true], ['pumps', '−', 'pumps', 1], ['top', '', 'top', false], ['place0']] },
   // a switch goes straight to the place that is chosen; the button that stops everything stays in until somebody pulls it out
   separator: { item: 'hs-pf-test-separator', steps: [['oil', 'half', 'oilMode', 'half'], ['oil', 'auto', 'oilMode', 'auto'], ['narrower', '', 'chokeStep', 1], ['wider', '', 'chokeStep', 2], ['test', '', 'test', true], ['stop', '', 'button', true], ['release', '', 'button', false], ['well_shut', '', 'wellOpen', false]] },
   // the same controls stand at both pumps: each works its own

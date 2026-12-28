@@ -21,8 +21,10 @@ const REACH = { minX: -120, maxX: 130, minZ: -90, maxZ: 170, minY: -34, maxY: 50
 /** Rooms with walls and a ceiling, inside: the camera behind somebody who is in there stays in there. filled: high things stand in it, which the camera goes around. The driller's cabin is the same on both rigs. */
 export const CABIN_ROOM = { x: [-5.97, -3.53], y: [7.05, 9.69], z: [3.03, 6.17] };
 const DOGHOUSE = { x: [-3.92, 3.92], y: [7.03, 9.72], z: [-11.27, -8.83], filled: true };
+/** In front of the cabinets of the switch house. */
+const SWITCH_HOUSE = { x: [-35.05, -22.95], y: [0.15, 2.84], z: [4.53, 6.25] };
 const within = (r, x, y, z, m) => x > r.x[0] + m && x < r.x[1] - m && z > r.z[0] + m && z < r.z[1] - m && y > r.y[0] - 0.1 && y < r.y[1];
-export const ONSHORE_PLACE = { rooms: [CABIN_ROOM, DOGHOUSE], overview: OVERVIEW, portrait: OVERVIEW_PORTRAIT, startWalk: START_WALK, reach: REACH, floor: 0, far: 260, shadow: { half: 70, x: 0, y: 0, z: 4 }, heightAt: () => 0 };
+export const ONSHORE_PLACE = { rooms: [CABIN_ROOM, DOGHOUSE, SWITCH_HOUSE], overview: OVERVIEW, portrait: OVERVIEW_PORTRAIT, startWalk: START_WALK, reach: REACH, floor: 0, far: 260, shadow: { half: 70, x: 0, y: 0, z: 4 }, heightAt: () => 0 };
 
 const LOW = Math.PI * 0.488; // the camera stays a little above its target
 const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
