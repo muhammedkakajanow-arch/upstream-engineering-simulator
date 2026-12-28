@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { power, POWER, GIVES, STANDING, BLACK, SETS } from '../src/ops/modules/power.js';
 import { createMachine, dispatch, tick, viewOf } from '../src/ops/machine.js';
+import { linesOf } from '../src/ui/powerSide.js';
 import { act, advance, createTraining, tickTraining, trainingView, wait } from './opsPlayer.js';
 import { seededRng } from '../src/learn/rng.js';
 
@@ -104,5 +105,12 @@ describe('lessons and picture', () => {
   it('starts from states that rest', () => {
     for (const s of [{}, { A: { ...GIVES }, B: { ...STANDING } }]) { const m = make(s), a = v(m).bar; run(m, 20); expect(v(m).bar).toBeCloseTo(a, 2); }
     expect(v(run(make({ ...BLACK, A: { ...BLACK.A }, B: { ...STANDING } }), 20))).toMatchObject({ live: false, dark: 0, stateA: 'stands' });
+  });
+  it('draws which switch is closed, who gives and who takes', () => {
+    const m = make(), at = () => linesOf(power.scene(v(m)));
+    expect(at()).toMatchObject({ live: true, comes: false, A: { closed: true, alive: true, state: 'good', back: false }, B: { closed: false, alive: false, state: 'rest', amount: 0 }, pumps: { on: true, state: 'good' }, top: { on: true }, lights: { on: true } });
+    bringIn(m); expect(at().B.closed).toBe(true); expect(at().A.amount).toBeCloseTo(at().B.amount, 1);
+    give(m, 'openA'); run(m, 3); expect(at()).toMatchObject({ comes: true, A: { closed: false, alive: true } });
+    give(m, 'openB'); run(m, 3); expect(at()).toMatchObject({ live: false, comes: false, pumps: { on: false }, top: { on: false }, lights: { on: false } });
   });
 });

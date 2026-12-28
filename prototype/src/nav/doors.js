@@ -13,12 +13,13 @@ const THICK = 0.024; // half of a leaf
 
 /**
  * hinge: on the floor at the outer face of the wall; along: from the hinge to the latch; out: the side to which it opens;
- * width, height: the opening in the wall; frame: what the frame takes of it on each side; look: how it is drawn;
+ * width, height: the opening in the wall; frame: what the frame takes of it on each side; look: how it is drawn; wall: how deep the frame is;
  * room: what is behind it, [[x, z], [x, z]]: with the door shut, the noise stays outside.
  */
 const CABIN = { id: 'cabin', hinge: [-4.3, 7, 6.25], width: 1.05, height: 2.2, sill: 0.07, look: 'cabin', room: [[-6.05, 2.95], [-3.45, 6.25]] };
 export const DOORS = {
-  site: [CABIN, { id: 'doghouse', hinge: [3.0, 7, -8.75], width: 1.0, height: 2.15, sill: 0.05, look: 'crew', room: [[-4, -11.35], [4, -8.75]] }],
+  site: [CABIN, { id: 'doghouse', hinge: [3.0, 7, -8.75], width: 1.0, height: 2.15, sill: 0.05, look: 'crew', room: [[-4, -11.35], [4, -8.75]] },
+    { id: 'switchhouse', hinge: [-33.3, 0.2, 6.32], width: 1.0, height: 2.1, sill: 0.03, look: 'switch', wall: 0.1, room: [[-35.03, 3.95], [-22.97, 6.25]] }],
   jackup: [CABIN],
   platform: [
     { id: 'switch', hinge: [9.2, 0, -4.53], width: 1.2, height: 2.2, sill: 0.03, look: 'switch', room: [[7, -13.4], [17.2, -4.6]] },

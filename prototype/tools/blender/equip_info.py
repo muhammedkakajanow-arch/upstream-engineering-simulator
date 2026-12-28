@@ -41,6 +41,8 @@ PLACES = {  # name: [(offset, replaced node groups)]
     'pump_post': [((0.0, 0.0, -2.7 * k), [f'far_pump_post_{k + 1}']) for k in range(3)],
     'meter_skid': [(HERE, ['far_meter_skid'])],
     'meter_panel': [(HERE, ['far_meter_panel'])],
+    'genset': [((0.0, 0.0, -3.7 * k), [f'far_genset{k + 1}']) for k in range(3)],
+    'switchboard': [(HERE, ['far_switchboard'])],
     'pit_panel': [(HERE, [])],
     'shaker_panel': [(HERE, [])],
     'choke_manifold': [(HERE, ['far_choke'])],

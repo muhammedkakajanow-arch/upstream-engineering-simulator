@@ -52,8 +52,8 @@ N90 = PI / 2  # yaw that turns local +X to world -Z (north)
 GATE_OPEN = 1.36  # rad, raised barrier arm
 
 LAYOUT = {'units': 'm', 'class': 'C (illustrative)', 'lamps': [], 'doorLamps': [], 'smoke': [],
-          # stacks of the generator houses in rig_main.glb (build_rig.build_container)
-          'rigExhausts': [[x, 4.3, z] for z in (-5.5, -1.8, 1.9) for x in (-31.0, -27.0)]}
+          # stacks of the two generators that work, in rig_main.glb (build_rig.GENSET)
+          'rigExhausts': [[-31.0, 4.3, z] for z in (1.9, -1.8)]}
 HEAD = {}  # kit -> two headlight points
 PUTS = []  # (kit, position, quaternion, plan key)
 

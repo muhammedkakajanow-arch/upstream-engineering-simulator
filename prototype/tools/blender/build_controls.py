@@ -27,6 +27,7 @@ sys.argv = [sys.argv[0], OUT]  # build_rig reads its output directory at import 
 import bpy  # noqa: E402,F401
 from mathutils import Matrix, Vector  # noqa: E402
 
+from build_rig import CABINETS, HOUSE  # noqa: E402
 from equip_solid import PI, X, Y, Z, Equip, bake, bar, block, bolts, dial, grip, member, pipe, pointer, side, slab, strip, torus, turn, wires, write  # noqa: E402
 
 RED, GREEN, YELLOW, WHITE, GREY, DARK = 'Paint_Red', 'Button_Green', 'Paint_Yellow', 'Paint_White', 'Paint_Grey', 'Paint_Dark'
@@ -400,9 +401,9 @@ def pipe_panel():
     return a, {'az': -PI / 2, 'el': 0.75, 'dist': 1.05}, {}, {}
 
 
-def board(a, c, n, w, h):
+def board(a, c, n, w, h, flat=False):
     """Sloping panel for somebody who stands in front of it: c = its middle, n = out of it, w and h across and along
-    it. Places on it are counted from the middle: u to the right hand, v upwards."""
+    it. Places on it are counted from the middle: u to the right hand, v upwards. flat: only a plate on something else."""
     C, N = Vector(c), Vector(n).normalized()
     T = (Y - N * Y.dot(N)).normalized()
     R = T.cross(N)
@@ -410,9 +411,10 @@ def board(a, c, n, w, h):
     def on(u, v, up=0.0):
         return C + R * u + T * v + N * up
 
-    block(a, GREY, on(0, 0, -0.045), (w, h, 0.09), 0.010, 2, 0.12, xd=R, yd=T)
+    if not flat:
+        block(a, GREY, on(0, 0, -0.045), (w, h, 0.09), 0.010, 2, 0.12, xd=R, yd=T)
+        block(a, GREY, on(0, h / 2 + 0.012, 0.0), (w + 0.03, 0.010, 0.14), 0.0, xd=R, yd=T)  # small roof
     block(a, RUBBER, on(0, 0, 0.0015), (w - 0.03, h - 0.03, 0.003), 0.0, xd=R, yd=T)
-    block(a, GREY, on(0, h / 2 + 0.012, 0.0), (w + 0.03, 0.010, 0.14), 0.0, xd=R, yd=T)  # small roof
     for s in (-1, 1):
         for q in (-1, 1):
             bar(a, STEEL, on(s * (w / 2 - 0.03), q * (h / 2 - 0.03), 0.003), on(s * (w / 2 - 0.03), q * (h / 2 - 0.03), 0.006), 0.006, seg=6)
@@ -447,7 +449,7 @@ def board(a, c, n, w, h):
         with a.move(name, 'needle', -N, gp, (0, 1.5 * PI)):
             pointer(a, RUBBER, gp, N, ge, r)
 
-    def knob(name, u, v, r, rng, ticks):
+    def knob(name, u, v, r, rng, ticks, mat=RUBBER, line=WHITE):
         """Turning knob with a white stroke; ticks around it."""
         P = on(u, v, 0.003)
         for q in range(ticks):
@@ -456,8 +458,8 @@ def board(a, c, n, w, h):
         bar(a, STEEL, P, P + N * 0.004, r + 0.003, seg=18)
         with a.move(name, 'lever', -N, tuple(P), rng):
             with a.look(ang=25):
-                bar(a, RUBBER, P + N * 0.004, P + N * 0.030, r, 0.004, 12)
-            strip(a, WHITE, P + T * (r * 0.25) + N * 0.0315, P + T * (r * 0.86) + N * 0.0315, N, 0.004, 0.001)
+                bar(a, mat, P + N * 0.004, P + N * 0.030, r, 0.004, 12)
+            strip(a, line, P + T * (r * 0.25) + N * 0.0315, P + T * (r * 0.86) + N * 0.0315, N, 0.004, 0.001)
 
     return SimpleNamespace(N=N, T=T, R=R, on=on, mark=mark, push=push, lamp=lamp, gauge=gauge, knob=knob)
 
@@ -777,7 +779,184 @@ def meter_panel():
     return a, {'az': 0.0, 'el': 0.5, 'dist': 2.0}, {}, {}
 
 
+FLASH = [(0.004, 0.016), (-0.008, -0.002), (-0.001, -0.002), (-0.004, -0.016), (0.008, 0.002), (0.001, 0.002)]
+
+
+def switchboard():
+    """Cabinets in the switch house: two generators, between them the busbar with the synchroscope, the third generator
+    (locked for repair), lights and cabins, the drives of the mud pumps, of the top drive and of the drawworks."""
+    a = Equip(origin=(-29.0, HOUSE['floor'], 0.0), floor=0.0)
+    z0, z1, H = HOUSE['boards'], HOUSE['front'], 2.08
+    at = {n: x + 29.0 for n, x, w in CABINETS}
+    GAUGE, KNOB, LOW, LAMP = 1.62, 1.29, 1.06, 1.82  # heights above the floor
+    for n, x, w in CABINETS:
+        x += 29.0
+        block(a, GREY, (x, H / 2 + 0.05, (z0 + z1) / 2 - 0.01), (w - 0.006, H - 0.10, z1 - z0 - 0.02), 0.008, 1, 0.3)
+        block(a, DARK, (x, 0.05, (z0 + z1) / 2 - 0.02), (w - 0.006, 0.10, z1 - z0 - 0.06), 0.0)
+        doors = 1 if w <= 0.92 else 2
+        dw = (w - 0.02) / doors
+        for k in range(doors):  # doors with hinges, a handle and slots for the air
+            u = x - w / 2 + 0.01 + dw * (k + 0.5)
+            block(a, WHITE, (u, 1.42, z1 - 0.008), (dw - 0.012, 1.24, 0.024), 0.007)
+            block(a, WHITE, (u, 0.45, z1 - 0.008), (dw - 0.012, 0.64, 0.024), 0.007)
+            for q in range(6):
+                block(a, DARK, (u, 0.26 + 0.045 * q, z1 + 0.005), (dw * 0.55, 0.018, 0.006), 0.0)
+            s = -1 if k else 1
+            block(a, STEEL, (u + s * (dw / 2 - 0.045), 0.70, z1 + 0.010), (0.022, 0.11, 0.012), 0.003)
+            for y in (0.22, 0.68, 0.90, 1.94):
+                bar(a, STEEL, (u - s * (dw / 2 - 0.006), y - 0.03, z1 + 0.008), (u - s * (dw / 2 - 0.006), y + 0.03, z1 + 0.008), 0.008, seg=6)
+        b0 = board(a, (x, 0.60, z1 + 0.005), Z, 0.01, 0.01, True)
+        tri = [(-0.042, -0.026), (0.042, -0.026), (0.0, 0.047)]
+        b0.mark(tri, 0.0, 0.0, mat=YELLOW)
+        b0.mark(FLASH, 0.0, -0.004, 1.1, mat=RUBBER)
+    f = z1 + 0.005
+
+    def plate(n, w, y0=0.96, y1=1.93):
+        c = (y0 + y1) / 2
+        b = board(a, (at[n], c, f), Z, w, y1 - y0, True)
+        return b, lambda y: y - c
+
+    # --- one cabinet for each generator, both alike
+    for n in ('A', 'B'):
+        b, v = plate(n, 0.70)
+        _n = '_' + n.lower()
+        for name, u, mat in (('lamp_run', -0.24, GREEN), ('lamp_on', -0.08, GREEN), ('lamp_warn', 0.08, YELLOW), ('lamp_trip', 0.24, RED)):
+            b.lamp(name + _n, mat, u, v(LAMP), 0.014)
+        b.gauge('load' + _n, -0.17, v(GAUGE), 0.092, (0.80, 0.97))
+        b.gauge('heat' + _n, 0.17, v(GAUGE), 0.092, (0.70, 0.84))
+        b.mark(FLASH, -0.17, v(GAUGE) - 0.122, 0.9)
+        b.mark([(-0.0025, -0.012), (0.0025, -0.012), (0.0025, 0.012), (-0.0025, 0.012)], 0.17, v(GAUGE) - 0.122)
+        b.mark([(math.cos(t) * 0.006, math.sin(t) * 0.006) for t in [q * PI / 5 for q in range(10)]], 0.17, v(GAUGE) - 0.134)
+        b.knob('knob' + _n, -0.17, v(KNOB), 0.036, (-0.7 * PI, 0.7 * PI), 7, GREY, RUBBER)
+        b.knob('switch' + _n, 0.17, v(KNOB), 0.048, (-PI / 4, PI / 4), 2, GREY, RUBBER)
+        for s, u in ((-1, -0.040), (1, 0.040)):  # slower and faster: a small and a large triangle
+            b.mark([(-0.007 * (1.4 if s > 0 else 0.8), -0.006), (0.007 * (1.4 if s > 0 else 0.8), -0.006), (0.0, 0.010 * (1.3 if s > 0 else 0.8))], -0.17 + u * 1.5, v(KNOB) - 0.052)
+        b.mark(RING, 0.17 - 0.050, v(KNOB) + 0.062, 0.8)
+        b.mark([(x * 0.38, y * 0.38) for x, y in RING], 0.17 - 0.050, v(KNOB) + 0.062, mat=RUBBER)
+        b.mark(STROKE, 0.17 + 0.050, v(KNOB) + 0.062)
+        b.push('start' + _n, GREEN, -0.215, v(LOW), 0.024)
+        b.push('stop' + _n, RED, -0.115, v(LOW), 0.024)
+        b.mark(STROKE, -0.215, v(LOW) + 0.046)
+        b.mark(RING, -0.115, v(LOW) + 0.046, 0.8)
+        b.mark([(x * 0.48, y * 0.48) for x, y in RING], -0.115, v(LOW) + 0.046, mat=RUBBER)
+        for k in range(1 if n == 'A' else 2):  # its number as strokes
+            b.mark([(-0.005, -0.022), (0.005, -0.022), (0.005, 0.022), (-0.005, 0.022)], 0.17 + 0.026 * k, v(LOW), mat=YELLOW)
+    # --- busbar: synchroscope with a needle that goes all the way round, frequency, leakage
+    b, v = plate('S', 0.70)
+    P, r = b.on(0.0, v(1.60), 0.018), 0.145
+    gp, ge = dial(a, tuple(P), Z, r, STEEL, WHITE, ticks=12, sweep=2 * PI * 11 / 12, depth=0.016, up=Y)
+    t = [math.radians(-26 + 52 * k / 8) for k in range(9)]  # where the switch may close
+    for p, q in zip(t, t[1:]):
+        slab(a, GREEN, [(math.sin(p) * r * 0.56, math.cos(p) * r * 0.56), (math.sin(q) * r * 0.56, math.cos(q) * r * 0.56), (math.sin(q) * r * 0.70, math.cos(q) * r * 0.70), (math.sin(p) * r * 0.70, math.cos(p) * r * 0.70)][::-1],
+             Z, 0.0010, 0.0018, 0, u=X, c=tuple(P))
+    for s in (-1, 1):  # arrows: too fast to the right, too slow to the left
+        c, m = math.radians(118) * s, []
+        for q in (-0.10, 0.10):
+            m.append((math.sin(c + q) * r * 0.62, math.cos(c + q) * r * 0.62))
+        tip = (math.sin(c + 0.20 * s) * r * 0.62, math.cos(c + 0.20 * s) * r * 0.62)
+        base = m[0] if s > 0 else m[1]
+        d = Vector((tip[0] - base[0], tip[1] - base[1]))
+        nrm = Vector((-d.y, d.x)).normalized() * 0.010
+        poly = [(base[0] + nrm.x, base[1] + nrm.y), (base[0] - nrm.x, base[1] - nrm.y), tip]
+        area = sum(p[0] * q[1] - q[0] * p[1] for p, q in zip(poly, poly[1:] + poly[:1]))
+        slab(a, RUBBER, poly if area > 0 else poly[::-1], Z, 0.0010, 0.0018, 0, u=X, c=tuple(P))
+    with a.move('scope', 'needle', -Z, gp, (0, 2 * PI)):  # rest: at the top
+        bar(a, RUBBER, Vector(gp), Vector(gp) + Z * 0.008, 0.014, seg=12)
+        slab(a, RED, [(-0.007, -0.030), (0.007, -0.030), (0.0032, r * 0.80), (-0.0032, r * 0.80)], Z, 0.003, 0.006, 0, u=X, c=tuple(gp))
+    b.lamp('lamp_step', GREEN, 0.0, v(LAMP) + 0.02, 0.014)
+    b.lamp('lamp_live', WHITE, -0.26, v(LAMP), 0.014)
+    b.lamp('lamp_leak', RED, 0.26, v(LAMP), 0.014)
+    b.gauge('freq', -0.18, v(1.24), 0.092, (0.33, 0.68))
+    b.gauge('leak', 0.18, v(1.24), 0.092, (0.5, 0.96))
+    wave = [(0.034 * (k / 8 - 0.5), 0.009 * math.sin(2 * PI * k / 8)) for k in range(9)]
+    line_sign(b, wave, -0.18, v(1.24) - 0.126, 0.004)
+    line_sign(b, [(0.0, 0.016), (0.0, -0.002)], 0.18, v(1.24) - 0.126)
+    for k in range(3):
+        line_sign(b, [(-0.016 + 0.005 * k, -0.002 - 0.006 * k), (0.016 - 0.005 * k, -0.002 - 0.006 * k)], 0.18, v(1.24) - 0.126)
+    # --- the third generator is under repair: lock, tag
+    b, v = plate('C', 0.70)
+    for u in (-0.17, 0.17):
+        dial(a, tuple(b.on(u, v(GAUGE), 0.016)), Z, 0.092, STEEL, WHITE, depth=0.014, up=Y)
+        strip(a, RUBBER, b.on(u, v(GAUGE), 0.021), b.on(u - 0.045, v(GAUGE) - 0.045, 0.021), Z, 0.005, 0.002)
+    bar(a, RUBBER, b.on(0.0, v(KNOB), 0.004), b.on(0.0, v(KNOB), 0.034), 0.048, 0.004, 12)
+    strip(a, WHITE, b.on(-0.012, v(KNOB) + 0.012, 0.0355), b.on(-0.030, v(KNOB) + 0.030, 0.0355), Z, 0.005, 0.001)
+    block(a, YELLOW, tuple(b.on(0.0, v(KNOB) - 0.062, 0.022)), (0.052, 0.044, 0.024), 0.004)
+    pipe(a, STEEL, [tuple(b.on(-0.016, v(KNOB) - 0.045, 0.022)), tuple(b.on(-0.016, v(KNOB) - 0.012, 0.022)), tuple(b.on(0.016, v(KNOB) - 0.012, 0.022)), tuple(b.on(0.016, v(KNOB) - 0.045, 0.022))], 0.005, 6, 0.012, 2)
+    block(a, RED, tuple(b.on(0.0, v(LOW) + 0.02, 0.012)), (0.085, 0.13, 0.002), 0.0)
+    block(a, WHITE, tuple(b.on(0.0, v(LOW) + 0.0, 0.0135)), (0.070, 0.060, 0.001), 0.0)
+    # --- lights and cabins
+    b, v = plate('L', 0.70)
+    b.lamp('lamp_lights', GREEN, 0.0, v(LAMP), 0.014)
+    b.knob('lights', 0.0, v(KNOB), 0.048, (-PI / 4, PI / 4), 2, GREY, RUBBER)
+    b.mark([(math.cos(q * PI / 8) * 0.020, math.sin(q * PI / 8) * 0.020) for q in range(16)], 0.0, v(1.50))
+    for k in range(8):
+        d = (math.cos(k * PI / 4), math.sin(k * PI / 4))
+        line_sign(b, [(d[0] * 0.027, d[1] * 0.027), (d[0] * 0.040, d[1] * 0.040)], 0.0, v(1.50), 0.004)
+    for k in range(4):  # small switches of the single lines, all closed
+        u = -0.21 + 0.14 * k
+        block(a, DARK, tuple(b.on(u, v(LOW), 0.010)), (0.060, 0.090, 0.020), 0.003)
+        block(a, WHITE, tuple(b.on(u, v(LOW) + 0.016, 0.026)), (0.018, 0.034, 0.014), 0.002)
+    # --- drives: a gauge for the speed of the motors, one for the warmth of the electronics
+    b, v = plate('P', 1.10)
+    b.gauge('mud', -0.36, v(GAUGE), 0.092)
+    b.gauge('drive', 0.0, v(GAUGE), 0.092, (0.70, 0.84))
+    b.lamp('lamp_hold', YELLOW, 0.27, v(GAUGE) + 0.03, 0.014)
+    b.lamp('lamp_hot', RED, 0.40, v(GAUGE) + 0.03, 0.014)
+    b.knob('pumps', -0.36, v(KNOB), 0.048, (-PI / 3, PI / 3), 4, GREY, RUBBER)
+    for k in range(4):  # a wedge that grows
+        x0, h = -0.05 + 0.028 * k, 0.010 + 0.010 * k
+        b.mark([(x0, -0.02), (x0 + 0.020, -0.02), (x0 + 0.020, -0.02 + h), (x0, -0.02 + h)], -0.20, v(KNOB))
+    block(a, DARK, tuple(b.on(0.32, v(KNOB) - 0.02, 0.006)), (0.34, 0.24, 0.012), 0.004)  # screen of the drive
+    for k, w in enumerate((0.20, 0.26, 0.12, 0.23)):
+        block(a, WHITE, tuple(b.on(0.18 + w / 2, v(KNOB) + 0.065 - 0.036 * k, 0.0125)), (w, 0.010, 0.001), 0.0)
+    for k in range(4):
+        block(a, GREY, tuple(b.on(0.22 + 0.066 * k, v(KNOB) - 0.105, 0.014)), (0.036, 0.018, 0.006), 0.0)
+    b, v = plate('T', 0.80)
+    b.lamp('lamp_top', GREEN, 0.0, v(LAMP), 0.014)
+    b.knob('top', 0.0, v(KNOB), 0.048, (-PI / 4, PI / 4), 2, GREY, RUBBER)
+    b.mark([(math.cos(q * PI / 8) * 0.034, math.sin(q * PI / 8) * 0.034) for q in range(16)], 0.0, v(1.52))
+    b.mark([(math.cos(q * PI / 8) * 0.024, math.sin(q * PI / 8) * 0.024) for q in range(16)], 0.0, v(1.52), mat=RUBBER)
+    b.mark([(-0.006, -0.050), (0.006, -0.050), (0.006, 0.010), (-0.006, 0.010)], 0.0, v(1.52))
+    b, v = plate('W', 0.80)
+    gauge0 = b.on(0.0, v(GAUGE), 0.016)
+    dial(a, tuple(gauge0), Z, 0.092, STEEL, WHITE, depth=0.014, up=Y)
+    strip(a, RUBBER, b.on(0.0, v(GAUGE), 0.021), b.on(-0.045, v(GAUGE) - 0.045, 0.021), Z, 0.005, 0.002)
+    bar(a, GREEN, b.on(0.0, v(LAMP), 0.003), b.on(0.0, v(LAMP), 0.012), 0.014, 0.003, 12)
+    # --- tray with cables above the cabinets, lamps below the ceiling: the usual ones and two that live on batteries
+    top = HOUSE['top'] - HOUSE['floor']
+    x0, x1 = at['A'] - 0.4, at['X'] + 0.75
+    for z in (4.08, 4.42):
+        block(a, STEEL, ((x0 + x1) / 2, 2.27, z), (x1 - x0, 0.06, 0.006), 0.0)
+    for k in range(22):
+        x = x0 + (x1 - x0) * (k + 0.5) / 22
+        block(a, STEEL, (x, 2.245, 4.25), (0.03, 0.006, 0.34), 0.0)
+    for k in range(6):
+        z = 4.12 + 0.052 * k
+        pipe(a, RUBBER, [(x0 + 0.1 + 0.02 * k, 2.27, z), (x1 - 0.1, 2.27, z)], 0.019, 6)
+    for n, x, w in CABINETS[:-1]:
+        for k in range(3):
+            pipe(a, RUBBER, [(x + 29.0 - 0.1 + 0.1 * k, 2.27, 4.25), (x + 29.0 - 0.1 + 0.1 * k, H - 0.02, 4.25)], 0.017, 6)
+    for x in (-33.8, -30.2, -26.6):
+        block(a, WHITE, (x + 29.0, top - 0.02, 5.4), (1.30, 0.04, 0.24), 0.004)
+    with a.move('lamp_light', 'lamp', -Y, (-1.2, top - 0.05, 5.4), (0, 1)):
+        for x in (-33.8, -30.2, -26.6):
+            block(a, WHITE, (x + 29.0, top - 0.048, 5.4), (1.20, 0.016, 0.16), 0.004)
+    for x in (-32.0, -25.2):
+        block(a, DARK, (x + 29.0, top - 0.04, 4.9), (0.30, 0.08, 0.12), 0.006)
+    with a.move('lamp_battery', 'lamp', -Y, (-3.0, top - 0.1, 4.9), (0, 1)):
+        for x in (-32.0, -25.2):
+            block(a, YELLOW, (x + 29.0, top - 0.088, 4.9), (0.24, 0.016, 0.08), 0.003)
+    A = {'scope': (at['S'], 1.60, f + 0.08), 'bar': (at['S'], 2.20, f - 0.05), 'freq': (at['S'] - 0.18, 1.24, f + 0.06), 'leak': (at['S'] + 0.18, 1.24, f + 0.06), 'lights': (at['L'], KNOB, f + 0.08),
+         'drives': (at['P'] - 0.36, KNOB, f + 0.08), 'pumps': (at['P'] - 0.36, KNOB, f + 0.08), 'top': (at['T'], KNOB, f + 0.08), 'drive': (at['P'], GAUGE, f + 0.06), 'battery': (-3.0, top - 0.14, 4.95)}
+    for n in ('A', 'B'):
+        _n = '_' + n.lower()
+        A.update({'governor' + _n: (at[n] - 0.17, KNOB, f + 0.06), 'switch' + _n: (at[n] + 0.17, KNOB, f + 0.08), 'load' + _n: (at[n] - 0.17, GAUGE, f + 0.05), 'heat' + _n: (at[n] + 0.17, GAUGE, f + 0.05), 'start' + _n: (at[n] - 0.17, LOW, f + 0.05)})
+    a.anchors = A
+    return a, {'az': 0.0, 'el': 0.12, 'dist': 6.0}, {}, {}
+
+
 MODELS = {
+    'switchboard': (switchboard, 'Cabinets with the switchgear and the drives'),
     'pump_control': (pump_control, 'Local control station of a mud pump'),
     'crane_station': (crane_station, 'Cabinet for the control unit of a crane and a radio'),
     'crane_unit': (crane_unit, 'Control unit of a crane, carried on a strap'),

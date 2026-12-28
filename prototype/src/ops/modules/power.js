@@ -202,7 +202,7 @@ export const power = {
   ],
   /**
    * moves   for each set A | B: knob, switch 0 | 1 closed; needles load, heat 0..1; lamp_run, lamp_on, lamp_trip, lamp_warn 0 | 1
-   *         scope 0..1 round the clock, 0 at the top; needles freq, leak, drive 0..1; pumps, top, lights 0..1 knobs; lamp_live, lamp_hold, lamp_leak, lamp_battery, lamp_light 0 | 1
+   *         scope 0..1 round the clock, 0 at the top; needles freq, leak, drive 0..1; pumps, top, lights 0..1 knobs; lamp_live, lamp_hold, lamp_leak, lamp_hot, lamp_battery, lamp_light, lamp_step 0 | 1
    * effects for each set: speedX 0..1.1 of the shaft, giveX -0.2..1.2, heatX 0..1; bar 0..1.1, load 0..2, mud, topAt 0..1
    */
   scene: (v) => {

@@ -93,6 +93,17 @@ const MODELS = {
   pump_post: { tris: 2500, kb: 115, draws: 12, floor: 0, areas: [farArea(/^far_pump_post_1$/)], joins: [], moves: ['heat', 'shake', 'lamp_run', 'lamp_warn', 'lamp_trip', 'start', 'stop'], anchors: ['heat', 'shake', 'start', 'stop', 'lamps'] },
   meter_skid: { tris: 16500, kb: 620, draws: 19, floor: 0, areas: [[-14.56, -5.04, -13.1, -10.65]], joins: [], moves: ['first_in', 'first_out', 'second_in', 'second_out', 'cross', 'read1', 'read2'], anchors: ['first_in', 'second_in', 'cross', 'read1', 'read2', 'meters'] },
   meter_panel: { tris: 2700, kb: 125, draws: 12, floor: 0, areas: [[-10.05, -9.15, -10.76, -10.2]], joins: [], middle: ['selector'], moves: ['meter1', 'meter2', 'line', 'lamp_first', 'lamp_second', 'lamp_differ', 'selector'], anchors: ['meter1', 'meter2', 'line', 'selector', 'lamps'] },
+  // a generator in its container, three times; the cabinets in the switch house (1h.7e)
+  genset: {
+    tris: 21500, kb: 830, draws: 23, floor: 0, areas: [[-35.1, -22.9, 0.18, 2.62]], joins: [[-35.12, 0.45, 1.85]], gap: 0.45,
+    moves: ['lid', 'fan', 'belt', 'shaft', 'heat', 'speed', 'lamp_run', 'lamp_trip'], anchors: ['engine', 'radiator', 'generator', 'filter', 'panel', 'heat'],
+  },
+  switchboard: {
+    tris: 18500, kb: 920, draws: 55, floor: 0.2, areas: [farArea(/^far_switchboard$/)], joins: [], middle: ['a', 'b'].flatMap((k) => ['knob_' + k, 'switch_' + k]).concat(['pumps', 'top', 'lights']),
+    moves: ['a', 'b'].flatMap((k) => ['lamp_run_', 'lamp_on_', 'lamp_warn_', 'lamp_trip_', 'load_', 'heat_', 'knob_', 'switch_', 'start_', 'stop_'].map((n) => n + k))
+      .concat(['scope', 'freq', 'leak', 'mud', 'drive', 'pumps', 'top', 'lights', ...['step', 'live', 'leak', 'lights', 'hold', 'hot', 'top', 'light', 'battery'].map((n) => 'lamp_' + n)]),
+    anchors: ['scope', 'bar', 'freq', 'leak', 'lights', 'drives', 'drive', 'battery', ...['a', 'b'].flatMap((k) => ['governor_', 'switch_', 'load_', 'heat_', 'start_'].map((n) => n + k))],
+  },
   // tools standing on the floor beside the well: between the drawworks, the doghouse and the V-door (1f.2)
   drill_floor: { tris: 36000, kb: 1320, draws: 28, floor: 7, areas: [[-3.4, 4.3, -6.35, 5.35]], joins: [], moves: ['rn_travel', 'rn_head', 'rn_torque', 'rn_roller1', 'rn_roller2', 'rn_roller3', 'rn_roller4', 'rn_needle1', 'rn_needle2', 'rn_needle3', 'slip1', 'slip2', 'slip3'], anchors: ['roughneck', 'roughneck_head', 'power_slips', 'slips', 'winch', 'subs'] },
 };

@@ -6,7 +6,7 @@
 // ILLUSTRATIVE (Class C).
 import * as THREE from 'three';
 
-export const EQUIPMENT = ['drill_floor', 'mud_pump', 'shale_shaker', 'drawworks', 'top_drive', 'bop_stack', 'standpipe_manifold', 'tank_fittings', 'hydrocyclones', 'centrifuge', 'pit_panel', 'shaker_panel', 'choke_manifold', 'choke_panel', 'accumulator', 'crown_block', 'pump_control', 'cone_panel', 'bowl_panel', 'driller_desk', 'pipe_panel', 'bop_cut'];
+export const EQUIPMENT = ['drill_floor', 'mud_pump', 'shale_shaker', 'drawworks', 'top_drive', 'bop_stack', 'standpipe_manifold', 'tank_fittings', 'hydrocyclones', 'centrifuge', 'pit_panel', 'shaker_panel', 'choke_manifold', 'choke_panel', 'accumulator', 'crown_block', 'pump_control', 'cone_panel', 'bowl_panel', 'driller_desk', 'pipe_panel', 'bop_cut', 'genset', 'switchboard'];
 /** Only at sea: a cabinet on the platform and what hangs in it (./carryBinding.js). */
 export const CARRIED = ['crane_station', 'crane_unit'];
 /** Only on the production platform (1h.7d): the test separator, the export pumps and the oil meters with their panels (./offshore/platform.js). */
@@ -42,6 +42,7 @@ export function createEquipment({ files, parent, prepare, compile, far, getTopDr
   const axis = new THREE.Vector3(), turn = new THREE.Quaternion();
   let active = new Set();
   let pinned = new Set();
+  let open = []; // walls taken away while a lesson looks inside
 
   /** A lamp shines by itself, each machine its own: the material of the model with a light that can be dimmed. */
   function glowOf(objs) {
@@ -102,7 +103,7 @@ export function createEquipment({ files, parent, prepare, compile, far, getTopDr
     return kinds.get(id);
   }
 
-  let since = 1;
+  let since = 1, changed = false;
   /** Chooses the machines to show. eye: camera position; budget: { count, dist }. */
   function select(eye, budget, dt) {
     since += dt;
@@ -110,9 +111,10 @@ export function createEquipment({ files, parent, prepare, compile, far, getTopDr
     since = 0;
     const lift = (p) => (p.moving ? getTopDrive().position.y : 0);
     const keys = new Set(chooseCloseups(places.map((p) => ({ key: p.key, dist: boxDistance([eye.x, eye.y, eye.z], p.bounds, lift(p)), shown: active.has(p.key), pinned: pinned.has(p.key), free: p.replaces.length === 0 })), budget));
-    if (keys.size === active.size && [...keys].every((k) => active.has(k))) return;
+    if (!changed && keys.size === active.size && [...keys].every((k) => active.has(k))) return;
+    changed = false;
     active = keys;
-    const gone = [];
+    const gone = [...open];
     for (const p of places) {
       p.group.visible = active.has(p.key);
       if (p.group.visible) gone.push(...p.replaces.filter((r) => r !== 'top_drive'));
@@ -131,6 +133,8 @@ export function createEquipment({ files, parent, prepare, compile, far, getTopDr
     stage: (id) => stageOnly.get(id) || null,
     /** Keeps machines on the screen while someone works with them, whatever the distance. */
     pin(keys) { pinned = new Set(keys); since = 1; },
+    /** Takes walls away (node groups `cover_...`), so that a lesson can look inside; an empty list puts them back. */
+    uncover(names) { open = names; changed = true; since = 1; },
     info: (id) => { const p = places.find((x) => x.id === id) || stageOnly.get(id); return p ? p.info : null; },
     stats: () => ({ loaded: kinds.size, shown: [...active] }),
   };

@@ -367,6 +367,9 @@ export function createOnshoreWorld(shell, { files, tracker }) {
     cleaning.update(machines.spin.clean > 0.5, dt, ops ? ops.running === 'solids' : false);
   }
 
+  const smokes = []; // how strongly the two generators smoke
+  /** An engine that stands gives no smoke, one with much to do gives more. */
+  const exhaust = (strong) => strong.forEach((v, i) => { if (Math.abs(v - (smokes[i] === undefined ? 1 : smokes[i])) > 0.04 || (v === 0) !== (smokes[i] === 0)) site.smoke.setSource(i, site.layout.rigExhausts[i], smokes[i] = v); });
   let blockPhase = 0;
   let hoisting = null; // block and string positions given by a lesson
   let following = false; // the view rides with the block
@@ -425,7 +428,7 @@ export function createOnshoreWorld(shell, { files, tracker }) {
         if (site.dust) site.dust.trail(i, dustAt.set(v.pos.x - 2.6 * c, v.pos.y + 0.25, v.pos.z + 2.6 * sn), clock);
       });
       site.glow.uniforms.time.value = clock;
-      if (site.smoke) { site.smoke.uniforms.time.value = clock; site.dust.uniforms.time.value = clock; }
+      if (site.smoke) { exhaust((ops && ops.engines) || machines.engines); site.smoke.uniforms.time.value = clock; site.dust.uniforms.time.value = clock; }
       site.water.update(clock);
       site.sock.update(clock);
     }
@@ -460,8 +463,8 @@ export function createOnshoreWorld(shell, { files, tracker }) {
       set(state) { opsState = state; },
       follow(on) { following = Boolean(on); },
       stop() { opsState = null; hoisting = null; following = false; if (ops) ops.stop(); if (site.company) site.company.standClear(false); shell.redrawShadows(); },
-      anchor: (moduleId, part) => (ops ? ops.anchor(moduleId, part, topDrive.position.y) : null),
-      view: (moduleId, part) => (ops ? ops.view(moduleId, part, topDrive.position.y) : null),
+      anchor: (moduleId, part, of) => (ops ? ops.anchor(moduleId, part, topDrive.position.y, of) : null),
+      view: (moduleId, part, of) => (ops ? ops.view(moduleId, part, topDrive.position.y, of) : null),
       get running() { return ops ? ops.running : null; },
     },
     /** The learner's own hands at a machine: list(module, n), press(module, n, id, 0..1), pose({ pose, hands, look, yaw } or null). */

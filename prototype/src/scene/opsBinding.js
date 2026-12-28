@@ -27,6 +27,10 @@ const AT_WELL = { pos: [1.7, 9.6, 2.3], target: [-0.4, 8.2, -0.5], w: 2.1, h: 2.
 const AT_BOARD = { pos: [12.95, 2.0, -7.3], target: [12.95, 1.5, -9.35], w: 1.75, h: 1.3 }, AT_LEVERS = { pos: [13.05, 1.75, -8.1], target: [12.98, 1.25, -9.3], w: 1.05, h: 0.6 };
 // the choke manifold: from the side of the hand choke, from the side of the remote one, and the panel on the drill floor
 const AT_FIRST = (x, w = 1.75) => ({ pos: [x, 4.2, 1.75], target: [x, 1.2, 4.2], w, h: 1.05 }), AT_LAST = (x, w = 1.75) => ({ pos: [x, 3.8, 8.35], target: [x, 1.05, 6.15], w, h: 0.95 });
+// the switch house with its front wall and the generators with their roofs taken away
+const AT_SETS = { pos: [-31.8, 1.75, 7.2], target: [-31.8, 1.68, 4.53], w: 2.34, h: 1.12 };
+const AT_MOTORS = { pos: [-27.6, 1.75, 7.2], target: [-27.6, 1.66, 4.53], w: 2.5, h: 1.0 }, AT_LIGHTS = { pos: [-29.1, 1.75, 7.0], target: [-29.1, 1.68, 4.53], w: 1.3, h: 1.0 }, AT_ROOM = { pos: [-30.6, 2.2, 9.6], target: [-30.4, 1.6, 4.5], w: 5.6, h: 2.5 };
+const AT_ENGINE = { pos: [-30.7, 6.9, 8.4], target: [-30.9, 1.45, 1.4], w: 5.2, h: 2.2 }, AT_FAN = { pos: [-31.9, 6.0, 6.6], target: [-33.6, 1.6, 1.4], w: 2.6, h: 2.2 };
 const AT_HAND = AT_FIRST(11.65), AT_FAR = AT_LAST(11.6), AT_CHOKE_PANEL = { pos: [-2.2, 8.6, 6.0], target: [-3.02, 7.96, 6.0], w: 0.62, h: 0.6 };
 export const OPS_VIEWS = {
   mudPump: {
@@ -110,6 +114,18 @@ export const OPS_VIEWS = {
       gauge_before: { at: 'choke_manifold:needle1', view: { pos: [9.55, 2.1, 3.0], target: [9.7, 1.6, 5.2], w: 1.0, h: 0.7 } }, gauge_after: { at: 'choke_manifold:needle2', view: { pos: [12.7, 2.35, 3.1], target: [13.0, 1.6, 4.9], w: 1.2, h: 0.8 } },
       flare_line: { at: [13.6, 0.75, 7.6], view: { pos: [16.2, 3.0, 8.8], target: [13.5, 0.9, 7.0], w: 2.6, h: 1.8 } }, panel: { at: 'choke_panel:before', view: AT_CHOKE_PANEL },
       ...Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => ['valve' + n, { at: 'choke_manifold:valve_' + n, view: n === 9 ? { pos: [15.6, 2.8, 6.4], target: [13.5, 1.2, 6.0], w: 1.6, h: 1.1 } : n === 6 ? AT_FAR : n === 3 ? AT_HAND : n === 4 || n === 5 ? AT_LAST(10.35) : AT_FIRST(10.3) }])),
+    },
+  },
+  // two of three generators and the cabinets in the switch house (1h.7e). places: how many of a model stand here; open: what
+  // is taken away to look inside; `_*`: the one of generator A or B; each: the same picture for each generator.
+  // begin: at the part of the first step at once. side: the lines from the engines to the drives with the needle for joining (src/ui/powerSide.js)
+  power: {
+    models: ['switchboard', 'genset'], places: { genset: 3 }, open: { walls: ['cover_switch_house'], lids: 'genset' }, side: 'power', sideTop: true, begin: true, hud: ['freq', 'needle'], view: AT_SETS,
+    parts: {
+      engine: { at: 'genset:engine', view: AT_ENGINE, each: true }, radiator: { at: 'genset:radiator', view: AT_FAN, each: true }, generator: { at: 'genset:generator', view: AT_ENGINE, each: true },
+      governor: { at: 'switchboard:governor_*', view: AT_SETS }, switch: { at: 'switchboard:switch_*', view: AT_SETS }, load_gauge: { at: 'switchboard:load_*', view: AT_SETS }, heat_gauge: { at: 'switchboard:heat_*', view: AT_SETS },
+      scope: { at: 'switchboard:scope', view: AT_SETS }, bar: { at: 'switchboard:bar', view: AT_ROOM }, freq_gauge: { at: 'switchboard:freq', view: AT_SETS }, leak_gauge: { at: 'switchboard:leak', view: AT_SETS },
+      drives: { at: 'switchboard:drives', view: AT_MOTORS }, drive_gauge: { at: 'switchboard:drive', view: AT_MOTORS }, lights: { at: 'switchboard:lights', view: AT_LIGHTS }, battery: { at: 'switchboard:battery', view: AT_ROOM },
     },
   },
   // offshore (1g.5b): the crane with its load and the people is one moving scene; src/scene/offshore/craneLesson.js

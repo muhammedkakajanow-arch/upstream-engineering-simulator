@@ -73,7 +73,15 @@ describe('committed site navigation', () => {
     expect(nearestFloor(nav, x, z, y, 1.2, 0.3)).not.toBe(null);
   });
   it('keeps the player out of solid equipment and out of the water pit', () => {
-    for (const [x, z] of [[-29, 5.1], [3, 14], [-14, 22], [38, -30], [-50, -38], [24, 35]]) expect(floorAt(nav, x, z, 0)).toBe(null);
+    for (const [x, z] of [[-29, 4.2], [-32, 1.4], [3, 14], [-14, 22], [38, -30], [-50, -38], [24, 35]]) expect(floorAt(nav, x, z, 0)).toBe(null);
+  });
+  it('lets a walker into the switch house and along the cabinets to its far end', () => {
+    const w = createWalker(-33.8, 0, 8.2, 0); // facing the door
+    for (let i = 0; i < 300 && w.z > 5.35; i++) stepWalker(w, { forward: 1, right: 0 }, nav, 1 / 30);
+    expect(w.y).toBeCloseTo(0.2, 1);
+    w.yaw = -Math.PI / 2;
+    for (let i = 0; i < 400; i++) stepWalker(w, { forward: 1, right: 0 }, nav, 1 / 30);
+    expect(w.x).toBeGreaterThan(-23.6); expect(w.x).toBeLessThan(-22.9); expect(w.y).toBeCloseTo(0.2, 1);
   });
   it('lets a walker climb from the ground to the drill floor through the open gate', () => {
     const w = createWalker(7.3, 0, -19.5, Math.PI); // facing +z
