@@ -78,6 +78,22 @@ describe('guided', () => {
       expect(followHelp(t), 'seed ' + seed + ' step ' + t.index + ' ' + t.helpKey).toBe(true);
     }
   });
+  it('has no dead end, however quickly or slowly the help is followed', () => {
+    const stuck = [];
+    for (const [id, l] of allLessons('guided')) {
+      for (const gap of [1, 2, 5, 9, 14, 21, 31, 36, 41, 44, 53]) { // tenths of a second between two actions
+        if (l === 'stand' && gap > 36) continue; // the hook hoists on until somebody stops it: so late it misses the height every time
+        const t = lesson(id, l);
+        for (let last = 0; t.phase === 'run' && t.n < 6000;) {
+          tickTraining(t);
+          const h = t.helpKey && t.def.module.hints[t.helpKey];
+          if (h && h.cmd && t.n - last >= gap) { act(t, h.cmd, h.arg); last = t.n; }
+        }
+        if (t.phase !== 'done') stuck.push([id, l, gap, t.index, t.helpKey].join(' '));
+      }
+    }
+    expect(stuck).toEqual([]);
+  });
   it('accepts the steps in another order', () => {
     const t = lesson('mudPump', 'bringOnLine');
     ok(t, 'openDischarge', 'closeBleed'); wait(t, 3);

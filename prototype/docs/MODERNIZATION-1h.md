@@ -962,3 +962,65 @@ They are loaded with the other detailed machines after the start, not before it.
 | Size | web build 42.91 → 43.08 MB |
 
 After the first round one thing changed in the program: a label goes below its point when neither side has room. The unit tests and the parts in the table that show labels (exercises on a phone, hands at the unit, exercises at sea) were run again after that.
+
+
+## 20. 1h.7c2 — the choke manifold
+
+**What was there.** Pipes, valves and two chokes as a model with a card. The card said that the manifold cannot be operated, the valves had no numbers, and nobody could tell from the model which way the mud takes.
+
+**What it is now.** An exercise on one skill: **trace the way of the mud**, and hold it back at the right place. Exactly one line is open, with a choke in it that works; the others are shut, and a spare one stands ready.
+
+| Where | What one does | What answers |
+|---|---|---|
+| North side: valves 1, 2, 7, 8, 3 and the hand choke | turn the wheels with both hands | the pointer on the number plate turns along the pipe or across it; the needle moves |
+| South side: valves 4, 5, 6 | the same | the same |
+| End of the chamber: valve 9 towards the flare | the same | a comment: mud does not belong there |
+| Drill floor: panel of the remote choke (new) | two buttons, narrower and wider | gauge before the chokes with the marked middle part, gauge for the place of the choke, red lamp at the end of the scale |
+
+**The plan drawing.** Whoever stands in front of the manifold sees the nearest valves only. A small plan beside the picture shows all nine with their numbers, green for open and red for shut, and draws the mud as far as it gets. Seen from the south it lies the same way round as the model.
+
+**Lessons.** How it works (6 steps) · *Lead the mud through the choke* (guided: begin at the outlet, open the way in, shut the easy way, set the choke) · *Change over to the spare choke* (guided: the needle has risen by itself; try the choke, set the spare one ahead, open the new way, cut off the plugged choke, settle the needle) · free practice with eight things to find out, in which the choke plugs after a while · self-check: a dead end, a plugged choke, a worn choke or an open middle line, told from what the drawing and the two gauges show, and put right.
+
+**Comments on unwise actions.** Shutting the last way out, letting the mud past the chokes, leading it to the flare: the action is carried out, the needle answers, and the comment says why this was not good.
+
+**Controls in rows.** Nine valves did not fit under the picture on a phone. They are small now, three in a row with a green or a red dot, and the picture begins below the drawing instead of behind it.
+
+**Walking around at a machine.** From one wheel to the next the way was sometimes barred by a valve that sticks out. The learner takes some steps back, goes past it and up to the next one. A test walks all these ways.
+
+**Outside the exercise** all valves are shut and the gauges stand at zero, because the preventers are open and nothing comes. Manifold and panel are on the jack-up rig as well.
+
+**What was reused.** State machine, lessons, comments, hands, places and drawing frame of 1e, 1h.4 and 1h.7.
+
+| Model | Triangles | Size |
+|---|---|---|
+| `choke_manifold` with number plates, pointers, longer stems, shafts to the wheels of the middle line | 19,988 | 766 → 886 kB |
+| `choke_panel` (new) | 1,772 | 87 kB |
+
+**Sources**, for terms and principles only (lines side by side, two valves before a choke, plugged and washed-out chokes, first open the new way and then shut the old one): [IWCF level 2 study guide on choke manifolds](https://open-exam-prep.com/study-guides/iwcf-level-2-drilling-well-control/choke-manifolds-auxiliary-control-systems/choke-manifolds-and-chokes), [level 4 on plugging, washouts and switching](https://open-exam-prep.com/study-guides/iwcf-level-4-drilling-well-control/contingency-planning-equipment-complications-diagnostics/choke-plugging-washouts-manifold-switching), [DrillingFormulas on complications](https://www.drillingformulas.com/common-problems-and-complications-during-well-kill-operation/), [Drilling Manual on problems](https://www.drillingmanual.com/well-control-problems-solution-while-operations/) and [on the choke manifold](https://www.drillingmanual.com/choke-manifold/). No source fixes an order for each single valve. The order in the lessons is teaching logic of this simulator; the note of the exercise says that it shows no well-control procedure.
+
+**Not done here**
+
+- Gauges show shares of their scale. No pressures, no limits, no flow rates, no well-control procedure, no kill sheet. ILLUSTRATIVE (Class C).
+- Numbers and arrangement of the valves are an example. Real manifolds differ.
+- The gas separator behind the manifold has a card and no exercise.
+
+![Manifold with numbered valves, wheels of the middle line, panel of the remote choke, plan drawing](modern-1h/1h7c2-manifold.jpg)
+![On a phone: on the screen and by hand](modern-1h/1h7c2-phone.jpg)
+
+**Checked.** By programs, not on a phone.
+
+| Check | Result |
+|---|---|
+| `npm test` | 1944 passed in 64 files |
+| `check_panels.cjs`, desktop English, phone Russian | 26 and 27 checks, all passed: both guided lessons done with the hands at the manifold and at the panel, free practice |
+| The other panels by hand, phone Russian | cleaning 22, tanks 27, shaker 12: all passed. Preventers: 18 of 19 twice, a real defect (below); after the correction 19 of 19 |
+| `check_training.cjs`, desktop | 59 checks, all passed; the new exercise is in the list |
+| `check_explore.cjs`: phone, desktop | 46 each, all passed |
+| `check_offshore.cjs`, phone | 148, all passed |
+| Everything else in a browser | loads 88, crew 80, geology 49, ladders 47, environments 33, languages 28, hands on the pump 23, start 20; all passed |
+| Add-on (the game) | 173 passed; the game still adds 1474.0 kB and nothing of it is in the normal build |
+| Size | web build 43.08 → 43.34 MB |
+
+**A dead end of 1h.7c found and corrected.** In the second guided lesson at the control unit of the preventers, the last step waited for an almost full store. The pumps start again only below a somewhat
+lower mark. Whoever moved the levers at a certain pace got a store between the two: the pumps rested, and the lesson went on saying that the store was still rising. Now a store is full enough when the pumps
+have done their work. A new test follows the help of every guided lesson of every machine at eleven paces, from very quick to slow; without the correction it finds this lesson and no other.

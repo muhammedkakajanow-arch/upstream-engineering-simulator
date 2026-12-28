@@ -102,7 +102,7 @@ const hints = {
 // ---- what is missing, for the guided lessons; each of them leads on from any state
 const bankHelp = (v) => (v.bank ? null : 'bankOpen');
 const pumpsHelp = (v) => bankHelp(v) || (!v.electric ? 'electricAuto' : !v.air ? 'airAuto' : null);
-const fullHelp = (v) => pumpsHelp(v) || (v.store < 0.97 ? 'storeRises' : null);
+const fullHelp = (v) => pumpsHelp(v) || (v.store < 0.9 || (v.store < 0.97 && v.pumps === 'run') ? 'storeRises' : null); // pumps that wait again have done what they can
 const leversHelp = (v) => { for (const id of ELEMENTS) { if (v[lever(id)] !== OPEN) return NAME[id] + 'Open'; if (v[id] > 0) return v.weak ? pumpsHelp(v) || 'storeRises' : 'moves'; } return null; };
 const readyHelp = (v) => pumpsHelp(v) || leversHelp(v) || (v.cover ? null : 'coverDown') || fullHelp(v);
 const offHelp = (v) => (v.electric ? 'electricOff' : v.air ? 'airOff' : null);
