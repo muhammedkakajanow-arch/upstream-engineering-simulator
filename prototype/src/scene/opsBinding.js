@@ -66,6 +66,17 @@ export const OPS_VIEWS = {
       panel: { at: 'pit_panel:flow', view: { pos: [-4.3, 4.75, 13.6], target: [-4.6, 3.7, 15.3] } },
     },
   },
+  hopper: {
+    models: ['mixing_hopper', 'hopper_panel'], view: { pos: [-29.9, 2.9, 16.0], target: [-27.3, 0.98, 13.75], w: 2.7, h: 1.9 }, side: 'hopper', sideTop: true, hud: ['pull', 'powder'],
+    parts: {
+      cone: { at: 'mixing_hopper:cone', view: { pos: [-28.9, 2.7, 14.3], target: [-27.55, 1.2, 13.65] } }, gate: { at: 'mixing_hopper:gate', view: { pos: [-28.9, 1.5, 15.1], target: [-27.6, 0.82, 14.0] } },
+      throat: { at: 'mixing_hopper:throat', view: { pos: [-29.3, 1.1, 14.9], target: [-27.4, 0.55, 13.7] } }, pump: { at: 'mixing_hopper:pump', view: { pos: [-28.6, 1.9, 11.4], target: [-26.95, 0.55, 13.3] } },
+      gauge: { at: 'hopper_panel:draught', view: { pos: [-28.3, 1.75, 15.15], target: [-27.9, 1.3, 14.2] } }, panel: { at: 'hopper_panel:start', view: { pos: [-28.3, 1.75, 15.15], target: [-27.9, 1.3, 14.2] } },
+      sacks: { at: 'mixing_hopper:sacks', view: { pos: [-28.7, 2.6, 15.0], target: [-26.9, 1.3, 13.8] } }, mask: { at: 'mixing_hopper:mask', view: { pos: [-27.6, 1.7, 15.2], target: [-26.6, 1.05, 14.2] } },
+      shaker: { at: 'mixing_hopper:shaker', view: { pos: [-29.6, 1.75, 14.2], target: [-27.95, 1.05, 13.7] } }, water: { at: 'mixing_hopper:water', view: { pos: [-29.6, 2.2, 15.1], target: [-28.0, 1.3, 14.0] } },
+      cup: { at: 'mixing_hopper:cup', view: { pos: [-27.7, 1.75, 15.45], target: [-26.35, 1.15, 15.03] } }, tank: { at: 'mixing_hopper:cup', view: { pos: [-31.5, 5.4, 9.4], target: [-24.0, 2.2, 13.8] } },
+    },
+  },
   shaker: {
     models: ['shale_shaker', 'shaker_panel'], view: { model: 'shale_shaker', wide: 1.08 },
     parts: { feed_gate: 'shale_shaker:gate', header_box: 'shale_shaker:feeder', deck: 'shale_shaker:basket', screen: 'shale_shaker:screens', pool: [0.05, 4.2, 14.2], motor: 'shale_shaker:motors', tilt: 'shale_shaker:angle', chute: 'shale_shaker:discharge', tank: [2.6, 2.95, 14.9], panel: { at: 'shaker_panel:shake', view: { pos: [-2.7, 5.0, 14.9], target: [-0.7, 3.6, 13.9] } }, rack: { at: 'shaker_panel:screens', view: { pos: [-2.7, 5.0, 14.9], target: [-0.7, 3.5, 13.7] } } },

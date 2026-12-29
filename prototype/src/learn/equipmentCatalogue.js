@@ -126,7 +126,7 @@ export const HOTSPOTS = [
   },
   {
     id: 'hs-mixing-hopper', system: 'mud', area: 'mud', priority: 3, registerCandidate: null,
-    anchor: [-27.4, 2.5, 13.6], bounds: [[-28.4, 0, 12.9], [-26.2, 2.0, 14.3]],
+    anchor: [-27.4, 2.1, 13.6], bounds: [[-28.5, 0, 12.9], [-26.1, 1.7, 14.4]],
     connects: [{ to: 'hs-mud-tanks' }, { to: 'hs-chem-store' }],
   },
   {

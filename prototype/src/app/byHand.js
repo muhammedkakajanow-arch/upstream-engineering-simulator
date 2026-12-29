@@ -51,7 +51,7 @@ export function createByHand({ scene, ambience, act, view, wanted, walking, say,
   let last = null; // the hand that worked last
   let behind = false; // the view was from behind when it was last looked after
   let drawn = null, list = [], calm = 0, eyes = null; // eyes: how the view was left when the hands were done, until the player looks somewhere
-  const grip = (id) => list.find((g) => g.id === id);
+  const grip = (id) => list.find((g) => g.id === id), full = () => Boolean(scene.ops.carries);
   const label = (point, a) => a.label || commandName(moduleById(on.module), a.cmd);
   /** The words on the button of a control with one way to go. named: two of them side by side do the same to different things. */
   const wordsOf = (point, a, v) => { const x = label(point, a); return point.named ? nameOf(point, v, false) + ': ' + x[0].toLowerCase() + x.slice(1) : x; };
@@ -78,10 +78,11 @@ export function createByHand({ scene, ambience, act, view, wanted, walking, say,
     walking();
     document.body.classList.add('by-hand');
   }
-  /** To another place of the lesson, too far off or behind too many rails to walk there for every step. */
+  /** To another place of the lesson, most of them too far off or behind too many rails to walk there for every step. */
   function hop(n) {
-    if (!on || busy(H)) return;
+    if (!on || busy(H) || full()) return;
     const { module } = on;
+    if (HANDS[module].walks) { use(HANDS[module].points.find((p) => (p.place || 0) === n).id, true); return; } // only some steps
     travel(() => {
       if (!on || on.module !== module) return;
       on.n = n;
@@ -115,7 +116,7 @@ export function createByHand({ scene, ambience, act, view, wanted, walking, say,
   /** Somebody wants to work a control: go there if need be, reach out. what: one of its actions, or none for the obvious one.
    *  Returns false when it cannot be done from here. */
   function use(id, only = false, what = null) {
-    if (!on || go || busy(H)) return false;
+    if (!on || go || busy(H) || full()) return false;
     const point = pointOf(on.module, id), g = grip(id), w = director.walker, v = view();
     if (!g || !w || !v) return false;
     if (!v.can.act && !only) { act(actionOf(point, v.controls) ? actionOf(point, v.controls).cmd : point.cmd); return false; } // the lesson says why not
@@ -136,7 +137,7 @@ export function createByHand({ scene, ambience, act, view, wanted, walking, say,
     const best = point.far || 0.5, def = HANDS[on.module], home = def.square ? homeOf(point, on.module, on.n) : null;
     if (home) {
       if (Math.hypot(w.x - home.x, w.z - home.z) > 0.12) to = [home.x, home.y, home.z];
-      if (def.apart && (point.place || 0) !== nearest()) { hop(point.place || 0); return true; }
+      if (def.apart && !def.walks && (point.place || 0) !== nearest()) { hop(point.place || 0); return true; }
       if (to && (flat(to, w) > FAR || !(legs = wayTo(scene.nav, w, to, from)))) { say(t('ui.hands.closer')); return false; }
     } else if (!(d < best + 0.16 && ahead > best - 0.1 && beside < 0.3)) {
       to = [0, 0.06, -0.06, 0.12].map((more) => standFor(g.at, from, side, best + more)).find((p) => floorAt(scene.nav, p[0], p[2], w.y) !== null);
@@ -154,16 +155,16 @@ export function createByHand({ scene, ambience, act, view, wanted, walking, say,
   }
   /** The place one works from now, or the one of a control: where, which way, how far down the eyes look. */
   const place = (point = null) => beginAt(on.module, !HANDS[on.module].apart ? on.n : point ? point.place || 0 : nearest());
-  /** The other places to go to: the next one to either side along the row. */
+  /** The other places to go to: the next one to either side along the row; from its end the next two. */
   function beside() {
     const { machines } = HANDS[on.module], row = machines.map((m, n) => ({ n, x: beginAt(on.module, n).x, name: m.name ? t(`ops.${on.module}.names.${m.name}`) : m.part ? partName(moduleById(on.module), m.part) : itemTitle(m.item) })).sort((a, b) => a.x - b.x);
     const at = row.findIndex((r) => r.n === nearest());
-    return [row[at - 1], row[at + 1]].filter(Boolean);
+    return row.slice(Math.max(0, Math.min(at - 1, row.length - 3))).slice(0, 3).filter((r) => r.n !== nearest());
   }
   const facing = (g, w) => Math.atan2(-(g.at[0] - w.x), -(g.at[2] - w.z));
 
   function drawBar() {
-    const v = view(), w = director.walker, idle = !go && !busy(H);
+    const v = view(), w = director.walker, idle = !go && !busy(H) && !full();
     if (idle && v && v.can.act) {
       offer = withinReach(list.map((g) => ({ id: g.id, at: g.at, weight: pointOf(on.module, g.id).weight })), w, { pitch: w.pitch, keep: offer[0] && offer[0].id }).filter((p) => {
         const point = pointOf(on.module, p.id), all = actionsOf(point, v.controls);
@@ -260,6 +261,7 @@ export function createByHand({ scene, ambience, act, view, wanted, walking, say,
   }
   /** The eyes follow the hands. The camera behind the player goes to the side of the working hand and looks down on it. */
   function turnView(w, g, dt, hand = go ? go.side : H.job && H.job.side) {
+    if (full()) return; // both hands carry something: the lesson leads the eyes
     const third = director.third, side = hand === 0 ? -1 : 1, narrow = innerWidth < innerHeight * 0.8, { square, bend = 1.1, turn: most = 0.6 } = HANDS[on.module], ahead = place(g.point), turn = facing(g, w), level = g.point.pitch === undefined ? ahead.pitch : g.point.pitch;
     const to = square ? ahead.yaw + Math.atan2(Math.sin(turn - ahead.yaw), Math.cos(turn - ahead.yaw)) * (narrow ? most : 0.25) : turn;
     w.yaw = turnTo(w.yaw, to + (third ? BESIDE * side : 0), dt, 2.6);
@@ -282,6 +284,6 @@ export function createByHand({ scene, ambience, act, view, wanted, walking, say,
     /** On a narrow screen a drawing belongs to the right now, for the left hand is at work or was the last. */
     get left() { return Boolean(on && HANDS[on.module].aside && last === 0 && !director.third && innerWidth < innerHeight * 0.8); },
     get spot() { return on ? HANDS[on.module].machines[HANDS[on.module].apart ? nearest() : on.n] : null; },
-    get on() { return Boolean(on); }, get busy() { return Boolean(go) || busy(H); }, get state() { return { on, held: held && held.id, go: go && go.id, phase: H.phase, id: H.job && H.job.id, offer: offer.map((p) => p.id), goal }; },
+    get on() { return Boolean(on); }, get busy() { return Boolean(go) || busy(H) || full(); }, get state() { return { on, held: held && held.id, go: go && go.id, phase: H.phase, id: H.job && H.job.id, offer: offer.map((p) => p.id), goal }; },
   };
 }

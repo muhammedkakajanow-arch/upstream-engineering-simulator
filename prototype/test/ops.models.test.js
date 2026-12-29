@@ -91,7 +91,7 @@ describe('modules', () => {
     }
   });
   it('do not show the hidden cause in the view', () => {
-    const states = { mudPump: ['fault', 'wornDischargeValve'], circulation: ['anomaly', 'losses'] };
+    const states = { mudPump: ['fault', 'wornDischargeValve'], circulation: ['anomaly', 'losses'], hopper: ['wantWeight', 0.7] };
     for (const [id, [field, value]] of Object.entries(states)) expect(v(make(id, { [field]: value })), id).toEqual(v(make(id)));
   });
 });
@@ -115,6 +115,10 @@ describe('every reason to refuse', () => {
       reliefShut: [{}, 'resetRelief'], reliefRunning: [{ relief: true, spm: 20 }, 'resetRelief'], reported: [{ reported: true }, 'report'], unknown: [{}, 'setAnomaly', 'rain'],
     },
     tanks: { already: [{}, 'openSuction1'], running: [{ pump: true }, 'startPump'], standing: [{}, 'stopPump'] },
+    hopper: {
+      already: [{}, 'waterOff'], alreadyWorn: [{ worn: true }, 'wear'], running: [{ pump: true }, 'pumpOn'], standing: [{}, 'pumpOff'], gateFull: [{ gateStep: 2 }, 'gateWider'], gateShut: [{}, 'gateNarrower'],
+      handsFull: [{ sack: 'clay', sackTime: 1 }, 'pourBarite'], coneFull: [{ barite: 0.7 }, 'pourClay'], shakesAlready: [{ shake: 1 }, 'shake'], cupBusy: [{ cup: 1 }, 'sample'],
+    },
     shaker: {
       running: [{ motor: true }, 'motorOn'], standing: [{}, 'motorOff'], feedFull: [{ feedCmd: 4 }, 'feedUp'], feedShut: [{}, 'feedDown'], tiltTop: [{ tiltCmd: 2 }, 'tiltUp'], tiltBottom: [{ tiltCmd: 0 }, 'tiltDown'],
       motorFirst: [{ amp: 0.4 }, 'fitFine'], feedFirst: [{ feedCmd: 1 }, 'fitFine'], sameScreen: [{}, 'fitCoarse'],

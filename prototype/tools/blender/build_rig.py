@@ -1533,18 +1533,24 @@ def build_pipework_detail(a):
     hx, hz = -27.6, 13.6
     F = 'far_hopper'
     for sx in (-1, 1):
-        for sz in (-1, 1):
-            beam(a, 'Paint_Grey', (hx + sx * 0.38, 0.0, hz + sz * 0.38), (hx + sx * 0.3, 1.2, hz + sz * 0.3), 0.06, node=F)
-    box(a, 'Paint_Grey', (hx, 1.2, hz), (0.72, 0.06, 0.72), node=F)
-    cyl(a, 'Paint_Grey', (hx, 1.5, hz), 0.12, 0.6, seg=20, r2=0.56, caps=False, node=F)  # hopper cone (open)
-    cyl(a, 'Paint_Grey', (hx, 1.82, hz), 0.57, 0.05, seg=20, caps=False, node=F)  # rim band
-    cyl(a, 'Grating', (hx, 1.8, hz), 0.55, 0.02, seg=20, node=F)  # bag-breaker grid over the opening
-    box(a, 'Paint_Grey', (hx + 0.9, 0.98, hz), (0.6, 0.05, 0.9), node=F)  # sack table
-    for sx in (-1, 1):
-        for sz in (-1, 1):
-            beam(a, 'Paint_Grey', (hx + 0.9 + sx * 0.25, 0.0, hz + sz * 0.4), (hx + 0.9 + sx * 0.25, 0.96, hz + sz * 0.4), 0.04, node=F)
-    pipe(a, 'Paint_Grey', [(hx, 1.2, hz), (hx, 0.75, hz), (-26.05, 0.75, hz)], 0.08, 12, node=F)
-    merge_kit(a, F, 'valve_butterfly', (hx + 0.52, 0.75, hz), (-1, 0, 0), r=0.08)  # lever points back under the hopper frame
+        for sz, ez in ((0.54, 0.43), (-0.62, -0.48)):
+            beam(a, 'Paint_Grey', (hx + sx * 0.36, 0.0, hz + sz), (hx + sx * 0.36, 1.10, hz + ez), 0.05, node=F)
+        box(a, 'Paint_Grey', (hx + sx * 0.36, 0.90, hz - 0.025), (0.05, 0.05, 0.95), node=F)
+    cyl(a, 'Paint_Grey', (hx, 0.92, hz), 0.15, 0.44, seg=20, r2=0.55, caps=False, node=F)  # hopper cone (open)
+    cyl(a, 'Paint_Grey', (hx, 1.27, hz), 0.56, 0.28, seg=20, caps=False, node=F)  # its collar
+    cyl(a, 'Grating', (hx, 1.18, hz), 0.54, 0.02, seg=20, node=F)  # grid under the opening
+    box(a, 'Paint_Grey', (-26.64, 1.26, 13.63), (0.72, 0.04, 1.06), node=F)  # sack table
+    for x in (-26.97, -26.31):
+        for z in (13.13, 14.13):
+            beam(a, 'Paint_Grey', (x, 0.0, z), (x, 1.24, z), 0.045, node=F)
+    for x in (-26.83, -26.46):
+        box(a, 'Paint_White', (x, 1.35, 13.89), (0.32, 0.13, 0.52), node=F)  # sacks
+        box(a, 'Paint_White', (x, 1.42, 13.365), (0.32, 0.27, 0.52), node=F)
+    box(a, 'Paint_Dark', (-27.985, 1.345, 14.21), (0.36, 0.32, 0.12), node=F)  # panel at the left leg
+    pipe(a, 'Paint_Blue', [(-28.33, 0.0, 14.2), (-28.33, 1.56, 14.2), (hx - 0.36, 1.56, hz + 0.22)], 0.022, 6, node=F, flanges=False)  # water
+    box(a, 'Paint_Blue', (-27.05, 0.36, 13.29), (0.98, 0.52, 0.32), node=F)  # pump and motor
+    pipe(a, 'Paint_Grey', [(-26.62, 0.62, 13.175), (-26.62, 0.79, 13.175), (hx - 0.55, 0.79, 13.175), (hx - 0.55, 0.42, hz), (hx, 0.42, hz)], 0.056, 8, node=F, flanges=False)
+    pipe(a, 'Paint_Grey', [(hx, 0.72, hz), (hx, 0.42, hz), (-26.05, 0.42, hz)], 0.08, 12, node=F, flanges=False)
 
 
 # ------------------------------------------------ power and lighting (1b.1b)

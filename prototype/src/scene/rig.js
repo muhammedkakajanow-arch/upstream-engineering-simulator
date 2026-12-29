@@ -139,7 +139,7 @@ export function createOnshoreWorld(shell, { files, tracker }) {
       rig.add(topDrive);
       equipment = createEquipment({ files, parent: rig, far: site.far, getTopDrive: () => topDrive, compile, prepare: prepareEquipment, onShown: (keys) => { shell.redrawShadows(); if (site.console) site.console.desk.group.visible = !keys.has('driller_desk#0'); } });
       grips = createHandBinding(equipment);
-      ops = createOpsView({ parent: rig, equipment, setStage, desk: () => site.console && site.console.desk });
+      ops = createOpsView({ parent: rig, equipment, setStage, desk: () => site.console && site.console.desk, crew: () => site.crew && { people: site.crew.people, company: site.company }, walker: () => (director.mode === 'walk' && !director.walker.ride ? director.walker : null), eyes: () => (director.third ? null : camera.aspect < 0.8 ? 0.02 : -0.16) });
       hoist = createHoist({ parent: rig, layout, wireMat });
       machines = createMachineDrive(equipment);
       cleaning = createSolidsAtWork(equipment, rig);
@@ -411,7 +411,7 @@ export function createOnshoreWorld(shell, { files, tracker }) {
     if (site.ready && !underground) {
       const walker = director.mode === 'walk' ? director.walker : null;
       loads.before(frameDt, walker);
-      const me = ownFigure(walker, { third: director.third, act: hands }); // one's own body is seen while the hands work
+      const me = ownFigure(walker, { third: director.third, act: (ops && ops.work) || hands }); // one's own body is seen while the hands work
       site.company.step(frameDt);
       site.traffic.step(frameDt, walker);
       site.company.settle();
@@ -467,6 +467,8 @@ export function createOnshoreWorld(shell, { files, tracker }) {
       anchor: (moduleId, part, of) => (ops ? ops.anchor(moduleId, part, topDrive.position.y, of) : null),
       view: (moduleId, part, of) => (ops ? ops.view(moduleId, part, topDrive.position.y, of) : null),
       get running() { return ops ? ops.running : null; },
+      /** Both hands are full: nothing else can be taken hold of. */
+      get carries() { return Boolean(ops && ops.work); },
     },
     /** The learner's own hands at a machine: list(module, n), press(module, n, id, 0..1), pose({ pose, hands, look, yaw } or null). */
     get hands() { return grips && { ...grips, pose(p) { hands = p; } }; },

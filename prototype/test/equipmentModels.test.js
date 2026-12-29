@@ -60,9 +60,15 @@ const MODELS = {
   crown_block: { tris: 6000, kb: 870, draws: 6, floor: 46.5, areas: [farArea(/^far_crown$/)], joins: [], moves: ['sheaves', 'fast_sheave'], anchors: ['sheaves', 'platform'] },
   // the strip along the discharge line where nobody can walk (site_nav.bin)
   standpipe_manifold: { tris: 12000, kb: 870, draws: 9, floor: 7, areas: [[-6.15, -2.75, -4.25, -2.6]], joins: [[-3.1, 7.6, -3.9], [-6.0, 7.6, -3.9]], gap: 0.2, moves: ['sp_valve_a', 'sp_valve_b', 'sp_bleed', 'needle'], anchors: ['sp_valve_a', 'sp_valve_b', 'sp_bleed', 'needle', 'standpipe'] },
-  // the tank row with the suction valves, and the corner of the mixing hopper
-  tank_fittings: { tris: 16800, kb: 870, draws: 21, floor: 0, areas: [[-26.1, 8.5, 12.4, 17.2], farArea(/^far_hopper$/)], joins: [[-17.5, 0.8, 15.72], [-5.75, 0.8, 15.72], [-26.05, 0.75, 13.6]], gap: 0.2,
-    moves: [...AGITATORS, ...TANK_VALVES, ...LEVELS], anchors: [...AGITATORS, ...TANK_VALVES, ...LEVELS, 'hopper', 'mud_gun', 'deck'] },
+  // the tank row with the suction valves
+  tank_fittings: { tris: 14200, kb: 640, draws: 21, floor: 0, areas: [[-26.1, 8.5, 12.4, 17.2]], joins: [[-17.5, 0.8, 15.72], [-5.75, 0.8, 15.72]], gap: 0.2,
+    moves: [...AGITATORS, ...TANK_VALVES, ...LEVELS], anchors: [...AGITATORS, ...TANK_VALVES, ...LEVELS, 'mud_gun', 'deck'] },
+  // at the west end of the row (1h.7g): cone, slide gate and jet, sack table, pump, water, mask, sample tap; the panel at its left leg
+  mixing_hopper: {
+    tris: 9600, kb: 390, draws: 24, floor: 0, areas: [farArea(/^far_hopper$/), [-26.48, -26.05, 14.95, 15.17]], joins: [[-26.05, 0.42, 13.6]], gap: 0.2,
+    moves: ['gate', 'gate_plate', 'shaker', 'water', 'mask', 'sack_barite', 'sack_clay', 'cup', 'shaft'], anchors: ['cone', 'gate', 'throat', 'shaker', 'sack_barite', 'sack_clay', 'sacks', 'water', 'mask', 'cup', 'pump'],
+  },
+  hopper_panel: { tris: 2100, kb: 95, draws: 12, floor: 0, areas: [farArea(/^far_hopper$/)], joins: [], moves: ['draught', 'lamp_run', 'lamp_shake', 'start', 'stop', 'shake'], anchors: ['draught', 'start', 'stop', 'shake', 'lamps'] },
   // the skid, and the outlet to the flare beside the present separator line
   // what follows the shaker (1h.7b): the cones on the end tank with their chute to the ground, the centrifuge on the far tank, a panel at each
   hydrocyclones: {
@@ -136,7 +142,7 @@ const MODELS = {
   drill_floor: { tris: 36000, kb: 1320, draws: 28, floor: 7, areas: [[-3.4, 4.3, -6.35, 5.35]], joins: [], moves: ['rn_travel', 'rn_head', 'rn_torque', 'rn_roller1', 'rn_roller2', 'rn_roller3', 'rn_roller4', 'rn_needle1', 'rn_needle2', 'rn_needle3', 'slip1', 'slip2', 'slip3'], anchors: ['roughneck', 'roughneck_head', 'power_slips', 'slips', 'winch', 'subs'] },
 };
 const NAMES = Object.keys(MODELS);
-const SMALL = ['pump_control', 'crane_unit', 'driller_desk', 'pipe_panel', 'cone_panel', 'bowl_panel', 'pit_panel', 'shaker_panel', 'choke_panel', 'separator_panel', 'pump_post', 'meter_panel', 'safety_panel', 'fire_pump_panel', 'muster_board', 'deck_panel'], TWINLESS = ['drill_floor', 'pump_control', 'crane_station', 'driller_desk', 'pipe_panel', 'cone_panel', 'bowl_panel', 'pit_panel', 'shaker_panel', 'choke_panel', 'safety_panel', 'fire_pump_panel', 'muster_board', 'helideck_gear', 'deck_panel'], ON_STAGE = ['bop_cut', 'crane_unit', 'helicopter']; // boxes one stands close to; without a simple version; not in a place of their own
+const SMALL = ['pump_control', 'crane_unit', 'driller_desk', 'pipe_panel', 'cone_panel', 'bowl_panel', 'pit_panel', 'hopper_panel', 'shaker_panel', 'choke_panel', 'separator_panel', 'pump_post', 'meter_panel', 'safety_panel', 'fire_pump_panel', 'muster_board', 'deck_panel'], TWINLESS = ['drill_floor', 'pump_control', 'crane_station', 'driller_desk', 'pipe_panel', 'cone_panel', 'bowl_panel', 'pit_panel', 'hopper_panel', 'shaker_panel', 'choke_panel', 'safety_panel', 'fire_pump_panel', 'muster_board', 'helideck_gear', 'deck_panel'], ON_STAGE = ['bop_cut', 'crane_unit', 'helicopter']; // boxes one stands close to; without a simple version; not in a place of their own
 const RIG_MATERIALS = [...readFileSync(fileURLToPath(new URL('../tools/blender/build_rig.py', import.meta.url)), 'utf8').matchAll(/^ {4}'([A-Z]\w+)': \(0x/gm)].map((m) => m[1]);
 const KEYS = ['schema', 'class', 'model', 'file', 'units', 'bounds', 'places', 'moves', 'groups', 'anchors', 'view'];
 const point = (p) => Array.isArray(p) && p.length === 3 && p.every(Number.isFinite);

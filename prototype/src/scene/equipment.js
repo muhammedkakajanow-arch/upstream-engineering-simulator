@@ -6,7 +6,7 @@
 // ILLUSTRATIVE (Class C).
 import * as THREE from 'three';
 
-export const EQUIPMENT = ['drill_floor', 'mud_pump', 'shale_shaker', 'drawworks', 'top_drive', 'bop_stack', 'standpipe_manifold', 'tank_fittings', 'hydrocyclones', 'centrifuge', 'pit_panel', 'shaker_panel', 'choke_manifold', 'choke_panel', 'accumulator', 'crown_block', 'pump_control', 'cone_panel', 'bowl_panel', 'driller_desk', 'pipe_panel', 'bop_cut', 'genset', 'switchboard'];
+export const EQUIPMENT = ['drill_floor', 'mud_pump', 'shale_shaker', 'drawworks', 'top_drive', 'bop_stack', 'standpipe_manifold', 'tank_fittings', 'mixing_hopper', 'hydrocyclones', 'centrifuge', 'pit_panel', 'hopper_panel', 'shaker_panel', 'choke_manifold', 'choke_panel', 'accumulator', 'crown_block', 'pump_control', 'cone_panel', 'bowl_panel', 'driller_desk', 'pipe_panel', 'bop_cut', 'genset', 'switchboard'];
 /** Only at sea: a cabinet on the platform and what hangs in it (./carryBinding.js). */
 export const CARRIED = ['crane_station', 'crane_unit'];
 /** Only on the production platform (1h.7d, 1h.7f): the test separator, the export pumps and the oil meters with their panels, alarm and fire water, the board of the muster area and the lifeboat, what stands beside the helideck (./offshore/platform.js). */

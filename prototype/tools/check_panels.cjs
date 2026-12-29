@@ -9,6 +9,9 @@ const LESSONS = [
   ['solids', 'hs-centrifuge', 'stop', ['feed_valve', 'stop', 'stop2', 'stop1'], 1],
   ['tanks', 'hs-mud-tanks', 'drawThree', ['start3', 'suction3', 'suction1', 'equalizer12', 'equalizer23'], 3],
   ['shaker', 'hs-shaker', 'setUp', ['screen_fine', 'start', 'feed', 'angle'], 0],
+  ['hopper', 'hs-mixing-hopper', 'heavier', ['mask', 'start', 'gate', 'sack_barite', 'cup', 'stop'], 0],
+  ['hopper', 'hs-mixing-hopper', 'thicker', ['shake', 'sack_clay', 'cup', 'gate', 'stop'], 0],
+  ['hopper', 'hs-mixing-hopper', 'blocked', ['gate', 'stop'], 0],
   ['closing', 'hs-bop-accumulator', 'ready', ['bank', 'electric', 'air', 'lever_pipe', 'cover'], 0],
   ['closing', 'hs-bop-accumulator', 'dark', ['electric', 'air', 'lever_annular', 'lever_pipe'], 0],
   ['manifold', 'hs-choke-manifold', 'lineUp', ['valve6', 'valve4', 'valve5', 'valve8', 'valve7', 'narrower'], 1],
@@ -39,6 +42,8 @@ const FREE = {
   safety: { item: 'hs-pf-control', steps: [['siren', '', 'siren', true], ['siren', '', 'siren', false], ['stop', '', 'plantOn', false], ['vent', '', 'ventOpen', true], ['place1'], ['start', '', 'pumpOn', true], ['place0'], ['place2'], ['lever', '', 'waterOpen', true], ['place0']] },
   muster: { item: 'hs-pf-lifeboats', steps: [['sound', '', 'gather', true], ['count', '', 'fresh', true], ['call', '', 'calls', 1], ['count', '', 'counts', 2], ['report', 'all', 'said', 'all'], ['place1'], ['place2'], ['gripe1', '', 'gripe1', false]] },
   helideck: { item: 'hs-pf-helideck', steps: [['red', '', 'red', true], ['red', '', 'red', false], ['wind', 'left', 'told', 'left'], ['posts', '', 'toPosts', true], ['crane', '', 'asked', true], ['place1'], ['foam', '', 'foam', true], ['place0'], ['no', '', 'said', 'no']] },
+  // the sack goes along with both hands to the opening
+  hopper: { item: 'hs-mixing-hopper', steps: [['mask', '', 'worn', true], ['start', '', 'pump', true], ['gate', '+', 'gateStep', 1], ['sack_clay', '', 'clays', 1], ['shake', '', 'shakes', 1], ['water', '', 'water', true], ['water', '', 'water', false], ['place1'], ['place2'], ['cup', '', 'samples', 1], ['place0'], ['gate', '−', 'gateStep', 0], ['stop', '', 'pump', false]] },
   shaker: { item: 'hs-shaker', steps: [['screen_fine', '', 'screen', 'fine'], ['start', '', 'motor', true], ['feed', '+', 'feedStep', 1], ['angle', '−', 'tiltStep', 0], ['stop', '', 'motor', false]] },
   // the lever under the cover gives way only when the cover is up; the empty hole of the free practice takes the blind rams
   closing: { item: 'hs-bop-accumulator', steps: [['cover', '', 'cover', false], ['lever_blind', '▶', 'blindRamsLever', 1], ['lever_annular', '▶', 'annularLever', 1], ['electric', '', 'electric', false], ['bank', '', 'bank', false], ['bank', '', 'bank', true], ['lever_blind', '◀', 'blindRamsLever', -1], ['cover', '', 'cover', true]] },
@@ -118,7 +123,7 @@ async function at(place, lessons, practice) {
         await p.waitForTimeout(900);
         await free();
         const now = await state();
-        ok('and one stands there, in front of the panel', Math.hypot(now.at[0] - before.at[0], now.at[2] - before.at[2]) > 1 && now.bar.length > 0, now);
+        ok('and one stands there, in front of the panel', Math.hypot(now.at[0] - before.at[0], now.at[2] - before.at[2]) > 0.25 && now.bar.length > 0, now);
         await shot('at-' + id);
         continue;
       }

@@ -17,7 +17,7 @@ export const laddersOf = (place, at = [0, 0, 0]) => (LADDERS[place] || []).map((
 export const TAKE = { foot: 1.15, top: 1.0, turn: 1.25 };
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 /**
- * The ladder somebody stands at: { ladder, end: 'foot' | 'top' } or null. feet: { x, y, z, yaw } (yaw 0 looks to −z).
+ * The ladder somebody stands at: { ladder, end: 'foot' | 'top', off: how far one looks past it } or null. feet: { x, y, z, yaw } (yaw 0 looks to −z).
  * Below, one looks at the rungs. Above it does not matter where one looks: whoever has come up has the way down behind.
  */
 export function ladderNear(list, feet) {
@@ -27,13 +27,16 @@ export function ladderNear(list, feet) {
       const up = end === 'top', [px, pz] = up ? ladder.land : ladder.stand, y = up ? ladder.top : ladder.foot[1];
       const d = Math.hypot(feet.x - px, feet.z - pz), dx = ladder.foot[0] - feet.x, dz = ladder.foot[2] - feet.z;
       if (Math.abs(feet.y - y) > 0.4 || d > (up ? TAKE.top : TAKE.foot) || d >= bd) continue;
-      if (!up && Math.hypot(dx, dz) > 0.35 && Math.abs(wrap(Math.atan2(-dx, -dz) - feet.yaw)) > TAKE.turn) continue;
-      best = { ladder, end };
+      const off = !up && Math.hypot(dx, dz) > 0.35 ? Math.abs(wrap(Math.atan2(-dx, -dz) - feet.yaw)) : 0;
+      if (off > TAKE.turn) continue;
+      best = { ladder, end, off };
       bd = d;
     }
   }
   return best;
 }
+/** Beside a place where the hands could work (its yaw), the one that is looked at comes first; looking at both, the ladder. */
+export const climbsRather = (near, feet, yaw) => near.off - 0.2 < Math.abs(wrap(yaw - feet.yaw));
 /** How far the gate at the head of a ladder is pushed open (0..1) by somebody who gets on or off; let go, it falls shut (../scene/rig.js). */
 export function gateOpen(ride) {
   if (!ride) return 0;

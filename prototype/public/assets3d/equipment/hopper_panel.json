@@ -1,0 +1,33 @@
+{
+ "schema": "use.equipment/1",
+ "class": "C (illustrative)",
+ "model": "Panel of the mixing hopper",
+ "file": "hopper_panel.glb",
+ "units": "m",
+ "bounds": [[-28.18, -0.001, 14.026], [-27.79, 1.531, 14.294]],
+ "places": [
+  {"offset": [0.0, 0.0, 0.0], "replaces": [], "at": [-27.98, 0.76, 14.16]}
+ ],
+ "moves": {
+  "draught": {"kind": "needle", "axis": [0.0, -0.36, -0.933], "range": [0.0, 4.7124], "rest": 0.0, "nodes": ["move_draught__Rubber"]},
+  "lamp_run": {"kind": "lamp", "axis": [0.0, 0.36, 0.933], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp_run__Button_Green"]},
+  "start": {"kind": "slide", "axis": [0.0, -0.36, -0.933], "range": [0.0, 0.009], "rest": 0.0, "nodes": ["move_start__Button_Green"]},
+  "stop": {"kind": "slide", "axis": [0.0, -0.36, -0.933], "range": [0.0, 0.009], "rest": 0.0, "nodes": ["move_stop__Paint_Red"]},
+  "shake": {"kind": "slide", "axis": [0.0, -0.36, -0.933], "range": [0.0, 0.009], "rest": 0.0, "nodes": ["move_shake__Paint_Yellow"]},
+  "lamp_shake": {"kind": "lamp", "axis": [0.0, 0.36, 0.933], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp_shake__Paint_Yellow"]}
+ },
+ "groups": {},
+ "anchors": {
+  "draught": [-28.065, 1.409, 14.265],
+  "start": [-27.94, 1.298, 14.297],
+  "stop": [-27.86, 1.298, 14.297],
+  "shake": [-28.105, 1.277, 14.305],
+  "lamps": [-27.9, 1.382, 14.264]
+ },
+ "view": {
+  "az": 0.0,
+  "el": 0.45,
+  "dist": 1.6,
+  "target": [-27.98, 0.76, 14.16]
+ }
+}

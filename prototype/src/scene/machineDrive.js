@@ -87,6 +87,7 @@ export function createMachineDrive(equipment) {
             break;
           }
           case 'shaker_panel': put('shake', moveValue(m.shake, cleans ? 0.7 : 0)); put('lamp_run', cleans ? 1 : 0); put('lamp_over', 0); put('feed', cleans ? 0 : m.feed.range[0]); put('angle', 0); break;
+          case 'mixing_hopper': put('shaft', spin.stir * 4); break; // nobody mixes now, the pump keeps the line clean
           case 'tank_fittings':
             for (const n of ['agitator1', 'agitator2a', 'agitator2b', 'agitator3a', 'agitator3b']) put(n, spin.stir);
             for (const n of ['level1', 'level2', 'level3']) put(n, moveValue(m[n], 0.5 + ((view.pitBbl || 400) - 400) / 12));
