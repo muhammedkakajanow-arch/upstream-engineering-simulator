@@ -1769,6 +1769,7 @@ Not checked: a real phone (speed, memory, heat).
 **Found and corrected on the way**
 
 - Brown pipes looked like wood from near, on every deck. Two causes: dust was mixed separately for each long face of a pipe, and the picture of the paint was drawn out along it. In the generator, dust now changes along a pipe and not from side to side, and the picture runs along the pipe and round it. The platform is built anew with it, at the same size; the other models of the sea get it when they are next built.
+- The helper did not know the "main header valve" and took the "test header valve" for a wish to be tested. Between parts whose names fit equally, the small words decide now ("before", "behind", "main"), and the full name of a part comes before the self-check.
 - The line of each well ran straight through the main header to the one for tests, with both valves in a row. Now each well has two branches with a valve of its own: below to the main header, above over it to the test header.
 
 **What was reused.** State machine, lessons, comments and assessment of 1e; hands and places of 1h.4 and 1h.7b; loader, close-ups and far shapes; frame of the drawings; rings in pipes; screens of the control room; valves, wheels, gauges and materials of the Blender generator. No new material and no new picture. One tree is stored once and stands there six times.
@@ -1789,11 +1790,19 @@ Not checked: a real phone (speed, memory, heat).
 - That the way to the test header opens before the main one shuts is general practice; no source was found for it.
 - The exercises on well, separator, pumps and compressor stand beside each other: each has its own state, and the control room shows all of them.
 
-![The first well with the panel and the manifold](modern-1h/1h7i-wells.jpg)
-![On a phone: the exercise, and by hand](modern-1h/1h7i-phone.jpg)
+![The first well with the manifold behind it, its choke, the panel](modern-1h/1h7i-wells.jpg)
+![By hand on a phone: choke, panel, after the red button](modern-1h/1h7i-phone.jpg)
 
 **Checked.** By programs with software graphics, not on a phone.
 
-@@CHECKS@@
+| What | Result |
+|---|---|
+| Unit tests | 2525 passed in 76 files |
+| The exercise on the screen | desktop: all lessons, both languages, the protection, the self-check, the way out; no failure |
+| By hand | phone in Russian: four lessons and free practice, 33 passed; desktop in English: free practice, 16 passed |
+| Sea | desktop 61 (with the exercise), phone 57 + 91 + 32, qualities low and medium 4; all passed |
+| Land and the whole | start 21, environments 33, exploring 46, exercises 72, ladders 47, doors 89, people 80, vehicles 12, helper 37; all passed |
+| Add-on (the game) | 173 tests passed; in the browser on the changed deck, parts h, k, l, m, n: 134, all passed |
+| Size | web build 53.04 → 54.72 MB, mostly the three models |
 
 Not checked: a real phone (speed, memory, heat).
