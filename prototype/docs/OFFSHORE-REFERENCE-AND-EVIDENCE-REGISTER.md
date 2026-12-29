@@ -66,6 +66,14 @@ textbook knowledge without an extract; "picture" means it is visible in the refe
 | O41 | Shutting valves and letting the pressure down limit what can feed a fire | extract | IChemE symposium series 130, paper 38 [70]; thesis in CORE [71] |
 | O42 | Fire pumps start by themselves when the pressure of the fire water falls; they are stopped by hand and are run regularly to see that they work | extract | Canadian regulations SOR/95-104 [72] and SOR/96-118 [73]; Eaton, controller manual [74]; Metron, controller manual [75]; FPA, Sprinkler pump maintenance [76] |
 | O43 | Control rooms show an overview and the alarms on large screens and on the desks | extract | ABB Review [77]; Norwegian principles for alarm systems, YA-711 [78]; CRIOP [79] |
+| O44 | After the general alarm everybody goes to an own muster place; heads are counted and compared with the list of people on board, and the result goes to the control room | extract | Identec Solutions, articles on emergency mustering [80] and on people on board [81]; Rigzone, Safety drills on offshore platforms [83] |
+| O45 | Boards with a card or tag for every name, turned over by whoever arrives, are an old and still used way of counting; the total is compared with the list | extract | Identec Solutions, The T-card system [82] |
+| O46 | Closed lifeboats are a second way off a platform, behind the helicopter; leaving is ordered and not decided by each person | extract | HSE, research report 599 [84] and guidance on evacuation, escape and rescue [85] |
+| O47 | Straps (gripes) hold a hanging boat and come off before it is lowered; the engine is started before lowering | extract | MarineGyaan [86]; OCIMF, survey of lifeboat incidents [87] |
+| O48 | A boat goes down by its own weight; a weighted hand brake holds it unless somebody holds the lever, and a motor only lifts it | extract | US rules, 46 CFR 160.115-7 [88] |
+| O49 | The motor of the winch stops by a switch near the top; people do not rely on this switch alone | extract | 46 CFR 160.115-7 [88]; US Coast Guard, safety alert [89] |
+| O50 | A lock keeps the hooks shut until the water carries the boat; boats have fallen because hooks opened early or were not understood | extract | IMO, circular 1205 [90] |
+| O51 | Drills with boats are held regularly, and not knowing the boat costs time | extract | US rules, 33 CFR 150.550 [91]; NOPSEMA, guideline A467351 [92] |
 
 Sources: [1] https://www.bsee.gov/sites/bsee.gov/files/fact-sheet/bsee/select-glossery.pdf · [2] https://glossary.slb.com/en/terms/j/jackup ·
 [3] https://petrowiki.spe.org/Jackups · [4] https://www.rigzone.com/insights/how-it-works-3/how-do-jackups-work-1145 ·
@@ -109,9 +117,16 @@ Sources: [1] https://www.bsee.gov/sites/bsee.gov/files/fact-sheet/bsee/select-gl
 [74] https://www.manualslib.com/manual/2384117/Eaton-Fd120.html?page=20 · [75] https://hubbellcdn.com/installationmanuals/METRON_FD4_Manual.pdf ·
 [76] https://www.thefpa.co.uk/advice-and-guidance/advice-and-guidance-articles/sprinkler-pump-maintenance-requirements ·
 [77] https://library.e.abb.com/public/b40421c777e63818c1256ea80046bd8c/45-49%20M856.pdf ·
-[78] https://www.sintef.no/globalassets/project/hfc/documents/ya-711-principles-for-alarm-systems-design.pdf · [79] https://www.sintef.no/globalassets/project/criop/2025.07.04-criop-new.pdf
+[78] https://www.sintef.no/globalassets/project/hfc/documents/ya-711-principles-for-alarm-systems-design.pdf · [79] https://www.sintef.no/globalassets/project/criop/2025.07.04-criop-new.pdf ·
+[80] https://www.identecsolutions.com/news/emergency-mustering-on-offshore-installations · [81] https://www.identecsolutions.com/personnel-on-board-pob-industry-knowledge-hub ·
+[82] https://www.identecsolutions.com/news/the-t-card-system-in-the-offshore-oil-and-gas-industry-old-but-gold ·
+[83] https://www.rigzone.com/insights/operational-questions-8/how-to-conduct-safety-drills-for-offshore-platforms-1087 ·
+[84] https://hse.gov.uk/research/rrhtm/rr599.htm · [85] https://www.hse.gov.uk/offshore/assets/docs/ed-evacuation-escape-rescue.pdf ·
+[86] https://marinegyaan.com/?p=2408 · [87] https://www.ocimf.org/ru/document-libary/146-lifeboat-incident-survey/file ·
+[88] https://www.law.cornell.edu/cfr/text/46/160.115-7 · [89] https://www.dco.uscg.mil/Portals/9/DCO%20Documents/5p/CG-5PC/INV/Alerts/0498.pdf ·
+[90] https://law.resource.org/pub/us/cfr/ibr/inc/imo/imo.circ.1205.2006.pdf · [91] https://www.law.cornell.edu/cfr/text/33/150.550 · [92] https://www.nopsema.gov.au/assets/Guidelines/A467351.pdf
 
-O27 to O32 were read the same way on 28 Dec 2026: extracts shown by a web search, the pages themselves could not be opened from here.
+O27 to O32 were read the same way on 28 Dec 2026: extracts shown by a web search, the pages themselves could not be opened from here. The same holds for O44 to O51 (end of December 2026).
 
 The search also showed web articles with limits for waves, motion and loads in crane work. They contradict each other and are not used: no such number appears in the application.
 
@@ -198,15 +213,24 @@ The search also showed web articles with limits for waves, motion and loads in c
   the fire pump stands behind a fire wall.
 - Invented: size and shape of the panel, pump, valve and nozzles, three detectors of each kind, the places of everything on the deck, the layout of the screens, all shares, times and the points at which something
   acts. The exercise shows a pool of burning oil, not a jet fire, and says nothing about fighting one. No emergency plan, limit or operating procedure of a real platform is shown, and the
-  exercise says so. What people do after the alarm (muster, lifeboats) is not part of it yet.
+  exercise says so. What people do after the alarm (muster, lifeboats) is the next exercise.
+
+### Muster and lifeboat (1h.7f2)
+- Supported by a statement of section 2: own muster places, counting and reporting (O44), tags that are turned over (O45), leaving by order (O46), straps off and engine on before lowering (O47), down by
+  its own weight with a brake that is held open (O48), a switch that stops the winch at the top (O49), a lock on the hooks until the boat floats (O50), drills (O51).
+- General knowledge without an opened source: nobody goes to look for others alone; loud machines drown a siren, so lights flash as well; people buckle up; away from the platform at once because of waves, legs and
+  burning oil on the water; a visitor may turn up at the wrong muster area.
+- Invented: nine names, the board with its buttons and switch, one boat for nine, size and shape of boat, arms and winch, the stair beside it, three reports, all times. The empty boat goes down and up without anybody
+  aboard, and the brake is worked from the deck or from inside with the same button. No emergency plan and no manual of a boat is shown, and the exercise says so.
 
 ## 4. Open points for a specialist
+- Review the exercise on muster and lifeboat (1h.7f2): who counts and reports, the order of straps, engine, people, door, brake and hooks, whether people buckle up before the door is shut, whether anybody stays aboard while the empty boat is hoisted, and who works the brake when everybody is inside.
 - Review the exercise on alarm and fire water (1h.7f): the order of alarm, shutdown, relief and water, whether an operator may sound the alarm on one detector and a falling pressure, and the five causes in practice.
 - Review the exercise on the export pumps (1h.7d3): order of the change from one pump to the other, the causes in the self-check, and whether two meters behind each other are a fair picture of checking a meter.
 - Review the exercise on the test separator (1h.7d): order of the first start, what the protection closes, and whether the reset of all protections with one button teaches a wrong expectation.
 - Review the vessel beside the platform and the way of the load (1g.5a), above all the side on which a vessel would lie and where a load may pass.
 - Review the texts of the seabed and of the depth reference (1g.7).
-- Confirm the passages in [1] to [79] in the full documents before anything is raised to Class B.
+- Confirm the passages in [1] to [92] in the full documents before anything is raised to Class B.
 - Review the arrangement of the jack-up rig (1g.3), above all the way of the mud from the pits in the hull to the derrick and back.
 - Review the arrangement of the platform decks (1g.4): the order wells, manifold, separators, compressors, and what stands on the side of the quarters.
 - Review the lifting exercise (1g.5b): order of the steps, words, and whether an automatic stop in line with the load teaches a wrong expectation.

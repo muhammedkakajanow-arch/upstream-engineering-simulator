@@ -33,7 +33,7 @@ const gone = { gone: true };
 const MUSTER = {
   brandt: [[21.5, 0, 6.2], 0, 'wait'], idris: [[20.4, 0, 5.2], 3.14, 'work'], ilin: [[23.3, 0, 8.3], -0.9, 'wait'], novy: [[24.2, 0, 5.0], -0.8, 'still'], ekdal: [[22.6, 0, 4.4], 0.3, 'ward'], santos: [[20.0, 0, 7.6], 1.2, 'fear'],
   tarr: [[20.1, 0, 9.9], 1.9, 'idle'], aune: [[24.6, 0, 7.2], -1.5, 'ward'], havlik: [[24.5, 0, 8.8], -2.2, 'ill'], perin: [[25.1, 0, 4.4], -0.9, 'still'], tan: [[22.4, 0, 11.6], 3.0, 'still'], moe: [[21.4, 0, 10.4], 2.8, 'idle'], falk: [[22.6, 0, 9.8], 3.3, 'wait'],
-  odell: [[21.3, 0, 8.5], 0.8, 'wait'], lund: [[22.0, 0, 7.6], -0.4, 'ill'], kool: [[22.9, 0, 6.4], -0.6, 'spent'], reis: [[19.6, 0, 6.3], 1.4, 'wait'], demir: [[23.6, 0, 10.8], -2.6, 'fear'],
+  odell: [[21.3, 0, 8.5], 0.8, 'wait'], lund: [[22.0, 0, 7.6], -0.4, 'ill'], kool: [[22.9, 0, 6.4], -0.6, 'spent'], reis: [[19.6, 0, 6.3], 1.4, 'wait'], demir: [[23.3, 0, 10.35], -2.6, 'fear'],
 };
 /** Who still waits beside the boat when the player comes: the others are on board. */
 const QUAY = { saar: [[-1.0, SEA, -13.7], -2.2], brandt: [[0.6, SEA, -14.6], -1.7], idris: [[2.0, SEA, -13.7], -1.6], vild: [[4.4, SEA, -14.6], -1.6] };

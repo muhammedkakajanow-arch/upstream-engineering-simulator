@@ -1302,3 +1302,62 @@ The browser checks ran once before and partly once more after the last correctio
 | Everything else in a browser | doors 89, crew 80, training on phone and desktop 65 each, geology 49, exploring 46, driller's desk 41, helper 37 and on foot 9, both environments 33 each on phone and desktop, languages 28, tanks 27, choke manifold 27, hands on the pump 23, electric power 22, mud cleaning 22, start-up 20, control unit of the preventers 19, shaker 12, traffic 12; all passed |
 | Add-on (the game) | 173 tests passed; it adds 1474.0 kB, nothing of it is in the normal build |
 | Size | web build 48.08 → 49.37 MB, mostly the four models |
+
+## 26. 1h.7f2 — safety at sea, part 2: muster and lifeboat
+
+**What was there.** Two closed lifeboats hung at the lower deck and could only be looked at. There was no way into them, no winch, no straps, and a green area with nothing on it. The people of the platform did not care about an alarm.
+
+**What it is now.** The other half of an alarm: what people do. The learner leads the muster area, finds out who is missing, reports it, waits for the order, and brings the lifeboat to the water.
+
+| Part | What it does | What answers |
+|---|---|---|
+| People of the platform | leave their work when the alarm sounds, walk to the muster area, each to an own place, go up the stair into the boat, or go back to work | the same people as before, with their own way of walking; they go around each other and around the learner |
+| Board with nine tags | whoever arrives turns the own tag to green; buttons for the drill alarm, for counting and for calling names; a switch with three reports and a radio | tags, lamp, siren, numbers in the panel |
+| Two straps | hold the boat until a lever takes them off | they fall away from the hull; the boat cannot leave while one is on |
+| Winch with brake and motor | the brake is held open and the boat sinks by its own weight; the motor lifts it, and a switch stops it at the top | drum, ropes, the boat itself, down to the waves and up again |
+| Boat | engine, door, hooks and rudder; it floats on the same waves that are drawn, and sails away | wake, engine sound, drawing beside the picture |
+| Stair and small platform at both boats | the way into the boat | can be walked on |
+
+**Lessons.** From the alarm to the open sea (8 steps) · *Who is missing?* · *Heads and tags do not fit* · *Try the empty boat* · *Leave the platform* (guided) · free practice in which every alarm brings something else, with eight things to find out · two self-checks: what the count says (one of four causes), and leaving with nobody left behind.
+
+**By hand.** Board, both straps, brake and motor of the winch: eight controls at four places. The lessons in which the learner sits in the boat are worked with the buttons on the screen.
+
+**Found and corrected on the way, for all exercises**
+
+- The first step of every exercise measured the free part of the screen before the panel had its text. On a phone the camera stood less than half as far away as it should. All first steps of land and sea were looked at again on a phone.
+- In *Pipe connection* a beam of the derrick stood in front of the elevator at the height where the lesson begins, and others passed by on the way up. The camera now looks in through the open front of the derrick.
+- Labels: a long one below its dot no longer leaves the screen, texts keep clear of the microphone button, and their width is measured only when they can be seen, so two texts no longer run into each other.
+
+**What was reused.** State machine, lessons, comments and assessment of 1e; people, walking and traffic of 1h.1 and 1h.5; hands and places of 1h.4; waves, drawings, machine sounds, equipment loader with far shapes, board parts of the Blender generator.
+
+| Model | Triangles | Size |
+|---|---|---|
+| `muster_board` (new) | 3,080 | 187 kB |
+| `boat_station` (new: boat, arms, ropes, straps, winch) | 14,791 | 617 kB |
+| `platform_main` (stairs and small platforms at both boats) | | 3,891 → 3,958 kB |
+
+**Sources**, for terms and principles only: statements O44 to O51 of `OFFSHORE-REFERENCE-AND-EVIDENCE-REGISTER.md`. They rest on extracts shown by a web search; the pages were not opened.
+
+**Not done here**
+
+- The helideck has no exercise yet: it became an item of its own, 1h.7f3.
+- One of the two boats works. Inside it there is no room to look around in, and people are not seen once they have gone in.
+- The alarm of the exercise on fire water (1h.7f) does not call the people; each exercise has its own alarm.
+- Nine names, one boat, and everything goes much faster than on a platform. No emergency plan and no manual of a boat. ILLUSTRATIVE (Class C).
+- The optional game shares this platform: in its third chapter one person now stands a metre from the old place, because the stair is there. Story, saves and modes are unchanged.
+
+**Cost.** The people are those who were there before; board and boat are one set of parts each. With the tier `medium`: the muster area with everybody coming 169 draw calls and 317 k triangles on a desktop, 166 and 286 k on a phone's picture; the board close up 131 and 247 k.
+
+![The muster area, the board and the boat on its way](modern-1h/1h7f2-muster.jpg)
+![On a phone: the exercise, and the board and the winch by hand](modern-1h/1h7f2-phone.jpg)
+
+**Checked.** By programs with software graphics, not on a phone.
+
+| Check | Result |
+|---|---|
+| `npm test` | 2252 passed in 69 files |
+| `check_panels.cjs`, muster | phone English and Russian 21, desktop English all passed: the count with one missing and the empty boat worked with the hands only, free practice at three of the four places |
+| `check_offshore.cjs` | muster 17 (phone, desktop), alarm and fire water 18, export pumps 18, lifting 21, places 13, platform on foot 11 (phone), separator 21 (desktop); all passed |
+| Everything else in a browser | doors 89 and on the platform 30, crew 80, training on phone and desktop 65 each, geology 49, exploring 46, driller's desk 41, both environments 33 each on phone and desktop, languages 28, tanks 27, choke manifold 27, alarm panel by hand 24, hands on the pump 23, electric power 22, mud cleaning 22, start-up 20, control unit of the preventers 19, shaker 12, traffic 12, helper at sea 8 and on foot 9, carrying 6; all passed |
+| Add-on (the game) | 173 tests passed, its third chapter played through in a browser (36 checks); it adds 1474.0 kB, nothing of it is in the normal build |
+| Size | web build 49.37 → 50.34 MB, mostly the two models |
