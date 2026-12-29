@@ -1,0 +1,177 @@
+# OUTBREAK graphics through Blender: the real game is captured in a headless browser, Blender improves and renders
+# it, and the result is an artifact. Scripts only: no AI service is called, nothing of the game is changed and
+# nothing is committed. To run it again: open a finished run and choose «Re-run all jobs».
+name: OUTBREAK Blender graphics
+
+on:
+  pull_request:
+    paths:
+      - 'prototype/dlc/outbreak/tools/graphics/**'
+      - 'prototype/dlc/outbreak/world/**'
+      - 'prototype/dlc/outbreak/place/**'
+      - 'prototype/dlc/outbreak/content/**'
+      - 'prototype/dlc/outbreak/people/**'
+      - '.github/workflows/outbreak-blender-graphics.yml'
+  workflow_dispatch: # offered by GitHub once this file is also on the default branch
+
+permissions:
+  contents: read
+
+concurrency:
+  group: outbreak-blender-graphics-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  TOOLS: dlc/outbreak/tools/graphics
+  BLENDER_SERIES: '4.5'
+  BLENDER_VERSION: '4.5.3'
+  BLENDER_SHA256: 975c58fcb244273838534bba771e64ad87739216b0f9b39a888531a49a72d845
+  PLAYWRIGHT_VERSION: '1.63.0'
+  PILLOW_VERSION: '11.3.0'
+  SAMPLES: '32'
+  SCALE: '0.8' # of 1280x960
+
+jobs:
+  capture:
+    name: Capture the real scene and the reference pictures
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    defaults:
+      run:
+        working-directory: prototype
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: prototype/package-lock.json
+      - run: npm ci
+      - name: OUTBREAK tests
+        run: npm run test:outbreak
+      - name: The standard edition holds nothing of the game
+        run: node tools/check_editions.mjs
+      - name: Build the edition with the game
+        run: npm run build:outbreak
+      - name: Browser for the capture
+        run: |
+          npm install --no-save "playwright@${PLAYWRIGHT_VERSION}"
+          npx playwright install --with-deps chromium
+      - name: Capture every way to play
+        run: node "$TOOLS/capture.cjs" "$RUNNER_TEMP/capture"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: outbreak-capture
+          path: ${{ runner.temp }}/capture
+          retention-days: 7
+          if-no-files-found: error
+
+  blender:
+    name: Blender · ${{ matrix.way }}
+    needs: capture
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        way: [investigation, below, signal, survival]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: outbreak-capture
+          path: ${{ runner.temp }}/capture
+      - name: Libraries Blender needs
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libgl1 libegl1 libsm6 libxi6 libxkbcommon0 libxrender1 libxfixes3 libxxf86vm1
+      - uses: actions/cache@v4
+        id: blender
+        with:
+          path: ~/blender.tar.xz
+          key: blender-${{ env.BLENDER_VERSION }}-${{ env.BLENDER_SHA256 }}
+      - name: Install Blender (public mirrors, checked against a fixed SHA-256)
+        run: |
+          file="blender-${BLENDER_VERSION}-linux-x64.tar.xz"
+          if [ ! -f ~/blender.tar.xz ]; then
+            for mirror in https://mirrors.ocf.berkeley.edu/blender/release https://mirror.clarkson.edu/blender/release https://ftp.nluug.nl/pub/graphics/blender/release; do
+              curl -fsSL --retry 3 -o ~/blender.tar.xz "$mirror/Blender${BLENDER_SERIES}/$file" && break
+              rm -f ~/blender.tar.xz
+            done
+          fi
+          echo "${BLENDER_SHA256}  $HOME/blender.tar.xz" | sha256sum -c -
+          mkdir -p ~/blender && tar -xJf ~/blender.tar.xz -C ~/blender --strip-components=1
+          ~/blender/blender --version
+      - name: Improve, export, check and render
+        run: |
+          ~/blender/blender -b --factory-startup --python-exit-code 1 -P "prototype/$TOOLS/process.py" -- \
+            "$RUNNER_TEMP/capture" "$RUNNER_TEMP/out" "${{ matrix.way }}" > blender.log 2>&1 \
+            || { tail -n 60 blender.log; exit 1; }
+          grep -E "^(rendered|checked|totals)" blender.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: outbreak-blender-${{ matrix.way }}
+          path: |
+            ${{ runner.temp }}/out/GLB
+            ${{ runner.temp }}/out/BLENDER_PROJECT
+            ${{ runner.temp }}/out/work/renders
+            ${{ runner.temp }}/out/work/reports
+          retention-days: 7
+
+  results:
+    name: Comparisons, manifests, checks and the result package
+    needs: [capture, blender]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: prototype/package-lock.json
+      - run: npm ci
+        working-directory: prototype
+      - uses: actions/download-artifact@v4
+        with:
+          name: outbreak-capture
+          path: ${{ runner.temp }}/capture
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: outbreak-blender-*
+          path: ${{ runner.temp }}/processed
+      - name: Rooms as the source lists them
+        working-directory: prototype
+        run: npx vite-node "$TOOLS/source_rooms.mjs" "$RUNNER_TEMP/source_rooms.json"
+      - name: Put the result together and check it
+        id: assemble
+        run: |
+          python3 -m pip install --quiet "pillow==${PILLOW_VERSION}"
+          python3 "prototype/$TOOLS/assemble.py" "$RUNNER_TEMP/capture" "$RUNNER_TEMP/processed" \
+            "$RUNNER_TEMP/OUTBREAK_BLENDER_RESULTS" "$RUNNER_TEMP/source_rooms.json" | tee "$RUNNER_TEMP/summary.md"
+        shell: bash
+      - name: Summary of the run
+        if: always()
+        run: cat "$RUNNER_TEMP/summary.md" >> "$GITHUB_STEP_SUMMARY" || true
+      - name: Complete result (GitHub hands it out as one ZIP)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: OUTBREAK_BLENDER_RESULTS
+          path: ${{ runner.temp }}/OUTBREAK_BLENDER_RESULTS
+          retention-days: 30
+          if-no-files-found: error
+      - name: Small package for a phone
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: OUTBREAK_PHONE_PREVIEWS
+          path: |
+            ${{ runner.temp }}/OUTBREAK_BLENDER_RESULTS/README_RESULTS.md
+            ${{ runner.temp }}/OUTBREAK_BLENDER_RESULTS/CONTACT_SHEET
+            ${{ runner.temp }}/OUTBREAK_BLENDER_RESULTS/BEFORE_AFTER
+          retention-days: 30
