@@ -1,0 +1,31 @@
+{
+ "schema": "use.equipment/1",
+ "class": "C (illustrative)",
+ "model": "Panel of the fire pump",
+ "file": "fire_pump_panel.glb",
+ "units": "m",
+ "bounds": [[9.155, 0.0, 3.36], [9.745, 1.412, 3.861]],
+ "places": [
+  {"offset": [0.0, 0.0, 0.0], "replaces": [], "at": [9.45, 0.71, 3.61]}
+ ],
+ "moves": {
+  "ring": {"kind": "needle", "axis": [0.0, -0.4512, 0.8924], "range": [0.0, 4.7124], "rest": 0.0, "nodes": ["move_ring__Rubber"]},
+  "lamp_run": {"kind": "lamp", "axis": [0.0, 0.4512, -0.8924], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp_run__Button_Green"]},
+  "lamp_call": {"kind": "lamp", "axis": [0.0, 0.4512, -0.8924], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp_call__Paint_Yellow"]},
+  "start": {"kind": "slide", "axis": [0.0, -0.4512, 0.8924], "range": [0.0, 0.009], "rest": 0.0, "nodes": ["move_start__Button_Green"]},
+  "stop": {"kind": "slide", "axis": [0.0, -0.4512, 0.8924], "range": [0.0, 0.009], "rest": 0.0, "nodes": ["move_stop__Paint_Red"]}
+ },
+ "groups": {},
+ "anchors": {
+  "ring": [9.58, 1.254, 3.451],
+  "start": [9.45, 1.08, 3.363],
+  "stop": [9.29, 1.08, 3.363],
+  "lamps": [9.33, 1.294, 3.472]
+ },
+ "view": {
+  "az": 3.141592653589793,
+  "el": 0.4,
+  "dist": 1.8,
+  "target": [9.45, 0.71, 3.61]
+ }
+}

@@ -8,6 +8,7 @@ import { LOADS, MARKS, HEIGHTS, EDGE } from '../src/ops/modules/crane.js';
 import { PLACE, STANDING, TARGETS, WAYS, hullOf, legsOf, metersOf } from '../src/ops/modules/jackup.js';
 import { LOCALES } from '../src/i18n/locales/index.js';
 import { EMPTY, STANDS } from '../src/ops/modules/export.js';
+import { BURNING } from '../src/ops/modules/safety.js';
 import { seededRng } from '../src/learn/rng.js';
 
 const make = (id, over) => createMachine(moduleById(id).machine, over);
@@ -62,7 +63,7 @@ describe('modules', () => {
     const items = MODULES.flatMap((m) => m.items), offshore = [contentOf('offshore'), ...Object.values(contentOf('offshore').stations)].flatMap((s) => s.hotspots || []);
     for (const [environment, list] of [['onshore', HOTSPOTS], ['offshore', offshore]]) for (const m of modulesOf(environment)) for (const id of m.items) expect(list.some((h) => h.id === id), id).toBe(true);
     expect(modulesOf('onshore').length + modulesOf('offshore').length).toBe(MODULES.length);
-    expect(modulesOf('offshore').map((m) => m.id)).toEqual(['jackup', 'crane', 'separator', 'export']);
+    expect(modulesOf('offshore').map((m) => m.id)).toEqual(['jackup', 'crane', 'separator', 'export', 'safety']);
     expect(new Set(items).size).toBe(items.length);
     expect(moduleFor('hs-mud-pump-2').id).toBe('mudPump');
     expect(moduleFor('hs-bop-accumulator').id).toBe('closing');
@@ -137,6 +138,10 @@ describe('every reason to refuse', () => {
     export: {
       already: [{}, 'startA'], unknown: [{}, 'setMeter', 'third'], widest: [{}, 'widerA'], alreadyShut: [{}, 'narrowerB'], suctionShut: [{ B: EMPTY }, 'startB'], ventOpen: [{ B: { ...STANDS, ventCmd: 1, vent: 1 } }, 'startB'], underPressure: [{}, 'openVentA'],
       turnsBack: [{ fault: 'check', B: { ...STANDS, out: 3, outAt: 3, wide: 1, turn: -0.4 } }, 'startB'], tooHot: [{ B: { ...STANDS, heat: 0.95 } }, 'startB'],
+    },
+    safety: {
+      already: [{}, 'sirenOff'], nothingRings: [{}, 'quiet'], stillDanger: [{ ...BURNING, siren: 1 }, 'sirenOff'], plantRuns: [{}, 'openVent'], stillBurns: [{ ...BURNING, water: 1 }, 'shutWater'], waterFlows: [{ run: 1, speed: 1, water: 1, waterAt: 1 }, 'stopPump'],
+      nothingKept: [{}, 'reset'], stillAlarmed: [{ latched: 1, hole: 1, gas: 0.8 }, 'reset'], sirenFirst: [{ latched: 2, siren: 1 }, 'reset'],
     },
     manifold: { already: [{}, 'open4'], narrowest: [{ handStep: 0 }, 'handNarrower'], widest: [{ farStep: 4 }, 'farWider'] },
     crane: {

@@ -298,7 +298,8 @@
    "manifold": "The three lines from above with the numbers of their valves: green is open, red is shut. Tap to change the size.",
    "separator": "The separator cut lengthwise: water, oil and gas, the three valves and the pressure. Tap to change the size.",
    "pumps": "Both pumps cut open with their valves, and the two meters behind them. Tap to change the size.",
-   "power": "The lines from the two generators over the busbar to the pumps, the top drive and the lights, with the needle for joining. Tap to change the size."
+   "power": "The lines from the two generators over the busbar to the pumps, the top drive and the lights, with the needle for joining. Tap to change the size.",
+   "safety": "The detectors, the oil pump with its pipes, the nozzles, the ring of fire water and the fire pump in one drawing. Tap to change the size."
   },
   "how": "How do you want to work?",
   "onScreen": "With buttons on the screen",

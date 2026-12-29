@@ -121,6 +121,14 @@ const CABINETS = [
   { ...KNOB, id: 'pumps', move: 'pumps', side: 1, control: 'pumps', place: 1 },
   { ...KNOB, id: 'top', move: 'top', side: 1, control: 'top', named: true, place: 1, stand: [-26.95, 0.2, DOORS_Z] },
 ].map((p) => ({ ...p, model: 'switchboard' }));
+/** Alarm and fire water (1h.7f): the panel on the wall of the control room, the panel of the fire pump and the lever of the water valve, both one deck lower.
+ *  The panel stands upright: its two switches are turned from the front like those of the switch house. */
+const SAFETY = [
+  ...[['quiet', 0, 0.017], ['siren', 0, 0.017], ['stop', 0, 0.034], ['reset', 1, 0.017]].map(([id, side, deep]) => ({ id, move: id, how: 'press', deep, side, control: id, named: id !== 'stop', model: 'safety_panel', place: 0 })),
+  ...['vent', 'water'].map((id) => ({ id, move: id, how: 'lever', tip: [0.034, 0, 0], bar: [0, 1, 0], side: 1, control: id, named: true, model: 'safety_panel', place: 0 })),
+  { id: 'start', move: 'start', how: 'press', deep: 0.017, side: 0, cmd: 'startPump', named: true, model: 'fire_pump_panel', place: 1 }, { id: 'end', move: 'stop', how: 'press', deep: 0.017, side: 1, cmd: 'stopPump', model: 'fire_pump_panel', place: 1 },
+  { id: 'lever', move: 'valve', how: 'lever', tip: [0, 0.24, 0], bar: [0, 1, 0], side: 0, control: 'water', named: true, model: 'deluge', place: 2 },
+];
 export const HANDS = {
   mudPump: {
     /** One place for every machine of this kind, by the number of the machine: where one begins to work. */
@@ -179,6 +187,11 @@ export const HANDS = {
     environment: 'offshore', narrow: 0.12, bend: 0.4, turn: 0.95, aside: true, apart: true, begin: { at: [-72.25, 0, 3.75], yaw: 0, pitch: -0.5 }, near: 1.8, from: [0, 0, 1], square: true,
     machines: [{ item: 'hs-pf-export-pumps', offset: [0, 0, 0], name: 'runA' }, { item: 'hs-pf-export-pumps', offset: [0, 0, -2.7], name: 'runB' }, { item: 'hs-pf-metering', at: [-79.52, 0, -0.74], pitch: -0.72, part: 'selector' }],
     points: EXPORT,
+  },
+  safety: {
+    environment: 'offshore', narrow: 0.12, bend: 0.4, turn: 0.95, aside: true, apart: true, begin: { at: [-62.36, 7, -1.42], yaw: Math.PI / 2, pitch: -0.34 }, near: 1.8, from: [1, 0, 0], square: true,
+    machines: [{ item: 'hs-pf-control', offset: [0, 0, 0], part: 'panel' }, { item: 'hs-pf-fire-pump', at: [-60.62, 0, 11.83], yaw: Math.PI, pitch: -0.72, from: [0, 0, -1], part: 'pump_panel' }, { item: 'hs-pf-fire-pump', at: [-67.4, 0, 10.6], yaw: Math.PI, pitch: -0.5, from: [0, 0, -1], part: 'water_valve' }],
+    points: SAFETY,
   },
   power: {
     begin: { at: [-31.8, 0.2, 5.2], yaw: 0, pitch: -0.3 }, near: 1.7, from: [0, 0, 1], square: true, apart: true, aside: true, turn: 0.95,

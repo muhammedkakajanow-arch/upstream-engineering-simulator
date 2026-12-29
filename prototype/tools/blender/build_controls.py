@@ -955,6 +955,95 @@ def switchboard():
     return a, {'az': 0.0, 'el': 0.12, 'dist': 6.0}, {}, {}
 
 
+CLOUD = [(-0.016, -0.007), (0.015, -0.007), (0.019, -0.001), (0.014, 0.005), (0.008, 0.005), (0.003, 0.011), (-0.005, 0.010), (-0.009, 0.004), (-0.016, 0.004), (-0.020, -0.002)]
+FIRE = [(-0.004, -0.013), (0.005, -0.013), (0.011, -0.006), (0.010, 0.001), (0.006, 0.005), (0.004, 0.000), (0.001, 0.015), (-0.006, 0.005), (-0.010, -0.002), (-0.009, -0.008)]
+HORN = [(-0.016, -0.005), (-0.008, -0.005), (0.006, -0.013), (0.006, 0.013), (-0.008, 0.005), (-0.016, 0.005)]
+
+
+def safety_panel():
+    """On the wall of the control room of the production platform (counted like the platform): lamps of the detectors around the
+    export pumps, pressure in their pipes, fire water, warmth; buttons for the buzzer, the siren, the shutdown and the reset,
+    switches of the relief valve and of the water."""
+    a = Equip(origin=(7.035, 7.0, -10.45), floor=7.0)
+    b = board(a, (0.0, 1.42, 0.0), (1, 0, 0), 1.30, 0.80)
+    GAS, FLAME, DIAL, LAMPS, LOW = 0.285, 0.165, 0.215, -0.055, -0.175
+    for k in range(3):  # one column per place of the detectors: strokes, a lamp for gas, a lamp for fire
+        u = -0.42 + 0.15 * k
+        b.lamp(f'lamp_gas{k + 1}', YELLOW, u, GAS, 0.018)
+        b.lamp(f'lamp_flame{k + 1}', RED, u, FLAME, 0.018)
+        for q in range(k + 1):
+            b.mark(STROKE, u + 0.013 * (q - k / 2), 0.088)
+        b.mark([(-0.058, 0.001), (0.058, 0.001), (0.058, -0.001), (-0.058, -0.001)], u, 0.225, mat=GREY)
+    b.mark(CLOUD, -0.555, GAS, 1.4)
+    b.mark(FIRE, -0.555, FLAME, 1.5)
+    for name, u in (('pressure', 0.06), ('ring', 0.27), ('heat', 0.48)):
+        b.gauge(name, u, DIAL, 0.080, (0.58, 0.96) if name == 'heat' else None)
+    # pressure: a pipe; fire water: a drop; warmth: a thermometer
+    for v in (-0.006, 0.006):
+        b.mark([(-0.024, -0.0016), (0.024, -0.0016), (0.024, 0.0016), (-0.024, 0.0016)], 0.06, 0.098 + v)
+    b.mark(DROP, 0.27, 0.098, 1.2, BLUE)
+    b.mark([(-0.003, 0.0), (0.003, 0.0), (0.003, 0.024), (-0.003, 0.024)], 0.48, 0.092)
+    b.mark([(x * 0.6, y * 0.6) for x, y in RING], 0.48, 0.088)
+    b.lamp('lamp_pump', GREEN, 0.375, 0.098, 0.013)
+    # below: lamp, button or switch, and what it is for
+    at = {'quiet': -0.545, 'siren': -0.375, 'stop': -0.165, 'vent': 0.055, 'water': 0.265, 'reset': 0.505}
+    for name, lamp, mat in (('quiet', 'lamp_buzzer', YELLOW), ('siren', 'lamp_siren', RED), ('stop', 'lamp_stop', RED), ('vent', 'lamp_vent', YELLOW), ('water', 'lamp_water', BLUE), ('reset', 'lamp_reset', RED)):
+        b.lamp(lamp, mat, at[name], LAMPS, 0.013)
+    b.push('quiet', GREY, at['quiet'], LOW, 0.024)
+    b.push('siren', YELLOW, at['siren'], LOW, 0.024)
+    b.mark([(-0.075, -0.075), (0.075, -0.075), (0.075, 0.075), (-0.075, 0.075)], at['stop'], LOW, mat=YELLOW)
+    b.push('stop', RED, at['stop'], LOW, 0.042, True)
+    b.push('reset', BLUE, at['reset'], LOW, 0.024)
+    for name in ('vent', 'water'):
+        b.knob(name, at[name], LOW, 0.034, (-PI / 4, PI / 4), 2)
+    SIGN = LOW - 0.112
+    b.mark(HORN, at['quiet'], SIGN, 1.1)
+    line_sign(b, [(-0.022, -0.020), (0.022, 0.020)], at['quiet'], SIGN)
+    b.mark(HORN, at['siren'] - 0.006, SIGN, 1.1)
+    for r in (0.018, 0.026):
+        line_sign(b, [(math.cos(t) * r, math.sin(t) * r) for t in (-0.6, -0.2, 0.2, 0.6)], at['siren'], SIGN)
+    b.mark(FIRE, at['vent'], SIGN + 0.012, 0.9)  # to the flare
+    line_sign(b, [(0.0, -0.026), (0.0, 0.0)], at['vent'], SIGN)
+    line_sign(b, [(-0.008, -0.026), (0.008, -0.026)], at['vent'], SIGN)
+    for x in (-0.016, 0.0, 0.016):  # water falls from a nozzle
+        b.mark(DROP, at['water'] + x, SIGN - 0.004 - 0.008 * (x == 0.0), 0.62, BLUE)
+    line_sign(b, [(-0.020, 0.018), (0.020, 0.018)], at['water'], SIGN)
+    b.mark([(math.cos(t) * r, math.sin(t) * r) for r, ts in ((0.015, [0.4 + 0.5 * k for k in range(11)]), (0.009, [5.4 - 0.5 * k for k in range(11)])) for t in ts], at['reset'], SIGN)
+    for z in (-0.24, 0.0, 0.24):  # cables up the wall
+        pipe(a, RUBBER, [(-0.045, 1.80, z), (-0.045, 3.38, z)], 0.014, 7)
+    for y in (2.3, 3.0):
+        block(a, GREY, (-0.045, y, 0.0), (0.03, 0.03, 0.62), 0.002)
+    a.anchors = {n: tuple(b.on(u, v, 0.05)) for n, u, v in (('lamps', -0.27, GAS), ('flames', -0.27, FLAME), ('pressure', 0.06, DIAL), ('ring', 0.27, DIAL), ('heat', 0.48, DIAL), *((k, u, LOW) for k, u in at.items()))}
+    return a, {'az': PI / 2, 'el': 0.15, 'dist': 2.2}, {}, {}
+
+
+def fire_pump_panel():
+    """At the skid of the fire pump (counted like the platform): start, stop, pressure of the fire water, lamps for running and
+    for a start that the pressure has asked for."""
+    a = Equip(origin=(9.45, 0.0, 3.46), floor=0.0)
+    b = board(a, (0.0, 1.16, 0.0), (0, 0.45, -0.89), 0.56, 0.46)
+    b.gauge('ring', -0.13, 0.080, 0.088)
+    b.mark(DROP, -0.13, -0.045, 1.1, BLUE)
+    for name, u, mat in (('lamp_run', 0.06, GREEN), ('lamp_call', 0.18, YELLOW)):
+        b.lamp(name, mat, u, 0.125, 0.015)
+    b.mark([(-0.006, -0.012), (0.010, 0.0), (-0.006, 0.012)], 0.06, 0.082)
+    b.mark(DROP, 0.174, 0.082, 0.8, BLUE)  # less pressure: the pump is called
+    line_sign(b, [(0.012, 0.012), (0.012, -0.012)], 0.18, 0.082)
+    line_sign(b, [(0.006, -0.005), (0.012, -0.012), (0.018, -0.005)], 0.18, 0.082)
+    b.push('start', GREEN, 0.0, -0.115, 0.026)
+    b.push('stop', RED, 0.16, -0.115, 0.034, True)
+    b.mark(STROKE, 0.0, -0.062)
+    b.mark(RING, 0.16, -0.056, 0.8)
+    b.mark([(x * 0.48, y * 0.48) for x, y in RING], 0.16, -0.056, mat=RUBBER)
+    for x in (-0.2, 0.2):
+        bar(a, GREY, (x, 0.0, 0.06), (x, 1.10, 0.06), 0.028, seg=10)
+        block(a, GREY, (x, 0.006, 0.06), (0.16, 0.012, 0.18), 0.003)
+    for x in (-0.04, 0.04):
+        pipe(a, RUBBER, [(x, 1.02, 0.07), (x, 0.70, 0.12), (x, 0.26, 0.12), (x, 0.24, 0.40)], 0.012, 7, 0.08, 3)
+    a.anchors = {n: tuple(b.on(u, v, 0.05)) for n, u, v in (('ring', -0.13, 0.08), ('start', 0.0, -0.115), ('stop', 0.16, -0.115), ('lamps', 0.12, 0.125))}
+    return a, {'az': PI, 'el': 0.4, 'dist': 1.8}, {}, {}
+
+
 MODELS = {
     'switchboard': (switchboard, 'Cabinets with the switchgear and the drives'),
     'pump_control': (pump_control, 'Local control station of a mud pump'),
@@ -970,6 +1059,8 @@ MODELS = {
     'separator_panel': (separator_panel, 'Panel of the test separator'),
     'pump_post': (pump_post, 'Post beside an export pump: start, stop, warmth, shaking'),
     'meter_panel': (meter_panel, 'Panel of the oil meters'),
+    'safety_panel': (safety_panel, 'Panel for alarm, shutdown and fire water in the control room'),
+    'fire_pump_panel': (fire_pump_panel, 'Panel of the fire pump'),
 }
 
 
