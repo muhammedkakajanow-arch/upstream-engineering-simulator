@@ -138,6 +138,10 @@ describe('guided', () => {
       ['compressor', 'start', ['oilOn', 3], 'start', 'startNotOpen'], ['compressor', 'after', ['ack', 'openDrain', 9, 'shutDrain', 1, 'reset'], 'start', 'startAgainstOpen'], ['compressor', 'start', [], 'openOutlet', 'openBeforeStart'], ['compressor', 'stop', ['backMore', 2], 'backLess', null],
       ['compressor', 'stop', [], 'stop', 'stopLoaded'], ['compressor', 'stop', ['backMore'], 'shutOutlet', 'noWayOn'], ['compressor', 'stop', [], 'shutInlet', 'inletWhileTurns'], ['compressor', 'stop', [], 'oilOff', 'oilWhileTurns'],
       ['compressor', 'stop', ['backMore', 'backMore', 'backMore', 2, 'shutOutlet', 3], 'backLess', 'tooLittle'], ['compressor', 'after', ['ack', 'openDrain', 8], 'shutDrain', null], ['compressor', 'after', ['ack', 'openDrain', 8, 'shutDrain', 1], 'openDrain', 'drainForNothing'],
+      ['wells', 'start', ['pumpOn', 4, 'openDeep', 3, 'openMaster', 3], 'openWing', 'noWay'], ['wells', 'start', ['pumpOn', 4, 'openMain', 2, 'chokeWider', 'chokeWider', 1], 'openWing', 'tooWide'], ['wells', 'start', ['pumpOn', 4, 'openMain', 2, 'openDeep', 3, 'openMaster', 3, 'chokeWider', 1], 'openWing', 'coldChoke'],
+      ['wells', 'start', ['pumpOn', 4, 'openMain', 'openDeep', 3, 'injectOn', 'chokeWider', 'openWing', 2], 'openMaster', 'masterIntoFlow'], ['wells', 'start', ['pumpOn', 4, 'openMain', 'openMaster', 3, 'injectOn', 'chokeWider', 'openWing', 2], 'openDeep', 'deepIntoFlow'],
+      ['wells', 'start', ['pumpOn', 4, 'openMain', 'openDeep', 3, 'openMaster', 3, 'injectOn', 'chokeWider', 'openWing', 4], 'injectOff', 'stillCold'], ['wells', 'after', [], 'chokeWider', 'widerWhileHigh'], ['wells', 'stop', [], 'shutDeep', 'deepAgainstFlow'], ['wells', 'stop', [], 'shutMaster', 'masterAgainstFlow'],
+      ['wells', 'stop', [], 'shutMain', 'lastWay'], ['wells', 'stop', [], 'pumpOff', 'heldByOil'],
       ['power', 'join', ['startB', 6], 'closeB', 'closeOutOfStep'], ['power', 'join', ['pumpsDown', 'pumpsDown', 'topOff', 'startB', 8.5], 'closeB', 'closeTooSlow'], ['power', 'join', [], 'openA', 'lastOne'], ['power', 'join', [], 'lightsOff', 'lightsNeeded'],
       ['power', 'leave', [], 'openA', 'openUnderLoad'], ['power', 'leave', ['slowerA', 'slowerA', 'slowerA', 2, 'openA', 1], 'stopA', 'stopHot'], ['power', 'dark', ['startA', 8, 'closeA', 1], 'topOn', 'lightsFirst'],
       ['safety', 'leak', [], 'stopPlant', 'needlessStop'], ['safety', 'test', [], 'openWater', 'waterWithoutFire'], ['safety', 'fire', ['quiet', 'openVent', 1], 'shutVent', 'ventTooEarly'],
@@ -208,6 +212,7 @@ describe('practice', () => {
     bop: ['closeAnnular', 3, 'openAnnular', 3, 'closePipeRams', 3, 'openPipeRams', 3, ['setHole', 'collar'], 'closeAnnular', 3, 'openAnnular', 3, ['setHole', 'empty'], 'closePipeRams', 3, 'openPipeRams', 3, 'closeBlindRams', 3, 'openBlindRams', 3, 'closeAnnular', 3],
     closing: ['coverUp', ['setAnnular', 1], 4, ['setPipeRams', 1], 3, ['setBlindRams', 1], 4, ['setAnnular', 0], 40, 'electricOff', 'airOff', 'bankShut', ['setAnnular', -1], 12],
     separator: ['testStart', 3, ['setGas', 'shut'], 25, ['setGas', 'auto'], 20, 'reset', 'openInlet', 30, ['setOil', 'open'], 15, 'reset', ['setOil', 'auto'], 40, ['setWater', 'open'], 30, 'reset', ['setWater', 'auto'], 40, ['setWater', 'shut'], 70, ['setWater', 'auto'], 60, ['setOil', 'shut'], 90, 'closeWell', ['setGas', 'open'], 60],
+    wells: ['openTest', 2, 'shutMain', 5, 'openMain', 2, 'shutTest', 2, 'shutWing', 30, 'chokeNarrower', 'chokeNarrower', 1, 'openWing', 12, 'injectOn', 10, 'shutMain', 12, 'openMain', 6, 'reset', 'openMaster', 3, 'stop', 14, 'release', 'reset', 'openDeep', 3, 'pumpOff', 90],
     export: ['openSuctionB', 5, 'startB', 12, 'openVentB', 5, 'shutVentB', 12, 'startB', 6, 'widerB', 1, 'widerB', 1, 'widerB', 6, ['setMeter', 'compare'], 8, 'stopA', 4, 'narrowerA', 'narrowerA', 'narrowerA', 3, 'shutSuctionB', 12],
     compressor: ['fanOn', 40, 'shutOutlet', 12, 'ack', 5, 'reset', 'openDrain', 10, 'shutDrain', 8, 'start', 14, 'openOutlet', 2, 'oilOff', 6],
     power: ['startB', 8, 'closeB', 6, 'slowerA', 'slowerA', 'slowerA', 4, 'fasterB', 'fasterB', 8, 'pumpsUp', 5, 'fasterA', 'fasterA', 'fasterA', 1, 'closeA', 13, 'slowerA', 'fasterB', 10, 'openA', 3, 'closeA', 2],
@@ -338,6 +343,16 @@ const solve = {
     if (id === 'fan') ok(t, 'fanOn');
     if (id === 'drain') { ok(t, 'openDrain'); until(t, (v) => v.level < 25); ok(t, 'shutDrain'); }
     if (id === 'bearing') { for (let k = 0; k < 3; k++) { ok(t, 'backMore'); wait(t, 1); } wait(t, 2); ok(t, 'shutOutlet'); wait(t, 2); ok(t, 'stop'); expect(until(t, (v) => v.stands, 60)).toBe(true); } else expect(until(t, (v) => v.fine >= 3.5, 60), id).toBe(true);
+    handIn(t);
+  },
+  'wells/drift'(t) {
+    const r = read(t), id = r.after.value >= 45 ? 'valve' : r.after.value <= 28 ? 'hole' : r.before.value >= 76 ? 'plug' : 'worn'; // usual: 70 and 34
+    if (id === 'worn') { expect(r.before.value).toBeLessThan(66); expect(r.after.value).toBeGreaterThan(34); }
+    answer(t, id);
+    if (id === 'plug') ok(t, 'injectOn');
+    if (id === 'worn') ok(t, 'chokeNarrower');
+    if (id === 'valve') { ok(t, 'openTest'); wait(t, 2); ok(t, 'shutMain'); }
+    if (id === 'hole') { ok(t, 'shutWing'); wait(t, 2); expect(t.view.flows).toBe(false); } else expect(until(t, (v) => v.fine >= 3.5, 60), id).toBe(true);
     handIn(t);
   },
   'power/drift'(t) {

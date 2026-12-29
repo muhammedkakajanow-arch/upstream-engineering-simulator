@@ -4697,6 +4697,483 @@
    }
   }
  },
+ "wells": {
+  "title": "Well and Christmas tree",
+  "purpose": "Open a well in the right order, set the choke, send the well to the test line, shut it in, and find out why the gauges have changed.",
+  "note": "Training model (Class C): pressures are shares of the pressure of the closed well, and everything goes much faster than on a platform. Every real well has a written procedure of its own. This exercise does not replace it.",
+  "parts": {
+   "deep": {
+    "name": "Valve deep in the well",
+    "text": "Sits in the pipe far below the seabed. Oil pressure from the panel holds it open. Without it a spring shuts the valve."
+   },
+   "master": {
+    "name": "Master valve",
+    "text": "Stands in the middle of the tree and shuts the whole well. It is moved while nothing flows, and so it stays tight."
+   },
+   "wing": {
+    "name": "Wing valve",
+    "text": "Opens the way to the side. It does the daily work and is the first one to shut."
+   },
+   "choke": {
+    "name": "Choke",
+    "text": "An opening that can be made wider or narrower. It decides how much the well gives."
+   },
+   "hand": {
+    "name": "Valves for the hand",
+    "text": "The lowest one is a second lock below the master valve. The one on top opens when tools have to go into the well."
+   },
+   "before_gauge": {
+    "name": "Pressure before the choke",
+    "text": "Shows what the well brings up to the choke. The less flows, the higher it stands."
+   },
+   "after_gauge": {
+    "name": "Pressure behind the choke",
+    "text": "Shows the pressure in the flow line. It rises when the way on gets narrow, and falls when the line leaks."
+   },
+   "warm_gauge": {
+    "name": "Temperature of the tree",
+    "text": "Oil from the depth is warm. A cold tree tells that hardly anything has flowed yet."
+   },
+   "inject": {
+    "name": "Inhibitor pump",
+    "text": "Adds a liquid before the choke. It keeps gas and water from growing together into hard lumps like ice."
+   },
+   "line": {
+    "name": "Flow line",
+    "text": "Leads from the tree to the manifold. Two pressure switches watch it, one for high and one for low pressure."
+   },
+   "main": {
+    "name": "Valve to the main header",
+    "text": "Leads this well into the large pipe, together with the other wells."
+   },
+   "test": {
+    "name": "Valve to the test header",
+    "text": "Leads this well alone to the test separator. Only there one sees what a single well gives."
+   },
+   "pump": {
+    "name": "Oil pump of the panel",
+    "text": "Presses the oil that holds the valves of the well open."
+   },
+   "oil_gauge": {
+    "name": "Pressure of the control oil",
+    "text": "As long as it is high, the valves can stay open. When it is lost, the springs shut them."
+   },
+   "lamps": {
+    "name": "Lamps of the panel",
+    "text": "Tell what is out of order, and whether the protection holds the well shut."
+   },
+   "stop": {
+    "name": "Red button",
+    "text": "Shuts the well completely: wing valve, master valve, and a little later the valve deep in the well."
+   }
+  },
+  "names": {
+   "pump": "Control oil",
+   "inject": "Inhibitor",
+   "deep": "Valve in the well",
+   "master": "Master valve",
+   "wing": "Wing valve",
+   "main": "To the main header",
+   "test": "To the test header",
+   "reset": "Protection",
+   "choke": "Choke",
+   "stop": "Red button"
+  },
+  "controls": {
+   "pumpOn": "Start",
+   "pumpOff": "Stop",
+   "injectOn": "Start",
+   "injectOff": "Stop",
+   "openDeep": "Open",
+   "openMaster": "Open",
+   "openWing": "Open",
+   "openMain": "Open",
+   "openTest": "Open",
+   "shutDeep": "Shut",
+   "shutMaster": "Shut",
+   "shutWing": "Shut",
+   "shutMain": "Shut",
+   "shutTest": "Shut",
+   "chokeWider": "Choke: wider",
+   "chokeNarrower": "Choke: narrower",
+   "stop": "Press",
+   "release": "Pull out",
+   "reset": "Release"
+  },
+  "readouts": {
+   "state": {
+    "name": "Well"
+   },
+   "why": {
+    "name": "Held by"
+   },
+   "before": {
+    "name": "Before the choke",
+    "unit": "%"
+   },
+   "after": {
+    "name": "Behind the choke",
+    "unit": "%"
+   },
+   "warm": {
+    "name": "Tree temperature",
+    "unit": "%"
+   },
+   "oil": {
+    "name": "Control oil",
+    "unit": "%"
+   },
+   "measured": {
+    "name": "Test separator"
+   }
+  },
+  "states": {
+   "runs": {
+    "on": "running",
+    "off": "stands"
+   },
+   "valve": {
+    "on": "open",
+    "off": "shut"
+   },
+   "button": {
+    "on": "pressed",
+    "off": "not pressed"
+   },
+   "holds": {
+    "on": "holds the well shut",
+    "off": "ready"
+   },
+   "choke": {
+    "0": "shut",
+    "1": "a little",
+    "2": "half open",
+    "3": "usual",
+    "4": "widest"
+   },
+   "state": {
+    "closed": "closed",
+    "opens": "open, nothing flows",
+    "cold": "flows, still cold",
+    "flows": "flows",
+    "held": "held shut"
+   },
+   "why": {
+    "none": "nothing",
+    "high": "high line pressure",
+    "low": "low line pressure",
+    "oil": "no control oil",
+    "stop": "red button"
+   },
+   "measured": {
+    "none": "no flow",
+    "unknown": "not measured now",
+    "less": "less than usual",
+    "usual": "as usual",
+    "more": "more than usual"
+   }
+  },
+  "lessons": {
+   "works": {
+    "title": "How a well is opened and held",
+    "intro": "The well has been shut for a long time, and everything is cold. Watch how it is opened, and what shuts it again.",
+    "outro": "Oil holds the valves open, springs shut them. The wing valve works, the master valve keeps tight, and the choke sets the flow.",
+    "steps": {
+     "oil": {
+      "title": "Oil against springs",
+      "text": "The pump of the panel presses oil into thin pipes. Only with this pressure can a valve be opened against its spring."
+     },
+     "master": {
+      "title": "Open without flow",
+      "text": "The way at the manifold is open. Now the valve deep in the well opens, then the master valve. Nothing flows yet, but the pressure stands before the choke."
+     },
+     "wing": {
+      "title": "The well begins to flow",
+      "text": "The choke is open only a little when the wing valve opens. Gas cools down behind the choke, and so the inhibitor is running already."
+     },
+     "choke": {
+      "title": "Wider step by step",
+      "text": "With every step more flows. The pressure before the choke falls, behind it rises. Warm oil heats the tree, and the inhibitor is no longer needed."
+     },
+     "ways": {
+      "title": "Two ways at the manifold",
+      "text": "The way to the test header opens first, and only then the main one shuts. The well flows on without a break and goes back in the same manner."
+     },
+     "guard": {
+      "title": "No way on",
+      "text": "The only open way is shut on purpose. The line fills up, and the switch for high pressure shuts the well by itself."
+     },
+     "springs": {
+      "title": "The red button",
+      "text": "The panel lets the oil go, and the springs do the rest. After the valves of the tree the one deep in the well shuts as well."
+     }
+    }
+   },
+   "start": {
+    "title": "Open a cold well",
+    "intro": "The well has been shut for some time. Open it so that no valve wears out, the choke stays clear and the line keeps its pressure.",
+    "outro": "Oil, a free way, master valve, inhibitor, wing valve, and then the choke in small steps. Now the well gives as much as usual.",
+    "steps": {
+     "oil": {
+      "title": "Give the panel pressure",
+      "text": "Start the oil pump and wait for the pressure.",
+      "why": "Every valve of the well has a spring that wants to shut it. The oil has to be stronger than the springs."
+     },
+     "way": {
+      "title": "First the way on",
+      "text": "Open the valve to the main header.",
+      "why": "What comes out of the well must have somewhere to go. Otherwise the line fills up in a moment."
+     },
+     "master": {
+      "title": "Open from below",
+      "text": "Open the valve in the well, then the master valve. The wing valve stays shut.",
+      "why": "Nothing flows past these two while they move, so no sand grinds their seats. They stay tight for the day when it matters."
+     },
+     "inject": {
+      "title": "Keep the choke clear",
+      "text": "Start the inhibitor pump.",
+      "why": "Gas that spreads out behind the choke gets very cold. With water in it, hard lumps grow there and close the choke."
+     },
+     "wing": {
+      "title": "Let it flow",
+      "text": "Open the choke a little, then the wing valve.",
+      "why": "With a narrow choke the flow begins softly. The rock around the well and the line behind it have time to follow."
+     },
+     "load": {
+      "title": "Wider in steps",
+      "text": "Open the choke step by step up to the usual position, and wait until the tree is warm.",
+      "why": "After every step look at both gauges: before the choke the pressure falls, behind it rises a little."
+     },
+     "watch": {
+      "title": "Leave it in order",
+      "text": "Stop the inhibitor pump and watch until the needles stand still.",
+      "why": "Warm oil now keeps the choke clear by itself. The needles you see now are the ones to remember."
+     }
+    }
+   },
+   "test": {
+    "title": "Send the well to the test separator",
+    "intro": "In the main header all wells flow together. To learn what this one gives, it has to go to the test separator alone.",
+    "outro": "Open the new way first, then shut the old one. The well has not noticed anything.",
+    "steps": {
+     "open": {
+      "title": "Open the second way",
+      "text": "Open the valve to the test header.",
+      "why": "For a moment the well flows into both headers. That does no harm."
+     },
+     "shut": {
+      "title": "Shut the first way",
+      "text": "Shut the valve to the main header.",
+      "why": "Now everything that arrives at the test separator comes from this well alone."
+     },
+     "read": {
+      "title": "Wait and read",
+      "text": "Change nothing and wait for the result.",
+      "why": "A measurement counts only while nothing changes."
+     },
+     "back": {
+      "title": "Back again",
+      "text": "Open the way to the main header, then shut the one to the test header.",
+      "why": "The test separator is free for the next well."
+     }
+    }
+   },
+   "stop": {
+    "title": "Shut the well in",
+    "intro": "Work is planned at the flow line, and this well has to stand still. Shut it in so that its valves stay good.",
+    "outro": "Wing valve, master valve, choke, manifold. Two closed valves now stand between the well and the line.",
+    "steps": {
+     "wing": {
+      "title": "The wing valve first",
+      "text": "Shut the wing valve.",
+      "why": "It cuts the flow and takes the wear. It can be repaired while the master valve holds the well."
+     },
+     "master": {
+      "title": "Then the master valve",
+      "text": "Shut the master valve.",
+      "why": "Nothing flows past it any more, so it shuts gently and stays tight."
+     },
+     "choke": {
+      "title": "Shut the choke",
+      "text": "Shut the choke step by step.",
+      "why": "The next opening begins with a narrow choke. Whoever opens the well later finds it ready."
+     },
+     "way": {
+      "title": "The manifold at the end",
+      "text": "Shut the valve at the manifold.",
+      "why": "Nothing presses into the line from the well any more. Now the other wells cannot press back into it either."
+     }
+    }
+   },
+   "after": {
+    "title": "After a stop by the protection",
+    "intro": "The protection has shut the well. Find out why, put it right, and open the well again.",
+    "outro": "First the reason, then the release, then the usual order. The protection was right: the well had no way on.",
+    "steps": {
+     "way": {
+      "title": "Why did it act?",
+      "text": "Look at the pressure behind the choke and at the valves of the manifold. Put the reason right.",
+      "why": "The pressure in the line was high because both ways at the manifold were shut. An open way lets it go down."
+     },
+     "reset": {
+      "title": "Release the protection",
+      "text": "Release the protection now that the reason is gone.",
+      "why": "It never does that by itself. A person has to look first."
+     },
+     "choke": {
+      "title": "Make the choke narrow",
+      "text": "Close the choke until it is open only a little.",
+      "why": "It still stands where it was. With a wide choke the well would start with a blow."
+     },
+     "open": {
+      "title": "Open again",
+      "text": "Open the master valve, then the wing valve. If the tree has cooled down, start the inhibitor first.",
+      "why": "The order is the same as for every opening. A hurry changes nothing about that."
+     },
+     "load": {
+      "title": "Back to the usual flow",
+      "text": "Open the choke to the usual position, stop the inhibitor when the tree is warm, and wait for calm needles.",
+      "why": "The pressure behind the choke stays low this time, so the way on is really open."
+     }
+    }
+   },
+   "practice": {
+    "title": "Try everything",
+    "intro": "The well is flowing. Try what its valves do, and what happens when the oil, the way on or the warmth is missing.",
+    "outro": "You have found everything that was on the list."
+   },
+   "drift": {
+    "title": "The gauges have changed",
+    "intro": "The well has been flowing evenly for weeks, but today its gauges stand differently. Find out where the reason lies, and act.",
+    "outro": "You have compared both sides of the choke first and then acted.",
+    "question": "Where does the reason lie?",
+    "task": "Usually the needles stand at about seventy before the choke and thirty-four behind it. Compare them before you change anything: the first answer counts.",
+    "after": "Now act. If the well can go on safely, bring it back to its usual flow. If not, shut it in."
+   }
+  },
+  "discover": {
+   "builtUp": "How high does the pressure get when the wing valve is shut?",
+   "tripHigh": "What happens when both ways at the manifold are shut?",
+   "springsShut": "What do the valves do without oil?",
+   "closesUp": "What grows in the choke while the well is cold?",
+   "clears": "What makes the choke free again?",
+   "measures": "Where can one see how much this well gives?",
+   "masterFollows": "Which valve shuts after the wing valve when the protection acts?",
+   "deepFollows": "What shuts at the very end after the red button?"
+  },
+  "help": {
+   "pumpOn": "Start the oil pump of the panel.",
+   "openDeep": "Open the valve in the well.",
+   "openMaster": "Open the master valve.",
+   "openWing": "Open the wing valve.",
+   "shutWing": "Shut the wing valve.",
+   "shutMaster": "Shut the master valve.",
+   "openMain": "Open the valve to the main header.",
+   "shutMain": "Shut the valve to the main header.",
+   "openTest": "Open the valve to the test header.",
+   "shutTest": "Shut the valve to the test header.",
+   "wider": "Open the choke by one step.",
+   "narrower": "Shut the choke by one step.",
+   "injectOn": "The tree is cold. Start the inhibitor pump.",
+   "injectOff": "The tree is warm. Stop the inhibitor pump.",
+   "release": "The red button is still pressed. Pull it out.",
+   "reset": "The reason is gone. Release the protection.",
+   "oilRises": "The oil pressure is still rising. Wait a moment.",
+   "valveMoves": "The valve is still moving. Wait a moment.",
+   "lineFalls": "The pressure in the line is going down. Wait a moment.",
+   "warms": "The tree is getting warm. Watch the temperature.",
+   "settles": "The needles are still moving. Leave everything as it is."
+  },
+  "reject": {
+   "held": "The protection holds the well shut. Find the reason and release it first.",
+   "buttonIn": "The red button is still pressed. Pull it out first.",
+   "noOil": "There is not enough oil pressure to open a valve against its spring.",
+   "widest": "The choke is fully open.",
+   "narrowest": "The choke is shut already.",
+   "nothingHeld": "The protection is not holding anything.",
+   "causeStays": "The reason is still there. Put it right first.",
+   "stillMoves": "The valves are still shutting. Wait a moment."
+  },
+  "wrong": {
+   "deepIntoFlow": "The way up is open already, and the flow now shoots past this valve while it opens. Open it first, with the wing valve shut.",
+   "masterIntoFlow": "The wing valve is open, so the flow now grinds the master valve while it opens. Shut the wing valve first.",
+   "noWay": "Both ways at the manifold are shut. The line will fill up in a moment. Open a way first.",
+   "tooWide": "The choke is wide open, and the well starts with a blow. Begin with a narrow choke.",
+   "coldChoke": "The tree is cold and no inhibitor is running. Hard lumps will grow in the choke.",
+   "widerWhileHigh": "The pressure behind the choke is high already. More flow makes it worse. Look at the way on first.",
+   "deepAgainstFlow": "The well is flowing. This valve is hard to reach and must not wear out. Shut the wing valve first.",
+   "masterAgainstFlow": "The well is still flowing, and the flow grinds the master valve. Shut the wing valve first.",
+   "lastWay": "That was the only open way. The pressure in the line rises at once. Open the other way first.",
+   "stillCold": "The tree is still cold. Without the inhibitor the choke closes up.",
+   "heldByOil": "The open valves are held by this oil. Without the pump they shut as soon as it leaks away or is used up."
+  },
+  "effects": {
+   "pumpRuns": "The oil pump is running.",
+   "pumpStops": "The oil pump stops. Now nothing replaces the oil that is used.",
+   "oilReady": "The oil is stronger than the springs now. The valves can be opened.",
+   "oilLow": "A lamp comes on: the oil pressure is too low.",
+   "deepOpens": "The valve deep in the well opens.",
+   "deepShuts": "The valve deep in the well shuts.",
+   "deepFollows": "Now the valve deep in the well shuts as well.",
+   "masterOpens": "The master valve opens, and the pressure of the well comes up.",
+   "masterShuts": "The master valve shuts.",
+   "masterFollows": "The master valve follows and shuts the well.",
+   "wingOpens": "The wing valve opens the way to the side.",
+   "wingShuts": "The wing valve shuts and cuts the flow.",
+   "chokeWider": "The choke gets wider.",
+   "chokeNarrower": "The choke gets narrower.",
+   "chokeShut": "The choke is shut.",
+   "mainOpens": "The way to the main header opens.",
+   "mainShuts": "The way to the main header shuts.",
+   "testOpens": "The way to the test header opens.",
+   "testShuts": "The way to the test header shuts.",
+   "flowStarts": "The well flows.",
+   "flowStops": "Nothing flows any more.",
+   "getsWarm": "The tree is warm. Nothing hard grows in the choke any more.",
+   "closesUp": "Hard lumps of gas and water grow in the cold choke and make it narrow.",
+   "clears": "The choke is clear again.",
+   "injectStarts": "The inhibitor runs in before the choke.",
+   "injectStops": "The inhibitor pump stops.",
+   "builtUp": "Nothing flows, and the pressure of the closed well stands at the tree.",
+   "measures": "Only this well flows to the test separator. Now one sees what it gives.",
+   "pressureHigh": "A lamp comes on: the pressure in the flow line is high.",
+   "pressureLow": "A lamp comes on: the pressure in the flow line is low.",
+   "tripHigh": "The pressure in the line is too high. The protection shuts the well.",
+   "tripLow": "The pressure in the line is too low, as with a leak. The protection shuts the well.",
+   "springsShut": "The oil pressure is gone. The springs shut all valves of the well.",
+   "stops": "The red button is pressed. The well shuts itself in, valve by valve.",
+   "released": "The red button is out again.",
+   "ready": "The protection is released. The well may be opened again."
+  },
+  "faults": {
+   "plug": {
+    "name": "Something narrows the choke",
+    "explain": "Before the choke the pressure is higher than usual, behind it a little lower: less flows through. The inhibitor makes the opening free again."
+   },
+   "worn": {
+    "name": "Sand has worn the choke out",
+    "explain": "Before the choke the pressure is lower than usual, behind it a little higher: more flows than was set. One step narrower brings the usual flow back until the choke is replaced."
+   },
+   "hole": {
+    "name": "The flow line leaks",
+    "explain": "Behind the choke the pressure is clearly lower than usual, although the well gives as much as ever. Part of it does not arrive. The well has to be shut in at once."
+   },
+   "valve": {
+    "name": "A valve at the manifold does not open fully",
+    "explain": "Both pressures are higher than usual, and behind the choke most of all: the way on is narrow. The well can flow through the other header."
+   }
+  },
+  "criteria": {
+   "normal": {
+    "name": "The right thing was done",
+    "why": "A sound line gets its usual flow back. With a leak the well stands shut in."
+   },
+   "kept": {
+    "name": "The protection did not have to act",
+    "why": "The gauges tell it early enough. Act before a pressure switch does it for you."
+   }
+  }
+ },
  "separator": {
   "title": "Test separator",
   "purpose": "Send one well into the separator, hold the pressure and both levels, and measure how much gas, oil and water it gives.",

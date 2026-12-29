@@ -183,7 +183,7 @@ const CAUSES = ['gasSticks', 'oilSticks', 'floatSticks', 'wellBringsMore'];
 
 export const separator = {
   id: 'separator', environment: 'offshore',
-  items: ['hs-pf-test-separator', 'hs-pf-well-panel', 'hs-pf-manifold'],
+  items: ['hs-pf-test-separator'],
   parts: ['vessel', 'inlet', 'well', 'choke', 'weir', 'gas_space', 'gas_valve', 'oil_valve', 'water_valve', 'glass', 'oil_glass', 'gauge', 'meters', 'panel', 'stop', 'relief'],
   machine, effects, rules, hints,
   controls: [
