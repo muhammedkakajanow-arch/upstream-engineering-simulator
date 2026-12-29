@@ -1621,3 +1621,62 @@ Not checked: a real phone (speed, memory, heat). If the sea is slow there, the n
 Found on the way and mended: on land the white parts of the simple machines could not be joined any more, because only some of them had the new mark. Nothing looked wrong, but there were more draw calls and an error in the log. A test now watches this.
 
 Not checked: a real phone (speed, memory, heat).
+
+## 32. 1h.9d — below the ground, speed and size
+
+**What was there.** The views of the rocks, the structures and the well were good and stay. The bit and the drill string looked like grey plastic, the core box like a flat orange tray. A count of all WebGL calls showed where the graphics memory goes: 272 MB on land, half of it for the surface pictures, some of which were there twice.
+
+**What it is now**
+
+| Part | Change |
+|---|---|
+| Bit, drill collar | worn steel: scored around the axis, dull and bright patches, streaks of dried mud |
+| Core box | sawn boards with grain, knots and darker ends |
+| Surface pictures, pictures of barrels, crates and bottles | stay compressed on the graphics card; one picture that is used in two sizes is there once |
+| Shadow maps | half of the memory for depth; the shadows themselves are unchanged |
+| Reflections of the sky | work pictures are given back after use |
+| Models in the app package | triangle lists are stored so that the package compresses them to a quarter |
+
+**Measured** on quality *medium*, screen 960 × 430 at double density. Memory is counted at the WebGL calls of the browser, not on a phone.
+
+| | Before (1h.9c) | Now |
+|---|---|---|
+| Graphics memory on land, highest value | 272 MB | 112 MB |
+| Graphics memory at sea, highest value | 189 MB | 102 MB |
+| Web build | 52.10 MB | 51.27 MB |
+| Web build as a zip archive | 23.3 MB | 19.4 MB |
+| Draw calls and triangles | | unchanged |
+
+Loading to the finished picture took the same time here as before (142 and 143 seconds on land, 281 and 273 at sea, with software graphics and other checks running beside it). The memory of the program itself grew by 5 to 16 MB, because the compressed copies are kept there.
+
+**How it works**
+
+- `src/core/ktx2.js` reads KTX2 files (Basis Universal, ETC1S) with the transcoder that comes with three.js and hands each graphics card the format it knows: ETC2 on phones, BC7 or BC1/BC3 on desktops, plain pixels where there is nothing. The transcoder (0.56 MB) is loaded with the first picture, after the installation is usable.
+- `tools/pack_textures.py` makes the files. The originals moved to `prototype/assets/textures` and `prototype/assets/props` and are no longer in the app.
+- `src/core/glbPack.js` rewrites the triangle lists while building (`vite.config.js`) and puts them back exactly when a model is loaded. The files in `public/` stay ordinary GLB files.
+- `src/scene/geology/surfaces.js` draws wood and steel in the shader, without a picture. Qualities *high* and *medium*.
+
+**Looked at and left alone**
+
+- Rounding the positions in the models would save 0.6 MB more, at the price of new model files: not done.
+- Packing the corners of the models (positions, normals, picture coordinates) with meshoptimizer made the archive larger than plain zip does: not done.
+- The pictures of the people (three, 16 MB of graphics memory) stay as they are: faces are looked at closely, and the files would become larger.
+
+**Limits**
+
+- Compressed pictures lose a little. At five times magnification small steps show at the edges of the floor pattern; in the scene no difference was found.
+- A copy of the compressed pictures stays in the memory of the program (about 19 MB on land; before, the unpacked pictures were kept, which is more), so that they are back at once when Android takes the graphics card away for a moment.
+- The look of worn steel and wood is chosen for the eye. ILLUSTRATIVE (Class C).
+
+![Before and after: bit and core box](modern-1h/1h9d-below.jpg)
+
+**Checked.** By programs with software graphics, not on a phone.
+
+| Check | Result |
+|---|---|
+| `npm test` | 2402 passed in 74 files; new: every model comes back from the package byte for byte, every surface picture can be read with all its sizes, the props are the same models as before |
+| In a browser | sea on *low*, *medium* and *high*; both environments, exploring, start, doors, bridge, vessel, under water, placing the jack-up; mud tanks by hand and the whole geology on *medium*: all passed |
+| Variant for a web page | starts on land and at sea |
+| Add-on (the game) | 173 tests passed, its third chapter played through in a browser; nothing of it is in the normal build |
+
+Not checked: a real phone (speed, memory, heat). ETC2, the format of phones, was read in the tests and by software graphics, not by the graphics chip of a phone.

@@ -285,7 +285,7 @@ export function createOnshoreWorld(shell, { files, tracker }) {
       site.dust.mesh.name = 'dust';
       part.add(site.smoke.mesh, site.dust.mesh);
     }
-    site.water = createWater(L.waterPlane, tier.scenery ? tex('concrete_nor', false, 1) : null);
+    site.water = createWater(L.waterPlane, tier.scenery ? tex('concrete_nor', false, 5, 'water') : null);
     applyWorldFx(site.water.mesh.material);
     site.sock = createWindsock(L.windsock);
     applyWorldFx(site.sock.mesh.material);

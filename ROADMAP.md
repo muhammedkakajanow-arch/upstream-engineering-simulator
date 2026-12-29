@@ -171,11 +171,11 @@ Priority 5 — voice
 - [x] 1h.8 Voice assistant: explains what is on the screen, answers prepared questions, understands a set of spoken commands, guides exercises; free and on the device.
 
 Priority 6 — graphics and identity
-- [ ] 1h.9 Materials, light, water, weathering and interiors of all worlds within the phone budget:
+- [x] 1h.9 Materials, light, water, weathering and interiors of all worlds within the phone budget:
   - [x] 1h.9a Light: shade under decks and between machines, rooms lit by their own lamps, eyes that get used to the shade; on land and at sea, worked out before and stored with the models.
   - [x] 1h.9b Water, sky and air at sea: far waves without a repeating pattern, white caps, the installations mirrored in the water, clearer air, wet decks, lamps of the neighbouring installation at night.
   - [x] 1h.9c Surfaces near the eye: hulls and quarters of painted steel plates with weld seams, clean rooms with wall panels and ceiling tiles, stains without mirror lines; ground, floors and equipment were looked at and kept.
-  - [ ] 1h.9d Below the ground, and one more look at speed and size of everything.
+  - [x] 1h.9d Below the ground, and one more look at speed and size: worn steel of the bit and the drill string, a core box of boards; compressed surface pictures and lighter shadow maps, so that the scene needs about half of the graphics memory; smaller models in the app package.
 - [x] 1h.10 "YAZ Energy" as plain lettering on the start, training and result screens; training report on one page. No invented logo, no claim of approval.
 
 ## Stage 2 — Kernel foundation (needs Gate A: ADR-03, 06, 09, 13, 14, 15)

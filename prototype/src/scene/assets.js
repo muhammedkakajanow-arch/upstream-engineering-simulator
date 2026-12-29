@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js';
 import { fetchAsset, limiter } from '../core/fetchAsset.js';
+import { unpackGlb } from '../core/glbPack.js';
 import { createKtx2, fill, twin } from '../core/ktx2.js';
 
 const BASE = (import.meta.env && import.meta.env.BASE_URL) || './';
@@ -40,16 +41,17 @@ export function createAssets({ renderer, anisotropy = 1, textureScale = 1 }) {
   let skyMap = null;
   let visit = 0;
 
-  /** Texture `name` (for example 'paint_diff'); usable at once. */
-  function tex(name, srgb, repeat = 1) {
+  /** Texture `name` (for example 'paint_diff'); usable at once. own: a name for a texture that its user moves about. */
+  function tex(name, srgb, repeat = 1, own = '') {
     const list = textures.get(name) || [];
-    const known = list.find((t) => t.repeat.x === repeat);
+    const known = list.find((t) => t.repeat.x === repeat && t.name === own);
     if (known) return known;
     const [set, kind] = name.split('_');
     const color = kind === 'nor' ? STAND_IN.nor : kind === 'arm' ? STAND_IN.arm[set] || STAND_IN.arm.default : STAND_IN.diff[set] || '#999999';
     const t = list.length ? twin(list[0]) : new THREE.Texture(pixel(color));
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
     t.repeat.set(repeat, repeat);
+    t.name = own;
     t.anisotropy = anisotropy;
     if (srgb) t.colorSpace = THREE.SRGBColorSpace;
     t.needsUpdate = true;
@@ -92,7 +94,7 @@ export function createAssets({ renderer, anisotropy = 1, textureScale = 1 }) {
     return {
       tex, bytes, picture,
       json: async (file) => JSON.parse(new TextDecoder().decode(await bytes(file))),
-      model: async (file, buf = null) => { const b = buf || await bytes(file); return here(await gltf.parseAsync(b, assetUrl(file).replace(/[^/]*$/, ''))); },
+      model: async (file, buf = null) => { const b = unpackGlb(new Uint8Array(buf || await bytes(file))).buffer; return here(await gltf.parseAsync(b, assetUrl(file).replace(/[^/]*$/, ''))); },
       async sky(file) {
         if (skyMap) { await had(file); return skyMap; }
         const buf = await bytes(file);
