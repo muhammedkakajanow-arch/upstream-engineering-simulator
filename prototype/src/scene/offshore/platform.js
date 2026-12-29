@@ -21,6 +21,12 @@ import { PLATFORM_AT, PLATFORM_AREA } from './layout.js';
 const [AX, , AZ] = PLATFORM_AT;
 const FLARE = 6.5; // m, the flame of a quiet day
 const toWorld = ([x, y, z]) => [x + AX, y, z + AZ];
+/** Small parts with a detailed twin: the name that the twin takes away (tools/blender/equip_info.py) -> the part of the kit and which of them, by its place. */
+export const TWINS = {
+  kit_lifeboat: { kit: 'shared', part: 'lifeboat', here: (x, y, z) => z > 0 },
+  kit_manifold: { kit: 'own', part: 'valve_esd', here: (x, y, z) => x > -5 && x < -1.5 && y < 2.5 && Math.abs(z) < 4.5 },
+  ...Object.fromEntries([-15, -12, -9].flatMap((at, k) => [1, -1].map((side, n) => ['kit_tree_' + (2 * k + n + 1), { kit: 'own', part: 'xmas_tree', here: (x, y, z) => Math.abs(x - at) < 0.5 && z * side > 0 }]))),
+};
 /** The flame at the end of the flare boom: one quad that turns to the camera around the axis of the flame. */
 function createFlame(at, size) {
   const uniforms = { time: { value: 0 }, size: { value: size } };
@@ -112,7 +118,7 @@ export function createPlatform(shell, { files, kits, bridge = false, carrying = 
     await yieldNow();
     const own = buildInstancedDetails(kitGlb.scene, text(plan)), shared = buildInstancedDetails(offshore, text(lent)), fittings = buildInstancedDetails(detail, text(fit));
     dry.add(own.group, shared.group);
-    hideBoat(far, shared.group);
+    hideTwins(far, { own: own.group, shared: shared.group });
     cranes = createCranes(shared.group, layout.cranes);
     dry.add(cranes.ropes);
     restCranes(cranes, layout.cranes, 0);
@@ -149,15 +155,22 @@ export function createPlatform(shell, { files, kits, bridge = false, carrying = 
     diag.crewPlatform = CREW_PLATFORM.length;
   }
 
-  /** The boat of the muster area has a detailed twin as well (1h.7f2), but its simple one is drawn together with the other boats. */
-  function hideBoat(far, shared) {
-    const meshes = [], hide = far.hide, own = new THREE.Matrix4(), none = new THREE.Matrix4().makeScale(0, 0, 0);
-    let gone = false, at = -1;
-    shared.traverse((o) => { if (o.isInstancedMesh && o.name.startsWith('lifeboat__')) meshes.push(o); });
-    for (let i = 0; meshes[0] && i < meshes[0].count; i++) { meshes[0].getMatrixAt(i, own); if (own.elements[14] > 0) { at = i; break; } }
+  /** Some small parts have a detailed twin as well (1h.7f2, 1h.7i), but are drawn together with others of their kind: only these are taken away. */
+  function hideTwins(far, kits) {
+    const { hide } = far, none = new THREE.Matrix4().makeScale(0, 0, 0), twins = [], m = new THREE.Matrix4();
+    for (const [name, { kit, part, here }] of Object.entries(TWINS)) {
+      const meshes = [], own = new Map();
+      kits[kit].traverse((o) => { if (o.isInstancedMesh && o.name.startsWith(part + '__')) meshes.push(o); });
+      for (let i = 0; meshes[0] && i < meshes[0].count; i++) { meshes[0].getMatrixAt(i, m); if (here(...m.elements.slice(12, 15))) own.set(i, m.clone()); }
+      twins.push({ name, meshes, own, gone: false });
+    }
     far.hide = (names) => {
-      const now = names.includes('kit_lifeboat');
-      if (now !== gone && at >= 0) { gone = now; for (const m of meshes) { m.setMatrixAt(at, gone ? none : own); m.instanceMatrix.needsUpdate = true; } }
+      for (const w of twins) {
+        const now = names.includes(w.name);
+        if (now === w.gone) continue;
+        w.gone = now;
+        for (const o of w.meshes) { for (const [i, at] of w.own) o.setMatrixAt(i, now ? none : at); o.instanceMatrix.needsUpdate = true; }
+      }
       return hide(names);
     };
   }

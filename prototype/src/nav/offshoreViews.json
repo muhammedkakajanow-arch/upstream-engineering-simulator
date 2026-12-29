@@ -40,7 +40,7 @@
  "hs-supply-vessel": {"az":6.02,"el":0.24},
  "hs-pf-wells": {"az":1.57,"el":0.36,"max":10},
  "hs-pf-well-panel": {"az":1.57,"el":0.24},
- "hs-pf-manifold": {"az":5.24,"el":0.36,"max":14},
+ "hs-pf-manifold": {"az":5.5,"el":0.24,"max":14},
  "hs-pf-test-separator": {"az":3.14,"el":0.24,"max":10},
  "hs-pf-water": {"az":0.26,"el":0.36},
  "hs-pf-export-pumps": {"az":2.62,"el":0.5,"max":10},

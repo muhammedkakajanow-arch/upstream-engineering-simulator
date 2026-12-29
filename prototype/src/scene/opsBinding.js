@@ -15,6 +15,8 @@ export const CRANE_PARTS = ['house', 'boom', 'winch', 'hook', 'slings', 'load', 
 export const SEPARATOR_PARTS = ['vessel', 'inlet', 'well', 'choke', 'weir', 'gas_space', 'gas_valve', 'oil_valve', 'water_valve', 'glass', 'oil_glass', 'gauge', 'meters', 'panel', 'stop', 'relief'];
 /** What the exercise on the export pumps can show. */
 export const EXPORT_PARTS = ['suction', 'strainer', 'in_gauge', 'casing', 'vent', 'motor', 'out_gauge', 'heat_gauge', 'shake_gauge', 'back', 'check', 'outlet', 'line_gauge', 'meters', 'selector'];
+/** What the exercise on the first well can show. */
+export const WELL_PARTS = ['deep', 'master', 'wing', 'choke', 'hand', 'before_gauge', 'after_gauge', 'warm_gauge', 'inject', 'line', 'main', 'test', 'pump', 'oil_gauge', 'lamps', 'stop'];
 /** What the exercise on the gas compressor can show. */
 export const COMPRESSOR_PARTS = ['scrubber', 'level', 'drain', 'inlet', 'motor', 'casing', 'oil', 'oil_gauge', 'heat_gauge', 'shake_gauge', 'in_gauge', 'out_gauge', 'flow_gauge', 'back', 'check', 'outlet', 'cooler', 'gas_gauge', 'tiles'];
 /** What the exercise on alarm and fire water can show. */
@@ -163,6 +165,12 @@ export const OPS_VIEWS = {
   export: {
     models: [], station: 'platform', whole: true, side: 'pumps', sideTop: true, view: { live: true }, hud: ['meterA', 'line'],
     parts: Object.fromEntries(EXPORT_PARTS.map((p) => [p, 'export:' + p])),
+  },
+  // offshore (1h.7i): the first well with its tree, the two valves at the manifold and the panel; src/scene/offshore/wellLesson.js.
+  // side: the well cut open and the way of its oil (src/ui/wellSide.js)
+  wells: {
+    models: [], station: 'platform', whole: true, side: 'wells', sideTop: true, view: { live: true }, hud: ['before', 'after'],
+    parts: Object.fromEntries(WELL_PARTS.map((p) => [p, 'wells:' + p])),
   },
   // offshore (1h.7h): the gas compressor with its panel, scrubber and cooler; src/scene/offshore/compressorLesson.js.
   // side: the way of the gas and the inside of the machine (src/ui/compressorSide.js)

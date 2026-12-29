@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { ASSETS, readGlb } from './glb.js';
+import { TWINS } from '../src/scene/offshore/platform.js';
 
 // Close-up models of tools/blender/build_equipment_a.py, _b.py (ROADMAP 1e.4), _c.py (1f.2), _d.py (1h.7b) and _e.py (1h.7d).
 // ILLUSTRATIVE (Class C): these tests check the file contract (equip_info.py) and the fit into the
@@ -110,6 +111,22 @@ const MODELS = {
     moves: [...['level', 'hot', 'oil', 'bearing', 'flow', 'stopped'].flatMap((n) => ['lamp_' + n, 'first_' + n]), 'flow', 'in', 'out', 'gas', 'heat', 'shake', 'oil', ...['oil_run', 'run', 'inlet', 'outlet', 'fan', 'reset'].map((n) => 'lamp_' + n), 'pump', 'inlet', 'outlet', 'fan', 'back', 'start', 'stop', 'ack', 'reset'],
     anchors: ['flow', 'in', 'out', 'gas', 'heat', 'shake', 'oil', 'tiles', 'pump', 'start', 'stop', 'inlet', 'outlet', 'fan', 'ack', 'reset', 'back_knob'],
   },
+  // oil (1h.7i): the tree of the first well, which five others repeat, three of them turned about; the valves of the manifold; the panel that holds the valves open
+  well_tree: {
+    tris: 17400, kb: 700, draws: 19, floor: 0, areas: [[-15.95, -14.35, 0.95, 3.0]], joins: [[-15, 1.5, 2.95]], gap: 0.2,
+    moves: ['master', 'wing', 'choke_mark', 'choke', 'before', 'warm', 'after'],
+    anchors: ['before', 'warm', 'after', 'deep', 'master', 'wing', 'choke', 'hand', 'swab', 'inject', 'line', 'box'],
+  },
+  well_manifold: {
+    tris: 13400, kb: 500, draws: 9, floor: 0, areas: [[-4.5, -1.75, -4.1, 4.1]], joins: [[-4.4, 1.3, 0.9], [-2.97, 1.95, 0.9], [-1.9, 1.5, 0.9]], gap: 0.2,
+    moves: ['main', 'test'],
+    anchors: ['main', 'test', 'line', 'main_header', 'test_header'],
+  },
+  well_panel: {
+    tris: 10000, kb: 470, draws: 43, floor: 0, areas: [farArea(/^far_well_panel$/), [-19.8, -19.5, -0.7, 0.7]], joins: [], middle: ['pump', 'deep', 'master', 'wing', 'main', 'test', 'inject'],
+    moves: ['lamp_high', 'lamp_low', 'lamp_oil', 'lamp_cold', 'lamp_stopped', 'oil', 'before', 'after', 'warm', 'lamp_run', 'pump', 'lamp_deep', 'deep', 'lamp_master', 'master', 'lamp_wing', 'wing', 'lamp_main', 'main', 'lamp_test', 'test', 'lamp_inject', 'inject', 'lamp_reset', 'reset', 'stop', 'lamp_ready'],
+    anchors: ['oil', 'before', 'after', 'warm', 'lamps', 'pump', 'deep', 'master', 'wing', 'main', 'test', 'inject', 'reset', 'stop'],
+  },
   cooler_fans: { tris: 3900, kb: 130, draws: 10, floor: 18.1, areas: [[-14.4, -10.4, -12, -4]], joins: [], moves: ['fan_a', 'fan_b'], anchors: ['fan_a', 'fan_b'] },
   // alarm and fire water (1h.7f): panel on the wall of the control room, panel at the skid of the fire pump, the pump, the pipes with nozzles, valve, detectors and siren
   safety_panel: {
@@ -154,7 +171,7 @@ const MODELS = {
   drill_floor: { tris: 36000, kb: 1320, draws: 28, floor: 7, areas: [[-3.4, 4.3, -6.35, 5.35]], joins: [], moves: ['rn_travel', 'rn_head', 'rn_torque', 'rn_roller1', 'rn_roller2', 'rn_roller3', 'rn_roller4', 'rn_needle1', 'rn_needle2', 'rn_needle3', 'slip1', 'slip2', 'slip3'], anchors: ['roughneck', 'roughneck_head', 'power_slips', 'slips', 'winch', 'subs'] },
 };
 const NAMES = Object.keys(MODELS);
-const SMALL = ['pump_control', 'crane_unit', 'driller_desk', 'pipe_panel', 'cone_panel', 'bowl_panel', 'pit_panel', 'hopper_panel', 'shaker_panel', 'choke_panel', 'separator_panel', 'pump_post', 'meter_panel', 'compressor_panel', 'safety_panel', 'fire_pump_panel', 'muster_board', 'deck_panel'], TWINLESS = ['drill_floor', 'pump_control', 'crane_station', 'driller_desk', 'pipe_panel', 'cone_panel', 'bowl_panel', 'pit_panel', 'hopper_panel', 'shaker_panel', 'choke_panel', 'safety_panel', 'fire_pump_panel', 'muster_board', 'helideck_gear', 'deck_panel'], ON_STAGE = ['bop_cut', 'crane_unit', 'helicopter']; // boxes one stands close to; without a simple version; not in a place of their own
+const SMALL = ['pump_control', 'crane_unit', 'driller_desk', 'pipe_panel', 'cone_panel', 'bowl_panel', 'pit_panel', 'hopper_panel', 'shaker_panel', 'choke_panel', 'separator_panel', 'pump_post', 'meter_panel', 'compressor_panel', 'well_panel', 'safety_panel', 'fire_pump_panel', 'muster_board', 'deck_panel'], TWINLESS = ['drill_floor', 'pump_control', 'crane_station', 'driller_desk', 'pipe_panel', 'cone_panel', 'bowl_panel', 'pit_panel', 'hopper_panel', 'shaker_panel', 'choke_panel', 'safety_panel', 'fire_pump_panel', 'muster_board', 'helideck_gear', 'deck_panel'], ON_STAGE = ['bop_cut', 'crane_unit', 'helicopter']; // boxes one stands close to; without a simple version; not in a place of their own
 const RIG_MATERIALS = [...readFileSync(fileURLToPath(new URL('../tools/blender/build_rig.py', import.meta.url)), 'utf8').matchAll(/^ {4}'([A-Z]\w+)': \(0x/gm)].map((m) => m[1]);
 const KEYS = ['schema', 'class', 'model', 'file', 'units', 'bounds', 'places', 'moves', 'groups', 'anchors', 'view'];
 const point = (p) => Array.isArray(p) && p.length === 3 && p.every(Number.isFinite);
@@ -261,8 +278,8 @@ describe.each(Object.entries(MODELS))('close-up model %s', (name, want) => {
 
   it('stands where the simple version stands and meets the present lines', () => {
     for (const pl of info.places) {
-      expect(Object.keys(pl)).toEqual(['offset', 'replaces', 'at']);
-      pl.at.forEach((v, k) => expect(Math.abs(v - (all[0][k] + all[1][k]) / 2 - (pl.offset ? pl.offset[k] : 0))).toBeLessThan(0.02));
+      expect(Object.keys(pl)).toEqual(pl.turned ? ['offset', 'turned', 'replaces', 'at'] : ['offset', 'replaces', 'at']);
+      pl.at.forEach((v, k) => expect(Math.abs(v - ((pl.turned && k !== 1 ? -1 : 1) * (all[0][k] + all[1][k])) / 2 - (pl.offset ? pl.offset[k] : 0))).toBeLessThan(0.02));
       expect(pl.replaces.length > 0).toBe(pl.offset !== null && !TWINLESS.includes(name));
     }
     expect(info.places[0].offset).toEqual(ON_STAGE.includes(name) ? null : [0, 0, 0]);
@@ -282,10 +299,16 @@ describe('simple versions of the machines', () => {
   it('are node groups of their own, and each is hidden by exactly one close-up model', () => {
     const hidden = places.flatMap((p) => p.replaces);
     expect(new Set(hidden).size).toBe(hidden.length);
-    for (const id of hidden) if (id === 'top_drive') expect(existsSync(ASSETS + 'models/top_drive.glb')).toBe(true); else if (id.startsWith('kit_')) expect(readFileSync(ASSETS + 'offshore/platform_shared.json', 'utf8'), id).toContain(`"${id.slice(4)}":`); else expect(ids.has(id), id).toBe(true); // kit_: one of the repeated parts, src/scene/offshore/platform.js
+    for (const id of hidden) if (id === 'top_drive') expect(existsSync(ASSETS + 'models/top_drive.glb')).toBe(true); else if (id.startsWith('kit_')) expect(TWINS[id], id).toBeTruthy(); else expect(ids.has(id), id).toBe(true); // kit_: one of the repeated parts, src/scene/offshore/platform.js
     for (const id of ids) if (/^(far_|pump\d_rod|shaker_deck)/.test(id)) expect(hidden, id).toContain(id);
     for (const id of ['rotary', 'line_suction', 'line_discharge', 'line_return', 'static']) { expect(ids.has(id), id).toBe(true); expect(hidden).not.toContain(id); }
     expect(group(/^far_choke$/).map((n) => n.mat)).toEqual(['Site_VC']);
+  });
+  it('take away exactly the small parts they stand for', () => {
+    const kits = { own: 'platform_details', shared: 'platform_shared' }, placed = (id) => { const { kit, part, here } = TWINS[id], { kits: all } = JSON.parse(readFileSync(ASSETS + `offshore/${kits[kit]}.json`, 'utf8')); return all[part].instances.filter((p) => here(...p)); };
+    expect(Object.keys(TWINS).sort()).toEqual(places.flatMap((p) => p.replaces).filter((id) => id.startsWith('kit_')).sort());
+    for (const p of places.filter((x) => x.n === 'well_tree')) { const own = placed(p.replaces[0]); expect(own.length, p.replaces[0]).toBe(1); expect(Math.hypot(own[0][0] - p.at[0], own[0][2] - p.at[2]), p.replaces[0]).toBeLessThan(0.4); expect(Boolean(p.turned)).toBe(own[0][2] < 0); }
+    expect([placed('kit_lifeboat').length, placed('kit_manifold').length]).toEqual([1, 12]);
   });
   it('stand at the offsets of the places', () => {
     const [a, b] = places.filter((p) => p.n === 'mud_pump');

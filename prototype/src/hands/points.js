@@ -116,6 +116,12 @@ const PUMP = (n, nth) => {
   ].map((p) => ({ stand: [x, 0, z], ...p, nth, place: nth }));
 };
 const EXPORT = [...PUMP('A', 0), ...PUMP('B', 1), { id: 'meter', model: 'meter_panel', move: 'selector', how: 'knob', deep: 0.024, side: 1, control: 'meter', named: true, place: 2 }];
+/** The panel of the wells (1h.7i): oil pump and the three valves of the well at the left hand, the manifold, the inhibitor and the two buttons at the right one; the choke is turned at the tree itself. */
+const WELLS = [
+  ...['pump', 'deep', 'master'].map((id) => ({ id, how: 'knob', deep: 0.024, side: 0, control: id, named: true, stand: [-88.94, 0, 9.37] })), { id: 'wing', how: 'knob', deep: 0.024, side: 0, control: 'wing', named: true }, ...['main', 'test', 'inject'].map((id) => ({ id, how: 'knob', deep: 0.024, side: 1, control: id, named: true })),
+  { id: 'reset', how: 'press', deep: 0.017, side: 1, control: 'reset', named: true }, { id: 'stop', how: 'press', deep: 0.034, side: 1, control: 'stop', named: true },
+  { id: 'choke', model: 'well_tree', how: 'wheel', r: 0.155, control: 'choke', place: 1 },
+].map((p) => ({ model: 'well_panel', move: p.id, ...p }));
 /** The gas compressor (1h.7h): oil, motor and inlet at the left hand, the line back in the middle, outlet, second fan and the two buttons of the protection at the right; the hand drain at the vessel. */
 const COMPRESSOR = [
   { id: 'pump', how: 'knob', deep: 0.024, side: 0, control: 'pump', named: true }, { id: 'start', how: 'press', deep: 0.017, side: 0, cmd: 'start', named: true }, { id: 'stop', how: 'press', deep: 0.034, side: 0, cmd: 'stop', named: true },
@@ -218,6 +224,11 @@ export const HANDS = {
     environment: 'offshore', narrow: 0.12, bend: 0.4, turn: 0.95, aside: true, apart: true, begin: { at: [-72.25, 0, 3.75], yaw: 0, pitch: -0.5 }, near: 1.8, from: [0, 0, 1], square: true,
     machines: [{ item: 'hs-pf-export-pumps', offset: [0, 0, 0], name: 'runA' }, { item: 'hs-pf-export-pumps', offset: [0, 0, -2.7], name: 'runB' }, { item: 'hs-pf-metering', at: [-79.52, 0, -0.74], pitch: -0.72, part: 'selector' }],
     points: EXPORT,
+  },
+  wells: {
+    environment: 'offshore', narrow: 0.12, bend: 0.4, turn: 0.95, aside: true, apart: true, begin: { at: [-88.94, 0, 8.95], yaw: Math.PI / 2, pitch: -0.5 }, near: 1.8, from: [1, 0, 0], square: true,
+    machines: [{ item: 'hs-pf-well-panel', offset: [0, 0, 0], part: 'lamps' }, { item: 'hs-pf-wells', at: [-84.02, 0, 11.6], part: 'choke', pitch: -0.3 }],
+    points: WELLS,
   },
   compressor: {
     environment: 'offshore', narrow: 0.12, bend: 0.4, turn: 0.95, aside: true, apart: true, begin: { at: [-84.65, 7, -0.72], yaw: Math.PI, pitch: -0.5 }, near: 1.8, from: [0, 0, -1], square: true,

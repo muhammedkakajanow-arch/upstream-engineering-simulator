@@ -28,6 +28,11 @@ export const MACHINE_SOUND = {
     suctionOpens: 'latch', suctionShuts: 'seat', ventOpens: 'air', ventShuts: 'latch', airGone: 'wash', starts: 'windUp', stops: 'windDown', noGrip: 'air', outWider: 'latch', outNarrower: 'latch', outShut: 'seat',
     checkHolds: 'seat', turnsBack: 'rollers', starves: 'rollers', shakes: 'rollers', tripDry: 'strike', tripHot: 'strike', breaks: 'air', toFirst: 'latch', toSecond: 'latch', compares: 'latch',
   },
+  wells: {
+    pumpRuns: 'motor', pumpStops: 'latch', oilReady: 'latch', oilLow: 'buzzer', deepOpens: 'latch', deepShuts: 'seat', deepFollows: 'seat', masterOpens: 'latch', masterShuts: 'seat', masterFollows: 'seat', wingOpens: 'latch', wingShuts: 'seat',
+    chokeWider: 'latch', chokeNarrower: 'latch', chokeShut: 'seat', mainOpens: 'latch', mainShuts: 'seat', testOpens: 'latch', testShuts: 'seat', flowStarts: 'wash', flowStops: 'latch', closesUp: 'rollers', clears: 'wash', injectStarts: 'motor', injectStops: 'latch',
+    pressureHigh: 'buzzer', pressureLow: 'buzzer', tripHigh: 'strike', tripLow: 'strike', springsShut: 'strike', stops: 'strike', released: 'latch', ready: 'latch',
+  },
   compressor: {
     oilStarts: 'motor', oilStops: 'latch', inletOpens: 'latch', inletShuts: 'seat', outletOpens: 'latch', outletShuts: 'seat', wider: 'latch', narrower: 'latch', backShut: 'seat', starts: 'windUp', stops: 'windDown', passes: 'rollers',
     fanStarts: 'motor', fanStops: 'latch', drainsItself: 'wash', drainOpens: 'wash', drainShuts: 'latch', blowsThrough: 'air', swings: 'strike', flares: 'air', calms: 'latch', seen: 'latch', released: 'latch',

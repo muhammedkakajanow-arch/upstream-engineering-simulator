@@ -987,12 +987,16 @@
   "who": "The production operators check the pressure and open and close the valves. Most of the time the control room does it from a distance.",
   "parts": [
    {
-    "name": "Main valves",
-    "text": "Shut off the whole well. They sit one above the other."
+    "name": "Valve deep in the well",
+    "text": "Sits in the pipe below the seabed and shuts by itself when the oil pressure is lost."
+   },
+   {
+    "name": "Master valves",
+    "text": "Shut off the whole well. They stand one above the other: the lower one for the hand, the upper one with a spring."
    },
    {
     "name": "Wing valve",
-    "text": "Opens the way to the side, into the flow line."
+    "text": "Opens the way to the side, into the flow line. It shuts first."
    },
    {
     "name": "Choke",
@@ -1019,17 +1023,21 @@
   "label": "Well panel",
   "title": "Wellhead control panel",
   "ask": "the wellhead control panel",
-  "what": "A cabinet with gauges and buttons for every well. Thin pipes with hydraulic fluid lead from it to the safety valves.",
+  "what": "A cabinet with gauges, lamps and switches for every well. Thin pipes with hydraulic fluid lead from it to the safety valves.",
   "purpose": "Its pressure holds the safety valves of the wells open. If the pressure is lost, the valves close by themselves.",
   "who": "The production operators watch it. An instrument technician maintains it.",
   "parts": [
    {
-    "name": "Gauges",
-    "text": "Show the pressure that holds the valves open."
+    "name": "Gauges and lamps",
+    "text": "Show the pressure that holds the valves open, and what is out of order."
    },
    {
-    "name": "Buttons",
-    "text": "Shut one well or all of them."
+    "name": "Switches",
+    "text": "Open and shut the valves of a well one by one."
+   },
+   {
+    "name": "Red button",
+    "text": "Shuts the well completely."
    },
    {
     "name": "Hydraulic lines",
@@ -1067,7 +1075,7 @@
    },
    {
     "name": "Valves",
-    "text": "Two for each well, one towards each pipe."
+    "text": "Two for each well, one towards each pipe. A yellow mark on top shows which one is open."
    }
   ],
   "connects": {

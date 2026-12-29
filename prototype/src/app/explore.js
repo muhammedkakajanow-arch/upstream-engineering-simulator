@@ -952,7 +952,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     if (w === 'report') { leaveActivities(); enter(); report.open(); }
     if (w === 'lift') training.openMenu('crane');
     if (w === 'place') training.openMenu('jackup');
-    if (['separator', 'export', 'compressor', 'safety', 'muster', 'helideck'].includes(w)) training.openMenu(w);
+    if (['wells', 'separator', 'export', 'compressor', 'safety', 'muster', 'helideck'].includes(w)) training.openMenu(w);
     if (w === 'geology') geology.openBlock();
     if (w === 'bit') geology.openDrill();
     if (w === 'hole') geology.openHole();

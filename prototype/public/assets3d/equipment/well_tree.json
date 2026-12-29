@@ -1,0 +1,46 @@
+{
+ "schema": "use.equipment/1",
+ "class": "C (illustrative)",
+ "model": "Wellhead with its Christmas tree",
+ "file": "well_tree.glb",
+ "units": "m",
+ "bounds": [[-15.937, 0.0, 0.973], [-14.398, 2.46, 2.979]],
+ "places": [
+  {"offset": [0.0, 0.0, 0.0], "replaces": ["kit_tree_1"], "at": [-15.17, 1.23, 1.98]},
+  {"offset": [-30.0, 0.0, 0.0], "turned": true, "replaces": ["kit_tree_2"], "at": [-14.83, 1.23, -1.98]},
+  {"offset": [3.0, 0.0, 0.0], "replaces": ["kit_tree_3"], "at": [-12.17, 1.23, 1.98]},
+  {"offset": [-27.0, 0.0, 0.0], "turned": true, "replaces": ["kit_tree_4"], "at": [-11.83, 1.23, -1.98]},
+  {"offset": [6.0, 0.0, 0.0], "replaces": ["kit_tree_5"], "at": [-9.17, 1.23, 1.98]},
+  {"offset": [-24.0, 0.0, 0.0], "turned": true, "replaces": ["kit_tree_6"], "at": [-8.83, 1.23, -1.98]}
+ ],
+ "moves": {
+  "master": {"kind": "slide", "axis": [-1.0, 0.0, 0.0], "range": [0.0, 0.14], "rest": 0.0, "nodes": ["move_master__Paint_Red"]},
+  "wing": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 0.14], "rest": 0.0, "nodes": ["move_wing__Paint_Red"]},
+  "choke_mark": {"kind": "slide", "axis": [1.0, 0.0, 0.0], "range": [0.0, 0.096], "rest": 0.0, "nodes": ["move_choke_mark__Paint_Red", "move_choke_mark__Steel_Bare"]},
+  "choke": {"kind": "wheel", "axis": [1.0, 0.0, 0.0], "range": [0.0, 9.4248], "rest": 0.0, "nodes": ["move_choke__Paint_Yellow", "move_choke__Steel_Bare"]},
+  "before": {"kind": "needle", "axis": [-1.0, 0.0, 0.0], "range": [0.0, -4.7124], "rest": 0.0, "nodes": ["move_before__Paint_Red"]},
+  "warm": {"kind": "needle", "axis": [-1.0, 0.0, 0.0], "range": [0.0, -4.7124], "rest": 0.0, "nodes": ["move_warm__Paint_Red"]},
+  "after": {"kind": "needle", "axis": [-1.0, 0.0, 0.0], "range": [0.0, -4.7124], "rest": 0.0, "nodes": ["move_after__Paint_Red"]}
+ },
+ "groups": {},
+ "anchors": {
+  "before": [-15.34, 1.72, 1.85],
+  "warm": [-15.22, 1.6, 2.37],
+  "after": [-15.0, 1.86, 2.9],
+  "deep": [-15.0, 0.12, 2.12],
+  "master": [-15.55, 1.36, 1.7],
+  "wing": [-15.0, 2.32, 2.075],
+  "choke": [-14.5, 1.72, 2.645],
+  "hand": [-14.45, 0.94, 1.7],
+  "swab": [-14.45, 1.96, 1.7],
+  "inject": [-14.66, 1.36, 2.38],
+  "line": [-15.0, 1.24, 2.9],
+  "box": [-15.5, 1.18, 1.4]
+ },
+ "view": {
+  "az": 0.75,
+  "el": 0.22,
+  "dist": 3.9,
+  "target": [-15.0, 1.25, 2.05]
+ }
+}

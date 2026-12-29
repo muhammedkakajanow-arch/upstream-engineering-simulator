@@ -16,6 +16,7 @@ import { createSeparatorSide } from '../ui/separatorSide.js';
 import { createHopperSide } from '../ui/hopperSide.js';
 import { createPumpsSide } from '../ui/pumpsSide.js';
 import { createCompressorSide } from '../ui/compressorSide.js';
+import { createWellSide } from '../ui/wellSide.js';
 import { createPowerSide } from '../ui/powerSide.js';
 import { createSafetySide } from '../ui/safetySide.js';
 import { createBoatSide } from '../ui/boatSide.js';
@@ -160,7 +161,7 @@ export function createTrainingUi({ scene, syncButtons, show, hide, hud, toast, a
     if (v.bounds) director.frame(v.bounds, { hint: v.hint, seconds: fly(seconds) }); else director.flyFit(v, fly(seconds));
   }
   /** A drawing beside the 3D picture for what the picture cannot show; a tap makes it larger. */
-  const drawings = { jackup: createJackupSide, stack: createStackSide, manifold: createManifoldSide, separator: createSeparatorSide, pumps: createPumpsSide, compressor: createCompressorSide, power: createPowerSide, safety: createSafetySide, boat: createBoatSide, pad: createDeckSide, hopper: createHopperSide };
+  const drawings = { jackup: createJackupSide, stack: createStackSide, manifold: createManifoldSide, separator: createSeparatorSide, pumps: createPumpsSide, compressor: createCompressorSide, wells: createWellSide, power: createPowerSide, safety: createSafetySide, boat: createBoatSide, pad: createDeckSide, hopper: createHopperSide };
   function drawSide(kind) {
     if (R.side) { R.side.el.remove(); R.side = null; }
     if (!kind) return;

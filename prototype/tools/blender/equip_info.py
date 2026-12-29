@@ -50,6 +50,9 @@ PLACES = {  # name: [(offset, replaced node groups)]
     'compressor': [(HERE, ['far_compressor_1']), ((12.4, 0.0, 0.0), ['far_compressor_2'])],
     'compressor_panel': [(HERE, ['far_compressor_panel'])],
     'cooler_fans': [((4.2 * k, 0.0, 0.0), [f'far_fans_{k + 1}']) for k in range(3)],
+    'well_tree': [((3.0 * (k // 2), 0.0, 0.0) if k % 2 == 0 else (-30.0 + 3.0 * (k // 2), 0.0, 0.0), [f'kit_tree_{k + 1}'], *([] if k % 2 == 0 else ['turned'])) for k in range(6)],  # trees of platform_kit.glb, put out of sight by src/scene/offshore/platform.js
+    'well_manifold': [(HERE, ['kit_manifold'])],
+    'well_panel': [(HERE, ['far_well_panel'])],
     'boat_station': [(HERE, ['kit_lifeboat'])],  # one lifeboat of offshore_kit.glb, put out of sight by src/scene/offshore/platform.js
     'muster_board': [(HERE, [])],
     'helideck_gear': [(HERE, [])],
@@ -79,13 +82,19 @@ def _vec(p, digits=3):
     return [_num(v, digits) for v in p]
 
 
+def _place(mid, offset, ids, turned=None):
+    """turned: half a turn about the origin of the file first, then the offset."""
+    m = [-mid[0], mid[1], -mid[2]] if turned else mid
+    return {'offset': _vec(offset) if offset else None, **({'turned': True} if turned else {}), 'replaces': ids, 'at': _vec([v + d for v, d in zip(m, offset or HERE)], 2)}
+
+
 def write_info(path, name, title, lo, hi, moves, anchors, view, groups=None, extra=None):
     """Writes <path>. moves: {name: {kind, axis, range, rest, nodes[, parent]}}, other keys are left out."""
     mid = [(a + b) / 2 for a, b in zip(lo, hi)]
     doc = {
         'schema': 'use.equipment/1', 'class': 'C (illustrative)', 'model': title, 'file': name + '.glb', 'units': 'm',
         'bounds': [_vec(lo), _vec(hi)],
-        'places': [{'offset': _vec(o) if o else None, 'replaces': ids, 'at': _vec([m + d for m, d in zip(mid, o or HERE)], 2)} for o, ids in PLACES[name]],
+        'places': [_place(mid, *p) for p in PLACES[name]],
         'moves': {},
         'groups': groups or {},
         'anchors': {k: _vec(p) for k, p in anchors.items()},
