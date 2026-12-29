@@ -160,7 +160,7 @@ export const hopper = {
   controls: [
     { id: 'mask', kind: 'button', cmd: 'wear', field: 'worn', words: 'worn', once: true, part: 'mask' },
     { id: 'pump', kind: 'toggle', on: 'pumpOn', off: 'pumpOff', field: 'pump', words: 'motor', part: 'pump' },
-    { id: 'gate', kind: 'stepper', down: 'gateNarrower', up: 'gateWider', field: 'gateWord', words: 'gate', part: 'gate' },
+    { id: 'gate', kind: 'stepper', row: true, down: 'gateNarrower', up: 'gateWider', field: 'gateWord', words: 'gate', part: 'gate' },
     { id: 'barite', kind: 'button', cmd: 'pourBarite', part: 'sacks' }, { id: 'clay', kind: 'button', cmd: 'pourClay', part: 'sacks' },
     { id: 'shake', kind: 'button', cmd: 'shake', part: 'shaker' },
     { id: 'water', kind: 'toggle', on: 'waterOn', off: 'waterOff', field: 'water', words: 'valve', part: 'water' },
