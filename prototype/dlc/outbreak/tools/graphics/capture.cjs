@@ -137,7 +137,7 @@ async function main() {
         await until((n) => window.__cap.frames >= n, from + 6, 600000);
         await page.waitForTimeout(600);
         const file = `ORIGINAL/${name}.png`;
-        await page.screenshot({ path: path.join(out, file) });
+        await page.screenshot({ path: path.join(out, file), timeout: 600000 });
         const shot = await page.evaluate(inPage.viewState);
         taken.push({ ...view, name, file, ...shot });
         console.log('shot', name, shot.visible.length, 'meshes', Math.round((Date.now() - started) / 1000) + ' s');
