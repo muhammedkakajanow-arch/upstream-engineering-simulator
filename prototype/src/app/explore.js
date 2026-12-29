@@ -32,11 +32,11 @@ import { createReport } from './report.js';
 import { createQuizMemory } from '../learn/report.js';
 import { nearestFloor, floorAt, standBeside } from '../nav/navGrid.js';
 import { startClimb } from '../nav/climb.js';
-import { ladderNear } from '../nav/ladders.js';
+import { climbsRather, ladderNear } from '../nav/ladders.js';
 import { createDoorHand } from './doorHand.js';
 import { createLoadHand } from './loadHand.js';
 import { createMeeting } from './meeting.js';
-import { machineNear } from '../hands/points.js';
+import { beginAt, machineNear } from '../hands/points.js';
 import { CARRY, atCabinet } from '../hands/carry.js';
 import { rayBox } from '../nav/picking.js';
 import { ROOMS, VIEW_HINTS } from '../nav/views.js';
@@ -1136,9 +1136,9 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
       if (S.live.length) updateLive();
       if (director.mode === 'walk') {
         const w = director.walker, still = !w.ride && !(doorHand && doorHand.busy) && !(things && things.busy), n = still ? findNear() : null;
-        const free = still && !training.running && !S.tour, d = free && doorHand ? doorHand.near(w) : null, machine = scene.hands && free && !d ? workNear(w) : null, m = things && things.held ? null : machine;
+        const free = still && !training.running && !S.tour, d = free && doorHand ? doorHand.near(w) : null, machine = scene.hands && free && !d ? workNear(w) : null, at = scene.ladders && free && !d ? ladderNear(scene.ladders, w) : null;
+        const work = things && things.held ? null : machine, l = at && (!work || (work.n !== undefined && climbsRather(at, w, beginAt(work.module, work.n).yaw))) ? at : null, m = l ? null : work;
         if ((m && m.item) !== (S.machine && S.machine.item)) { S.machine = m; $('xHands').hidden = !m; }
-        const l = scene.ladders && free && !m && !d ? ladderNear(scene.ladders, w) : null;
         S.ladder = l;
         S.door = d;
         // one button for what the hands or the feet can do here, the nearest wish first

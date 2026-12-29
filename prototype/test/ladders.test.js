@@ -5,7 +5,8 @@ import { readFileSync } from 'node:fs';
 import { MODELS, OFFSHORE, readGlbTriangles } from '../tools/build_nav.mjs';
 import { decodeNavGrid, floorAt } from '../src/nav/navGrid.js';
 import { CLIMB, facing, ladderStands, limbs, startClimb } from '../src/nav/climb.js';
-import { LADDERS, gateOpen, ladderNear, laddersOf } from '../src/nav/ladders.js';
+import { beginAt } from '../src/hands/points.js';
+import { LADDERS, climbsRather, gateOpen, ladderNear, laddersOf } from '../src/nav/ladders.js';
 import { createWalker, stepWalker } from '../src/nav/walker.js';
 import { PLATFORM_AT } from '../src/scene/offshore/layout.js';
 import { ownFigure } from '../src/scene/ownFigure.js';
@@ -68,6 +69,12 @@ describe('ladders', () => {
     const list = laddersOf('site'), l = list[0];
     expect(ladderNear(list, { x: l.stand[0], y: 0, z: l.stand[1], yaw: facing(l) })).toMatchObject({ end: 'foot' });
     expect(ladderNear(list, { x: l.stand[0], y: 0, z: l.stand[1], yaw: facing(l) + Math.PI })).toBeNull(); // one's back to it
+    // the places of the mixing hopper are beside it: what one looks at counts, and work there does not take the ladder away
+    for (const n of [0, 1, 2]) {
+      const at = beginAt('hopper', n), near = ladderNear(list, at);
+      expect(!near || !climbsRather(near, at, at.yaw), 'place ' + n).toBe(true);
+    }
+    for (const n of [1, 2]) { const here = { x: l.stand[0], y: 0, z: l.stand[1], yaw: facing(l) }; expect(climbsRather(ladderNear(list, here), here, beginAt('hopper', n).yaw)).toBe(true); }
     for (const turn of [0, 1.6, Math.PI]) expect(ladderNear(list, { x: l.land[0], y: l.top, z: l.land[1], yaw: facing(l) + turn })).toMatchObject({ end: 'top' });
     expect(ladderNear(list, { x: l.land[0] + 1.2, y: l.top, z: l.land[1], yaw: facing(l) })).toBeNull();
     expect(ladderNear(list, { x: l.land[0], y: 0, z: l.land[1], yaw: facing(l) })).toBeNull(); // below the deck
