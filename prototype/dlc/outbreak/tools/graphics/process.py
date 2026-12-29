@@ -634,6 +634,19 @@ def lamps_of_rooms(view, built, lights):
             del me
 
 
+def fill_of_dark_rooms(data, view, built, lights):
+    """Chapter 2, chapter 3 and Survival have rooms without power: the game keeps them readable with light baked into their points, which a path
+    tracer has not got. A weak, cool light under each ceiling takes its place, so the rooms stay dark but can be seen."""
+    visible, origin = set(view['visible']), data['origin']
+    drawn = {o['name'][5:] for o in data['objects'] if o['name'].startswith('room_') and o['uuid'] in visible}
+    for room in data['rooms']:
+        if room['id'] in drawn:
+            (x0, _, z0), (x1, y1, z1) = room['min'], room['max']
+            at = v3(((x0 + x1) / 2 + origin[0], y1 - 0.2, (z0 + z1) / 2 + origin[2]))
+            add_light('fill', 'AREA', at, (0.72, 0.82, 1.0), (0.8 if data['way'] == 'below' else 0.6) * (x1 - x0) * (z1 - z0), aim=(0, 0, -1),
+                      sizes=((x1 - x0) * 0.6, (z1 - z0) * 0.6), collection=lights)
+
+
 def lamps_of_platform(data, lights):
     """The floodlights and wall lamps of the platform, where its own layout puts them."""
     layout, origin = data['layout'], data['origin']
@@ -655,7 +668,7 @@ def lamps_of_the_jetty(data, lights):
         add_light('jetty', 'POINT', v3((x + origin[0], data['layout']['boatLanding'] + 3.0, -15.5 + origin[2])), (1.0, 0.82, 0.55), 90, 0.15, collection=lights)
 
 
-def outside_world(data, dawn, lights):
+def outside_world(data, lights):
     world = bpy.context.scene.world
     nodes, links = world.node_tree.nodes, world.node_tree.links
     nodes.clear()
@@ -665,15 +678,12 @@ def outside_world(data, dawn, lights):
     links.new(sep.outputs['Z'], ramp.inputs['Fac'])
     stops = ramp.color_ramp.elements
     stops[0].position, stops[1].position = 0.0, 0.55
-    stops[0].color = (0.30, 0.17, 0.11, 1) if dawn else (0.010, 0.018, 0.036, 1)
-    stops[1].color = (0.05, 0.08, 0.16, 1) if dawn else (0.0010, 0.0022, 0.0070, 1)
+    stops[0].color = (0.010, 0.018, 0.036, 1)
+    stops[1].color = (0.0010, 0.0022, 0.0070, 1)
     links.new(ramp.outputs['Color'], bg.inputs['Color'])
     links.new(bg.outputs['Background'], out.inputs['Surface'])
-    bg.inputs['Strength'].default_value = 1.6 if dawn else 1.0
-    if dawn:
-        add_light('low_sun', 'SUN', (0, 0, 40), (1.0, 0.62, 0.38), 2.2, aim=(-0.9, 0.3, -0.22), collection=lights)
-    else:
-        add_light('moon', 'SUN', (0, 0, 40), (0.46, 0.6, 1.0), 0.85, aim=(-0.35, 0.45, -0.8), collection=lights)
+    bg.inputs['Strength'].default_value = 1.0
+    add_light('moon', 'SUN', (0, 0, 40), (0.46, 0.6, 1.0), 0.85, aim=(-0.35, 0.45, -0.8), collection=lights)
     # the sea is an effect of the running game: a stand-in for the pictures only, never exported
     if 'sea_stand_in' not in bpy.data.objects:
         me = bpy.data.meshes.new('sea_stand_in')
@@ -757,18 +767,24 @@ def render_views(data, built, entries):
         inside = view['zone'] == 'quarters'
         lamps_of_rooms(view, built, lights)
         sea = bpy.data.objects.get('sea_stand_in')
+        unpowered = data['way'] == 'below' and view['id'] != 'platform_overview' or data['way'] != 'investigation' and view['id'].startswith('room_')
+        if unpowered:
+            fill_of_dark_rooms(data, view, built, lights)
+            if data['way'] == 'below' and not inside:  # under the deck, where the chapter goes outside
+                add_light('fill', 'POINT', cam.matrix_world.translation + Vector((0, 0, 1.5)), (0.72, 0.82, 1.0), 220, 0.4, collection=lights)
         if inside:
             inside_world()
             scene.view_settings.exposure = 1.15
         else:
-            dawn = data['way'] == 'signal'
-            outside_world(data, dawn, lights)
+            outside_world(data, lights)
             lamps_of_platform(data, lights)
             lamps_of_the_jetty(data, lights)
-            scene.view_settings.exposure = 0.5 if dawn else 0.85
+            scene.view_settings.exposure = 0.85
             sea = bpy.data.objects.get('sea_stand_in')
         if view['id'].startswith(('room_control', 'room_switchroom')):
             scene.view_settings.exposure = 1.15
+        if unpowered:
+            scene.view_settings.exposure += 0.5
         if sea:
             sea.hide_render = inside
         file = os.path.join(OUT, 'work', 'renders', view['name'] + '.png')

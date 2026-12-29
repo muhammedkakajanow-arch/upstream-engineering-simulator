@@ -38,6 +38,8 @@ function hooks(store) {
     r.__cap = true;
     const render = r.render.bind(r);
     r.render = (scene, camera) => {
+      // while the scene is written out nothing is drawn: a drawn picture takes seconds without a graphics card
+      if (cap.pause) return undefined;
       const game = scene.isScene && camera.isPerspectiveCamera && scene.getObjectByName('outbreak');
       if (game) {
         const v = cap.view;
@@ -110,6 +112,7 @@ async function main() {
       const inset = 0.42, long = d >= w;
       const a = long ? [x0 + inset + w * 0.04, eye, z0 + inset] : [x0 + inset, eye, z0 + inset + d * 0.04];
       const b = long ? [x1 - inset - w * 0.04, eye, z1 - inset] : [x1 - inset, eye, z1 - inset - d * 0.04];
+      if (r.id === 'electrical') b[0] = x0 + inset + w * 0.3; // the other corner is filled by a cabinet
       const zone = deck ? 'deck' : 'quarters';
       const chapter = way === 'signal' || way === 'survival';
       if (!chapter || ['corridor', 'control', 'mess'].includes(r.id)) roomViews.push({ id: 'room_' + r.id, group: chapter ? 'chapters' : 'interiors', pos: a, at: [(x0 + x1) / 2 + (long ? 0 : w * 0.15), floor + 0.95, (z0 + z1) / 2 + (long ? d * 0.15 : 0)], fov: 74, zone, floor, empty: true });
@@ -143,7 +146,7 @@ async function main() {
         console.log('FAILED', name, String(e.message || e).slice(0, 200));
       }
     }
-    await page.evaluate(() => { window.__cap.view = null; });
+    await page.evaluate(() => { window.__cap.view = null; window.__cap.pause = true; });
     const scene = await page.evaluate(inPage.scene);
     fs.writeFileSync(path.join(out, way + '.json'), JSON.stringify({ way, ...WAYS[way], rooms, layout, views: taken, errors, size: [W, H], seconds: Math.round((Date.now() - started) / 1000), ...scene }));
     console.log(way, taken.length, 'views,', scene.objects.length, 'objects,', Object.keys(scene.textures).length, 'textures,', errors.length, 'page errors');

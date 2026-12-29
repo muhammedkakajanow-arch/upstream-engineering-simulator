@@ -43,9 +43,9 @@ const CHAPTERS = [
   v('mast_and_roof', 'chapters', ['signal'], [32, 30, -16], [17, 22, 4], 60, { all: true }),
   v('mast_platform', 'chapters', ['signal'], [19.6, 28.2, 8.4], [16.4, 26.6, 10.2], 66),
   v('roof_of_the_quarters', 'chapters', ['signal'], [25.5, 21.6, -13], [16, 20, 0], 66),
-  v('muster_place', 'chapters', ['signal'], [18.0, 2.6, 4.0], [24, 0.9, 11], 68),
+  v('muster_place', 'chapters', ['signal'], [16.0, 3.4, 1.0], [24, 0.6, 11], 68),
   v('helideck', 'chapters', ['signal'], [19.4, 25.6, -11], [32, 23, 2], 62, { all: true }),
-  v('lower_deck_at_dawn_muster', 'chapters', ['signal'], [26, 3.2, 14], [20, 0.8, 6], 66),
+  v('lower_deck_at_muster', 'chapters', ['signal'], [26, 3.2, 14], [20, 0.8, 6], 66),
   v('control_room_survival', 'chapters', ['survival'], [7.6, 8.7, -5.2], [11.5, 8.0, -10], 70),
   v('lower_deck_survival', 'chapters', ['survival'], [5.0, 1.7, -2.0], [12, 1.1, 7], 70),
 ];
