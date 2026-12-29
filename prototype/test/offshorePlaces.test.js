@@ -16,7 +16,7 @@ const grid = (name, [x, , z] = [0, 0, 0]) => { const b = readFileSync(OFFSHORE +
 const nav = { rig: grid('jackup'), platform: grid('platform', PLATFORM_AT) };
 
 // how much of the surface in the box is in sight at least where most of it is covered
-const COVERED = { 'hs-ju-hull': 0.007, /* most of its steel is inside: rooms, tanks, frames */ 'hs-ju-quarters': 0.035, /* floors and walls inside */ 'hs-pf-switch-room': 0.015, 'hs-pf-control': 0.015, /* one wall and the door */ 'hs-ju-mud-pits': 0.02, /* tanks in a low room, seen from the walkway */ 'hs-ju-cantilever': 0.012 /* the pipe deck lies on it, half of it is above the hull */ };
+const COVERED = { 'hs-ju-hull': 0.007, /* most of its steel is inside: rooms, tanks, frames */ 'hs-ju-quarters': 0.035, 'hs-pf-quarters': 0.05, /* floors and walls inside */ 'hs-pf-switch-room': 0.015, 'hs-pf-control': 0.015, /* one wall and the door */ 'hs-ju-mud-pits': 0.02, /* tanks in a low room, seen from the walkway */ 'hs-ju-cantilever': 0.012 /* the pipe deck lies on it, half of it is above the hull */ };
 
 describe('places at sea', () => {
   it('belong to the right installation', () => {

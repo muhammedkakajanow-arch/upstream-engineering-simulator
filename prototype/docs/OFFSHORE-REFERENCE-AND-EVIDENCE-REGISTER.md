@@ -74,6 +74,13 @@ textbook knowledge without an extract; "picture" means it is visible in the refe
 | O49 | The motor of the winch stops by a switch near the top; people do not rely on this switch alone | extract | 46 CFR 160.115-7 [88]; US Coast Guard, safety alert [89] |
 | O50 | A lock keeps the hooks shut until the water carries the boat; boats have fallen because hooks opened early or were not understood | extract | IMO, circular 1205 [90] |
 | O51 | Drills with boats are held regularly, and not knowing the boat costs time | extract | US rules, 33 CFR 150.550 [91]; NOPSEMA, guideline A467351 [92] |
+| O52 | One appointed person is in control of the helideck and of its crew while helicopters come and go; the helicopter itself stays with its pilot | extract | UK regulations SI 1995/738, reg. 13 [93]; UK handbook on helicopters of large yachts [94] |
+| O53 | Cranes near the deck rest, and the operator leaves the cab, while a helicopter approaches, moves, takes off or runs | extract | FAA, Aeronautical Information Manual 10-2 [95]; BSEE, safety alert 491 [96]; CAA, CAP 437, section on the movement of cranes [97] |
+| O54 | The air under a rotor lifts loose things; sheets, covers and bags have flown up at helidecks | extract | IMCA, safety flash on rotor downdraft [98]; BSEE, safety alerts 322 [99] and 481 [100] |
+| O55 | Flashing red lights at the deck tell a pilot not to land, or to leave | extract | CAA paper 2008/01 [101]; makers of such lights [102] [103] |
+| O56 | People keep away from the tail, come and go where the pilot sees them, and only when they are told to; hats and loose things are held | extract | BSEE, safety alert 474 [104]; FAA, advisory circular 91-32B [105] |
+| O57 | While a helicopter lands or takes off, people of the deck crew are present, somebody of them at the foam monitors where these are worked by hand | extract | HSE, information sheet 6/2011 [106]; Norwegian regulation on offshore helidecks [107] |
+| O58 | A windsock shows pilots where the wind goes and how strong it is, for landing and take-off | extract | article on lit windsocks [108]; CAP 437 [97] |
 
 Sources: [1] https://www.bsee.gov/sites/bsee.gov/files/fact-sheet/bsee/select-glossery.pdf · [2] https://glossary.slb.com/en/terms/j/jackup ·
 [3] https://petrowiki.spe.org/Jackups · [4] https://www.rigzone.com/insights/how-it-works-3/how-do-jackups-work-1145 ·
@@ -124,9 +131,21 @@ Sources: [1] https://www.bsee.gov/sites/bsee.gov/files/fact-sheet/bsee/select-gl
 [84] https://hse.gov.uk/research/rrhtm/rr599.htm · [85] https://www.hse.gov.uk/offshore/assets/docs/ed-evacuation-escape-rescue.pdf ·
 [86] https://marinegyaan.com/?p=2408 · [87] https://www.ocimf.org/ru/document-libary/146-lifeboat-incident-survey/file ·
 [88] https://www.law.cornell.edu/cfr/text/46/160.115-7 · [89] https://www.dco.uscg.mil/Portals/9/DCO%20Documents/5p/CG-5PC/INV/Alerts/0498.pdf ·
-[90] https://law.resource.org/pub/us/cfr/ibr/inc/imo/imo.circ.1205.2006.pdf · [91] https://www.law.cornell.edu/cfr/text/33/150.550 · [92] https://www.nopsema.gov.au/assets/Guidelines/A467351.pdf
+[90] https://law.resource.org/pub/us/cfr/ibr/inc/imo/imo.circ.1205.2006.pdf · [91] https://www.law.cornell.edu/cfr/text/33/150.550 · [92] https://www.nopsema.gov.au/assets/Guidelines/A467351.pdf ·
+[93] https://legislation.gov.uk/id/uksi/1995/738/paragraph/13/b ·
+[94] https://assets.publishing.service.gov.uk/government/uploads/system/uploads/attachment_data/file/295397/large_commercial_yacht_helicopter_operations_handbook_v4.pdf ·
+[95] https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap10_section_2.html ·
+[96] https://bsee.gov/sites/bsee.gov/files/2024-11/BSEE%20Safety%20Alert%20491%20-%20Vigilance%20Required%20in%20Offshore%20Helideck%20Operations.pdf · [97] https://caa.co.uk/publication/download/12321 ·
+[98] https://www.imca-int.com/resources/safety/safety-flashes/0516-helicopter-rotor-downdraft-hazards-oil-gas-uk-oguk ·
+[99] https://www.bsee.gov/safety-alerts/safety-alert-322-helideck-obstructions-and-compounding-procedural-errors-contribute-to ·
+[100] https://bsee.gov/safety-alerts/bsee-safety-alert-481-hazardous-helideck-conditions-results-in-near-miss-incident ·
+[101] https://caa.co.uk/our-work/publications/documents/content/caa-paper-2008-01 · [102] https://orga.nl/status-lights · [103] https://issuu.com/eh-lighting/docs/helideck_status_lights ·
+[104] https://bsee.gov/safety-alerts/bsee-safety-alert-474-safely-approaching-a-helicopter-on-offshore-helidecks ·
+[105] https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_91-32B.pdf · [106] https://hse.gov.uk/offshore/infosheets/is6-2011.htm ·
+[107] https://www.luftfartstilsynet.no/globalassets/dokumenter/regelverk/regulations-relating-to-helicopter-aviation--use-of-offshore-helidecks.pdf ·
+[108] https://www.offshore-technology.com/downloads/whitepapers/data/led-illuminated-windsock
 
-O27 to O32 were read the same way on 28 Dec 2026: extracts shown by a web search, the pages themselves could not be opened from here. The same holds for O44 to O51 (end of December 2026).
+O27 to O32 were read the same way on 28 Dec 2026: extracts shown by a web search, the pages themselves could not be opened from here. The same holds for O44 to O58 (end of December 2026).
 
 The search also showed web articles with limits for waves, motion and loads in crane work. They contradict each other and are not used: no such number appears in the application.
 
@@ -223,14 +242,24 @@ The search also showed web articles with limits for waves, motion and loads in c
 - Invented: nine names, the board with its buttons and switch, one boat for nine, size and shape of boat, arms and winch, the stair beside it, three reports, all times. The empty boat goes down and up without anybody
   aboard, and the brake is worked from the deck or from inside with the same button. No emergency plan and no manual of a boat is shown, and the exercise says so.
 
+### Helideck (1h.7f3)
+- Supported by a statement of section 2: one person leads the deck (O52), the crane rests (O53), nothing loose on the deck (O54), red lights mean no (O55), nobody near the tail and nobody before the sign (O56), two people at the
+  foam monitors (O57), the wind is read from the windsock (O58).
+- General knowledge without an opened source: a helicopter lands against the wind, wedges hold the wheels, those who arrive leave before the others go in, everybody uses the side of the door, a helicopter that hears "no"
+  flies around and comes back.
+- Invented: the helicopter with its shape and colors, three winds, the holding points and all ways through the air, the panel with its buttons, the valve for the foam and that it is opened before the landing, two platforms beside
+  the deck, nine people, all times, what a pilot sees from where. The red lamp of the helicopter goes out here as the sign that people may come near: a rule of this exercise, not one of a real deck. No procedure of a
+  helideck is shown, and the exercise says so.
+
 ## 4. Open points for a specialist
+- Review the exercise on the helideck (1h.7f3): the sign after which people may come near, whether wedges are used with every wind and rotor turning, whether the foam valve is opened before every landing, what is told to the pilot and in which words, and who says no.
 - Review the exercise on muster and lifeboat (1h.7f2): who counts and reports, the order of straps, engine, people, door, brake and hooks, whether people buckle up before the door is shut, whether anybody stays aboard while the empty boat is hoisted, and who works the brake when everybody is inside.
 - Review the exercise on alarm and fire water (1h.7f): the order of alarm, shutdown, relief and water, whether an operator may sound the alarm on one detector and a falling pressure, and the five causes in practice.
 - Review the exercise on the export pumps (1h.7d3): order of the change from one pump to the other, the causes in the self-check, and whether two meters behind each other are a fair picture of checking a meter.
 - Review the exercise on the test separator (1h.7d): order of the first start, what the protection closes, and whether the reset of all protections with one button teaches a wrong expectation.
 - Review the vessel beside the platform and the way of the load (1g.5a), above all the side on which a vessel would lie and where a load may pass.
 - Review the texts of the seabed and of the depth reference (1g.7).
-- Confirm the passages in [1] to [92] in the full documents before anything is raised to Class B.
+- Confirm the passages in [1] to [108] in the full documents before anything is raised to Class B.
 - Review the arrangement of the jack-up rig (1g.3), above all the way of the mud from the pits in the hull to the derrick and back.
 - Review the arrangement of the platform decks (1g.4): the order wells, manifold, separators, compressors, and what stands on the side of the quarters.
 - Review the lifting exercise (1g.5b): order of the steps, words, and whether an automatic stop in line with the load teaches a wrong expectation.

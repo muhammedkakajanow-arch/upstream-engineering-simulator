@@ -1,6 +1,6 @@
 // Lessons at the panels of the machines, worked with one's own hands in a real browser (ROADMAP 1h.7b and later): always the button that the step asks for.
 //   npm run build && npx vite preview --port 4173 &   node tools/check_panels.cjs [url] [phone|desktop] [en|ru] [shots-dir]
-// PART=<module> does the lessons of one module, Q=minimal|low|medium the tier. The hands need real time, some minutes with software graphics.
+// PART=<module> does the lessons of one module, Q=minimal|low|medium the tier, ONLY=<lesson>|free one lesson or the free practice, so that they can run side by side. The hands need real time, some minutes with software graphics.
 const { chromium } = require('playwright');
 const base = process.argv[2] || 'http://localhost:4173/', phone = (process.argv[3] || 'phone') === 'phone', lang = process.argv[4] || 'en', shots = process.argv[5], tier = process.env.Q || 'low';
 // module, machine one begins at, guided lesson, controls that must have been used, how often a button leads to a place farther than five meters; free: buttons in the free practice and what they must do
@@ -23,9 +23,11 @@ const LESSONS = [
   ['safety', 'hs-pf-control', 'leak', ['quiet', 'siren', 'stop', 'vent', 'reset'], 0],
   ['safety', 'hs-pf-control', 'fire', ['quiet', 'start', 'vent', 'water', 'end', 'siren', 'reset'], 4], // up and down: the fire pump stands one deck lower
   ['muster', 'hs-pf-lifeboats', 'count', ['count', 'report'], 0],
+  ['helideck', 'hs-pf-helideck', 'ready', ['crane', 'sweep', 'posts', 'foam', 'wind', 'red', 'clear'], 0],
+  ['helideck', 'hs-pf-helideck', 'people', ['chocks', 'out', 'in', 'clear'], 0],
   ['muster', 'hs-pf-lifeboats', 'drill', ['gripe1', 'gripe2', 'brake', 'hoist'], 2], // twice from the strap at the bow to the one at the stern
-].filter((x) => !process.env.PART || process.env.PART === x[0]);
-const AT_SEA = ['separator', 'export', 'safety', 'muster'];
+].filter((x) => (!process.env.PART || process.env.PART === x[0]) && (!process.env.ONLY || process.env.ONLY === x[2]));
+const AT_SEA = ['separator', 'export', 'safety', 'muster', 'helideck'];
 const FREE = {
   solids: { item: 'hs-hydrocyclones', steps: [['start1', '', 'pump1', true], ['lever1', '+', 'apexStep1', 2], ['start1', '', 'pump1', true], ['stop1', '', 'pump1', false], ['place1'], ['start', '', 'motor', true], ['feed_valve', '', 'feed', false], ['place0'], ['start2', '', 'pump2', true]] },
   tanks: { item: 'hs-mud-tanks', steps: [['stop2', '', 'agitator2', false], ['start2', '', 'agitator2', true], ['pump_start', '', 'pump', true], ['suction2', '', 'suctionOpen2', true], ['place3'], ['equalizer12', '', 'eqOpen12', true], ['place2'], ['suction1', '', 'suctionOpen1', false], ['place3'], ['place0'], ['place4'], ['equalizer23', '', 'eqOpen23', true], ['place1'], ['suction3', '', 'suctionOpen3', true]] },
@@ -36,6 +38,7 @@ const FREE = {
   export: { item: 'hs-pf-export-pumps', steps: [['outletA', '−', 'outA', 2], ['place1'], ['suctionB', '', 'suctionOpenB', true], ['ventB', '', 'ventOpenB', true], ['ventB', '', 'ventOpenB', false], ['startB', '', 'runB', true], ['stopB', '', 'runB', false], ['place0'], ['outletA', '+', 'outA', 3], ['place2'], ['meter', 'compare', 'meter', 'compare']] },
   safety: { item: 'hs-pf-control', steps: [['siren', '', 'siren', true], ['siren', '', 'siren', false], ['stop', '', 'plantOn', false], ['vent', '', 'ventOpen', true], ['place1'], ['start', '', 'pumpOn', true], ['place0'], ['place2'], ['lever', '', 'waterOpen', true], ['place0']] },
   muster: { item: 'hs-pf-lifeboats', steps: [['sound', '', 'gather', true], ['count', '', 'fresh', true], ['call', '', 'calls', 1], ['count', '', 'counts', 2], ['report', 'all', 'said', 'all'], ['place1'], ['place2'], ['gripe1', '', 'gripe1', false]] },
+  helideck: { item: 'hs-pf-helideck', steps: [['red', '', 'red', true], ['red', '', 'red', false], ['wind', 'left', 'told', 'left'], ['posts', '', 'toPosts', true], ['crane', '', 'asked', true], ['place1'], ['foam', '', 'foam', true], ['place0'], ['no', '', 'said', 'no']] },
   shaker: { item: 'hs-shaker', steps: [['screen_fine', '', 'screen', 'fine'], ['start', '', 'motor', true], ['feed', '+', 'feedStep', 1], ['angle', '−', 'tiltStep', 0], ['stop', '', 'motor', false]] },
   // the lever under the cover gives way only when the cover is up; the empty hole of the free practice takes the blind rams
   closing: { item: 'hs-bop-accumulator', steps: [['cover', '', 'cover', false], ['lever_blind', '▶', 'blindRamsLever', 1], ['lever_annular', '▶', 'annularLever', 1], ['electric', '', 'electric', false], ['bank', '', 'bank', false], ['bank', '', 'bank', true], ['lever_blind', '◀', 'blindRamsLever', -1], ['cover', '', 'cover', true]] },
@@ -45,13 +48,13 @@ let failed = 0;
 const ok = (name, cond, info) => { if (!cond) failed += 1; console.log((cond ? 'ok   ' : 'FAIL ') + name + (cond ? '' : '  ' + JSON.stringify(info))); };
 
 (async () => {
-  for (const place of ['onshore', 'offshore']) { const here = (m) => AT_SEA.includes(m) === (place === 'offshore'); await at(place, LESSONS.filter((x) => here(x[0])), Object.entries(FREE).filter(([m]) => here(m) && (!process.env.PART || process.env.PART === m))); }
+  for (const place of ['onshore', 'offshore']) { const here = (m) => AT_SEA.includes(m) === (place === 'offshore'); await at(place, LESSONS.filter((x) => here(x[0])), Object.entries(FREE).filter(([m]) => here(m) && (!process.env.PART || process.env.PART === m) && (!process.env.ONLY || process.env.ONLY === 'free'))); }
   console.log(failed ? failed + ' failed' : 'all checks passed');
   process.exit(failed ? 1 : 0);
 })().catch((e) => { console.log('FAIL ' + e.message.slice(0, 400)); process.exit(1); });
 
 async function at(place, lessons, practice) {
-  if (!practice.length) return;
+  if (!practice.length && !lessons.length) return;
   const browser = await chromium.launch({ args: ['--ignore-gpu-blocklist', '--enable-unsafe-swiftshader'] });
   const c = await browser.newContext({ viewport: phone ? { width: 390, height: 844 } : { width: 1100, height: 700 }, reducedMotion: 'reduce', deviceScaleFactor: shots ? Number(process.env.DPR || 2) : 1, isMobile: phone, hasTouch: phone });
   await c.addInitScript(([l, e]) => { localStorage.setItem('use.lang', l); localStorage.setItem('use.environment', e); }, [lang, place]);

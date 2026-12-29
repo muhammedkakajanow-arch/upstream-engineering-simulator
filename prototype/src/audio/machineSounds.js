@@ -36,6 +36,10 @@ export const MACHINE_SOUND = {
     alarm: 'siren', tagTurned: 'latch', reported: 'latch', searching: 'latch', visitorKnown: 'latch', gripeOff: 'strike', boatFree: 'strike', gripeOn: 'latch', boatHeld: 'latch', engineStarts: 'windUp', engineStops: 'windDown',
     hatchShuts: 'seat', hatchOpens: 'seat', lowers: 'rollers', holds: 'seat', brakeRests: 'latch', swims: 'wash', hoists: 'motor', atTop: 'seat', hoistStops: 'latch', hooksOpen: 'strike', hooksShut: 'latch', sails: 'wash',
   },
+  helideck: {
+    calls: 'latch', craneStops: 'windDown', craneAgain: 'motor', foamOpens: 'wash', foamShuts: 'seat', redLights: 'latch', redDark: 'latch', windTold: 'latch', lands: 'latch', staysAway: 'latch', calledOff: 'buzzer', pilotTurns: 'buzzer', windFelt: 'buzzer', blownAway: 'wash',
+    onDeck: 'seat', signGiven: 'latch', wedgesLie: 'strike', comeOut: 'rollers', allIn: 'rollers', takesOff: 'windUp',
+  },
   closing: {
     pumpStarts: 'motor', airHelps: 'air', annularGoes: 'air', annularBack: 'air', pipeGoes: 'air', pipeBack: 'air', blindGoes: 'air', blindBack: 'air',
     annularShut: 'seat', pipeShut: 'seat', blindShut: 'seat', pumpsStop: 'latch',

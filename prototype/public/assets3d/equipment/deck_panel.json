@@ -1,0 +1,44 @@
+{
+ "schema": "use.equipment/1",
+ "class": "C (illustrative)",
+ "model": "Panel at the helideck",
+ "file": "deck_panel.glb",
+ "units": "m",
+ "bounds": [[17.617, 20.9, -0.355], [18.102, 22.186, 0.745]],
+ "places": [
+  {"offset": [0.0, 0.0, 0.0], "replaces": [], "at": [17.86, 21.54, 0.2]}
+ ],
+ "moves": {
+  "wind": {"kind": "lever", "axis": [0.722, -0.6919, 0.0], "range": [-1.0472, 1.0472], "rest": 0.0, "nodes": ["move_wind__Paint_White", "move_wind__Rubber"]},
+  "red": {"kind": "lever", "axis": [0.722, -0.6919, 0.0], "range": [-0.7854, 0.7854], "rest": 0.0, "nodes": ["move_red__Paint_White", "move_red__Rubber"]},
+  "lamp_red": {"kind": "lamp", "axis": [-0.722, 0.6919, 0.0], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp_red__Paint_Red"]},
+  "no": {"kind": "slide", "axis": [0.722, -0.6919, 0.0], "range": [0.0, 0.009], "rest": 0.0, "nodes": ["move_no__Paint_Red"]},
+  "clear": {"kind": "slide", "axis": [0.722, -0.6919, 0.0], "range": [0.0, 0.009], "rest": 0.0, "nodes": ["move_clear__Button_Green"]},
+  "crane": {"kind": "slide", "axis": [0.722, -0.6919, 0.0], "range": [0.0, 0.009], "rest": 0.0, "nodes": ["move_crane__Paint_Yellow"]},
+  "sweep": {"kind": "slide", "axis": [0.722, -0.6919, 0.0], "range": [0.0, 0.009], "rest": 0.0, "nodes": ["move_sweep__Paint_Yellow"]},
+  "posts": {"kind": "slide", "axis": [0.722, -0.6919, 0.0], "range": [0.0, 0.009], "rest": 0.0, "nodes": ["move_posts__Paint_Yellow"]},
+  "chocks": {"kind": "slide", "axis": [0.722, -0.6919, 0.0], "range": [0.0, 0.009], "rest": 0.0, "nodes": ["move_chocks__Paint_White"]},
+  "out": {"kind": "slide", "axis": [0.722, -0.6919, 0.0], "range": [0.0, 0.009], "rest": 0.0, "nodes": ["move_out__Paint_White"]},
+  "in": {"kind": "slide", "axis": [0.722, -0.6919, 0.0], "range": [0.0, 0.009], "rest": 0.0, "nodes": ["move_in__Paint_White"]}
+ },
+ "groups": {},
+ "anchors": {
+  "wind": [17.836, 22.055, -0.185],
+  "red": [17.836, 22.055, 0.05],
+  "no": [17.836, 22.055, 0.26],
+  "clear": [17.836, 22.055, 0.44],
+  "radio": [17.878, 22.098, 0.35],
+  "crane": [17.653, 21.863, -0.24],
+  "sweep": [17.653, 21.863, -0.09],
+  "posts": [17.653, 21.863, 0.06],
+  "chocks": [17.653, 21.863, 0.24],
+  "out": [17.653, 21.863, 0.39],
+  "in": [17.653, 21.863, 0.54]
+ },
+ "view": {
+  "az": -1.5707963267948966,
+  "el": 0.75,
+  "dist": 1.6,
+  "target": [17.86, 21.54, 0.2]
+ }
+}

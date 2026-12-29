@@ -1066,6 +1066,26 @@ def build_upper(a):
 
 
 # ================================================================== quarters
+def deck_posts(a, top, y):
+    """Two platforms beside the helideck, one metre below it, for the crew: nothing stands higher than the deck but their rails on the
+    far side. Each has its own stair from the roof top (1h.7f3)."""
+    for x0, z0, z1, foot, sx, w in ((16.30, -0.90, 4.60, 6.50, 16.90, 1.0), (17.20, -6.40, -3.60, -8.30, 17.78, 0.9)):
+        X, zs = 18.36, (z1 if foot > 0 else z0)
+        B2(a, 'Grating', x0, X, y - 0.05, y, z0, z1)
+        for x in (x0 + 0.06, X - 0.06):
+            beam(a, 'frame*', (x, y - 0.14, z0), (x, y - 0.14, z1), 0.10, 0.18)
+            for z in (z0 + 0.12, z1 - 0.12):
+                beam(a, 'frame*', (x, top, z), (x, y - 0.20, z), 0.10)
+        for z in (z0 + 0.06, z1 - 0.06):
+            beam(a, 'frame*', (x0, y - 0.14, z), (X, y - 0.14, z), 0.08, 0.14)
+        rail_z(a, z0, z1, y, x0 + 0.03)
+        rail(a, (X - 0.03, y, z0), (X - 0.03, y, z1), 0.92)
+        rail(a, (x0 + 0.03, y, z0 if foot > 0 else z1), (X - 0.03, y, z0 if foot > 0 else z1), 0.92 if foot < 0 else 1.07)
+        flight(a, (sx, top, foot), (sx, y, zs), w)
+        if X - (sx + w / 2) > 0.3:
+            rail(a, (sx + w / 2, y, zs), (X - 0.03, y, zs))
+
+
 def build_quarters(a):
     a.node = 'quarters'
     y0, top = D2, ROOF
@@ -1124,7 +1144,8 @@ def build_quarters(a):
     cyl(a, 'grey', (15.9, top + 0.35, -9.6), 0.4, 0.7, seg=12)
     # helideck over the free end
     cx, y, R = 28.45, top + 2.5, 10.6
-    O = helideck(a, cx, y, R)
+    O = helideck(a, cx, y, R, rails=False)
+    deck_posts(a, top, y - 1.0)
     LAYOUT['helideck'] = [cx, y, R]
     rod(a, 'white', (O[3][0] + 1.0, y - 0.4, 8.2), (O[3][0] + 1.0, y + 3.2, 8.2), 0.045, 6)
     LAYOUT['windsock'] = [O[3][0] + 1.0, y + 3.1, 8.2]

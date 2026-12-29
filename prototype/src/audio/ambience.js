@@ -74,6 +74,23 @@ export function createAmbience(win = window) {
     s.start(t, Math.random());
     s.stop(t + dur + 0.02);
   }
+  /** The sound of a turning rotor, silent at first; returns the node with its loudness. */
+  function blades() {
+    const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), chop = ctx.createGain(), beat = ctx.createOscillator(), deep = ctx.createGain(), out = ctx.createGain();
+    s.buffer = nodes.noise;
+    s.loop = true;
+    f.type = 'lowpass';
+    f.frequency.value = 340;
+    chop.gain.value = 0.5;
+    beat.frequency.value = 14;
+    deep.gain.value = 0.45;
+    out.gain.value = 0;
+    beat.connect(deep).connect(chop.gain);
+    s.connect(f).connect(chop).connect(out).connect(nodes.master);
+    s.start();
+    beat.start();
+    return out;
+  }
   /** A tone that rises and falls again, through the same way out as everything else: electric motors and hydraulics. */
   function hum(freq, to, dur, gain, type = 'sawtooth', later = 0) {
     const t = ctx.currentTime + later, o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain();
@@ -158,6 +175,9 @@ export function createAmbience(win = window) {
       const sea = s.sea === null || s.sea === undefined ? 0 : 0.3 * loudness(Math.max(0, s.pos[1] - s.sea), 14) * (0.62 + 0.24 * Math.sin(t * 0.55) + 0.14 * Math.sin(t * 0.83 + 1));
       nodes.surf.g.gain.setTargetAtTime(sea * (s.underground ? 0.45 : 1) * (1 - 0.85 * shut), t, 0.4);
       nodes.surf.f.frequency.setTargetAtTime(s.underground ? 130 : 520, t, 0.4);
+      // a helicopter: a rush that beats with the blades
+      if (s.rotor && !nodes.rotor) nodes.rotor = blades();
+      if (nodes.rotor) nodes.rotor.gain.setTargetAtTime(s.rotor ? 0.5 * loudness(dist(s.rotor), 16) * air : 0, t, 0.35);
       const beat = Math.floor((s.strokes || 0) * 3); // three pistons
       if (beat !== lastStroke) { lastStroke = beat; const at = (s.machines || SOURCES).pumps; if (at) burst(150, 0.16, 0.5 * loudness(dist(at), 9) * k); }
       const step = Math.floor((s.stride || 0) / 0.78);

@@ -10,6 +10,7 @@ import { LOCALES } from '../src/i18n/locales/index.js';
 import { EMPTY, STANDS } from '../src/ops/modules/export.js';
 import { BURNING } from '../src/ops/modules/safety.js';
 import { TO_LEAVE, allThere } from '../src/ops/modules/muster.js';
+import { DECK_SET, LANDED } from '../src/ops/modules/helideck.js';
 import { seededRng } from '../src/learn/rng.js';
 
 const make = (id, over) => createMachine(moduleById(id).machine, over);
@@ -64,7 +65,7 @@ describe('modules', () => {
     const items = MODULES.flatMap((m) => m.items), offshore = [contentOf('offshore'), ...Object.values(contentOf('offshore').stations)].flatMap((s) => s.hotspots || []);
     for (const [environment, list] of [['onshore', HOTSPOTS], ['offshore', offshore]]) for (const m of modulesOf(environment)) for (const id of m.items) expect(list.some((h) => h.id === id), id).toBe(true);
     expect(modulesOf('onshore').length + modulesOf('offshore').length).toBe(MODULES.length);
-    expect(modulesOf('offshore').map((m) => m.id)).toEqual(['jackup', 'crane', 'separator', 'export', 'safety', 'muster']);
+    expect(modulesOf('offshore').map((m) => m.id)).toEqual(['jackup', 'crane', 'separator', 'export', 'safety', 'muster', 'helideck']);
     expect(new Set(items).size).toBe(items.length);
     expect(moduleFor('hs-mud-pump-2').id).toBe('mudPump');
     expect(moduleFor('hs-bop-accumulator').id).toBe('closing');
@@ -151,6 +152,11 @@ describe('every reason to refuse', () => {
       stayInside: [{ hatch: 1, inside: 1, drop: 0.3 }, 'openHatch'], gripeHolds: [{ gripe1: 0 }, 'lift'], winchPulls: [{ gripe1: 0, gripe2: 0, hoist: 1, drop: 0.5 }, 'lift'], swimsNow: [{ gripe1: 0, gripe2: 0, drop: 1 }, 'lift'],
       brakeLifted: [{ brake: 1, drop: 1 }, 'hoistOn'], hooksAreOpen: [{ hooks: 1, drop: 1 }, 'hoistOn'], boatHome: [{}, 'hoistOn'], peopleInside: [{ inside: 1, drop: 1 }, 'hoistOn'], boatHangs: [{ drop: 0.9 }, 'openHooks'],
       nobodyInside: [{ drop: 1 }, 'openHooks'], ropesGone: [{ hooks: 1, ahead: 1, drop: 1 }, 'shutHooks'], hooksHold: [{ drop: 1 }, 'goAhead'], engineStands: [{ drop: 1, hooks: 1 }, 'goAhead'],
+    },
+    helideck: {
+      already: [{}, 'redOff'], unknown: [DECK_SET, 'wind', 'up'], craneRests: [{}, 'crane'], nothingThere: [{}, 'sweep'], comesNow: [{ ...DECK_SET, heli: 'comes', loose: 1 }, 'sweep'], leavesNow: [{ heli: 'goes', loose: 1 }, 'sweep'], heliInTheWay: [{ ...LANDED, loose: 1 }, 'sweep'],
+      nobodyThere: [{}, 'clear'], windLater: [LANDED, 'wind', 'left'], tooLate: [{ heli: 'comes', way: 0.95 }, 'no'], waitRound: [{ heli: 'round' }, 'clear'], redShows: [{ ...DECK_SET, red: 1 }, 'clear'], windFirst: [DECK_SET, 'clear'], peopleWait: [LANDED, 'clear'],
+      peopleOnDeck: [{ ...LANDED, outs: 1, out: 1, ins: 1, in: 0.5 }, 'clear'], wedgesLie: [{ ...LANDED, outs: 1, out: 1, ins: 1, in: 1, chocks: 1, wedge: 1 }, 'clear'], notHere: [DECK_SET, 'out'], waitSign: [LANDED, 'chocksOn'], peopleComeOut: [{ ...LANDED, stood: 9, outs: 1, out: 0.5 }, 'in'],
     },
     manifold: { already: [{}, 'open4'], narrowest: [{ handStep: 0 }, 'handNarrower'], widest: [{ farStep: 4 }, 'farWider'] },
     crane: {

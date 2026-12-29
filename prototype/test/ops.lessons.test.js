@@ -138,6 +138,9 @@ describe('guided', () => {
       ['safety', 'leak', [], 'stopPlant', 'needlessStop'], ['safety', 'test', [], 'openWater', 'waterWithoutFire'], ['safety', 'fire', ['quiet', 'openVent', 1], 'shutVent', 'ventTooEarly'],
       ['muster', 'names', [20, 'count'], ['report', 'missing'], 'tagsOpen'], ['muster', 'count', [20, 'count'], ['report', 'all'], 'wrongReport'], ['muster', 'leave', [3], 'shutHatch', 'peopleOutside'],
       ['muster', 'leave', [3, 'freeOne', 'freeTwo', 'engineOn', 'board', 17], 'lift', 'hatchOpen'], ['muster', 'leave', [3, 'freeOne', 'freeTwo', 'board', 17, 'shutHatch', 2], 'lift', 'engineFirst'],
+      ['helideck', 'ready', [['wind', 'right'], 'redOff'], 'clear', 'craneMoves'], ['helideck', 'ready', [['wind', 'right'], 'redOff', 'crane'], 'clear', 'thingLies'], ['helideck', 'ready', [['wind', 'right'], 'redOff', 'crane', 'sweep', 8], 'clear', 'someoneThere'],
+      ['helideck', 'ready', [['wind', 'right'], 'redOff', 'crane', 'sweep', 16], 'clear', 'nobodyAtFoam'], ['helideck', 'ready', [['wind', 'right'], 'redOff', 'crane', 'sweep', 'posts', 16], 'clear', 'foamIsShut'], ['helideck', 'ready', [], ['wind', 'left'], 'windWrong'],
+      ['helideck', 'people', [5], 'out', 'wedgesFirst'], ['helideck', 'people', [5, 'chocksOn', 10, 'out', 1], 'chocksOff', 'peopleNear'],
       ['closing', 'dark', [], 'bankShut', 'shutAway'], ['closing', 'dark', [], 'coverUp', 'coverForNothing'],
       ['manifold', 'swap', [], 'shut5', 'lastWay'], ['manifold', 'swap', [], 'open9', 'mudToFlare'], ['manifold', 'swap', ['open7'], 'open8', 'pastChokes'],
       ['hoist', 'raiseLower', [['lever', 1]], 'releaseBrake', 'releaseLever'], ['hoist', 'raiseLower', ['releaseBrake', ['lever', 1], 2], 'setBrake', 'brakeMoving'], ['hoist', 'raiseLower', ['releaseBrake', ['lever', 1], 18], ['lever', 2], 'fastAtTop'],
@@ -206,6 +209,7 @@ describe('practice', () => {
     muster: [ // a forgotten tag; somebody missing; a visitor; then the empty boat
       'sound', 17, 'count', 'call', 'count', ['report', 'all'], 20, 'sound', 17, 'count', ['report', 'missing'], 18, 'count', ['report', 'all'], 20, 'sound', 18, 'count', ['report', 'extra'], 20,
       'freeOne', 'freeTwo', 'lift', 4, 'letGo', 2, 'lift', 14, 'letGo', 'hoistOn', 22],
+    helideck: [3, 'crane', 'sweep', 16, 'posts', 8, 'foamOpen', ['wind', 'left'], 'clear', 5, 'no', 11, 'clear', 17, 5, 'chocksOn', 10, 'out', 16, 'in', 16, 'chocksOff', 10, 'clear', 13],
     manifold: ['farNarrower', 4, 'farWider', 40, 'open3', 'open1', 'open2', 3, 'shut5', 'shut4', 3, 'open7', 'open8', 3, 'shut8', 'shut2', 3],
     crane: ['goFast', ['slew', 1], 6, ['slew', 0], 20, 'goSlow', ['slew', -1], 50, ['boom', 1], 14, ['boom', 1], 2.2, ['boom', 0], 1, ['hoist', -1], 28, 'callIn', 7, 'attach', 'sendAway', 7, ['hoist', 1], 4, ['slew', 1], 63, ['hoist', -1], 8, ['hoist', 1], 8, ['boom', -1], 30, ['hoist', -1], 45],
     jackup: ['goFast', ['tow', -1], 12, 'goSlow', ['tow', -1], 16, ['jack', 1], 42, ['jack', 1], 9, 'fill', 9, 'drain', 6, ['jack', -1], 14, ['jack', 1], 20, ['reach', 1], 39],
@@ -348,6 +352,15 @@ const solve = {
   'muster/alone'(t) {
     expect(until(t, (v) => v.leave, 20)).toBe(true); for (const [k, c] of [['gripe1', 'freeOne'], ['gripe2', 'freeTwo']]) if (t.view[k]) ok(t, c); if (!t.view.engineOn) ok(t, 'engineOn'); ok(t, 'board'); expect(until(t, (v) => v.aboard, 30)).toBe(true);
     ok(t, 'shutHatch', 'lift'); expect(until(t, (v) => v.afloat, 40)).toBe(true); ok(t, 'openHooks', 'goAhead'); expect(until(t, (v) => v.clear, 60)).toBe(true);
+  },
+  'helideck/watch'(t) {
+    const v = t.view, id = v.crane ? 'crane' : v.loose ? 'thing' : v.post < 1 ? 'crew' : 'none';
+    answer(t, id); if (id !== 'none') ok(t, { crane: 'crane', thing: 'sweep', crew: 'posts' }[id]); expect(until(t, (x) => x.deckClear && x.ready, 20)).toBe(true);
+    ok(t, ['wind', v.wind], 'redOff', 'clear'); expect(until(t, (x) => x.stands, 20)).toBe(true); handIn(t);
+  },
+  'helideck/alone'(t) {
+    if (t.view.red) ok(t, 'redOff'); expect(until(t, (v) => v.sign, 20)).toBe(true); ok(t, 'chocksOn'); expect(until(t, (v) => v.chocked, 20)).toBe(true); ok(t, 'out'); expect(until(t, (v) => v.allOut, 20)).toBe(true);
+    ok(t, 'in'); expect(until(t, (v) => v.allIn, 20)).toBe(true); ok(t, 'chocksOff'); expect(until(t, (v) => v.free, 20)).toBe(true); ok(t, 'clear'); expect(until(t, (v) => v.flights > 0, 20)).toBe(true);
   },
   'manifold/trace'(t) {
     const on = (n) => t.view['open' + n], left = t.view.out, high = t.view.before; // what the wheels and the gauges show

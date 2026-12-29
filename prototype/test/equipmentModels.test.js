@@ -112,6 +112,15 @@ const MODELS = {
     moves: ['gripe1', 'gripe2', 'strap1', 'strap2', 'loose1', 'loose2', 'fall1', 'fall2', 'drum', 'hoist', 'brake', 'boat', 'hatch', 'hook1', 'hook2', 'propeller', 'rudder'],
     anchors: ['gripe1', 'gripe2', 'ropes', 'brake', 'winch', 'hoist', 'boat', 'engine', 'hatch', 'hooks'],
   },
+  // helideck (1h.7f3): the helicopter is flown by the scene; monitors, red lights and the thing that lies loose; the panel beside the deck
+  helicopter: { tris: 14500, kb: 470, draws: 32, moves: ['door_l', 'door_r', 'rotor', 'tail_rotor', 'lamp_beacon', 'chocks'], joins: [], anchors: ['rotor', 'tail', 'door_l', 'door_r', 'wheels', 'nose', 'beacon'] },
+  helideck_gear: {
+    tris: 7200, kb: 235, draws: 20, floor: 19.4, areas: [[16.2, 18.4, -4.8, 4.7]], joins: [], middle: ['aim1', 'aim2'], moves: ['foam', 'aim1', 'aim2', 'lamp_red', 'loose'], anchors: ['monitor1', 'monitor2', 'foam', 'light', 'loose', 'rescue'],
+  },
+  deck_panel: {
+    tris: 3600, kb: 165, draws: 24, floor: 20.9, areas: [[17.6, 18.12, -0.36, 0.75]], joins: [], middle: ['wind', 'red'],
+    moves: ['wind', 'red', 'lamp_red', 'no', 'clear', 'crane', 'sweep', 'posts', 'chocks', 'out', 'in'], anchors: ['wind', 'red', 'radio', 'no', 'clear', 'crane', 'sweep', 'posts', 'chocks', 'out', 'in'],
+  },
   // a generator in its container, three times; the cabinets in the switch house (1h.7e)
   genset: {
     tris: 21500, kb: 830, draws: 23, floor: 0, areas: [[-35.1, -22.9, 0.18, 2.62]], joins: [[-35.12, 0.45, 1.85]], gap: 0.45,
@@ -127,7 +136,7 @@ const MODELS = {
   drill_floor: { tris: 36000, kb: 1320, draws: 28, floor: 7, areas: [[-3.4, 4.3, -6.35, 5.35]], joins: [], moves: ['rn_travel', 'rn_head', 'rn_torque', 'rn_roller1', 'rn_roller2', 'rn_roller3', 'rn_roller4', 'rn_needle1', 'rn_needle2', 'rn_needle3', 'slip1', 'slip2', 'slip3'], anchors: ['roughneck', 'roughneck_head', 'power_slips', 'slips', 'winch', 'subs'] },
 };
 const NAMES = Object.keys(MODELS);
-const SMALL = ['pump_control', 'crane_unit', 'driller_desk', 'pipe_panel', 'cone_panel', 'bowl_panel', 'pit_panel', 'shaker_panel', 'choke_panel', 'separator_panel', 'pump_post', 'meter_panel', 'safety_panel', 'fire_pump_panel', 'muster_board'], TWINLESS = ['drill_floor', 'pump_control', 'crane_station', 'driller_desk', 'pipe_panel', 'cone_panel', 'bowl_panel', 'pit_panel', 'shaker_panel', 'choke_panel', 'safety_panel', 'fire_pump_panel', 'muster_board'], ON_STAGE = ['bop_cut', 'crane_unit']; // boxes one stands close to; without a simple version; not in a place of their own
+const SMALL = ['pump_control', 'crane_unit', 'driller_desk', 'pipe_panel', 'cone_panel', 'bowl_panel', 'pit_panel', 'shaker_panel', 'choke_panel', 'separator_panel', 'pump_post', 'meter_panel', 'safety_panel', 'fire_pump_panel', 'muster_board', 'deck_panel'], TWINLESS = ['drill_floor', 'pump_control', 'crane_station', 'driller_desk', 'pipe_panel', 'cone_panel', 'bowl_panel', 'pit_panel', 'shaker_panel', 'choke_panel', 'safety_panel', 'fire_pump_panel', 'muster_board', 'helideck_gear', 'deck_panel'], ON_STAGE = ['bop_cut', 'crane_unit', 'helicopter']; // boxes one stands close to; without a simple version; not in a place of their own
 const RIG_MATERIALS = [...readFileSync(fileURLToPath(new URL('../tools/blender/build_rig.py', import.meta.url)), 'utf8').matchAll(/^ {4}'([A-Z]\w+)': \(0x/gm)].map((m) => m[1]);
 const KEYS = ['schema', 'class', 'model', 'file', 'units', 'bounds', 'places', 'moves', 'groups', 'anchors', 'view'];
 const point = (p) => Array.isArray(p) && p.length === 3 && p.every(Number.isFinite);
@@ -155,7 +164,7 @@ describe.each(Object.entries(MODELS))('close-up model %s', (name, want) => {
 
   it('is described in the one format of all models', () => {
     expect(Object.keys(info).slice(0, KEYS.length)).toEqual(KEYS);
-    for (const k of Object.keys(info).slice(KEYS.length)) expect(['views', 'reeving', 'note', 'flow', 'boat']).toContain(k);
+    for (const k of Object.keys(info).slice(KEYS.length)) expect(['views', 'reeving', 'note', 'flow', 'boat', 'heli']).toContain(k);
     expect(info).toMatchObject({ schema: 'use.equipment/1', class: 'C (illustrative)', file: name + '.glb', units: 'm' });
     expect([info.model, info.note, info.reeving && info.reeving.about, JSON.stringify(g.doc.asset.extras)].join(' ')).not.toMatch(/\d/); // no claimed sizes or ratings
     for (const m of Object.values(info.moves)) {

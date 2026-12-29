@@ -1115,6 +1115,80 @@ def muster_board():
     return a, {'az': PI, 'el': 0.2, 'dist': 2.0}, {}, {}
 
 
+def deck_panel():
+    """At the post beside the helideck (counted like the platform), for the person who runs it: a switch for what is told about the
+    wind, the red lights, two buttons of the radio (not clear, clear), and one button for each job of the deck crew and the crane.
+    On a real deck most of this is said and shown by hand; here every word has a button."""
+    a = Equip(origin=(17.80, 20.9, 0.15), floor=20.9)
+    b = board(a, (0.0, 1.03, 0.0), (-0.72, 0.69, 0), 0.98, 0.54, face=GREY)
+    HIGH, LOW, SIGN = 0.115, -0.150, 0.072
+    man = [(0.012 * math.cos(k * PI / 4), 0.030 + 0.012 * math.sin(k * PI / 4)) for k in range(8)]
+    coat = [(-0.017, -0.026), (0.017, -0.026), (0.021, 0.004), (0.013, 0.014), (-0.013, 0.014), (-0.021, 0.004)]
+
+    def person(u, v, s=0.8):
+        b.mark(man, u, v, s)
+        b.mark(coat, u, v, s)
+
+    def arrow(u, v, d, l=0.034, w=0.007):
+        """Arrow from the middle outwards; d: its direction."""
+        x, y = d
+        b.mark([(x * -l - y * w / 2, y * -l + x * w / 2), (x * -l + y * w / 2, y * -l - x * w / 2), (x * l * 0.3 + y * w / 2, y * l * 0.3 - x * w / 2), (x * l * 0.3 - y * w / 2, y * l * 0.3 + x * w / 2)], u, v)
+        b.mark([(x * l * 0.2 - y * 0.013, y * l * 0.2 + x * 0.013), (x * l * 0.2 + y * 0.013, y * l * 0.2 - x * 0.013), (x * l, y * l)], u, v)
+
+    def cross(u, v, r=0.016, mat=WHITE):
+        for s in (-1, 1):
+            b.mark([(-r - 0.004, s * -r + 0.004 * s), (-r + 0.004, s * -r - 0.004 * s), (r + 0.004, s * r - 0.004 * s), (r - 0.004, s * r + 0.004 * s)][::s], u, v, mat=mat)
+
+    # --- what is told about the wind: to the left, away over the sea, to the right
+    WU = -0.335
+    b.knob('wind', WU, HIGH - 0.022, 0.036, (-PI / 3, PI / 3), 3)
+    for (du, dv), d in zip(((-0.098, 0.018), (0.0, 0.098), (0.098, 0.018)), ((-1, 0), (0, 1), (1, 0))):
+        arrow(WU + du, HIGH - 0.022 + dv, d, 0.026)
+    # --- red lights of the deck
+    RU = -0.100
+    b.knob('red', RU, HIGH - 0.022, 0.032, (-PI / 4, PI / 4), 2)
+    b.lamp('lamp_red', RED, RU + 0.052, HIGH + 0.058, 0.014)
+    b.mark(RING, RU - 0.045, HIGH + 0.058, 0.8, mat=RUBBER)
+    # --- radio: not clear, clear
+    for name, u, mat in (('no', 0.110, RED), ('clear', 0.290, GREEN)):
+        b.push(name, mat, u, HIGH - 0.030, 0.032)
+    cross(0.110, HIGH + 0.050)
+    b.mark([(-0.021, 0.001), (-0.014, 0.007), (-0.006, -0.004), (0.017, 0.022), (0.023, 0.016), (-0.005, -0.017)], 0.290, HIGH + 0.050)
+    b.mark([(-0.10, -0.002), (0.29, -0.002), (0.29, 0.002), (-0.10, 0.002)], 0.105, -0.010, mat=RUBBER)
+    # --- crane, deck, crew; wheels, people out, people in
+    at = {'crane': -0.390, 'sweep': -0.240, 'posts': -0.090, 'chocks': 0.090, 'out': 0.240, 'in': 0.390}
+    for name, u in at.items():
+        b.push(name, YELLOW if name in ('crane', 'sweep', 'posts') else WHITE, u, LOW, 0.026)
+    y = LOW + SIGN
+    for r in range(1):  # a hook that hangs still
+        line_sign(b, [(0.0, 0.030), (0.0, 0.010), (0.012, 0.002), (0.010, -0.012), (-0.002, -0.016), (-0.012, -0.008)], at['crane'] - 0.012, y)
+        line_sign(b, [(0.0, -0.014), (0.0, 0.018)], at['crane'] + 0.020, y, 0.006)
+        line_sign(b, [(0.012, -0.014), (0.012, 0.018)], at['crane'] + 0.020, y, 0.006)
+    b.mark([(-0.022, -0.014), (0.022, -0.014), (0.022, 0.012), (-0.022, 0.012)], at['sweep'] - 0.016, y, 0.8)  # something that goes away
+    arrow(at['sweep'] + 0.022, y, (1, 0), 0.018, 0.005)
+    person(at['posts'] - 0.014, y - 0.006)
+    b.mark(DROP, at['posts'] + 0.020, y + 0.004, 1.2)
+    for r in (0.019,):  # a wheel between two wedges
+        line_sign(b, [(math.cos(PI * q / 8) * r, math.sin(PI * q / 8) * r + 0.006) for q in range(17)], at['chocks'], y)
+    for s in (-1, 1):
+        b.mark([(s * 0.018, -0.014), (s * 0.038, -0.014), (s * 0.034, 0.002)], at['chocks'], y)
+    person(at['out'] - 0.018, y - 0.006)
+    arrow(at['out'] + 0.018, y, (0, -1), 0.020, 0.006)
+    person(at['in'] - 0.018, y - 0.006)
+    arrow(at['in'] + 0.018, y, (0, 1), 0.020, 0.006)
+    # --- post, radio in its holder
+    for z in (-0.32, 0.32):
+        bar(a, GREY, (0.06, 0.0, z), (0.06, 0.98, z), 0.028, seg=10)
+        block(a, GREY, (0.06, 0.006, z), (0.16, 0.012, 0.16), 0.003)
+    R_ = Vector((0.02, 1.06, 0.56))
+    hand_radio(a, R_)
+    block(a, STEEL, R_ - Y * 0.05, (0.05, 0.04, 0.07), 0.004)
+    bar(a, STEEL, (0.02, 1.0, 0.47), (0.02, 1.0, 0.56), 0.008, seg=6)
+    pipe(a, RUBBER, [(0.02, 0.92, 0.10), (0.07, 0.60, 0.16), (0.07, 0.10, 0.16), (0.30, 0.04, 0.16)], 0.010, 6, 0.06, 2)
+    a.anchors = {n: tuple(b.on(u, v, 0.06)) for n, u, v in (('wind', WU, HIGH), ('red', RU, HIGH), ('no', 0.110, HIGH), ('clear', 0.290, HIGH), ('radio', 0.200, HIGH + 0.06), *((k, u, LOW) for k, u in at.items()))}
+    return a, {'az': -PI / 2, 'el': 0.75, 'dist': 1.6}, {}, {}
+
+
 MODELS = {
     'switchboard': (switchboard, 'Cabinets with the switchgear and the drives'),
     'pump_control': (pump_control, 'Local control station of a mud pump'),
@@ -1133,6 +1207,7 @@ MODELS = {
     'safety_panel': (safety_panel, 'Panel for alarm, shutdown and fire water in the control room'),
     'fire_pump_panel': (fire_pump_panel, 'Panel of the fire pump'),
     'muster_board': (muster_board, 'Board with the tags of the muster area, radio and buttons'),
+    'deck_panel': (deck_panel, 'Panel at the helideck'),
 }
 
 

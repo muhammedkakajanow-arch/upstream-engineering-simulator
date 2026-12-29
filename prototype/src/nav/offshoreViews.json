@@ -61,7 +61,7 @@
  "hs-pf-gas-drying": {"az":4.71,"el":0.24,"max":14},
  "hs-pf-flare": {"az":1.83,"el":0.5,"max":60},
  "hs-pf-flare-drum": {"az":0,"el":0.24},
- "hs-pf-quarters": {"az":5.76,"el":0.5},
+ "hs-pf-quarters": {"az":1.05,"el":0.24},
  "hs-pf-helideck": {"az":1.05,"el":0.7},
  "hs-pf-boat-landing": {"az":3.67,"el":0.5},
  "hs-pf-jacket": {"az":2.36,"el":0.2,"max":40},

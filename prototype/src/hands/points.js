@@ -137,6 +137,12 @@ const MUSTER = [
   { id: 'hoist', move: 'hoist', how: 'press', deep: 0.017, side: 1, control: 'hoist', named: true, model: 'boat_station', place: 1, stand: [-48.2, 0, 22.35], pitch: -0.72 },
   ...[['gripe1', 2], ['gripe2', 3]].map(([id, place]) => ({ id, move: id, how: 'lever', tip: [0, 0.31, -0.056], bar: [1, 0, 0], side: 1, control: id, named: true, model: 'boat_station', place })),
 ];
+/** Helideck (1h.7f3): the sloping panel beside the deck, to the left what comes before the landing, to the right what comes after it; and the valve between the monitors. */
+const HELIDECK = [
+  { id: 'wind', move: 'wind', how: 'knob', deep: 0.024, side: 0, control: 'wind', named: true, model: 'deck_panel', place: 0 }, { id: 'red', move: 'red', how: 'knob', deep: 0.024, side: 0, control: 'red', named: true, model: 'deck_panel', place: 0 },
+  ...[['no', 1], ['clear', 1], ['crane', 0], ['sweep', 0], ['posts', 0], ['chocks', 1, 'stands'], ['out', 1, 'stands'], ['in', 1, 'stands']].map(([id, side, only]) => ({ id, move: id, how: 'press', deep: 0.017, side, control: id, named: true, only, model: 'deck_panel', place: 0 })),
+  { id: 'foam', move: 'foam', how: 'lever', tip: [0, 0.23, 0], bar: [0, 1, 0], side: 1, control: 'foam', named: true, model: 'helideck_gear', place: 1 },
+];
 export const HANDS = {
   mudPump: {
     /** One place for every machine of this kind, by the number of the machine: where one begins to work. */
@@ -206,6 +212,11 @@ export const HANDS = {
     machines: [{ item: 'hs-pf-lifeboats', offset: [0, 0, 0], part: 'board' }, { item: 'hs-pf-lifeboats', at: [-47.6, 0, 22.3], part: 'winch', pitch: -0.7 }, { item: 'hs-pf-lifeboats', at: [-45.1, 0, 22.6], part: 'gripe1', pitch: -0.4 }, { item: 'hs-pf-lifeboats', at: [-50.5, 0, 22.6], part: 'gripe2', pitch: -0.4 }],
     points: MUSTER,
   },
+  helideck: {
+    environment: 'offshore', narrow: 0.12, bend: 0.4, turn: 0.95, aside: true, apart: true, begin: { at: [-52.9, 20.9, 9.15], yaw: -Math.PI / 2, pitch: -0.62 }, near: 1.6, from: [-1, 0, 0], square: true,
+    machines: [{ item: 'hs-pf-helideck', offset: [0, 0, 0], part: 'panel' }, { item: 'hs-pf-helideck', at: [-52.55, 20.9, 10.6], part: 'foam', pitch: -0.7 }],
+    points: HELIDECK,
+  },
   power: {
     begin: { at: [-31.8, 0.2, 5.2], yaw: 0, pitch: -0.3 }, near: 1.7, from: [0, 0, 1], square: true, apart: true, aside: true, turn: 0.95,
     machines: [{ item: 'hs-vfd-house', offset: [0, 0, 0], part: 'switch' }, { item: 'hs-vfd-house', at: [-28.62, 0.2, 5.17], part: 'drives' }], points: CABINETS,
@@ -216,11 +227,12 @@ export const HANDS = {
 export const PER_MACHINE = new Set(['mud_pump', 'pump_control']);
 export const pointOf = (moduleId, id) => (HANDS[moduleId] ? HANDS[moduleId].points.find((p) => p.id === id) || null : null);
 
-/** What a point does now: { cmd, arg, label, idle } from the controls of the running lesson (trainingView), or null. idle: it would change nothing. */
+/** What a point does now: { cmd, arg, label, idle } from the controls of the running lesson (trainingView), or null. idle: it would change nothing: the field of
+ *  a button says that there is something to do, or with `once` that it has been done. */
 export function actionOf(point, controls) {
   if (point.control) {
     const c = controls.find((x) => x.id === point.control);
-    return c && c.enabled !== false && c.actions.length ? { ...c.actions[0], idle: c.kind === 'button' && !c.value } : null;
+    return c && c.enabled !== false && c.actions.length ? { ...c.actions[0], idle: c.kind === 'button' && Boolean(c.value) === c.once } : null;
   }
   for (const c of controls) { const a = c.enabled !== false && c.actions.find((x) => x.cmd === point.cmd); if (a) return a; }
   // a toggle shows only the action that makes sense now; the other button is there all the same

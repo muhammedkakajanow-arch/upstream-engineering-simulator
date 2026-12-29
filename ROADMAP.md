@@ -164,7 +164,7 @@ Priority 4 — equipment
 - [x] 1h.7e Power on the land rig: three diesel generators, a switch house to walk into, drives; bringing generators into step, sharing the load, coming back after a blackout; on the screen and by hand.
 - [x] 1h.7f Safety at sea, part 1: control room of the platform with screens that follow the plant, gas and flame detectors, alarm, shutdown, relief to the flare, fire pump and water above the export pumps; on the screen and by hand. No emergency plan of a real platform.
 - [x] 1h.7f2 Safety at sea, part 2: what people do after the alarm: muster area with a board of tags, counting and reporting, lifeboat with straps, winch, brake, engine and hooks; on the screen and by hand. No emergency plan and no manual of a boat.
-- [ ] 1h.7f3 Safety at sea, part 3: helideck: what has to be clear and ready before a helicopter lands (split off from 1h.7f2).
+- [x] 1h.7f3 Safety at sea, part 3: helideck: crane, loose things, deck crew, foam, wind, red lights and the word to the pilot; a helicopter that comes, turns away and leaves; passengers and wedges; on the screen and by hand. No procedure of a real helideck.
 - [ ] 1h.7g Mixing hopper: a small exercise on adding material to the mud, on the screen and by hand (from 1h.7b2; there was no exercise yet that a hand could work).
 
 Priority 5 — voice

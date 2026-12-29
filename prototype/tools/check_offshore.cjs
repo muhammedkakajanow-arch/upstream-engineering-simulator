@@ -1,9 +1,9 @@
 // Browser check of what can be done in the offshore environment (ROADMAP 1g.2 onwards).
 //   npm run build && node tools/check_offshore.cjs [phone|desktop] [shots-dir]
 // The parts can run side by side: PART=dive, PART=back, PART=walk, PART=platform, PART=vessel, PART=bridge, PART=places,
-// PART=search, PART=learn, PART=tours, PART=games, PART=lift, PART=place, PART=separator, PART=export, PART=safety, PART=muster, PART=repair, PART=low, PART=medium, PART=high (default: all).
+// PART=search, PART=learn, PART=tours, PART=games, PART=lift, PART=place, PART=separator, PART=export, PART=safety, PART=muster, PART=helideck, PART=repair, PART=low, PART=medium, PART=high (default: all).
 const { start, ok, parts: chosen, failed } = require('./check_kit.cjs');
-const parts = chosen('dive,back,walk,platform,vessel,bridge,places,search,learn,tours,games,lift,place,separator,export,safety,muster,repair,low,medium,high');
+const parts = chosen('dive,back,walk,platform,vessel,bridge,places,search,learn,tours,games,lift,place,separator,export,safety,muster,helideck,repair,low,medium,high');
 
 (async () => {
   const { open, close } = await start();
@@ -335,7 +335,7 @@ const parts = chosen('dive,back,walk,platform,vessel,bridge,places,search,learn,
     await t.ready('offshore');
     if (lesson === 'learn') {
     v = await t.state();
-    ok('the start page offers lessons, practice and the self-check', v.starts.join() === 'explore,sea-tour,sea-mud,oil-path,geology,bit,place,lift,separator,export,safety,muster,game,quiz,report' && v.wide <= 0, v);
+    ok('the start page offers lessons, practice and the self-check', v.starts.join() === 'explore,sea-tour,sea-mud,oil-path,geology,bit,place,lift,separator,export,safety,muster,helideck,game,quiz,report' && v.wide <= 0, v);
     await t.shot('learn-home');
     await t.p.click('[data-start="oil-path"]');
     await t.p.waitForTimeout(600);
@@ -783,6 +783,65 @@ const parts = chosen('dive,back,walk,platform,vessel,bridge,places,search,learn,
     await ev(() => window.__USE_APP.explore.openItem('hs-pf-lifeboats', { speak: false }));
     ok('and the card of the lifeboats offers the exercise', await t.until(() => /Operate/.test(document.getElementById('sheet').innerText), 20000).then(() => true, () => false), await T());
     ok('no errors in the exercise with the lifeboat', errorsOf().length === 0, errorsOf());
+    await t.end();
+  }
+  if (parts.includes('helideck')) { // a helicopter lands on the platform (1h.7f3)
+    t = await open({}, { 'use.environment': 'offshore', 'use.lang': 'ru' });
+    await t.ready('offshore');
+    const ev = (f, a) => t.p.evaluate(f, a), { T, follow, begin, fits } = exercise(t, 'helideck');
+    /** Where the helicopter is, counted like the platform; and the crew. */
+    const shown = () => ev(() => { const { scene } = window.__USE_APP, hull = scene.root.getObjectByName('flyer'), r = (v) => Math.round(v * 100) / 100; return { heli: hull && hull.visible ? hull.position.toArray().map(r) : null, crew: scene.people.filter((p) => p.id && p.id.startsWith('pf-crew') && !p.route).map((p) => [p.id, r(p.pos.x), r(p.pos.y), r(p.pos.z)]) }; });
+    ok('the start page offers the helideck', await ev(() => document.querySelector('[data-start="helideck"]').getClientRects().length > 0), await t.state());
+    await ev(() => window.__USE_APP.scene.goTo('platform'));
+    await t.p.waitForTimeout(600);
+    const home = await shown();
+    ok('no helicopter is there before the exercise', home.heli === null, home.heli);
+    await t.p.click('[data-start="helideck"]');
+    await t.p.waitForTimeout(400);
+    ok('its lessons are listed', await ev(() => document.querySelectorAll('#sheet [data-lesson]').length) === 7, await T());
+    await begin('works', 2);
+    let v = await T();
+    ok('the first begins on the platform, with the drawing', v.running && v.ops === 'helideck' && v.station === 'platform' && v.side === 1, v);
+    const steps = [], ways = [];
+    for (let k = 0; k < 9 && (await T()).phase !== 'done'; k++) {
+      steps.push(await ev(() => { const x = window.__USE_APP.explore, v = x.training.view; for (let i = 0; i < 1500 && x.training.training.demo; i++) x.tick(0.1); return [v.step.id, x.training.training.demo === null]; }));
+      await t.p.waitForTimeout(1500);
+      ways.push((await shown()).heli);
+      await t.shot('helideck-' + steps[k][0]);
+      await ev(() => document.querySelector('#sheetActions .act.main').click());
+    }
+    ok('every step is shown to the end', steps.length === 8 && steps.every((x) => x[1]) && (await T()).phase === 'done', [steps, await T()]);
+    ok('the helicopter waits in the air, stands on the deck, and leaves', ways[0] && ways[0][1] > 28 && ways[4] && Math.hypot(ways[4][0] - 28.45, ways[4][1] - 21.9, ways[4][2]) < 0.05 && ways[7] && ways[7][1] > 26, ways);
+    await begin('ready', 3);
+    let f = await fits();
+    ok('every button fits', f.n >= 9 && f.cut.length === 0 && f.wide <= 0, f);
+    let end = await follow('clear');
+    await t.p.waitForTimeout(1500);
+    const atMonitors = (await shown()).crew.filter(([, x, y, z]) => Math.abs(y - 20.9) < 0.1 && Math.min(Math.hypot(x + 52.65, z - 11.8), Math.hypot(x + 52.55, z - 4.35)) < 0.4); // counted in the world
+    ok('everything is ready without a mistake, and two people stand at the monitors', end[2] === 0 && atMonitors.length === 2, [end, await shown()]);
+    await t.shot('helideck-ready');
+    await ev(() => window.__USE_APP.i18n.setLang('en'));
+    await t.p.waitForTimeout(500);
+    v = await T(); f = await fits();
+    ok('the language changes in the middle, and the English buttons fit too', v.step === 'clear' && !/[а-яё]/i.test(v.text) && f.cut.length === 0 && f.wide <= 0, [v, f]);
+    end = await follow('-');
+    ok('it lands and is remembered', end[0] === 'done' && end[2] === 0 && await ev(() => window.__USE_APP.explore.training.progress.get('helideck', 'ready')), end);
+    await begin('no', 5); end = await follow('-'); ok('it is sent away when somebody walks out, and lands the second time', end[0] === 'done' && end[2] === 0 && await ev(() => window.__USE_APP.explore.training.view.machine.rounds === 1), end);
+    await begin('people', 4);
+    f = await fits();
+    ok('the buttons for the passengers fit', f.n >= 6 && f.cut.length === 0 && f.wide <= 0, f);
+    end = await follow('-');
+    ok('the passengers change and it leaves by following the help', end[0] === 'done' && end[2] === 0, end);
+    await begin('watch', 3);
+    ok('the assessment gives no help', await ev(() => window.__USE_APP.explore.training.view.help === null), await T());
+    await ev(() => window.__USE_APP.explore.training.leave());
+    await t.p.waitForTimeout(1500);
+    v = await T();
+    const back = await shown(), moved = back.crew.filter(([id, ...at]) => { const h = home.crew.find((c) => c[0] === id); return !h || Math.hypot(...at.map((x, i) => x - h[i + 1])) > 0.3; });
+    ok('leaving takes drawing and helicopter away, and everybody is back in place', !v.ops && !v.running && v.side === 0 && moved.length === 0 && back.heli === null, [v, back.heli, moved]);
+    await ev(() => window.__USE_APP.explore.openItem('hs-pf-helideck', { speak: false }));
+    ok('and the card of the helideck offers the exercise', await t.until(() => /Operate/.test(document.getElementById('sheet').innerText), 20000).then(() => true, () => false), await T());
+    ok('no errors in the exercise at the helideck', errorsOf().length === 0, errorsOf());
     await t.end();
   }
   if (parts.includes('place')) { // putting the rig in place (1h.3b)

@@ -1,0 +1,33 @@
+{
+ "schema": "use.equipment/1",
+ "class": "C (illustrative)",
+ "model": "Foam monitors, red lights and rescue box of the helideck",
+ "file": "helideck_gear.glb",
+ "units": "m",
+ "bounds": [[16.23, 19.4, -4.77], [38.267, 22.533, 5.669]],
+ "places": [
+  {"offset": [0.0, 0.0, 0.0], "replaces": [], "at": [27.25, 20.97, 0.45]}
+ ],
+ "moves": {
+  "foam": {"kind": "lever", "axis": [1.0, 0.0, 0.0], "range": [0.0, 1.5708], "rest": 0.0, "nodes": ["move_foam__Paint_Yellow", "move_foam__Rubber"]},
+  "aim1": {"kind": "lever", "axis": [0.0, 1.0, 0.0], "range": [-0.7, 0.7], "rest": 0.0, "nodes": ["move_aim1__Paint_Dark", "move_aim1__Paint_Red", "move_aim1__Paint_Yellow"]},
+  "aim2": {"kind": "lever", "axis": [0.0, 1.0, 0.0], "range": [-0.7, 0.7], "rest": 0.0, "nodes": ["move_aim2__Paint_Dark", "move_aim2__Paint_Red", "move_aim2__Paint_Yellow"]},
+  "lamp_red": {"kind": "lamp", "axis": [0.0, 1.0, 0.0], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp_red__Paint_Red"]},
+  "loose": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_loose__Paint_Blue", "move_loose__Paint_Orange"]}
+ },
+ "groups": {},
+ "anchors": {
+  "monitor1": [18.05, 22.65, 2.75],
+  "monitor2": [18.05, 22.65, -4.6],
+  "foam": [18.11, 22.14, 1.6],
+  "light": [18.86, 22.32, 3.55],
+  "loose": [24.2, 22.65, 4.9],
+  "rescue": [16.45, 21.85, 0.75]
+ },
+ "view": {
+  "az": -1.5707963267948966,
+  "el": 0.35,
+  "dist": 6.0,
+  "target": [18.0, 21.8, 0.6]
+ }
+}
