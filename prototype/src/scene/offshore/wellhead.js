@@ -31,7 +31,7 @@ export function createWellhead(shell, { files }) {
   async function build([main, lay]) {
     const { scene } = await files.model('offshore/wellhead_main.glb', main);
     layout = text(lay);
-    upgradeMaterials(scene);
+    upgradeMaterials(scene, { plates: { decks: 1 } });
     dry.add(scene);
     for (const o of [...scene.children]) {
       if (/^(jacket|conductors)(__|$)/.test(o.name)) group.add(o); // from the decks into the water

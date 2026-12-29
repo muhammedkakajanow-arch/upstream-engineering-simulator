@@ -39,7 +39,7 @@ export function createVessel(shell, { files, kits }) {
     const glb = await files.model('offshore/vessel_main.glb', main);
     layout = text(lay);
     glb.scene.traverse((o) => { if (o.isMesh) Object.assign(o.material.userData, { ship: true, noGrowth: true }); }); // own light at night, a clean hull
-    upgradeMaterials(glb.scene, { moving: true }); // dirt and rust move with the vessel
+    upgradeMaterials(glb.scene, { moving: true, plates: { hull: 1, house: 1, deck: 1 } }); // dirt and rust move with the vessel
     await yieldNow();
     const list = [...glb.scene.children], of = (name) => list.filter((o) => new RegExp('^' + name + '(__|$)').test(o.name));
     group.add(...of('hull'));

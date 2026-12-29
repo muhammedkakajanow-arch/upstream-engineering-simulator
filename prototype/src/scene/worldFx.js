@@ -223,7 +223,7 @@ const FRAG_DAYLIGHT = `
     vec3 fxTint = mix(vec3(1.05, 0.98, 0.88), vec3(1.0), fxV) * fxV;
     reflectedLight.indirectDiffuse *= fxTint;
     reflectedLight.indirectSpecular *= fxTint;
-    reflectedLight.indirectDiffuse += material.diffuseColor * fxRoom * (fxS.b * fxS.b * fxK * (0.72 + 0.28 * fxUp.y));
+    reflectedLight.indirectDiffuse += material.diffuseColor * fxRoom * (fxS.b * fxS.b * fxK * (0.80 + 0.20 * fxUp.y));
   }
 `;
 
@@ -265,7 +265,7 @@ export function patchWorldFxShader(shader, { growth = true, ship = false } = {})
   if (other) f = after(f, 'common', 'uniform vec4 fxOther;');
   if (sea) {
     f = after(f, 'common', 'uniform vec2 fxSea;');
-    if (growth) f = after(f, 'color_fragment', FRAG_GROWTH);
+    if (growth) f = after(f, daylight ? 'alphamap_fragment' : 'color_fragment', FRAG_GROWTH);
     f = after(f, 'opaque_fragment', FRAG_DEPTH);
   }
   shader.fragmentShader = f;

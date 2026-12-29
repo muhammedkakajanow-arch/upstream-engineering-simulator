@@ -1,7 +1,9 @@
 import { t } from '../src/i18n/i18n.js';
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
-import { generateWeatherData, weatherRuleFor, patchWeatherShader, applyWeathering } from '../src/scene/weathering.js';
+import { readFileSync } from 'node:fs';
+import { joinFarParts } from '../src/scene/farParts.js';
+import { generateWeatherData, markFaces, plateParts, weatherRuleFor, patchWeatherShader, applyWeathering } from '../src/scene/weathering.js';
 import { STAINS, STRIPES, PLATES, atlasLayout, buildPlateGeometry } from '../src/scene/markings.js';
 import { QUALITY_TIERS } from '../src/core/quality.js';
 
@@ -54,6 +56,50 @@ describe('material weathering (ROADMAP 1b.2)', () => {
     expect(fixed.defines.WX_LOCAL).toBeUndefined();
     expect(fixed.customProgramCacheKey()).not.toBe(moving.customProgramCacheKey());
     expect(applyWeathering(new THREE.MeshStandardMaterial({ name: 'Glass' }), tex)).toBe(false);
+  });
+
+  it('knows big flat faces from small ones (1h.9c)', () => {
+    const wall = markFaces(new THREE.BoxGeometry(6, 3, 0.1)), n = wall.attributes.normal, f = wall.attributes.wxFace;
+    for (let i = 0; i < f.count; i++) {
+      const front = Math.abs(n.getZ(i)) > 0.9;
+      expect(f.getX(i) > 0.42, front ? 'the wall' : 'its edge').toBe(front); // 0.42: from here on joints are drawn in full
+    }
+    const rail = markFaces(new THREE.CylinderGeometry(0.03, 0.03, 6, 8)).attributes.wxFace;
+    for (let i = 0; i < rail.count; i++) expect(rail.getX(i)).toBeLessThan(0.02);
+    expect(markFaces(new THREE.BoxGeometry(6, 3, 0.1).toNonIndexed()).attributes.wxFace.count).toBe(36);
+  });
+
+  it('plates and panels are drawn only where a part asks for them', () => {
+    const tex = new THREE.Texture(), make = (name, plate) => { const m = new THREE.MeshStandardMaterial({ name }); if (plate) m.userData.plate = plate; return [applyWeathering(m, tex), m]; };
+    const keys = [0, 1, 2].map((k) => make('Paint_VC', k)[1].customProgramCacheKey());
+    expect(new Set(keys).size).toBe(3);
+    expect(make('Paint_VC', 0)[1].defines.WX_PLATE).toBeUndefined();
+    expect(make('Paint_VC', 1)[1].defines.WX_PLATE).toBe(1);
+    expect(make('Room_VC', 0)[0]).toBe(false); // clean rooms stay clean
+    expect(make('Room_VC', 2)[0]).toBe(true);
+  });
+
+  it('parts that are joined later stay alike, or they could not be joined', () => {
+    const white = new THREE.MeshStandardMaterial({ name: 'Paint_White' }), root = new THREE.Group();
+    for (const n of ['static', 'far_pump1', 'cover_switch_house']) { const m = new THREE.Mesh(new THREE.BoxGeometry(3, 3, 3), white); m.name = n + '__Paint_White'; root.add(m); }
+    plateParts(root, { static: 2, far: 2, cover: 2 });
+    expect(new Set(root.children.map((o) => o.material)).size).toBe(1);
+    expect(root.children[0].material).not.toBe(white);
+    joinFarParts(root);
+    expect(root.children.map((o) => o.name)).toEqual(['joined__Paint_White']);
+    // every part of a loader that is joined later is named
+    const parts = readFileSync(new URL('../src/scene/rig.js', import.meta.url), 'utf8').match(/plates: \{([^}]*)\}/)[1];
+    for (const n of ['static', 'far', 'cover']) expect(parts).toContain(n + ': 2');
+  });
+
+  it('wear lies on top of the colours of a model where the light is worked out, and stays as it was elsewhere', () => {
+    const shader = { vertexShader: THREE.ShaderLib.standard.vertexShader, fragmentShader: THREE.ShaderLib.standard.fragmentShader };
+    patchWeatherShader(shader);
+    const f = shader.fragmentShader, old = f.indexOf('#ifndef FX_INDOOR'), colours = f.indexOf('#include <color_fragment>'), now = f.indexOf('#ifdef FX_INDOOR', colours);
+    expect(old).toBeGreaterThan(f.indexOf('#include <map_fragment>'));
+    expect(old).toBeLessThan(colours);
+    expect(now).toBeGreaterThan(colours);
+    expect(now).toBeLessThan(f.indexOf('#include <alphamap_fragment>'));
   });
 
   it('is on for the GPU tiers high and medium only', () => {

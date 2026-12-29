@@ -116,7 +116,7 @@ export function createOnshoreWorld(shell, { files, tracker }) {
       terrain.setGrid(site.nav, wheelTracks());
       terrain.group.traverse((o) => { if (o.isMesh) applyWorldFx(o.material); });
       await yieldNow();
-      upgradeMaterials(mainGlb.scene);
+      upgradeMaterials(mainGlb.scene, { plates: { static: 2, far: 2, cover: 2 } });
       upgradeMaterials(tdGlb.scene, { moving: true }); // traveling block: pattern moves with it
       rig.add(mainGlb.scene);
       const far = joinFarParts(mainGlb.scene);
