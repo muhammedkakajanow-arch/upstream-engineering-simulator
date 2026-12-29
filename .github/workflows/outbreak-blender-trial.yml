@@ -32,12 +32,19 @@ jobs:
           sudo apt-get install -y --no-install-recommends libgl1 libegl1 libsm6 libxi6 libxkbcommon0 libxrender1 libxfixes3 libxxf86vm1
       - name: Download Blender and check it
         run: |
-          base="https://download.blender.org/release/Blender${BLENDER_SERIES}"
           file="blender-${BLENDER_VERSION}-linux-x64.tar.xz"
           cd "$RUNNER_TEMP"
-          curl -fsSL --retry 3 -O "$base/$file"
-          curl -fsSL --retry 3 -o published.sha256 "$base/blender-${BLENDER_VERSION}.sha256"
+          # download.blender.org answers runners with 403; these are public mirrors of the same release folder
+          got=
+          for base in https://mirrors.ocf.berkeley.edu/blender/release https://mirror.clarkson.edu/blender/release https://ftp.nluug.nl/pub/graphics/blender/release; do
+            url="$base/Blender${BLENDER_SERIES}"
+            if curl -fsSL --retry 2 -o "$file" "$url/$file" && curl -fsSL --retry 2 -o published.sha256 "$url/blender-${BLENDER_VERSION}.sha256"; then got="$base"; break; fi
+            echo "not available from $base"
+          done
+          test -n "$got"
+          echo "downloaded from $got"
           grep " $file\$" published.sha256 | sha256sum -c -
+          sha256sum "$file"
           mkdir blender
           tar -xJf "$file" -C blender --strip-components=1
           echo "$RUNNER_TEMP/blender" >> "$GITHUB_PATH"
