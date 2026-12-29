@@ -1408,11 +1408,18 @@ The browser checks ran once before and partly once more after the last correctio
 - The crane above the ship rests during the exercise, so that nothing hangs in the way of the helicopter.
 - The optional game shares this platform: in its third chapter one person on the roof now stands a metre from the old place, and two walk around the new stairs. Story, saves and modes are unchanged.
 
-**Cost.** @@COST@@
+**Cost.** The helicopter is loaded with the platform but shown only while the lesson runs; two of the six people in the lesson were there before. Models: helicopter 13 k triangles, what stands around the deck 6 k, the panel 3 k. With the tier `medium`, on a desktop: 177 draw calls and 329 k triangles with the helicopter far off, 143 and 315 k later; the platform without a lesson 139 and 372 k. On a phone's picture (tier `low`) 169 and 297 k.
 
-![The helicopter waits, stands, and leaves](modern-1h/1h7f3-helideck.jpg)
+![The helicopter waits, the crane is told to rest, and the helicopter stands with its rotor turning](modern-1h/1h7f3-helideck.jpg)
 ![On a phone: the exercise, and the panel and the foam valve by hand](modern-1h/1h7f3-phone.jpg)
 
 **Checked.** By programs with software graphics, not on a phone.
 
-@@CHECKS@@
+| Check | Result |
+|---|---|
+| `npm test` | 2318 passed in 70 files |
+| `check_panels.cjs`, helideck | phone English and Russian 22 each, desktop English (deck made ready, passengers, free practice) all passed: worked with the hands only |
+| `check_offshore.cjs` | helideck 17 (phone, desktop), muster 17, alarm and fire water 18, export pumps 18, lifting 21, places 13, platform on foot 11, separator 21 (phone); all passed |
+| Everything else in a browser | doors 89 and on the platform 30, crew 80, training on phone and desktop 65 each, geology 49, exploring 46, driller's desk 41, both environments 33 each on phone and desktop, languages 28, carrying 28, tanks 27, choke manifold 27, alarm panel by hand 24, hands on the pump 23, electric power 22, mud cleaning 22, muster by hand 21, start-up 20, control unit of the preventers 19, shaker 12, traffic 12, helper at sea 8 and on foot 9; all passed |
+| Add-on (the game) | 173 tests passed, its third chapter played through in a browser (30 and 36 checks); it adds 1474.1 kB, nothing of it is in the normal build |
+| Size | web build 50.34 → 51.30 MB, mostly the helicopter and what stands around the deck |
