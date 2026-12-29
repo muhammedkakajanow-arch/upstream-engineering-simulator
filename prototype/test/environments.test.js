@@ -8,7 +8,8 @@ import { HOTSPOTS } from '../src/learn/equipmentCatalogue.js';
 import { createHotspotState, openHotspot, useCatalogue } from '../src/learn/hotspots.js';
 import { createCameraDirector, ONSHORE_PLACE } from '../src/nav/cameraDirector.js';
 import { OFFSHORE_PLACE } from '../src/scene/offshore/index.js';
-import { SEA_LEVEL } from '../src/scene/offshore/layout.js';
+import { CARRIED, ON_DEMAND, ON_PLATFORM } from '../src/scene/equipment.js';
+import { MACHINES, SEA_LEVEL } from '../src/scene/offshore/layout.js';
 import { DEFAULT_LANG, LANGS, getLang, setLang, t } from '../src/i18n/i18n.js';
 
 // ROADMAP 1g.1: one application, two environments.
@@ -86,6 +87,11 @@ describe('separate loading', () => {
     expect(off.filter((f) => /^(props\/|models\/(rig_|site_))/.test(f))).toEqual([]);
     // what both have: surface pictures, the sky, small parts, people and the machines of a drilling rig
     for (const f of off.filter((x) => on.includes(x))) expect(f).toMatch(/^(textures|env|equipment|people)\/|^models\/(detail_kit|top_drive|crew)\.glb$/);
+  });
+  it('waits at sea for no machine that nothing asks for: a file which comes with an exercise only is known as such', () => {
+    const asked = [...Object.keys(MACHINES), ...ON_PLATFORM, ...CARRIED];
+    const names = [...new Set(planOf('offshore').filesOf('equipment').map((f) => f.match(/^equipment\/(\w+)\./)[1]))];
+    expect(names.filter((n) => !asked.includes(n)).sort()).toEqual([...ON_DEMAND].sort());
   });
   it('keeps the offshore program out of the start', () => {
     for (const f of ['src/boot.js', 'src/main.js', 'src/scene/shell.js', 'src/scene/rig.js', 'src/app/explore.js']) expect(source(f), f).not.toMatch(/^import[^;]*offshore/m);

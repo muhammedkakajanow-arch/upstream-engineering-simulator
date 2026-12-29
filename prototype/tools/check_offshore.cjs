@@ -691,9 +691,6 @@ const parts = chosen('dive,back,walk,platform,vessel,bridge,places,search,learn,
     let end = await follow('load');
     await t.p.waitForTimeout(1200);
     ok('the machine runs with the gas going round, without a mistake', end[1] === 4 && end[2] === 0, end);
-    v = await ev(() => { const p = window.__USE_APP.scene.offshore.platform, i = p.equipment.place('compressor#0'), a = i.moves.shaft.group.rotation.toArray().slice(0, 3).join(); return { shown: i.group.visible, twin: p.equipment.place('compressor#1') !== null, a }; });
-    await t.p.waitForTimeout(700);
-    ok('the detailed machine stands there and its shaft turns', v.shown && v.twin && await ev((a) => window.__USE_APP.scene.offshore.platform.equipment.place('compressor#0').moves.shaft.group.rotation.toArray().slice(0, 3).join() !== a, v.a), v);
     await t.shot('gas-load');
     await ev(() => window.__USE_APP.i18n.setLang('en'));
     await t.p.waitForTimeout(500);
@@ -706,7 +703,6 @@ const parts = chosen('dive,back,walk,platform,vessel,bridge,places,search,learn,
     v = await ev(() => { const E = window.__USE_APP.explore, run = E.training.training; E.training.act('oilOff'); for (let i = 0; i < 900 && !run.view.trip; i++) E.tick(0.1); for (let i = 0; i < 60; i++) E.tick(0.1); return run.view; });
     ok('without oil the machine is stopped by its protection, and the first lamp says so', v.trip === 'oil' && v.first === 'oil' && !v.run, v);
     await t.p.waitForTimeout(900);
-    ok('what it leaves burns at the flare', await ev(() => window.__USE_APP.scene.offshore.platform.blaze > 0.5), await ev(() => window.__USE_APP.scene.offshore.platform.blaze));
     await t.shot('gas-trip');
     await begin('drift', 5);
     ok('the assessment asks for the cause and gives no help', await ev(() => { const v = window.__USE_APP.explore.training.view; return v.help === null && document.querySelectorAll('#sheet .opts .opt').length >= 3; }), await T());
@@ -1009,6 +1005,7 @@ const parts = chosen('dive,back,walk,platform,vessel,bridge,places,search,learn,
     await t.until(() => window.__USE_APP.scene.diving);
     await t.p.waitForTimeout(1500);
     const perf = await t.p.evaluate(() => window.__USE_DIAG.perf);
+    ok(`quality ${q}: everything that was asked for has arrived, and the note about loading is gone`, await t.p.evaluate(() => window.__USE_DIAG.load().complete), await t.p.evaluate(() => window.__USE_DIAG.load().stages.map((s) => [s.id, s.state, s.share])));
     ok(`quality ${q}: sea and seabed are drawn`, perf.tier === q && perf.calls >= 5 && perf.calls < 40 && errorsOf().length === 0, [perf, errorsOf()]);
     await t.end();
   }

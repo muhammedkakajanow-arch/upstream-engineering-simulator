@@ -58,7 +58,10 @@
   "separatorLevel": "Separator: level",
   "pumpTrip": "Oil pump tripped",
   "pumpWarn": "Oil pump: warning",
-  "kept": "Alarm panel not reset"
+  "kept": "Alarm panel not reset",
+  "compressor": "Compressor",
+  "compressorTrip": "Gas compressor tripped",
+  "compressorWarn": "Gas compressor: warning"
  },
  "sign": {
   "pressure": "HIGH PRESSURE",

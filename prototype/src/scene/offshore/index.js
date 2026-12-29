@@ -8,6 +8,7 @@
 // the bridge comes from one to the other.
 // ILLUSTRATIVE (Class C) scenery; places and depths: ./layout.js.
 import * as THREE from 'three';
+import { ON_DEMAND } from '../equipment.js';
 import { SEA_LEVEL, SEABED, SEA_POSTS, STANDS, HULL, LEGS, LEG_RADIUS, PLATFORM_AT, DECKS, DECK, DEPTH_MARKS, WELLHEAD, WELLHEAD_DECKS, BRIDGE, jacketLeg } from './layout.js';
 import { createSea } from './sea.js';
 import { createSeabed, seabedAt } from './seabed.js';
@@ -114,6 +115,7 @@ export function createOffshoreWorld(shell, { files, tracker }) {
   const detail = tier.scenery;
   const { filesOf } = planOf('offshore');
   if (!tier.closeups.count) tracker.leaveOut(filesOf('equipment'));
+  tracker.leaveOut(filesOf('equipment').filter((f) => ON_DEMAND.some((id) => f.startsWith(`equipment/${id}.`)))); // otherwise the note about loading never goes away
   if (!tier.people.count) tracker.leaveOut(PEOPLE);
   const LIGHT = { rig: ['offshore/jackup_light.bin', [0, 0, 0]], platform: ['offshore/platform_light.bin', PLATFORM_AT] }, lit = {}; // daylight worked out before, one block for each installation
   if (tier.daylight) useDaylight(true); else tracker.leaveOut(Object.values(LIGHT).map(([file]) => file));
@@ -402,7 +404,7 @@ export function createOffshoreWorld(shell, { files, tracker }) {
       rig.after(view, dt);
       wellhead.after(clock);
       platform.after(dt, clock);
-      if (plant && station === 'platform' && !diving) { alarm.update(dt, clock); press.update(dt, clock); gather.update(dt, clock); plant.update(dt, clock); pumping.update(dt); screens.update({ plant: plant.shows, pumps: pumping.shows, alarm: alarm.shows }, shell.camera.position, clock); }
+      if (plant && station === 'platform' && !diving) { alarm.update(dt, clock); press.update(dt, clock); gather.update(dt, clock); plant.update(dt, clock); pumping.update(dt); screens.update({ plant: plant.shows, pumps: pumping.shows, gas: press.shows, alarm: alarm.shows }, shell.camera.position, clock); }
       const crowd = crowds.get(now()); // the player is drawn with the people of the place
       loads.after(dt, { eye: shell.camera.position, walker, figure: crowd && crowd.frame, from: station === 'rig' ? undefined : PLATFORM_AT });
       if (vessel.ready) {
