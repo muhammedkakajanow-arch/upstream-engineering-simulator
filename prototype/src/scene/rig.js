@@ -17,7 +17,7 @@ import * as THREE from 'three';
 import { buildInstancedDetails } from './details.js';
 import { PROP_PLACEMENTS } from './props.js';
 import { createMarkings, signPosts } from './markings.js';
-import { applyWorldFx, createPoolTexture, useDaylight } from './worldFx.js';
+import { applyWorldFx, createPoolTexture, setDaylight, useDaylight } from './worldFx.js';
 import { createTerrain, terrainHeight } from './terrain.js';
 import { createSmoke, createGlow, createBeams, createWater, createWindsock } from './effects.js';
 import { createCrew } from './crew.js';
@@ -209,7 +209,7 @@ export function createOnshoreWorld(shell, { files, tracker }) {
     await soft(loadSite());
     await Promise.all([
       one('env/sky_1k.hdr', () => shell.loadSky(files)),
-      tier.daylight && one('models/site_light.bin', () => shell.loadDaylight(files, 'models/site_light.bin')),
+      tier.daylight && one('models/site_light.bin', () => shell.loadDaylight(files, 'models/site_light.bin').then((d) => { if (mine === run) setDaylight(d); })),
       ...filesOf('textures').filter((f) => f.startsWith('textures/')).map((f) => one(f, () => files.picture(f.slice(9, -4)))),
     ]);
     if (!diag.sky) diag.sky = 'missing';

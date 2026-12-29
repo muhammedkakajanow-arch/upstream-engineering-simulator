@@ -44,21 +44,33 @@ export function setSea(level) {
   sea = level !== null;
   fxUniforms.fxSea.value.set(sea ? level : 0, 0);
 }
-let daylight = false;
+let daylight = false, blocks = [], here = null;
 /** Materials that are patched from now on read the block of daylight (1h.9); off: the shaders stay as they are. */
 export function useDaylight(on) {
   daylight = on;
-  if (!on) setDaylight(null, null);
+  if (on) return;
+  setDaylight(null);
+  for (const d of blocks) d.texture.dispose();
+  blocks = [];
 }
-/** d: what readDaylight() gave, texture: made from it; null: every place is in the open. */
-export function setDaylight(d, texture) {
+/** d: what readDaylight() gave, with its texture and its place in the world (at); null: every place is in the open. It fades in (stepDaylight). */
+export function setDaylight(d) {
   const u = fxUniforms;
-  if (u.fxSky.value && u.fxSky.value !== texture) u.fxSky.value.dispose();
-  u.fxSky.value = texture;
-  u.fxSkyAmt.value = d ? 1 : 0;
+  if (d && here === d) return;
+  here = d;
+  u.fxSky.value = d ? d.texture : null;
+  u.fxSkyAmt.value = 0;
   if (!d) return;
-  u.fxSkyMin.value.fromArray(d.min);
+  if (!blocks.includes(d)) blocks.push(d);
+  u.fxSkyMin.value.fromArray(d.min).add(new THREE.Vector3(...d.at));
   u.fxSkyInv.value.set(1 / (d.nx * d.cell), 1 / (d.ny * d.cell), 1 / (d.nz * d.cell));
+}
+/** The block of the place that is shown, or null. */
+export const daylightHere = () => here;
+/** Every picture: wish 0..1 is how much of it shall be seen. */
+export function stepDaylight(dt, wish) {
+  const u = fxUniforms.fxSkyAmt;
+  if (fxUniforms.fxSky.value) u.value = wish > u.value ? Math.min(wish, u.value + dt * 1.5) : Math.max(wish, u.value - dt * 1.5);
 }
 let lampList = [];
 const slots = [];
@@ -183,18 +195,19 @@ const FRAG_POOL = `
 // Light from all around, dimmed by what stands in its way; what is left there comes back from walls and ground and is a
 // little warmer. The place is read half a step in front of the surface, outside the thing itself.
 const FRAG_DAYLIGHT_READ = `
-  vec3 fxS = vec3(1.0, 1.0, 0.0), fxUp = normalize(vFxNrm);
+  vec4 fxS = vec4(1.0, 1.0, 0.0, 0.0);
+  vec3 fxUp = normalize(vFxNrm);
   #ifdef DOUBLE_SIDED
     fxUp *= gl_FrontFacing ? 1.0 : -1.0;
   #endif
   float fxK = 0.0;
   if (fxSkyAmt > 0.0) {
-    vec3 fxQ = (vFxPos + fxUp * 0.5 - fxSkyMin) * fxSkyInv;
-    fxS = texture(fxSky, fxQ.xzy).rgb;
+    vec3 fxQ = (vFxPos + fxUp * 0.62 - fxSkyMin) * fxSkyInv;
+    fxS = texture(fxSky, fxQ.xzy);
     vec2 fxE = smoothstep(vec2(0.0), vec2(0.03), fxQ.xz) * smoothstep(vec2(0.0), vec2(0.03), 1.0 - fxQ.xz);
-    fxK = fxSkyAmt * fxE.x * fxE.y * smoothstep(0.0, 0.12, 1.0 - fxQ.y);
+    fxK = fxSkyAmt * fxE.x * fxE.y * smoothstep(0.0, 0.12, 1.0 - fxQ.y) * smoothstep(-0.25, 0.0, fxQ.y);
   }
-  float fxIndoor = smoothstep(0.12, 0.3, fxS.b) * fxK;
+  float fxIndoor = smoothstep(0.35, 0.65, fxS.a) * fxK;
   #define FX_INDOOR fxIndoor
 `;
 const FRAG_DAYLIGHT = `

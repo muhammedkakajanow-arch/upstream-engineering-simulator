@@ -1,9 +1,10 @@
 // Daylight, worked out before (ROADMAP 1h.9): for a grid of points in the air, how much of the open sky and of the bright
 // surroundings each one sees. The picture dims the light from all around by it, so that it is darker under a floor, between
 // tanks and inside a house. Rays go through the same committed models as in build_nav.mjs.
-//   node tools/build_light.mjs [site|jackup|platform]
+//   node tools/build_light.mjs [site|jackup|platform]      (after a change of a model; one to three minutes; then tools/asset_sizes.mjs)
+// test/daylight.test.js says when a block no longer fits its models.
 // ILLUSTRATIVE (Class C): it makes the picture believable, it is no lighting calculation.
-import { writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { deflateSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { cpus } from 'node:os';
@@ -68,12 +69,12 @@ export function createTracer(tris) {
   return { count: n, near };
 }
 
-/** Directions spread evenly over the ball (Fibonacci), turned by a, so that neighbours do not make the same mistake. */
+/** Directions spread evenly over the ball (Fibonacci), the same for every cell: then neighbours differ by little, and the file is small. */
 const RAYS = 64, DIRS = Array.from({ length: RAYS }, (_, i) => { const y = 1 - (2 * (i + 0.5)) / RAYS, r = Math.sqrt(1 - y * y), a = i * 2.399963; return [r * Math.cos(a), y, r * Math.sin(a)]; });
 const FAR = 45, BOUNCE = 0.22; // what a sunlit or grey wall gives back of the light it hides
 const WALL = 1.75; // a wall sees half of the ball at most: with nothing in front of it that is all it can get
-let seed = 1;
-const random = () => { seed = (seed * 48271) % 2147483647; return seed / 2147483647; };
+const CELL = 0.6; // m
+const N = 5; // numbers per cell while it is worked out: up, side, lamps, room, and in which directions (+x 1, +z 2, +y 4) the next cell is in the same air
 
 /** Lamps of a model: triangles that hang together, as { at, size (m2) }. */
 export function lampsOf(tris) {
@@ -88,96 +89,125 @@ export function lampsOf(tris) {
   }
   return list.map(({ corners, size }) => { const lo = [0, 1, 2].map((i) => Math.min(...corners.map((p) => p[i]))), hi = [0, 1, 2].map((i) => Math.max(...corners.map((p) => p[i]))); return { at: lo.map((v, i) => (v + hi[i]) / 2), low: lo[1], size }; });
 }
-/** Those of them that light a room, by day as well: large ones, and from a place just below hardly any way leads into the open. */
-export function roomLamps(lamps, solid) {
+/** Those of them that light a room, by day as well: large ones, and from a place just below hardly any way leads into the open. rooms(x, y, z): is it a room with walls, or a deck under a deck, where less light is needed? */
+export function roomLamps(lamps, solid, rooms = () => true) {
   return lamps.map((l) => {
     const from = [l.at[0], l.low - 0.12, l.at[2]];
     let out = 0, inside = 0;
     for (const [dx, dy, dz] of DIRS) if (dy > -0.4) { inside += 1; if (!solid.near(...from, dx, dy, dz, FAR)) out += 1; }
     return { from, shine: Math.sqrt(Math.min(1.5, l.size) / 0.35), open: out / inside };
-  }).filter((l) => l.open < 0.25 && l.shine > 0.8);
+  }).filter((l) => l.open < 0.25 && l.shine > 0.8).map((l) => ({ ...l, room: rooms(...l.from) }));
 }
 
-/** One layer of the grid: [up, side, lamps] 0..1 per cell; -1: inside something solid. */
-export function lightLayer({ solid, open, ground, lamps = [] }, { nx, nz, x0, y0, z0, cell }, j) {
-  const out = new Float32Array(nx * nz * 3);
-  seed = 1 + j * 7919;
+/** One layer of the grid: N numbers per cell; -1: inside something solid. */
+export function lightLayer({ solid, open, lamps = [] }, { nx, nz, x0, y0, z0, cell }, j) {
+  const out = new Float32Array(nx * nz * N);
   for (let k = 0; k < nz; k++) for (let i = 0; i < nx; i++) {
-    const cx = x0 + (i + 0.5) * cell, cy = y0 + (j + 0.5) * cell, cz = z0 + (k + 0.5) * cell, turn = random() * 6.2832, ca = Math.cos(turn), sa = Math.sin(turn);
+    const cx = x0 + (i + 0.5) * cell, cy = y0 + (j + 0.5) * cell, cz = z0 + (k + 0.5) * cell;
     let up = 0, wu = 0, side = 0, ws = 0, back = 0;
     for (let r = 0; r < RAYS; r++) {
-      const d = DIRS[r], dx = d[0] * ca - d[2] * sa, dy = d[1], dz = d[0] * sa + d[2] * ca;
-      const ox = cx + (random() - 0.5) * cell * 0.8, oy = Math.max(ground === null ? -1e9 : ground + 0.02, cy + (random() - 0.5) * cell * 0.8), oz = cz + (random() - 0.5) * cell * 0.8;
+      const [dx, dy, dz] = DIRS[r];
       let see = 1;
-      const h = solid.near(ox, oy, oz, dx, dy, dz, FAR);
+      const h = solid.near(cx, cy, cz, dx, dy, dz, FAR);
       if (h) { if (h.back) { back += 1; see = 0; } else see = BOUNCE * Math.min(1, h.t / 6) + 0.5 * Math.max(0, h.t / FAR - 0.35); }
-      else if (open && (r & 1) && open.near(ox, oy, oz, dx, dy, dz, FAR)) see = BOUNCE; // a grating lets half of it through
+      else if (open && (r & 1) && open.near(cx, cy, cz, dx, dy, dz, FAR)) see = BOUNCE; // a grating lets half of it through
       if (dy > 0) { up += see * dy; wu += dy; }
       const s = Math.sqrt(1 - dy * dy);
       side += see * s; ws += s;
     }
-    const o = (k * nx + i) * 3;
-    if (back > RAYS * 0.3) { out[o] = out[o + 1] = out[o + 2] = -1; continue; }
+    const o = (k * nx + i) * N;
+    if (back > RAYS * 0.3) { out.fill(-1, o, o + N); continue; }
+    out[o + 4] = (solid.near(cx, cy, cz, 1, 0, 0, cell) ? 0 : 1) + (solid.near(cx, cy, cz, 0, 0, 1, cell) ? 0 : 2) + (solid.near(cx, cy, cz, 0, 1, 0, cell) ? 0 : 4);
     out[o] = up / wu;
     out[o + 1] = Math.min(1, (side / ws) * WALL);
-    for (const { from, shine } of lamps) { // straight light, and a little that comes from the walls of the room
-      const dx = from[0] - cx, dy = from[1] - cy, dz = from[2] - cz, d = Math.hypot(dx, dy, dz);
+    for (const { from, shine: all, room } of lamps) { // straight light, and a little that comes from the walls of the room
+      const dx = from[0] - cx, dy = from[1] - cy, dz = from[2] - cz, d = Math.hypot(dx, dy, dz), shine = room ? all : all * 0.8;
       if (d > 9 || (d > 0.3 && solid.near(cx, cy, cz, dx / d, dy / d, dz / d, d - 0.05))) continue;
-      out[o + 2] += shine * (0.35 + 0.65 * Math.max(0, dy / (d + 0.01))) * (0.9 / (1 + d * d)) * Math.min(1, (9 - d) / 3) + shine * 0.05 * Math.min(1, (9 - d) / 4);
+      out[o + 2] += shine * (0.35 + 0.65 * Math.max(0, dy / (d + 0.01))) * (0.9 / (1 + d * d)) * Math.min(1, (9 - d) / 3) + shine * 0.06 * Math.min(1, (9 - d) / 4);
+      if (room) out[o + 3] = 1;
     }
   }
   return out;
 }
 
+/** Hard edges of shadows are wider than a cell and would show as blots: every cell takes a part from its neighbours in the same air. */
+export function smooth(v, { nx, ny, nz }, rounds = 2) {
+  const n = nx * ny * nz, step = [1, nx, nx * nz];
+  for (let r = 0; r < rounds; r++) {
+    const from = v.slice(), sum = new Float32Array(n * 3), m = new Uint8Array(n);
+    for (let q = 0; q < n; q++) for (let a = 0; a < 3; a++) {
+      const o = q + step[a];
+      if (from[q * N] < 0 || !(from[q * N + 4] & (1 << a)) || o >= n || from[o * N] < 0 || (a === 0 && (q + 1) % nx === 0) || (a === 1 && Math.floor(q / nx) % nz === nz - 1)) continue;
+      for (let c = 0; c < 3; c++) { sum[q * 3 + c] += from[o * N + c]; sum[o * 3 + c] += from[q * N + c]; }
+      m[q] += 1; m[o] += 1;
+    }
+    for (let q = 0; q < n; q++) if (m[q]) for (let c = 0; c < 3; c++) v[q * N + c] = (from[q * N + c] * 2 + sum[q * 3 + c]) / (2 + m[q]);
+  }
+  return v;
+}
 /** Cells inside solid things take the light of the free cells around them, so that nothing dark leaks through a thin wall. */
 export function spread(v, { nx, ny, nz }, rounds = 3) {
   const step = [1, -1, nx, -nx, nx * nz, -nx * nz], n = nx * ny * nz;
   for (let r = 0; r < rounds; r++) {
     const from = v.slice();
     for (let q = 0; q < n; q++) {
-      if (from[q * 3] >= 0) continue;
-      let a = 0, b = 0, c = 0, m = 0;
+      if (from[q * N] >= 0) continue;
+      const sum = [0, 0, 0, 0];
+      let m = 0;
       const i = q % nx, k = Math.floor(q / nx) % nz, j = Math.floor(q / (nx * nz)), ok = [i < nx - 1, i > 0, k < nz - 1, k > 0, j < ny - 1, j > 0];
-      step.forEach((s, x) => { if (ok[x] && from[(q + s) * 3] >= 0) { a += from[(q + s) * 3]; b += from[(q + s) * 3 + 1]; c += from[(q + s) * 3 + 2]; m += 1; } });
-      if (m) { v[q * 3] = a / m; v[q * 3 + 1] = b / m; v[q * 3 + 2] = c / m; }
+      step.forEach((s, x) => { if (ok[x] && from[(q + s) * N] >= 0) { for (let c = 0; c < 4; c++) sum[c] += from[(q + s) * N + c]; m += 1; } });
+      if (m) for (let c = 0; c < 4; c++) v[q * N + c] = sum[c] / m;
     }
   }
-  for (let q = 0; q < n * 3; q++) if (v[q] < 0) v[q] = 0;
+  for (let q = 0; q < n * N; q++) if (v[q] < 0) v[q] = 0;
   return v;
 }
 
 if (!isMainThread && workerData && workerData.light) {
-  const { solid, open, ground, grid, lamps } = workerData, tracer = createTracer(solid), scene = { solid: tracer, open: open.length ? createTracer(open) : null, ground, lamps: roomLamps(lampsOf(lamps), tracer) };
+  const { solid, open, grid, lamps } = workerData, tracer = createTracer(solid), scene = { solid: tracer, open: open.length ? createTracer(open) : null, lamps };
   parentPort.on('message', (j) => { const l = lightLayer(scene, grid, j); parentPort.postMessage({ j, l }, [l.buffer]); });
   parentPort.postMessage({ j: -1 });
 }
 
-export async function buildLight({ solid, open, lamps, ground }, grid, threads = Math.max(1, cpus().length - 1)) {
-  const all = new Float32Array(grid.nx * grid.ny * grid.nz * 3);
+export async function buildLight({ solid, open, lamps }, grid, threads = Math.max(1, cpus().length - 1)) {
+  const all = new Float32Array(grid.nx * grid.ny * grid.nz * N);
   let next = 0, done = 0;
   await new Promise((resolve, reject) => {
     for (let t = 0; t < threads; t++) {
-      const w = new Worker(fileURLToPath(import.meta.url), { workerData: { light: true, solid, open, lamps, ground, grid } });
+      const w = new Worker(fileURLToPath(import.meta.url), { workerData: { light: true, solid, open, lamps, grid } });
       w.on('error', reject);
       w.on('message', ({ j, l }) => {
-        if (j >= 0) { all.set(l, j * grid.nx * grid.nz * 3); done += 1; }
+        if (j >= 0) { all.set(l, j * grid.nx * grid.nz * N); done += 1; }
         if (next < grid.ny) w.postMessage(next++); else w.terminate();
         if (done === grid.ny) resolve();
       });
     }
   });
-  return spread(all, grid);
+  return spread(smooth(all, grid), grid);
 }
 
+const PLACES = { // box: [x, y, z, x, y, z] as in the model files; rooms: which of the lamps hang in a room with walls
+  site: { box: [-60, 0, -40, 48, 13.2, 46], bin: 'models/site_light.bin', rooms: (x, y, z) => !(x > 30 && z > 38) && !(x < -45.8 && z > 10 && z < 18) },
+  jackup: { box: [-17.4, -11.4, -33, 82.2, 18.6, 33], bin: 'offshore/jackup_light.bin', rooms: (x, y) => y > 5 || x > 10 },
+  platform: { box: [-31.8, -4.2, -19.8, 42.6, 25.8, 19.8], bin: 'offshore/platform_light.bin', rooms: (x, y) => y < 4 || (y > 8 && y < 11) },
+};
+/** What the block of a place was made from: digest of the models, box and cells. */
+export const recipeOf = (place, digest) => ({ place, digest, box: PLACES[place].box, cell: CELL, rays: RAYS });
+export const RECIPES = fileURLToPath(new URL('./light_recipes.json', import.meta.url));
+
 if (isMainThread && process.argv[1] === fileURLToPath(import.meta.url)) {
-  const nav = await import('./build_nav.mjs'), t0 = Date.now();
-  const parts = nav.lightParts('site'), cell = +(process.env.CELL || 0.6), box = [-60, 0, -40, 48, 13.2, 46];
-  const grid = { x0: box[0], y0: box[1], z0: box[2], cell, nx: Math.round((box[3] - box[0]) / cell), ny: Math.round((box[4] - box[1]) / cell), nz: Math.round((box[5] - box[2]) / cell) };
-  console.log('solid', parts.solid.length / 9, 'open', parts.open.length / 9, grid, Date.now() - t0);
-  console.log('room lamps', roomLamps(lampsOf(parts.lamps), createTracer(parts.solid)).map((l) => l.from.map((x) => x.toFixed(1)).join(',') + ' ' + l.shine.toFixed(2) + ' ' + l.open.toFixed(2)).join(' | '));
-  const v = await buildLight({ ...parts, ground: 0 }, grid, +(process.env.T || 3));
-  const n = grid.nx * grid.ny * grid.nz, rows = [0, 1, 2].map((c) => Uint8Array.from({ length: n }, (_, q) => { const x = Math.min(1, v[q * 3 + c]); return Math.round((c === 2 ? Math.sqrt(x) : x) * STEPS); }));
-  const gz = deflateSync(Buffer.from(writeDaylight({ ...grid, min: [grid.x0, grid.y0, grid.z0] }, rows)), { level: 9 });
-  writeFileSync(process.env.OUT || '/dev/null', gz);
-  console.log('cells', n, 'gz kB', gz.length / 1024, 'ms', Date.now() - t0);
+  const nav = await import('./build_nav.mjs'), wanted = process.argv.slice(2).filter((n) => PLACES[n]);
+  for (const place of wanted.length ? wanted : Object.keys(PLACES)) {
+    const t0 = Date.now(), { box, bin, rooms } = PLACES[place], parts = nav.lightParts(place), size = (a) => Math.round((box[a + 3] - box[a]) / CELL);
+    const grid = { x0: box[0], y0: box[1], z0: box[2], cell: CELL, nx: size(0), ny: size(1), nz: size(2) }, n = grid.nx * grid.ny * grid.nz;
+    const lamps = roomLamps(lampsOf(parts.lamps), createTracer(parts.solid), rooms), v = await buildLight({ ...parts, lamps }, grid, +(process.env.T || 3));
+    const rows = [0, 1, 2, 3].map((c) => Uint8Array.from({ length: n }, (_, q) => { const x = Math.min(1, v[q * N + c]); return Math.round((c === 2 ? Math.sqrt(x) : x) * STEPS); }));
+    const file = deflateSync(Buffer.from(writeDaylight({ ...grid, min: [grid.x0, grid.y0, grid.z0] }, rows)), { level: 9 });
+    writeFileSync(fileURLToPath(new URL('../public/assets3d/' + bin, import.meta.url)), file);
+    const all = existsSync(RECIPES) ? JSON.parse(readFileSync(RECIPES, 'utf8')) : {};
+    all[place] = recipeOf(place, nav.lightDigest(place));
+    writeFileSync(RECIPES, JSON.stringify(all, null, 1) + '\n');
+    console.log(`${place}: ${n} cells, ${lamps.filter((l) => l.room).length} lamps in rooms, ${lamps.filter((l) => !l.room).length} under decks, ${(file.length / 1024).toFixed(0)} kB, ${((Date.now() - t0) / 1000).toFixed(0)} s`);
+    if (process.env.LAMPS) console.log(lamps.map((l) => l.from.map((x) => x.toFixed(1)).join(',')).join(' | '));
+  }
 }

@@ -1490,3 +1490,39 @@ The browser checks ran once before and partly once more after the last correctio
 | Pictures | every step looked at on a phone screen (Russian) and a desktop (English), by hand from the own eyes and from behind |
 
 Not checked: a real phone (speed, memory, heat), and whether somebody who works with drilling mud finds the behavior believable.
+
+## 29. 1h.9a — light under decks and in rooms
+
+**What was there.** One sun with shadows, and light from the sky that reached every surface alike: under a drill floor, in a hull and in a control room as strongly as in the open. Rooms looked grey and flat, their lamps lit nothing by day, and rust ran down the walls of an office as it does outside.
+
+**What it is now.** For every 60 centimeters of air on and around an installation it is worked out beforehand how much of the sky can be seen from there, how much of the surroundings, how much light comes from lamps, and whether it is a room. The picture uses these numbers for everything that is drawn there.
+
+| Part | What one sees |
+|---|---|
+| Under a deck, between tanks, under the drill floor | the light grows weaker with every meter away from the edge |
+| Rooms (control room, switch rooms, hull with the pumps, cabins, workshop) | lit by their ceiling lamps by day as well, warmer than outside, dark when an exercise switches the power off |
+| Walls of rooms | no rust and no streaks of rain |
+| Eyes | they get used to the shade within a second or so: under a deck one sees well again, and the sea outside looks brighter |
+| People, loads, machines that move | take the light of the place where they are, because the air is measured and not the surface |
+
+**How it works**
+
+- `tools/build_light.mjs` sends 64 rays from every point through the same models that the walking grids are made from, looks for ceiling lamps, softens hard edges inside the same air, and writes one small file for the land rig, the jack-up with the wellhead platform, and the production platform. It takes one to four minutes for each and has to be run again when a model changes; `test/daylight.test.js` says so.
+- `src/scene/daylight.js` reads the file, `src/scene/worldFx.js` looks into it once per pixel. No light, no shadow and no picture more is drawn.
+- Qualities *high* and *medium* use it. *Low* and *minimal* stay as they were and do not load the files. While the jack-up moves in its exercise, and below the ground, it is switched off.
+- The add-on does not ask for it and looks as before.
+
+**Limits**
+
+- It is a picture and no lighting calculation: strength of lamps and the way eyes open are chosen by eye. ILLUSTRATIVE (Class C).
+- Things that move throw no shade into these numbers. Their sun shadow is as before.
+- A door that opens does not let more light into a room.
+
+**Cost.** @@COST@@
+
+![Before and after at sea: control room, pump room in the hull, cabin of the driller](modern-1h/1h9a-sea.jpg)
+![Before and after on land: under the drill floor, workshop, switch house](modern-1h/1h9a-land.jpg)
+
+**Checked.** By programs with software graphics, not on a phone.
+
+@@CHECKS@@

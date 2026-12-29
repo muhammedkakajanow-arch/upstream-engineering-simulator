@@ -1,0 +1,44 @@
+{
+ "platform": {
+  "place": "platform",
+  "digest": "1d614526a28154159a7f7282811f26477ec7a03d0bfb15260abe74cec77713e6",
+  "box": [
+   -31.8,
+   -4.2,
+   -19.8,
+   42.6,
+   25.8,
+   19.8
+  ],
+  "cell": 0.6,
+  "rays": 64
+ },
+ "jackup": {
+  "place": "jackup",
+  "digest": "1bf46a4a66f2bc41f2f380b625d245cb7edf229e4c7e3f921ea88ae98133d3ef",
+  "box": [
+   -17.4,
+   -11.4,
+   -33,
+   82.2,
+   18.6,
+   33
+  ],
+  "cell": 0.6,
+  "rays": 64
+ },
+ "site": {
+  "place": "site",
+  "digest": "4e35f69c824da07eaead66683b416fe78fa78451405e605cc3b79c09859ff064",
+  "box": [
+   -60,
+   0,
+   -40,
+   48,
+   13.2,
+   46
+  ],
+  "cell": 0.6,
+  "rays": 64
+ }
+}
