@@ -1768,7 +1768,7 @@ Not checked: a real phone (speed, memory, heat).
 
 **Found and corrected on the way**
 
-- Brown pipes looked like wood from near, on every deck. Two causes: dust was mixed separately for each long face of a pipe, and the picture of the paint was drawn out along it. In the generator, dust now changes along a pipe and not from side to side, and the picture runs along the pipe and round it. The platform is built anew with it, at the same size; the other models of the sea get it when they are next built.
+- Brown pipes looked like wood from near, on every deck. Two causes: dust was mixed separately for each long face of a pipe, and the picture of the paint was drawn out along it. In the generator, dust now changes along a pipe and not from side to side, and the picture runs along the pipe and round it. The production platform and the wellhead platform below the derrick are built anew with it, at the same size. Rig, vessel and land have no pipes with this paint.
 - The helper did not know the "main header valve" and took the "test header valve" for a wish to be tested. Between parts whose names fit equally, the small words decide now ("before", "behind", "main"), and the full name of a part comes before the self-check.
 - The line of each well ran straight through the main header to the one for tests, with both valves in a row. Now each well has two branches with a valve of its own: below to the main header, above over it to the test header.
 
