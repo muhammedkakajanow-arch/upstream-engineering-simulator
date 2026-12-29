@@ -173,7 +173,7 @@ Priority 5 — voice
 Priority 6 — graphics and identity
 - [ ] 1h.9 Materials, light, water, weathering and interiors of all worlds within the phone budget:
   - [x] 1h.9a Light: shade under decks and between machines, rooms lit by their own lamps, eyes that get used to the shade; on land and at sea, worked out before and stored with the models.
-  - [ ] 1h.9b Water, sky and air: waves, foam, haze, wet steel, light of evening and night.
+  - [x] 1h.9b Water, sky and air at sea: far waves without a repeating pattern, white caps, the installations mirrored in the water, clearer air, wet decks, lamps of the neighbouring installation at night.
   - [ ] 1h.9c Surfaces near the eye: steel, concrete, floors, ground, walls of rooms, structures at sea.
   - [ ] 1h.9d Below the ground, and one more look at speed and size of everything.
 - [x] 1h.10 "YAZ Energy" as plain lettering on the start, training and result screens; training report on one page. No invented logo, no claim of approval.
