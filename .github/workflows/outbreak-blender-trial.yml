@@ -1,0 +1,60 @@
+# One isolated trial (ROADMAP, section OUTBREAK): Blender on a GitHub runner builds, renders and exports
+# one model. The results are artifacts only; nothing is committed or added to a build of the application.
+name: OUTBREAK Blender trial
+
+on:
+  pull_request:
+    paths:
+      - 'prototype/dlc/outbreak/tools/blender/**'
+      - '.github/workflows/outbreak-blender-trial.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  BLENDER_SERIES: '4.5'
+  BLENDER_VERSION: '4.5.3'
+
+jobs:
+  relay:
+    name: Relay module in Blender
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Libraries Blender needs without a screen
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libgl1 libegl1 libsm6 libxi6 libxkbcommon0 libxrender1 libxfixes3 libxxf86vm1
+      - name: Download Blender and check it
+        run: |
+          base="https://download.blender.org/release/Blender${BLENDER_SERIES}"
+          file="blender-${BLENDER_VERSION}-linux-x64.tar.xz"
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 -O "$base/$file"
+          curl -fsSL --retry 3 -o published.sha256 "$base/blender-${BLENDER_VERSION}.sha256"
+          grep " $file\$" published.sha256 | sha256sum -c -
+          mkdir blender
+          tar -xJf "$file" -C blender --strip-components=1
+          echo "$RUNNER_TEMP/blender" >> "$GITHUB_PATH"
+      - name: Build, export and render
+        run: |
+          blender --version
+          blender -b --factory-startup --python-exit-code 1 \
+            -P prototype/dlc/outbreak/tools/blender/relay_module.py -- build "$RUNNER_TEMP/out"
+      - name: Import the GLB again and report
+        run: |
+          blender -b --factory-startup --python-exit-code 1 \
+            -P prototype/dlc/outbreak/tools/blender/relay_module.py -- inspect "$RUNNER_TEMP/out"
+          { echo '```json'; cat "$RUNNER_TEMP/out/relay_module_report.json"; echo; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: outbreak-relay-module
+          path: ${{ runner.temp }}/out/
+          if-no-files-found: error
+          retention-days: 30
