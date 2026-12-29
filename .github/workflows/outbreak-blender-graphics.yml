@@ -33,9 +33,13 @@ env:
 
 jobs:
   capture:
-    name: Capture the real scene and the reference pictures
+    name: Capture · ${{ matrix.way }}
     runs-on: ubuntu-24.04
     timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        way: [investigation, below, signal, survival]
     defaults:
       run:
         working-directory: prototype
@@ -48,8 +52,10 @@ jobs:
           cache-dependency-path: prototype/package-lock.json
       - run: npm ci
       - name: OUTBREAK tests
+        if: matrix.way == 'investigation'
         run: npm run test:outbreak
       - name: The standard edition holds nothing of the game
+        if: matrix.way == 'investigation'
         run: node tools/check_editions.mjs
       - name: Build the edition with the game
         run: npm run build:outbreak
@@ -57,12 +63,14 @@ jobs:
         run: |
           npm install --no-save "playwright@${PLAYWRIGHT_VERSION}"
           npx playwright install --with-deps chromium
-      - name: Capture every way to play
+      - name: Capture the real scene of this way to play
+        env:
+          WAYS: ${{ matrix.way }}
         run: node "$TOOLS/capture.cjs" "$RUNNER_TEMP/capture"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: outbreak-capture
+          name: outbreak-capture-${{ matrix.way }}
           path: ${{ runner.temp }}/capture
           retention-days: 7
           if-no-files-found: error
@@ -81,7 +89,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          name: outbreak-capture
+          pattern: outbreak-capture-*
+          merge-multiple: true
           path: ${{ runner.temp }}/capture
       - name: Libraries Blender needs
         run: |
@@ -138,7 +147,8 @@ jobs:
         working-directory: prototype
       - uses: actions/download-artifact@v4
         with:
-          name: outbreak-capture
+          pattern: outbreak-capture-*
+          merge-multiple: true
           path: ${{ runner.temp }}/capture
       - uses: actions/download-artifact@v4
         with:

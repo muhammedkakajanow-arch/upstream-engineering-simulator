@@ -197,7 +197,7 @@ write('MANIFESTS/environment_coverage.json', coverage)
 glb = {p: dict(v, way=w) for w, r in reports.items() for p, v in r['glb'].items()}
 suspect = [f"{x['name']}: nearly black or flat (luminance {x['mean_luminance']}, contrast {x['contrast']})" for r in reports.values() for x in r['renders'] if x['mean_luminance'] < 6 or x['contrast'] < 4]
 problems += failed_renders + [f"GLB {p}: {'; '.join(v['problems'])}" for p, v in glb.items() if not v['ok']]
-problems += [f'capture: {x["way"]} {x["view"]}: {x["error"]}' for x in read(os.path.join(CAPTURE, 'capture_failures.json'))]
+problems += [f'capture: {x["way"]} {x["view"]}: {x["error"]}' for f in glob.glob(os.path.join(CAPTURE, 'capture_failures*.json')) for x in read(f)]
 for key in ('complete_environment', 'exterior', 'interiors', 'equipment', 'chapter_comparison'):
     if not sheets[key]:
         problems.append(f'no contact sheet: {key}')

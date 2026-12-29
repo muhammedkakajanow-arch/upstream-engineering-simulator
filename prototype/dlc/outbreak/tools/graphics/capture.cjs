@@ -67,8 +67,8 @@ async function main() {
   const srv = await serve();
   const browser = await chromium.launch({ args: ['--ignore-gpu-blocklist', '--enable-unsafe-swiftshader'] });
   const layout = JSON.parse(fs.readFileSync(path.join(root, 'assets3d/offshore/platform_layout.json')));
-  const failures = [], only = process.env.ONLY;
-  for (const way of (process.env.WAYS || Object.keys(WAYS).join()).split(',')) {
+  const failures = [], only = process.env.ONLY, ways = (process.env.WAYS || Object.keys(WAYS).join()).split(',');
+  const takeWay = async (way) => {
     const started = Date.now(), errors = [];
     const context = await browser.newContext({ viewport: { width: W, height: H } });
     const page = await context.newPage();
@@ -76,9 +76,15 @@ async function main() {
     page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push(m.text().slice(0, 300)); });
     await page.exposeFunction('__save', (kind, name, base64) => fs.writeFileSync(path.join(out, kind, path.basename(name)), Buffer.from(base64, 'base64')));
     await page.addInitScript(hooks, STORE);
-    await page.goto(srv.url + '?quality=medium&debug');
-    const until = (f, arg, ms = 240000) => page.waitForFunction(f, arg, { timeout: ms, polling: 250 });
-    await until(() => window.__USE_APP && window.__USE_APP.scene.isReady() && window.__USE_DIAG.assets === 'ready' && document.querySelector('[data-addon="outbreak"]'));
+    await page.goto(srv.url + '?quality=medium&debug', { timeout: 600000 });
+    // without a graphics card the first pictures of the game take minutes (its shaders are built by the processor)
+    const until = (f, arg, ms = 1500000) => page.waitForFunction(f, arg, { timeout: ms, polling: 250 });
+    const where = () => page.evaluate(() => ({ app: Boolean(window.__USE_APP), ready: Boolean(window.__USE_APP && window.__USE_APP.scene.isReady()), assets: window.__USE_DIAG && window.__USE_DIAG.assets, button: Boolean(document.querySelector('[data-addon="outbreak"]')), frames: window.__cap.frames }));
+    const watch = setInterval(() => where().then((w) => console.log(way, 'loading', Math.round((Date.now() - started) / 1000), 's', JSON.stringify(w), errors.slice(-2).join(' | ').slice(0, 300))).catch(() => {}), 60000);
+    try {
+      await until(() => window.__USE_APP && window.__USE_APP.scene.isReady() && window.__USE_DIAG.assets === 'ready' && document.querySelector('[data-addon="outbreak"]'));
+    } finally { clearInterval(watch); }
+    console.log(way, 'loaded', Math.round((Date.now() - started) / 1000), 's');
     await page.evaluate(() => document.querySelector('[data-addon="outbreak"]').click());
     const button = `.addon-root [data-mode="${way}"] [data-act="new"]`, plain = '.addon-root [data-act="new"]';
     await until((s) => { const b = document.querySelector(s); return b && !b.disabled; }, way === 'investigation' ? plain : button);
@@ -125,7 +131,7 @@ async function main() {
           if (!inside) O.stage.boat(boat);
         }, [view, WAYS[way].boat]);
         const from = await page.evaluate(() => window.__cap.frames);
-        await until((n) => window.__cap.frames >= n, from + 10, 120000);
+        await until((n) => window.__cap.frames >= n, from + 6, 600000);
         await page.waitForTimeout(600);
         const file = `ORIGINAL/${name}.png`;
         await page.screenshot({ path: path.join(out, file) });
@@ -143,10 +149,17 @@ async function main() {
     console.log(way, taken.length, 'views,', scene.objects.length, 'objects,', Object.keys(scene.textures).length, 'textures,', errors.length, 'page errors');
     for (const e of errors) console.log('  page error:', e);
     await context.close();
+  };
+  for (const way of ways) {
+    try { await takeWay(way); } catch (e) {
+      failures.push({ way, view: '(all)', error: String(e.message || e).slice(0, 500) });
+      console.log('FAILED', way, String(e.stack || e).slice(0, 800));
+      for (const c of browser.contexts()) await c.close().catch(() => {});
+    }
   }
   await browser.close();
   srv.stop();
-  fs.writeFileSync(path.join(out, 'capture_failures.json'), JSON.stringify(failures, null, 2));
+  fs.writeFileSync(path.join(out, `capture_failures_${ways.join('_')}.json`), JSON.stringify(failures, null, 2));
   if (failures.length) process.exitCode = 1;
 }
 main().catch((e) => { console.error(e); process.exit(1); });
