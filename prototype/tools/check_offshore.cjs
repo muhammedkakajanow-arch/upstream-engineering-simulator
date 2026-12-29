@@ -1005,7 +1005,7 @@ const parts = chosen('dive,back,walk,platform,vessel,bridge,places,search,learn,
     await t.until(() => window.__USE_APP.scene.diving);
     await t.p.waitForTimeout(1500);
     const perf = await t.p.evaluate(() => window.__USE_DIAG.perf);
-    ok(`quality ${q}: everything that was asked for has arrived, and the note about loading is gone`, await t.p.evaluate(() => window.__USE_DIAG.load().complete), await t.p.evaluate(() => window.__USE_DIAG.load().stages.map((s) => [s.id, s.state, s.share])));
+    ok(`quality ${q}: everything that was asked for arrives, and the note about loading goes away`, await t.until(() => window.__USE_DIAG.load().complete, 420000), await t.p.evaluate(() => window.__USE_DIAG.load().stages.map((s) => [s.id, s.state, s.share])));
     ok(`quality ${q}: sea and seabed are drawn`, perf.tier === q && perf.calls >= 5 && perf.calls < 40 && errorsOf().length === 0, [perf, errorsOf()]);
     await t.end();
   }

@@ -81,6 +81,14 @@ textbook knowledge without an extract; "picture" means it is visible in the refe
 | O56 | People keep away from the tail, come and go where the pilot sees them, and only when they are told to; hats and loose things are held | extract | BSEE, safety alert 474 [104]; FAA, advisory circular 91-32B [105] |
 | O57 | While a helicopter lands or takes off, people of the deck crew are present, somebody of them at the foam monitors where these are worked by hand | extract | HSE, information sheet 6/2011 [106]; Norwegian regulation on offshore helidecks [107] |
 | O58 | A windsock shows pilots where the wind goes and how strong it is, for landing and take-off | extract | article on lit windsocks [108]; CAP 437 [97] |
+| O59 | With too little flow a centrifugal compressor surges: the gas falls back from the outlet towards the inlet, again and again, with shocks that can damage bearings, seals and wheels | extract | Wikipedia, Surge in compressors [109]; Turbomachinery Magazine, What is compressor surge [110]; Quincy, glossary [111] |
+| O60 | A line from the outlet back to the inlet keeps enough gas going through the machine; its valve opens quickly when the driver fails; starting and stopping are moments at which surge happens | extract | Emerson, anti-surge valves [112]; US patents 5195875 [113] and 11624456 [114] |
+| O61 | Liquid in the gas damages compressors; vessels before the inlet hold it back, and switches for a high level shut the machine down | extract | Oil & Gas Journal, special report on liquids entrainment, parts [115] and [116] |
+| O62 | The bearings need oil before the start and until the shaft has stopped; a motor-driven pump gives it when the shaft is slow; the machine trips on low oil pressure | extract | US patents 4446377 [117] and 6481978 [118]; Hydrocarbon Processing, June 2025 [119] |
+| O63 | On an alarm panel the lamp that came first is marked; a new alarm flashes until somebody acknowledges it, and a reset of its own can follow | extract | ISA-18.1, preview of the 1979 edition [120]; Precision Digital, ISA alarm sequences [121] |
+| O64 | A shaft shakes more at its critical speeds, which show while it runs up and down | extract | Turbomachinery Magazine, review of shaft vibration [122] |
+| O65 | Gas is flared when machines are not available to send it on | extract | IPIECA, Flaring, operational non-continuous [123] |
+| O66 | Air coolers have their fans below the tubes (forced) or above them (induced), where they draw the air through | extract | Alfa Laval, Finned tube air heat exchangers [124]; JLCPCB, article on air-cooled heat exchangers [125] |
 
 Sources: [1] https://www.bsee.gov/sites/bsee.gov/files/fact-sheet/bsee/select-glossery.pdf · [2] https://glossary.slb.com/en/terms/j/jackup ·
 [3] https://petrowiki.spe.org/Jackups · [4] https://www.rigzone.com/insights/how-it-works-3/how-do-jackups-work-1145 ·
@@ -143,9 +151,19 @@ Sources: [1] https://www.bsee.gov/sites/bsee.gov/files/fact-sheet/bsee/select-gl
 [104] https://bsee.gov/safety-alerts/bsee-safety-alert-474-safely-approaching-a-helicopter-on-offshore-helidecks ·
 [105] https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_91-32B.pdf · [106] https://hse.gov.uk/offshore/infosheets/is6-2011.htm ·
 [107] https://www.luftfartstilsynet.no/globalassets/dokumenter/regelverk/regulations-relating-to-helicopter-aviation--use-of-offshore-helidecks.pdf ·
-[108] https://www.offshore-technology.com/downloads/whitepapers/data/led-illuminated-windsock
+[108] https://www.offshore-technology.com/downloads/whitepapers/data/led-illuminated-windsock ·
+[109] https://en.wikipedia.org/wiki/Surge_in_compressors · [110] https://www.turbomachinerymag.com/view/what-is-compressor-surge · [111] https://www.quincycompressor.com/resource/glossary/surge/ ·
+[112] https://www.emerson.com/en/final-control/catalog/solutions/common-applications/surge-valves/compressor-anti-surge-control-valves ·
+[113] https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/5195875 · [114] https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/11624456 ·
+[115] https://www.ogj.com/home/article/17221442/special-report-liquids-entrainment1-changing-operating-conditions-lead-to-compressor-damage ·
+[116] https://www.ogj.com/general-interest/companies/article/17221522/liquids-entrainment-conlusion-in-line-cyclonic-technology-remedies-compressor-liquid-ingestion-problem ·
+[117] https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/4446377 · [118] https://patents.google.com/patent/US6481978 ·
+[119] https://read.nxtbook.com/gulf_energy_information/hydrocarbon_processing/june_2025/vpct_jeong_sk_energy.html ·
+[120] https://webstore.ansi.org/preview-pages/ISA/preview_ISA+18.1-1979+(R2004).pdf · [121] https://predig.com/indicatorpage/isa-alarm-sequencing-nutshell ·
+[122] https://www.turbomachinerymag.com/view/advanced-diagnostics-of-centrifugal-compressor-shaft-vibration-a-technical-review ·
+[123] https://ipieca.org/resources/energy-efficiency-database/flaring-operational-non-continuous-production-2013 · [124] https://alfalaval.com/ace · [125] https://jlcpcb.com/blog/air-cooled-heat-exchanger-engineering
 
-O27 to O32 were read the same way on 28 Dec 2026: extracts shown by a web search, the pages themselves could not be opened from here. The same holds for O44 to O58 (end of December 2026).
+O27 to O32 were read the same way on 28 Dec 2026: extracts shown by a web search, the pages themselves could not be opened from here. The same holds for O44 to O66 (end of December 2026).
 
 The search also showed web articles with limits for waves, motion and loads in crane work. They contradict each other and are not used: no such number appears in the application.
 
@@ -251,7 +269,16 @@ The search also showed web articles with limits for waves, motion and loads in c
   the deck, nine people, all times, what a pilot sees from where. The red lamp of the helicopter goes out here as the sign that people may come near: a rule of this exercise, not one of a real deck. No procedure of a
   helideck is shown, and the exercise says so.
 
+### Gas compressor (1h.7h)
+- Supported by a statement of section 2: surge (O59), the line back and when it opens (O60), drops, the vessel before the inlet and its high level (O61), oil before the start and until the shaft stands (O62), the lamp that
+  came first, seeing and releasing (O63), more shaking on the way to full speed (O64), the flare while nothing takes the gas (O65), fans above the tubes (O66).
+- General knowledge without an opened source: gas becomes hot when it is pressed together; a check valve holds back what has left the machine; the machine is unloaded before it stops; a worn bearing shows as heat and shaking.
+- Invented: size and shape of machine, vessel, panel and coolers, one stage of compression, four steps of the line back, a second fan that is switched on by hand, all shares, times and the points at which lamps and protection act,
+  the four causes of the self-check. A real controller works the line back by itself and much faster than any hand; here the learner does it, and the exercise says so. Seals and their gas, a second machine beside it, nitrogen
+  and everything that has to be done before gas is let in are left out. No pressure, speed, limit or operating procedure of real equipment is shown.
+
 ## 4. Open points for a specialist
+- Review the exercise on the gas compressor (1h.7h): order of the start and of the stop, whether a wide open line back is a fair picture of both, what the protection does on each of the five signals, and the four causes of the self-check.
 - Review the exercise on the helideck (1h.7f3): the sign after which people may come near, whether wedges are used with every wind and rotor turning, whether the foam valve is opened before every landing, what is told to the pilot and in which words, and who says no.
 - Review the exercise on muster and lifeboat (1h.7f2): who counts and reports, the order of straps, engine, people, door, brake and hooks, whether people buckle up before the door is shut, whether anybody stays aboard while the empty boat is hoisted, and who works the brake when everybody is inside.
 - Review the exercise on alarm and fire water (1h.7f): the order of alarm, shutdown, relief and water, whether an operator may sound the alarm on one detector and a falling pressure, and the five causes in practice.
@@ -259,7 +286,7 @@ The search also showed web articles with limits for waves, motion and loads in c
 - Review the exercise on the test separator (1h.7d): order of the first start, what the protection closes, and whether the reset of all protections with one button teaches a wrong expectation.
 - Review the vessel beside the platform and the way of the load (1g.5a), above all the side on which a vessel would lie and where a load may pass.
 - Review the texts of the seabed and of the depth reference (1g.7).
-- Confirm the passages in [1] to [108] in the full documents before anything is raised to Class B.
+- Confirm the passages in [1] to [125] in the full documents before anything is raised to Class B.
 - Review the arrangement of the jack-up rig (1g.3), above all the way of the mud from the pits in the hull to the derrick and back.
 - Review the arrangement of the platform decks (1g.4): the order wells, manifold, separators, compressors, and what stands on the side of the quarters.
 - Review the lifting exercise (1g.5b): order of the steps, words, and whether an automatic stop in line with the load teaches a wrong expectation.
