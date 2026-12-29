@@ -848,8 +848,9 @@ CRANES = [(37.0, -28.2, PI - 0.16, 0.42), (37.0, 28.2, PI + 0.16, 0.42)]
 
 
 # ================================================================== quarters and helideck
-def helideck(a, cx, y, R):
-    """Octagon on the x axis with its marks, the net around it and the edge lights; the rail on the -x edge is open for a stair at z = -2. Returns the corners."""
+def helideck(a, cx, y, R, rails=True):
+    """Octagon on the x axis with its marks, the net around it and the edge lights; the rail on the -x edge is open for a stair at z = -2.
+    rails: False where something else is built along that edge. Returns the corners."""
     a.node = 'helideck'
     O = [(cx + R * math.cos(PI / 8 + k * PI / 4), R * math.sin(PI / 8 + k * PI / 4)) for k in range(8)]
     plate(a, 'helideck*', O, [], y, 2.2)
@@ -865,7 +866,7 @@ def helideck(a, cx, y, R):
         quad(a, 'white', [(cx - 1.7, y, z - 0.25), (cx + 1.7, y, z - 0.25), (cx + 1.7, y, z + 0.25), (cx - 1.7, y, z + 0.25)], (0, 1, 0), 0.014)
     quad(a, 'white', [(cx - 0.25, y, -0.8), (cx + 0.25, y, -0.8), (cx + 0.25, y, 0.8), (cx - 0.25, y, 0.8)], (0, 1, 0), 0.014)
     ON = [(cx + (R + 1.4) * math.cos(PI / 8 + k * PI / 4), (R + 1.4) * math.sin(PI / 8 + k * PI / 4)) for k in range(8)]
-    for s in (-1, 1):  # aft edge: rails with an opening for the stair
+    for s in (-1, 1) if rails else ():  # aft edge: rails with an opening for the stair
         rail(a, (O[3][0] + 0.1, y, s * 4.0), (O[3][0] + 0.1, y, -2.6 if s < 0 else -1.4))
     for k in range(8):
         if k == 3:

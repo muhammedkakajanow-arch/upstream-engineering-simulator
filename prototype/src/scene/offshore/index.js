@@ -33,6 +33,7 @@ import { createSeparatorLesson } from './separatorLesson.js';
 import { createExportLesson } from './exportLesson.js';
 import { createSafetyLesson } from './safetyLesson.js';
 import { createMusterLesson } from './musterLesson.js';
+import { createDeckLesson } from './deckLesson.js';
 import { createWallScreens } from './wallScreens.js';
 import { PEOPLE, planOf } from '../../core/loadPlan.js';
 import { applyWorldFx, fxUniforms, setSea, createPoolTexture, clearPools } from '../worldFx.js';
@@ -119,8 +120,8 @@ export function createOffshoreWorld(shell, { files, tracker }) {
   const rig = createJackup(shell, { files, company: company('jackup') }), platform = createPlatform(shell, { files, kits: rig.kits, bridge: true, carrying: createCarryBinding, doors: (o) => createDoorways({ list: doorsOf('platform', PLATFORM_AT), ...o }), company: company('platform') }), wellhead = createWellhead(shell, { files });
   const vessel = createVessel(shell, { files, kits: rig.kits });
   let lifting = null, lesson = null, working = 0, past = false; // working: how many load() have not ended yet; past: the present one goes on without the vessel
-  let grips = null, moving = null, plant = null, pumping = null, alarm = null, gather = null, screens = null, active = null; // the exercise with the whole rig; the one on the separator; on the export pumps; alarm and fire water; the screens of the control room; the exercise that runs
-  const waiting = [], ready = { crane: () => lesson, jackup: () => moving, separator: () => plant, export: () => pumping, safety: () => alarm, muster: () => gather }; // exercises that wait for what they show
+  let grips = null, moving = null, plant = null, pumping = null, alarm = null, gather = null, pad = null, screens = null, active = null; // the exercise with the whole rig; the one on the separator; on the export pumps; alarm and fire water; the screens of the control room; the exercise that runs
+  const waiting = [], ready = { crane: () => lesson, jackup: () => moving, separator: () => plant, export: () => pumping, safety: () => alarm, muster: () => gather, helideck: () => pad }; // exercises that wait for what they show
   let early = null; // the first state comes before the start
   const wake = () => { for (const w of [...waiting]) if (ready[w.id]()) { waiting.splice(waiting.indexOf(w), 1); w.ok(); } };
   const stations = { rig, platform }, now = () => stations[station], placeNow = () => PLACES[station][diving ? 1 : 0];
@@ -210,6 +211,7 @@ export function createOffshoreWorld(shell, { files, tracker }) {
       pumping = createExportLesson({ shell, platform });
       alarm = createSafetyLesson({ shell, platform, pumping });
       gather = createMusterLesson({ shell, platform });
+      pad = createDeckLesson({ shell, platform });
       screens = createWallScreens({ parent: platform.dry, at: PLATFORM_AT, fine: !['low', 'minimal'].includes(shell.tierName) });
       await shell.compile(screens.mesh);
       wake();
@@ -398,6 +400,7 @@ export function createOffshoreWorld(shell, { files, tracker }) {
         }
         vessel.after(dt, clock);
       } else platform.rest(clock);
+      if (pad && station === 'platform' && !diving) pad.update(dt, clock); // it moves one of the cranes
       if (diving) { bed.update(clock); tintWater(); sea.applyWater(water); }
     },
     stage(name) { if (name !== 'surface' && diving) dive(false); },
@@ -421,11 +424,13 @@ export function createOffshoreWorld(shell, { files, tracker }) {
     ops: {
       /** Resolves when everything is there that the exercise shows; asks for it once more when loading had ended without it. id: of the module */
       load: (models, id = 'crane') => (ready[id]() ? Promise.resolve() : new Promise((ok, no) => { waiting.push({ id, ok, no }); if (!working || (past && id === 'crane')) load(); })).then(() => (ready[id]().load ? ready[id]().load() : null)),
-      start(id) { active = ready[id](); if (early) active.set(early); early = null; active.start(id); }, set(state) { if (active) active.set(state); else early = state; }, follow(on) { if (active) active.follow(on); },
-      stop() { const was = active; active = early = null; if (was && was.running) { was.stop(); if (was === lesson) lifting.rest(); } },
+      start(id) { active = ready[id](); if (early) active.set(early); early = null; if (active === pad && lifting) { lifting.rest(); lifting.hold = true; } active.start(id); }, set(state) { if (active) active.set(state); else early = state; }, follow(on) { if (active) active.follow(on); },
+      stop() { const was = active; active = early = null; if (was && was.running) { was.stop(); if (was === lesson) lifting.rest(); if (lifting) lifting.hold = false; } },
       anchor: (id, part, of) => (active ? active.anchor(part, of) : null), view: (id, part, of) => (ready[id] && ready[id]() ? ready[id]().view(part, of) : null),
       get running() { return active ? active.running : null; }, get pose() { return moving ? moving.pose : null; },
     },
+    /** Where a rotor turns, for its sound; null: nowhere. */
+    get rotor() { return pad && !diving ? pad.rotor : null; },
     showFlow(on) { if (rig.flow) rig.flow.on = Boolean(on); },
   };
 }

@@ -18,7 +18,7 @@ export function createLifting({ cranes, list, vessel, load: name = 'load_tank' }
   const berth = new THREE.Vector3(), hang = new THREE.Vector3(), tilt = new THREE.Quaternion(), LEVEL = new THREE.Quaternion(), corner = new THREE.Vector3();
   const eyes = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [a * (l / 2 - 0.08), h, b * (w / 2 - 0.08)]);
   const origin = new THREE.Vector3(...PLATFORM_AT);
-  let shift = 0, last = 0, where = 'from';
+  let shift = 0, last = 0, where = 'from', held = false;
   return {
     film, name,
     /** What the crane does now, for checks: where the load is and the place of the hook in the world. */
@@ -27,8 +27,11 @@ export function createLifting({ cranes, list, vessel, load: name = 'load_tank' }
     jump(u) { shift = u - last; },
     /** To a time at which the hook hangs empty above the vessel: after a lesson nothing is in the air. */
     rest() { shift = film.idle - last; },
+    /** Keeps the film where it is: the crane rests while something flies near it. */
+    set hold(on) { held = on; },
     /** fade: { from, k } leads the crane from another pose over to the film. */
     update(t, fade = null) {
+      if (held) shift -= t - last;
       last = t;
       const p = film.at(t + shift), k = fade ? fade.k * fade.k * (3 - 2 * fade.k) : 1;
       if (fade) for (const m of ['slew', 'luff', 'rope']) p[m] = fade.from[m] + (p[m] - fade.from[m]) * k;

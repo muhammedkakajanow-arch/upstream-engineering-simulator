@@ -19,6 +19,8 @@ export const EXPORT_PARTS = ['suction', 'strainer', 'in_gauge', 'casing', 'vent'
 export const SAFETY_PARTS = ['gas_heads', 'flame_heads', 'panel', 'siren', 'stop', 'vent', 'line_gauge', 'ring_gauge', 'nozzles', 'water_valve', 'pump', 'pump_panel', 'screens'];
 /** What the exercise with the muster area and the lifeboat can show. */
 export const MUSTER_PARTS = ['people', 'board', 'radio', 'gripe1', 'gripe2', 'brake', 'winch', 'boat', 'engine', 'hatch', 'hooks', 'ropes'];
+/** What the exercise at the helideck can show. */
+export const HELIDECK_PARTS = ['panel', 'heli', 'crane', 'deck', 'crew', 'foam', 'sock', 'red', 'radio', 'sign', 'wheels', 'people', 'tail'];
 /** Parts of the jack-up rig on its way over the well. */
 export const JACKUP_PARTS = ['hull', 'legs', 'feet', 'jacks', 'tanks', 'gap', 'cantilever', 'floor', 'slot', 'string'];
 
@@ -160,6 +162,12 @@ export const OPS_VIEWS = {
   muster: {
     models: [], station: 'platform', whole: true, follow: true, side: 'boat', sideTop: true, view: { live: true }, hud: ['tags', 'heads', 'boat'],
     parts: Object.fromEntries(MUSTER_PARTS.map((p) => [p, 'muster:' + p])),
+  },
+  // offshore (1h.7f3): helicopter, deck crew, passengers and the crane beside the deck; src/scene/offshore/deckLesson.js.
+  // side: the deck from above (src/ui/deckSide.js); what has to be found by looking around is not in it
+  helideck: {
+    models: [], station: 'platform', whole: true, side: 'pad', sideTop: true, view: { live: true }, hud: ['pilot', 'crew'],
+    parts: Object.fromEntries(HELIDECK_PARTS.map((p) => [p, 'helideck:' + p])),
   },
   // offshore (1h.3b): the whole rig moves; src/scene/offshore/jackupLesson.js. side: a drawing of the rig from the side
   // shows what the sea hides (src/ui/jackupSide.js).

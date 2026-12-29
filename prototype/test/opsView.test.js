@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { MODULES } from '../src/ops/index.js';
 import { createTraining, tickTraining, trainingView, act } from '../src/ops/training.js';
-import { OPS_VIEWS, FLOWS, blockHeight, blockY, partOf, BLOCK_LOW, BLOCK_HIGH, CRANE_PARTS, JACKUP_PARTS, SEPARATOR_PARTS, EXPORT_PARTS, SAFETY_PARTS, MUSTER_PARTS } from '../src/scene/opsBinding.js';
+import { OPS_VIEWS, FLOWS, blockHeight, blockY, partOf, BLOCK_LOW, BLOCK_HIGH, CRANE_PARTS, JACKUP_PARTS, SEPARATOR_PARTS, EXPORT_PARTS, SAFETY_PARTS, MUSTER_PARTS, HELIDECK_PARTS } from '../src/scene/opsBinding.js';
 import { EQUIPMENT } from '../src/scene/equipment.js';
 import { controlForPart, labelParts, loopSnapshot, placeTexts, readoutsFor, shiftBelow } from '../src/app/training.js';
 import { DESK } from '../src/scene/console.js';
@@ -27,6 +27,7 @@ describe('lessons on the machines: binding', () => {
         if (model === 'export') { expect(EXPORT_PARTS, part).toContain(name); continue; } // src/scene/offshore/exportLesson.js
         if (model === 'safety') { expect(SAFETY_PARTS, part).toContain(name); continue; } // src/scene/offshore/safetyLesson.js
         if (model === 'muster') { expect(MUSTER_PARTS, part).toContain(name); continue; } // src/scene/offshore/musterLesson.js
+        if (model === 'helideck') { expect(HELIDECK_PARTS, part).toContain(name); continue; } // src/scene/offshore/deckLesson.js
         if (model === 'jackup') { expect(JACKUP_PARTS, part).toContain(name); continue; } // src/scene/offshore/jackupLesson.js
         if (model === 'desk') { expect(Object.keys(DESK), part).toContain(name); continue; }
         for (const n of name.includes('*') ? ['a', 'b'].map((k) => name.replace('*', k)) : [name]) expect(Object.keys(info[model].anchors), id + ' ' + part).toContain(n);

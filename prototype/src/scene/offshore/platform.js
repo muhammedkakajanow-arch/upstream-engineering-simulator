@@ -189,6 +189,8 @@ export function createPlatform(shell, { files, kits, bridge = false, carrying = 
     /** The figures themselves: a lesson lets some of them walk. */
     get figures() { return crew ? crew.people : []; },
     get cranes() { return cranes; }, get craneList() { return layout.cranes; },
+    /** Where the windsock points: 0 along +x, more turns its tail to -z. */
+    set wind(angle) { if (sock) sock.mesh.rotation.y = angle; },
     /** How much more than usual goes to the flare, 0..1. */
     set blaze(share) { blaze = share; },
     /** The cranes stand still until something else moves them. */

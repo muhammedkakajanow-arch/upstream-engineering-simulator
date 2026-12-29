@@ -29,7 +29,7 @@ seaNav.minZ += PLATFORM_AT[2];
 const files = new Map(), file = (n) => { if (!files.has(n)) files.set(n, { ...readGlb(`equipment/${n}.glb`), info: infoOf(n) }); return files.get(n); };
 const packed = inflateSync(readFileSync(ASSETS + PEOPLE[0])), RIG = createRig(readPeople(packed.buffer.slice(packed.byteOffset, packed.byteOffset + packed.byteLength)).jointsOf('player'));
 
-describe.each(['solids', 'tanks', 'shaker', 'closing', 'manifold', 'separator', 'export', 'power', 'safety', 'muster'])('hands on the controls: %s', (id) => {
+describe.each(['solids', 'tanks', 'shaker', 'closing', 'manifold', 'separator', 'export', 'power', 'safety', 'muster', 'helideck'])('hands on the controls: %s', (id) => {
   const module = moduleById(id), DEF = HANDS[id], sea = module.environment === 'offshore', nav = sea ? seaNav : siteNav, origin = sea ? PLATFORM_AT : [0, 0, 0];
   /** Controls that a lesson on foot offers; a lesson with a seat is worked with the buttons on the screen. */
   const onFoot = new Set(module.lessons.filter((l) => l.mode !== 'learn' && !l.seat).flatMap((l) => l.controls || module.controls.map((c) => c.id)));

@@ -952,7 +952,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     if (w === 'report') { leaveActivities(); enter(); report.open(); }
     if (w === 'lift') training.openMenu('crane');
     if (w === 'place') training.openMenu('jackup');
-    if (['separator', 'export', 'safety', 'muster'].includes(w)) training.openMenu(w);
+    if (['separator', 'export', 'safety', 'muster', 'helideck'].includes(w)) training.openMenu(w);
     if (w === 'geology') geology.openBlock();
     if (w === 'bit') geology.openDrill();
     if (w === 'hole') geology.openHole();
@@ -1152,7 +1152,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
       } else if (S.near || S.machine || S.deed) noOffers();
       const c = director.controls.object.position;
       if (scene.doors) for (const e of scene.doors.heard()) if (e.what === 'latch') ambience.hand('shut', loudness(Math.hypot(c.x - e.at[0], c.y - e.at[1], c.z - e.at[2]), 3));
-      ambience.update({ pos: c.toArray(), strokes: s.strokes, stride: director.walker ? director.walker.stride : 0, walking: director.mode === 'walk' && director.walker.moving, underground: scene.underground || scene.diving, quiet: scene.doors ? scene.doors.quiet(c.x, c.y, c.z) : 0, sea: content.sea === undefined ? null : content.sea, machines: content.machines });
+      ambience.update({ pos: c.toArray(), strokes: s.strokes, stride: director.walker ? director.walker.stride : 0, walking: director.mode === 'walk' && director.walker.moving, underground: scene.underground || scene.diving, quiet: scene.doors ? scene.doors.quiet(c.x, c.y, c.z) : 0, sea: content.sea === undefined ? null : content.sea, machines: content.machines, rotor: scene.rotor });
     }
     for (const [box, on] of [['wellLabels', scene.stage === 'well' && !geology.running], ['pumpLabels', scene.stage === 'pump']]) if ($(box).hidden === on) $(box).hidden = !on;
     if ($('seaLabels').hidden === scene.diving || (scene.diving && marksOf !== scene.station)) { $('seaLabels').hidden = !scene.diving; drawMarks(); }

@@ -6517,5 +6517,501 @@
     "why": "The door is shut and the engine runs before the boat goes down, and nobody stands on the deck any more."
    }
   }
+ },
+ "helideck": {
+  "title": "Helideck",
+  "purpose": "Run the helideck: see that everything is clear and ready, tell the pilot, and look after the people while the helicopter stands.",
+  "note": "Teaching model (Class C): one made-up helicopter, three winds, and everything goes much faster than in life. This is no procedure of a real helideck. There the rules of its country, its own manual and trained people decide, and the pilot has the last word.",
+  "parts": {
+   "panel": {
+    "name": "Panel",
+    "text": "Everything is told from here: to the crane, to the deck crew, to the pilot. From this place you see the whole deck."
+   },
+   "heli": {
+    "name": "Helicopter",
+    "text": "It brings the next crew. It waits far out until the deck is clear, then it comes against the wind and lands on the marks."
+   },
+   "crane": {
+    "name": "Crane",
+    "text": "Its long boom can reach the way of the helicopter. While one comes, stands here or leaves, both cranes rest."
+   },
+   "deck": {
+    "name": "Landing area",
+    "text": "The green deck with its circle and the letter. Nothing loose may lie here, because the air under the rotor throws it around."
+   },
+   "crew": {
+    "name": "Deck crew",
+    "text": "Two people stand at the foam monitors, one on each side. A third one clears the deck, puts the wedges and shows people the way."
+   },
+   "foam": {
+    "name": "Foam valve",
+    "text": "Lets foam into the pipe to both monitors. It is opened before the helicopter comes, so that nobody has to run in a fire."
+   },
+   "sock": {
+    "name": "Windsock",
+    "text": "The wind blows it up, and its tail points to where the wind goes. A helicopter lands with its nose against the wind."
+   },
+   "red": {
+    "name": "Red lights",
+    "text": "They stand at the edge of the deck. When they burn, no pilot lands here."
+   },
+   "radio": {
+    "name": "Radio to the pilot",
+    "text": "Two answers count: clear, or not clear. The pilot decides on his own, but he sees the deck late."
+   },
+   "sign": {
+    "name": "Red lamp on the helicopter",
+    "text": "As long as it burns, nobody goes near. Here the pilot switches it off as the sign that people may come."
+   },
+   "wheels": {
+    "name": "Wheels and wedges",
+    "text": "Wedges in front of and behind the wheels keep the helicopter from rolling while the deck moves in the wind."
+   },
+   "people": {
+    "name": "Passengers",
+    "text": "They keep to the side of the door, where the pilot can see them, and go only when somebody of the deck crew shows them the way."
+   },
+   "tail": {
+    "name": "Tail rotor",
+    "text": "It turns so fast that it is hard to see. Nobody ever goes around the tail."
+   }
+  },
+  "names": {
+   "crane": "Crane",
+   "sweep": "Landing area",
+   "posts": "Deck crew",
+   "foam": "Foam valve",
+   "wind": "Wind for the pilot",
+   "red": "Red lights",
+   "no": "Not clear",
+   "clear": "Clear",
+   "chocks": "Wedges",
+   "out": "Passengers out",
+   "in": "Passengers in"
+  },
+  "controls": {
+   "crane": "Stop",
+   "sweep": "Clear it",
+   "posts": "To the monitors",
+   "foamOpen": "Open",
+   "foamShut": "Shut",
+   "wind": "Tell the pilot",
+   "redOn": "Switch on",
+   "redOff": "Switch off",
+   "no": "Say no",
+   "clear": "Say clear",
+   "chocksOn": "Put",
+   "chocksOff": "Take away",
+   "out": "Let them out",
+   "in": "Let them in"
+  },
+  "options": {
+   "wind": {
+    "left": "To the left",
+    "away": "Out to sea",
+    "right": "To the right"
+   }
+  },
+  "readouts": {
+   "pilot": {
+    "name": "Helicopter"
+   },
+   "told": {
+    "name": "Wind told"
+   },
+   "crew": {
+    "name": "Deck crew"
+   },
+   "people": {
+    "name": "Passengers"
+   }
+  },
+  "states": {
+   "crane": {
+    "on": "told to rest",
+    "off": "not told"
+   },
+   "sweep": {
+    "on": "being cleared",
+    "off": "nobody there"
+   },
+   "posts": {
+    "on": "sent",
+    "off": "not sent"
+   },
+   "foam": {
+    "on": "open",
+    "off": "shut"
+   },
+   "red": {
+    "on": "on",
+    "off": "off"
+   },
+   "no": {
+    "on": "said",
+    "off": "not said"
+   },
+   "clear": {
+    "on": "said",
+    "off": "not said"
+   },
+   "chocks": {
+    "on": "ordered",
+    "off": "away"
+   },
+   "out": {
+    "on": "called",
+    "off": "inside"
+   },
+   "in": {
+    "on": "called",
+    "off": "waiting"
+   },
+   "pilot": {
+    "none": "not here",
+    "waits": "waits for you",
+    "lands": "is coming",
+    "round": "goes around",
+    "hold": "lamp burns",
+    "sign": "gives the sign",
+    "asks": "wants to go",
+    "leaves": "is leaving"
+   },
+   "told": {
+    "none": "nothing yet",
+    "left": "to the left",
+    "away": "out to sea",
+    "right": "to the right"
+   },
+   "crew": {
+    "rests": "waiting",
+    "goes": "on the way",
+    "posts": "at the monitors",
+    "sweeps": "on the deck",
+    "wheels": "at the wheels"
+   },
+   "people": {
+    "wait": "inside",
+    "out": "coming out",
+    "arrived": "off the deck",
+    "in": "going in",
+    "aboard": "all inside"
+   }
+  },
+  "lessons": {
+   "works": {
+    "title": "A helicopter comes and goes",
+    "intro": "The helicopter with the next crew is on its way. Watch everything that happens on this deck before, during and after the landing.",
+    "outro": "First crane, deck, foam and wind, then the word clear. Then the sign of the pilot, the wedges, the people. Nobody hurries near a rotor.",
+    "steps": {
+     "calls": {
+      "title": "The pilot calls",
+      "text": "The helicopter waits far out over the sea. The red lights of the deck burn, and that means: not yet."
+     },
+     "look": {
+      "title": "Crane and deck",
+      "text": "The crane is told to rest. A loose sheet lies on the deck, and one of the crew carries it away."
+     },
+     "foam": {
+      "title": "Ready for a fire",
+      "text": "Two people go to the foam monitors and stay there. The valve is opened, so the foam already waits at both of them."
+     },
+     "wind": {
+      "title": "Where the wind goes",
+      "text": "The tail of the windsock points to the left. The pilot is told, because he wants to land with the nose against the wind."
+     },
+     "clear": {
+      "title": "Clear to land",
+      "text": "The red lights go out, and the pilot hears that the deck is clear. He comes from the open sea and sets down on the marks."
+     },
+     "sign": {
+      "title": "Wait for the sign",
+      "text": "The rotor still turns. Only when the pilot switches off the red lamp, one person goes to the wheels with the wedges."
+     },
+     "people": {
+      "title": "Out first, then in",
+      "text": "The passengers walk straight to the stair, on the side of the door. When the last one has left the deck, the next group goes in."
+     },
+     "leaves": {
+      "title": "And away",
+      "text": "The wedges are taken away, and the deck is empty again. The pilot hears that it is clear, and the helicopter leaves."
+     }
+    }
+   },
+   "ready": {
+    "title": "Before the landing",
+    "intro": "A helicopter waits for your word. Go through everything that can stand in its way, one after the other.",
+    "outro": "The helicopter stands. Every look around was worth it: up there the pilot has no time to look for a loose sheet.",
+    "steps": {
+     "crane": {
+      "title": "Stop the crane",
+      "text": "One crane is turning close to the deck. Tell its operator to rest.",
+      "why": "The boom reaches the way of the helicopter. Its thin ropes are hard to see from the air."
+     },
+     "deck": {
+      "title": "Clear the deck",
+      "text": "Look over the landing area. Let the crew take away what does not belong there.",
+      "why": "The air under the rotor lifts loose things. They can fly into the rotor or into a face."
+     },
+     "crew": {
+      "title": "Crew to the monitors",
+      "text": "Send two people to the foam monitors.",
+      "why": "If fuel burns, the foam has to come at once. That works only when somebody already stands there."
+     },
+     "foam": {
+      "title": "Open the foam valve",
+      "text": "Open the valve in the pipe between the two monitors.",
+      "why": "Now the pipe is full right up to the monitors. Nobody loses time in a fire."
+     },
+     "wind": {
+      "title": "Tell the wind",
+      "text": "Look at the windsock on your right and tell the pilot where its tail points.",
+      "why": "With the wind in the nose the helicopter needs less power and stands steadier in the air."
+     },
+     "red": {
+      "title": "Lights off",
+      "text": "Everything is ready. Switch off the red lights.",
+      "why": "The lights say no even when you say yes. A pilot who sees them does not land."
+     },
+     "clear": {
+      "title": "Say clear",
+      "text": "Look around once more, then tell the pilot that the deck is clear.",
+      "why": "This one word stands for everything you have looked at. Nobody says it out of habit."
+     },
+     "lands": {
+      "title": "Keep watching",
+      "text": "Watch the deck and the helicopter until it stands.",
+      "why": "Things can change until the last moment. That is why you do not leave this place."
+     }
+    }
+   },
+   "people": {
+    "title": "While it stands",
+    "intro": "The helicopter has landed, and its rotor keeps turning. One group wants to get out, another one is waiting to go in.",
+    "outro": "Everybody has come and gone on the side of the door, one group after the other, and nobody went near the tail.",
+    "steps": {
+     "sign": {
+      "title": "Not yet",
+      "text": "Wait until the red lamp on the helicopter goes out.",
+      "why": "Only the pilot knows when it stands firmly. Until then nobody goes near."
+     },
+     "wedges": {
+      "title": "Wedges first",
+      "text": "Have the wedges put at the wheels, and wait until they lie there.",
+      "why": "Wind and a moving deck can roll a helicopter. The wedges hold it while people are beside it."
+     },
+     "out": {
+      "title": "Let them out",
+      "text": "Let the passengers come out, and wait until the last one has left the deck.",
+      "why": "They walk where the pilot sees them, straight to the stair. The tail rotor is on the other side."
+     },
+     "in": {
+      "title": "Let them in",
+      "text": "Now the next group may go in. Wait until all of them sit.",
+      "why": "Two groups that meet in the wind of the rotor get in each other's way."
+     },
+     "free": {
+      "title": "Wedges away",
+      "text": "Have the wedges taken away, and wait until the deck is empty.",
+      "why": "With a wedge at a wheel the helicopter would tilt when it lifts."
+     },
+     "leaves": {
+      "title": "Clear to go",
+      "text": "Tell the pilot that the deck is clear, and watch until the helicopter is gone.",
+      "why": "The crew stays at the monitors until then. A take-off can go wrong as well."
+     }
+    }
+   },
+   "no": {
+    "title": "Not now",
+    "intro": "Everything is ready, and the pilot is waiting. Say clear, but keep your eyes on the deck.",
+    "outro": "One word sent the helicopter around once more. That costs a few minutes and nothing else. Whoever sees something says it at once.",
+    "steps": {
+     "clear": {
+      "title": "Say clear",
+      "text": "Crane, deck, foam and wind are fine. Tell the pilot that the deck is clear.",
+      "why": "Right now it is true. It has to stay true until the helicopter stands."
+     },
+     "watch": {
+      "title": "Watch the deck",
+      "text": "Keep looking. When something changes, say not clear or switch on the red lights at once.",
+      "why": "Somebody walked out to get something. From above the pilot sees a person only when he is close."
+     },
+     "deck": {
+      "title": "Bring the person back",
+      "text": "Have the deck cleared again.",
+      "why": "First everybody is off the deck, then you talk about landing again."
+     },
+     "again": {
+      "title": "Clear again",
+      "text": "Look around once more. When everything is fine, say clear.",
+      "why": "The old word does not count any more. After every no there is a new look around."
+     },
+     "lands": {
+      "title": "Now it lands",
+      "text": "Watch until the helicopter stands.",
+      "why": "The second time is as important as the first. Something can change again."
+     }
+    }
+   },
+   "practice": {
+    "title": "Free practice",
+    "intro": "One helicopter after the other calls, and each one finds something else. You run the deck on your own.",
+    "outro": "You have seen what a pilot does when the deck is not clear, and how a turn on the deck goes from beginning to end."
+   },
+   "watch": {
+    "title": "Is it really clear?",
+    "intro": "Crane and crew have been told already. Whether everybody has done it, only a look around can say.",
+    "outro": "Told is not the same as done. That is why somebody looks before the word clear.",
+    "task": "Look around and find out what is not ready. Put it right, tell the wind, and let the helicopter land.",
+    "question": "What is not ready?",
+    "after": "Now bring the helicopter down safely."
+   },
+   "alone": {
+    "title": "A turn on the deck",
+    "intro": "The helicopter has just landed. From now on everything is in your hands, until it has left again.",
+    "outro": "The deck is empty, and everybody is where they want to be.",
+    "task": "Change the passengers and send the helicopter off. Do everything in the right order, and nothing too early."
+   }
+  },
+  "discover": {
+   "deckFree": "Who takes away what lies on the deck?",
+   "crewReady": "Where does the crew stand while a helicopter comes?",
+   "windTold": "How do you see where the wind goes?",
+   "calledOff": "What does the pilot do when you say not clear?",
+   "onDeck": "What does it take until the helicopter lands?",
+   "signGiven": "When may people go to the helicopter?",
+   "allIn": "When may the next group go in?",
+   "isGone": "What has to happen before it can leave?"
+  },
+  "help": {
+   "crane": "Tell the crane to rest.",
+   "sweep": "Have the deck cleared.",
+   "posts": "Send the crew to the foam monitors.",
+   "foamOpen": "Open the foam valve.",
+   "redOn": "Switch on the red lights.",
+   "redOff": "Switch off the red lights.",
+   "no": "Say not clear, now.",
+   "clear": "Tell the pilot that the deck is clear.",
+   "chocksOn": "Have the wedges put at the wheels.",
+   "chocksOff": "Have the wedges taken away.",
+   "out": "Let the passengers out.",
+   "in": "Let the next group in.",
+   "windLeft": "The tail of the windsock points to the left. Tell the pilot.",
+   "windAway": "The tail of the windsock points out to sea. Tell the pilot.",
+   "windRight": "The tail of the windsock points to the right. Tell the pilot.",
+   "waitCall": "Wait until a pilot calls.",
+   "waitDeck": "Wait until nobody is on the deck.",
+   "waitCrew": "Wait until the crew stands at the monitors.",
+   "waitLanding": "Watch until the helicopter stands.",
+   "waitRound": "Wait until the helicopter has gone around.",
+   "waitSign": "Wait until the red lamp on the helicopter goes out.",
+   "waitWedges": "Wait until the person with the wedges is done.",
+   "waitOut": "Wait until the last passenger has left the deck.",
+   "waitIn": "Wait until everybody sits.",
+   "waitGone": "Watch until the helicopter is gone.",
+   "watch": "Watch the deck. Something may change."
+  },
+  "reject": {
+   "craneRests": "The crane rests already.",
+   "nothingThere": "Nothing lies on the deck, and nobody is there.",
+   "comesNow": "The helicopter is coming. Nobody goes on the deck now.",
+   "leavesNow": "The helicopter is leaving. Nobody goes on the deck now.",
+   "heliInTheWay": "The helicopter stands there. Nothing is cleared away beside a turning rotor.",
+   "nobodyThere": "No helicopter is near.",
+   "windLater": "The helicopter is not in the air before you now. The next pilot asks for the wind again.",
+   "tooLate": "It is too late for that. The pilot cannot turn away any more.",
+   "waitRound": "The helicopter is going around. Wait until the pilot calls again.",
+   "redShows": "The red lights still burn. The pilot does not trust a yes while the lights say no.",
+   "windFirst": "The pilot asks for the wind first.",
+   "peopleWait": "People are still waiting to get out or in.",
+   "peopleOnDeck": "Somebody is still on the deck.",
+   "wedgesLie": "The wedges still lie at the wheels.",
+   "notHere": "The helicopter does not stand here.",
+   "waitSign": "The red lamp on the helicopter still burns. Nobody goes near before the pilot's sign.",
+   "peopleComeOut": "The first group has not left the deck yet."
+  },
+  "wrong": {
+   "craneMoves": "You said clear, but the crane is turning beside the deck.",
+   "thingLies": "You said clear, but something loose lies on the deck.",
+   "someoneThere": "You said clear, but somebody is on the deck.",
+   "nobodyAtFoam": "You said clear, but nobody stands at the foam monitors.",
+   "foamIsShut": "You said clear, but the foam valve is shut.",
+   "windWrong": "That is not where the windsock points. With a wrong wind the pilot comes from the wrong side.",
+   "wedgesFirst": "The wedges do not lie at the wheels yet, and people are beside the helicopter.",
+   "peopleNear": "People are on their way beside the helicopter, and nothing holds the wheels now."
+  },
+  "effects": {
+   "calls": "A pilot calls. The helicopter waits far out for your word.",
+   "craneStops": "The crane stops, and its operator leaves the cab.",
+   "craneAgain": "The crane begins to turn again.",
+   "strayGoes": "Somebody walks out on the deck.",
+   "sweeping": "One of the crew goes out on the deck.",
+   "callsBack": "One of the crew calls the person back.",
+   "deckFree": "The deck is empty.",
+   "crewGoes": "Two people go to the foam monitors.",
+   "crewReady": "The crew stands at both monitors.",
+   "foamOpens": "Foam fills the pipe up to the monitors.",
+   "foamShuts": "The foam valve is shut.",
+   "redLights": "The red lights burn. No pilot lands here now.",
+   "redDark": "The red lights are out.",
+   "windTold": "The pilot has heard where the wind goes.",
+   "lands": "The pilot has understood. The helicopter comes in from the sea.",
+   "staysAway": "The pilot stays away and waits.",
+   "waitsThere": "The pilot stays on the deck and waits.",
+   "calledOff": "The pilot turns away at once and goes around.",
+   "pilotTurns": "The pilot sees at the last moment that the deck is not clear, and turns away on his own.",
+   "windFelt": "The pilot feels the wind from the wrong side, turns away and asks for the wind again.",
+   "blownAway": "The air of the rotor throws the loose sheet over the edge, and the pilot turns away.",
+   "holdsAgain": "The helicopter waits again far out.",
+   "onDeck": "The helicopter stands on the marks. Its rotor keeps turning.",
+   "signGiven": "The red lamp goes out. People may come near now, on the side of the door.",
+   "wedgesGo": "One person carries the wedges to the wheels.",
+   "wedgesLie": "The wedges lie at the wheels.",
+   "wedgesOff": "The wedges are taken away.",
+   "deckLeft": "The person with the wedges is off the deck.",
+   "comeOut": "The door opens, and the passengers come out one after the other.",
+   "allOut": "The last passenger has left the deck.",
+   "goIn": "The next group goes to the helicopter.",
+   "allIn": "Everybody sits, and the door is shut.",
+   "takesOff": "The helicopter lifts off and turns out to sea.",
+   "isGone": "The helicopter is gone. The crew leaves the monitors."
+  },
+  "faults": {
+   "crane": {
+    "name": "The crane is still moving",
+    "explain": "Its operator had been told, and the boom kept turning beside the deck. You can see it only when you look back over the platform."
+   },
+   "thing": {
+    "name": "Something loose lies there",
+    "explain": "A sheet over a box had been left on the landing area. The air under the rotor would have thrown it around."
+   },
+   "crew": {
+    "name": "Nobody is at the foam",
+    "explain": "Both monitors stood there alone. In a fire the first minute would have been lost."
+   },
+   "none": {
+    "name": "Everything is ready",
+    "explain": "The crane rests, the deck is empty, and people stand at both monitors."
+   }
+  },
+  "criteria": {
+   "landed": {
+    "name": "The helicopter has landed",
+    "why": "The pilot needs the wind, dark red lights and your word. Without them he stays out at sea."
+   },
+   "safe": {
+    "name": "No word and no step too early",
+    "why": "Clear is said only when it is true, and people go near only when the wedges lie at the wheels."
+   },
+   "left": {
+    "name": "The helicopter has left again",
+    "why": "Everybody out, everybody in, the wedges away, the red lights dark, and your word to the pilot."
+   },
+   "waited": {
+    "name": "You waited for the others",
+    "why": "Every step here waits for somebody: the pilot's sign, the last passenger, the person with the wedges."
+   }
+  }
  }
 }

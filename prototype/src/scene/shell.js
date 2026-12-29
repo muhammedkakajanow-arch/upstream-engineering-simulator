@@ -660,7 +660,7 @@ export function createScene(canvas) {
     get pixelRatio() { return renderer.getPixelRatio(); }, get size() { return [canvas.width, canvas.height]; }, gpu: glRenderer,
     // what only some worlds have
     /** Offshore (1g.2): puts the camera under water or back above it. */
-    dive(on) { return world && world.dive ? world.dive(on) : false; }, get diving() { return Boolean(world && world.diving); }, get lift() { return (world && world.lift) || null; }, get marks() { return (world && world.marks) || []; },
+    dive(on) { return world && world.dive ? world.dive(on) : false; }, get diving() { return Boolean(world && world.diving); }, get rotor() { return (world && world.rotor) || null; }, get lift() { return (world && world.lift) || null; }, get marks() { return (world && world.marks) || []; },
     /** Offshore (1g.4): the installation where the visitor is, which ones are ready, and the way to another one. */
     get station() { return (world && world.station) || null; }, get stations() { return (world && world.stations) || {}; }, goTo: (id, how) => (world && world.goTo ? world.goTo(id, how) : false), get crossing() { return (world && world.crossing) || null; },
     get nav() { return world ? world.nav : null; }, get ladders() { return (world && world.ladders) || null; }, get doors() { return (world && world.doors) || null; }, get loads() { return (world && world.loads) || null; }, get company() { return (world && world.company) || null; }, get traffic() { return (world && world.traffic) || null; }, crewAt: (id) => (world && world.crewAt ? world.crewAt(id) : null),
