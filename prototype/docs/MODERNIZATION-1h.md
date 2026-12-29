@@ -1744,3 +1744,56 @@ Not checked: a real phone (speed, memory, heat). ETC2, the format of phones, was
 | Size | web build 51.27 → 53.04 MB, mostly the three models |
 
 Not checked: a real phone (speed, memory, heat).
+
+## 34. 1h.7i — wells, Christmas trees, manifold and the panel of the wells
+
+**What was there.** Six trees in two rows, pipes to two headers and a cabinet, all as simple shapes with cards. The oil of every exercise at sea came from nowhere: the separator had a switch "well open", and that was all one could see of a well.
+
+**What it is now.** The beginning of the way of the oil. The first well can be opened, set, measured and shut in. Oil from the panel holds its valves open against springs; whatever takes that oil away shuts the well. The learner opens a cold well from below, keeps ice out of the choke, brings the well to its usual flow, sends it to the test header without a break, shuts it in, and brings it back after the protection has acted.
+
+| Part | What it does | What answers |
+|---|---|---|
+| Oil pump of the panel | pushes oil into thin lines; without it nothing opens and everything shuts | needle, lamp, sound |
+| Valve in the well, master valve, wing valve | three on the way up, each with a spring; the last two show their position at the tree | rods with a mark, lamps, drawing |
+| Choke | five positions, turned at the tree | wheel, mark on a scale, both needles, rings in the pipe, sound |
+| Two gauges before and behind the choke | tell what narrows, wears or leaks | needles at the tree and on the panel |
+| Cold | gas cools down behind the choke; hydrate narrows it until the tree is warm or the inhibitor runs | lamp, needle, lump in the drawing |
+| Manifold | two valves for each well: to production and to the test header | yellow actuators turn, rings take the other way |
+| Protection | switches for high and low pressure, loss of oil, red button; the wing valve shuts first; the valve in the well comes last, and only for the button or without oil | lamps, comment, valves one after the other |
+| Control room | the box of the wells on the overview, two lines in the list of alarms | screens |
+
+**Lessons.** *How a well is opened and held* (7 steps) · *Open a cold well*, *Send the well to the test separator*, *Shut the well in*, *After a stop by the protection* (guided) · free practice with eight things to find out · self-check: the gauges have changed for one of four reasons; name it and do what belongs to it.
+
+**By hand.** Nine controls on the panel, the wheel of the choke at the tree. The operator who works at the panel has moved one step aside.
+
+**Found and corrected on the way**
+
+- Brown pipes looked like wood from near, on every deck. Two causes: dust was mixed separately for each long face of a pipe, and the picture of the paint was drawn out along it. In the generator, dust now changes along a pipe and not from side to side, and the picture runs along the pipe and round it. The platform is built anew with it, at the same size; the other models of the sea get it when they are next built.
+- The line of each well ran straight through the main header to the one for tests, with both valves in a row. Now each well has two branches with a valve of its own: below to the main header, above over it to the test header.
+
+**What was reused.** State machine, lessons, comments and assessment of 1e; hands and places of 1h.4 and 1h.7b; loader, close-ups and far shapes; frame of the drawings; rings in pipes; screens of the control room; valves, wheels, gauges and materials of the Blender generator. No new material and no new picture. One tree is stored once and stands there six times.
+
+| Model | Triangles | Size |
+|---|---|---|
+| `well_tree` (new, stands there six times) | 16,664 | 670 kB |
+| `well_manifold` (new) | 12,812 | 481 kB |
+| `well_panel` (new) | 9,488 | 458 kB |
+| platform with its small parts (simple shapes replaced by simple shapes) | | 4.47 MB of 4.5 |
+
+**Sources**, for terms and principles only: statements O67 to O73 of `OFFSHORE-REFERENCE-AND-EVIDENCE-REGISTER.md`. They rest on extracts shown by a web search; the pages were not opened.
+
+**Not done here**
+
+- All readings are shares of the pressure of the closed well, and everything goes many times faster. No pressure, size, limit or operating procedure. ILLUSTRATIVE (Class C).
+- One well works, five stand there open and give their share. Gas lift, pressure outside the tubing, sand detectors and testing the valves for leaks are left out.
+- That the way to the test header opens before the main one shuts is general practice; no source was found for it.
+- The exercises on well, separator, pumps and compressor stand beside each other: each has its own state, and the control room shows all of them.
+
+![The first well with the panel and the manifold](modern-1h/1h7i-wells.jpg)
+![On a phone: the exercise, and by hand](modern-1h/1h7i-phone.jpg)
+
+**Checked.** By programs with software graphics, not on a phone.
+
+@@CHECKS@@
+
+Not checked: a real phone (speed, memory, heat).

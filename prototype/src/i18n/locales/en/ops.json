@@ -4723,15 +4723,15 @@
     "text": "The lowest one is a second lock below the master valve. The one on top opens when tools have to go into the well."
    },
    "before_gauge": {
-    "name": "Pressure before the choke",
+    "name": "Gauge before the choke",
     "text": "Shows what the well brings up to the choke. The less flows, the higher it stands."
    },
    "after_gauge": {
-    "name": "Pressure behind the choke",
+    "name": "Gauge behind the choke",
     "text": "Shows the pressure in the flow line. It rises when the way on gets narrow, and falls when the line leaks."
    },
    "warm_gauge": {
-    "name": "Temperature of the tree",
+    "name": "Thermometer of the tree",
     "text": "Oil from the depth is warm. A cold tree tells that hardly anything has flowed yet."
    },
    "inject": {
@@ -4743,11 +4743,11 @@
     "text": "Leads from the tree to the manifold. Two pressure switches watch it, one for high and one for low pressure."
    },
    "main": {
-    "name": "Valve to the main header",
+    "name": "Main header valve",
     "text": "Leads this well into the large pipe, together with the other wells."
    },
    "test": {
-    "name": "Valve to the test header",
+    "name": "Test header valve",
     "text": "Leads this well alone to the test separator. Only there one sees what a single well gives."
    },
    "pump": {
@@ -4755,8 +4755,8 @@
     "text": "Presses the oil that holds the valves of the well open."
    },
    "oil_gauge": {
-    "name": "Pressure of the control oil",
-    "text": "As long as it is high, the valves can stay open. When it is lost, the springs shut them."
+    "name": "Gauge of the control oil",
+    "text": "As long as the oil presses hard, the valves can stay open. When its pressure is lost, the springs shut them."
    },
    "lamps": {
     "name": "Lamps of the panel",

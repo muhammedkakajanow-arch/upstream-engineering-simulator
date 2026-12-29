@@ -89,6 +89,13 @@ textbook knowledge without an extract; "picture" means it is visible in the refe
 | O64 | A shaft shakes more at its critical speeds, which show while it runs up and down | extract | Turbomachinery Magazine, review of shaft vibration [122] |
 | O65 | Gas is flared when machines are not available to send it on | extract | IPIECA, Flaring, operational non-continuous [123] |
 | O66 | Air coolers have their fans below the tubes (forced) or above them (induced), where they draw the air through | extract | Alfa Laval, Finned tube air heat exchangers [124]; JLCPCB, article on air-cooled heat exchangers [125] |
+| O67 | A subsurface safety valve in the tubing is held open by the pressure of hydraulic oil against a spring: when that pressure is lost, it shuts | extract | Rigzone, How do subsea trees work [126]; SLB, safety shutdown valve control [127] |
+| O68 | A well is opened from below: valve in the well, master valve, wing valve, then the choke; the wing valve shuts first, so that the master valve is not worn by the flow | extract | Rigzone [126]; Eng-Tips, thread on wellhead and tree [128]; Wikipedia, Christmas tree (oil well) [129]; Control, wellheads and Christmas trees [130] |
+| O69 | A panel with an oil pump, a hand pump, switches for high and low pressure of the flow line and a reset by hand holds the surface valves open; the emergency shutdown lets the oil go | extract | SLB [127]; Emerson, Bettis PressureGuard [131] |
+| O70 | The valve in the well shuts after the valves of the tree | extract | US patents 6412510 [132] and 11624259 [133] |
+| O71 | At the manifold each well can go to a production header or to the test header; one well at a time is measured | extract | US patent 4616700 [134]; Emerson, multiport flow selector [135] |
+| O72 | Hydrate can form behind or in a choke when a cold well starts, because expanding gas cools down; an inhibitor pumped in upstream prevents it | extract | Springer, chapter on hydrate at chokes [136]; PetroWiki, Hydrate problems in production [137] |
+| O73 | Sand wears a choke out: the flow becomes larger than was set | extract | SLB, case study on choke erosion [138] |
 
 Sources: [1] https://www.bsee.gov/sites/bsee.gov/files/fact-sheet/bsee/select-glossery.pdf · [2] https://glossary.slb.com/en/terms/j/jackup ·
 [3] https://petrowiki.spe.org/Jackups · [4] https://www.rigzone.com/insights/how-it-works-3/how-do-jackups-work-1145 ·
@@ -161,9 +168,18 @@ Sources: [1] https://www.bsee.gov/sites/bsee.gov/files/fact-sheet/bsee/select-gl
 [119] https://read.nxtbook.com/gulf_energy_information/hydrocarbon_processing/june_2025/vpct_jeong_sk_energy.html ·
 [120] https://webstore.ansi.org/preview-pages/ISA/preview_ISA+18.1-1979+(R2004).pdf · [121] https://predig.com/indicatorpage/isa-alarm-sequencing-nutshell ·
 [122] https://www.turbomachinerymag.com/view/advanced-diagnostics-of-centrifugal-compressor-shaft-vibration-a-technical-review ·
-[123] https://ipieca.org/resources/energy-efficiency-database/flaring-operational-non-continuous-production-2013 · [124] https://alfalaval.com/ace · [125] https://jlcpcb.com/blog/air-cooled-heat-exchanger-engineering
+[123] https://ipieca.org/resources/energy-efficiency-database/flaring-operational-non-continuous-production-2013 · [124] https://alfalaval.com/ace · [125] https://jlcpcb.com/blog/air-cooled-heat-exchanger-engineering ·
+[126] https://www.rigzone.com/insights/how-it-works-3/how-do-subsea-trees-work-1114/ ·
+[127] https://www.slb.com/products-and-services/innovating-in-oil-and-gas/well-production/production-systems/safety-systems/safety-shutdown-valve-control-system ·
+[128] https://eng-tips.com/threads/wellhead-or-christmas-tree.472156 · [129] https://en.wikipedia.org/wiki/Christmas_tree_(oil_well) ·
+[130] https://www.controlglobal.com/articles/2015/wellheads-and-christmas-trees-is-there-a-difference ·
+[131] https://emerson.com/documents/automation/brochure-pwp-series-pressureguard-wellhead-protection-us-bettis-en-85924.pdf ·
+[132] https://patents.google.com/patent/US6412510 · [133] https://patents.google.com/patent/US11624259 · [134] https://patents.google.com/patent/US4616700 ·
+[135] https://s1-live.emerson.com/documents/automation/white-paper-multiport-flow-selector-optimizes-oil-gas-production-testing-en-85828.pdf ·
+[136] https://link.springer.com/10.1007/978-981-99-0553-9_41 · [137] https://petrowiki.spe.org/Hydrate_problems_in_production ·
+[138] https://www.slb.com/resource-library/case-study-with-navigation/ts/measure-sand-production-to-manage-choke-erosion-in-flowback-operation-texas
 
-O27 to O32 were read the same way on 28 Dec 2026: extracts shown by a web search, the pages themselves could not be opened from here. The same holds for O44 to O66 (end of December 2026).
+O27 to O32 were read the same way on 28 Dec 2026: extracts shown by a web search, the pages themselves could not be opened from here. The same holds for O44 to O73 (end of December 2026).
 
 The search also showed web articles with limits for waves, motion and loads in crane work. They contradict each other and are not used: no such number appears in the application.
 
@@ -277,7 +293,16 @@ The search also showed web articles with limits for waves, motion and loads in c
   the four causes of the self-check. A real controller works the line back by itself and much faster than any hand; here the learner does it, and the exercise says so. Seals and their gas, a second machine beside it, nitrogen
   and everything that has to be done before gas is let in are left out. No pressure, speed, limit or operating procedure of real equipment is shown.
 
+### Wells, trees and manifold (1h.7i)
+- Supported by a statement of section 2: springs shut and oil opens (O67), opening from below and shutting the wing valve first (O68), what the panel has and what the red button does (O69), the valve in the well as the last one (O70), one well
+  at a time to the test header (O71), hydrate at the choke of a cold well and the inhibitor against it (O72), sand that wears the choke out (O73).
+- General practice without a source: the way to the test header opens before the main one shuts; the choke stands almost shut when the wing valve opens; the inhibitor stops when the tree is warm.
+- Illustrative: shape and place of everything on tree, panel and manifold, six wells of one kind, all shares and times, when the switches for high and low pressure act, the four causes in the self-check and what the two gauges do for each of them.
+- Left out: gas lift and annulus pressure, sand detectors, testing the valves for leaks, the plan that belongs to every real well.
+
 ## 4. Open points for a specialist
+- Review the exercise on the well (1h.7i): order of opening and shutting in, the position of the choke in both, changing to the test header without a break, what the protection shuts and after what the panel may be released, and whether the two gauges are a
+  fair picture of the four causes.
 - Review the exercise on the gas compressor (1h.7h): order of the start and of the stop, whether a wide open line back is a fair picture of both, what the protection does on each of the five signals, and the four causes of the self-check.
 - Review the exercise on the helideck (1h.7f3): the sign after which people may come near, whether wedges are used with every wind and rotor turning, whether the foam valve is opened before every landing, what is told to the pilot and in which words, and who says no.
 - Review the exercise on muster and lifeboat (1h.7f2): who counts and reports, the order of straps, engine, people, door, brake and hooks, whether people buckle up before the door is shut, whether anybody stays aboard while the empty boat is hoisted, and who works the brake when everybody is inside.
@@ -286,7 +311,7 @@ The search also showed web articles with limits for waves, motion and loads in c
 - Review the exercise on the test separator (1h.7d): order of the first start, what the protection closes, and whether the reset of all protections with one button teaches a wrong expectation.
 - Review the vessel beside the platform and the way of the load (1g.5a), above all the side on which a vessel would lie and where a load may pass.
 - Review the texts of the seabed and of the depth reference (1g.7).
-- Confirm the passages in [1] to [125] in the full documents before anything is raised to Class B.
+- Confirm the passages in [1] to [138] in the full documents before anything is raised to Class B.
 - Review the arrangement of the jack-up rig (1g.3), above all the way of the mud from the pits in the hull to the derrick and back.
 - Review the arrangement of the platform decks (1g.4): the order wells, manifold, separators, compressors, and what stands on the side of the quarters.
 - Review the lifting exercise (1g.5b): order of the steps, words, and whether an automatic stop in line with the load teaches a wrong expectation.

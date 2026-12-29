@@ -167,7 +167,7 @@ Priority 4 — equipment
 - [x] 1h.7f3 Safety at sea, part 3: helideck: crane, loose things, deck crew, foam, wind, red lights and the word to the pilot; a helicopter that comes, turns away and leaves; passengers and wedges; on the screen and by hand. No procedure of a real helideck.
 - [x] 1h.7g Mixing hopper: jet, gate, sacks of two powders, blocked throat, hanging powder, mud that comes up, water, sample; on the screen, where one of the crew pours, and by hand, where the player carries the sack. No recipe and no rates.
 - [x] 1h.7h Production, part 3: gas compressor with scrubber, oil pump, line back, alarm panel and air coolers with fans: starting, surge, stopping, the lamp that came first, drops in the scrubber, four causes of a reading that drifts; on the screen and by hand. No pressures, speeds, limits or procedure of a real machine.
-- [ ] 1h.7i Production, part 4: wells, Christmas trees, production manifold and the panel of the wells.
+- [x] 1h.7i Production, part 4: first well with its Christmas tree, manifold with two ways for each well and the panel of the wells: opening a cold well, choke, inhibitor, test header, shutting in, protection, four causes of changed gauges; on the screen and by hand. No pressures, limits or procedure of a real well.
 
 Priority 5 — voice
 - [x] 1h.8 Voice assistant: explains what is on the screen, answers prepared questions, understands a set of spoken commands, guides exercises; free and on the device.
