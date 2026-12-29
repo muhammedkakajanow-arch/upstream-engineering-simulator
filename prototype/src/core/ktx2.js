@@ -2,7 +2,7 @@
 // format that this graphics card reads directly. Such a picture stays compressed on the card: a surface of
 // 1024 x 1024 pixels takes 0.7 MB there and not 5.3 MB, and the card has less to fetch for every pixel.
 // The transcoder (Apache 2.0) comes with three.js. It is loaded with the first picture, not with the app.
-// tools/pack_textures.mjs makes the files. Nothing here knows about the scene.
+// tools/pack_textures.py makes the files. Nothing here knows about the scene.
 import * as THREE from 'three';
 import wasmUrl from 'three/examples/jsm/libs/basis/basis_transcoder.wasm?url';
 import { fetchAsset } from './fetchAsset.js';

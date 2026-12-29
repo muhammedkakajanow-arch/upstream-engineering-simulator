@@ -5,6 +5,7 @@ import { createRequire } from 'node:module';
 import * as THREE from 'three';
 import { fill, targetFor, transcode, twin } from '../src/core/ktx2.js';
 import { planOf } from '../src/core/loadPlan.js';
+import { plainInvokers } from '../tools/basis_plain.mjs';
 
 const dir = new URL('../public/assets3d/textures/', import.meta.url);
 const files = readdirSync(dir), read = (f) => new Uint8Array(readFileSync(new URL(f, dir)));
@@ -13,7 +14,7 @@ let M;
 beforeAll(async () => {
   // three.js ships it as a classic script inside of a package of modules: node cannot import it, vite can
   const lib = new URL('../node_modules/three/examples/jsm/libs/basis/', import.meta.url), module = { exports: {} };
-  new Function('module', 'exports', 'require', '__filename', '__dirname', readFileSync(new URL('basis_transcoder.js', lib), 'utf8'))(module, module.exports, createRequire(import.meta.url), lib.pathname + 'basis_transcoder.js', lib.pathname);
+  new Function('module', 'exports', 'require', '__filename', '__dirname', plainInvokers(readFileSync(new URL('basis_transcoder.js', lib), 'utf8')))(module, module.exports, createRequire(import.meta.url), lib.pathname + 'basis_transcoder.js', lib.pathname);
   M = await module.exports({ wasmBinary: readFileSync(new URL('basis_transcoder.wasm', lib)) });
   M.initializeBasis();
 }, 30000);
@@ -56,6 +57,15 @@ describe('the surface pictures', () => {
   it('leave out the largest sizes for a weaker device', () => {
     const p = transcode(M, read('paint_nor.ktx2'), etc, 1);
     expect([p.width, p.height, p.mipmaps.length]).toEqual([512, 512, 10]);
+  });
+  it('need no program text made at run time, which a strict page forbids', () => {
+    const code = readFileSync(new URL('../node_modules/three/examples/jsm/libs/basis/basis_transcoder.js', import.meta.url), 'utf8');
+    expect(/newFunc\(Function|\beval\(|new Function/.test(plainInvokers(code))).toBe(false);
+    expect(() => plainInvokers('something else')).toThrow(/changed/);
+    expect(() => new M.KTX2File()).toThrow();
+    const f = new M.KTX2File(read('paint_nor.ktx2'));
+    expect(() => f.getImageLevelInfo(0)).toThrow(/arguments/);
+    f.close(); f.delete();
   });
   it('refuse a file that is something else', () => {
     expect(() => transcode(M, new Uint8Array(200), etc)).toThrow(/KTX2/);

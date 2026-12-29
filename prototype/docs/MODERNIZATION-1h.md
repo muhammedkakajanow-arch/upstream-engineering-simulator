@@ -1652,6 +1652,7 @@ Loading to the finished picture took the same time here as before (142 and 143 s
 **How it works**
 
 - `src/core/ktx2.js` reads KTX2 files (Basis Universal, ETC1S) with the transcoder that comes with three.js and hands each graphics card the format it knows: ETC2 on phones, BC7 or BC1/BC3 on desktops, plain pixels where there is nothing. The transcoder (0.56 MB) is loaded with the first picture, after the installation is usable.
+- The transcoder writes two of its functions at run time, which pages with a strict security policy forbid. The build replaces them by ordinary functions (`tools/basis_plain.mjs`). Without this, the surfaces would have stayed plain on such a page; the Android app has no such policy.
 - `tools/pack_textures.py` makes the files. The originals moved to `prototype/assets/textures` and `prototype/assets/props` and are no longer in the app.
 - `src/core/glbPack.js` rewrites the triangle lists while building (`vite.config.js`) and puts them back exactly when a model is loaded. The files in `public/` stay ordinary GLB files.
 - `src/scene/geology/surfaces.js` draws wood and steel in the shader, without a picture. Qualities *high* and *medium*.
@@ -1674,9 +1675,9 @@ Loading to the finished picture took the same time here as before (142 and 143 s
 
 | Check | Result |
 |---|---|
-| `npm test` | 2402 passed in 74 files; new: every model comes back from the package byte for byte, every surface picture can be read with all its sizes, the props are the same models as before |
+| `npm test` | 2403 passed in 74 files; new: every model comes back from the package byte for byte, every surface picture can be read with all its sizes, the props are the same models as before |
 | In a browser | sea on *low*, *medium* and *high*; both environments, exploring, start, doors, bridge, vessel, under water, placing the jack-up; mud tanks by hand and the whole geology on *medium*: all passed |
-| Variant for a web page | starts on land and at sea |
+| Strict security policy of a page | the start check now runs under one; the variant for a web page starts with all pictures on land and at sea |
 | Add-on (the game) | 173 tests passed, its third chapter played through in a browser; nothing of it is in the normal build |
 
 Not checked: a real phone (speed, memory, heat). ETC2, the format of phones, was read in the tests and by software graphics, not by the graphics chip of a phone.

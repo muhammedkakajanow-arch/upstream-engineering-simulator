@@ -26,7 +26,8 @@ The surface pictures (`textures/*.ktx2`) and the pictures inside of `props/*.glb
 (1h.9d), made by `tools/pack_textures.py`. The pictures and props they are made from are in `assets/textures/` and `assets/props/`; they are not in the app.
 
 **Program parts that read them:** the Basis Universal transcoder (Binomial LLC, https://github.com/BinomialLLC/basis_universal, licence **Apache 2.0**) as it
-comes with three.js 0.170.0 in `examples/jsm/libs/basis`, unchanged. The encoder `ktx2-encoder` 0.6.0 (https://github.com/gz65555/ktx2-encoder, licence MIT)
+comes with three.js 0.170.0 in `examples/jsm/libs/basis`. One change while building: two functions that it
+would write at run time are ordinary functions (`tools/basis_plain.mjs`), so that it also runs on pages with a strict security policy. The encoder `ktx2-encoder` 0.6.0 (https://github.com/gz65555/ktx2-encoder, licence MIT)
 was used once to make the files; it is no part of the project or the app.
 
 Project-generated (not third-party): `models/rig_main.glb`, `models/top_drive.glb`,

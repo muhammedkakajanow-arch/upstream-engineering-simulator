@@ -19,7 +19,9 @@ function serve(faults) {
       if (now === 'cut') { const b = fs.readFileSync(f); r.writeHead(200, { 'content-length': b.length }); r.write(b.subarray(0, b.length >> 1)); setTimeout(() => r.destroy(), 200); return; }
     }
     if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); r.end(); return; }
-    r.writeHead(200, { 'content-type': TYPE[path.extname(f)] || 'application/octet-stream', 'content-length': fs.statSync(f).size, 'cache-control': 'no-store' });
+    r.writeHead(200, { 'content-type': TYPE[path.extname(f)] || 'application/octet-stream', 'content-length': fs.statSync(f).size, 'cache-control': 'no-store',
+      // a strict page: nothing from outside, no program text made at run time (tools/basis_plain.mjs)
+      ...(f.endsWith('.html') && { 'content-security-policy': "default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'" }) });
     fs.createReadStream(f).pipe(r);
   });
   return new Promise((res) => srv.listen(0, () => res({ url: `http://localhost:${srv.address().port}/`, hits, stop: () => { srv.close(); srv.closeAllConnections(); } })));
