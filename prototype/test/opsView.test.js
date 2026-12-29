@@ -27,7 +27,7 @@ describe('lessons on the machines: binding', () => {
         if (model === 'export') { expect(EXPORT_PARTS, part).toContain(name); continue; } // src/scene/offshore/exportLesson.js
         if (model === 'jackup') { expect(JACKUP_PARTS, part).toContain(name); continue; } // src/scene/offshore/jackupLesson.js
         if (model === 'desk') { expect(Object.keys(DESK), part).toContain(name); continue; }
-        expect(Object.keys(info[model].anchors), id + ' ' + part).toContain(name);
+        for (const n of name.includes('*') ? ['a', 'b'].map((k) => name.replace('*', k)) : [name]) expect(Object.keys(info[model].anchors), id + ' ' + part).toContain(n);
       }
       for (const part of Object.values(v.parts)) if (part && part.view && part.view.model) expect(EQUIPMENT).toContain(part.view.model);
     }
@@ -46,7 +46,7 @@ describe('lessons on the machines: binding', () => {
     for (const n of ['ram_pipe_l', 'ram_pipe_r', 'ram_blind_l', 'ram_blind_r', 'pipe']) expect(info.bop_cut.moves[n], n).toBeTruthy();
     for (const n of info.bop_cut.groups.annular) expect(info.bop_cut.moves[n], n).toBeTruthy();
     // pipe handling (1h.7a): every name that the picture turns or shifts exists in its model
-    const handling = src.slice(src.indexOf('function pipeHandling'), src.indexOf('Every frame. s:')), used = { top: 'top_drive', floor: 'drill_floor', box: 'pipe_panel' };
+    const handling = src.slice(src.indexOf('function pipeHandling'), src.indexOf('Two engines with their local gauges')), used = { top: 'top_drive', floor: 'drill_floor', box: 'pipe_panel' };
     for (const [short, model] of Object.entries(used)) {
       const names = [...handling.matchAll(new RegExp(`(?:part|put|move)\\(${short}, '([a-z_]+)'( \\+ k)?`, 'g'))];
       expect(names.length, model).toBeGreaterThan(0);
@@ -67,6 +67,13 @@ describe('lessons on the machines: binding', () => {
     for (let n = 1; n <= 9; n++) expect(info.choke_manifold.moves['flag_' + n], 'flag ' + n).toBeTruthy();
     for (const n of ['before', 'lamp_end', 'narrower', 'wider']) expect(info.choke_panel.moves[n], n).toBeTruthy();
     for (const n of ['screen_fine', 'screen_coarse']) expect(info.shaker_panel.moves[n], n).toBeTruthy();
+    // the switch house (1h.7e): every move of the lesson has its needle, knob or lamp; outside a lesson too
+    const power = trainingView(createTraining(MODULES.find((m) => m.id === 'power'), 'practice')).scene.moves, show = src.slice(src.indexOf('function showPower'), src.indexOf('Every frame. s:'));
+    for (const n of Object.keys(power)) { const base = n.replace(/[AB]$/, ''), two = base !== n; expect(info.switchboard.moves[two ? `${base}_${n.endsWith('A') ? 'a' : 'b'}` : n], n).toBeTruthy(); expect(show, n).toContain(`'${base}'`); }
+    for (const n of ['mud', 'lamp_top', 'lamp_lights', 'start_a', 'stop_a', 'start_b', 'stop_b']) expect(info.switchboard.moves[n], n).toBeTruthy();
+    for (const n of ['fan', 'belt', 'shaft', 'heat', 'speed', 'lamp_run', 'lamp_trip', 'lid']) expect(info.genset.moves[n], n).toBeTruthy();
+    const quiet = drive.slice(drive.indexOf("case 'switchboard'"), drive.indexOf("case 'shaker_panel'"));
+    for (const n of Object.keys(info.switchboard.moves).filter((k) => !/^(start|stop)_/.test(k))) expect(quiet, n).toContain(`'${n.replace(/_[ab]$/, '')}'`);
     expect(src).toContain("'sp_valve_a'");
     expect(info.standpipe_manifold.moves.sp_valve_a && info.shale_shaker.moves.deck && info.shale_shaker.moves.tilt && info.shale_shaker.moves.feed_gate && info.drawworks.moves.brake).toBeTruthy();
   });

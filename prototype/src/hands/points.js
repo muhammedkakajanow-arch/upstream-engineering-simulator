@@ -106,6 +106,21 @@ const PUMP = (n, nth) => {
   ].map((p) => ({ stand: [x, 0, z], ...p, nth, place: nth }));
 };
 const EXPORT = [...PUMP('A', 0), ...PUMP('B', 1), { id: 'meter', model: 'meter_panel', move: 'selector', how: 'knob', deep: 0.024, side: 1, control: 'meter', named: true, place: 2 }];
+/** The switch house (1h.7e): the cabinet of each generator, between them the needle; then lights and drives, the switch of the top drive two steps further on.
+ *  The knobs stand on upright doors, so the hand comes from the front and turns with them. */
+const KNOB = { how: 'lever', tip: [0, 0, 0.034], bar: [0, 1, 0], pitch: -0.42 }, DOORS_Z = 5.17;
+const CABINETS = [
+  ...['A', 'B'].flatMap((n, i) => {
+    const k = n.toLowerCase(), at = { stand: [i ? -31.12 : -32.5, 0.2, DOORS_Z], named: true, place: 0 };
+    return [
+      { ...at, id: 'start' + n, move: 'start_' + k, how: 'press', deep: 0.017, side: 0, cmd: 'start' + n, pitch: -0.62 }, { ...at, id: 'stop' + n, move: 'stop_' + k, how: 'press', deep: 0.017, side: 0, cmd: 'stop' + n, pitch: -0.62 },
+      { ...at, ...KNOB, id: 'trim' + n, move: 'knob_' + k, side: 0, control: 'trim' + n }, { ...at, ...KNOB, id: 'switch' + n, move: 'switch_' + k, side: 1, control: 'switch' + n },
+    ];
+  }),
+  { ...KNOB, id: 'lights', move: 'lights', side: 0, control: 'lights', named: true, place: 1, stand: [-29.05, 0.2, DOORS_Z] },
+  { ...KNOB, id: 'pumps', move: 'pumps', side: 1, control: 'pumps', place: 1 },
+  { ...KNOB, id: 'top', move: 'top', side: 1, control: 'top', named: true, place: 1, stand: [-26.95, 0.2, DOORS_Z] },
+].map((p) => ({ ...p, model: 'switchboard' }));
 export const HANDS = {
   mudPump: {
     /** One place for every machine of this kind, by the number of the machine: where one begins to work. */
@@ -164,6 +179,10 @@ export const HANDS = {
     environment: 'offshore', narrow: 0.12, bend: 0.4, turn: 0.95, aside: true, apart: true, begin: { at: [-72.25, 0, 3.75], yaw: 0, pitch: -0.5 }, near: 1.8, from: [0, 0, 1], square: true,
     machines: [{ item: 'hs-pf-export-pumps', offset: [0, 0, 0], name: 'runA' }, { item: 'hs-pf-export-pumps', offset: [0, 0, -2.7], name: 'runB' }, { item: 'hs-pf-metering', at: [-79.52, 0, -0.74], pitch: -0.72, part: 'selector' }],
     points: EXPORT,
+  },
+  power: {
+    begin: { at: [-31.8, 0.2, 5.2], yaw: 0, pitch: -0.3 }, near: 1.7, from: [0, 0, 1], square: true, apart: true, aside: true, turn: 0.95,
+    machines: [{ item: 'hs-vfd-house', offset: [0, 0, 0], part: 'switch' }, { item: 'hs-vfd-house', at: [-28.62, 0.2, 5.17], part: 'drives' }], points: CABINETS,
   },
   shaker: { begin: { at: [-1.3, 2.77, 14.3], yaw: -Math.PI / 2, pitch: -0.8 }, near: 1.4, from: [-1, 0, 0], square: true, machines: [{ item: 'hs-shaker', offset: [0, 0, 0] }], points: SHAKER },
 };

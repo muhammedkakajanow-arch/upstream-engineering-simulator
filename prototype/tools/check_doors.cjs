@@ -46,7 +46,7 @@ const ok = (name, cond, info) => { if (!cond) failed += 1; console.log((cond ? '
       }
       await wait(() => window.__USE_APP.scene.nav && window.__USE_APP.scene.doors, 60000);
       const doors = await ev(() => window.__USE_APP.scene.doors.list.map((d) => ({ id: d.id, hinge: d.hinge, out: d.out, along: d.along, leaf: d.leaf })));
-      ok(`${name}: it has its doors`, doors.length === { site: 2, rig: 1, platform: 2 }[name], doors);
+      ok(`${name}: it has its doors`, doors.length === { site: 3, rig: 1, platform: 2 }[name], doors);
       for (const [i, d] of doors.entries()) {
         const say = (t) => `${name}, ${d.id}: ${t}`, facing = Math.atan2(d.out[0], d.out[1]); // looking in
         // a metres from the hinge along the leaf, b metres outside

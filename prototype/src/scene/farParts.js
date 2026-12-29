@@ -1,11 +1,11 @@
 // Simple machines of the site model that step aside for their detailed twins (ROADMAP 1e.3 / 1e.4).
 // The rig file holds every simple machine as separate nodes `far_<name>__<Material>`. Drawing them
 // one by one would cost dozens of draw calls, so all fixed parts of one material are joined into
-// one mesh; hiding a machine only rebuilds the index list of the materials it uses.
+// one mesh (a wall `cover_<name>__...` that a lesson takes away too); hiding a machine only rebuilds the index list of the materials it uses.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
-const FIXED = /^(static|far_[a-z0-9_]+?)__/;
+const FIXED = /^(static|(?:far|cover)_[a-z0-9_]+?)__/;
 const groupOf = (name) => name.split('__')[0];
 
 /** Index list of the parts that are not hidden. parts: [{ group, start, count }], full: all indices. */

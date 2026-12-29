@@ -14,10 +14,11 @@ import { crane } from './modules/crane.js';
 import { jackup } from './modules/jackup.js';
 import { separator } from './modules/separator.js';
 import { exporting } from './modules/export.js';
+import { power } from './modules/power.js';
 import { t } from '../i18n/i18n.js';
 
 /** In the order in which a beginner would take them: along the way of the mud, then the rig floor; then what belongs to the sea. */
-export const MODULES = [mudPump, circulation, tanks, shaker, solids, hoist, connection, bop, closing, manifold, cabin, jackup, crane, separator, exporting];
+export const MODULES = [mudPump, circulation, tanks, shaker, solids, hoist, connection, bop, closing, manifold, cabin, power, jackup, crane, separator, exporting];
 /** Modules of one environment; those without a word about it belong to the land rig. */
 export const modulesOf = (environment) => MODULES.filter((m) => (m.environment || 'onshore') === environment);
 

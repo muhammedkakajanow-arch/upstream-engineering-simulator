@@ -823,27 +823,96 @@ def build_pump(a, n, px, pz):
         cyl(a, 'Steel_Bare', L(-1.2 + 0.4 * k, 1.05, -1.15), 0.08, 0.3, seg=10)
 
 
-def build_container(a, c, mat, kind):
-    x, z = c
-    box(a, 'Paint_Dark', (x, 0.1, z), (12.0, 0.2, 2.3))
-    box(a, mat, (x, 1.6, z), (12.2, 2.8, 2.44), bevel=0.04)
-    # corner posts and rails
-    for sx in (-1, 1):
-        for sz in (-1, 1):
-            box(a, 'Paint_Dark', (x + sx * 6.05, 1.6, z + sz * 1.17), (0.14, 2.84, 0.14))
-    box(a, 'Paint_Grey', (x + 6.11, 1.55, z), (0.03, 2.4, 2.1))  # end doors
-    if kind == 'gen':
-        box(a, 'Grating', (x - 6.11, 1.6, z), (0.04, 2.2, 2.0))  # radiator grille
-        for dx in (-2.0, 2.0):
-            cyl(a, 'Steel_Bare', (x + dx, 3.5, z + 0.5), 0.16, 1.4, seg=14)
-            cyl(a, 'Paint_Dark', (x + dx, 4.22, z + 0.5), 0.19, 0.06, seg=14)
-        for dx in (-4.0, -1.0, 2.0):
-            box(a, 'Grating', (x + dx, 1.9, z + 1.23), (1.4, 0.9, 0.03))
-    else:
-        for dx in (-3.5, 0.0, 3.5):
-            box(a, 'Paint_White', (x + dx, 2.0, z - 1.5), (1.0, 0.9, 0.55), bevel=0.02)
-            cyl(a, 'Paint_Dark', (x + dx, 2.0, z - 1.79), 0.3, 0.03, axis='z', seg=18)
-        box(a, 'Paint_Grey', (x - 4.8, 1.2, z + 1.23), (0.95, 2.0, 0.03))
+# Generator containers and switch house (1h.7e), shared with build_equipment_g.py and build_controls.py: half length, half
+# width and top of the walls; closed parts, openings, sill and lintel of the front wall (x from the middle); where engine
+# and generator stand; the stack. ILLUSTRATIVE (Class C).
+GENSET = {'x': -29.0, 'z': (1.4, -2.3, -6.0), 'hx': 6.1, 'hz': 1.22, 'top': 2.86, 'closed': ((-6.0, -4.95), (-1.65, -1.55), (1.65, 6.0)), 'open': ((-4.95, -1.65), (-1.55, 1.65)),
+          'sill': 0.55, 'lintel': 2.52, 'louvre': (2.7, 4.4), 'engine': (-4.45, -1.75), 'alternator': -1.10, 'stack': (-2.0, 0.5)}
+HOUSE = {'x': (-35.1, -22.9), 'z': (3.88, 6.32), 'floor': 0.2, 'top': 2.86, 'door': (-34.3, -33.3), 'high': 2.1, 'boards': 3.98, 'front': 4.53}
+# name, middle and width of the cabinets, from the door to the far end
+CABINETS = (('A', -32.60, 0.80), ('S', -31.80, 0.80), ('B', -31.00, 0.80), ('C', -30.20, 0.80), ('L', -29.35, 0.90), ('P', -28.10, 1.60), ('T', -26.80, 1.00), ('W', -25.75, 1.10), ('X', -24.45, 1.50))
+
+
+def build_genset_far(a, z, node):
+    """Simple version of a generator in its container: the openings show engine and generator as plain bodies."""
+    G = GENSET
+    x, hx, hz, top = G['x'], G['hx'], G['hz'], G['top']
+    Y, D = 'Container_Yellow', 'Paint_Dark'
+    with far(a, node):
+        box(a, D, (x, 0.1, z), (2 * hx - 0.2, 0.2, 2 * hz - 0.14))
+        box(a, D, (x, 0.21, z), (2 * hx - 0.2, 0.02, 2 * hz - 0.1))
+        box(a, Y, (x, (0.2 + top) / 2, z - hz + 0.05), (2 * hx - 0.2, top - 0.2, 0.06))
+        box(a, Y, (x, top + 0.09, z), (2 * hx, 0.14, 2 * hz), bevel=0.03)
+        for x0, x1 in G['closed']:
+            box(a, Y, (x + (x0 + x1) / 2, (0.2 + top) / 2, z + hz - 0.03), (x1 - x0, top - 0.2, 0.05))
+        for x0, x1 in G['open']:
+            for y0, y1 in ((0.2, G['sill']), (G['lintel'], top)):
+                box(a, Y, (x + (x0 + x1) / 2, (y0 + y1) / 2, z + hz - 0.03), (x1 - x0, y1 - y0, 0.05))
+        for sx in (-1, 1):
+            for sz in (-1, 1):
+                box(a, D, (x + sx * (hx - 0.05), 1.6, z + sz * (hz - 0.05)), (0.14, 2.8, 0.14))
+        for dx in G['louvre']:
+            box(a, 'Grating', (x + dx, 1.75, z + hz), (1.3, 1.0, 0.03))
+        box(a, 'Paint_Grey', (x + hx + 0.005, 1.55, z), (0.03, 2.5, 2.1))  # end doors
+        box(a, 'Grating', (x - hx + 0.02, 1.6, z), (0.04, 2.2, 2.0))  # radiator grille
+        box(a, D, (x - hx + 0.25, 1.6, z), (0.36, 2.3, 2.0))
+        e0, e1 = G['engine']
+        box(a, 'Paint_Blue', (x + (e0 + e1) / 2, 1.1, z), (e1 - e0, 1.1, 0.9), bevel=0.08)
+        box(a, 'Paint_Grey', (x + (e0 + e1) / 2, 1.76, z), (e1 - e0 - 0.1, 0.3, 1.3), bevel=0.06)
+        cyl(a, 'Paint_Blue', (x + G['alternator'] + 0.85, 1.12, z), 0.56, 1.7, axis='x', seg=16)
+        sx, sz = G['stack']
+        cyl(a, 'Steel_Bare', (x + sx, 3.5, z + sz), 0.16, 1.4, seg=14)
+        cyl(a, D, (x + sx, 4.25, z + sz), 0.19, 0.06, seg=14)
+
+
+def build_switch_house(a):
+    """House with the switchgear and the drives, open to walk in: shell, and in node groups of their own the front wall beside
+    the door (a lesson takes it off to look inside) and plain cabinets. Door: src/scene/doorways.js."""
+    H = HOUSE
+    X0, X1 = H['x']
+    Z0, Z1 = H['z']
+    f, top, T = H['floor'], H['top'], 0.07
+    W, D = 'Container_White', 'Paint_Dark'
+
+    def b(mat, x0, x1, y0, y1, z0, z1, bevel=0.0):
+        box(a, mat, ((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), (x1 - x0, y1 - y0, z1 - z0), bevel=bevel)
+
+    b(D, X0 + 0.1, X1 - 0.1, 0.0, f - 0.02, Z0 + 0.07, Z1 - 0.07)
+    b('Floor_Plate', X0 + T, X1 - T, f - 0.02, f, Z0 + T, Z1 - T)
+    b('Floor_Plate', H['door'][1], H['door'][0], f - 0.02, f, Z1 - T, Z1)
+    b(W, X0, X1, top, top + 0.14, Z0, Z1, bevel=0.03)
+    b(W, X0, X1, f - 0.02, top, Z0, Z0 + T)
+    b(W, X0, X0 + T, f - 0.02, top, Z0 + T, Z1)
+    b(W, X1 - T, X1, f - 0.02, top, Z0 + T, Z1)
+    b(W, X0 + T, H['door'][0], f - 0.02, top, Z1 - T, Z1)
+    b(W, H['door'][0], H['door'][1], f + H['high'], top, Z1 - T, Z1)
+    b(W, H['door'][1], H['door'][1] + 0.18, f - 0.02, top, Z1 - T, Z1)
+    for x in (X0 + 0.05, X1 - 0.05):  # corner posts
+        for z in (Z0 + 0.05, Z1 - 0.05):
+            b(D, x - 0.07, x + 0.07, 0.18, top + 0.12, z - 0.07, z + 0.07)
+    b('Paint_Grey', X1, X1 + 0.025, 0.35, 2.75, Z0 + 0.17, Z1 - 0.17)  # end doors
+    b('Grating', H['door'][0] - 0.1, H['door'][1] + 0.1, 0.0, 0.1, Z1 + 0.06, Z1 + 0.75)  # step
+    for dx in (-3.5, 0.0, 3.5):  # air conditioners
+        xm = (X0 + X1) / 2 + dx
+        b('Paint_White', xm - 0.5, xm + 0.5, 1.55, 2.45, Z0 - 0.555, Z0 - 0.005, bevel=0.02)
+        cyl(a, D, (xm, 2.0, Z0 - 0.56), 0.3, 0.03, axis='z', seg=18)
+    # inside: rubber mat in front of the cabinets, fire extinguisher and a shelf with batteries beside the door
+    b('Rubber', -33.0, X1 - T - 0.1, f, f + 0.012, H['front'] + 0.1, H['front'] + 1.1)
+    cyl(a, 'Paint_Red', (X0 + 0.2, f + 0.55, Z1 - 0.35), 0.075, 0.5, seg=14)
+    cyl(a, D, (X0 + 0.2, f + 0.84, Z1 - 0.35), 0.03, 0.08, seg=8)
+    b('Paint_Grey', X0 + T, X0 + T + 0.42, f, f + 0.9, Z0 + 0.2, Z0 + 1.2, bevel=0.01)
+    b('Paint_Dark', X0 + T + 0.42, X0 + T + 0.425, f + 0.1, f + 0.82, Z0 + 0.28, Z0 + 1.12)
+    b('Interior', X0 + T, X0 + T + 0.02, f + 1.2, f + 1.8, Z0 + 0.3, Z0 + 1.1)  # sheet with the plan of the lines
+    with far(a, 'cover_switch_house'):
+        b(W, H['door'][1] + 0.18, X1 - T, f - 0.02, top, Z1 - T, Z1)
+        box(a, 'Paint_Grey', (-31.0, 0.75, Z1 + 0.02), (0.75, 0.35, 0.03))  # cable entry plate
+    with far(a, 'far_switchboard'):
+        for name, x, w in CABINETS:
+            b('Paint_Grey', x - w / 2 + 0.005, x + w / 2 - 0.005, f, f + 2.08, H['boards'], H['front'], bevel=0.01)
+            if name != 'X':
+                b(D, x - 0.28, x + 0.28, f + 1.15, f + 1.95, H['front'], H['front'] + 0.012)
+        for x in (-33.8, -30.2, -26.6):
+            b('Lamp', x - 0.6, x + 0.6, top - 0.05, top - 0.01, 5.3, 5.5)
 
 
 def build_site(a):
@@ -863,9 +932,9 @@ def build_site(a):
         with far(a, f'far_pump{n}'):
             build_pump(a, n, px, 22.0)
     # power area
-    for i, (mat, kind) in enumerate((('Container_Yellow', 'gen'), ('Container_Yellow', 'gen'),
-                                     ('Container_Yellow', 'gen'), ('Container_White', 'vfd'))):
-        build_container(a, (-29.0, -6.0 + 3.7 * i), mat, kind)
+    for k, z in enumerate(GENSET['z']):
+        build_genset_far(a, z, f'far_genset{k + 1}')
+    build_switch_house(a)
     cyl(a, 'Paint_White', (-29.0, 1.6, 17.5), 1.3, 8.0, axis='x', seg=28)
     for dx in (-2.8, 2.8):
         box(a, 'Paint_Dark', (-29.0 + dx, 0.45, 17.5), (0.4, 0.9, 2.2))
@@ -1574,7 +1643,6 @@ def build_power_lighting(a):
     tray_run((-18.4, y, 16.3), (-18.4, y, 24.5))
     tray_run((-18.1, y, 24.2), (-8.3, y, 24.2))
     tray_run((-8.6, y, 23.9), (-8.6, y, 21.9))
-    box(a, 'Paint_Grey', (-31.0, 0.75, 6.34), (0.75, 0.35, 0.03))  # cable entry plate, VFD south side
     for px in (-14.0, -4.0):
         xp = px - 3.95  # JB post just west of the pump skid
         xg = xp + 0.13  # gland line of the JB (door faces east)

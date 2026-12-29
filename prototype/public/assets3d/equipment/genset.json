@@ -1,0 +1,39 @@
+{
+ "schema": "use.equipment/1",
+ "class": "C (illustrative)",
+ "model": "Diesel engine with generator in its container",
+ "file": "genset.glb",
+ "units": "m",
+ "bounds": [[-35.12, 0.0, 0.16], [-22.85, 4.37, 2.657]],
+ "places": [
+  {"offset": [0.0, 0.0, 0.0], "replaces": ["far_genset1"], "at": [-28.98, 2.19, 1.41]},
+  {"offset": [0.0, 0.0, -3.7], "replaces": ["far_genset2"], "at": [-28.98, 2.19, -2.29]},
+  {"offset": [0.0, 0.0, -7.4], "replaces": ["far_genset3"], "at": [-28.98, 2.19, -5.99]}
+ ],
+ "moves": {
+  "lid": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 3.0], "rest": 0.0, "nodes": ["move_lid__Container_Yellow", "move_lid__Paint_Dark", "move_lid__Paint_Grey"]},
+  "fan": {"kind": "spin", "axis": [1.0, 0.0, 0.0], "range": null, "rest": 0.0, "nodes": ["move_fan__Container_Yellow", "move_fan__Steel_Bare"]},
+  "belt": {"kind": "spin", "axis": [1.0, 0.0, 0.0], "range": null, "rest": 0.0, "nodes": ["move_belt__Paint_White", "move_belt__Steel_Bare"]},
+  "shaft": {"kind": "spin", "axis": [1.0, 0.0, 0.0], "range": null, "rest": 0.0, "nodes": ["move_shaft__Paint_Red", "move_shaft__Paint_White", "move_shaft__Steel_Bare"]},
+  "heat": {"kind": "needle", "axis": [0.0, 0.0, 1.0], "range": [0.0, -4.7124], "rest": 0.0, "nodes": ["move_heat__Paint_Red"]},
+  "speed": {"kind": "needle", "axis": [0.0, 0.0, 1.0], "range": [0.0, -4.7124], "rest": 0.0, "nodes": ["move_speed__Paint_Red"]},
+  "lamp_run": {"kind": "lamp", "axis": [0.0, 0.0, 1.0], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp_run__Paint_White"]},
+  "lamp_trip": {"kind": "lamp", "axis": [0.0, 0.0, 1.0], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp_trip__Paint_Red"]}
+ },
+ "groups": {},
+ "anchors": {
+  "heat": [-28.16, 1.52, 2.2],
+  "speed": [-27.94, 1.685, 2.145],
+  "engine": [-32.05, 2.15, 1.85],
+  "radiator": [-34.48, 2.35, 2.15],
+  "generator": [-29.25, 2.1, 1.85],
+  "filter": [-32.91, 1.3, 2.15],
+  "panel": [-28.05, 1.8, 2.15]
+ },
+ "view": {
+  "az": 0.0,
+  "el": 0.85,
+  "dist": 9.0,
+  "target": [-30.2, 1.2, 1.4]
+ }
+}

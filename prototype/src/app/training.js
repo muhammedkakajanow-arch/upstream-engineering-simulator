@@ -14,6 +14,7 @@ import { createStackSide } from '../ui/stackSide.js';
 import { createManifoldSide } from '../ui/manifoldSide.js';
 import { createSeparatorSide } from '../ui/separatorSide.js';
 import { createPumpsSide } from '../ui/pumpsSide.js';
+import { createPowerSide } from '../ui/powerSide.js';
 import { HANDS } from '../hands/points.js';
 import { CARRY } from '../hands/carry.js';
 import { createByHand } from './byHand.js';
@@ -131,12 +132,12 @@ export function createTrainingUi({ scene, syncButtons, show, hide, hud, toast, a
       R.view = trainingView(run);
       visit(def.station);
       scene.ops.set(sceneOf(run));
-      scene.ops.start(moduleId, R.item);
+      scene.ops.start(moduleId, R.item, R.foot);
       if (R.foot) { hide(); hands = CARRY[moduleId] ? carried : atMachine; hands.start(moduleId, n); } else { if (director.mode === 'walk' && foot) prepare(); build(missing); }
       syncButtons();
       drawSide(def.side);
       draw(true);
-      if (def.room && !R.foot) goInside(def.room); else look(def.follow && R.view.step ? R.view.step.part : null, 0, R.view.step && R.view.step.of);
+      if (def.room && !R.foot) goInside(def.room); else look((def.follow || def.begin) && R.view.step ? R.view.step.part : null, 0, R.view.step && R.view.step.of);
       document.body.classList.toggle('at-console', Boolean(def.room && !R.foot));
       layout();
     };
@@ -153,7 +154,7 @@ export function createTrainingUi({ scene, syncButtons, show, hide, hud, toast, a
     if (v.bounds) director.frame(v.bounds, { hint: v.hint, seconds: fly(seconds) }); else director.flyFit(v, fly(seconds));
   }
   /** A drawing beside the 3D picture for what the picture cannot show; a tap makes it larger. */
-  const drawings = { jackup: createJackupSide, stack: createStackSide, manifold: createManifoldSide, separator: createSeparatorSide, pumps: createPumpsSide };
+  const drawings = { jackup: createJackupSide, stack: createStackSide, manifold: createManifoldSide, separator: createSeparatorSide, pumps: createPumpsSide, power: createPowerSide };
   function drawSide(kind) {
     if (R.side) { R.side.el.remove(); R.side = null; }
     if (!kind) return;

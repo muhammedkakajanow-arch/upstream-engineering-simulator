@@ -1179,3 +1179,67 @@ The browser checks ran once before and partly once more after the last correctio
 | Everything else in a browser | training on phone and desktop 59 each, both environments 33 each, exploring 46, separator by hand 19, choke manifold 27, hands on the pump 23, helper at sea 8, languages at sea 29, start-up 20; all passed |
 | Add-on (the game) | 173 tests passed; it adds 1474.0 kB, nothing of it is in the normal build |
 | Size | web build 44.56 → 46.21 MB, mostly the four models |
+
+## 24. 1h.7e — electric power: generators, switch house, drives
+
+**What was there.** Three generators in containers and a closed switch house as simple shapes with cards. Nothing turned, no gauge followed a state, and nobody could go inside.
+
+**What it is now.** The rig gets its power from somewhere, and that can be tried out. The learner starts a second generator, brings it into step with the first one, joins it, shares the load, takes a generator off again without anybody noticing, and brings the rig back after a blackout.
+
+| Part | What it does | What answers |
+|---|---|---|
+| Engine and generator (three sets, the third one is locked for repair) | make the power | fan, belt, coupling, smoke, lamps, gauge for warmth |
+| Speed knob of each engine | alone it changes the speed, together with another generator it moves the load | load gauges, frequency, synchroscope |
+| Switch of each generator with a sync check | joins it to the busbar and parts it again; it closes only in step | needle, lamps, drawing, comment |
+| Lights and cabins | the first thing to come back | the lamps of the switch house, and at night the lamps of the whole site |
+| Drives of the mud pumps and of the top drive | make their own frequency for each motor; they hold back when the generators have no more to give | gauges, warning lamps, comment |
+| Protection | takes a generator off that carries too much, is pulled along by the others, or gets too hot | lamp, comment |
+
+**Lessons.** How it works (7 steps) · *Bring in the second generator* · *Take a generator off* · *After a blackout* (guided) · free practice with eight things to find out · self-check: one of four causes disturbs the power; name it, put it right without a blackout.
+
+**By hand.** The switch house has a door that opens and room to walk in front of the cabinets. All 11 controls are pressed or turned where they are. On the screen the front wall and the roof are taken away so that one sees inside; by hand they stay.
+
+**Outside of the exercise.** The generators follow the rig: the second one joins while drilling and rests otherwise, and the gauges in the switch house show it.
+
+**Found and corrected on the way**
+
+- With the view from behind, the camera left the switch house through the roof. The room is known to the camera now; a test walks through it.
+- In a guided step that only asks for patience, one button stood out all the same, sometimes the one that stops the engine. Now none does. This holds for every exercise by hand.
+- When the light went out at night, nothing at all could be seen. What hangs on batteries stays lit now.
+- The knobs were black on black panels.
+
+**What was reused.** State machine, lessons, comments and assessment of 1e; hands and places of 1h.4 and 1h.7b; doors of 1h.4c; equipment loader, close-ups and far shapes; frame of the drawings from 1h.3b; engine and panel parts of the Blender generator. The three generators use one model.
+
+| Model | Triangles | Size |
+|---|---|---|
+| `genset` (new, stands there three times) | 20,607 | 798 kB |
+| `switchboard` (new) | 17,544 | 897 kB |
+| `rig_main` (walk-in switch house, containers with openings) | | 2,983 → 3,083 kB |
+
+**Sources**, for terms and principles only; no value was taken from them. They rest on extracts shown by a web search; the pages were not opened.
+
+- In step before closing, the new one slightly faster, needle slowly clockwise, a sync check that keeps the switch open: [Control.com on synchronizing](https://control.com/forums/threads/47992), [Electrotechnology, eCampusOntario](https://ecampusontario.pressbooks.pub/electrotechnology/?p=464).
+- Several engine-generator sets feed one bar, drives feed the machines, and too much load or a lost generator can end in a blackout: US patents [4482857](https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/4482857), [8604639](https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/8604639) and [7954558](https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/7954558) (drives that hold back).
+- Take the load off, open the switch, let the engine run without load, then stop it: [Aurora Generators on cooling down](https://auroragenerators.com/blog/generator-cooldown-shutdown-delay/), [Perkins 1104D manual](https://www.manualslib.com/manual/2776428/Perkins-1104d.html?page=45), [Perkins 1103 manual](https://www.manualslib.com/manual/840593/Perkins-1103.html?page=31).
+- After a blackout: a generator on the dead bar, then the load step by step: [DNV on blackouts](https://www.dnv.com/news/2024/11-statutory-blackouts-causes-prevention-effective-recovery/), [IMCA on a closed bus](https://www.imca-int.com/resources/dp/dp-incidents/closed-bus-knowing-the-risks/).
+- Leakage found by opening one branch after the other: [Marine Insight on earth faults](https://www.marineinsight.com/marine-electrical/how-to-find-an-earth-fault-on-board-ships/), [HSE information sheet 2/2011](https://hse.gov.uk/offshore/infosheets/is2-2011.htm).
+
+**Not done here**
+
+- All readings are shares of what is usual, and everything goes many times faster than on a rig. No ratings, voltages, limits, or switching procedure. ILLUSTRATIVE (Class C). On a rig only trained electricians and mechanics work here.
+- Reactive power, voltage control, phases, and automatic start of a generator are left out. The drawing shows one line.
+- The screens in the control room of the platform still show a fixed picture. They come to life with the exercise on alarms and fire water (1h.7f).
+
+![Engine, synchroscope, and the board by hand](modern-1h/1h7e-power.jpg)
+![On a phone: after a blackout, and sharing the load by hand](modern-1h/1h7e-phone.jpg)
+
+**Checked.** By programs with software graphics, not on a phone.
+
+| Check | Result |
+|---|---|
+| `npm test` | 2128 passed in 67 files |
+| `check_panels.cjs`, power | phone Russian 22, desktop English 21 checks, all passed: bringing in the second generator and the return after a blackout done with the hands only, free practice at both places |
+| Doors and the new switch house | 88 checks, one had expected two doors on the site instead of three; corrected and run again, 44 of 44 passed on land |
+| Everything else in a browser | training on phone and desktop 65 each, both environments 33 each, crew 80, geology 49, exploring 46, driller's desk 41, helper 37 and on foot 9, languages 28, tanks 27, choke manifold 27, hands on the pump 23, mud cleaning 22, start-up 20, control unit of the preventers 19, shaker 12, traffic 12; all passed |
+| Add-on (the game) | 173 tests passed; it adds 1474.0 kB, nothing of it is in the normal build |
+| Size | web build 46.21 → 48.08 MB, mostly the two models |

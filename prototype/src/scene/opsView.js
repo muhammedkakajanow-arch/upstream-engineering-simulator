@@ -106,8 +106,10 @@ export function createOpsView({ parent, equipment, setStage, desk = () => null }
   const flows = {};
   let stand = null;
   let collar = null;
-  const spin = { drive: 0, sheave: 0, quill: 0, roller: 0, bowl: 0, stir: [0, 0, 0] };
+  const spin = { drive: 0, sheave: 0, quill: 0, roller: 0, bowl: 0, stir: [0, 0, 0], engine: [0, 0] };
 
+  /** Keys of the machines that a lesson works with; one that stands here several times is there as often as the lesson says. */
+  const keysOf = (def, pump) => def.models.flatMap((m) => Array.from({ length: (def.places && def.places[m]) || 1 }, (_, i) => m + '#' + (PER_MACHINE.has(m) ? pump : i)));
   const place = (model) => equipment.place(model + '#' + (run && PER_MACHINE.has(model) ? run.pump : 0)) || equipment.stage(model);
   const put = (p, name, v) => { if (p && p.moves[name]) equipment.set(p.moves[name], v); };
   const part = (p, name, v) => { if (p && p.moves[name]) equipment.set(p.moves[name], moveValue(p.moves[name], v)); };
@@ -120,27 +122,31 @@ export function createOpsView({ parent, equipment, setStage, desk = () => null }
     if (id === 'stand' && p) { const along = run.stand.where === 'joint' ? 1.7 : STAND.length - 2.2; return p.at.map((v, i) => v + p.up[i] * along); }
     return null;
   }
-  /** World position of a part, or null when its model is not there. blockAt: height of the block now. */
-  function anchor(moduleId, id, blockAt = 0) {
+  /** The same place at the second machine of a kind. */
+  const moved = (model, of, v) => { const o = of === 'B' && equipment.place(model + '#1'); return o ? v.map((q, i) => q + o.offset[i]) : v; };
+  /** World position of a part, or null when its model is not there. blockAt: height of the block now; of: 'A' | 'B', which of two alike. */
+  function anchor(moduleId, id, blockAt = 0, of = null) {
     const p = partOf(moduleId, id), live = run && run.module === 'connection' && moduleId === run.module && goingAlong(id, blockAt);
     if (live) return live;
     if (!p || !p.at) return null;
     const shift = (v) => (run && run.module === 'mudPump' && run.pump ? [v[0] + 10, v[1], v[2]] : v);
     if (Array.isArray(p.at)) return shift(p.at);
-    const [model, name] = p.at.split(':');
+    const [model, any] = p.at.split(':'), name = any.replace('*', of === 'B' ? 'b' : 'a');
     if (model === 'desk') return desk() ? desk().anchor(name) : null;
     const info = equipment.info(model);
     if (!info || !info.anchors[name]) return null;
     const a = info.anchors[name];
     if (model === 'top_drive') return [a[0], a[1] + blockAt, a[2]];
+    if (p.each) return moved(model, of, a);
     return PER_MACHINE.has(model) ? shift(a) : a;
   }
   /** Camera for a module or one of its parts: { pos, target }, { bounds, hint } or null. */
-  function view(moduleId, id = null, blockAt = 0) {
+  function view(moduleId, id = null, blockAt = 0, of = null) {
     const def = OPS_VIEWS[moduleId];
     const p = id ? partOf(moduleId, id) : null;
     const v = p ? p.view : def.view;
     if (!v) return null;
+    if (p && p.each) { const model = p.at.split(':')[0]; return { ...v, pos: moved(model, of, v.pos), target: moved(model, of, v.target) }; }
     if (v.pos) return def.follow && (!p || v.ride) ? { ...v, pos: [v.pos[0], v.pos[1] + blockAt - blockY(0), v.pos[2]], target: [v.target[0], v.target[1] + blockAt - blockY(0), v.target[2]] } : v;
     const info = equipment.info(v.model);
     if (!info) return null;
@@ -148,11 +154,12 @@ export function createOpsView({ parent, equipment, setStage, desk = () => null }
     return { bounds: info.bounds.map((b) => [b[0] + x, b[1], b[2]]), hint: { az: info.view.az, el: info.view.el, wide: v.wide || 1, near: true, floor: def.stage ? -50 : 1.2 } };
   }
 
-  function start(moduleId, itemId) {
+  function start(moduleId, itemId, foot = false) {
     stop();
     const def = OPS_VIEWS[moduleId];
     run = { module: moduleId, def, pump: itemId === 'hs-mud-pump-2' ? 1 : 0, block: null, mud: null, at: {} };
-    equipment.pin(def.models.map((m) => m + '#' + (PER_MACHINE.has(m) ? run.pump : 0)));
+    equipment.pin(keysOf(def, run.pump));
+    if (def.open && !foot) lookInside(def.open.walls, def.open.lids, true);
     if (def.stage) setStage(def.stage);
     if (moduleId === 'mudPump') for (const id of Object.keys(FLOWS)) {
       flows[id] = flows[id] || ringFlow(FLOWS[id]);
@@ -172,8 +179,14 @@ export function createOpsView({ parent, equipment, setStage, desk = () => null }
     const deck = place('shale_shaker');
     if ((moduleId === 'shaker' || moduleId === 'circulation') && deck) run.mud = shakerMud(deck.moves.deck.objs[0].obj);
   }
+  /** Walls and roofs away, or back again. */
+  function lookInside(walls, lids, on) {
+    equipment.uncover(on ? walls : []);
+    for (const key of keysOf(run.def, 0)) { const p = key.startsWith(lids + '#') && equipment.place(key); if (p) for (const o of p.moves.lid.objs) o.obj.visible = !on; }
+  }
   function stop() {
     if (!run) return;
+    if (run.def.open) lookInside(run.def.open.walls, run.def.open.lids, false);
     if (run.mud) run.mud.dispose();
     if (run.solids) run.solids.dispose();
     for (const f of Object.values(flows)) f.mesh.removeFromParent();
@@ -182,7 +195,7 @@ export function createOpsView({ parent, equipment, setStage, desk = () => null }
     const rack = place('shaker_panel');
     if (rack) for (const name of ['screen_fine', 'screen_coarse']) if (rack.moves[name]) for (const o of rack.moves[name].objs) o.obj.visible = true;
     // valves and levers go back to the pose of the file; the normal picture drives the rest again
-    for (const m of run.def.models) { const p = place(m); if (p) for (const mv of Object.values(p.moves)) if (mv.kind !== 'static') equipment.set(mv, 0); }
+    for (const key of keysOf(run.def, run.pump)) { const p = equipment.place(key) || equipment.stage(key.split('#')[0]); if (p) for (const mv of Object.values(p.moves)) if (mv.kind !== 'static') equipment.set(mv, 0); }
     equipment.pin([]);
     run = null;
   }
@@ -222,6 +235,33 @@ export function createOpsView({ parent, equipment, setStage, desk = () => null }
     for (const [name, on] of [['lamp_there', m.wrench > 0.99], ['lamp_tight', fx.tight], ['lamp_stand', fx.stand === 'elevator' || (fx.stand === 'joint' && m.elevator > 0.99)]]) part(box, name, on ? 1 : 0);
     run.pose = stepStand(run.stand, fx, { block: run.block, links, quill: spin.quill }, dt);
     stand.set(run.pose);
+  }
+
+  /** Two engines with their local gauges, and the cabinets in the switch house. */
+  function showPower(m, fx, dt) {
+    const box = place('switchboard'), needle = (p, name, to, at = name) => part(p, name, run.at[at] = ease(run.at[at] === undefined ? to : run.at[at], to, dt, 6));
+    const knob = (name, to, perSecond = 3) => part(box, name, run.at[name] = glide(run.at[name], to, dt, perSecond));
+    for (const [i, n, k] of [[0, 'A', '_a'], [1, 'B', '_b']]) {
+      const p = equipment.place('genset#' + i), speed = fx['speed' + n];
+      spin.engine[i] += dt * 17 * speed;
+      put(p, 'fan', spin.engine[i]); put(p, 'belt', spin.engine[i] * 1.4); put(p, 'shaft', spin.engine[i] * 1.4);
+      needle(p, 'heat', m['heat' + n], 'there' + n); needle(p, 'speed', speed / 1.4, 'speed' + n);
+      needle(box, 'load' + k, m['load' + n]); needle(box, 'heat' + k, m['heat' + n]);
+      knob('knob' + k, m['knob' + n], 1.4); knob('switch' + k, m['switch' + n], 5);
+      for (const l of ['lamp_run', 'lamp_on', 'lamp_warn', 'lamp_trip']) part(box, l + k, m[l + n]);
+      part(p, 'lamp_run', m['lamp_run' + n]); part(p, 'lamp_trip', m['lamp_trip' + n]);
+    }
+    // the needle goes round and round: always the short way to where it stands now
+    const was = run.at.scope === undefined ? m.scope : run.at.scope;
+    run.at.scope = was + (m.scope - was - Math.round(m.scope - was)) * (1 - Math.exp(-14 * dt));
+    part(box, 'scope', run.at.scope - Math.floor(run.at.scope));
+    for (const n of ['freq', 'leak', 'drive']) needle(box, n, m[n]);
+    needle(box, 'mud', 0.8 * fx.mud);
+    knob('pumps', m.pumps, 1.6); knob('top', m.top, 5); knob('lights', m.lights, 5);
+    part(box, 'lamp_top', fx.topAt); part(box, 'lamp_lights', m.lamp_light);
+    for (const n of ['lamp_live', 'lamp_hold', 'lamp_leak', 'lamp_hot', 'lamp_battery', 'lamp_light', 'lamp_step']) part(box, n, m[n]);
+    run.engines = ['A', 'B'].map((n) => (fx['speed' + n] > 0.4 ? 0.45 + 0.55 * Math.max(0, fx['give' + n]) : 0)); // smoke
+    run.dark = !m.lamp_light; // the lamps of the site; only what hangs on the batteries goes on shining
   }
 
   /**
@@ -328,6 +368,7 @@ export function createOpsView({ parent, equipment, setStage, desk = () => null }
       needle(box, 'before', m.needle1); needle(box, 'position', m.position);
       part(box, 'lamp_end', m.needle1 > 0.96 ? 1 : 0);
     }
+    if (run.module === 'power') showPower(m, fx, dt);
     if (HOISTING.has(run.module)) {
       run.block = run.block === null ? blockY(m.block) : ease(run.block, blockY(m.block), dt, 14);
       part(place('drawworks'), 'brake', m.brake);
@@ -359,5 +400,5 @@ export function createOpsView({ parent, equipment, setStage, desk = () => null }
     return around;
   }
 
-  return { start, stop, update, anchor, view, get running() { return run ? run.module : null; }, get block() { return run ? run.block : null; }, owns: (key) => Boolean(run && run.def.models.some((m) => m + '#' + (PER_MACHINE.has(m) ? run.pump : 0) === key)) };
+  return { start, stop, update, anchor, view, get running() { return run ? run.module : null; }, get block() { return run ? run.block : null; }, owns: (key) => Boolean(run && keysOf(run.def, run.pump).includes(key)), get engines() { return run && run.engines ? run.engines : null; }, get supply() { return run && run.dark ? 0.16 : 1; } };
 }

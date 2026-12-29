@@ -7,9 +7,10 @@ const psi = (v) => Math.min(1, v / 3000);
 const HOISTING = ['drawworks', 'top_drive', 'crown_block'];
 
 export function createMachineDrive(equipment) {
-  const spin = { drum: 0, quill: 0, stir: 0, bowl: 0, clean: 0, lastY: null }; // clean: 0..1, cones and centrifuge at work
+  const spin = { drum: 0, quill: 0, stir: 0, bowl: 0, clean: 0, lastY: null, engine: [0, 0] }; // clean: 0..1, cones and centrifuge at work
+  const engines = [0.7, 0]; // how hard the two generators work: one always runs, the other one joins for drilling
   return {
-    spin,
+    spin, engines,
     /** blockY: height of the block; hoisting: { quill } given by a lesson; owns(key): a lesson moves this one. */
     update(view, dt, { flowFrac, blockY, clock, hoisting = null, owns = () => false }) {
       const dy = spin.lastY === null ? 0 : blockY - spin.lastY;
@@ -20,6 +21,9 @@ export function createMachineDrive(equipment) {
       const cleans = flowFrac > 0.01 || view.flowOutGpm > 4; // while mud comes back from the well
       spin.clean = Math.max(0, Math.min(1, spin.clean + (cleans ? dt : -dt) / 5));
       spin.bowl += dt * 26 * spin.clean;
+      engines[1] = Math.max(0, Math.min(0.7, engines[1] + (flowFrac > 0.01 ? dt : -dt) / 5));
+      const joined = engines[1] > 0.6 ? 1 : 0;
+      engines.forEach((v, i) => { spin.engine[i] += dt * 17 * Math.min(1, v / 0.6); });
       const stroke = view.strokesExact || 0;
       for (const p of equipment.shown) {
         if (owns(p.key) && !HOISTING.includes(p.id)) continue;
@@ -62,6 +66,26 @@ export function createMachineDrive(equipment) {
             for (const n of ['1', '2', '3']) { put('level' + n, moveValue(m['level' + n], 0.5 + ((view.pitBbl || 400) - 400) / 12)); put('lamp' + n, 1); }
             put('flow', moveValue(m.flow, (view.spm || 0) / PARAMS.spmMax)); put('lamp_pump', view.pumpOn ? 1 : 0); put('lamp_air', 0);
             break;
+          case 'genset': { // the third one is under repair
+            const v = Math.min(1, (engines[p.index] || 0) / 0.6);
+            for (const [n, k] of [['fan', 1], ['belt', 1.4], ['shaft', 1.4]]) put(n, (spin.engine[p.index] || 0) * k);
+            put('heat', moveValue(m.heat, v ? 0.2 + 0.32 * v : 0.12)); put('speed', moveValue(m.speed, 0.71 * v)); put('lamp_run', v > 0.95 ? 1 : 0); put('lamp_trip', 0); put('lid', 0);
+            break;
+          }
+          case 'switchboard': {
+            const pumps = (view.spm || 0) / PARAMS.spmMax;
+            for (const [k, on] of [['_a', 1], ['_b', joined]]) {
+              put('load' + k, moveValue(m['load' + k], on ? 0.52 : 0.143)); put('heat' + k, moveValue(m['heat' + k], on ? 0.5 : 0.2)); put('knob' + k, 0); put('switch' + k, m['switch' + k].range[on]);
+              for (const l of ['lamp_run', 'lamp_on']) put(l + k, on);
+              for (const l of ['lamp_warn', 'lamp_trip']) put(l + k, 0);
+            }
+            put('scope', 0); put('freq', moveValue(m.freq, 0.5)); put('leak', moveValue(m.leak, 0.06)); put('mud', moveValue(m.mud, 0.8 * pumps)); put('drive', moveValue(m.drive, 0.24 + 0.2 * pumps));
+            put('pumps', moveValue(m.pumps, Math.round(3 * pumps) / 3)); put('top', m.top.range[flowFrac > 0.01 ? 1 : 0]); put('lights', m.lights.range[1]);
+            for (const n of ['lamp_live', 'lamp_light', 'lamp_lights']) put(n, 1);
+            for (const n of ['lamp_hold', 'lamp_leak', 'lamp_hot', 'lamp_battery', 'lamp_step']) put(n, 0);
+            put('lamp_top', flowFrac > 0.01 ? 1 : 0);
+            break;
+          }
           case 'shaker_panel': put('shake', moveValue(m.shake, cleans ? 0.7 : 0)); put('lamp_run', cleans ? 1 : 0); put('lamp_over', 0); put('feed', cleans ? 0 : m.feed.range[0]); put('angle', 0); break;
           case 'tank_fittings':
             for (const n of ['agitator1', 'agitator2a', 'agitator2b', 'agitator3a', 'agitator3b']) put(n, spin.stir);

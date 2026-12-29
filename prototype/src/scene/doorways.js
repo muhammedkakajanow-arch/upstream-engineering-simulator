@@ -74,7 +74,7 @@ function handleParts() {
 }
 /** Frame in the opening of the wall, with its sill; o: the direction of z that is outside. */
 function frameParts(d, o) {
-  const c = LOOKS[d.look].frame, f = d.frame, w = d.leaf, h = d.height, z = (a, b) => [Math.min(a * o, b * o), Math.max(a * o, b * o)], wall = d.look === 'cabin' || d.look === 'crew' ? 0.1 : 0.16;
+  const c = LOOKS[d.look].frame, f = d.frame, w = d.leaf, h = d.height, z = (a, b) => [Math.min(a * o, b * o), Math.max(a * o, b * o)], wall = d.wall || (d.look === 'cabin' || d.look === 'crew' ? 0.1 : 0.16);
   const parts = [], top = h - 0.045;
   for (const [x0, x1] of [[-f, -0.008], [w + 0.008, w + f]]) parts.push(box(x0, x1, 0, h, ...z(0.02, -wall), c));
   parts.push(box(-f, w + f, top, h, ...z(0.02, -wall), c));

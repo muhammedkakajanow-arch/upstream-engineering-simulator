@@ -306,7 +306,7 @@ export function createOnshoreWorld(shell, { files, tracker }) {
   function applyTime(s, under) {
     if (site.glow) site.glow.uniforms.night.value = s.lamps;
     if (site.beams) site.beams.night(under ? 0 : s.lamps);
-    if (site.vehicles) site.vehicles.beam.night.value = s.lamps;
+    if (site.vehicles) site.vehicles.beam.night.value = s.headlamps === undefined ? s.lamps : s.headlamps; // they have batteries
     if (site.smoke) { site.smoke.uniforms.color.value.setRGB(...s.smoke); site.dust.uniforms.color.value.setRGB(s.smoke[0] * 1.25, s.smoke[1] * 1.08, s.smoke[2] * 0.86); site.dust.uniforms.opacity.value = 0.16; }
   }
   const pumpRun = { angle: 0, speed: 1, worn: false, pose: null };
@@ -367,6 +367,9 @@ export function createOnshoreWorld(shell, { files, tracker }) {
     cleaning.update(machines.spin.clean > 0.5, dt, ops ? ops.running === 'solids' : false);
   }
 
+  const smokes = []; // how strongly the two generators smoke
+  /** An engine that stands gives no smoke, one with much to do gives more. */
+  const exhaust = (strong) => strong.forEach((v, i) => { if (Math.abs(v - (smokes[i] === undefined ? 1 : smokes[i])) > 0.04 || (v === 0) !== (smokes[i] === 0)) site.smoke.setSource(i, site.layout.rigExhausts[i], smokes[i] = v); });
   let blockPhase = 0;
   let hoisting = null; // block and string positions given by a lesson
   let following = false; // the view rides with the block
@@ -425,7 +428,7 @@ export function createOnshoreWorld(shell, { files, tracker }) {
         if (site.dust) site.dust.trail(i, dustAt.set(v.pos.x - 2.6 * c, v.pos.y + 0.25, v.pos.z + 2.6 * sn), clock);
       });
       site.glow.uniforms.time.value = clock;
-      if (site.smoke) { site.smoke.uniforms.time.value = clock; site.dust.uniforms.time.value = clock; }
+      if (site.smoke) { exhaust((ops && ops.engines) || machines.engines); site.smoke.uniforms.time.value = clock; site.dust.uniforms.time.value = clock; }
       site.water.update(clock);
       site.sock.update(clock);
     }
@@ -443,6 +446,7 @@ export function createOnshoreWorld(shell, { files, tracker }) {
 
   return {
     place: { ...ONSHORE_PLACE, heightAt: terrainHeight }, surfaces: ['paint', 'floor', 'grating', 'pad', 'ground', 'container', 'concrete'],
+    get supply() { return ops ? ops.supply : 1; },
     load, before, after, applyTime, stage,
     roots: () => [site.pump && site.pump.group, ...(equipment && equipment.stage('bop_cut') ? [equipment.stage('bop_cut').group] : [])].filter(Boolean),
     crowds: () => (crowd ? [crowd] : []),
@@ -456,12 +460,12 @@ export function createOnshoreWorld(shell, { files, tracker }) {
     /** Training on the detailed machines: load the models, start, feed { moves, effects }, stop. */
     ops: {
       load: (ids) => Promise.all(ids.map((id) => equipment.load(id))),
-      start(moduleId, itemId) { ops.start(moduleId, itemId); if (site.company) site.company.standClear(OPS_VIEWS[moduleId].clear); },
+      start(moduleId, itemId, foot = false) { ops.start(moduleId, itemId, foot); if (site.company) site.company.standClear(OPS_VIEWS[moduleId].clear); },
       set(state) { opsState = state; },
       follow(on) { following = Boolean(on); },
       stop() { opsState = null; hoisting = null; following = false; if (ops) ops.stop(); if (site.company) site.company.standClear(false); shell.redrawShadows(); },
-      anchor: (moduleId, part) => (ops ? ops.anchor(moduleId, part, topDrive.position.y) : null),
-      view: (moduleId, part) => (ops ? ops.view(moduleId, part, topDrive.position.y) : null),
+      anchor: (moduleId, part, of) => (ops ? ops.anchor(moduleId, part, topDrive.position.y, of) : null),
+      view: (moduleId, part, of) => (ops ? ops.view(moduleId, part, topDrive.position.y, of) : null),
       get running() { return ops ? ops.running : null; },
     },
     /** The learner's own hands at a machine: list(module, n), press(module, n, id, 0..1), pose({ pose, hands, look, yaw } or null). */
