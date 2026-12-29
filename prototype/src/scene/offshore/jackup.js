@@ -61,7 +61,7 @@ export function createJackup(shell, { files, company: together = null }) {
     layout = text(lay);
     nav = decodeNavGrid(grid);
     await yieldNow();
-    for (const s of [mainGlb.scene, kitGlb.scene]) upgradeMaterials(s, { moving: true, wet: true }); // rust and dirt stay where they are when the rig moves
+    for (const s of [mainGlb.scene, kitGlb.scene]) upgradeMaterials(s, { moving: true, wet: true, plates: { hull: 1, quarters: 1, rooms: 1, cantilever: 1, floor: 2 } }); // rust and dirt stay where they are when the rig moves
     upgradeMaterials(tdGlb.scene, { moving: true });
     dry.add(mainGlb.scene);
     far = joinFarParts(mainGlb.scene);

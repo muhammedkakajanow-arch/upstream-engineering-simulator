@@ -75,7 +75,7 @@ export function weatherRuleFor(name) {
   return rule ? rule.amt : null;
 }
 
-const VERT_DECL = 'varying vec3 vWxPos;\nvarying vec3 vWxNrm;\n';
+const VERT_DECL = 'varying vec3 vWxPos;\nvarying vec3 vWxNrm;\n#ifdef WX_PLATE\nvarying float vWxFace;\n#endif\n';
 const VERT_MAIN = `
   vec4 wxP = vec4(transformed, 1.0);
   vec3 wxN = objectNormal;
@@ -89,8 +89,11 @@ const VERT_MAIN = `
   #endif
   vWxPos = wxP.xyz;
   vWxNrm = normalize(wxN);
+  #ifdef WX_PLATE
+    vWxFace = wxFace;
+  #endif
 `;
-const FRAG_DECL = `${VERT_DECL}uniform sampler2D wxMap;\nuniform vec4 wxAmt;\nuniform float wxHold;\n`;
+const FRAG_DECL = `${VERT_DECL}uniform sampler2D wxMap;\nuniform vec4 wxAmt;\nuniform float wxHold;\nuniform float wxMean;\n`;
 // 1f.2: a second, eight times finer read breaks up the edges of every patch, so that rust, chips and
 // dirt have crisp, flaky borders at arm's length instead of soft clouds. Dust settles on faces that
 // look up; paint is a little bleached by the sun; the drill floor has wet, dark, mirror-like places.
@@ -101,12 +104,38 @@ const FRAG_COLOR = `
   #endif
   vec3 wxNn = normalize(vWxNrm);
   vec3 wxAn = abs(wxNn);
-  vec2 wxUv = wxAn.y > max(wxAn.x, wxAn.z) ? vWxPos.xz : (wxAn.x > wxAn.z ? vWxPos.zy : vWxPos.xy);
+  #ifdef FX_INDOOR
+    // on round parts the two views of the pattern meet in a crooked line and not in a mirror image (1h.9c)
+    vec2 wxUv = wxAn.y > max(wxAn.x, wxAn.z) ? vWxPos.xz : (wxAn.x + 0.13 * sin(vWxPos.y * 5.3 + sin(vWxPos.y * 13.7)) > wxAn.z ? vWxPos.zy + vec2(3.7, 1.9) : vWxPos.xy);
+  #else
+    vec2 wxUv = wxAn.y > max(wxAn.x, wxAn.z) ? vWxPos.xz : (wxAn.x > wxAn.z ? vWxPos.zy : vWxPos.xy);
+  #endif
   vec4 wxA = texture2D(wxMap, wxUv * 0.19);
   vec4 wxF = texture2D(wxMap, wxUv.yx * 1.53 + 0.37);
   // streaks: narrow across, long downwards, on upright faces only
   vec4 wxB = texture2D(wxMap, vec2((vWxPos.x + vWxPos.z) * 1.35, vWxPos.y * 0.09));
   float wxR0 = wxA.r + (wxF.r - 0.5) * 0.5 + (wxF.a - 0.5) * 0.22;
+  #ifdef WX_PLATE
+    // big flat faces (1h.9c). 1: shell plates of steel with welds; 2: panels, and tiles on floor and ceiling, in rooms only.
+    // The size of a face comes with the model (markFaces).
+    float wxBig = smoothstep(0.30, 0.42, vWxFace);
+    vec2 wxAt = wxAn.y > 0.7 ? vWxPos.xz : vec2(wxAn.x > wxAn.z ? vWxPos.z : vWxPos.x, vWxPos.y);
+    float wxPx = max(fwidth(wxAt.x), fwidth(wxAt.y)); // meters for each pixel
+    #if WX_PLATE == 1
+      const float wxHalf = 0.011; vec2 wxGrid = vec2(5.6, 2.3), wxCell = wxAt / wxGrid;
+      wxCell.x += 0.5 * mod(floor(wxCell.y), 2.0); // the seams of two rows do not meet
+    #else
+      const float wxHalf = 0.003; vec2 wxGrid = wxAn.y > 0.7 ? vec2(0.6) : vec2(1.2, 40.0), wxCell = wxAt / wxGrid;
+      wxBig *= FX_INDOOR;
+    #endif
+    vec2 wxTo = (0.5 - abs(fract(wxCell) - 0.5)) * wxGrid; // meters to the next joint
+    float wxGap = min(wxTo.x, wxTo.y);
+    float wxJoint = (1.0 - smoothstep(wxHalf, wxHalf + 0.004 + wxPx, wxGap)) * min(1.0, 2.5 * wxHalf / (wxHalf + wxPx)) * wxBig;
+    float wxTone = (fract(sin(dot(floor(wxCell), vec2(12.99, 78.23))) * 43758.5) - 0.5) * wxBig; // no two plates have the same shade
+    #if WX_PLATE == 1
+      wxR0 += 0.055 * exp(-9.0 * wxGap) * wxBig; // rust begins at the welds
+    #endif
+  #endif
   float wxRust = smoothstep(0.715, 0.755, wxR0) * wxSet.x;
   float wxHalo = smoothstep(0.64, 0.715, wxR0) * wxSet.x * (1.0 - wxRust);
   float wxChip = smoothstep(0.80, 0.82, wxF.a * 0.62 + wxA.a * 0.48) * wxSet.x;
@@ -115,15 +144,33 @@ const FRAG_COLOR = `
   float wxLow = 1.0 - smoothstep(0.0, 1.5 + wxA.g, wxH + wxF.g * 0.5);
   float wxDirt = clamp(smoothstep(0.36, 0.74, wxA.g + (wxF.g - 0.5) * 0.45) * (0.25 + 0.55 * wxLow) + 0.35 * wxLow * wxF.b, 0.0, 1.0) * wxSet.y;
   float wxStreak = smoothstep(0.58, 0.72, wxB.b + (wxF.b - 0.5) * 0.18) * wxSet.z * (1.0 - wxAn.y);
+  #if defined(WX_PLATE) && WX_PLATE == 1
+    wxStreak *= 1.0 - 0.6 * wxBig; // the paint of a hull or a house is kept
+  #endif
   float wxDust = max(wxNn.y, 0.0) * smoothstep(0.32, 0.78, wxA.b * 0.6 + wxF.g * 0.5) * wxSet.y * 0.5;
+  #ifdef FX_INDOOR
+    float wxShade = 0.45 + 0.55 * smoothstep(0.0, 0.12, dot(diffuseColor.rgb, vec3(0.30, 0.59, 0.11))); // dark corners are baked into the colours of the models
+  #else
+    const float wxShade = 1.0;
+  #endif
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.30, 0.59, 0.11))), 0.05 + 0.13 * wxA.b * wxSet.y);
-  diffuseColor.rgb *= 1.0 + (wxA.a - 0.5) * 0.16 + (wxF.a - 0.5) * 0.14;
+  float wxVary = 1.0;
+  #ifdef FX_INDOOR
+    wxVary -= 0.75 * FX_INDOOR;
+    #ifdef WX_PLATE
+      wxVary *= 1.0 - 0.5 * wxBig;
+    #endif
+  #endif
+  diffuseColor.rgb *= 1.0 + ((wxA.a - 0.5) * 0.16 + (wxF.a - 0.5) * 0.14) * wxVary;
   diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.72, 0.56, 0.42) + vec3(0.020, 0.010, 0.004), wxHalo * 0.75);
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.040, 0.037, 0.034), wxChip * 0.7);
-  diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(0.052, 0.022, 0.011), vec3(0.185, 0.064, 0.020), wxF.g * 1.25 - 0.12), wxRust * 0.93);
-  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.118, 0.088, 0.058), wxDirt * 0.72);
-  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.34, 0.27, 0.19), wxDust * 0.6);
+  diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(0.052, 0.022, 0.011), vec3(0.185, 0.064, 0.020), wxF.g * 1.25 - 0.12) * wxShade, wxRust * 0.93);
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.118, 0.088, 0.058) * wxShade, wxDirt * 0.72);
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.34, 0.27, 0.19) * wxShade, wxDust * 0.6);
   diffuseColor.rgb *= 1.0 - 0.5 * wxStreak * (1.0 - wxRust);
+  #ifdef WX_PLATE
+    diffuseColor.rgb *= (1.0 + wxTone * (WX_PLATE == 1 ? 0.08 : 0.02)) * (1.0 - wxJoint * (WX_PLATE == 1 ? 0.30 : 0.34));
+  #endif
   float wxWet = 0.0;
   #ifdef WX_WET
     // the working area around the well is washed down again and again
@@ -140,8 +187,24 @@ const FRAG_COLOR = `
     diffuseColor.rgb *= 1.0 - 0.34 * smoothstep(0.49, 0.60, wxW1) * wxOut;
   #endif
 `;
+// walls of rooms are washed, and plates are painted in one go: less of the stains of the paint picture
+const FRAG_CLEAN = `
+  #ifdef USE_MAP
+    if (wxMean > 0.0) {
+      #ifdef WX_PLATE
+        float wxClean = max(0.55, 0.85 * FX_INDOOR);
+      #else
+        float wxClean = 0.7 * FX_INDOOR;
+      #endif
+      diffuseColor.rgb *= mix(1.0, wxMean / max(sampledDiffuseColor.g, 0.05), wxClean);
+    }
+  #endif
+`;
 const FRAG_ROUGH = `
   roughnessFactor = clamp(roughnessFactor + (wxA.a - 0.5) * wxSet.w + (wxF.a - 0.5) * wxSet.w * 0.7 + wxRust * 0.45 + wxHalo * 0.15 + wxDirt * 0.3 + wxDust * 0.45 - wxStreak * 0.12, 0.05, 1.0);
+  #if defined(WX_PLATE) && WX_PLATE == 1
+    roughnessFactor *= 1.0 - 0.34 * wxBig * (1.0 - wxAn.y) * (1.0 - max(wxRust, wxDirt)); // gloss paint
+  #endif
   roughnessFactor = mix(roughnessFactor, 0.07, wxWet * 0.93);
 `;
 const FRAG_METAL = `
@@ -151,6 +214,15 @@ const FRAG_METAL = `
 // flaked paint and rust are uneven; standing water is flat
 const FRAG_NORMAL = `
   normal = normalize(normal + (wxF.rgb - 0.5) * (0.85 * wxRust + 0.3 * wxChip + 0.05));
+  #if defined(WX_PLATE) && WX_PLATE == 1
+  {
+    // between two frames, 0.7 m apart, the plate is drawn in a little, more in some bays than in others; not on floors
+    float wxBay = (wxAn.x > wxAn.z ? vWxPos.z : vWxPos.x) / 0.7;
+    float wxDent = sin(6.2832 * wxBay) * (0.35 + 0.65 * fract(sin(floor(wxBay) * 91.7 + floor(wxCell.y) * 17.3) * 4375.5)) * sin(3.1416 * fract(wxCell.y));
+    vec3 wxSide = cross((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz, normal); // along the wall
+    normal = normalize(normal + wxSide * (0.062 * wxDent * wxBig * (1.0 - wxAn.y) * (1.0 - smoothstep(0.08, 0.3, wxPx))));
+  }
+  #endif
   #if defined(WX_WET) || defined(FX_OPEN_AIR)
     normal = normalize(mix(normal, nonPerturbedNormal, wxWet * 0.88));
   #endif
@@ -162,11 +234,28 @@ function after(source, chunk, code) {
   return source.replace(tag, `${tag}\n${code}`);
 }
 
+/**
+ * Tells the shader how big the flat face is that a point lies on, so that joints and welds appear on walls and hulls
+ * and not on handrails: attribute wxFace, the shorter side of the face in quarters (1 = 4 m and more).
+ */
+export function markFaces(geometry) {
+  const p = geometry.attributes.position, idx = geometry.index, n = idx ? idx.count : p.count, out = new Uint8Array(p.count);
+  const at = (i) => (idx ? idx.getX(i) : i), side = (a, b) => Math.hypot(p.getX(a) - p.getX(b), p.getY(a) - p.getY(b), p.getZ(a) - p.getZ(b));
+  for (let i = 0; i < n; i += 3) {
+    const v = [at(i), at(i + 1), at(i + 2)], s = [side(v[0], v[1]), side(v[1], v[2]), side(v[2], v[0])], k = Math.min(255, Math.round(Math.min(...s) * 63.75));
+    for (const j of v) out[j] = Math.max(out[j], k);
+  }
+  geometry.setAttribute('wxFace', new THREE.BufferAttribute(out, 1, true));
+  return geometry;
+}
+
 /** Add the weathering code to a MeshStandardMaterial shader (exported for tests). */
 export function patchWeatherShader(shader) {
-  shader.vertexShader = after(after(shader.vertexShader, 'common', VERT_DECL), 'fog_vertex', VERT_MAIN);
+  shader.vertexShader = after(after(shader.vertexShader, 'common', '#ifdef WX_PLATE\nattribute float wxFace;\n#endif\n' + VERT_DECL), 'fog_vertex', VERT_MAIN);
   let f = after(shader.fragmentShader, 'common', FRAG_DECL);
-  f = after(f, 'map_fragment', FRAG_COLOR);
+  // with the light of 1h.9a (./worldFx.js) the wear lies on top of the colours that come with a model, or rust on a dark hull would be black
+  f = after(f, 'map_fragment', `#ifndef FX_INDOOR\n${FRAG_COLOR}#endif`);
+  f = after(f, 'color_fragment', `#ifdef FX_INDOOR\n${FRAG_CLEAN}${FRAG_COLOR}#endif`);
   f = after(f, 'roughnessmap_fragment', FRAG_ROUGH);
   f = after(f, 'metalnessmap_fragment', FRAG_METAL);
   shader.fragmentShader = after(f, 'normal_fragment_maps', FRAG_NORMAL);
@@ -188,17 +277,20 @@ export function createWeatherTexture(size) {
  * the object if local. Returns false when the material stays clean.
  */
 export function applyWeathering(material, texture, { local = false, wet: mayBeWet = !local } = {}) {
-  const amt = weatherRuleFor(material.name);
+  const amt = weatherRuleFor(material.name) || (material.userData.plate ? [0, 0.05, 0, 0.1] : null);
   if (!amt) return false;
   material.onBeforeCompile = (shader) => {
     shader.uniforms.wxMap = { value: texture };
     shader.uniforms.wxAmt = { value: new THREE.Vector4(...amt) };
     shader.uniforms.wxHold = { value: material.name === 'Grating' ? 0 : 1 }; // water falls through a grating
+    shader.uniforms.wxMean = { value: /^Paint_/.test(material.name) ? 0.778 : 0 }; // brightness of textures/paint_diff.jpg as a whole
     patchWeatherShader(shader);
   };
   const wet = /^Floor_Plate/.test(material.name) && mayBeWet;
-  if (local || wet) material.defines = { ...(material.defines || {}), ...(local ? { WX_LOCAL: '' } : {}), ...(wet ? { WX_WET: '' } : {}) };
-  material.customProgramCacheKey = () => (local ? (wet ? 'wx-local-wet' : 'wx-local') : wet ? 'wx-wet' : 'wx-world');
+  const plate = material.userData.plate || 0;
+  if (local || wet || plate) material.defines = { ...(material.defines || {}), ...(local ? { WX_LOCAL: '' } : {}), ...(wet ? { WX_WET: '' } : {}), ...(plate ? { WX_PLATE: plate } : {}) };
+  const key = (local ? (wet ? 'wx-local-wet' : 'wx-local') : wet ? 'wx-wet' : 'wx-world') + (plate ? '-plate' + plate : '');
+  material.customProgramCacheKey = () => key;
   material.needsUpdate = true;
   return true;
 }

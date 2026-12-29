@@ -99,7 +99,8 @@ export function createPlatform(shell, { files, kits, bridge = false, carrying = 
       if (!clean.has(o.material)) clean.set(o.material, Object.assign(o.material.clone(), { name: 'Room_VC', roughness: 0.6 }));
       o.material = clean.get(o.material);
     });
-    for (const s of [mainGlb.scene, kitGlb.scene]) upgradeMaterials(s);
+    upgradeMaterials(mainGlb.scene, { plates: { quarters: 1, decks: 1, main: 1, upper: 1, rooms: 2 } });
+    upgradeMaterials(kitGlb.scene);
     dry.add(mainGlb.scene);
     if (bridge) for (const o of mainGlb.scene.children) if (o.name.startsWith('bridge_gate')) o.visible = false;
     // the jacket reaches from the deck into the water: seen from above and from below
