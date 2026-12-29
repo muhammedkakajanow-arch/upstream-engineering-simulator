@@ -27,7 +27,7 @@ export const JACKUP_PARTS = ['hull', 'legs', 'feet', 'jacks', 'tanks', 'gap', 'c
 // parts: position, and optionally its own camera (used when a step is about this part).
 const AT_CONES = { pos: [3.7, 5.35, 11.4], target: [4.35, 4.25, 14.95], w: 2.8, h: 3 }, AT_TIPS = { pos: [3.95, 4.62, 13.25], target: [4.35, 4.16, 14.95], w: 2.2, h: 1 };
 const AT_BOWL = { pos: [-19.6, 5.5, 10.4], target: [-20.4, 4.1, 14.2], w: 4.2, h: 2.6 }, AT_CAKE = { pos: [-24.4, 5.4, 19.0], target: [-21.0, 2.7, 15.9], w: 2.8, h: 3.4 };
-const AT_WELL = { pos: [1.7, 9.6, 2.3], target: [-0.4, 8.2, -0.5], w: 2.1, h: 2.4 }, AT_DRIVE = { pos: [-0.3, 9.22, 1.45], target: [0.7, 7.92, 0], w: 1.4, h: 1.6, ride: true };
+const AT_WELL = { pos: [1.7, 9.6, 2.3], target: [-0.4, 8.2, -0.5], w: 2.1, h: 2.4 }, AT_DRIVE = { pos: [2.77, 7.8, 0.75], target: [0.7, 7.92, 0], w: 1.4, h: 1.6, ride: true }; // through the open front of the derrick: nothing of it passes by while the block travels
 const AT_BOARD = { pos: [12.95, 2.0, -7.3], target: [12.95, 1.5, -9.35], w: 1.75, h: 1.3 }, AT_LEVERS = { pos: [13.05, 1.75, -8.1], target: [12.98, 1.25, -9.3], w: 1.05, h: 0.6 };
 // the choke manifold: from the side of the hand choke, from the side of the remote one, and the panel on the drill floor
 const AT_FIRST = (x, w = 1.75) => ({ pos: [x, 4.2, 1.75], target: [x, 1.2, 4.2], w, h: 1.05 }), AT_LAST = (x, w = 1.75) => ({ pos: [x, 3.8, 8.35], target: [x, 1.05, 6.15], w, h: 0.95 });

@@ -4,7 +4,7 @@ import { MODULES } from '../src/ops/index.js';
 import { createTraining, tickTraining, trainingView, act } from '../src/ops/training.js';
 import { OPS_VIEWS, FLOWS, blockHeight, blockY, partOf, BLOCK_LOW, BLOCK_HIGH, CRANE_PARTS, JACKUP_PARTS, SEPARATOR_PARTS, EXPORT_PARTS, SAFETY_PARTS, MUSTER_PARTS } from '../src/scene/opsBinding.js';
 import { EQUIPMENT } from '../src/scene/equipment.js';
-import { controlForPart, labelParts, loopSnapshot, placeTexts, readoutsFor } from '../src/app/training.js';
+import { controlForPart, labelParts, loopSnapshot, placeTexts, readoutsFor, shiftBelow } from '../src/app/training.js';
 import { DESK } from '../src/scene/console.js';
 
 const info = Object.fromEntries(EQUIPMENT.map((id) => [id, JSON.parse(readFileSync(new URL(`../public/assets3d/equipment/${id}.json`, import.meta.url), 'utf8'))]));
@@ -121,9 +121,10 @@ describe('lessons on the machines: screen', () => {
     expect(placeTexts([q(300, 100, 120), q(360, 104, 60)], 800)).toEqual(['left', 'right']);
     expect(placeTexts([q(760, 100, 120)], 800)).toEqual(['left']); // the panel begins at 800
     expect(placeTexts([q(300, 100, 120, { was: 'left' })], 800)).toEqual(['left']); // stays where it was
-    expect(placeTexts([q(300, 100, 120, { was: 'left' })], 800, { l: 0, r: 200, t: 60, b: 220 })).toEqual(['right']); // something lies in front on the left
-    expect(placeTexts([q(190, 100, 175, { focus: true })], 390, { l: 285, r: 380, t: 60, b: 220 })).toEqual(['below']); // narrow screen, a drawing on the right
-    expect(placeTexts([q(190, 100, 175)], 390, { l: 285, r: 380, t: 60, b: 220 })).toEqual(['none']);
+    expect(placeTexts([q(300, 100, 120, { was: 'left' })], 800, [null, { l: 0, r: 200, t: 60, b: 220 }])).toEqual(['right']); // something lies in front on the left
+    expect(placeTexts([q(190, 100, 175, { focus: true })], 390, [null, { l: 285, r: 380, t: 60, b: 220 }])).toEqual(['below']); // narrow screen, a drawing on the right
+    expect(placeTexts([q(330, 100, 170, { focus: true })], 390, [null, { l: 0, r: 200, t: 60, b: 105 }])).toEqual(['below']); expect(shiftBelow(q(330, 100, 170), 390)).toBe(-33); expect(shiftBelow(q(190, 100, 175), 390)).toBe(0); // at the edge it moves inwards
+    expect(placeTexts([q(190, 100, 175)], 390, [null, { l: 285, r: 380, t: 60, b: 220 }])).toEqual(['none']);
     expect(placeTexts([q(300, 100, 40), q(330, 100, 400, { focus: true })], 700)[1]).not.toBe('none'); // the part of the step or touched last keeps its text
   });
   it('gives the site a complete snapshot from the loop of a lesson', () => {

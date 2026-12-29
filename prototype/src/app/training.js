@@ -48,14 +48,15 @@ export function labelParts(v) {
  * or another text; the part of the step and the part touched last keep theirs, and a side that still fits is kept, so
  * that labels do not jump while the camera moves.
  */
-export function placeTexts(items, right, cover = null) {
-  const box = (q, side) => (side === 'below' ? { l: q.x - 4 - q.w / 2, r: q.x + 4 + q.w / 2, t: q.y + 13, b: q.y + 41 } : side === 'left' ? { l: q.x - 18 - q.w, r: q.x - 12, t: q.y - 13, b: q.y + 13 } : { l: q.x + 12, r: q.x + 18 + q.w, t: q.y - 13, b: q.y + 13 });
+export const shiftBelow = (q, right) => Math.min(Math.max(q.x, 8 + q.w / 2), right - 8 - q.w / 2) - q.x; // a text below its dot stays on the screen
+export function placeTexts(items, right, covers = []) {
+  const box = (q, side) => (side === 'below' ? { l: q.x + shiftBelow(q, right) - 4 - q.w / 2, r: q.x + shiftBelow(q, right) + 4 + q.w / 2, t: q.y + 13, b: q.y + 41 } : side === 'left' ? { l: q.x - 18 - q.w, r: q.x - 12, t: q.y - 13, b: q.y + 13 } : { l: q.x + 12, r: q.x + 18 + q.w, t: q.y - 13, b: q.y + 13 });
   const hit = (a, b) => a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t;
   const dots = items.map((q) => ({ l: q.x - 9, r: q.x + 9, t: q.y - 9, b: q.y + 9 }));
   const texts = [], out = items.map(() => 'none');
   items.map((q, i) => i).sort((a, b) => Number(items[b].focus) - Number(items[a].focus)).forEach((i) => {
     const q = items[i];
-    const inside = (r) => r.l >= 4 && r.r <= right - 4 && !(cover && hit(r, cover)); // cover: something that lies in front of the picture
+    const inside = (r) => r.l >= 4 && r.r <= right - 4 && !covers.some((c) => c && hit(r, c)); // covers: what lies in front of the picture
     const order = [...(q.was === 'left' ? ['left', 'right'] : ['right', 'left']), ...(q.focus ? ['below'] : [])];
     const fits = order.filter((s) => inside(box(q, s)));
     const side = fits.find((s) => { const r = box(q, s); return !texts.some((x) => hit(r, x)) && !dots.some((d, k) => k !== i && hit(r, d)); }) || (q.focus ? fits[0] || 'right' : 'none');
@@ -238,8 +239,8 @@ export function createTrainingUi({ scene, syncButtons, show, hide, hud, toast, a
     drawActions(v);
     if (stepNew) {
       $('sheetBody').scrollTop = 0;
+      layout(); // first how much of the screen is free, then how far away the camera has to be
       if (v.step) look(v.step.part, 1.4, v.step.of);
-      layout();
     }
     tell(v);
   }
@@ -378,6 +379,7 @@ export function createTrainingUi({ scene, syncButtons, show, hide, hud, toast, a
     if (R.side) R.side.el.hidden = Boolean(R.foot && width <= 700 && hands.spot && hands.spot.clear);
     const cover = R.side && !R.side.el.hidden ? R.side.place((text && text.r > edge - 170 ? text.b + 2 : top) + 4, bottom - 8, OPS_VIEWS[v.module].sideRight || (R.foot && hands.left) ? edge : null) : R.foot ? boxOf('handBar') : null;
     const under = (x, y) => [cover, text].some((q) => q && x > q.l - 10 && x < q.r + 10 && y > q.t - 10 && y < q.b + 10);
+    box.hidden = false; // before the texts are measured: a hidden one has no width
     const items = ids.map((x, i) => {
       const [id, c] = x, p = R.out[i];
       let el = R.labels.get(id);
@@ -394,18 +396,18 @@ export function createTrainingUi({ scene, syncButtons, show, hide, hud, toast, a
       el.style.visibility = off ? 'hidden' : '';
       return { id, c, el, x: px, y: py, off };
     }).filter((q) => !q.off);
-    const sides = placeTexts(items.map((q) => ({ x: q.x, y: q.y, w: q.el.w, focus: q.id === focus || q.id === R.touched, was: q.el.side })), right, cover);
+    const sides = placeTexts(items.map((q) => ({ x: q.x, y: q.y, w: q.el.w, focus: q.id === focus || q.id === R.touched, was: q.el.side })), right, [cover, talk]);
     items.forEach((q, i) => {
       const { el } = q;
       el.side = sides[i];
       el.classList.toggle('bare', sides[i] === 'none');
       el.classList.toggle('left', sides[i] === 'left');
       el.classList.toggle('below', sides[i] === 'below');
+      el.style.setProperty('--shift', sides[i] === 'below' ? shiftBelow({ x: q.x, w: el.w }, right).toFixed(1) + 'px' : '0px');
       el.classList.toggle('focus', q.id === focus);
       el.classList.toggle('works', R.foot || Boolean(q.c));
       el.style.transform = `translate(${q.x.toFixed(1)}px,${q.y.toFixed(1)}px)`;
     });
-    box.hidden = false;
   }
   function partText(v, id, c) {
     if (R.foot) return c.text;

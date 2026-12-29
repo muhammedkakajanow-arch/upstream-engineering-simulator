@@ -401,9 +401,10 @@ def pipe_panel():
     return a, {'az': -PI / 2, 'el': 0.75, 'dist': 1.05}, {}, {}
 
 
-def board(a, c, n, w, h, flat=False):
+def board(a, c, n, w, h, flat=False, face=RUBBER):
     """Sloping panel for somebody who stands in front of it: c = its middle, n = out of it, w and h across and along
-    it. Places on it are counted from the middle: u to the right hand, v upwards. flat: only a plate on something else."""
+    it. Places on it are counted from the middle: u to the right hand, v upwards. flat: only a plate on something else. face: grey is easier to see
+    in the shade than black."""
     C, N = Vector(c), Vector(n).normalized()
     T = (Y - N * Y.dot(N)).normalized()
     R = T.cross(N)
@@ -414,7 +415,7 @@ def board(a, c, n, w, h, flat=False):
     if not flat:
         block(a, GREY, on(0, 0, -0.045), (w, h, 0.09), 0.010, 2, 0.12, xd=R, yd=T)
         block(a, GREY, on(0, h / 2 + 0.012, 0.0), (w + 0.03, 0.010, 0.14), 0.0, xd=R, yd=T)  # small roof
-    block(a, RUBBER, on(0, 0, 0.0015), (w - 0.03, h - 0.03, 0.003), 0.0, xd=R, yd=T)
+    block(a, face, on(0, 0, 0.0015), (w - 0.03, h - 0.03, 0.003), 0.0, xd=R, yd=T)
     for s in (-1, 1):
         for q in (-1, 1):
             bar(a, STEEL, on(s * (w / 2 - 0.03), q * (h / 2 - 0.03), 0.003), on(s * (w / 2 - 0.03), q * (h / 2 - 0.03), 0.006), 0.006, seg=6)
@@ -1049,13 +1050,13 @@ def muster_board():
     until somebody is there, then green; buttons for the drill alarm, for counting heads and for calling names; a switch
     with the three reports and the radio for them."""
     a = Equip(origin=(20.35, 0.0, 14.30), floor=0.0)
-    b = board(a, (0.0, 1.42, 0.0), (0, 0.10, -1), 1.12, 0.70)
+    b = board(a, (0.0, 1.42, 0.0), (0, 0.10, -1), 1.12, 0.70, face=GREY)
     man = [(0.012 * math.cos(k * PI / 4), 0.030 + 0.012 * math.sin(k * PI / 4)) for k in range(8)]
     coat = [(-0.017, -0.026), (0.017, -0.026), (0.021, 0.004), (0.013, 0.014), (-0.013, 0.014), (-0.021, 0.004)]
 
-    def person(u, v, s=1.0, mat=WHITE):
-        b.mark(man, u, v, s, mat)
-        b.mark(coat, u, v, s, mat)
+    def person(u, v, s=1.0):
+        b.mark(man, u, v, s)
+        b.mark(coat, u, v, s)
 
     # --- tags: they turn over on their rods
     OUT_, W, H = 0.056, 0.150, 0.092

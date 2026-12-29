@@ -26,7 +26,7 @@ const BOARDING = { pos: [29.5, 5.8, 10.4], target: [23.2, 2.7, 14.0], w: 4.6, h:
 const WATER = { pos: [36, 7.0, 25.5], target: [22.2, 3.6, 16.4], w: 11, h: 7, ride: true };
 export const VIEWS = {
   people: { pos: [25.9, 5.2, 4.6], target: [21.7, 1.0, 11.6], w: 6.0, h: 3.2 }, board: BOARD, radio: BOARD,
-  gripe1: { pos: [29.0, 2.95, 17.3], target: [24.7, 2.5, 14.8], w: 2.4, h: 3.0 }, gripe2: { pos: [15.0, 2.95, 17.3], target: [19.3, 2.5, 14.8], w: 2.4, h: 3.0 },
+  gripe1: { pos: [28.12, 4.19, 9.34], target: [24.7, 2.15, 14.6], w: 3, h: 3.8 }, gripe2: { pos: [22.72, 4.19, 9.34], target: [19.3, 2.15, 14.6], w: 3, h: 3.8 },
   brake: { pos: [22.7, 2.6, 11.2], target: [22.4, 1.05, 14.0], w: 2.4, h: 1.4 }, winch: { pos: [22.7, 2.6, 11.2], target: [22.4, 1.05, 14.0], w: 2.4, h: 1.4 },
   boat: WATER, ropes: WATER, hooks: { pos: [30, 8.4, 23.4], target: [23.2, 5.2, 16.8], w: 7, h: 3.4, ride: true },
   hatch: { pos: [22.6, 5.1, 11.6], target: [22.75, 4.5, 15.6], w: 3.0, h: 2.2, ride: true }, engine: { pos: [13.2, 5.8, 21.6], target: [18.6, 3.7, 16.8], w: 4.2, h: 2.6, ride: true },
