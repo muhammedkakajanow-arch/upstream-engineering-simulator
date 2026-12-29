@@ -15,7 +15,7 @@
 // crewAt, areas (ids of boxes people stand in), equipment, ops, showFlow, pumpRun, ...
 // The scene only VISUALISES the simulation snapshot; it never computes engineering values.
 import * as THREE from 'three';
-import { applyWeathering, createWeatherTexture, markFaces } from './weathering.js';
+import { applyWeathering, createWeatherTexture, plateParts } from './weathering.js';
 import { applyWorldFx, clearPools, daylightHere, fxUniforms, setLampSlots, setSea, setSelection, stepDaylight, updateLamps, useDaylight } from './worldFx.js';
 import { daylightTexture, eyesAt, readDaylight } from './daylight.js';
 import { TIMES, mixTime } from './timeOfDay.js';
@@ -168,15 +168,8 @@ export function createScene(canvas) {
   const lineMats = {}; // materials of the pipes that light up while something flows
   // wet: the drill floor around the well; plates: { part of the model: 1 steel structure with welds, 2 panels in rooms only } (1h.9c)
   function upgradeMaterials(root, { moving = false, wet = !moving, plates = null } = {}) {
-    const seen = new Set(), plated = new Map();
-    if (plates && weatherMap && tier.daylight) root.traverse((o) => {
-      const kind = o.isMesh && plates[o.name.split('__')[0]];
-      if (!kind || !/^(Paint_VC|Site_VC|Room_VC|Paint_White)$/.test(o.material.name)) return;
-      const key = kind + o.material.uuid;
-      if (!plated.has(key)) { const m = o.material.clone(); m.userData = { ...m.userData, plate: kind }; plated.set(key, m); }
-      o.material = plated.get(key);
-      markFaces(o.geometry);
-    });
+    const seen = new Set();
+    if (plates && weatherMap && tier.daylight) plateParts(root, plates);
     root.traverse((o) => {
       if (!o.isMesh) return;
       o.castShadow = true;

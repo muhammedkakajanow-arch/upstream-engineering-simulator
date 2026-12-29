@@ -1578,3 +1578,46 @@ Not checked: a real phone (speed, memory, heat, and how the light looks on its s
 | Pictures | day, sunset and night, near and far, before and after |
 
 Not checked: a real phone (speed, memory, heat). If the sea is slow there, the new part can be kept for *high* alone by changing one number.
+
+## 31. 1h.9c — surfaces near the eye
+
+**What was there.** Pictures from the height of the eyes were taken on land and at sea. Ground, drill floor, mud tanks, pumps and containers were good. The big smooth walls were not: quarters, the house of the vessel, the driller's cabin, the control room and the switch room looked like stained concrete and not like painted steel. On columns the stains stood opposite each other like in a mirror.
+
+**What it is now**
+
+| Part | What one sees |
+|---|---|
+| Hulls, quarters, decks, fire walls at sea | shell plates with weld seams, each plate a slightly different shade, drawn in a little between the frames behind it; glossier paint with fewer stains; rust begins at the seams |
+| Rooms | clean walls with panel joints, ceiling tiles; on land the driller's cabin, at sea the control room, the switch room and others |
+| Columns and pipes | the pattern no longer meets itself in a mirror line |
+| Rust and dirt | keep their own colour on dark paint; before they were nearly black on a dark hull |
+
+**How it works**
+
+- `src/scene/weathering.js`: joints and plates are drawn by the shader (`WX_PLATE`), without a new picture and without new triangles.
+- `markFaces()` stores with each corner how big the flat face around it is, one byte. So seams appear on walls and never on handrails or small parts.
+- Whoever loads a model names the parts that get plates (`upgradeMaterials(…, { plates })`): 1 for steel structures, 2 for rooms only.
+- Whether a point is in a room comes from the light files of 1h.9a.
+- Qualities *high* and *medium*. *Low*, *minimal* and the add-on look as before.
+
+**Limits**
+
+- Size and place of plates, seams and panels are chosen for the eye. They follow no drawing and no rule of a classification society. ILLUSTRATIVE (Class C).
+- Containers, cabins of the camp and small houses keep their old walls, which are corrugated.
+
+**Cost.** Web build 52.10 MB as before, no new file, no new picture. Triangles unchanged, no new draw calls in the pictures measured. One byte for each corner of the plated parts. The shader has more to do: with software graphics one picture at sea took 4 to 16 percent longer, on land 4 to 9 percent. A first version took 20 to 37 percent longer and was rewritten. These numbers only compare the versions; they are not the speed of a phone.
+
+![Before and after: driller's cabin, control room, quarters, vessel](modern-1h/1h9c-surfaces.jpg)
+
+**Checked.** By programs with software graphics, not on a phone.
+
+| Check | Result |
+|---|---|
+| `npm test` | 2387 passed in 72 files; new: seams only on big faces, plates only where a part asks for them, parts that are joined later stay alike |
+| In a browser | sea on *low*, *medium* and *high*; both environments, exploring, start, doors, bridge, vessel, under water, placing the jack-up; mud tanks by hand and the whole geology on *medium*: all passed |
+| Add-on (the game) | 173 tests passed, its third chapter played through in a browser; nothing of it is in the normal build |
+| Pictures | land and sea, near and far, before and after |
+
+Found on the way and mended: on land the white parts of the simple machines could not be joined any more, because only some of them had the new mark. Nothing looked wrong, but there were more draw calls and an error in the log. A test now watches this.
+
+Not checked: a real phone (speed, memory, heat).

@@ -106,7 +106,7 @@ const FRAG_COLOR = `
   vec3 wxAn = abs(wxNn);
   #ifdef FX_INDOOR
     // on round parts the two views of the pattern meet in a crooked line and not in a mirror image (1h.9c)
-    vec2 wxUv = wxAn.y > max(wxAn.x, wxAn.z) ? vWxPos.xz : (wxAn.x + 0.13 * sin(vWxPos.y * 5.3 + sin(vWxPos.y * 13.7)) > wxAn.z ? vWxPos.zy + vec2(3.7, 1.9) : vWxPos.xy);
+    vec2 wxUv = wxAn.y > max(wxAn.x, wxAn.z) ? vWxPos.xz : (wxAn.x + 0.5 * abs(fract(vWxPos.y * 0.83) - 0.5) + 0.3 * abs(fract(vWxPos.y * 2.9) - 0.5) - 0.2 > wxAn.z ? vWxPos.zy + vec2(3.7, 1.9) : vWxPos.xy);
   #else
     vec2 wxUv = wxAn.y > max(wxAn.x, wxAn.z) ? vWxPos.xz : (wxAn.x > wxAn.z ? vWxPos.zy : vWxPos.xy);
   #endif
@@ -131,9 +131,10 @@ const FRAG_COLOR = `
     vec2 wxTo = (0.5 - abs(fract(wxCell) - 0.5)) * wxGrid; // meters to the next joint
     float wxGap = min(wxTo.x, wxTo.y);
     float wxJoint = (1.0 - smoothstep(wxHalf, wxHalf + 0.004 + wxPx, wxGap)) * min(1.0, 2.5 * wxHalf / (wxHalf + wxPx)) * wxBig;
-    float wxTone = (fract(sin(dot(floor(wxCell), vec2(12.99, 78.23))) * 43758.5) - 0.5) * wxBig; // no two plates have the same shade
+    vec2 wxNo = floor(wxCell);
+    float wxTone = (fract(dot(wxNo * wxNo, vec2(0.3713, 0.6177)) + dot(wxNo, vec2(0.6180, 0.2749))) - 0.5) * wxBig; // no two plates have the same shade
     #if WX_PLATE == 1
-      wxR0 += 0.055 * exp(-9.0 * wxGap) * wxBig; // rust begins at the welds
+      wxR0 += 0.055 * max(0.0, 1.0 - 4.0 * wxGap) * wxBig; // rust begins at the welds
     #endif
   #endif
   float wxRust = smoothstep(0.715, 0.755, wxR0) * wxSet.x;
@@ -148,12 +149,13 @@ const FRAG_COLOR = `
     wxStreak *= 1.0 - 0.6 * wxBig; // the paint of a hull or a house is kept
   #endif
   float wxDust = max(wxNn.y, 0.0) * smoothstep(0.32, 0.78, wxA.b * 0.6 + wxF.g * 0.5) * wxSet.y * 0.5;
+  float wxLum = dot(diffuseColor.rgb, vec3(0.30, 0.59, 0.11));
   #ifdef FX_INDOOR
-    float wxShade = 0.45 + 0.55 * smoothstep(0.0, 0.12, dot(diffuseColor.rgb, vec3(0.30, 0.59, 0.11))); // dark corners are baked into the colours of the models
+    float wxShade = 0.45 + 0.55 * smoothstep(0.0, 0.12, wxLum); // dark corners are baked into the colours of the models
   #else
     const float wxShade = 1.0;
   #endif
-  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.30, 0.59, 0.11))), 0.05 + 0.13 * wxA.b * wxSet.y);
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(wxLum), 0.05 + 0.13 * wxA.b * wxSet.y);
   float wxVary = 1.0;
   #ifdef FX_INDOOR
     wxVary -= 0.75 * FX_INDOOR;
@@ -217,9 +219,9 @@ const FRAG_NORMAL = `
   #if defined(WX_PLATE) && WX_PLATE == 1
   {
     // between two frames, 0.7 m apart, the plate is drawn in a little, more in some bays than in others; not on floors
-    float wxBay = (wxAn.x > wxAn.z ? vWxPos.z : vWxPos.x) / 0.7;
-    float wxDent = sin(6.2832 * wxBay) * (0.35 + 0.65 * fract(sin(floor(wxBay) * 91.7 + floor(wxCell.y) * 17.3) * 4375.5)) * sin(3.1416 * fract(wxCell.y));
-    vec3 wxSide = cross((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz, normal); // along the wall
+    float wxBay = wxAt.x / 0.7, wxB0 = floor(wxBay), wxB1 = 2.0 * (wxBay - wxB0) - 1.0, wxRow = wxCell.y - wxNo.y; // wxB1: -1 to 1 across a bay
+    float wxDent = -2.6 * wxB1 * (1.0 - wxB1 * wxB1) * (0.35 + 0.65 * fract(wxB0 * (0.618 + 0.137 * wxNo.y))) * 4.0 * wxRow * (1.0 - wxRow);
+    vec3 wxSide = cross(viewMatrix[1].xyz, normal); // along the wall
     normal = normalize(normal + wxSide * (0.062 * wxDent * wxBig * (1.0 - wxAn.y) * (1.0 - smoothstep(0.08, 0.3, wxPx))));
   }
   #endif
@@ -247,6 +249,22 @@ export function markFaces(geometry) {
   }
   geometry.setAttribute('wxFace', new THREE.BufferAttribute(out, 1, true));
   return geometry;
+}
+
+/**
+ * Gives the named parts of a model a material of their own that draws plates (1) or, in rooms, panels (2).
+ * plates: { 'quarters': 1 }; `far` stands for all parts far_…, because parts that are joined later (./farParts.js) must be alike.
+ */
+export function plateParts(root, plates) {
+  const made = new Map();
+  root.traverse((o) => {
+    const part = o.isMesh && o.name.split('__')[0], kind = part && (plates[part] || plates[part.split('_')[0]]);
+    if (!kind || !/^(Paint_VC|Site_VC|Room_VC|Paint_White)$/.test(o.material.name)) return;
+    const key = kind + o.material.uuid;
+    if (!made.has(key)) { const m = o.material.clone(); m.userData = { ...m.userData, plate: kind }; made.set(key, m); }
+    o.material = made.get(key);
+    markFaces(o.geometry);
+  });
 }
 
 /** Add the weathering code to a MeshStandardMaterial shader (exported for tests). */

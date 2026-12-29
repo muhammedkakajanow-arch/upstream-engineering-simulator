@@ -1,7 +1,9 @@
 import { t } from '../src/i18n/i18n.js';
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
-import { generateWeatherData, markFaces, weatherRuleFor, patchWeatherShader, applyWeathering } from '../src/scene/weathering.js';
+import { readFileSync } from 'node:fs';
+import { joinFarParts } from '../src/scene/farParts.js';
+import { generateWeatherData, markFaces, plateParts, weatherRuleFor, patchWeatherShader, applyWeathering } from '../src/scene/weathering.js';
 import { STAINS, STRIPES, PLATES, atlasLayout, buildPlateGeometry } from '../src/scene/markings.js';
 import { QUALITY_TIERS } from '../src/core/quality.js';
 
@@ -75,6 +77,19 @@ describe('material weathering (ROADMAP 1b.2)', () => {
     expect(make('Paint_VC', 1)[1].defines.WX_PLATE).toBe(1);
     expect(make('Room_VC', 0)[0]).toBe(false); // clean rooms stay clean
     expect(make('Room_VC', 2)[0]).toBe(true);
+  });
+
+  it('parts that are joined later stay alike, or they could not be joined', () => {
+    const white = new THREE.MeshStandardMaterial({ name: 'Paint_White' }), root = new THREE.Group();
+    for (const n of ['static', 'far_pump1', 'cover_switch_house']) { const m = new THREE.Mesh(new THREE.BoxGeometry(3, 3, 3), white); m.name = n + '__Paint_White'; root.add(m); }
+    plateParts(root, { static: 2, far: 2, cover: 2 });
+    expect(new Set(root.children.map((o) => o.material)).size).toBe(1);
+    expect(root.children[0].material).not.toBe(white);
+    joinFarParts(root);
+    expect(root.children.map((o) => o.name)).toEqual(['joined__Paint_White']);
+    // every part of a loader that is joined later is named
+    const parts = readFileSync(new URL('../src/scene/rig.js', import.meta.url), 'utf8').match(/plates: \{([^}]*)\}/)[1];
+    for (const n of ['static', 'far', 'cover']) expect(parts).toContain(n + ': 2');
   });
 
   it('wear lies on top of the colours of a model where the light is worked out, and stays as it was elsewhere', () => {
