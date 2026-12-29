@@ -1518,11 +1518,19 @@ Not checked: a real phone (speed, memory, heat), and whether somebody who works 
 - Things that move throw no shade into these numbers. Their sun shadow is as before.
 - A door that opens does not let more light into a room.
 
-**Cost.** @@COST@@
+**Cost.** web build 51.62 → 52.09 MB: three light files of 71 kB (land), 246 kB (jack-up with wellhead platform) and 134 kB (production platform); only those of the chosen environment are loaded. Draw calls and triangles are the same as before. The graphics card reads one more small picture for every pixel and holds up to about 3.7 MB more. What that means for the speed on a phone is not measured.
 
-![Before and after at sea: control room, pump room in the hull, cabin of the driller](modern-1h/1h9a-sea.jpg)
-![Before and after on land: under the drill floor, workshop, switch house](modern-1h/1h9a-land.jpg)
+![Before and after at sea: switch room of the platform, pump room in the hull, control room](modern-1h/1h9a-sea.jpg)
+![Before and after on land: under the drill floor, switch house](modern-1h/1h9a-land.jpg)
 
 **Checked.** By programs with software graphics, not on a phone.
 
-@@CHECKS@@
+| Check | Result |
+|---|---|
+| `npm test` | 2380 passed in 72 files, 11 of them new: every light file belongs to the models as they are now, open air is bright, places under decks are darker, rooms are rooms and have lamps |
+| Qualities | the offshore world opened on *medium* and *high*: loaded, no errors; the browser checks below run on *minimal*, which does not use the new light |
+| Everything in a browser | doors 89 and on the platform 30, crew 80, training on phone and desktop 72 each, geology 49, exploring 46, driller's desk 41, both environments 33 each on phone and desktop, hopper 31 and 30, languages 28, tanks 27, choke manifold 27, export pumps by hand 29, alarm panel 24, hands on the pump 23, electric power 22, solids control 22, helideck 22, muster 21, start 20, preventers 19, separator 19, shaker 12; ladders, traffic, carrying and the parts at sea too; 44 runs, all passed |
+| Add-on (the game) | 173 tests passed, its third chapter played through in a browser (30 and 36 checks); nothing of it is in the normal build |
+| Pictures | rooms, hull, decks, drill floor and overview by day and by night, before and after, looked at one by one |
+
+Not checked: a real phone (speed, memory, heat, and how the light looks on its screen).
