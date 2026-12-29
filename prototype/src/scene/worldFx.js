@@ -215,6 +215,8 @@ const FRAG_DAYLIGHT_READ = `
   float fxIndoor = smoothstep(0.35, 0.65, fxS.a) * fxK;
   #define FX_INDOOR fxIndoor
 `;
+// how much sky is above a place at sea, for the wet decks (./weathering.js); inserted later, so it needs its own read order
+const FRAG_OPEN_AIR = '#define FX_OPEN_AIR smoothstep(0.45, 0.8, mix(1.0, fxS.r, fxK))\n';
 const FRAG_DAYLIGHT = `
   if (fxK > 0.0) {
     float fxV = mix(1.0, 0.24 + 0.76 * mix(fxS.g, fxS.r, max(fxUp.y, 0.0)), fxK);
@@ -258,6 +260,7 @@ export function patchWorldFxShader(shader, { growth = true, ship = false } = {})
   f = after(f, 'emissivemap_fragment', FRAG_SELECT);
   f = after(f, 'lights_fragment_end', (daylight ? FRAG_DAYLIGHT : '') + (ship ? FRAG_SHIP : '') + (other ? FRAG_OTHER : '') + FRAG_POOL);
   if (daylight) f = after(after(f, 'clipping_planes_fragment', FRAG_DAYLIGHT_READ), 'common', 'uniform mediump sampler3D fxSky;\nuniform vec3 fxSkyMin;\nuniform vec3 fxSkyInv;\nuniform float fxSkyAmt;\nuniform vec3 fxRoom;');
+  if (daylight && other) f = after(f, 'clipping_planes_fragment', FRAG_OPEN_AIR);
   if (ship) f = after(f, 'common', 'uniform vec4 fxShip;');
   if (other) f = after(f, 'common', 'uniform vec4 fxOther;');
   if (sea) {

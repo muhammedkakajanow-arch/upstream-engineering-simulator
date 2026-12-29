@@ -130,6 +130,12 @@ uniform float uStands;
 const vec3 standAt[STANDS] = vec3[STANDS](${stands.map((s) => v3(s.at)).join(', ')});
 const vec3 standHalf[STANDS] = vec3[STANDS](${stands.map((s) => v3(s.half)).join(', ')});
 const vec4 standLook[STANDS] = vec4[STANDS](${stands.map((s) => `vec4(${s.look.map((v) => v.toFixed(3)).join(', ')})`).join(', ')});
+// the nearest box on the way of a mirrored ray; the edges are soft, the more so the farther away it is
+void mirrored(vec3 o, vec3 d, vec3 c, vec3 s, vec4 look, inout float n, inout vec4 got) {
+  vec3 a = (c - s - o) / d, b = (c + s - o) / d, lo = min(a, b), hi = max(a, b);
+  float t = max(max(lo.x, lo.y), max(lo.z, 0.0)), e = min(min(hi.x, hi.y), hi.z);
+  if (e > t && t < n) { n = t; got = vec4(look.rgb, look.a * smoothstep(0.0, 0.8 + 0.12 * t, e - t)); }
+}
 #endif
 void main() {
   vec3 toEye = cameraPosition - vPos; float dist = length(toEye); vec3 V = toEye / dist;
@@ -193,7 +199,7 @@ void main() {
     float F = 0.02 + 0.98 * pow(1.0 - nv, 5.0) * mix(1.0, 0.62, smoothstep(60.0, 900.0, dist));
     vec3 R = reflect(-V, N); R.y = abs(R.y) + 0.02 + 0.07 * far; R = normalize(R); // far out one sees the sides of the waves that face the eye
     vec3 mirror = skyColor(R);
-    #if MIRROR
+    #if MIRROR && STANDS == 0
     if (gap < 70.0) { // the vessel in the water: hull, house and bridge as plain boxes, broken up by the ripples
       vec3 o = vec3(q.x, 0.0, q.y), d = vec3(aboard(R.xz), R.y).xzy;
       float hull = meets(o, d, vec3(-1.0, 1.4, 0.0), vec3(33.0, 1.4, 8.0)), house = min(meets(o, d, vec3(22.0, 7.5, 0.0), vec3(10.0, 5.0, 7.0)), meets(o, d, vec3(19.7, 14.0, 0.0), vec3(5.7, 3.0, 5.9)));
@@ -205,12 +211,18 @@ void main() {
     #if STANDS > 0
     if (uStands > 0.0 && dist < 700.0) {
       float n = 1.0e4; vec4 look = vec4(0.0);
-      for (int i = 0; i < STANDS; i++) {
-        vec3 a = (standAt[i] - standHalf[i] - vPos) / R, b = (standAt[i] + standHalf[i] - vPos) / R, lo = min(a, b), hi = max(a, b);
-        float t = max(max(lo.x, lo.y), lo.z);
-        if (t > 0.0 && t < n && min(min(hi.x, hi.y), hi.z) > t) { n = t; look = standLook[i]; }
-      }
+      for (int i = 0; i < STANDS; i++) mirrored(vPos, R, standAt[i], standHalf[i], standLook[i], n, look);
       mirror = mix(mirror, look.rgb * uLight + uHullLight * look.rgb * 0.25, look.a * uStands * (1.0 - smoothstep(30.0, 150.0, n)));
+    }
+    if (gap < 90.0) { // the vessel: hull, bow and house
+      vec3 o = vec3(q.x, 0.0, q.y), d = vec3(aboard(R.xz), R.y).xzy;
+      float n = 1.0e4; vec4 look = vec4(0.0);
+      const vec4 dark = vec4(0.012, 0.031, 0.045, 0.85), white = vec4(0.39, 0.40, 0.375, 0.85);
+      mirrored(o, d, vec3(-1.0, 1.4, 0.0), vec3(33.0, 1.4, 8.0), dark, n, look);
+      mirrored(o, d, vec3(22.0, 4.2, 0.0), vec3(12.0, 1.5, 7.2), dark, n, look);
+      mirrored(o, d, vec3(22.0, 7.5, 0.0), vec3(10.0, 5.0, 7.0), white, n, look);
+      mirrored(o, d, vec3(19.7, 14.0, 0.0), vec3(5.7, 3.0, 5.9), white, n, look);
+      mirror = mix(mirror, look.rgb * uLight + uHullLight * vec3(0.10, 0.085, 0.06), look.a);
     }
     #endif
     float low = smoothstep(80.0, 700.0, dist);
