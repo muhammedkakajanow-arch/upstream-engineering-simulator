@@ -104,7 +104,7 @@ export const PLATFORM_HOTSPOTS = bindCatalogue([
   pf('hs-pf-control', 'control', 'processdeck', 1, at(8, 10, -3.8), box(6.9, 7, -13.4, 13.2, 10.4, -4.4), ['hs-pf-well-panel', 'hs-pf-separators', 'hs-pf-switch-room']),
   pf('hs-pf-generators', 'power', 'processdeck', 1, at(9.7, 10.6, 5.4), box(6.6, 7, 2, 12.8, 13.9, 8.8), ['hs-pf-switch-room']),
   // upper deck
-  pf('hs-pf-coolers', 'process', 'topdeck', 2, at(-8.2, 19, -8), box(-14.5, 14, -12.3, -2, 18.4, -3.7), ['hs-pf-compressors', 'hs-pf-gas-drying']),
+  pf('hs-pf-coolers', 'process', 'topdeck', 2, at(-8.2, 19, -8), box(-14.5, 14, -12.3, -2, 18.7, -3.7), ['hs-pf-compressors', 'hs-pf-gas-drying']),
   pf('hs-pf-gas-drying', 'process', 'topdeck', 1, at(-21.2, 24.6, -8.2), box(-22.1, 14, -9.1, -20.3, 23.8, -7.3), ['hs-pf-coolers', 'hs-pf-pipeline']),
   pf('hs-pf-flare', 'process', 'topdeck', 1, at(-44, 30, 0), box(-55, 14, -2, -18, 36, 6), ['hs-pf-flare-drum']),
   pf('hs-pf-flare-drum', 'process', 'topdeck', 2, at(-21.5, 17.2, 6.2), box(-24.6, 14, 5.2, -18.4, 16.5, 7.2), ['hs-pf-flare', 'hs-pf-separators']),

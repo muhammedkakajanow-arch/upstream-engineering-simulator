@@ -5574,6 +5574,484 @@
    }
   }
  },
+ "compressor": {
+  "title": "Gas compressor",
+  "purpose": "Give the machine oil, bring it up to speed, load it with gas, keep the flow from swinging, and find out why it has stopped.",
+  "note": "Training model (Class C): all readings are shares of the usual one, and everything goes much faster than on a platform. On a real machine a controller works the line back by itself. It shows no real pressures, no limits and no approved procedure.",
+  "parts": {
+   "scrubber": {
+    "name": "Scrubber",
+    "text": "The gas slows down in this vessel, and the drops it carries fall to the bottom. Only gas goes on to the machine."
+   },
+   "level": {
+    "name": "Level glass",
+    "text": "Shows how much liquid stands at the bottom of the scrubber."
+   },
+   "drain": {
+    "name": "Drain",
+    "text": "Lets the liquid out. One valve does it by itself, the second one beside it is for the hand."
+   },
+   "inlet": {
+    "name": "Inlet valve",
+    "text": "The way for the gas from the scrubber into the machine."
+   },
+   "motor": {
+    "name": "Motor and gear box",
+    "text": "The motor turns a big wheel, the gear box makes many quick turns out of it."
+   },
+   "casing": {
+    "name": "Compressor",
+    "text": "Wheels with blades throw the gas outwards, one behind the other. Each of them presses it together a little more."
+   },
+   "oil": {
+    "name": "Oil pump",
+    "text": "Presses oil between the shaft and its bearings, so that the shaft swims and touches nothing."
+   },
+   "oil_gauge": {
+    "name": "Oil pressure",
+    "text": "Tells whether the bearings get oil. Without it the machine must not turn."
+   },
+   "heat_gauge": {
+    "name": "Bearing temperature",
+    "text": "A worn bearing gets warm long before it breaks."
+   },
+   "shake_gauge": {
+    "name": "Vibration",
+    "text": "Shows how strongly the shaft shakes. On its way up to speed it shakes more for a moment."
+   },
+   "in_gauge": {
+    "name": "Inlet pressure",
+    "text": "Shows how the gas arrives."
+   },
+   "out_gauge": {
+    "name": "Outlet pressure",
+    "text": "Shows how the gas leaves. The difference to the inlet is the work of the machine."
+   },
+   "flow_gauge": {
+    "name": "Flow",
+    "text": "Shows how much gas goes through the machine. When it gets too small, the needle begins to swing."
+   },
+   "back": {
+    "name": "Line back",
+    "text": "Leads gas from the outlet to the inlet once more. So the machine has enough to do even when little gas arrives."
+   },
+   "check": {
+    "name": "Check valve",
+    "text": "Lets the gas out and never back in. When the machine stops, it falls shut."
+   },
+   "outlet": {
+    "name": "Outlet valve",
+    "text": "The way on for the pressed gas. It is opened when the machine is up to speed."
+   },
+   "cooler": {
+    "name": "Cooler",
+    "text": "Pressed gas is hot. Fans on top draw sea air past the tubes in which it flows."
+   },
+   "gas_gauge": {
+    "name": "Gas temperature",
+    "text": "Shows how warm the gas is behind the cooler."
+   },
+   "tiles": {
+    "name": "Alarm panel",
+    "text": "A new lamp flashes until somebody has seen it. The one that came first has a mark, and it tells the reason."
+   }
+  },
+  "names": {
+   "pump": "Oil pump",
+   "run": "Compressor",
+   "fan": "Second fan",
+   "inlet": "Inlet",
+   "outlet": "Outlet",
+   "drain": "Hand drain",
+   "back": "Line back",
+   "ack": "Alarms",
+   "reset": "Protection"
+  },
+  "controls": {
+   "oilOn": "Start",
+   "oilOff": "Stop",
+   "openInlet": "Open",
+   "shutInlet": "Shut",
+   "openOutlet": "Open",
+   "shutOutlet": "Shut",
+   "backMore": "Line back: more",
+   "backLess": "Line back: less",
+   "start": "Start",
+   "stop": "Stop",
+   "fanOn": "Start",
+   "fanOff": "Stop",
+   "openDrain": "Open",
+   "shutDrain": "Shut",
+   "ack": "Seen",
+   "reset": "Release"
+  },
+  "readouts": {
+   "state": {
+    "name": "Compressor"
+   },
+   "first": {
+    "name": "First alarm"
+   },
+   "flow": {
+    "name": "Flow through it",
+    "unit": "%"
+   },
+   "sent": {
+    "name": "Sent on",
+    "unit": "%"
+   },
+   "flared": {
+    "name": "To the flare",
+    "unit": "%"
+   },
+   "in": {
+    "name": "Inlet pressure",
+    "unit": "%"
+   },
+   "out": {
+    "name": "Outlet pressure",
+    "unit": "%"
+   },
+   "gas": {
+    "name": "Gas behind the cooler",
+    "unit": "%"
+   },
+   "heat": {
+    "name": "Bearing",
+    "unit": "%"
+   },
+   "shake": {
+    "name": "Vibration",
+    "unit": "%"
+   },
+   "oil": {
+    "name": "Oil pressure",
+    "unit": "%"
+   },
+   "level": {
+    "name": "Level in the scrubber",
+    "unit": "%"
+   }
+  },
+  "states": {
+   "flashes": {
+    "on": "a lamp flashes",
+    "off": "nothing new"
+   },
+   "holds": {
+    "on": "holds the machine",
+    "off": "ready"
+   },
+   "runs": {
+    "on": "running",
+    "off": "stands"
+   },
+   "valve": {
+    "on": "open",
+    "off": "shut"
+   },
+   "back": {
+    "0": "shut",
+    "1": "a little",
+    "2": "half open",
+    "3": "open"
+   },
+   "state": {
+    "stands": "stands",
+    "runsUp": "gains speed",
+    "around": "gas goes round",
+    "sends": "sends gas on",
+    "swings": "flow swings",
+    "runsDown": "slows down",
+    "tripped": "stopped by protection"
+   },
+   "first": {
+    "none": "none",
+    "level": "scrubber level",
+    "hot": "hot gas",
+    "oil": "oil",
+    "bearing": "bearing",
+    "flow": "small flow",
+    "stopped": "stop"
+   }
+  },
+  "lessons": {
+   "works": {
+    "title": "How the compressor works",
+    "intro": "The machine stands still, and all the gas goes to the flare. Watch how it takes the gas over, step by step.",
+    "outro": "Oil before it turns, enough gas while it turns, and no drops at any time. The protection watches over all three.",
+    "steps": {
+     "oil": {
+      "title": "Oil first",
+      "text": "The oil pump starts and the pressure rises. Now the shaft swims in oil and touches nothing."
+     },
+     "spin": {
+      "title": "Up to speed",
+      "text": "The line back is wide open, so the gas goes round. The shaft shakes more for a moment and then runs quietly."
+     },
+     "open": {
+      "title": "Open the way on",
+      "text": "The outlet opens and the check valve lifts. Part of the gas goes on, and the flame of the flare gets smaller."
+     },
+     "load": {
+      "title": "Less and less round",
+      "text": "The line back closes step by step. Now all the gas goes on, and only a small flame is left."
+     },
+     "drops": {
+      "title": "Where the drops stay",
+      "text": "Liquid gathers in the scrubber. When there is enough of it, the drain opens by itself and shuts again."
+     },
+     "swing": {
+      "title": "Too little flow",
+      "text": "The outlet is shut on purpose. The gas falls back through the wheels with bangs, until the line back gives them enough."
+     },
+     "guard": {
+      "title": "Without oil",
+      "text": "The oil pump is switched off on purpose. The protection stops the machine, and the first lamp tells why."
+     }
+    }
+   },
+   "start": {
+    "title": "Bring it into work",
+    "intro": "The compressor stands and the gas burns at the flare. Bring the machine into work so that the gas is used.",
+    "outro": "Oil, a free way round, speed, outlet, load. Every step makes the next one safe.",
+    "steps": {
+     "oil": {
+      "title": "Give it oil",
+      "text": "Start the oil pump and wait for the pressure.",
+      "why": "The bearings must swim in oil before the shaft makes its first turn. The machine does not start without it."
+     },
+     "way": {
+      "title": "Open the way round",
+      "text": "Open the line back fully. The inlet is open and the outlet stays shut.",
+      "why": "While it gains speed, the machine cannot push any gas on yet. The way round gives the wheels enough to do."
+     },
+     "spin": {
+      "title": "Start it",
+      "text": "Start the compressor and wait until it is up to speed.",
+      "why": "Every long shaft has a speed at which it shakes more. It passes that one quickly and does not stay there."
+     },
+     "open": {
+      "title": "Open the outlet",
+      "text": "Open the outlet valve.",
+      "why": "The pressure behind the machine is now high enough. The gas lifts the check valve and goes on."
+     },
+     "load": {
+      "title": "Load it",
+      "text": "Shut the line back step by step.",
+      "why": "Gas that only goes round costs power and gives nothing. Whatever the machine leaves over burns at the flare."
+     },
+     "watch": {
+      "title": "Look at the gauges",
+      "text": "Do nothing and watch the needles until they stand still.",
+      "why": "Flow, pressure, warmth and shaking are all at their usual places. The machine is at work."
+     }
+    }
+   },
+   "stop": {
+    "title": "Stop it in good order",
+    "intro": "The compressor has to be stopped for maintenance. Take the load off first, and look after the bearings to the end.",
+    "outro": "First the way round, then the outlet, then the motor, and the oil at the very end.",
+    "steps": {
+     "unload": {
+      "title": "Take the load off",
+      "text": "Open the line back step by step until it is fully open.",
+      "why": "Now the wheels have enough gas, whatever happens at the outlet."
+     },
+     "shut": {
+      "title": "Shut the outlet",
+      "text": "Shut the outlet valve.",
+      "why": "All the gas goes round, and nothing depends on this machine any more."
+     },
+     "halt": {
+      "title": "Stop the motor",
+      "text": "Stop the compressor.",
+      "why": "Without load it slows down softly. With a small flow the gas would strike back once more."
+     },
+     "rest": {
+      "title": "Wait",
+      "text": "Let the oil pump run and wait until the shaft stands still.",
+      "why": "The shaft turns on for a while by itself. All that time the bearings need oil."
+     },
+     "oil": {
+      "title": "Oil at the end",
+      "text": "Stop the oil pump.",
+      "why": "Nothing turns any more, so nothing needs oil."
+     }
+    }
+   },
+   "after": {
+    "title": "After a stop by the protection",
+    "intro": "The compressor has stopped by itself and lamps are flashing. Find out why, put it right, and bring the machine back.",
+    "outro": "Look first, then put it right, and only then release. Who releases without looking stops again soon.",
+    "steps": {
+     "look": {
+      "title": "What came first?",
+      "text": "Look at the alarm panel and press the button that you have seen it.",
+      "why": "The first lamp was the level in the scrubber. The stop came after it, so the level is the reason."
+     },
+     "drain": {
+      "title": "Let the liquid out",
+      "text": "Open the hand drain, wait until the scrubber is nearly empty, and shut it again.",
+      "why": "Drops strike the quick wheels like stones. That is why the machine stops before the liquid gets that far."
+     },
+     "reset": {
+      "title": "Release the protection",
+      "text": "Release the protection now that the reason is gone.",
+      "why": "It never releases itself. A person has to say that everything is in order again."
+     },
+     "again": {
+      "title": "Start again",
+      "text": "Start the compressor in the usual order.",
+      "why": "The line back is open already: the protection opened it when it stopped the machine."
+     },
+     "load": {
+      "title": "Load it",
+      "text": "Open the outlet and shut the line back step by step.",
+      "why": "The gas is used again. But the drain still does not open by itself, so somebody has to repair it."
+     }
+    }
+   },
+   "practice": {
+    "title": "Try everything",
+    "intro": "The compressor is at work. Try what its pumps, valves and fans do, and what the protection does about it.",
+    "outro": "You have found everything that was on the list."
+   },
+   "drift": {
+    "title": "A lamp has come on",
+    "intro": "The compressor was running well, but now a lamp is flashing. Find out what is behind it, and do the right thing in time.",
+    "outro": "You have looked at the gauges first and then acted.",
+    "question": "What is wrong here?",
+    "task": "Compare the gauges and name the cause before you change anything: the first answer counts. You have time, but not without end.",
+    "after": "Now act. Keep the machine at work if it is healthy. If the machine itself is damaged, stop it in good order."
+   }
+  },
+  "discover": {
+   "swings": "What does the flow do when too little gas goes through?",
+   "tripFlow": "And what happens if nobody helps?",
+   "flares": "Where does the gas go when the machine takes none?",
+   "passes": "What does the shaft do on its way up to speed?",
+   "drainsItself": "What happens when enough liquid has gathered?",
+   "blowsThrough": "What comes out of a drain that stays open?",
+   "tripOil": "What happens when a turning machine gets no oil?",
+   "fanStarts": "What does the second fan do to the gas?"
+  },
+  "help": {
+   "oilOn": "Start the oil pump.",
+   "oilOff": "The shaft stands still. Stop the oil pump.",
+   "openInlet": "Open the inlet valve.",
+   "openOutlet": "Open the outlet valve.",
+   "shutOutlet": "Shut the outlet valve.",
+   "backMore": "Open the line back one step further.",
+   "backLess": "Shut the line back by one step.",
+   "start": "Everything is ready. Start the compressor.",
+   "stop": "The load is off. Stop the compressor.",
+   "openDrain": "Too much liquid stands in the scrubber. Open the hand drain.",
+   "shutDrain": "The scrubber is nearly empty. Shut the hand drain.",
+   "ack": "Look which lamp has the mark, and press «Seen».",
+   "reset": "The reason is gone. Release the protection.",
+   "fanOn": "Start the second fan of the cooler.",
+   "oilRises": "The oil pressure is still rising. Wait a moment.",
+   "valveMoves": "The valve is still moving. Wait a moment.",
+   "runsUp": "The compressor is still gaining speed. Watch the needle of the vibration.",
+   "runsDown": "The shaft is still turning. Wait until it stands still.",
+   "empties": "The liquid is running out. Watch the level.",
+   "coolsDown": "Something is still too warm or shaking. Wait a moment.",
+   "settles": "The flow is still changing. Leave everything as it is."
+  },
+  "reject": {
+   "widest": "The line back is fully open.",
+   "alreadyShut": "The line back is shut already.",
+   "heldOpen": "The protection holds the line back open. Release the protection first.",
+   "resetFirst": "The protection has stopped the machine. Find the reason and release it first.",
+   "noOil": "There is no oil pressure yet. The machine does not start without it.",
+   "inletShut": "The inlet is shut, so the machine would get no gas. It does not start.",
+   "liquid": "Too much liquid stands in the scrubber. Let it out first.",
+   "stillTurns": "The shaft is still turning. Wait until it stands still.",
+   "nothingNew": "No lamp is flashing. There is nothing new to see.",
+   "notStopped": "The protection has not stopped anything.",
+   "seeFirst": "Lamps are still flashing. Look at them first and press «Seen».",
+   "causeStays": "The reason is still there. Put it right first."
+  },
+  "wrong": {
+   "startNotOpen": "The line back is not fully open. While it gains speed, the machine would get too little gas and the flow would swing.",
+   "startAgainstOpen": "The outlet is open already. Start with the outlet shut, and open it when the machine is up to speed.",
+   "stopLoaded": "The machine is still under load. Open the line back first, or the gas strikes back while it slows down.",
+   "openBeforeStart": "The machine is not turning yet. Bring it up to speed first, then open the outlet.",
+   "noWayOn": "The gas has no way on now, and the line back is not wide open. The flow will swing.",
+   "inletWhileTurns": "The machine is still turning and now gets no gas. Stop it first, then shut the inlet.",
+   "oilWhileTurns": "The shaft is still turning and the bearings need oil. Wait until it stands still.",
+   "tooLittle": "Now too little gas goes through the machine. Look at the flow before you shut the line back further.",
+   "drainForNothing": "Hardly any liquid stands in the scrubber. Through an open drain the gas soon blows away."
+  },
+  "effects": {
+   "oilStarts": "The oil pump is running.",
+   "oilReady": "The oil has reached the bearings. The machine may turn now.",
+   "oilStops": "The oil pump stops and the pressure falls.",
+   "inletOpens": "The inlet opens. Gas comes from the scrubber.",
+   "inletShuts": "The inlet shuts. No gas arrives any more.",
+   "outletOpens": "The outlet opens.",
+   "outletShuts": "The outlet shuts. The gas has no way on.",
+   "wider": "More gas goes round and back to the inlet.",
+   "narrower": "Less gas goes round, more goes on.",
+   "backShut": "The line back is shut. All the gas goes on.",
+   "starts": "The compressor starts to turn.",
+   "stops": "The motor is off and the shaft slows down.",
+   "passes": "The shaft shakes more for a moment: it is passing its restless speed.",
+   "atSpeed": "The compressor is up to speed.",
+   "atRest": "The shaft stands still.",
+   "fanStarts": "The second fan turns. The gas behind the cooler gets cooler.",
+   "fanStops": "The second fan stops.",
+   "drainsItself": "Enough liquid has gathered. The drain opens by itself.",
+   "drainOpens": "The hand drain is open, and the liquid runs out.",
+   "drainShuts": "The hand drain is shut.",
+   "blowsThrough": "The liquid is gone, and now gas blows out through the drain. Shut it.",
+   "swings": "Too little gas goes through. The flow swings back and forth and bangs in the pipes.",
+   "calms": "The wheels have enough gas again. The flow is steady.",
+   "flares": "The machine takes hardly any gas. The flame at the flare grows.",
+   "sends": "The check valve has lifted, and the gas goes on. The flame at the flare gets smaller.",
+   "levelHigh": "A lamp comes on: too much liquid stands in the scrubber.",
+   "getsHot": "A lamp comes on: the gas behind the cooler is too warm.",
+   "oilLow": "A lamp comes on: the oil pressure is too low.",
+   "bearingWarm": "A lamp comes on: the bearing is too warm or shakes too much.",
+   "flowLow": "A lamp comes on: too little gas goes through the machine.",
+   "tripLevel": "The protection has stopped the machine before the liquid could reach it.",
+   "tripHot": "The protection has stopped the machine: the gas got too hot.",
+   "tripOil": "The protection has stopped the machine: the bearings got no oil.",
+   "tripBearing": "The protection has stopped the machine: a bearing got too hot.",
+   "tripFlow": "The flow has swung several times. The protection stops the machine and opens the line back.",
+   "seen": "You have seen the lamps. They stop flashing, but stay on as long as the reason lasts.",
+   "released": "The protection is released. The machine may be started again."
+  },
+  "faults": {
+   "less": {
+    "name": "The wells bring less gas",
+    "explain": "The flow is small, but warmth, shaking and level are in order. The machine is healthy and only gets too little gas. One step of the line back is enough."
+   },
+   "drain": {
+    "name": "The drain of the scrubber does not open",
+    "explain": "The level is high and goes on rising, although the drain should have opened long ago. By hand the liquid can still be let out."
+   },
+   "fan": {
+    "name": "A fan of the cooler stands still",
+    "explain": "The gas behind the cooler is too warm, while bearing, shaking and flow are in order. So the heat is not taken away. The second fan can do that."
+   },
+   "bearing": {
+    "name": "A bearing of the machine is worn",
+    "explain": "The bearing is warm and the shaft shakes, although flow and oil are in order. Nothing outside helps here: the machine has to be stopped in good order."
+   }
+  },
+  "criteria": {
+   "normal": {
+    "name": "The right thing was done",
+    "why": "A healthy machine goes on working with calm gauges. A damaged one is stopped: line back, outlet, motor."
+   },
+   "kept": {
+    "name": "The protection did not have to act",
+    "why": "The lamp comes early enough. Act before the flow swings or the machine stops itself."
+   }
+  }
+ },
  "power": {
   "title": "Electric power",
   "purpose": "Start a second generator, join it to the first one in step, share the load, and bring the light back after a blackout.",

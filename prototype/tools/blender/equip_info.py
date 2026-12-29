@@ -47,6 +47,9 @@ PLACES = {  # name: [(offset, replaced node groups)]
     'fire_pump_panel': [(HERE, [])],
     'fire_pump': [(HERE, ['far_fire_pump'])],
     'deluge': [(HERE, ['far_deluge'])],  # water over the export pumps with its valve, the detectors, the siren
+    'compressor': [(HERE, ['far_compressor_1']), ((12.4, 0.0, 0.0), ['far_compressor_2'])],
+    'compressor_panel': [(HERE, ['far_compressor_panel'])],
+    'cooler_fans': [((4.2 * k, 0.0, 0.0), [f'far_fans_{k + 1}']) for k in range(3)],
     'boat_station': [(HERE, ['kit_lifeboat'])],  # one lifeboat of offshore_kit.glb, put out of sight by src/scene/offshore/platform.js
     'muster_board': [(HERE, [])],
     'helideck_gear': [(HERE, [])],

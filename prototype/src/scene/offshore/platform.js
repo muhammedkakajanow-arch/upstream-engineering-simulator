@@ -193,7 +193,7 @@ export function createPlatform(shell, { files, kits, bridge = false, carrying = 
     /** Where the windsock points: 0 along +x, more turns its tail to -z. */
     set wind(angle) { if (sock) sock.mesh.rotation.y = angle; },
     /** How much more than usual goes to the flare, 0..1. */
-    set blaze(share) { blaze = share; },
+    get blaze() { return blaze; }, set blaze(share) { blaze = share; },
     /** The cranes stand still until something else moves them. */
     rest(clock) { if (built && !under) restCranes(cranes, layout.cranes, clock); },
     /** What the learner takes and carries: see ../carryBinding.js. */

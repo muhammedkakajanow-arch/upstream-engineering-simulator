@@ -28,6 +28,11 @@ export const MACHINE_SOUND = {
     suctionOpens: 'latch', suctionShuts: 'seat', ventOpens: 'air', ventShuts: 'latch', airGone: 'wash', starts: 'windUp', stops: 'windDown', noGrip: 'air', outWider: 'latch', outNarrower: 'latch', outShut: 'seat',
     checkHolds: 'seat', turnsBack: 'rollers', starves: 'rollers', shakes: 'rollers', tripDry: 'strike', tripHot: 'strike', breaks: 'air', toFirst: 'latch', toSecond: 'latch', compares: 'latch',
   },
+  compressor: {
+    oilStarts: 'motor', oilStops: 'latch', inletOpens: 'latch', inletShuts: 'seat', outletOpens: 'latch', outletShuts: 'seat', wider: 'latch', narrower: 'latch', backShut: 'seat', starts: 'windUp', stops: 'windDown', passes: 'rollers',
+    fanStarts: 'motor', fanStops: 'latch', drainsItself: 'wash', drainOpens: 'wash', drainShuts: 'latch', blowsThrough: 'air', swings: 'strike', flares: 'air', calms: 'latch', seen: 'latch', released: 'latch',
+    levelHigh: 'buzzer', getsHot: 'buzzer', oilLow: 'buzzer', bearingWarm: 'buzzer', flowLow: 'buzzer', tripLevel: 'strike', tripHot: 'strike', tripOil: 'strike', tripBearing: 'strike', tripFlow: 'strike',
+  },
   power: {
     starts: 'windUp', stops: 'windDown', joins: 'seat', firstOn: 'seat', leaves: 'latch', quicker: 'latch', slower: 'latch', tripOver: 'strike', tripBack: 'strike', tripHot: 'strike', goesDark: 'windDown',
     pumpsUp: 'motor', pumpsDown: 'latch', topOn: 'motor', topOff: 'latch', lightsOn: 'latch', lightsOff: 'latch', driveStops: 'strike', holds: 'air',

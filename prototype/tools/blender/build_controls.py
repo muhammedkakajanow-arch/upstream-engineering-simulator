@@ -434,11 +434,11 @@ def board(a, c, n, w, h, flat=False, face=RUBBER):
             else:
                 bar(a, mat, P, P + N * 0.017, r, 0.004, 16)
 
-    def lamp(name, mat, u, v, r=0.012):
+    def lamp(name, mat, u, v, r=0.012, seg=12):
         P = on(u, v, 0.003)
-        bar(a, STEEL, P, P + N * 0.003, r + 0.005, 0.001, 14)
+        bar(a, STEEL, P, P + N * 0.003, r + 0.005, 0.001 if seg > 8 else 0.0, seg + 2)
         with a.move(name, 'lamp', N, tuple(P), (0, 1)):
-            bar(a, mat, P, P + N * 0.010, r, 0.003, 12)
+            bar(a, mat, P, P + N * 0.010, r, 0.003 if seg > 8 else 0.0, seg)
 
     def gauge(name, u, v, r, band=None):
         gp, ge = dial(a, tuple(on(u, v, 0.016)), N, r, STEEL, WHITE, depth=0.014, up=T)
@@ -806,6 +806,84 @@ def meter_panel():
 
 
 FLASH = [(0.004, 0.016), (-0.008, -0.002), (-0.001, -0.002), (-0.004, -0.016), (0.008, 0.002), (0.001, 0.002)]
+
+
+def compressor_panel():
+    """In front of the first gas compressor of the production platform (counted like the platform): the alarm lamps in a row, the
+    first of them with a mark; flow, pressures, warmth, shaking and oil; oil pump, motor, valves, line back, second fan, and the
+    two buttons of the protection."""
+    a = Equip(origin=(-14.65, 7.0, -8.90), floor=7.0)
+    b = board(a, (0.0, 1.05, 0.0), (0, 0.72, -0.69), 1.28, 0.64)
+    TILE, DIAL, LAMP, LOW = 0.262, 0.098, -0.062, -0.150
+    SIGN = LOW - 0.082
+    # alarm lamps: a level at the top, a thermometer, a drop, a shaft in its bearing, a wave, a stop
+    U = [-0.50 + 0.20 * k for k in range(6)]
+    for name, u in zip(('level', 'hot', 'oil', 'bearing', 'flow', 'stopped'), U):
+        slab(a, GREY, [(-0.085, -0.034), (0.085, -0.034), (0.085, 0.034), (-0.085, 0.034)], b.N, 0.0031, 0.0037, 0, u=b.R, c=b.on(u, TILE))
+        b.lamp('lamp_' + name, RED if name == 'stopped' else YELLOW, u - 0.030, TILE, 0.021)
+        b.lamp('first_' + name, WHITE, u + 0.070, TILE + 0.020, 0.007, 8)
+    S = [u + 0.026 for u in U]
+    line_sign(b, [(-0.016, 0.014), (-0.016, -0.016), (0.016, -0.016), (0.016, 0.014)], S[0], TILE)
+    b.mark([(-0.013, -0.013), (0.013, -0.013), (0.013, 0.006), (-0.013, 0.006)], S[0], TILE, mat=BLUE)
+    b.mark([(-0.003, -0.008), (0.003, -0.008), (0.003, 0.018), (-0.003, 0.018)], S[1], TILE)
+    b.mark([(x * 0.6, y * 0.6 - 0.012) for x, y in RING], S[1], TILE)
+    b.mark(DROP, S[2], TILE, 1.4)
+    line_sign(b, [(0.017 * math.cos(q * PI / 6), 0.017 * math.sin(q * PI / 6)) for q in range(13)], S[3], TILE)
+    b.mark([(x * 0.8, y * 0.8) for x, y in RING], S[3], TILE)
+    line_sign(b, [(-0.018 + 0.004 * k, 0.010 * math.sin(k * 1.4)) for k in range(10)], S[4], TILE)
+    b.mark([(0.016 * math.cos(PI / 8 + q * PI / 4), 0.016 * math.sin(PI / 8 + q * PI / 4)) for q in range(8)], S[5], TILE, mat=RED)
+    # gauges: flow, inlet, outlet, gas behind the cooler, bearing, vibration, oil; yellow where an alarm begins
+    for name, u, r, band in (('flow', -0.515, 0.068, (0.0, 0.387)), ('in', -0.345, 0.052, None), ('out', -0.215, 0.052, None), ('gas', -0.045, 0.052, (0.583, 1.0)), ('heat', 0.125, 0.052, (0.625, 1.0)), ('shake', 0.295, 0.052, (0.5, 1.0)), ('oil', 0.465, 0.052, (0.0, 0.5))):
+        b.gauge(name, u, DIAL, r, band)
+    TIP = [(-0.007, 0.007), (-0.007, -0.007), (0.007, 0.0)]
+    G = DIAL - 0.082
+    b.mark([(-0.022, -0.0016), (0.008, -0.0016), (0.008, 0.0016), (-0.022, 0.0016)], -0.515, G - 0.014)
+    b.mark(TIP, -0.500, G - 0.014)
+    for u, s in ((-0.345, -1), (-0.215, 1)):  # towards the machine, away from it
+        b.mark([(-0.011, -0.011), (0.011, -0.011), (0.011, 0.011), (-0.011, 0.011)], u - s * 0.008, G)
+        b.mark(TIP, u + s * 0.016 if s > 0 else u - 0.016, G)
+    for k in range(4):  # the fins of the cooler
+        b.mark([(-0.0014, -0.010), (0.0014, -0.010), (0.0014, 0.010), (-0.0014, 0.010)], -0.057 + 0.008 * k, G)
+    b.mark([(-0.003, -0.002), (0.003, -0.002), (0.003, 0.014), (-0.003, 0.014)], 0.125, G)
+    b.mark([(x * 0.6, y * 0.6 - 0.006) for x, y in RING], 0.125, G)
+    line_sign(b, [(-0.018 + 0.006 * k, 0.009 * (-1) ** k) for k in range(7)], 0.295, G)
+    b.mark(DROP, 0.465, G, 1.0)
+    # below: lamp, switch or button, and what it is for
+    at = {'pump': -0.555, 'start': -0.425, 'stop': -0.325, 'inlet': -0.185, 'back': -0.040, 'outlet': 0.105, 'fan': 0.245, 'ack': 0.400, 'reset': 0.530}
+    for name, lamp, mat in (('pump', 'lamp_oil_run', GREEN), ('start', 'lamp_run', GREEN), ('inlet', 'lamp_inlet', GREEN), ('outlet', 'lamp_outlet', GREEN), ('fan', 'lamp_fan', GREEN), ('reset', 'lamp_reset', RED)):
+        b.lamp(lamp, mat, at[name], LAMP, 0.011)
+    for name in ('pump', 'inlet', 'outlet', 'fan'):
+        b.knob(name, at[name], LOW, 0.030, (-PI / 4, PI / 4), 2)
+    b.knob('back', at['back'], LOW, 0.032, (-PI / 3, PI / 3), 4)
+    b.push('start', GREEN, at['start'], LOW, 0.024)
+    b.push('stop', RED, at['stop'], LOW, 0.030, True)
+    b.push('ack', GREY, at['ack'], LOW, 0.024)
+    b.push('reset', BLUE, at['reset'], LOW, 0.024)
+    b.mark(DROP, at['pump'], SIGN, 1.3)
+    b.mark(STROKE, at['start'], SIGN)
+    b.mark(RING, at['stop'], SIGN, 0.9)
+    b.mark([(x * 0.48, y * 0.48) for x, y in RING], at['stop'], SIGN, 0.9, mat=RUBBER)
+    for name, s in (('inlet', -1), ('outlet', 1)):  # a machine and an arrow into it or out of it
+        b.mark([(-0.010, -0.012), (0.010, -0.012), (0.010, 0.012), (-0.010, 0.012)], at[name] - s * 0.014, SIGN)
+        b.mark(TIP, at[name] + (0.018 if s > 0 else -0.014), SIGN)
+    b.mark([(-0.010, -0.012), (0.010, -0.012), (0.010, 0.004), (-0.010, 0.004)], at['back'], SIGN)  # around the machine, back to its inlet
+    line_sign(b, [(0.016, -0.004), (0.026, -0.004), (0.026, 0.016), (-0.026, 0.016), (-0.026, -0.002)], at['back'], SIGN)
+    b.mark([(-0.007, 0.006), (0.0, -0.006), (0.007, 0.006)], at['back'] - 0.026, SIGN - 0.006)
+    for k in range(4):  # blades
+        t = PI * k / 2 + 0.3
+        b.mark([(0.0, 0.0), (0.017 * math.cos(t), 0.017 * math.sin(t)), (0.017 * math.cos(t + 0.8), 0.017 * math.sin(t + 0.8))], at['fan'], SIGN)
+    b.mark([(0.019 * math.cos(t), 0.010 * math.sin(t)) for t in [q * PI / 8 for q in range(16)]], at['ack'], SIGN)  # an eye
+    b.mark([(x * 0.55, y * 0.55) for x, y in RING], at['ack'], SIGN, mat=RUBBER)
+    b.mark([(math.cos(t) * r, math.sin(t) * r) for r, ts in ((0.015, [0.4 + 0.5 * k for k in range(11)]), (0.009, [5.4 - 0.5 * k for k in range(11)])) for t in ts], at['reset'], SIGN)
+    for x in (-0.48, 0.48):
+        bar(a, GREY, (x, 0.0, 0.05), (x, 0.95, 0.05), 0.032, seg=10)
+        block(a, GREY, (x, 0.006, 0.05), (0.20, 0.012, 0.22), 0.003)
+    block(a, GREY, (0.0, 0.42, 0.05), (0.96, 0.04, 0.04), 0.003)
+    for x in (-0.09, -0.03, 0.03, 0.09):  # cables to the skid, below a ramp
+        pipe(a, RUBBER, [(x, 0.94, 0.05), (x, 0.70, 0.11), (x, 0.03, 0.11), (x, 0.03, 0.30)], 0.012, 7, 0.08, 3)
+    block(a, YELLOW, (0.0, 0.020, 0.68), (0.34, 0.040, 0.96), 0.016)
+    a.anchors = {n: tuple(b.on(u, v, 0.05)) for n, u, v in (('flow', -0.515, DIAL), ('in', -0.345, DIAL), ('out', -0.215, DIAL), ('gas', -0.045, DIAL), ('heat', 0.125, DIAL), ('shake', 0.295, DIAL), ('oil', 0.465, DIAL), ('tiles', 0.0, TILE), *((k, u, LOW) for k, u in at.items() if k != 'back'), ('back_knob', at['back'], LOW))}
+    return a, {'az': PI, 'el': 0.55, 'dist': 2.6}, {}, {}
 
 
 def switchboard():
@@ -1230,6 +1308,7 @@ MODELS = {
     'separator_panel': (separator_panel, 'Panel of the test separator'),
     'pump_post': (pump_post, 'Post beside an export pump: start, stop, warmth, shaking'),
     'meter_panel': (meter_panel, 'Panel of the oil meters'),
+    'compressor_panel': (compressor_panel, 'Panel of the gas compressor'),
     'safety_panel': (safety_panel, 'Panel for alarm, shutdown and fire water in the control room'),
     'fire_pump_panel': (fire_pump_panel, 'Panel of the fire pump'),
     'muster_board': (muster_board, 'Board with the tags of the muster area, radio and buttons'),

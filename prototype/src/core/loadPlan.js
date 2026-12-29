@@ -42,7 +42,7 @@ const PLANS = {
       vessel: ['offshore/vessel_main.glb', 'offshore/vessel_fittings.json', 'offshore/vessel_layout.json'],
       extras: [...PEOPLE],
       // the same machines as on land (1e.4), standing where this rig has them
-      equipment: equipment(['drill_floor', 'mud_pump', 'shale_shaker', 'bop_stack', 'accumulator', 'drawworks', 'top_drive', 'crown_block', 'driller_desk', 'pipe_panel', 'standpipe_manifold', 'choke_manifold', 'choke_panel', 'crane_station', 'crane_unit', 'test_separator', 'separator_panel', 'export_pump', 'pump_post', 'meter_skid', 'meter_panel', 'safety_panel', 'fire_pump_panel', 'fire_pump', 'deluge', 'muster_board', 'boat_station', 'helideck_gear', 'deck_panel', 'helicopter']),
+      equipment: equipment(['drill_floor', 'mud_pump', 'shale_shaker', 'bop_stack', 'accumulator', 'drawworks', 'top_drive', 'crown_block', 'driller_desk', 'pipe_panel', 'standpipe_manifold', 'choke_manifold', 'choke_panel', 'crane_station', 'crane_unit', 'test_separator', 'separator_panel', 'export_pump', 'pump_post', 'meter_skid', 'meter_panel', 'compressor', 'compressor_panel', 'cooler_fans', 'safety_panel', 'fire_pump_panel', 'fire_pump', 'deluge', 'muster_board', 'boat_station', 'helideck_gear', 'deck_panel', 'helicopter']),
     },
     steps: [...steps('app', ['world']), ...steps('marine', ['build-marine']), ...steps('rig', ['build-rig']), ...steps('graphics', ['compile-marine', 'first-picture']), ...steps('site', ['build-site']), ...steps('vessel', ['build-vessel']), ...steps('platform', ['build-platform'])],
   },

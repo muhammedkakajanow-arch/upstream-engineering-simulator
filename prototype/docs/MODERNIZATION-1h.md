@@ -1682,3 +1682,65 @@ Loading to the finished picture took the same time here as before (142 and 143 s
 | Add-on (the game) | 173 tests passed, its third chapter played through in a browser; nothing of it is in the normal build |
 
 Not checked: a real phone (speed, memory, heat). ETC2, the format of phones, was read in the tests and by software graphics, not by the graphics chip of a phone.
+
+## 33. 1h.7h — gas compressor
+
+**What was there.** Two machines, a cooler and a flare on the platform as simple shapes with cards. The gas had no way at all: the exercise on the separator ended at its gas outlet, and the flame was only a picture.
+
+**What it is now.** The way of the gas: drops are caught, the gas is pressed together, cooled and sent on; what the machine leaves goes to the flare. The learner gives the shaft oil, opens the line back, starts, opens the outlet and closes the line back step by step, takes the machine out of work, and finds out from the lamp that came first why it has stopped.
+
+| Part | What it does | What answers |
+|---|---|---|
+| Oil pump | pushes oil between shaft and bearings; without it the machine does not start | needle, lamp, sight glass, sound |
+| Inlet, outlet, check valve | the way of the gas | wheels, needles, flap in the drawing |
+| Line back, four steps | gas of its own for a machine that gets too little | valve, flow needle, flame |
+| Motor and shaft | shakes more on its way up and down | shaft turns, needle of the shaking, sound |
+| Too little flow | the gas falls back through the wheels, with bangs | flow needle swings below nothing, everything shakes, bangs |
+| Scrubber | gathers drops; empties itself, or by hand when that valve sticks | level glass, drops into the funnel |
+| Coolers | six large fans on top, one more set that is switched on by hand | fans turn, needle of the warmth |
+| Alarm panel | six lamps; the first one keeps a mark; seen, then released | flashing, steady, dark |
+| Protection | stops the machine on five signals and opens the line back | lamp, comment |
+| Flame of the flare | burns what the compressor leaves | grows and shrinks |
+
+**Lessons.** *How the compressor works* (7 steps) · *Put it to work*, *Take it out of work*, *It has stopped: why?* (guided) · free practice with eight things to find out · self-check: a reading drifts for one of four reasons; name it, put things right or take the machine out before the protection does.
+
+**By hand.** All nine controls at two places: the panel in front of the machine and the drain at the foot of the scrubber. The control room shows the compressor on its overview and its alarms in the list.
+
+**Found and corrected on the way**
+
+- The note "Loading details: 98 %" never went away at sea on *low* and better, since the helicopter came in 1h.7f3: its model is fetched only when its exercise begins, but was counted as something still to come. A test holds this now, and the browser check on every quality waits for the end of the loading.
+- The coolers had their fans below the tubes, where nobody could see them. They are on top now, with rings and guards.
+- The view on the compressors from their card went through a beam. Both views were worked out anew.
+
+**What was reused.** State machine, lessons, comments and assessment of 1e; hands and places of 1h.4 and 1h.7b; loader, close-ups and far shapes; frame of the drawings; flare of 1h.7f; screens of the control room; pipes, valves, gauges and materials of the Blender generator. No new material and no new picture.
+
+| Model | Triangles | Size |
+|---|---|---|
+| `compressor` (new, stands there twice) | 25,530 | 1,031 kB |
+| `compressor_panel` (new) | 8,144 | 402 kB |
+| `cooler_fans` (new) | 3,692 | 124 kB |
+| platform with its small parts (simple shapes replaced by simple shapes) | | 4.49 MB of 4.5 |
+
+**Sources**, for terms and principles only: statements O59 to O66 of `OFFSHORE-REFERENCE-AND-EVIDENCE-REGISTER.md`. They rest on extracts shown by a web search; the pages were not opened.
+
+**Not done here**
+
+- All readings are shares of what is usual, and everything goes many times faster. No pressure, speed, limit or operating procedure. ILLUSTRATIVE (Class C).
+- On a real machine a controller works the line back by itself and far quicker than a hand. Here the learner does it, to see what it is for; the exercise says so.
+- One stage of compression. The second machine stands beside it and takes no part. Seals, their gas and everything that comes before gas is let in are left out.
+
+![The compressor with its panel, the panel from near, the screens of the control room](modern-1h/1h7h-compressor.jpg)
+![On a phone: the exercise, and by hand](modern-1h/1h7h-phone.jpg)
+
+**Checked.** By programs with software graphics, not on a phone.
+
+| Check | Result |
+|---|---|
+| `npm test` | 2463 passed in 75 files |
+| `check_panels.cjs`, compressor | desktop Russian 27 (starting, stopping, after a stop, free practice), phone English 16 (free practice), worked with the hands only; all passed |
+| `check_offshore.cjs` | compressor, platform on foot, places, search and tours 57 (desktop); walking, vessel, bridge, tours, games, export pumps 57 (phone); separator, muster, helideck, lifting 76 (phone); alarm and fire water 18 (phone); qualities *low* and *medium*; all passed |
+| The rest of the simulator | training on land 72, exploring 46, both environments 33, start-up 21, ladders 47, doors 89, people 80, vehicles 12, helper 37; all passed |
+| Add-on (the game) | 173 tests passed; in the browser on the changed deck, parts h, k, l, m, n: 134, all passed |
+| Size | web build 51.27 → 53.04 MB, mostly the three models |
+
+Not checked: a real phone (speed, memory, heat).

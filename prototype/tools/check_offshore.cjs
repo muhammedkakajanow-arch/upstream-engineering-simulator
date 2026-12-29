@@ -1,9 +1,9 @@
 // Browser check of what can be done in the offshore environment (ROADMAP 1g.2 onwards).
 //   npm run build && node tools/check_offshore.cjs [phone|desktop] [shots-dir]
 // The parts can run side by side: PART=dive, PART=back, PART=walk, PART=platform, PART=vessel, PART=bridge, PART=places,
-// PART=search, PART=learn, PART=tours, PART=games, PART=lift, PART=place, PART=separator, PART=export, PART=safety, PART=muster, PART=helideck, PART=repair, PART=low, PART=medium, PART=high (default: all).
+// PART=search, PART=learn, PART=tours, PART=games, PART=lift, PART=place, PART=separator, PART=export, PART=compressor, PART=safety, PART=muster, PART=helideck, PART=repair, PART=low, PART=medium, PART=high (default: all).
 const { start, ok, parts: chosen, failed } = require('./check_kit.cjs');
-const parts = chosen('dive,back,walk,platform,vessel,bridge,places,search,learn,tours,games,lift,place,separator,export,safety,muster,helideck,repair,low,medium,high');
+const parts = chosen('dive,back,walk,platform,vessel,bridge,places,search,learn,tours,games,lift,place,separator,export,compressor,safety,muster,helideck,repair,low,medium,high');
 
 (async () => {
   const { open, close } = await start();
@@ -335,7 +335,7 @@ const parts = chosen('dive,back,walk,platform,vessel,bridge,places,search,learn,
     await t.ready('offshore');
     if (lesson === 'learn') {
     v = await t.state();
-    ok('the start page offers lessons, practice and the self-check', v.starts.join() === 'explore,sea-tour,sea-mud,oil-path,geology,bit,place,lift,separator,export,safety,muster,helideck,game,quiz,report' && v.wide <= 0, v);
+    ok('the start page offers lessons, practice and the self-check', v.starts.join() === 'explore,sea-tour,sea-mud,oil-path,geology,bit,place,lift,separator,export,compressor,safety,muster,helideck,game,quiz,report' && v.wide <= 0, v);
     await t.shot('learn-home');
     await t.p.click('[data-start="oil-path"]');
     await t.p.waitForTimeout(600);
@@ -666,6 +666,56 @@ const parts = chosen('dive,back,walk,platform,vessel,bridge,places,search,learn,
     ok('no errors in the exercise at the pumps', errorsOf().length === 0, errorsOf());
     await t.end();
   }
+  if (parts.includes('compressor')) { // the gas compressor with its cooler (1h.7h)
+    t = await open({}, { 'use.environment': 'offshore', 'use.lang': 'ru' });
+    await t.ready('offshore');
+    const ev = (f, a) => t.p.evaluate(f, a), { T, follow, begin, fits } = exercise(t, 'compressor');
+    ok('the start page offers the compressor at sea', await ev(() => document.querySelector('[data-start="compressor"]').getClientRects().length > 0), await t.state());
+    await t.p.click('[data-start="compressor"]');
+    await t.p.waitForTimeout(400);
+    ok('its six lessons are listed', await ev(() => document.querySelectorAll('#sheet [data-lesson]').length) === 6, await T());
+    await begin('works', 2);
+    let v = await T();
+    ok('the first begins on the platform, with the drawing', v.running && v.ops === 'compressor' && v.station === 'platform' && v.side === 1, v);
+    const steps = [];
+    for (let k = 0; k < 7; k++) {
+      steps.push(await ev(() => { const x = window.__USE_APP.explore, v = x.training.view; for (let i = 0; i < 900 && x.training.training.demo; i++) x.tick(0.1); return [v.step.id, x.training.training.demo === null]; }));
+      await t.p.waitForTimeout(400);
+      if (k === 6) await t.shot('gas-guard');
+      await ev(() => document.querySelector('#sheetActions .act.main').click());
+    }
+    ok('seven steps are shown to the end', steps.length === 7 && steps.every((x) => x[1]) && (await T()).phase === 'done', [steps, await T()]);
+    await begin('start', 3);
+    let f = await fits();
+    ok('every button fits', f.n >= 9 && f.cut.length === 0 && f.wide <= 0, f);
+    let end = await follow('load');
+    await t.p.waitForTimeout(1200);
+    ok('the machine runs with the gas going round, without a mistake', end[1] === 4 && end[2] === 0, end);
+    await t.shot('gas-load');
+    await ev(() => window.__USE_APP.i18n.setLang('en'));
+    await t.p.waitForTimeout(500);
+    v = await T(); f = await fits();
+    ok('the language changes in the middle, and the English buttons fit too', v.step === 'load' && !/[а-яё]/i.test(v.text) && f.cut.length === 0 && f.wide <= 0, [v, f]);
+    end = await follow('end');
+    ok('it ends well and is remembered', end[0] === 'done' && end[2] === 0 && await ev(() => window.__USE_APP.explore.training.progress.get('compressor', 'start')), end);
+    for (const l of ['stop', 'after']) { await begin(l, 4); end = await follow('-'); ok(l + ' can be done by following the help', end[0] === 'done' && end[2] === 0, end); }
+    await begin('practice', 1);
+    v = await ev(() => { const E = window.__USE_APP.explore, run = E.training.training; E.training.act('oilOff'); for (let i = 0; i < 900 && !run.view.trip; i++) E.tick(0.1); for (let i = 0; i < 60; i++) E.tick(0.1); return run.view; });
+    ok('without oil the machine is stopped by its protection, and the first lamp says so', v.trip === 'oil' && v.first === 'oil' && !v.run, v);
+    await t.p.waitForTimeout(900);
+    await t.shot('gas-trip');
+    await begin('drift', 5);
+    ok('the assessment asks for the cause and gives no help', await ev(() => { const v = window.__USE_APP.explore.training.view; return v.help === null && document.querySelectorAll('#sheet .opts .opt').length >= 3; }), await T());
+    await ev(() => window.__USE_APP.explore.training.leave());
+    await t.p.waitForTimeout(900);
+    v = await T();
+    ok('leaving takes the drawing away', !v.ops && !v.running && v.side === 0, v);
+    await ev(() => window.__USE_APP.explore.openItem('hs-pf-compressors', { speak: false }));
+    await t.p.waitForTimeout(600);
+    ok('and the card of the compressors offers the exercise', await ev(() => /Operate/.test(document.getElementById('sheet').innerText)), await T());
+    ok('no errors in the exercise at the compressor', errorsOf().length === 0, errorsOf());
+    await t.end();
+  }
   if (parts.includes('safety')) { // detectors, alarm, shutdown and fire water (1h.7f)
     t = await open({}, { 'use.environment': 'offshore', 'use.lang': 'ru' });
     await t.ready('offshore');
@@ -955,6 +1005,7 @@ const parts = chosen('dive,back,walk,platform,vessel,bridge,places,search,learn,
     await t.until(() => window.__USE_APP.scene.diving);
     await t.p.waitForTimeout(1500);
     const perf = await t.p.evaluate(() => window.__USE_DIAG.perf);
+    ok(`quality ${q}: everything that was asked for arrives, and the note about loading goes away`, await t.until(() => window.__USE_DIAG.load().complete, 420000), await t.p.evaluate(() => window.__USE_DIAG.load().stages.map((s) => [s.id, s.state, s.share])));
     ok(`quality ${q}: sea and seabed are drawn`, perf.tier === q && perf.calls >= 5 && perf.calls < 40 && errorsOf().length === 0, [perf, errorsOf()]);
     await t.end();
   }

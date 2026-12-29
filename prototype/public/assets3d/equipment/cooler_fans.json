@@ -1,0 +1,28 @@
+{
+ "schema": "use.equipment/1",
+ "class": "C (illustrative)",
+ "model": "Two fans on top of a cooler",
+ "file": "cooler_fans.glb",
+ "units": "m",
+ "bounds": [[-13.92, 18.11, -11.523], [-10.88, 18.612, -4.477]],
+ "places": [
+  {"offset": [0.0, 0.0, 0.0], "replaces": ["far_fans_1"], "at": [-12.4, 18.36, -8.0]},
+  {"offset": [4.2, 0.0, 0.0], "replaces": ["far_fans_2"], "at": [-8.2, 18.36, -8.0]},
+  {"offset": [8.4, 0.0, 0.0], "replaces": ["far_fans_3"], "at": [-4.0, 18.36, -8.0]}
+ ],
+ "moves": {
+  "fan_a": {"kind": "spin", "axis": [0.0, 1.0, 0.0], "range": null, "rest": 0.0, "nodes": ["move_fan_a__Paint_Grey", "move_fan_a__Paint_White", "move_fan_a__Steel_Bare"]},
+  "fan_b": {"kind": "spin", "axis": [0.0, 1.0, 0.0], "range": null, "rest": 0.0, "nodes": ["move_fan_b__Paint_Grey", "move_fan_b__Paint_White", "move_fan_b__Steel_Bare"]}
+ },
+ "groups": {},
+ "anchors": {
+  "fan_a": [-12.4, 18.66, -10.0],
+  "fan_b": [-12.4, 18.66, -6.0]
+ },
+ "view": {
+  "az": 0.6,
+  "el": 0.6,
+  "dist": 9.0,
+  "target": [-12.4, 18.3, -8.0]
+ }
+}
