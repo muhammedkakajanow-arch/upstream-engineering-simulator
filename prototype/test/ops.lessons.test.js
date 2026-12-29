@@ -135,6 +135,9 @@ describe('guided', () => {
       ['separator', 'stop', [['setGas', 'shut'], 13], 'chokeWider', 'widerWhileHigh'], ['separator', 'stop', [['setOil', 'open'], 9], ['setOil', 'half'], 'oilTooLow'], ['separator', 'stop', [['setWater', 'open'], 20], ['setWater', 'half'], 'waterTooLow'],
       ['export', 'start', ['openSuctionB', 4], 'startB', 'startWithAir'], ['export', 'change', ['widerB', 'widerB', 2], 'startB', 'startAgainstOpen'], ['export', 'change', [], 'shutSuctionA', 'suctionWhileRuns'], ['export', 'change', [], 'stopA', 'flowWillBreak'],
       ['export', 'change', ['startB', 4, 'widerB', 1, 'widerB', 1, 'widerB', 4], 'stopA', 'stopWithOpen'], ['export', 'change', [], 'widerB', 'openBeforeStart'],
+      ['compressor', 'start', ['oilOn', 3], 'start', 'startNotOpen'], ['compressor', 'after', ['ack', 'openDrain', 9, 'shutDrain', 1, 'reset'], 'start', 'startAgainstOpen'], ['compressor', 'start', [], 'openOutlet', 'openBeforeStart'], ['compressor', 'stop', ['backMore', 2], 'backLess', null],
+      ['compressor', 'stop', [], 'stop', 'stopLoaded'], ['compressor', 'stop', ['backMore'], 'shutOutlet', 'noWayOn'], ['compressor', 'stop', [], 'shutInlet', 'inletWhileTurns'], ['compressor', 'stop', [], 'oilOff', 'oilWhileTurns'],
+      ['compressor', 'stop', ['backMore', 'backMore', 'backMore', 2, 'shutOutlet', 3], 'backLess', 'tooLittle'], ['compressor', 'after', ['ack', 'openDrain', 8], 'shutDrain', null], ['compressor', 'after', ['ack', 'openDrain', 8, 'shutDrain', 1], 'openDrain', 'drainForNothing'],
       ['power', 'join', ['startB', 6], 'closeB', 'closeOutOfStep'], ['power', 'join', ['pumpsDown', 'pumpsDown', 'topOff', 'startB', 8.5], 'closeB', 'closeTooSlow'], ['power', 'join', [], 'openA', 'lastOne'], ['power', 'join', [], 'lightsOff', 'lightsNeeded'],
       ['power', 'leave', [], 'openA', 'openUnderLoad'], ['power', 'leave', ['slowerA', 'slowerA', 'slowerA', 2, 'openA', 1], 'stopA', 'stopHot'], ['power', 'dark', ['startA', 8, 'closeA', 1], 'topOn', 'lightsFirst'],
       ['safety', 'leak', [], 'stopPlant', 'needlessStop'], ['safety', 'test', [], 'openWater', 'waterWithoutFire'], ['safety', 'fire', ['quiet', 'openVent', 1], 'shutVent', 'ventTooEarly'],
@@ -206,6 +209,7 @@ describe('practice', () => {
     closing: ['coverUp', ['setAnnular', 1], 4, ['setPipeRams', 1], 3, ['setBlindRams', 1], 4, ['setAnnular', 0], 40, 'electricOff', 'airOff', 'bankShut', ['setAnnular', -1], 12],
     separator: ['testStart', 3, ['setGas', 'shut'], 25, ['setGas', 'auto'], 20, 'reset', 'openInlet', 30, ['setOil', 'open'], 15, 'reset', ['setOil', 'auto'], 40, ['setWater', 'open'], 30, 'reset', ['setWater', 'auto'], 40, ['setWater', 'shut'], 70, ['setWater', 'auto'], 60, ['setOil', 'shut'], 90, 'closeWell', ['setGas', 'open'], 60],
     export: ['openSuctionB', 5, 'startB', 12, 'openVentB', 5, 'shutVentB', 12, 'startB', 6, 'widerB', 1, 'widerB', 1, 'widerB', 6, ['setMeter', 'compare'], 8, 'stopA', 4, 'narrowerA', 'narrowerA', 'narrowerA', 3, 'shutSuctionB', 12],
+    compressor: ['fanOn', 40, 'shutOutlet', 12, 'ack', 5, 'reset', 'openDrain', 10, 'shutDrain', 8, 'start', 14, 'openOutlet', 2, 'oilOff', 6],
     power: ['startB', 8, 'closeB', 6, 'slowerA', 'slowerA', 'slowerA', 4, 'fasterB', 'fasterB', 8, 'pumpsUp', 5, 'fasterA', 'fasterA', 'fasterA', 1, 'closeA', 13, 'slowerA', 'fasterB', 10, 'openA', 3, 'closeA', 2],
     safety: [ // a leak that a single detector sees; one that catches fire; a fire without the pump
       17, 'quiet', 'sirenOn', 'stopPlant', 'openVent', 16, 'sirenOff', 'reset', 4, 22, 'quiet', 'openVent', 34, 'shutWater', 2, 'stopPump', 'sirenOff', 'reset', 4,
@@ -324,6 +328,17 @@ const solve = {
       until(t, (v) => v.outAtA === 0); ok(t, 'stopA');
     }
     expect(until(t, (v) => v.fine >= 3.5, 60), id).toBe(true); handIn(t);
+  },
+  'compressor/drift'(t) {
+    const r = read(t), id = r.heat.value >= 75 ? 'bearing' : r.gas.value >= 70 ? 'fan' : r.level.value >= 70 ? 'drain' : 'less';
+    if (id === 'less') expect(r.flow.value).toBeLessThan(60);
+    expect(r.first.value).toBe({ bearing: 'bearing', fan: 'hot', drain: 'level', less: 'flow' }[id]);
+    answer(t, id);
+    if (id === 'less') ok(t, 'backMore');
+    if (id === 'fan') ok(t, 'fanOn');
+    if (id === 'drain') { ok(t, 'openDrain'); until(t, (v) => v.level < 25); ok(t, 'shutDrain'); }
+    if (id === 'bearing') { for (let k = 0; k < 3; k++) { ok(t, 'backMore'); wait(t, 1); } wait(t, 2); ok(t, 'shutOutlet'); wait(t, 2); ok(t, 'stop'); expect(until(t, (v) => v.stands, 60)).toBe(true); } else expect(until(t, (v) => v.fine >= 3.5, 60), id).toBe(true);
+    handIn(t);
   },
   'power/drift'(t) {
     const r = read(t), id = r.leak.value > 50 ? 'earth' : r.driveHeat.value > 70 ? 'fan' : r.freq.value < 95 ? 'fuel' : 'cool';
