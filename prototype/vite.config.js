@@ -1,5 +1,8 @@
 import { defineConfig } from 'vite';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { packGlb } from './src/core/glbPack.js';
+import { plainInvokers } from './tools/basis_plain.mjs';
 
 // The first screen is drawn by index.html before any script has arrived. Its few sentences come
 // from the same locale files as every other text; this plugin writes them into the page.
@@ -30,11 +33,26 @@ function noAddons() {
   };
 }
 
+// The triangle lists of the models are rewritten in the built copy, for a smaller app: src/core/glbPack.js.
+function packModels() {
+  let out = '';
+  return {
+    name: 'use-pack-models', apply: 'build',
+    configResolved(c) { out = resolve(c.root, c.build.outDir); },
+    closeBundle() {
+      for (const f of readdirSync(join(out, 'assets3d'), { recursive: true })) if (f.endsWith('.glb')) writeFileSync(join(out, 'assets3d', f), packGlb(new Uint8Array(readFileSync(join(out, 'assets3d', f)))));
+    },
+  };
+}
+
+// The transcoder of the surface pictures without program text that is made at run time: tools/basis_plain.mjs.
+const plainBasis = () => ({ name: 'use-plain-basis', enforce: 'pre', transform: (code, id) => (/basis_transcoder\.js$/.test(id) ? { code: plainInvokers(code), map: null } : null) });
+
 // Relative base so the same bundle works from a web server and inside the
 // Android WebView (Capacitor) without path changes.
 export default defineConfig({
   base: './',
-  plugins: [bootTexts(), noAddons()],
+  plugins: [bootTexts(), noAddons(), packModels(), plainBasis()],
   build: { outDir: 'dist', chunkSizeWarningLimit: 1000 },
   test: { include: ['test/**/*.test.js'] }, // the optional game has tests of its own: npm run test:outbreak
 });

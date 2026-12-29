@@ -301,7 +301,7 @@ export function applyWeathering(material, texture, { local = false, wet: mayBeWe
     shader.uniforms.wxMap = { value: texture };
     shader.uniforms.wxAmt = { value: new THREE.Vector4(...amt) };
     shader.uniforms.wxHold = { value: material.name === 'Grating' ? 0 : 1 }; // water falls through a grating
-    shader.uniforms.wxMean = { value: /^Paint_/.test(material.name) ? 0.778 : 0 }; // brightness of textures/paint_diff.jpg as a whole
+    shader.uniforms.wxMean = { value: /^Paint_/.test(material.name) ? 0.778 : 0 }; // brightness of assets/textures/paint_diff.jpg as a whole
     patchWeatherShader(shader);
   };
   const wet = /^Floor_Plate/.test(material.name) && mayBeWet;

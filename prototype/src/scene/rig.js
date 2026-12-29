@@ -210,7 +210,7 @@ export function createOnshoreWorld(shell, { files, tracker }) {
     await Promise.all([
       one('env/sky_1k.hdr', () => shell.loadSky(files)),
       tier.daylight && one('models/site_light.bin', () => shell.loadDaylight(files, 'models/site_light.bin').then((d) => { if (mine === run) setDaylight(d); })),
-      ...filesOf('textures').filter((f) => f.startsWith('textures/')).map((f) => one(f, () => files.picture(f.slice(9, -4)))),
+      ...filesOf('textures').filter((f) => f.startsWith('textures/')).map((f) => one(f, () => files.picture(f.slice(9, -5)))),
     ]);
     if (!diag.sky) diag.sky = 'missing';
     await Promise.all(filesOf('extras').filter((f) => f.startsWith('props/')).map((f) => one(f, () => loadProp(f))));
@@ -285,7 +285,7 @@ export function createOnshoreWorld(shell, { files, tracker }) {
       site.dust.mesh.name = 'dust';
       part.add(site.smoke.mesh, site.dust.mesh);
     }
-    site.water = createWater(L.waterPlane, tier.scenery ? tex('concrete_nor', false, 1) : null);
+    site.water = createWater(L.waterPlane, tier.scenery ? tex('concrete_nor', false, 5, 'water') : null);
     applyWorldFx(site.water.mesh.material);
     site.sock = createWindsock(L.windsock);
     applyWorldFx(site.sock.mesh.material);

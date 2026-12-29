@@ -3,12 +3,13 @@
 Input:  a folder of Poly Haven 1k JPG sets, one sub-folder per asset id, each
         containing diff.jpg, nor.jpg (OpenGL normal) and arm.jpg (AO/rough/metal).
         Download from https://polyhaven.com (CC0) - see prototype/assets/LICENSES.md.
-Output: prototype/public/assets3d/textures/<set>_{diff,nor,arm}.jpg
+Output: prototype/assets/textures/<set>_{diff,nor,arm}.jpg; tools/pack_textures.py makes the
+        files of the app from them
 
 Tinted sets (paint, container) get a greyscale "detail" map normalised around
 ~0.9 so the runtime can multiply it by each material's paint colour.
 
-    python tools/prepare_textures.py <polyhaven_src_dir> public/assets3d/textures
+    python tools/prepare_textures.py <polyhaven_src_dir> assets/textures
 """
 import os
 import sys

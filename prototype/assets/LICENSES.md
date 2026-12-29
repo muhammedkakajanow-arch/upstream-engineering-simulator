@@ -22,6 +22,14 @@ No commercial, branded or paid assets are included. Brand-like markings are not 
 | `props/industrial_pastic_container.glb` | Industrial Plastic Container | https://polyhaven.com/a/industrial_pastic_container | CC0 1.0 | Source id spelling as published |
 | `props/metal_jerrycan.glb` | Metal Jerrycan | https://polyhaven.com/a/metal_jerrycan | CC0 1.0 | Textures scaled to 512 px |
 
+The surface pictures (`textures/*.ktx2`) and the pictures inside of `props/*.glb` are compressed copies for the graphics card
+(1h.9d), made by `tools/pack_textures.py`. The pictures and props they are made from are in `assets/textures/` and `assets/props/`; they are not in the app.
+
+**Program parts that read them:** the Basis Universal transcoder (Binomial LLC, https://github.com/BinomialLLC/basis_universal, licence **Apache 2.0**) as it
+comes with three.js 0.170.0 in `examples/jsm/libs/basis`. One change while building: two functions that it
+would write at run time are ordinary functions (`tools/basis_plain.mjs`), so that it also runs on pages with a strict security policy. The encoder `ktx2-encoder` 0.6.0 (https://github.com/gz65555/ktx2-encoder, licence MIT)
+was used once to make the files; it is no part of the project or the app.
+
 Project-generated (not third-party): `models/rig_main.glb`, `models/top_drive.glb`,
 `models/rig_layout.json`, `models/detail_kit.glb` and `models/rig_details.json` (Stage 1b.1a
 instanced fittings; Stage 1b.1b cable trays, tray stands, junction boxes and floodlights; Stage

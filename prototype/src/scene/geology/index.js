@@ -4,6 +4,7 @@
 // view, 'well', is ../subsurface.js: it gets its rock from here (1h.2).
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { unpackGlb } from '../../core/glbPack.js';
 import { fetchAsset } from '../../core/fetchAsset.js';
 import { assetUrl } from '../assets.js';
 import { drillView } from '../../geo/drill.js';
@@ -13,6 +14,7 @@ import { BIT_VIEWS, createBitView } from './bitView.js';
 import { CORE_VIEWS, createCoreView } from './coreView.js';
 import { SEA_VIEWS, WATER, createSeaPlace } from './sea.js';
 import { createWellRock } from './wellRock.js';
+import { wornSteel } from './surfaces.js';
 
 // picture size per rock, relief and second layer of detail, cells of the block, chips behind the bit and in the dish
 export const GEO_TIERS = {
@@ -32,12 +34,13 @@ export const GEO_REACH = {
 export async function createGeologyScene({ tier = 'medium', anisotropy = 4, sea = false } = {}) {
   const T = GEO_TIERS[tier];
   const gltf = new GLTFLoader();
-  const model = async (n) => (await gltf.parseAsync(await fetchAsset(assetUrl(`geology/bit_${n}.glb`)), '')).scene;
+  const model = async (n) => (await gltf.parseAsync(unpackGlb(new Uint8Array(await fetchAsset(assetUrl(`geology/bit_${n}.glb`)))).buffer, '')).scene;
   const [pictures, pdc, cone] = await Promise.all([loadRocks(T.tile, anisotropy), model('pdc'), model('cone')]);
   for (const s of [pdc, cone]) s.traverse((o) => {
     if (!o.isMesh) return;
     o.material.vertexColors = true;
     // worn by the rock: no mirror that throws the light of the sky back from flat faces
+    if (T.rich && /^Bit_(Steel|Body|Dark)$/.test(o.material.name)) wornSteel(o.material);
     if (o.material.name === 'Bit_Steel') { o.material.roughness = 0.56; o.material.metalness = 0.72; o.material.color.multiplyScalar(0.72); }
     if (o.material.name === 'Carbide') o.material.roughness = 0.42;
   });

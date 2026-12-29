@@ -5,7 +5,7 @@
 // people and the machines of a drilling rig.
 import SIZES from './assetSizes.json';
 
-const surfaces = (sets) => sets.flatMap((s) => ['diff', 'nor', 'arm'].map((k) => 'textures/' + s + '_' + k + '.jpg'));
+const surfaces = (sets) => sets.flatMap((s) => ['diff', 'nor', 'arm'].map((k) => 'textures/' + s + '_' + k + '.ktx2'));
 const equipment = (ids) => ids.flatMap((n) => ['.glb', '.json'].map((e) => 'equipment/' + n + e));
 const steps = (stage, ids) => ids.map((id) => ({ id, stage }));
 

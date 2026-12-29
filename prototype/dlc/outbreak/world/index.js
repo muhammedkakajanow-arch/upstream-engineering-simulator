@@ -258,7 +258,7 @@ export function createWorld(shell, { files, tracker, pack, episode, stories = [e
     const quiet = async (fn) => { try { if (!left) await fn(); } catch (e) { if (!left) shell.diag.optionalErrors = [...(shell.diag.optionalErrors || []), String((e && e.message) || e)].slice(-8); } };
     await Promise.all([
       quiet(async () => { await shell.loadSky(files); if (!left) { sea.setSky(sky.uniforms.map.value); shell.refreshTime(); } }),
-      ...FILES.later.filter((f) => f.startsWith('textures/')).map((f) => quiet(() => files.picture(f.slice(9, -4)))),
+      ...FILES.later.filter((f) => f.startsWith('textures/')).map((f) => quiet(() => files.picture(f.slice(9, -5)))),
     ]);
     if (!left) { shell.diag.assets = 'ready'; shell.redrawShadows(); }
   }

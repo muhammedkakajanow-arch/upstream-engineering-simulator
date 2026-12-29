@@ -172,13 +172,12 @@ export function createBeams(beams, color = [1, 0.86, 0.66]) {
   return { mesh, night(v) { mat.uniforms.night.value = v; mesh.visible = v > 0.02; } };
 }
 
+/** normalMap: a texture of its own, it drifts. */
 export function createWater(plane, normalMap) {
   const mat = new THREE.MeshStandardMaterial({ color: 0x1b3a3a, roughness: 0.09, metalness: 0.15, envMapIntensity: 1.6 });
   if (normalMap) {
-    const n = normalMap.clone();
-    n.repeat.set(5, 2.4);
-    n.needsUpdate = true;
-    mat.normalMap = n;
+    normalMap.repeat.set(5, 2.4);
+    mat.normalMap = normalMap;
     mat.normalScale.set(0.16, 0.16);
   }
   const m = new THREE.Mesh(new THREE.PlaneGeometry(plane.size[0], plane.size[1]), mat);

@@ -202,7 +202,7 @@ export function createOffshoreWorld(shell, { files, tracker }) {
     await Promise.all([
       one('env/sky_1k.hdr', () => shell.loadSky(files).then(() => { if (mine === run) sea.setSky(sky.uniforms.map.value); })),
       ...Object.entries(LIGHT).map(([id, [file, at]]) => tier.daylight && one(file, () => shell.loadDaylight(files, file, at).then((d) => { if (mine !== run) return; lit[id] = d; if (id === station) setDaylight(d); }))),
-      ...filesOf('textures').filter((f) => f.startsWith('textures/')).map((f) => one(f, () => files.picture(f.slice(9, -4)))),
+      ...filesOf('textures').filter((f) => f.startsWith('textures/')).map((f) => one(f, () => files.picture(f.slice(9, -5)))),
     ]);
     if (mine !== run) return false;
     await one('platform', async () => {

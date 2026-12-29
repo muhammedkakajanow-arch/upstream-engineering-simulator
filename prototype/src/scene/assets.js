@@ -6,6 +6,8 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js';
 import { fetchAsset, limiter } from '../core/fetchAsset.js';
+import { unpackGlb } from '../core/glbPack.js';
+import { createKtx2, fill, twin } from '../core/ktx2.js';
 
 const BASE = (import.meta.env && import.meta.env.BASE_URL) || './';
 export const assetUrl = (p) => BASE + 'assets3d/' + p;
@@ -32,22 +34,24 @@ export const yieldNow = () => new Promise((resolve) => { setTimeout(resolve, 0);
  * sky are shared by both environments and stay; keep() drops those that the present one never shows.
  */
 export function createAssets({ renderer, anisotropy = 1, textureScale = 1 }) {
-  const gltf = new GLTFLoader();
-  const textures = new Map(); // name -> [THREE.Texture, ...] (one per repeat)
+  const ktx2 = createKtx2({ renderer, scale: textureScale });
+  const gltf = new GLTFLoader().setKTX2Loader(ktx2.loader);
+  const textures = new Map(); // name -> [THREE.Texture, ...] (one per repeat; the picture itself is on the card once)
   const pictures = new Set(); // names whose picture has arrived
   let skyMap = null;
   let visit = 0;
 
-  /** Texture `name` (for example 'paint_diff'); usable at once. */
-  function tex(name, srgb, repeat = 1) {
+  /** Texture `name` (for example 'paint_diff'); usable at once. own: a name for a texture that its user moves about. */
+  function tex(name, srgb, repeat = 1, own = '') {
     const list = textures.get(name) || [];
-    const known = list.find((t) => t.repeat.x === repeat);
+    const known = list.find((t) => t.repeat.x === repeat && t.name === own);
     if (known) return known;
     const [set, kind] = name.split('_');
     const color = kind === 'nor' ? STAND_IN.nor : kind === 'arm' ? STAND_IN.arm[set] || STAND_IN.arm.default : STAND_IN.diff[set] || '#999999';
-    const t = new THREE.Texture(list.length ? list[0].image : pixel(color));
+    const t = list.length ? twin(list[0]) : new THREE.Texture(pixel(color));
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
     t.repeat.set(repeat, repeat);
+    t.name = own;
     t.anisotropy = anisotropy;
     if (srgb) t.colorSpace = THREE.SRGBColorSpace;
     t.needsUpdate = true;
@@ -75,29 +79,22 @@ export function createAssets({ renderer, anisotropy = 1, textureScale = 1 }) {
     const bytes = (file) => lane(async () => here(await tracker.run(here(file), (onBytes, onRetry) => fetchAsset(assetUrl(file), { onBytes, onRetry }))));
     const had = (file) => tracker.run(file, async () => {});
 
-    /** Fetches and decodes one picture (off the main thread) and puts it into its textures. */
+    /** Fetches one picture, turns it into the format of this graphics card and puts it into its textures. */
     async function picture(name) {
-      const file = 'textures/' + name + '.jpg';
+      const file = 'textures/' + name + '.ktx2';
       if (pictures.has(name)) { await had(file); return; }
-      const buf = await bytes(file);
-      const opts = { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' };
-      // the surface pictures are 1024 px wide; weaker devices decode them smaller (a quarter of the memory)
-      if (textureScale < 1) Object.assign(opts, { resizeWidth: Math.round(1024 * textureScale), resizeHeight: Math.round(1024 * textureScale), resizeQuality: 'medium' });
-      const img = here(await createImageBitmap(new Blob([buf], { type: 'image/jpeg' }), opts));
-      for (const t of textures.get(name) || []) {
-        t.dispose(); // the size changes; WebGL texture storage is fixed
-        t.image = img;
-        t.flipY = false; // already turned while decoding
-        t.needsUpdate = true;
-        await yieldNow();
-        renderer.initTexture(t);
-      }
+      const p = here(await ktx2.read(await bytes(file)));
+      const list = textures.get(name) || [];
+      for (const t of list) t.dispose(); // the size changes; WebGL texture storage is fixed
+      for (const t of list) fill(t, p);
+      await yieldNow();
+      for (const t of list) renderer.initTexture(t);
       pictures.add(name);
     }
     return {
       tex, bytes, picture,
       json: async (file) => JSON.parse(new TextDecoder().decode(await bytes(file))),
-      model: async (file, buf = null) => { const b = buf || await bytes(file); return here(await gltf.parseAsync(b, assetUrl(file).replace(/[^/]*$/, ''))); },
+      model: async (file, buf = null) => { const b = unpackGlb(new Uint8Array(buf || await bytes(file))).buffer; return here(await gltf.parseAsync(b, assetUrl(file).replace(/[^/]*$/, ''))); },
       async sky(file) {
         if (skyMap) { await had(file); return skyMap; }
         const buf = await bytes(file);
@@ -108,6 +105,8 @@ export function createAssets({ renderer, anisotropy = 1, textureScale = 1 }) {
 
   return {
     tex, open,
+    /** Which kind of compressed pictures this graphics card reads (after the first one). */
+    get pictures() { return ktx2.target; },
     textures: () => [...textures.values()].flat(),
     /** Keeps the pictures of these surface sets ('paint', 'floor', ...) and frees the others. */
     keep(sets) {
@@ -131,7 +130,7 @@ export function plainEnvironment(pmrem) {
   });
   const g = new THREE.SphereGeometry(10, 16, 12);
   s.add(new THREE.Mesh(g, m));
-  const t = pmrem.fromScene(s, 0.02).texture;
+  const t = pmrem.fromScene(s, 0.02);
   g.dispose();
   m.dispose();
   return t;

@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { UNITS } from '../../geo/model.js';
 import { windowAt } from '../../geo/drill.js';
 import { LIGHT_GLSL, TAIL_GLSL, createBackdrop } from './rocks.js';
+import { wornSteel } from './surfaces.js';
 
 export const HOLE = 1.55;          // radius of the hole in scene units
 export const OPEN = (64 * Math.PI) / 180; // half of the angle that is cut out in front
@@ -201,7 +202,9 @@ export function createBitView({ rocks, bits, rich = true, chips = 150 }) {
     g.visible = false;
     string.add(g);
   }
-  const collar = new THREE.Mesh(new THREE.CylinderGeometry(1.06, 1.06, 14, 40, 1, true).translate(0, 12.1, 0), new THREE.MeshStandardMaterial({ color: 0x5a5e63, metalness: 0.75, roughness: 0.5 }));
+  const steel = new THREE.MeshStandardMaterial({ color: 0x5a5e63, metalness: 0.75, roughness: 0.5 });
+  if (rich) wornSteel(steel);
+  const collar = new THREE.Mesh(new THREE.CylinderGeometry(1.06, 1.06, 14, 40, 1, true).translate(0, 12.1, 0), steel);
   string.add(collar);
 
   // jets of mud from the nozzles: short translucent cones, only while the bit drills

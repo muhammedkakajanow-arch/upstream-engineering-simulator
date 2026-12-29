@@ -56,7 +56,7 @@ export function createShadowCache({ THREE, renderer, light, diag = {} }) {
   const watch = createCasterWatch();
   let kept = null, on = true, restore = false, checked = false, people = 0;
   const matrices = shadow.updateMatrices;
-  const target = () => { const t = new THREE.WebGLRenderTarget(shadow.mapSize.x, shadow.mapSize.y, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }); t.texture.name = 'kept shadows'; return t; };
+  const target = () => { const t = new THREE.WebGLRenderTarget(shadow.mapSize.x, shadow.mapSize.y, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }); t.texture.name = 'kept shadows'; t.depthTexture = new THREE.DepthTexture(shadow.mapSize.x, shadow.mapSize.y, THREE.UnsignedShortType); return t; }; // half the memory of the usual depth; the shadows themselves are read from the picture
   const buffer = (t) => renderer.properties.get(t).__webglFramebuffer;
   // three.js clears the map and then asks for the matrices of the light: the moment to put the kept shadows back
   shadow.updateMatrices = function (...args) {

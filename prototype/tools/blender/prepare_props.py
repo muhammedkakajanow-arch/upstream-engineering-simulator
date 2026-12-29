@@ -5,6 +5,7 @@
 <src_dir> holds one folder per prop id with <id>.gltf (+ .bin, textures/), as
 served by https://api.polyhaven.com/files/<id> (1k glTF). Textures are scaled
 down for mobile and embedded as JPEG. Licences: prototype/assets/LICENSES.md.
+<out_dir>: assets/props; tools/pack_textures.py makes the files of the app from them.
 """
 import os
 import sys

@@ -19,7 +19,9 @@ function serve(faults) {
       if (now === 'cut') { const b = fs.readFileSync(f); r.writeHead(200, { 'content-length': b.length }); r.write(b.subarray(0, b.length >> 1)); setTimeout(() => r.destroy(), 200); return; }
     }
     if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); r.end(); return; }
-    r.writeHead(200, { 'content-type': TYPE[path.extname(f)] || 'application/octet-stream', 'content-length': fs.statSync(f).size, 'cache-control': 'no-store' });
+    r.writeHead(200, { 'content-type': TYPE[path.extname(f)] || 'application/octet-stream', 'content-length': fs.statSync(f).size, 'cache-control': 'no-store',
+      // a strict page: nothing from outside, no program text made at run time (tools/basis_plain.mjs)
+      ...(f.endsWith('.html') && { 'content-security-policy': "default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'" }) });
     fs.createReadStream(f).pipe(r);
   });
   return new Promise((res) => srv.listen(0, () => res({ url: `http://localhost:${srv.address().port}/`, hits, stop: () => { srv.close(); srv.closeAllConnections(); } })));
@@ -55,6 +57,8 @@ const ok = (name, cond, info) => { if (!cond) failed += 1; console.log((cond ? '
   ok('it can be used before everything has arrived', early === 'loading', early);
   ok('the start page is in English on a new device', await t.p.evaluate(() => document.documentElement.lang === 'en'));
   ok('normal start: everything arrives, nothing failed', await t.until(complete) && (await t.p.evaluate(() => window.__USE_DIAG.load().failed.length)) === 0);
+  const lost = await t.p.evaluate(() => (window.__USE_DIAG.optionalErrors || []).map((e) => String(e).slice(0, 120)));
+  ok('every surface picture could be read, on a page with a strict policy', lost.length === 0, lost.slice(0, 2));
   await t.p.waitForTimeout(700);
   ok('the loading screen and the chip are gone', !(await t.boot()).open && (await t.p.evaluate(() => document.getElementById('loadChip').hidden)));
   await t.p.evaluate(() => { const e = window.__GL.getExtension('WEBGL_lose_context'); window.__E = e; e.loseContext(); });
@@ -73,7 +77,7 @@ const ok = (name, cond, info) => { if (!cond) failed += 1; console.log((cond ? '
   await t.p.evaluate(() => 0);
   ok('stalled downloads end after the retries', await t.until(complete, 150000), await t.p.evaluate(() => window.__USE_DIAG.load()));
   const st = await t.p.evaluate(() => ({ failed: window.__USE_DIAG.load().failed.map((f) => f.id).sort(), chip: document.getElementById('loadChip').innerText, retries: window.__USE_DIAG.load().retries }));
-  ok('exactly the broken files are reported', st.failed.join() === 'env/sky_1k.hdr,props/korean_fire_extinguisher_01.glb,textures/paint_diff.jpg' && st.retries === 6, st);
+  ok('exactly the broken files are reported', st.failed.join() === 'env/sky_1k.hdr,props/korean_fire_extinguisher_01.glb,textures/paint_diff.ktx2' && st.retries === 6, st);
   ok('the learner is told that decorations are missing', /decorations/.test(st.chip), st);
   await t.shot('partial');
   await t.end();

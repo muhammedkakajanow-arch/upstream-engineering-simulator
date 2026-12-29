@@ -6,6 +6,7 @@ import { INTERVALS, UNITS } from '../../geo/model.js';
 import { tiltAt } from '../../geo/drill.js';
 import { LIGHT_GLSL, TAIL_GLSL, createBackdrop } from './rocks.js';
 import { chipGeometry, chipMaterial } from './bitView.js';
+import { sawnWood } from './surfaces.js';
 
 const R = 0.52, LONG = 6.6, ROWS = 3, STEP = 1.24; // radius and length of a row, rows, distance between them
 export const CORE_VIEWS = {
@@ -99,6 +100,7 @@ export function createCoreView({ rocks, rich = true, chips = 260 }) {
   const core = new THREE.Mesh(new THREE.BufferGeometry(), material);
   // box of planks with three channels
   const wood = new THREE.MeshStandardMaterial({ color: 0x8d6b43, roughness: 0.82, metalness: 0 });
+  if (rich) sawnWood(wood);
   const planks = [];
   const H = 0.66, W = ROWS * STEP + 0.12, L = LONG + 0.34;
   planks.push([0, 0.05, 0, L, 0.1, W]);
