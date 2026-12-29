@@ -16,6 +16,10 @@ export const MACHINE_SOUND = {
     bowlStarts: 'windUp', bowlStops: 'windDown', feedStarts: 'latch', feedStops: 'latch', trips: 'strike', packs: 'strike', flushed: 'wash',
   },
   manifold: { narrower: 'latch', wider: 'latch', handTakes: 'seat', farTakes: 'seat', lineShut: 'seat', middleShut: 'seat', noWay: 'strike', toTheEnd: 'strike', plugs: 'air', toFlare: 'air' },
+  hopper: {
+    maskOn: 'latch', pumpStarts: 'windUp', pumpStops: 'windDown', gateOpens: 'latch', gateWide: 'latch', gateLess: 'latch', gateShuts: 'seat', bariteIn: 'pour', clayIn: 'pour', shakes: 'rollers', loosens: 'rollers',
+    waterRuns: 'wash', waterStops: 'latch', cupTaken: 'wash', blocks: 'strike', paste: 'strike', clears: 'wash', runsOver: 'wash',
+  },
   separator: {
     inletOpens: 'latch', inletCloses: 'seat', wellOpens: 'latch', wellCloses: 'seat', chokeWider: 'latch', chokeNarrower: 'latch', stops: 'strike', released: 'latch',
     tripPressure: 'strike', tripLevel: 'strike', tripOil: 'strike', tripWater: 'strike', pressureHigh: 'air', ready: 'latch', runsOver: 'wash', testDone: 'latch',

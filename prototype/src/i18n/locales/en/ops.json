@@ -1081,6 +1081,469 @@
    }
   }
  },
+ "hopper": {
+  "title": "Mixing hopper",
+  "purpose": "Mix powder into the mud: let the jet do the work, and keep the throat of the hopper free.",
+  "note": "Training model (Class C): two powders, sacks of one size, and everything goes much faster than on a rig. This is no recipe. What goes into a real mud, and how much, is decided by the mud engineer.",
+  "parts": {
+   "cone": {
+    "name": "Hopper",
+    "text": "A cone for the powder, with a grate on top. The grate holds back lumps and scraps of paper, and hands."
+   },
+   "gate": {
+    "name": "Gate",
+    "text": "Lets the powder go down, a little or a lot. Shut, it keeps the mud from coming up."
+   },
+   "throat": {
+    "name": "Nozzle and throat",
+    "text": "A narrow nozzle makes the mud fast. The fast jet pulls in air and powder from above and tears the powder apart."
+   },
+   "pump": {
+    "name": "Hopper pump",
+    "text": "Takes mud from the tank and drives it through the nozzle back into the same tank."
+   },
+   "gauge": {
+    "name": "Suction gauge",
+    "text": "Shows how strongly the jet pulls. No pull means: the pump stands, or the throat is blocked."
+   },
+   "sacks": {
+    "name": "Sack table",
+    "text": "Two powders: barite makes the mud heavier, bentonite makes it thicker. The sack slides from the table to the grate, so nobody carries its whole weight."
+   },
+   "mask": {
+    "name": "Mask and goggles",
+    "text": "The powder is as fine as flour. It hangs in the air for a long time and harms lungs and eyes."
+   },
+   "shaker": {
+    "name": "Vibrator",
+    "text": "Shakes the cone when powder hangs in it. So nobody has to poke around in the hopper."
+   },
+   "water": {
+    "name": "Water",
+    "text": "Thins the mud when there is too much in it. It goes the same way as the powder."
+   },
+   "cup": {
+    "name": "Sample cup",
+    "text": "A sample tells how heavy and how thick the mud is. It is true only when the tank is mixed."
+   },
+   "tank": {
+    "name": "Tank with agitators",
+    "text": "The new mud comes in here. The agitators spread it through the whole tank, and that takes time."
+   },
+   "panel": {
+    "name": "Hopper panel",
+    "text": "Buttons for the pump and the vibrator, and the gauge that shows the pull."
+   }
+  },
+  "names": {
+   "mask": "Mask and goggles",
+   "pump": "Hopper pump",
+   "gate": "Gate",
+   "barite": "Sack of barite",
+   "clay": "Sack of bentonite",
+   "shake": "Vibrator",
+   "water": "Water",
+   "sample": "Sample"
+  },
+  "controls": {
+   "wear": "Put on mask and goggles",
+   "pumpOn": "Start the pump",
+   "pumpOff": "Stop the pump",
+   "gateNarrower": "Shut the gate one step",
+   "gateWider": "Open the gate one step",
+   "pourBarite": "Pour in a sack of barite",
+   "pourClay": "Pour in a sack of bentonite",
+   "shake": "Shake the cone",
+   "waterOn": "Open the water",
+   "waterOff": "Shut the water",
+   "sample": "Take a sample"
+  },
+  "readouts": {
+   "leftBarite": {
+    "name": "Sacks of barite still to add"
+   },
+   "leftClay": {
+    "name": "Sacks of bentonite still to add"
+   },
+   "pull": {
+    "name": "Pull of the jet",
+    "unit": "%"
+   },
+   "cone": {
+    "name": "Powder in the hopper",
+    "unit": "%"
+   },
+   "powder": {
+    "name": "What the powder does"
+   },
+   "inHopper": {
+    "name": "Liquid in the hopper"
+   },
+   "mix": {
+    "name": "Tank"
+   },
+   "weight": {
+    "name": "Weight of the mud, by the sample"
+   },
+   "body": {
+    "name": "Thickness of the mud, by the sample"
+   },
+   "lumps": {
+    "name": "Lumps in the tank"
+   }
+  },
+  "states": {
+   "worn": {
+    "on": "worn",
+    "off": "on the hook"
+   },
+   "motor": {
+    "on": "running",
+    "off": "stopped"
+   },
+   "valve": {
+    "on": "open",
+    "off": "shut"
+   },
+   "gate": {
+    "shut": "shut",
+    "half": "half open",
+    "full": "fully open"
+   },
+   "powder": {
+    "none": "none in it",
+    "sinks": "goes down",
+    "lies": "does not move"
+   },
+   "inHopper": {
+    "none": "none",
+    "some": "some",
+    "over": "runs over"
+   },
+   "mix": {
+    "mixing": "still mixing",
+    "even": "mixed"
+   },
+   "weight": {
+    "unknown": "no sample yet",
+    "uneven": "cannot be read",
+    "light": "too light",
+    "right": "as ordered",
+    "heavy": "too heavy"
+   },
+   "body": {
+    "unknown": "no sample yet",
+    "uneven": "cannot be read",
+    "thin": "too thin",
+    "right": "as ordered",
+    "thick": "too thick"
+   },
+   "lumps": {
+    "none": "none",
+    "some": "some",
+    "many": "many"
+   }
+  },
+  "lessons": {
+   "works": {
+    "title": "How powder gets into the mud",
+    "intro": "Two sacks of barite have to go into the tank. Watch what pulls them in, and in which order things are done.",
+    "outro": "Pump, gate, powder. Then the same way back: powder gone, gate shut, pump off. The jet sets the pace, not the person with the sack.",
+    "steps": {
+     "place": {
+      "title": "Hopper, table, pump",
+      "text": "Sacks lie on the table, the hopper stands beside it. Below runs a pipe that leads back into the tank. The drawing shows it cut open."
+     },
+     "jet": {
+      "title": "First the jet",
+      "text": "Mask and goggles first, then the pump. The mud squeezes through the narrow nozzle and gets fast. Behind it the pressure falls, and the jet pulls."
+     },
+     "gate": {
+      "title": "The gate opens half",
+      "text": "Now the jet pulls air through the hopper. You see it on the gauge: the needle falls a little, because air is coming in."
+     },
+     "sack": {
+      "title": "One sack",
+      "text": "The sack slides onto the grate and is emptied there. The powder goes down slowly and evenly."
+     },
+     "pace": {
+      "title": "The jet sets the pace",
+      "text": "The second sack follows when there is room. If everything went in at once, the throat would be blocked, or the powder would hang in the cone."
+     },
+     "tank": {
+      "title": "Mixing takes time",
+      "text": "The agitators spread the new mud through the tank. Only then is a sample taken. Too early it shows a place, not the tank."
+     },
+     "end": {
+      "title": "Gate first, pump last",
+      "text": "The mud in the tank stands higher than the throat. If the pump stopped with the gate open, mud would rise in the hopper."
+     }
+    }
+   },
+   "heavier": {
+    "title": "Make the mud heavier",
+    "intro": "The mud engineer wants the mud heavier and orders three sacks of barite. Pump and gate are shut, the sacks lie ready.",
+    "outro": "Three sacks are in, the sample is right, and the hopper stands clean and shut for the next time.",
+    "steps": {
+     "mask": {
+      "title": "Mask and goggles",
+      "text": "Put them on before the first sack is opened.",
+      "why": "Once the dust is in the air, it is too late."
+     },
+     "pump": {
+      "title": "Start the jet",
+      "text": "Start the pump and wait until the gauge shows full pull.",
+      "why": "Powder that falls on a dead jet stays where it lies."
+     },
+     "gate": {
+      "title": "Open the gate half",
+      "text": "Open the gate one step. Half is enough.",
+      "why": "Now the powder can only fall as fast as the jet takes it away."
+     },
+     "sacks": {
+      "title": "Sack after sack",
+      "text": "Pour in the three sacks. Wait each time until there is room in the hopper.",
+      "why": "Counting matters: a sack too many cannot be taken out again."
+     },
+     "empty": {
+      "title": "Let the hopper run empty",
+      "text": "Leave the gate as it is and wait until all powder is gone.",
+      "why": "What stays in the cone draws moisture and is a hard lump tomorrow."
+     },
+     "sample": {
+      "title": "Take a sample",
+      "text": "Wait until the tank is mixed, then take a sample.",
+      "why": "Now you know it instead of believing it."
+     },
+     "shut": {
+      "title": "Shut the gate",
+      "text": "Shut the gate while the pump is still running.",
+      "why": "The jet washes the throat clean, and no mud can come up."
+     },
+     "stop": {
+      "title": "Stop the pump",
+      "text": "Now stop the pump.",
+      "why": "First on, last off: this way the hopper stays dry."
+     }
+    }
+   },
+   "thicker": {
+    "title": "The powder hangs",
+    "intro": "Somebody has poured in two sacks of bentonite at once. The pump runs, the gate is half open, and yet nothing goes down.",
+    "outro": "Fine powder holds on to itself. Smaller portions would have saved you the trouble.",
+    "steps": {
+     "look": {
+      "title": "Shake the cone",
+      "text": "The gauge shows good pull, so the throat is free. The powder has built an arch in the cone. Shake it loose.",
+      "why": "Never reach in and never poke with a rod: the arch can fall at any moment, and the jet takes whatever comes."
+     },
+     "wait": {
+      "title": "Let it go down",
+      "text": "Wait until there is room for another sack.",
+      "why": "If you add now, it hangs again."
+     },
+     "last": {
+      "title": "The last sack",
+      "text": "Pour in the last sack of bentonite and let the hopper run empty.",
+      "why": "One sack at half gate: the jet wets every grain."
+     },
+     "sample": {
+      "title": "Take a sample",
+      "text": "Wait for the agitators, then take a sample.",
+      "why": "Bentonite swells. On a rig the mud keeps getting thicker for hours."
+     },
+     "end": {
+      "title": "Shut and stop",
+      "text": "Shut the gate, then stop the pump.",
+      "why": "Gate first, pump last, every time."
+     }
+    }
+   },
+   "blocked": {
+    "title": "The throat is blocked",
+    "intro": "The gate stands wide open, half a cone of barite lies still, and mud comes up from below. The gauge shows no pull.",
+    "outro": "The jet has freed its own throat. All it needed was a shut gate and a little patience.",
+    "steps": {
+     "shut": {
+      "title": "Shut the gate",
+      "text": "Shut the gate all the way, before the mud runs over.",
+      "why": "Nothing more falls into the throat, and nothing more comes up."
+     },
+     "rinse": {
+      "title": "Let the jet work",
+      "text": "Leave the pump running and watch the gauge until the pull is back.",
+      "why": "The mud carries the plug away bit by bit."
+     },
+     "half": {
+      "title": "Open half",
+      "text": "Open the gate again, but only half.",
+      "why": "Fully open was the reason for the plug."
+     },
+     "rest": {
+      "title": "The rest goes down",
+      "text": "Wait until the hopper is empty.",
+      "why": "Half open it takes longer, and it works."
+     },
+     "end": {
+      "title": "Shut and stop",
+      "text": "Shut the gate, then stop the pump.",
+      "why": "Now the hopper is ready for the next one."
+     }
+    }
+   },
+   "practice": {
+    "title": "Free practice",
+    "intro": "Block the throat, let the powder hang, let mud run over. Here it costs nothing. The order is one sack of each powder.",
+    "outro": "You have found everything on the list."
+   },
+   "stands": {
+    "title": "Nothing goes down",
+    "intro": "Powder lies in the hopper and does not move. Find out why before you touch anything.",
+    "outro": "Compare your result with the list.",
+    "task": "Look at the pump, the gate, the gauge and the hopper. Name the reason first: the first answer counts.",
+    "question": "Why does the powder stand still?",
+    "after": "Now put it right. The hopper should be empty, and nothing should run over."
+   },
+   "order": {
+    "title": "An order from the mud engineer",
+    "intro": "This time nobody tells you the steps. The order stands on the screen.",
+    "outro": "Compare your result with the list.",
+    "task": "Mix in what is ordered, check it with a sample, and leave the hopper empty, shut and stopped."
+   }
+  },
+  "discover": {
+   "blocks": "How do you block the throat?",
+   "clears": "What frees it again?",
+   "hangs": "When does powder hang in the cone?",
+   "mudRises": "When does mud come up into the hopper?",
+   "runsOver": "What happens if nobody shuts the gate then?",
+   "lumps": "How do you get lumps into the tank?",
+   "tooEarly": "What does a sample show that was taken too early?",
+   "tooMuch": "What does the sample say after a sack too many?"
+  },
+  "help": {
+   "mask": "Dust is on its way. Put on mask and goggles.",
+   "pumpStands": "The pump stands, so there is no jet. Start it.",
+   "pumpSpeeds": "The jet is building up. Watch the gauge.",
+   "shutGate": "Shut the gate, one step after the other.",
+   "rinses": "The jet is washing the throat. Wait until the pull comes back.",
+   "openGate": "The gate is shut. Open it one step.",
+   "lessGate": "Fully open is too much for the jet. Go back one step.",
+   "gateMoves": "The gate is moving. One moment.",
+   "shakeCone": "The powder hangs, although the jet pulls. Shake the cone.",
+   "mudSinks": "There is still liquid in the hopper. The jet is drawing it down.",
+   "pourBarite": "There is room in the hopper. Pour in a sack of barite.",
+   "pourClay": "There is room in the hopper. Pour in a sack of bentonite.",
+   "sackBusy": "The sack is just being emptied.",
+   "coneBusy": "The hopper is still quite full. Wait until there is room.",
+   "coneEmpties": "Powder is still going down. Wait until the hopper is empty.",
+   "tankMixes": "The agitators are still spreading the new mud. Wait.",
+   "takeSample": "The tank is mixed. Take a sample.",
+   "cupBusy": "The sample is being measured.",
+   "stopPump": "The gate is shut. Stop the pump.",
+   "pumpSlows": "The pump is running down.",
+   "shutWater": "The water is still running. Shut it."
+  },
+  "reject": {
+   "alreadyWorn": "You are wearing them already.",
+   "running": "The pump is already running.",
+   "standing": "The pump is already stopped.",
+   "gateFull": "The gate is fully open.",
+   "gateShut": "The gate is already shut.",
+   "handsFull": "One sack at a time. The last one is not empty yet.",
+   "coneFull": "Another sack does not fit in. Wait until powder has gone down.",
+   "shakesAlready": "The cone is shaking already.",
+   "cupBusy": "The last sample is still being measured."
+  },
+  "wrong": {
+   "noMask": "You opened a sack without mask and goggles. The fine dust goes straight into eyes and lungs. Put them on first.",
+   "pourNoJet": "There is no jet yet, so the powder just lies there. Start the pump first and wait for the pull.",
+   "clayWide": "With the gate fully open bentonite falls too fast. It gets wet only on the outside and makes lumps. Go back to half first.",
+   "openNoJet": "You opened the gate without a jet. The mud in the tank stands higher and comes up into the hopper. Pump first, then the gate.",
+   "stopOpen": "You stopped the pump with the gate open. Now nothing holds the mud back, and it rises in the hopper. Shut the gate first.",
+   "stopBlocked": "Without the jet the plug stays in the throat and sets. Leave the pump running until the pull is back.",
+   "waterNoWay": "The water cannot get away: it needs the jet, an open gate and a free throat. The hopper fills up.",
+   "sampleEarly": "The new mud has not spread yet. This sample shows only one place in the tank."
+  },
+  "effects": {
+   "maskOn": "Mask and goggles are on. Now a sack may be opened.",
+   "pumpStarts": "Mud shoots through the nozzle. The jet begins to pull.",
+   "pumpStops": "The jet dies down. Nothing pulls any more.",
+   "gateOpens": "The gate is half open. The hopper is connected to the jet.",
+   "gateWide": "The gate is fully open. Now a lot can fall at once.",
+   "gateLess": "The gate is back at half.",
+   "gateShuts": "The gate is shut. Hopper and pipe are separated.",
+   "bariteIn": "A sack of barite goes into the hopper. It makes the mud heavier.",
+   "clayIn": "A sack of bentonite goes into the hopper. It makes the mud thicker.",
+   "loosens": "The arch falls, and the powder goes down again.",
+   "shakes": "The cone shakes. There was nothing hanging in it.",
+   "waterRuns": "Water runs into the hopper and thins the mud in the tank.",
+   "waterStops": "The water is shut.",
+   "cupTaken": "A cup of mud is taken from the tank and measured.",
+   "tooEarly": "This sample cannot be used: every spot in the tank is different. Wait until the tank is mixed.",
+   "asWanted": "The mud is just as heavy and as thick as ordered.",
+   "tooMuch": "There is more in the mud than ordered. Water helps, but then there is more mud than before.",
+   "tooLittle": "Something is still missing in the mud.",
+   "blocks": "More powder fell than the jet could carry. The throat is blocked, and the pull is gone.",
+   "paste": "The powder in the hopper lies in liquid and turns to paste. The throat is blocked.",
+   "clears": "The jet has washed the throat free. The pull is back.",
+   "hangs": "The powder hangs: it holds itself like an arch, although the jet pulls underneath.",
+   "lumps": "The bentonite falls too fast. It gets wet only on the outside, and lumps swim in the tank.",
+   "mudRises": "Mud comes up into the hopper from below.",
+   "runsOver": "Liquid runs over the rim of the hopper. Shut the gate and the water.",
+   "drains": "The jet has drawn the liquid out of the hopper.",
+   "emptied": "The hopper is empty.",
+   "spread": "The tank is mixed. Now a sample is worth taking."
+  },
+  "faults": {
+   "pumpOff": {
+    "name": "The pump stands, there is no jet",
+    "explain": "The gauge shows no pull, and the lamp of the pump is dark. Without a jet nothing takes the powder away, and mud slowly comes up."
+   },
+   "gateShut": {
+    "name": "The gate is shut",
+    "explain": "The gauge shows full pull, but the handle of the gate stands at shut. The powder lies on a closed gate."
+   },
+   "blocked": {
+    "name": "The throat is blocked",
+    "explain": "The pump runs and the gate is open, and still the gauge shows no pull. Something sits between the jet and the gauge: a plug in the throat."
+   },
+   "hangs": {
+    "name": "The powder hangs in the cone",
+    "explain": "Pump, gate and pull are all fine. Then only the powder itself is left: it holds itself like an arch above the throat."
+   }
+  },
+  "criteria": {
+   "through": {
+    "name": "The powder has gone down",
+    "why": "It needs a jet that pulls, an open gate, a free throat and powder that does not hang."
+   },
+   "noSpill": {
+    "name": "Nothing ran over",
+    "why": "When mud comes up, the gate is shut first. Looking for the reason comes after that."
+   },
+   "mixed": {
+    "name": "The mud is as ordered",
+    "why": "Count the sacks. If there is one too many, some water helps."
+   },
+   "checked": {
+    "name": "Checked with a good sample",
+    "why": "A sample counts when the tank is mixed and nothing has been added since."
+   },
+   "covered": {
+    "name": "No sack without mask and goggles",
+    "why": "The dust of these powders is so fine that it gets deep into the lungs."
+   },
+   "clean": {
+    "name": "Throat free, no lumps, nothing spilled",
+    "why": "Pump before gate, half open, one sack after the other."
+   },
+   "left": {
+    "name": "Hopper left empty, shut and stopped",
+    "why": "Whoever comes next finds it ready. Gate first, pump last."
+   }
+  }
+ },
  "shaker": {
   "title": "Shale shaker",
   "purpose": "Set feed, deck angle and screen so that the mud goes through and the rock leaves dry.",

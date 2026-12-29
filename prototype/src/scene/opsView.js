@@ -8,6 +8,7 @@ import { PER_MACHINE } from '../hands/points.js';
 import { LINKS, STAND, createStand, elevatorAt, stepStand } from './standPose.js';
 import { createSolidsFlow } from './solidsFlow.js';
 import { ringFlow } from './ringFlow.js';
+import { createHopperLesson } from './hopperLesson.js';
 
 const ease = (from, to, dt, rate = 9) => from + (to - from) * (1 - Math.exp(-rate * dt));
 /** The model steps ten times a second, a hand on a wheel is seen in every picture: an even way in between. */
@@ -101,12 +102,13 @@ function standMesh() {
   return { group: g, set(p) { g.visible = Boolean(p); if (p) { g.position.fromArray(p.at); g.quaternion.setFromUnitVectors(from, to.fromArray(p.up)).multiply(about.setFromAxisAngle(from, p.turn)); } } };
 }
 
-export function createOpsView({ parent, equipment, setStage, desk = () => null }) {
+/** crew: () => { people, company } of the site; a lesson may lead one of them while it is worked from the screen; walker: () => the player on foot; eyes: () => how far down the eyes go to a load in both hands, null from behind. */
+export function createOpsView({ parent, equipment, setStage, desk = () => null, crew = () => null, walker = () => null, eyes = () => null }) {
   let run = null; // the lesson on the screen: { module, place, ... }
   const flows = {};
   let stand = null;
   let collar = null;
-  const spin = { drive: 0, sheave: 0, quill: 0, roller: 0, bowl: 0, stir: [0, 0, 0], engine: [0, 0] };
+  const spin = { drive: 0, sheave: 0, quill: 0, roller: 0, bowl: 0, stir: [0, 0, 0], engine: [0, 0], charge: 0 };
 
   /** Keys of the machines that a lesson works with; one that stands here several times is there as often as the lesson says. */
   const keysOf = (def, pump) => def.models.flatMap((m) => Array.from({ length: (def.places && def.places[m]) || 1 }, (_, i) => m + '#' + (PER_MACHINE.has(m) ? pump : i)));
@@ -176,6 +178,7 @@ export function createOpsView({ parent, equipment, setStage, desk = () => null }
       run.solids = createSolidsFlow(cones, bowl);
       parent.add(run.solids.group);
     }
+    if (moduleId === 'hopper') run.hopper = createHopperLesson({ equipment, parent, crew: foot ? null : crew(), walker, eyes });
     const deck = place('shale_shaker');
     if ((moduleId === 'shaker' || moduleId === 'circulation') && deck) run.mud = shakerMud(deck.moves.deck.objs[0].obj);
   }
@@ -189,6 +192,7 @@ export function createOpsView({ parent, equipment, setStage, desk = () => null }
     if (run.def.open) lookInside(run.def.open.walls, run.def.open.lids, false);
     if (run.mud) run.mud.dispose();
     if (run.solids) run.solids.dispose();
+    if (run.hopper) { run.hopper.dispose(); const p = place('mixing_hopper'); if (p) for (const o of p.moves.mask.objs) o.obj.visible = true; }
     for (const f of Object.values(flows)) f.mesh.removeFromParent();
     if (stand) stand.group.removeFromParent();
     if (run.def.stage) setStage('surface');
@@ -262,6 +266,25 @@ export function createOpsView({ parent, equipment, setStage, desk = () => null }
     for (const n of ['lamp_live', 'lamp_hold', 'lamp_leak', 'lamp_hot', 'lamp_battery', 'lamp_light', 'lamp_step']) part(box, n, m[n]);
     run.engines = ['A', 'B'].map((n) => (fx['speed' + n] > 0.4 ? 0.45 + 0.55 * Math.max(0, fx['give' + n]) : 0)); // smoke
     run.dark = !m.lamp_light; // the lamps of the site; only what hangs on the batteries goes on shining
+  }
+
+  /** Cone, gate, pump and tools of the mixing hopper; what is in it and who pours: ./hopperLesson.js. */
+  function showHopper(m, fx, dt, clock) {
+    const p = place('mixing_hopper'), box = place('hopper_panel');
+    const gate = run.at.gate = glide(run.at.gate, m.gate, dt, 1.2), mask = run.at.mask = glide(run.at.mask, m.mask, dt, 1.4);
+    part(p, 'gate', gate);
+    part(p, 'gate_plate', gate);
+    part(p, 'water', run.at.water = glide(run.at.water, m.water, dt, 2.2));
+    part(p, 'shaker', m.shake ? 0.5 + 0.5 * Math.sin(clock * 83) : 0);
+    part(p, 'cup', run.at.cup = glide(run.at.cup, m.cup, dt, 2.5));
+    part(p, 'mask', mask);
+    if (p) for (const o of p.moves.mask.objs) o.obj.visible = mask < 0.95; // worn
+    spin.charge += dt * 24 * m.pump;
+    put(p, 'shaft', spin.charge);
+    part(box, 'draught', Math.max(0, run.at.draught = ease(run.at.draught === undefined ? m.draught : run.at.draught, m.draught * 0.8, dt, 5)) + (m.draught > 0.1 ? 0.008 * Math.sin(clock * 27) : 0));
+    part(box, 'lamp_run', m.lamp_run);
+    part(box, 'lamp_shake', m.lamp_shake);
+    run.hopper.update(m, fx, dt, clock);
   }
 
   /**
@@ -369,6 +392,7 @@ export function createOpsView({ parent, equipment, setStage, desk = () => null }
       part(box, 'lamp_end', m.needle1 > 0.96 ? 1 : 0);
     }
     if (run.module === 'power') showPower(m, fx, dt);
+    if (run.module === 'hopper') showHopper(m, fx, dt, clock);
     if (HOISTING.has(run.module)) {
       run.block = run.block === null ? blockY(m.block) : ease(run.block, blockY(m.block), dt, 14);
       part(place('drawworks'), 'brake', m.brake);
@@ -400,5 +424,5 @@ export function createOpsView({ parent, equipment, setStage, desk = () => null }
     return around;
   }
 
-  return { start, stop, update, anchor, view, get running() { return run ? run.module : null; }, get block() { return run ? run.block : null; }, owns: (key) => Boolean(run && keysOf(run.def, run.pump).includes(key)), get engines() { return run && run.engines ? run.engines : null; }, get supply() { return run && run.dark ? 0.16 : 1; } };
+  return { start, stop, update, anchor, view, get work() { return run && run.hopper ? run.hopper.work : null; }, get running() { return run ? run.module : null; }, get block() { return run ? run.block : null; }, owns: (key) => Boolean(run && keysOf(run.def, run.pump).includes(key)), get engines() { return run && run.engines ? run.engines : null; }, get supply() { return run && run.dark ? 0.16 : 1; } };
 }

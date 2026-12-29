@@ -126,6 +126,8 @@ describe('guided', () => {
       ['circulation', 'settle', ['openValve', 'shakerOn', 'start', 15], 'shakerOff', 'shakerNeeded'], ['circulation', 'settle', ['openValve', 'shakerOn', 'start', 9, 'closeValve', 12, 'stop', 9, 'openValve', 3], 'start', 'startReliefOpen'],
       ['tanks', 'drawThree', [], 'closeSuction1', 'lastSuction'], ['tanks', 'drawThree', ['openSuction3', 'openEqualizer12', 3], 'closeEqualizer12', 'cutOff'], ['tanks', 'drawThree', [], 'stopAgitator1', 'stopAgitator'],
       ['tanks', 'drawThree', ['openSuction3', 'closeSuction1', 75, 'openSuction1', 'closeSuction3', 1], 'openSuction3', 'emptyTank'], ['tanks', 'drawThree', ['stopPump', 'closeSuction1', 3], 'startPump', 'startNoSuction'],
+      ['hopper', 'heavier', [], 'pourBarite', 'noMask'], ['hopper', 'heavier', ['wear'], 'pourBarite', 'pourNoJet'], ['hopper', 'heavier', ['wear', 'pumpOn', 2, 'gateWider', 'gateWider', 2], 'pourClay', 'clayWide'], ['hopper', 'heavier', [], 'gateWider', 'openNoJet'],
+      ['hopper', 'heavier', ['wear', 'pumpOn', 3, 'gateWider', 2], 'pumpOff', 'stopOpen'], ['hopper', 'blocked', ['gateNarrower', 'gateNarrower', 2], 'pumpOff', 'stopBlocked'], ['hopper', 'heavier', [], 'waterOn', 'waterNoWay'], ['hopper', 'heavier', ['wear', 'pumpOn', 3, 'gateWider', 'pourBarite', 4], 'sample', 'sampleEarly'],
       ['shaker', 'setUp', [], 'feedUp', 'feedNoMotor'], ['shaker', 'setUp', ['fitFine', 'motorOn', 'feedUp', 'feedUp', 5], 'motorOff', 'stopLoaded'],
       ['shaker', 'setUp', ['fitFine', 'motorOn', 'feedUp', 'feedUp', 'feedUp', 20], 'tiltDown', 'lowerFull'], ['shaker', 'setUp', ['fitFine', 'motorOn', 'tiltDown', 'feedUp', 'feedUp', 'feedUp', 20], 'feedUp', 'feedOver'],
       ['solids', 'chain', [], 'desilterOn', 'sandFirst'], ['solids', 'stop', [], 'desanderOff', 'stopOrder'], ['solids', 'chain', ['bowlOn', 9], 'feedOn', 'siltFirst'], ['solids', 'stop', ['feedOff', 1], 'bowlOff', 'stopFull'],
@@ -195,6 +197,8 @@ describe('practice', () => {
     mudPump: [['setCondition', 'blockedSuction'], 'openSuction', 'openDischarge', 'rateUp', 'rateUp', 'rateUp', 'rateUp', 3, 'start', 8, 'rateDown', 'rateDown', 'rateDown', 'rateDown', 5, 'closeBleed', 5, 'closeSuction', 4, 'openSuction', ['setCondition', 'wornDischargeValve'], 6, 'stop', 5, 'start', 5, 'closeDischarge', 12],
     circulation: ['start', 25, 'stop', 25, 'start', 'shakerOff', 25, 'shakerOn', ['setAnomaly', 'influx'], 20, 'stop', 20, 'start', 'closeValve', 12],
     tanks: ['startPump', 5, 'openSuction3', 2, 'closeSuction1', 'stopAgitator2', 40, 'openEqualizer12', 'openEqualizer23', 30, 'closeEqualizer12', 'closeEqualizer23', 110, 'closeSuction3', 3],
+    hopper: ['wear', 'pumpOn', 2, 'gateWider', 'gateWider', 2, 'pourBarite', 4.5, 'pourBarite', 4.5, 'pourBarite', 15, 'gateNarrower', 'gateNarrower', 10, 'gateWider', 30, 'gateNarrower', 1, 'pourClay', 4.5, 'pourClay', 5, 'gateWider', 4,
+      'shake', 3, 'gateWider', 20, 'pourBarite', 4.6, 'sample', 30, 'sample', 4],
     shaker: ['fitFine', 'feedUp', 15, 'motorOn', 10, 'feedDown', 'tiltDown', 'feedUp', 'feedUp', 'feedUp', 20, 'tiltUp', 'tiltUp', 20, 180, 'motorOff', 8, 'feedDown', 'feedDown', 'feedDown', 8, 'fitCoarse'],
     solids: ['desilterOn', 'bowlOn', 9, 'feedOn', 20, 'desanderOn', 55, 'feedOn', 3, 'bowlOff', 10, 'flush', 'desanderOff', 'desilterOff', 4, 'desanderClean', 'desilterClean', 'desanderWider', 'desilterWider', 'desanderOn', 45, 'desilterOn', 45, 'bowlOn', 9, 'feedOn', 45],
     hoist: [['lever', 1], 1, ['lever', 0], 'releaseBrake', 1, ['lever', 1], 4, 'setBrake', 1, ['lever', 0], 'releaseBrake', 1, ['lever', 2], 14, ['lever', -2], 14, ['lever', 0], 1, 'connect', ['lever', 1], 5, ['lever', 0]],
@@ -383,6 +387,23 @@ const solve = {
     if (c.annular === 0) ok(t, ['setAnnular', -1]);
     if (c.pipeRams === 0) ok(t, ['setPipeRams', -1]);
     if (id !== 'leaks') expect(until(t, (v) => v.ready, 60)).toBe(true);
+    handIn(t);
+  },
+  'hopper/stands'(t) {
+    const v = () => t.view, cause = !v().pump ? 'pumpOff' : v().gateStep === 0 ? 'gateShut' : v().pull < 0.1 ? 'blocked' : 'hangs'; // what the lamp, the handle and the gauge show
+    answer(t, cause);
+    if (cause === 'pumpOff') ok(t, 'pumpOn');
+    if (cause === 'gateShut') ok(t, 'gateWider');
+    if (cause === 'hangs') ok(t, 'shake');
+    if (cause === 'blocked') { ok(t, 'gateNarrower'); expect(until(t, (x) => x.pull > 0.5)).toBe(true); ok(t, 'gateWider'); }
+    expect(until(t, (x) => x.empty)).toBe(true);
+    handIn(t);
+  },
+  'hopper/order'(t) {
+    ok(t, 'wear', 'pumpOn'); wait(t, 2); ok(t, 'gateWider'); wait(t, 1);
+    for (const [cmd, left] of [['pourBarite', 'leftBarite'], ['pourClay', 'leftClay']]) while (t.view[left] > 0) { expect(until(t, (x) => !x.busy && x.cone < 0.25)).toBe(true); ok(t, cmd); wait(t, 0.1); }
+    expect(until(t, (x) => x.empty && x.mix === 'even')).toBe(true);
+    ok(t, 'sample'); wait(t, 3); ok(t, 'gateNarrower'); wait(t, 2); ok(t, 'pumpOff');
     handIn(t);
   },
   'shaker/runsOff'(t) {

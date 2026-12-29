@@ -144,7 +144,7 @@ export function createAmbience(win = window) {
       else if (what === 'lever') { burst(900, 0.07, 0.14, 'bandpass'); later(0.35, 700, 0.22, 0.07, 'bandpass'); later(1.4, 420, 0.1, 0.3); }
       else for (let i = 0; i < 9; i++) later(0.05 + i * 0.165, 1500 + 260 * Math.sin(i * 2.1), 0.12, 0.05 + 0.02 * (i % 2), 'bandpass');
     },
-    /** What a machine answers (src/audio/machineSounds.js): 'air' | 'latch' | 'seat' | 'strike' | 'slips' | 'motor' | 'rollers' | 'pull' | 'windUp' | 'windDown' | 'wash' | 'siren' | 'buzzer'; near: 0..1. */
+    /** What a machine answers (src/audio/machineSounds.js): 'air' | 'latch' | 'seat' | 'strike' | 'slips' | 'motor' | 'rollers' | 'pull' | 'windUp' | 'windDown' | 'wash' | 'pour' | 'siren' | 'buzzer'; near: 0..1. */
     machine(what, near = 1) {
       if (!on || !ctx) return;
       const n = near;
@@ -157,6 +157,7 @@ export function createAmbience(win = window) {
       else if (what === 'rollers') { hum(150, 210, 2.6, 0.08 * n); for (let i = 0; i < 12; i++) burst(1500, 0.05, 0.1 * n, 'bandpass', 0.2 + i * 0.2); }
       else if (what === 'windUp') hum(48, 330, 5.5, 0.08 * n); // a drum that gets faster and faster
       else if (what === 'windDown') hum(330, 40, 6.5, 0.07 * n);
+      else if (what === 'pour') for (let i = 0; i < 9; i++) burst(620 + 160 * Math.sin(i * 2.3), 0.3, 0.09 * n, 'bandpass', 1.6 + i * 0.2); // the sack gets to the opening first
       else if (what === 'wash') for (let i = 0; i < 7; i++) burst(1700 + 500 * Math.sin(i * 1.7), 0.35, 0.12 * n, 'bandpass', i * 0.16);
       else if (what === 'siren') for (let i = 0; i < 4; i++) { hum(420, 780, 0.55, 0.05 * n, 'sawtooth', i * 1.1); hum(780, 420, 0.55, 0.05 * n, 'sawtooth', i * 1.1 + 0.55); }
       else if (what === 'buzzer') for (let i = 0; i < 3; i++) { burst(1900, 0.13, 0.3 * n, 'bandpass', i * 0.3); burst(950, 0.13, 0.2 * n, 'bandpass', i * 0.3); }

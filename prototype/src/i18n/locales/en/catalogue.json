@@ -281,7 +281,8 @@
    { "name": "Hopper with a grate", "text": "The grate catches lumps and scraps of sacks." },
    { "name": "Jet mixer", "text": "A narrow nozzle under the hopper speeds up the mud, and the fast mud sucks in the powder." },
    { "name": "Sack table", "text": "The sack rests on it at the edge of the hopper, so nobody has to hold its weight." },
-   { "name": "Hopper pump", "text": "On a real rig a separate pump feeds mud to the hopper. It is not shown in the model." }
+   { "name": "Gate", "text": "A plate between the hopper and the pipe. The red lever opens and shuts it." },
+   { "name": "Hopper pump", "text": "Drives mud through the nozzle. Without it nothing pulls the powder down." }
   ],
   "connects": {
    "hs-mud-tanks": "Sends the mixed mud to the tanks",

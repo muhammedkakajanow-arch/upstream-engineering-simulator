@@ -632,6 +632,31 @@ def shaker_panel():
     return a, {'az': -PI / 2, 'el': 0.55, 'dist': 2.4}, {}, {}
 
 
+def hopper_panel():
+    """At the left front leg of the mixing hopper: how the jet pulls, its pump, the vibrator of the cone."""
+    a = Equip(origin=(-27.985, 0.0, 14.225), floor=0.0)
+    b = board(a, (0.0, 1.345, 0.0), (0, 0.36, 0.933), 0.36, 0.31)
+    b.gauge('draught', -0.080, 0.045, 0.064)
+    b.lamp('lamp_run', GREEN, 0.085, 0.020)
+    b.push('start', GREEN, 0.045, -0.070, 0.021)
+    b.push('stop', RED, 0.125, -0.070, 0.026, True)
+    b.mark(STROKE, 0.045, -0.028)
+    b.mark(RING, 0.125, -0.023)
+    b.mark([(x * 0.6, y * 0.6) for x, y in RING], 0.125, -0.023, mat=RUBBER)
+    b.push('shake', YELLOW, -0.120, -0.092, 0.021)
+    b.lamp('lamp_shake', YELLOW, -0.045, -0.105)
+    line_sign(b, [(-0.020, 0), (-0.012, 0.010), (-0.004, -0.010), (0.004, 0.010), (0.012, -0.010), (0.020, 0)], -0.052, -0.070)  # it shakes
+    line_sign(b, [(-0.022, 0.018), (-0.005, -0.004), (-0.005, -0.018)], 0.085, 0.085)  # a cone with an arrow into it: what the gauge and the pump are for
+    line_sign(b, [(0.022, 0.018), (0.005, -0.004), (0.005, -0.018)], 0.085, 0.085)
+    b.mark([(-0.007, 0.012), (0.0, -0.001), (0.007, 0.012)], 0.085, 0.085)
+    # an arm at the leg, a cable down along it
+    member(a, GREY, (0.025, 0.98, -0.175), (0.010, 1.30, -0.055), 0.05, 0.03, 0.004, up=X)
+    block(a, GREY, (0.012, 1.30, -0.055), (0.12, 0.14, 0.012), 0.002)
+    pipe(a, STEEL, [(-0.040, 0.0, -0.085), (-0.040, 0.95, -0.160), (-0.030, 1.23, -0.075)], 0.010, 6, 0.04, 2)
+    a.anchors = {'draught': tuple(b.on(-0.080, 0.045, 0.06)), 'start': tuple(b.on(0.045, -0.070, 0.05)), 'stop': tuple(b.on(0.125, -0.070, 0.05)), 'shake': tuple(b.on(-0.120, -0.092, 0.05)), 'lamps': tuple(b.on(0.085, 0.020, 0.05))}
+    return a, {'az': 0.0, 'el': 0.45, 'dist': 1.6}, {}, {}
+
+
 def choke_panel():
     """On the drill floor in front of the driller's cabin: pressure before the chokes, place of the remote choke, narrower, wider."""
     a = Equip(origin=(-3.02, 7.0, 6.0), floor=0.0)
@@ -1198,6 +1223,7 @@ MODELS = {
     'pipe_panel': (pipe_panel, 'Panel for the elevator and the iron roughneck'),
     'cone_panel': (cone_panel, 'Panel of the desander and the desilter'),
     'bowl_panel': (bowl_panel, 'Panel of the centrifuge'),
+    'hopper_panel': (hopper_panel, 'Panel of the mixing hopper'),
     'choke_panel': (choke_panel, 'Panel of the remote choke on the drill floor'),
     'pit_panel': (pit_panel, 'Panel of the mud tanks'),
     'shaker_panel': (shaker_panel, 'Panel of the shaker and rack with new screens'),

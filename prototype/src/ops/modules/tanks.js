@@ -128,7 +128,7 @@ const tankControls = [1, 2, 3].flatMap((n) => [
 
 export const tanks = {
   id: 'tanks',
-  items: ['hs-mud-tanks', 'hs-mixing-hopper'],
+  items: ['hs-mud-tanks'],
   parts: ['tank1', 'tank2', 'tank3', 'tank1_suction', 'tank2_suction', 'tank3_suction', 'equalizer12', 'equalizer23', 'agitator1', 'agitator2', 'agitator3', 'return', 'suction_line', 'panel'],
   machine, effects, rules, hints,
   controls: [

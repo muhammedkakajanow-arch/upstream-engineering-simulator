@@ -9,7 +9,7 @@ Outputs, each as <name>.glb and <name>.json (schema use.equipment/1, equip_info.
     top_drive           same origin and heights as models/top_drive.glb (moved up and down by the app)
     crown_block         replaces far_crown (the platform rail stays in rig_main.glb)
     standpipe_manifold  around the discharge line at the foot of the standpipe, replaces far_standpipe
-    tank_fittings       replaces far_agitators, far_hopper and far_tank_valves
+    tank_fittings       replaces far_agitators and far_tank_valves (the mixing hopper is in build_equipment_k.py)
     choke_manifold      replaces far_choke of site_main.glb
 
 Nodes: static__<Material> and move_<name>__<Material>; the origin of a moving node is its pivot and
@@ -870,72 +870,8 @@ def tank_fittings(out):
     h.anchor('mud_gun', (-7.35, DECK + 0.72, 15.25))
     h.anchor('deck', (-8.75, DECK + 0.25, 13.3))
 
-    # --- mixing hopper, sack table, venturi and charge pump at the west end of tank 3
-    hx, hz, yv = -27.6, 13.6, 0.82
-    with h.on(tag='hopper'):
-        prof = [(0.1, 1.08), (0.15, 1.12), (0.55, 1.56), (0.555, 1.8), (0.575, 1.8), (0.575, 1.83), (0.54, 1.83), (0.54, 1.57)]
-        h.lathe(GREY, (hx, 0, hz), Y, prof, 24, caps=False)
-        with h.on(uvs=2.0):
-            h.disc(GRAT, (hx, 1.6, hz), Y, 0.535, 0, 0.02, 24)
-        h.lathe(GREY, (hx, 0, hz), Y, [(0.17, 1.0), (0.17, 1.03), (0.15, 1.035), (0.15, 1.07), (0.17, 1.075), (0.17, 1.1)], 16)
-        h.bolts(STEEL, (hx, 1.10, hz), Y, 0.15, 4, 0.014, 0.012, 0.3)
-        h.sweep(RED, [vec((hx - 0.15, 1.055, hz + 0.05)), vec((hx - 0.24, 1.055, hz + 0.1)), vec((hx - 0.38, 1.1, hz + 0.2))], 0.014, 6, True)  # handle of the slide gate
-        for i in (-1, 1):
-            for j in (-1, 1):
-                h.bar(GREY, (hx + i * 0.36, 0.006, hz + j * 0.54), (hx + i * 0.36, 1.5, hz + j * 0.40), 0.05, 0.05, up=X)
-                h.box(GREY, (hx + i * 0.36, 0.008, hz + j * 0.54), (0.14, 0.016, 0.12))
-            h.bar(GREY, (hx + i * 0.36, 1.3, hz - 0.42), (hx + i * 0.36, 1.3, hz + 0.42), 0.05, 0.05)
-            h.bar(GREY, (hx - 0.36, 1.3, hz + i * 0.42), (hx + 0.36, 1.3, hz + i * 0.42), 0.05, 0.05)
-        # venturi: nozzle flange, mixing body, diffuser, pipe to the tank
-        h.box(GREY, (hx, yv, hz), (0.26, 0.2, 0.2), 0.02)
-        h.lathe(GREY, (hx, 0, hz), Y, [(0.09, yv + 0.09), (0.09, 0.97), (0.17, 0.975), (0.17, 1.0)], 16, caps=False)
-        h.lathe(GREY, (hx, yv, hz), NX, [(0.09, 0.12), (0.075, 0.2), (0.075, 0.27)], 14, caps=False)
-        h.joint(GREY, (hx - 0.29, yv, hz), X, 0.065, 0.13, 0.02, 4, 14, hub=0, plain=True)
-        h.lathe(GREY, (hx, yv, hz), X, [(0.085, 0.12), (0.055, 0.17), (0.055, 0.24), (0.085, 0.62), (0.085, 0.66)], 16, caps=False)
-        h.joint(GREY, (hx + 0.68, yv, hz), X, 0.08, 0.145, 0.022, 6, 14, hub=0, plain=True)
-        h.rod(GREY, (hx + 0.7, yv, hz), (-26.05, yv, hz), 0.08, 14, caps=False)
-        h.lathe(GREY, (-26.1, yv, hz), NX, [(0.16, 0), (0.16, 0.014)], 16, caps='end')
-        h.bar(GREY, (-26.65, 0, hz), (-26.65, yv - 0.08, hz), 0.05, 0.05)
-        h.anchor('hopper', (hx, 2.0, hz))
-    with h.on(tag='sack_table'):
-        x0, x1, z0, z1, yt = -27.0, -26.34, 13.1, 14.1, 1.12
-        h.box(GREY, ((x0 + x1) / 2, yt, (z0 + z1) / 2), (x1 - x0, 0.03, z1 - z0), 0.004)
-        for x in (x0 + 0.03, x1 - 0.03):
-            for z in (z0 + 0.03, z1 - 0.03):
-                h.bar(GREY, (x, 0, z), (x, yt - 0.01, z), 0.045, 0.045)
-            h.bar(GREY, (x, 0.3, z0 + 0.03), (x, 0.3, z1 - 0.03), 0.035, 0.035) if x > -26.6 else None
-        h.bar(GREY, (x0, yt - 0.045, z0 + 0.02), (x1, yt - 0.045, z0 + 0.02), 0.02, 0.07)
-        h.bar(GREY, (x0, yt - 0.045, z1 - 0.02), (x1, yt - 0.045, z1 - 0.02), 0.02, 0.07)
-        for k, (cx, cz, yaw) in enumerate(((-26.67, 13.42, 0.05), (-26.66, 13.82, -0.06))):
-            with h.at((cx, yt + 0.075 + (0.115 if k == 2 else 0), cz), (math.cos(yaw), 0, math.sin(yaw)), Y):
-                h.cast('Interior', [(-0.27, -0.17), (0.27, -0.17), (0.27, 0.17), (-0.27, 0.17)], -0.06, 0.06, 'y', 0.1, 2, 0.045, 1, smooth=60)
-    with h.on(tag='pump'):
-        py, pz, vx = 0.46, 13.29, -26.62
-        h.box(GREY, (-27.0, 0.12, pz), (0.98, 0.24, 0.34), 0.01)
-        for x in (-27.4, -26.62):
-            for s in (-1, 1):
-                h.nut(STEEL, (x, 0.24, pz + s * 0.14), Y, 0.015, 0.014)
-        # volute with tangential outlet
-        vol = [(pz + math.cos(math.radians(a)) * r, py + math.sin(math.radians(a)) * r) for a, r in ((180, 0.17), (215, 0.176), (250, 0.182), (285, 0.188), (320, 0.194), (355, 0.2), (30, 0.2), (60, 0.195))]
-        h.cast(BLUE, vol + [(pz - 0.06, 0.66), (pz - 0.17, 0.66)], vx - 0.06, vx + 0.06, 'x', 0.012, 1, 0.016)
-        h.lathe(BLUE, (vx, py, pz), X, [(0.15, 0.055), (0.15, 0.075), (0.085, 0.085), (0.085, 0.13)], 16, caps=False)
-        h.bolts(STEEL, (vx + 0.075, py, pz), X, 0.13, 4, 0.015, 0.012)
-        h.lathe(BLUE, (vx, py, pz), NX, [(0.14, 0.055), (0.13, 0.08), (0.075, 0.09), (0.075, 0.25)], 14, caps='end')
-        h.bar(BLUE, (vx - 0.16, 0.24, pz), (vx - 0.16, py - 0.05, pz), 0.12, 0.05)
-        h.disc(STEEL, (vx - 0.25, py, pz), NX, 0.022, 0, 0.06, 10)
-        h.disc(STEEL, (vx - 0.27, py, pz), NX, 0.055, 0, 0.03, 12, 0.004)
-        h.small_motor(BLUE, (vx - 0.31, py, pz), NX, 0.16, 0.48, box=1, foot=0.215, cable=[(-27.15, 0.3, 13.62), (-27.1, 0.03, 13.72), (-25.8, 0.012, 13.95)])
-        # suction from the tank, discharge to the nozzle of the venturi
-        h.joint(GREY, (vx + 0.16, py, pz), X, 0.08, 0.14, 0.02, 4, 14, hub=0, plain=True)
-        h.rod(GREY, (vx + 0.17, py, pz), (-26.08, py, pz), 0.08, 14, caps=False)
-        h.lathe(GREY, (-26.1, py, pz), NX, [(0.15, 0), (0.15, 0.014)], 16, caps='end')
-        zq = pz - 0.115
-        h.joint(GREY, (vx, 0.675, zq), Y, 0.06, 0.105, 0.016, 4, 12, hub=0, plain=True)
-        h.tube(GREY, [(vx, 0.68, zq), (vx, yv + 0.02, zq), (-28.14, yv + 0.02, zq), (-28.14, yv, hz), (hx - 0.28, yv, hz)], 0.058, 10, 0.11, 2)
-        h.anchor('charge_pump', (vx - 0.3, 0.95, pz - 0.1))
     h.view = {'az': 0.35, 'el': 0.42, 'dist': 26.0}
-    h.extra = {'views': {'hopper': {'az': -1.0, 'el': 0.4, 'dist': 4.2, 'target': [-27.3, 0.9, 13.6]},  # the row is long: cameras for its parts
-                         'agitators': {'az': 0.4, 'el': 0.45, 'dist': 3.2, 'target': [-5.8, 3.15, 14.0]},
+    h.extra = {'views': {'agitators': {'az': 0.4, 'el': 0.45, 'dist': 3.2, 'target': [-5.8, 3.15, 14.0]},
                          'suction': {'az': 0.8, 'el': 0.5, 'dist': 2.8, 'target': [-5.75, 0.75, 16.5]},
                          'equalizer': {'az': 3.3, 'el': 0.15, 'dist': 2.6, 'target': [-2.875, 1.1, 13.0]},
                          'level': {'az': 0.3, 'el': 0.2, 'dist': 2.4, 'target': [-9.55, 3.5, 12.75]}}}
