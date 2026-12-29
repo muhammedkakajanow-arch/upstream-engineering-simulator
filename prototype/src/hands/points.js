@@ -119,7 +119,7 @@ const EXPORT = [...PUMP('A', 0), ...PUMP('B', 1), { id: 'meter', model: 'meter_p
 /** The panel of the wells (1h.7i): oil pump and the three valves of the well at the left hand, the manifold, the inhibitor and the two buttons at the right one; the choke is turned at the tree itself. */
 const WELLS = [
   ...['pump', 'deep', 'master'].map((id) => ({ id, how: 'knob', deep: 0.024, side: 0, control: id, named: true, stand: [-88.94, 0, 9.37] })), { id: 'wing', how: 'knob', deep: 0.024, side: 0, control: 'wing', named: true }, ...['main', 'test', 'inject'].map((id) => ({ id, how: 'knob', deep: 0.024, side: 1, control: id, named: true })),
-  { id: 'reset', how: 'press', deep: 0.017, side: 1, control: 'reset', named: true }, { id: 'stop', how: 'press', deep: 0.034, side: 1, control: 'stop', named: true },
+  { id: 'reset', how: 'press', deep: 0.017, side: 1, control: 'reset', named: true }, { id: 'stop', how: 'press', deep: 0.034, side: 1, cmd: 'stop', named: true }, { id: 'release', move: 'stop', how: 'knob', deep: 0.024, side: 1, cmd: 'release', named: true, stand: [-88.94, 0, 8.7] },
   { id: 'choke', model: 'well_tree', how: 'wheel', r: 0.155, control: 'choke', place: 1 },
 ].map((p) => ({ model: 'well_panel', move: p.id, ...p }));
 /** The gas compressor (1h.7h): oil, motor and inlet at the left hand, the line back in the middle, outlet, second fan and the two buttons of the protection at the right; the hand drain at the vessel. */

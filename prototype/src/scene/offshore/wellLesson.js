@@ -15,7 +15,7 @@ export const PART_AT = {
   main: 'well_manifold:main', test: 'well_manifold:test', pump: 'well_panel:pump', oil_gauge: 'well_panel:oil', lamps: 'well_panel:lamps', stop: 'well_panel:stop',
 };
 // cameras, counted like the platform; w, h: m that have to be seen
-const WHOLE = { pos: [-10.6, 5.2, 11.4], target: [-13.4, 1.0, 0.9], w: 11.5, h: 4.4 };
+const WHOLE = { pos: [-19.6, 4.0, 4.4], target: [-13.2, 1.1, 0.5], w: 5.6, h: 3.4 }; // over the panel: free also from as far back as a phone needs
 const PANEL = { pos: [-18.35, 1.78, 0], target: [-19.64, 1.38, 0], w: 1.5, h: 0.82 };
 const TREE = { pos: [-12.4, 2.5, 5.9], target: [-15.0, 1.25, 2.05], w: 2.4, h: 2.5 };
 const CLOSE = { pos: [-13.35, 2.35, 4.35], target: [-15.0, 1.6, 2.4], w: 1.5, h: 1.2 };
@@ -41,7 +41,7 @@ export function createWellLesson({ shell, platform }) {
   function build() {
     const { flow } = equipment.info('well_manifold');
     rings = Object.entries(WAYS).map(([id, [r, amount]]) => { const f = ringFlow({ points: flow[id], r, color: OIL }); group.add(f.mesh); return { f, amount }; });
-    const [x, y, z] = equipment.info('well_tree').anchors.inject, drip = ringFlow({ points: [[x + 0.25, y, z], [x, y, z], [-15.0, y, z]], r: 0.03, color: WATER });
+    const [x, y, z] = equipment.info('well_tree').anchors.inject, drip = ringFlow({ points: [[x + 0.25, y, z], [x, y, z], [-15.0, y, z]], r: 0.018, color: WATER });
     group.add(drip.mesh);
     rings.push({ f: drip, amount: (e) => e.inject });
     platform.dry.add(group);

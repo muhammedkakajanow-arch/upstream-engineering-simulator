@@ -64,7 +64,7 @@ DUST = lin(0xA8987A)
 
 
 class Prim:
-    __slots__ = ('node', 'mat', 'bm', 'key', 'shade', 'dirt', 'smooth', 'xf', 'two', 'skin')
+    __slots__ = ('node', 'mat', 'bm', 'key', 'shade', 'dirt', 'smooth', 'xf', 'two', 'skin', 'way')
 
 
 class SiteAsset:
@@ -94,6 +94,7 @@ class SiteAsset:
         p.mat, p.key, p.shade, p.dirt, p.smooth, p.xf = mat, self.key, self.shade, self.dirt, self.smooth, self.xf
         p.two = False
         p.skin = None  # a SURFACES material for a painted part; None: OPAQUE
+        p.way = None  # middle line and radius of a pipe
         p.bm = bmesh.new()
         self.prims.append(p)
         return p.bm
@@ -254,7 +255,40 @@ def tube(a, col, pts, r, seg=10, bend=None, n=3, caps=True, node='static'):
         q = d.rotation_difference(m)
         x, y, d = q @ x, q @ y, m
         rings.append([tuple(p + (x * math.cos(2 * math.pi * k / seg) + y * math.sin(2 * math.pi * k / seg)) * r) for k in range(seg)])
-    return loft(a, col, rings, caps=caps, node=node)
+    made = loft(a, col, rings, caps=caps, node=node)
+    a.prims[-1].way = (np.array([tuple(p) for p in path]), r)
+    return made
+
+
+def pipe_place(way, xf, pos, nrm):
+    """Where points on a pipe lie: the nearest points of its middle line, and texture coordinates in metres.
+
+    The texture runs along the pipe and round it to both sides from one line: mirrored, so that no vertex is needed
+    twice. Box projection would change its direction inside the long faces of a round pipe and draw the picture out
+    into streaks that look like grain of wood. NaN on the ends, which are flat.
+    """
+    path, r = way
+    if xf is not None:
+        x, y, z, c, s = xf
+        path = np.stack([x + c * path[:, 0] + s * path[:, 2], y + path[:, 1], z - s * path[:, 0] + c * path[:, 2]], 1)
+    seg = path[1:] - path[:-1]
+    size = np.linalg.norm(seg, axis=1)
+    d = seg / size[:, None]
+    refs, ref = [], np.array(_frame(Vector(d[0]))[0])
+    for k in range(len(d)):  # carried along the bends
+        ref = ref - d[k] * (ref @ d[k])
+        ref = ref / np.linalg.norm(ref)
+        refs.append(ref)
+    refs, start = np.array(refs), np.concatenate([[0.0], np.cumsum(size)])
+    rel = pos[:, None] - path[None, :-1]
+    t = np.clip((rel * d).sum(2), 0, size)
+    off = rel - t[..., None] * d
+    k = np.linalg.norm(off, axis=2).argmin(1)
+    i = np.arange(len(pos))
+    o, dk, rk = off[i, k], d[k], refs[k]
+    uv = np.stack([start[k] + t[i, k], r * np.abs(np.arctan2((np.cross(dk, rk) * o).sum(1), (rk * o).sum(1)))], 1)
+    uv[np.abs((nrm * dk).sum(1)) > 0.8] = np.nan
+    return pos - o, uv
 
 
 def slab(a, col, x0, x1, z0, z1, y0, y1, step=1.0, node='static'):
@@ -420,6 +454,11 @@ def bake(a, ao_dist=1.6, ao_strength=0.85, dust=0.3, dust_h=0.3, top_dust=0.09, 
 
     hemi = _rays(rays, True)
     n_solid = len(occ_t) - (0 if not a.ground else 2 * (4 if a.hole else 1))
+    UV, middle = np.full((len(first), 2), np.nan), P.copy()
+    for pi, pr in enumerate(a.prims):
+        own = np.nonzero(prim == pi)[0] if pr.way is not None else ()
+        if len(own):
+            middle[own], UV[own] = pipe_place(pr.way, pr.xf, P[own], N[own])
     col = np.ones((len(first), 4))
     for i in range(len(first)):
         pr = a.prims[prim[i]]
@@ -452,9 +491,12 @@ def bake(a, ao_dist=1.6, ao_strength=0.85, dust=0.3, dust_h=0.3, top_dust=0.09, 
         ao = 1 - ao_strength * occ / rays
         c = (np.ones(3) if pr.mat in SURFACES else PAL_LIN[pr.mat]) * pr.shade
         if pr.dirt > 0 and pr.mat not in SOIL:
-            nz = _noise(P[i])
+            # dust on a pipe changes along it, not from side to side: its long faces would show that as grain of wood
+            nz = _noise(middle[i])
             k = dust * math.exp(-max(P[i][1], 0) / dust_h) * (0.5 + nz)
-            if n[1] > 0.5:
+            if pr.way is not None:
+                k = max(k, top_dust * (0.4 + 1.2 * nz) * min(1.0, max(0.0, n[1])))
+            elif n[1] > 0.5:
                 k = max(k, top_dust * (0.4 + 1.2 * nz))
             k = min(k * pr.dirt, 0.6)
             c = c * (1 - k) + DUST * k
@@ -490,7 +532,7 @@ def bake(a, ao_dist=1.6, ao_strength=0.85, dust=0.3, dust_h=0.3, top_dust=0.09, 
                 nxt += 1
         src = np.empty(len(f2), int)
         src[order] = f2
-        out[key] = {'pos': P[used][src], 'nrm': N[used][src], 'col': col[used][src], 'idx': order[flat]}
+        out[key] = {'pos': P[used][src], 'nrm': N[used][src], 'col': col[used][src], 'uv': UV[used][src], 'idx': order[flat]}
         a.tris[key] = len(tri)
     for p in prim_of_tri:
         k = a.prims[p].key or a.prims[p].node
@@ -534,7 +576,8 @@ def write_glb(path, meshes, pivots=None, extras=None):
         if mat in SURFACES:  # box projection, as in build_rig.uv_project
             ax = np.abs(m['nrm']).argmax(1)
             p = m['pos'] / SURFACES[mat]
-            uv = np.where((ax == 1)[:, None], p[:, [0, 2]], np.where((ax == 0)[:, None], p[:, [2, 1]], p[:, [0, 1]])).astype('<f4')
+            uv = np.where((ax == 1)[:, None], p[:, [0, 2]], np.where((ax == 0)[:, None], p[:, [2, 1]], p[:, [0, 1]]))
+            uv = np.where(np.isnan(m['uv']), uv, m['uv'] / SURFACES[mat]).astype('<f4')  # pipes: pipe_place()
             accs.append({'bufferView': view(uv.tobytes(), 34962), 'componentType': 5126, 'count': n, 'type': 'VEC2'})
             attrs['TEXCOORD_0'] = len(accs) - 1
         if mat == OPAQUE or mat in SURFACES:
