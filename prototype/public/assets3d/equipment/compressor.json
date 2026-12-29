@@ -1,0 +1,57 @@
+{
+ "schema": "use.equipment/1",
+ "class": "C (illustrative)",
+ "model": "Motor-driven gas compressor with its oil and the drains of its scrubber",
+ "file": "compressor.glb",
+ "units": "m",
+ "bounds": [[-21.0, 7.0, -8.118], [-10.867, 11.62, -4.14]],
+ "places": [
+  {"offset": [0.0, 0.0, 0.0], "replaces": ["far_compressor_1"], "at": [-15.93, 9.31, -6.13]},
+  {"offset": [12.4, 0.0, 0.0], "replaces": ["far_compressor_2"], "at": [-3.53, 9.31, -6.13]}
+ ],
+ "moves": {
+  "shaft": {"kind": "spin", "axis": [1.0, 0.0, 0.0], "range": null, "rest": 0.0, "nodes": ["move_shaft__Paint_Red", "move_shaft__Paint_White", "move_shaft__Steel_Bare"]},
+  "fast": {"kind": "spin", "axis": [1.0, 0.0, 0.0], "range": null, "rest": 0.0, "nodes": ["move_fast__Paint_Red", "move_fast__Paint_White", "move_fast__Steel_Bare"]},
+  "pump": {"kind": "spin", "axis": [1.0, 0.0, 0.0], "range": null, "rest": 0.0, "nodes": ["move_pump__Paint_Red", "move_pump__Steel_Bare"]},
+  "oil_local": {"kind": "needle", "axis": [0.0, 0.0, -1.0], "range": [0.0, -4.7124], "rest": 0.0, "nodes": ["move_oil_local__Paint_Red"]},
+  "inlet": {"kind": "lever", "axis": [0.0, 0.0, -1.0], "range": [0.0, 1.5708], "rest": 0.0, "nodes": ["move_inlet__Paint_Yellow", "move_inlet__Steel_Bare"]},
+  "check": {"kind": "lever", "axis": [-1.0, 0.0, 0.0], "range": [0.0, -0.95], "rest": 0.0, "nodes": ["move_check__Paint_Yellow", "move_check__Steel_Bare"]},
+  "outlet": {"kind": "lever", "axis": [-1.0, 0.0, 0.0], "range": [0.0, 1.5708], "rest": 0.0, "nodes": ["move_outlet__Paint_Yellow", "move_outlet__Steel_Bare"]},
+  "press_in": {"kind": "needle", "axis": [0.0, 0.0, -1.0], "range": [0.0, -4.7124], "rest": 0.0, "nodes": ["move_press_in__Paint_Red"]},
+  "press_out": {"kind": "needle", "axis": [0.0, 0.0, -1.0], "range": [0.0, -4.7124], "rest": 0.0, "nodes": ["move_press_out__Paint_Red"]},
+  "back": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 0.07], "rest": 0.0, "nodes": ["move_back__Paint_Red", "move_back__Steel_Bare"]},
+  "level": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 0.9], "rest": 0.0, "nodes": ["move_level__Paint_Red"]},
+  "auto": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 0.07], "rest": 0.0, "nodes": ["move_auto__Paint_Red", "move_auto__Steel_Bare"]},
+  "drain": {"kind": "lever", "axis": [0.0, 0.0, -1.0], "range": [0.0, -1.5708], "rest": 0.0, "nodes": ["move_drain__Paint_Red"]}
+ },
+ "groups": {},
+ "anchors": {
+  "oil_local": [-16.56, 8.236, -7.1],
+  "press_in": [-14.891, 9.726, -6.0],
+  "press_out": [-13.6, 9.666, -6.0],
+  "drain": [-11.02, 8.22, -7.4],
+  "scrubber": [-11.4, 9.9, -6.62],
+  "level": [-11.92, 9.19, -6.66],
+  "inlet": [-15.2, 10.6, -6.2],
+  "motor": [-19.3, 8.95, -6.0],
+  "gear": [-16.94, 9.0, -6.0],
+  "casing": [-14.55, 9.18, -6.0],
+  "oil": [-17.45, 8.42, -7.28],
+  "back": [-11.98, 9.8, -7.3],
+  "check": [-13.9, 10.18, -6.72],
+  "outlet": [-13.9, 10.18, -7.34],
+  "auto": [-11.77, 7.9, -6.92]
+ },
+ "view": {
+  "az": 3.141592653589793,
+  "el": 0.32,
+  "dist": 9.6,
+  "target": [-16.0, 8.6, -6.0]
+ },
+ "flow": {
+  "in": [[-11.4, 11.55, -6.0], [-11.4, 12.0, -6.0], [-15.2, 12.0, -6.0], [-15.2, 9.1, -6.0]],
+  "out": [[-13.9, 9.1, -6.0], [-13.9, 9.82, -6.0], [-13.9, 9.82, -8.0], [-13.9, 13.6, -8.0]],
+  "back": [[-12.6, 13.3, -7.3], [-12.6, 9.25, -7.3], [-11.4, 9.25, -7.3], [-11.4, 9.25, -6.6]],
+  "drain": [[-11.02, 7.4, -7.28], [-11.02, 7.08, -7.28]]
+ }
+}

@@ -214,7 +214,7 @@
     },
     "oil-09-coolers": {
      "title": "Gas coolers",
-     "text": "The gas flows through thin tubes with ribs. Fans blow sea air past them, and the gas cools down.",
+     "text": "The gas flows through thin tubes with ribs. Fans draw sea air past them, and the gas cools down.",
      "next": "There is still moisture in the gas."
     },
     "oil-10-drying": {

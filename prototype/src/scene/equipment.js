@@ -10,7 +10,7 @@ export const EQUIPMENT = ['drill_floor', 'mud_pump', 'shale_shaker', 'drawworks'
 /** Only at sea: a cabinet on the platform and what hangs in it (./carryBinding.js). */
 export const CARRIED = ['crane_station', 'crane_unit'];
 /** Only on the production platform (1h.7d, 1h.7f): the test separator, the export pumps and the oil meters with their panels, alarm and fire water, the board of the muster area and the lifeboat, what stands beside the helideck (./offshore/platform.js). */
-export const ON_PLATFORM = ['test_separator', 'separator_panel', 'export_pump', 'pump_post', 'meter_skid', 'meter_panel', 'safety_panel', 'fire_pump_panel', 'fire_pump', 'deluge', 'muster_board', 'boat_station', 'helideck_gear', 'deck_panel'];
+export const ON_PLATFORM = ['test_separator', 'separator_panel', 'export_pump', 'pump_post', 'meter_skid', 'meter_panel', 'compressor', 'compressor_panel', 'cooler_fans', 'safety_panel', 'fire_pump_panel', 'fire_pump', 'deluge', 'muster_board', 'boat_station', 'helideck_gear', 'deck_panel'];
 
 /** Distance (m) from a point to a box [[x, y, z], [x, y, z]]; 0 inside. */
 export function boxDistance(p, b, lift = 0) {

@@ -15,6 +15,8 @@ export const CRANE_PARTS = ['house', 'boom', 'winch', 'hook', 'slings', 'load', 
 export const SEPARATOR_PARTS = ['vessel', 'inlet', 'well', 'choke', 'weir', 'gas_space', 'gas_valve', 'oil_valve', 'water_valve', 'glass', 'oil_glass', 'gauge', 'meters', 'panel', 'stop', 'relief'];
 /** What the exercise on the export pumps can show. */
 export const EXPORT_PARTS = ['suction', 'strainer', 'in_gauge', 'casing', 'vent', 'motor', 'out_gauge', 'heat_gauge', 'shake_gauge', 'back', 'check', 'outlet', 'line_gauge', 'meters', 'selector'];
+/** What the exercise on the gas compressor can show. */
+export const COMPRESSOR_PARTS = ['scrubber', 'level', 'drain', 'inlet', 'motor', 'casing', 'oil', 'oil_gauge', 'heat_gauge', 'shake_gauge', 'in_gauge', 'out_gauge', 'flow_gauge', 'back', 'check', 'outlet', 'cooler', 'gas_gauge', 'tiles'];
 /** What the exercise on alarm and fire water can show. */
 export const SAFETY_PARTS = ['gas_heads', 'flame_heads', 'panel', 'siren', 'stop', 'vent', 'line_gauge', 'ring_gauge', 'nozzles', 'water_valve', 'pump', 'pump_panel', 'screens'];
 /** What the exercise with the muster area and the lifeboat can show. */
@@ -161,6 +163,12 @@ export const OPS_VIEWS = {
   export: {
     models: [], station: 'platform', whole: true, side: 'pumps', sideTop: true, view: { live: true }, hud: ['meterA', 'line'],
     parts: Object.fromEntries(EXPORT_PARTS.map((p) => [p, 'export:' + p])),
+  },
+  // offshore (1h.7h): the gas compressor with its panel, scrubber and cooler; src/scene/offshore/compressorLesson.js.
+  // side: the way of the gas and the inside of the machine (src/ui/compressorSide.js)
+  compressor: {
+    models: [], station: 'platform', whole: true, side: 'compressor', sideTop: true, view: { live: true }, hud: ['flow', 'first'],
+    parts: Object.fromEntries(COMPRESSOR_PARTS.map((p) => [p, 'compressor:' + p])),
   },
   // offshore (1h.7f): the panel in the control room, the leak at the oil pumps, the fire pump; src/scene/offshore/safetyLesson.js.
   // side: all of it in one drawing (src/ui/safetySide.js)

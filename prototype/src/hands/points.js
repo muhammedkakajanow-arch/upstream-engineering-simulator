@@ -116,6 +116,13 @@ const PUMP = (n, nth) => {
   ].map((p) => ({ stand: [x, 0, z], ...p, nth, place: nth }));
 };
 const EXPORT = [...PUMP('A', 0), ...PUMP('B', 1), { id: 'meter', model: 'meter_panel', move: 'selector', how: 'knob', deep: 0.024, side: 1, control: 'meter', named: true, place: 2 }];
+/** The gas compressor (1h.7h): oil, motor and inlet at the left hand, the line back in the middle, outlet, second fan and the two buttons of the protection at the right; the hand drain at the vessel. */
+const COMPRESSOR = [
+  { id: 'pump', how: 'knob', deep: 0.024, side: 0, control: 'pump', named: true }, { id: 'start', how: 'press', deep: 0.017, side: 0, cmd: 'start', named: true }, { id: 'stop', how: 'press', deep: 0.034, side: 0, cmd: 'stop', named: true },
+  { id: 'inlet', how: 'knob', deep: 0.024, side: 0, control: 'inlet', named: true }, { id: 'back', how: 'knob', deep: 0.024, side: 1, control: 'back' }, { id: 'outlet', how: 'knob', deep: 0.024, side: 1, control: 'outlet', named: true },
+  { id: 'fan', how: 'knob', deep: 0.024, side: 1, control: 'fan', named: true }, { id: 'ack', how: 'press', deep: 0.017, side: 1, control: 'ack', named: true }, { id: 'reset', how: 'press', deep: 0.017, side: 1, control: 'reset', named: true },
+  { id: 'drain', model: 'compressor', how: 'lever', tip: [0.125, 0, -0.021], bar: [1, 0, 0], side: 1, control: 'drain', named: true, place: 1 },
+].map((p) => ({ model: 'compressor_panel', move: p.id, ...p }));
 /** The switch house (1h.7e): the cabinet of each generator, between them the needle; then lights and drives, the switch of the top drive two steps further on.
  *  The knobs stand on upright doors, so the hand comes from the front and turns with them. */
 const KNOB = { how: 'lever', tip: [0, 0, 0.034], bar: [0, 1, 0], pitch: -0.42 }, DOORS_Z = 5.17;
@@ -211,6 +218,11 @@ export const HANDS = {
     environment: 'offshore', narrow: 0.12, bend: 0.4, turn: 0.95, aside: true, apart: true, begin: { at: [-72.25, 0, 3.75], yaw: 0, pitch: -0.5 }, near: 1.8, from: [0, 0, 1], square: true,
     machines: [{ item: 'hs-pf-export-pumps', offset: [0, 0, 0], name: 'runA' }, { item: 'hs-pf-export-pumps', offset: [0, 0, -2.7], name: 'runB' }, { item: 'hs-pf-metering', at: [-79.52, 0, -0.74], pitch: -0.72, part: 'selector' }],
     points: EXPORT,
+  },
+  compressor: {
+    environment: 'offshore', narrow: 0.12, bend: 0.4, turn: 0.95, aside: true, apart: true, begin: { at: [-84.65, 7, -0.72], yaw: Math.PI, pitch: -0.5 }, near: 1.8, from: [0, 0, -1], square: true,
+    machines: [{ item: 'hs-pf-compressors', offset: [0, 0, 0], part: 'tiles' }, { item: 'hs-pf-compressors', at: [-81.02, 7, 1.0], part: 'drain', pitch: -0.6 }],
+    points: COMPRESSOR,
   },
   safety: {
     environment: 'offshore', narrow: 0.12, bend: 0.4, turn: 0.95, aside: true, apart: true, begin: { at: [-62.29, 7, -1.42], yaw: Math.PI / 2, pitch: -0.32 }, near: 1.8, from: [1, 0, 0], square: true,

@@ -87,21 +87,11 @@
     [16.1218, -67.0, 16.156, 0.0, 0.0, 0.0, 1.0, 1.0]
    ]
   },
-  "compressor": {
-   "description": "motor-driven compressor on a skid along X; origin = deck level",
-   "nominalPipeRadius": null,
-   "shadow": true,
-   "trianglesPerInstance": 2392,
-   "instances": [
-    [-17.0, 7.0, -6.0, 0.0, 0.0, 0.0, 1.0, 1.0],
-    [-4.6, 7.0, -6.0, 0.0, 0.0, 0.0, 1.0, 1.0]
-   ]
-  },
   "cooler_bay": {
    "description": "air cooler with two fans on legs, 4 m by 8 m (Z); origin = deck level",
    "nominalPipeRadius": null,
    "shadow": true,
-   "trianglesPerInstance": 1204,
+   "trianglesPerInstance": 1236,
    "instances": [
     [-12.4, 14.0, -8.0, 0.0, 0.0, 0.0, 1.0, 1.0],
     [-8.2, 14.0, -8.0, 0.0, 0.0, 0.0, 1.0, 1.0],

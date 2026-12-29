@@ -211,6 +211,79 @@ def far_export(a):
     a.node = keep
 
 
+def far_compressor(a, k, x0):
+    """Gas compressor with the pipes, valves and drains around it, from afar; build_equipment_l.py has the same machine in detail and gives the places."""
+    keep, a.node, y, z = a.node, f'far_compressor_{k}', D2, -6.0
+    B = lambda col, x1, x2, y1, y2, z1, z2, r=0.0: B2(a, col, x0 + x1, x0 + x2, y + y1, y + y2, z + z1, z + z2, r)  # noqa: E731
+    P = lambda *q: [(x0 + u, y + v, z + w) for u, v, w in q]  # noqa: E731
+    for s in (-1, 1):
+        B('yellow', -4.0, 4.0, 0.0, 0.28, s * 1.66 - 0.05, s * 1.66 + 0.05)
+    for u in (-3.95, 3.95):
+        B('yellow', u - 0.05, u + 0.05, 0.0, 0.28, -1.62, 1.62)
+    B('grey', -3.95, 3.95, 0.24, 0.283, -1.62, 1.62)
+    motor(a, x0 - 3.8, x0 - 1.3, y + 1.08, z, 0.70)
+    B('dgrey', -3.5, -1.6, 0.28, 0.6, -0.6, 0.6)
+    lathe(a, 'yellow', (x0 - 1.22, y + 1.08, z), (1, 0, 0), [(0.25, 0), (0.25, 0.64)], 12, caps=False)
+    B('dgrey', -0.44, 0.56, 0.28, 1.26, -0.5, 0.5)
+    B('dgrey', -0.42, 0.54, 1.26, 1.76, -0.36, 0.36, 0.08)
+    lathe(a, 'yellow', (x0 + 0.66, y + 1.4, z), (1, 0, 0), [(0.18, 0), (0.18, 0.28)], 10, caps=False)
+    a.smooth = 40
+    lathe(a, 'blue', (x0 + 1.25, y + 1.4, z), (1, 0, 0), [(0.34, 0), (0.70, 0.03), (0.70, 0.15), (0.62, 0.16), (0.62, 2.19), (0.70, 2.20), (0.70, 2.32), (0.34, 2.35)], 24)
+    a.smooth = None
+    rod(a, 'dgrey', *P((1.03, 1.4, 0), (1.26, 1.4, 0)), 0.22, 14, caps=True)
+    rod(a, 'dgrey', *P((3.58, 1.4, 0), (3.86, 1.4, 0)), 0.25, 14, caps=True)
+    for u in (1.56, 3.28):
+        B('dgrey', u - 0.2, u + 0.2, 0.28, 0.4, -0.68, 0.68)
+        for s in (-1, 1):
+            B('dgrey', u - 0.11, u + 0.11, 0.4, 1.38, s * 0.65 - 0.07, s * 0.65 + 0.07)
+    # oil
+    B('blue', -1.23, 0.39, 0.3, 0.8, -1.54, -1.02, 0.02)
+    rod(a, 'blue', *P((-1.2, 1.0, -1.28), (-0.8, 1.0, -1.28)), 0.13, 12, caps=True)
+    rod(a, 'blue', *P((-0.57, 1.0, -1.28), (-0.43, 1.0, -1.28)), 0.11, 12, caps=True)
+    for u in (-0.13, 0.17):
+        rod(a, 'blue', *P((u, 0.8, -1.24), (u, 1.27, -1.24)), 0.1, 12, caps=True)
+    tube(a, 'steel', P((0.26, 1.0, -1.24), (0.44, 1.0, -1.24), (0.44, 1.0, -0.86), (3.73, 1.0, -0.86), (3.73, 1.2, -0.2)), 0.03, 6, 0.09)
+    # pipes with their valves
+    for u, r in ((1.8, 0.13), (3.1, 0.12)):
+        rod(a, 'blue', *P((u, 1.95, 0), (u, 2.34, 0)), r * 1.3, 14)
+        rod(a, 'gasp', *P((u, 2.34, 0), (u, 2.40, 0)), r * 1.8, 14, caps=True)
+    tube(a, 'gasp*', P((1.8, 2.38, 0), (1.8, 3.92, 0)), 0.13, 12)
+    rod(a, 'steel', *P((1.8, 3.12, 0), (1.8, 3.48, 0)), 0.23, 14, caps=True)
+    rod(a, 'dgrey', *P((1.45, 3.3, -0.38), (2.3 - 0.08, 3.3, -0.38)), 0.07, 10, caps=True)
+    tube(a, 'gasp*', P((3.1, 2.38, 0), (3.1, 2.82, 0), (3.1, 2.82, -2.0), (3.1, 4.62, -2.0)), 0.12, 12, 0.24)
+    rod(a, 'dgrey', *P((3.1, 2.82, -0.53), (3.1, 2.82, -0.91)), 0.21, 14, caps=True)
+    rod(a, 'steel', *P((3.1, 2.82, -1.16), (3.1, 2.82, -1.52)), 0.21, 14, caps=True)
+    rod(a, 'dgrey', *P((2.74, 2.60, -1.34), (2.74, 3.25, -1.34)), 0.07, 10, caps=True)
+    beam(a, 'dgrey', *P((3.38, 0.28, -1.6), (3.38, 2.65, -1.6)), 0.07)
+    tube(a, 'gasp*', P((4.4, 3.62, -1.3), (4.4, 2.25, -1.3), (5.6, 2.25, -1.3), (5.6, 2.25, -0.58)), 0.08, 10, 0.17)
+    rod(a, 'dgrey', *P((4.84, 2.25, -1.3), (5.2, 2.25, -1.3)), 0.14, 12, caps=True)
+    rod(a, 'steel', *P((5.02, 2.3, -1.3), (5.02, 2.6, -1.3)), 0.03, 6)
+    rod(a, 'red', *P((5.02, 2.6, -1.3), (5.02, 2.69, -1.3)), 0.15, 14, caps=True)
+    beam(a, 'dgrey', *P((4.64, 0.0, -1.3), (4.64, 2.17, -1.3)), 0.07)
+    # level column and drains of the scrubber
+    B('white', 5.02, 5.12, 1.02, 1.98, -0.72, -0.66)
+    rod(a, 'steel', *P((5.08, 0.91, -0.62), (5.08, 2.09, -0.62)), 0.034, 8, caps=True)
+    tube(a, 'green*', P((5.6, 0.42, -0.5), (5.6, 0.42, -0.92), (5.98, 0.42, -0.92), (5.98, 1.36, -0.92), (5.98, 1.36, -1.28), (5.98, 0.40, -1.28)), 0.03, 8, 0.09)
+    tube(a, 'green*', P((5.6, 0.42, -0.92), (4.86, 0.42, -0.92), (4.86, 0.09, -0.92), (4.86, 0.09, -1.28), (5.84, 0.09, -1.28)), 0.03, 8, 0.08)
+    rod(a, 'red', *P((5.23, 0.74, -0.92), (5.23, 0.80, -0.92)), 0.14, 12, caps=True)
+    rod(a, 'steel', *P((5.98, 0.0, -1.28), (5.98, 0.2, -1.28)), 0.15, 12, caps=True)
+    a.node = keep
+
+
+def far_fans(a, k, x):
+    """The two fans of a gas cooler, standing still; build_equipment_l.py has those that turn."""
+    keep, a.node = a.node, f'far_fans_{k}'
+    y = D3
+    for z in (-10.0, -6.0):
+        for q in range(6):
+            t = 2 * PI * q / 6
+            p = [(x + r * math.cos(t + d), y + h, z + r * math.sin(t + d)) for r, d, h in ((0.2, 0.0, 4.34), (1.46, -0.09, 4.32), (1.46, 0.12, 4.40), (0.2, 0.6, 4.42))]
+            quad(a, 'silver', p, (0, 1, 0), 0.0)
+            quad(a, 'silver', p, (0, -1, 0), 0.0)
+        cyl(a, 'dgrey', (x, y + 4.38, z), 0.24, 0.3, seg=12)
+    a.node = keep
+
+
 def far_on_off(a, x, y, z):
     rod(a, 'steel', (x - 0.16, y, z), (x + 0.16, y, z), 0.18, 12, caps=True)
     rod(a, 'dgrey', (x, y + 0.33, z - 0.25), (x, y + 0.33, z + 0.4), 0.07, 10, caps=True)
@@ -836,14 +909,16 @@ def build_main(a):
         for x in (-19.7, -15.0):
             site.flange(a, (x, yy, -1.2), (1, 0, 0), 0.24, 0.05, 'steel', 12, 18, 2.05)
     # gas compressors with their scrubbers
-    for x in (-17.0, -4.6):
-        put('compressor', x, y, -6.0)
-    vessel_v(a, -11.4, -6.4, y, 4.2, 0.6, 'clad', 18)
-    vessel_v(a, 1.6, -6.4, y, 4.2, 0.6, 'clad', 18)
-    for x, xx in ((-11.4, -15.2), (1.6, -2.8)):
-        tube(a, 'gasp*', [(x, y + 4.4, -6.4), (x, y + 5.1, -6.4), (xx, y + 5.1, -6.4), (xx, y + 3.3, -6.0)], 0.13, 12, 0.35)
-    for xx in (-13.9, -1.5):
-        tube(a, 'gasp*', [(xx, y + 3.3, -6.0), (xx, y + 4.6, -6.0), (xx, y + 4.6, -8.0), (xx, D3 + 2.0, -8.0) if xx < -10 else (xx, D3 - 1.2, -8.0)], 0.12, 12, 0.35)
+    for k, x in enumerate((-17.0, -4.6)):
+        far_compressor(a, k + 1, x)
+        vessel_v(a, x + 5.6, -6.0, y, 4.2, 0.6, 'clad', 18)
+        tube(a, 'gasp*', [(x + 5.6, y + 4.4, -6.0), (x + 5.6, y + 5.0, -6.0), (x + 1.8, y + 5.0, -6.0), (x + 1.8, y + 3.9, -6.0)], 0.13, 12, 0.35)
+        tube(a, 'gasp*', [(x + 5.6, y + 4.82, 3.9), (x + 5.6, y + 5.45, 3.9), (x + 5.6, y + 5.45, -4.7), (x + 5.6, y + 2.4, -4.7), (x + 5.6, y + 2.4, -5.42)], 0.12, 12, 0.35)  # from the separators
+        # to the coolers, and a part of the cool gas down again
+        xx = x + 3.1
+        tube(a, 'gasp*', [(xx, y + 4.6, -8.0), (xx, D3 + 2.0, -8.0) if k == 0 else (xx, D3 - 1.2, -8.0)], 0.12, 12)
+        tube(a, 'gasp*', [(x + 4.4, D3 + 4.35, -3.9), (x + 4.4, D3 + 4.35, -3.5), (x + 4.4, y + 5.9, -3.5), (x + 4.4, y + 5.9, -7.3), (x + 4.4, y + 3.6, -7.3)], 0.08, 10, 0.2)
+        rod(a, 'dgrey', (x + 4.4, D3 - 0.02, -3.5), (x + 4.4, D3 + 0.12, -3.5), 0.13, 12)
     tube(a, 'gasp*', [(-1.5, D3 - 1.2, -8.0), (-1.5, D3 - 1.2, -11.0), (-15.4, D3 - 1.2, -11.0), (-15.4, 6.0, -11.0)], 0.14, 12, 0.4)
     # booster pumps, chemicals
     for z in (6.6, 3.6):
@@ -935,9 +1010,10 @@ def build_upper(a):
     vessel_v(a, -17.6, -11.2, y, 5.6, 0.45, 'clad', 18)
     tube(a, 'gasp*', [(-21.2, y + 10.05, -8.2), (-21.2, y + 10.7, -8.2), (-19.6, y + 10.7, -8.2), (-19.6, y + 1.0, -8.2), (-19.6, y + 1.0, -5.0)], 0.12, 12, 0.4)
     tube(a, 'gasp*', [(-13.9, y + 2.0, -8.0), (-13.9, y + 4.3, -8.0), (-13.9, y + 4.3, -4.4)], 0.12, 12, 0.35)
-    for x in (-12.4, -8.2, -4.0):
+    for k, x in enumerate((-12.4, -8.2, -4.0)):
         put('cooler_bay', x, y, -8.0)
-    tube(a, 'gasp*', [(-14.4, y + 4.35, -3.9), (-2.0, y + 4.35, -3.9)], 0.14, 12)
+        far_fans(a, k + 1, x)
+    tube(a, 'gasp*', [(-14.4, y + 4.35, -3.9), (-0.2, y + 4.35, -3.9)], 0.14, 12)
     tube(a, 'gasp*', [(-14.4, y + 4.35, -3.9), (-15.8, y + 4.35, -3.9), (-15.8, y + 1.0, -3.9), (-20.4, y + 1.0, -5.0)], 0.12, 12, 0.4)
     # flare drum and boom
     vessel_h(a, -24.6, -18.4, y + 1.45, 6.2, 0.95, 'white', y, 22, (0.3, 0.75))
@@ -1167,7 +1243,6 @@ KIT = {
     'valve_esd': 'ball valve with a spring actuator for a pipe along X; origin = pipe axis, for a pipe radius of about 0.13 m',
     'pump_skid': 'centrifugal pump with motor on a skid along X; origin = deck level, suction end towards -X',
     'sea_pump': 'vertical sea water lift pump: motor on its discharge head; origin = deck level, outlet towards -Z',
-    'compressor': 'motor-driven compressor on a skid along X; origin = deck level',
     'gen_set': 'enclosed generator set along X; origin = deck level',
     'cooler_bay': 'air cooler with two fans on legs, 4 m by 8 m (Z); origin = deck level',
     'anode': 'anode on two stubs along X; origin = middle',
@@ -1252,41 +1327,6 @@ def kit_sea_pump(a):
     B2(a, 'blue', 0.34, 0.6, 1.9, 2.3, -0.16, 0.16, 0.02)
 
 
-def kit_compressor(a):
-    a.node = 'compressor'
-    B2(a, 'yellow', -4.0, 4.0, 0.0, 0.28, -1.75, -1.55)
-    B2(a, 'yellow', -4.0, 4.0, 0.0, 0.28, 1.55, 1.75)
-    for x in (-3.9, -1.3, 1.3, 3.9):
-        B2(a, 'yellow', x - 0.1, x + 0.1, 0.0, 0.26, -1.6, 1.6)
-    B2(a, 'Grating', -4.0, 4.0, 0.26, 0.3, -1.6, 1.6)
-    motor(a, -3.8, -1.2, 1.35, 0, 0.8)
-    for x in (-3.3, -1.7):
-        B2(a, 'dgrey', x - 0.16, x + 0.16, 0.3, 0.8, -0.75, 0.75)
-    B2(a, 'yellow', -1.15, -0.55, 0.95, 1.75, -0.35, 0.35, 0.06)
-    B2(a, 'lgrey', -0.5, 0.6, 0.6, 2.05, -0.65, 0.65, 0.08)  # gear box
-    B2(a, 'dgrey', -0.4, 0.5, 0.3, 0.6, -0.5, 0.5)
-    B2(a, 'yellow', 0.65, 1.15, 1.05, 1.65, -0.26, 0.26, 0.05)
-    lathe(a, 'grey', (1.2, 1.35, 0), (1, 0, 0), [(0.3, 0), (0.62, 0.05), (0.72, 0.1), (0.72, 0.24), (0.62, 0.26), (0.62, 1.7), (0.72, 1.72), (0.72, 1.86), (0.3, 1.95)], 22)
-    for k in range(14):
-        t = 2 * PI * k / 14
-        rod(a, 'steel', (3.0, 1.35 + 0.67 * math.sin(t), 0.67 * math.cos(t)), (3.12, 1.35 + 0.67 * math.sin(t), 0.67 * math.cos(t)), 0.03, 5, caps=True)
-    for x in (1.8, 3.1 - 0.0):
-        rod(a, 'grey', (x, 1.9, 0), (x, 3.25, 0), 0.15, 12)
-        site.flange(a, (x, 2.4, 0), (0, 1, 0), 0.15, 0.04, 'steel', 8, 14)
-        site.flange(a, (x, 3.3, 0), (0, 1, 0), 0.15, 0.04, 'steel', 8, 14)
-    B2(a, 'dgrey', 1.4, 1.7, 0.3, 0.85, -0.5, 0.5)
-    B2(a, 'dgrey', 2.6, 2.9, 0.3, 0.85, -0.5, 0.5)
-    # lubrication: tank, filters, cooler
-    B2(a, 'lblue', -0.9, 1.0, 0.3, 0.85, 0.95, 1.5, 0.03)
-    for x in (-0.5, 0.0):
-        lathe(a, 'lblue', (x, 0.85, 1.22), (0, 1, 0), [(0.12, 0), (0.15, 0.05), (0.15, 0.6), (0.05, 0.7)], 12)
-    tube(a, 'steel', [(0.4, 0.85, 1.22), (0.4, 1.5, 1.22), (0.1, 1.5, 0.6)], 0.035, 6)
-    B2(a, 'lgrey', 2.4, 3.8, 0.3, 2.0, 1.2, 1.6, 0.02)
-    B2(a, 'Site_Window', 2.6, 3.2, 1.25, 1.75, 1.6, 1.62)
-    for k in range(3):
-        rod(a, 'white', (3.35 + 0.15 * k, 1.6, 1.6), (3.35 + 0.15 * k, 1.6, 1.63), 0.055, 8, caps=True)
-
-
 def kit_gen(a):
     a.node = 'gen_set'
     B2(a, 'dgrey', -3.0, 3.0, 0, 0.25, -1.3, 1.3)
@@ -1311,27 +1351,24 @@ def kit_cooler(a):
             B2(a, 'frame', x - 0.09, x + 0.09, 0, 3.0, z - 0.09, z + 0.09)
         for z in (-3.7, 0.0):
             rod(a, 'frame', (x, 0.4, z), (x, 2.9, z + 3.7), 0.04, 6)
-    B2(a, 'lgrey', -2.0, 2.0, 3.0, 3.1, -4.0, 4.0)
-    for x in (-2.0, 2.0):
-        B2(a, 'lgrey', x - 0.05, x + 0.05, 3.1, 4.1, -4.0, 4.0)
-    for z in (-4.0, 4.0):
-        B2(a, 'grey', -1.95, 1.95, 3.55, 4.05, z - 0.16, z + 0.16, 0.02)  # header boxes
-        for x in (-1.2, 1.2):
-            rod(a, 'grey', (x, 4.05, z), (x, 4.3, z), 0.1, 10)
-    B2(a, 'dark', -1.93, 1.93, 3.86, 3.9, -3.85, 3.85)
+    # tubes below, the box above them, on top the two rings in which the fans turn: they draw the air past the tubes
+    B2(a, 'dark', -1.93, 1.93, 3.24, 3.28, -3.85, 3.85)
     for k in range(13):
         x = -1.8 + 0.3 * k
-        rod(a, 'silver', (x, 3.95, -3.84), (x, 3.95, 3.84), 0.05, 6)
+        rod(a, 'silver', (x, 3.16, -3.84), (x, 3.16, 3.84), 0.05, 6)
+    for x in (-2.0, 2.0):
+        B2(a, 'lgrey', x - 0.05, x + 0.05, 3.0, 4.1, -4.0, 4.0)
+    B2(a, 'lgrey', -2.0, 2.0, 4.04, 4.1, -4.0, 4.0)
+    for z in (-4.0, 4.0):
+        B2(a, 'grey', -1.95, 1.95, 3.0, 3.52, z - 0.16, z + 0.16, 0.02)  # header boxes
+        B2(a, 'lgrey', -2.0, 2.0, 3.52, 4.04, z - 0.03, z + 0.03)
+        for x in (-1.2, 1.2):
+            rod(a, 'grey', (x, 3.52, z), (x, 4.3, z), 0.1, 10)
     for z in (-2.0, 2.0):
-        lathe(a, 'yellow', (0, 2.55, z), (0, 1, 0), [(1.62, 0), (1.56, 0.02), (1.52, 0.46), (1.62, 0.46), (1.66, 0.0)], 28, caps=False)
-        for k in range(6):
-            t = 2 * PI * k / 6
-            p = [(0.2 * math.cos(t), 2.74, z + 0.2 * math.sin(t)), (1.46 * math.cos(t - 0.09), 2.7, z + 1.46 * math.sin(t - 0.09)),
-                 (1.46 * math.cos(t + 0.12), 2.78, z + 1.46 * math.sin(t + 0.12)), (0.2 * math.cos(t + 0.6), 2.8, z + 0.2 * math.sin(t + 0.6))]
-            quad(a, 'silver', p, (0, 1, 0), 0.0)
-            quad(a, 'silver', p, (0, -1, 0), 0.0)
-        cyl(a, 'dgrey', (0, 2.62, z), 0.2, 0.3, seg=12)
+        lathe(a, 'dark', (0, 4.104, z), (0, 1, 0), [(1.55, 0), (0.01, 0.002)], 28, caps=False)
+        lathe(a, 'yellow', (0, 4.1, z), (0, 1, 0), [(1.66, 0), (1.60, 0.02), (1.60, 0.47), (1.52, 0.47), (1.52, 0.004)], 28, caps=False)
         cyl(a, 'blue', (0, 2.1, z), 0.24, 0.7, seg=14)
+        rod(a, 'grey', (0, 2.45, z), (0, 3.2, z), 0.05, 8)
         beam(a, 'frame', (-1.85, 2.4, z), (1.85, 2.4, z), 0.1, 0.14)
 
 
@@ -1354,7 +1391,7 @@ def main():
     rays = 6 if os.environ.get('QUICK') else 26
     main_out = bake(m, ao_dist=2.4, ao_strength=0.8, dust=0.0, top_dust=0.05, rays=rays)
     k = Asset(ground=False, seed=5)
-    for fn in (kit_tree, kit_valve, kit_pump, kit_sea_pump, kit_compressor, kit_gen, kit_cooler, kit_anode):
+    for fn in (kit_tree, kit_valve, kit_pump, kit_sea_pump, kit_gen, kit_cooler, kit_anode):
         fn(k)
     kit_out, tris = {}, {}
     for name in KIT:

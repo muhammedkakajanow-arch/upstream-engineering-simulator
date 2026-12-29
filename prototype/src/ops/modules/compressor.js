@@ -228,14 +228,14 @@ export const compressor = {
   ],
   /**
    * moves   inlet, outlet, back, drain, auto 0 shut .. 1 open; check 0..1 lifted; needles in, out, flow, gas, heat, shake, oil, level 0..1;
-   *         button, oilButton, fanButton 0 | 1; lamp_<tile> 0 off | 0.5 seen | 1 new; first_<tile> 0 | 1; lamp_run, lamp_oil_run, lamp_fan, lamp_reset 0 | 1
+   *         button, oilButton, fanButton, inletSwitch, outletSwitch 0 | 1; backStep 0..1; lamp_<tile> 0 off | 0.5 seen | 1 new; first_<tile> 0 | 1; lamp_run, lamp_oil_run, lamp_fan, lamp_reset 0 | 1
    * effects speed 0..1 of the shaft, fanA, fanB 0..1, flow -0.5..1.5, sent, round, flare 0..1, swings, blows 0 | 1, drops 0..1
    */
   scene(v) {
     const part = (x, top) => round(clamp(x / top, 0, 1), 3), moves = {
       inlet: v.inAt, outlet: v.outAt, back: v.backAt, drain: v.drainAt, auto: v.auto ? 1 : 0, check: round(clamp(v.sent / 70, 0, 1), 3),
       in: part(v.in, 150), out: part(v.out, 150), flow: part(v.flow, 150), gas: part(v.gas, 120), heat: part(v.heat, 120), shake: part(v.shake, 120), oil: part(v.oil, 120), level: part(v.level, 100),
-      button: v.run ? 1 : 0, oilButton: v.pump ? 1 : 0, fanButton: v.fan ? 1 : 0, lamp_run: v.run ? 1 : 0, lamp_oil_run: v.pump ? 1 : 0, lamp_fan: v.fan ? 1 : 0, lamp_reset: v.trip ? 1 : 0,
+      button: v.run ? 1 : 0, oilButton: v.pump ? 1 : 0, fanButton: v.fan ? 1 : 0, inletSwitch: v.inletOpen ? 1 : 0, outletSwitch: v.outletOpen ? 1 : 0, backStep: round(v.back / 3, 3), lamp_run: v.run ? 1 : 0, lamp_oil_run: v.pump ? 1 : 0, lamp_fan: v.fan ? 1 : 0, lamp_reset: v.trip ? 1 : 0,
     };
     for (const k of TILES) { moves['lamp_' + k] = [0, 1, 0.5][v.lamps[k]]; moves['first_' + k] = v.first === k ? 1 : 0; }
     return { moves, effects: { speed: v.speed, fanA: v.fanA, fanB: v.fanB, flow: round(v.flow / 100, 3), sent: round(v.sent / 100, 3), round: v.round, flare: round(clamp((v.flared - 5) / 95, 0, 1), 3), swings: v.swings ? 1 : 0, blows: v.blows ? 1 : 0, drops: round(Math.max(v.auto ? 1 : 0, v.level > 2 ? v.drainAt : 0), 2) } };

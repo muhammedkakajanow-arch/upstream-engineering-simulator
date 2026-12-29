@@ -62,6 +62,7 @@
   "placeText": "Bring the rig beside the platform, stand it on its legs and move the derrick over a slot",
   "separatorText": "Take a well into the separator, hold pressure and levels, and measure what it gives",
   "exportText": "Fill and start a pump, let it take over from the other one, and check the oil meters",
+  "compressorText": "Start the gas compressor, load it step by step, and find out why it has stopped",
   "safetyText": "Find a leak or a fire by the detectors, stop the plant and put water on it",
   "musterText": "Count the crew after the alarm, report who is missing, and take the lifeboat to the water",
   "helideckText": "See that everything is clear, bring a helicopter down, and look after the passengers"
@@ -301,6 +302,7 @@
    "manifold": "The three lines from above with the numbers of their valves: green is open, red is shut. Tap to change the size.",
    "separator": "The separator cut lengthwise: water, oil and gas, the three valves and the pressure. Tap to change the size.",
    "pumps": "Both pumps cut open with their valves, and the two meters behind them. Tap to change the size.",
+   "compressor": "The way of the gas in one drawing: scrubber, machine cut open, cooler, line back and flare. Tap to change the size.",
    "power": "The lines from the two generators over the busbar to the pumps, the top drive and the lights, with the needle for joining. Tap to change the size.",
    "safety": "The detectors, the oil pump with its pipes, the nozzles, the ring of fire water and the fire pump in one drawing. Tap to change the size.",
    "boat": "The tag board, the people on the deck and the lifeboat between its arms and the water in one drawing. Tap to change the size.",

@@ -5645,7 +5645,7 @@
    },
    "cooler": {
     "name": "Cooler",
-    "text": "Pressed gas is hot. Fans blow sea air past the tubes in which it flows."
+    "text": "Pressed gas is hot. Fans on top draw sea air past the tubes in which it flows."
    },
    "gas_gauge": {
     "name": "Gas temperature",

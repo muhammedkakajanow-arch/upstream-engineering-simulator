@@ -1438,9 +1438,9 @@
   "label": "Compressors",
   "title": "Gas compressors",
   "ask": "the gas compressors",
-  "what": "Large machines with electric motors. In front of each stands a tall vessel that catches drops of liquid.",
+  "what": "Large machines with electric motors. Beside each stands a tall vessel that catches drops of liquid. The panel in front shows gauges and alarm lamps.",
   "purpose": "Raise the pressure of the gas, so that it can flow through the pipeline or be sent back into the rock.",
-  "who": "The control room runs them. The platform mechanic watches for leaks, heat and vibration.",
+  "who": "Somebody at the panel or in the control room starts and stops them. The platform mechanic watches for leaks, heat and vibration.",
   "parts": [
    {
     "name": "Electric motor",
@@ -1453,6 +1453,14 @@
    {
     "name": "Scrubber",
     "text": "The tall vessel. It takes drops out of the gas, because liquid would damage the machine."
+   },
+   {
+    "name": "Line back",
+    "text": "Leads gas to the inlet once more, so that the machine has enough to do."
+   },
+   {
+    "name": "Panel",
+    "text": "Oil, valves, motor and the alarm lamps. The lamp that came first tells why the machine has stopped."
    }
   ],
   "connects": {
@@ -1605,9 +1613,9 @@
   "label": "Gas coolers",
   "title": "Air coolers for gas",
   "ask": "the gas coolers",
-  "what": "Large flat boxes on legs with fans inside. The gas flows through thin tubes with ribs.",
-  "purpose": "Cool the gas, because it becomes hot when a compressor squeezes it. The fans blow sea air past the tubes.",
-  "who": "The control room switches the fans on and off. The mechanic looks after their bearings and belts.",
+  "what": "Large flat boxes on legs with fans on top. The gas flows through thin tubes with ribs.",
+  "purpose": "Cool the gas, because it becomes hot when a compressor squeezes it. The fans draw sea air past the tubes.",
+  "who": "The fans are switched on and off at the panel of the compressor. The mechanic looks after their bearings and belts.",
   "parts": [
    {
     "name": "Fans",
