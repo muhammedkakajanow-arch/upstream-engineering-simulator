@@ -1361,3 +1361,58 @@ The browser checks ran once before and partly once more after the last correctio
 | Everything else in a browser | doors 89 and on the platform 30, crew 80, training on phone and desktop 65 each, geology 49, exploring 46, driller's desk 41, both environments 33 each on phone and desktop, languages 28, tanks 27, choke manifold 27, alarm panel by hand 24, hands on the pump 23, electric power 22, mud cleaning 22, start-up 20, control unit of the preventers 19, shaker 12, traffic 12, helper at sea 8 and on foot 9, carrying 6; all passed |
 | Add-on (the game) | 173 tests passed, its third chapter played through in a browser (36 checks); it adds 1474.0 kB, nothing of it is in the normal build |
 | Size | web build 49.37 → 50.34 MB, mostly the two models |
+
+## 27. 1h.7f3 — safety at sea, part 3: helideck
+
+**What was there.** A painted helideck on the roof of the quarters with nets and a windsock. Nothing ever landed there, and a card was all one could open.
+
+**What it is now.** The learner runs the deck: looks for everything that stands in the way, tells the pilot, and takes care of the people while the rotor turns.
+
+| Part | What it does | What answers |
+|---|---|---|
+| Helicopter | waits far out, comes in against the wind, turns away when it hears no, sees red lights or somebody on the deck; stands with its rotor turning, opens the door, leaves | rotor, body that leans in turns, red lamp, sound that beats with the blades, shadow |
+| Crane beside the deck | turns until its operator is told to rest | the boom swings away |
+| Things on the deck | a loose sheet that the air of the rotor takes along if nobody removed it | one of the crew folds it and carries it away |
+| Deck crew | two people go to the foam monitors when they are sent; a visitor may walk out at the wrong moment | the same people as before, on the same floors |
+| Panel (new) | windsock switch, red lights, "no", "clear", and buttons for crane, sheet, crew, wedges, passengers | lamps at the deck, pilot, people |
+| Foam valve and monitors (new) | the valve opens the pipe between both | lever, comment |
+| Passengers | come out one by one on the side of the door, then the next group goes in | their own way to the stair and down |
+| Windsock | shows one of three winds | cloth, and the side from which the helicopter comes |
+
+**Lessons.** A helicopter comes and goes (8 steps) · *Before the landing* · *Not now* · *While it stands* (guided) · free practice in which every helicopter finds something else, with eight things to find out · two self-checks: what is not ready (one of four causes), and a whole turn on the deck.
+
+**By hand.** Eleven controls at two places, the panel and the foam valve, from two small platforms beside the deck with their own stairs.
+
+**Found and corrected on the way**
+
+- A button whose state says "done" was taken for one that does nothing, so the bar for the hands never offered it. Buttons can say now which of both they mean, and a new test plays every guided lesson of every machine with the hands and asks whether the help can be followed.
+- The camera for the helicopter stands low and a little to the side, so that on a phone the machine far out is beside the drawing and not behind it.
+- The card of the quarters showed mostly the roof; it now shows the building.
+
+**What was reused.** State machine, lessons, comments and assessment of 1e; people of 1h.5; hands and places of 1h.4; crane, windsock and deck of 1g.4; drawings, sounds, loader with far shapes, board parts of the Blender generator.
+
+| Model | Triangles | Size |
+|---|---|---|
+| `helicopter` (new) | 13,331 | 454 kB |
+| `helideck_gear` (new: monitors, pipe, valve, lamps, sheet, wedges) | 6,484 | 224 kB |
+| `deck_panel` (new) | 3,100 | 154 kB |
+| `platform_main` (two small platforms with stairs) | | 3,958 → 4,001 kB |
+
+**Sources**, for terms and principles only: statements O52 to O58 of `OFFSHORE-REFERENCE-AND-EVIDENCE-REGISTER.md`. They rest on extracts shown by a web search; the pages were not opened.
+
+**Not done here**
+
+- One made-up helicopter, three winds, no waves, fog or night landing. Everything goes much faster than in life. No procedure of a helideck and no words of real radio traffic. ILLUSTRATIVE (Class C).
+- The sign for the people (the red lamp goes out) is a rule of this exercise; no source for it was found.
+- A fire on the deck is not shown; the foam only waits.
+- The crane above the ship rests during the exercise, so that nothing hangs in the way of the helicopter.
+- The optional game shares this platform: in its third chapter one person on the roof now stands a metre from the old place, and two walk around the new stairs. Story, saves and modes are unchanged.
+
+**Cost.** @@COST@@
+
+![The helicopter waits, stands, and leaves](modern-1h/1h7f3-helideck.jpg)
+![On a phone: the exercise, and the panel and the foam valve by hand](modern-1h/1h7f3-phone.jpg)
+
+**Checked.** By programs with software graphics, not on a phone.
+
+@@CHECKS@@

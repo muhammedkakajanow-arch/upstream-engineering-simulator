@@ -28,7 +28,7 @@ const COMES = [0, 1, 2].map((w) => over(holdAt(w), 34)), LEAVES = [0, 1, 2].map(
 /** The side with the door while it stands. */
 const STANDS = [{ pos: [8, 34, -20], target: [26.5, 23, -0.4], w: 13, h: 5.4 }, { pos: [13, 33, -26], target: [27.2, 23, -1.4], w: 14, h: 5.2 }, { pos: [8, 34, -20], target: [26.5, 23, -0.4], w: 13, h: 5.4 }];
 export const VIEWS = {
-  heli: COMES[0], crane: { pos: [44, 46, 34], target: [12, 26, -14], w: 44, h: 17 }, deck: { pos: [9, 36, -14], target: [23.4, 22, 2.2], w: 13, h: 5 }, crew: { pos: [10, 27, -1], target: [17.4, 21.8, -0.9], w: 10, h: 2.8 },
+  heli: COMES[0], crane: { pos: [40, 46, 37], target: [4, 28, -6], w: 44, h: 21 }, deck: { pos: [9, 36, -14], target: [23.4, 22, 2.2], w: 13, h: 5 }, crew: { pos: [10, 27, -1], target: [17.4, 21.8, -0.9], w: 10, h: 2.8 },
   foam: { pos: [15.2, 24.2, 4.4], target: [18.0, 21.75, 1.6], w: 1.9, h: 1.0 }, sock: { pos: [8, 30, -9], target: [20.4, 24.4, 6.4], w: 9, h: 4 }, red: { pos: [11, 28, -4], target: [20, 22.2, 1.6], w: 10, h: 3.4 },
   panel: { pos: [16.0, 23.4, 0.15], target: [17.78, 21.92, 0.15], w: 1.35, h: 0.75 }, radio: { pos: [16.2, 23.0, 0.15], target: [17.8, 21.98, 0.15], w: 1.1, h: 0.6 }, sign: { pos: [16, 28, -16], target: [27.6, 24.4, 0], w: 8, h: 3.2 }, wheels: { pos: [17, 26, -9], target: [26, 22.6, -0.6], w: 7, h: 2.8 },
   people: STANDS[0], tail: STANDS[0],
