@@ -2,11 +2,11 @@
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
 import { WAVES, MAX_WAVE, WAVE_GLSL, displace, phasesAt, surfaceAt } from '../src/scene/offshore/waves.js';
-import { rippleData, seaGeometry } from '../src/scene/offshore/sea.js';
+import { createSea, rippleData, seaGeometry } from '../src/scene/offshore/sea.js';
 import { seabedAt } from '../src/scene/offshore/seabed.js';
-import { BUOYS, DEPTH_MARKS, SEABED, SEA_LEVEL, WATER_DEPTH } from '../src/scene/offshore/layout.js';
+import { BUOYS, DEPTH_MARKS, HULL, PLATFORM_AT, SEABED, SEA_LEVEL, STANDS, WATER_DEPTH } from '../src/scene/offshore/layout.js';
 import { OFFSHORE_PLACE, UNDERWATER_PLACE } from '../src/scene/offshore/index.js';
-import { fxUniforms, patchWorldFxShader, setSea } from '../src/scene/worldFx.js';
+import { fxUniforms, patchWorldFxShader, setOther, setSea } from '../src/scene/worldFx.js';
 import { CONTENT } from '../src/learn/content.js';
 import { planOf } from '../src/core/loadPlan.js';
 
@@ -92,6 +92,40 @@ describe('materials at sea', () => {
     expect(bare.fragmentShader).not.toContain('fxGrow');
     expect(bare.fragmentShader).toContain('fxSea.y');
     setSea(null);
+  });
+  it('the lamps of the other installation are asked for, never there by themselves', () => {
+    setSea(SEA_LEVEL);
+    const one = shader();
+    patchWorldFxShader(one);
+    expect(one.fragmentShader).not.toContain('fxOther');
+    setSea(SEA_LEVEL, true);
+    const two = shader();
+    patchWorldFxShader(two);
+    expect(two.fragmentShader).toContain('fxOther.z > 0.0');
+    setOther([1, 2, 3, 4]);
+    expect(fxUniforms.fxOther.value.toArray()).toEqual([1, 2, 3, 4]);
+    setSea(null);
+    expect(fxUniforms.fxOther.value.toArray()).toEqual([0, 0, 0, 0]);
+  });
+});
+
+describe('what the water mirrors', () => {
+  const sky = { map: { value: null }, haze: { value: new THREE.Color() }, sunDir: { value: new THREE.Vector3(0, 1, 0) }, sunColor: { value: new THREE.Color() } };
+  const water = (detail, stands) => { const s = createSea({ level: SEA_LEVEL, detail, sky, stands }); return s.group.children[0].material.fragmentShader; };
+  it('boxes that stand above the crests and where the installations are', () => {
+    for (const { at, half, look } of STANDS) {
+      expect(at[1] - half[1]).toBeGreaterThan(SEA_LEVEL + MAX_WAVE);
+      expect(look).toHaveLength(4);
+      for (const v of look) { expect(v).toBeGreaterThan(0); expect(v).toBeLessThan(1); }
+    }
+    const inside = (x, z) => STANDS.some(({ at, half }) => Math.abs(x - at[0]) <= half[0] && Math.abs(z - at[2]) <= half[2]);
+    for (const [x, z] of HULL) expect(inside(x * 0.9 + 4, z * 0.9)).toBe(true);
+    expect(inside(PLATFORM_AT[0], PLATFORM_AT[2])).toBe(true);
+  });
+  it('only where asked for, and never on the simplest water', () => {
+    expect(water(1, STANDS)).toContain(`#define STANDS ${STANDS.length}`);
+    expect(water(2, [])).toContain('#define STANDS 0');
+    expect(water(0, STANDS)).toContain('#define STANDS 0');
   });
 });
 

@@ -8,7 +8,7 @@
 // the bridge comes from one to the other.
 // ILLUSTRATIVE (Class C) scenery; places and depths: ./layout.js.
 import * as THREE from 'three';
-import { SEA_LEVEL, SEABED, SEA_POSTS, HULL, LEGS, LEG_RADIUS, PLATFORM_AT, DECKS, DECK, DEPTH_MARKS, WELLHEAD, WELLHEAD_DECKS, BRIDGE, jacketLeg } from './layout.js';
+import { SEA_LEVEL, SEABED, SEA_POSTS, STANDS, HULL, LEGS, LEG_RADIUS, PLATFORM_AT, DECKS, DECK, DEPTH_MARKS, WELLHEAD, WELLHEAD_DECKS, BRIDGE, jacketLeg } from './layout.js';
 import { createSea } from './sea.js';
 import { createSeabed, seabedAt } from './seabed.js';
 import { createSurroundings } from './buoys.js';
@@ -36,7 +36,7 @@ import { createMusterLesson } from './musterLesson.js';
 import { createDeckLesson } from './deckLesson.js';
 import { createWallScreens } from './wallScreens.js';
 import { PEOPLE, planOf } from '../../core/loadPlan.js';
-import { applyWorldFx, fxUniforms, setDaylight, setSea, createPoolTexture, clearPools, useDaylight } from '../worldFx.js';
+import { applyWorldFx, fxUniforms, setDaylight, setOther, setSea, createPoolTexture, clearPools, useDaylight } from '../worldFx.js';
 
 /** Is the point inside the outline [[x, z], ...]? */
 function inside(outline, x, z) {
@@ -134,10 +134,10 @@ export function createOffshoreWorld(shell, { files, tracker }) {
   let rigBuilt = null;
   const turned = new THREE.Euler();
   const water = { color: new THREE.Color(), near: 2, far: 112 }, light = new THREE.Color(), deep = new THREE.Color(), high = new THREE.Color();
-  setSea(SEA_LEVEL);
+  setSea(SEA_LEVEL, true);
 
   function build() {
-    sea = createSea({ level: SEA_LEVEL, detail, sky: sky.uniforms, posts: SEA_POSTS.rig });
+    sea = createSea({ level: SEA_LEVEL, detail, sky: sky.uniforms, posts: SEA_POSTS.rig, stands: STANDS });
     around = createSurroundings({ detail });
     bed = createSeabed({ applySet: shell.applySet, detail, pixelRatio: shell.renderer.getPixelRatio() });
     bed.group.add(around.below);
@@ -274,7 +274,12 @@ export function createOffshoreWorld(shell, { files, tracker }) {
   }
   function applyTime(s, under) {
     if (!sea) return;
-    if (!under) hemi.intensity += 0.55 * s.stars; // nothing but the moon lights the open sea
+    if (!under) {
+      hemi.intensity += 0.55 * s.stars; // nothing but the moon lights the open sea
+      const day = 1 - s.stars, air = [s.haze[0] * (1 - 0.12 * day), s.haze[1] * (1 - 0.02 * day), s.haze[2] * (1 + 0.07 * day)]; // no dust in the air out here
+      sky.uniforms.haze.value.setRGB(...air);
+      scene.fog.color.setRGB(...air);
+    }
     around.applyTime(s);
     rig.applyTime(s, under);
     wellhead.applyTime(s);
@@ -320,6 +325,7 @@ export function createOffshoreWorld(shell, { files, tracker }) {
     const { lamps, area } = now().lamps;
     createPoolTexture(station === 'rig' ? [...lamps, ...wellhead.lamps] : lamps, area);
     sea.setPosts(SEA_POSTS[station]);
+    setOther(station === 'rig' ? [PX, PZ, 32, 19] : [38, 0, 55, 34]);
     bed.group.position.set(station === 'rig' ? 0 : PX, 0, station === 'rig' ? 0 : PZ);
     around.below.visible = station === 'rig';
     shell.director.setGrid(now().nav);
@@ -383,6 +389,7 @@ export function createOffshoreWorld(shell, { files, tracker }) {
     get diving() { return diving; }, get marks() { return diving ? LEG_MARKS[station]() : []; },
     after(view, dt, clock) {
       if (shell.underground) return;
+      sea.standing = moving && moving.running ? 0 : 1;
       sea.update(clock);
       around.update(clock);
       if (!diving) lookAround();

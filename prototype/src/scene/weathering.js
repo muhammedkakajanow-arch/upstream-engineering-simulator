@@ -90,7 +90,7 @@ const VERT_MAIN = `
   vWxPos = wxP.xyz;
   vWxNrm = normalize(wxN);
 `;
-const FRAG_DECL = `${VERT_DECL}uniform sampler2D wxMap;\nuniform vec4 wxAmt;\n`;
+const FRAG_DECL = `${VERT_DECL}uniform sampler2D wxMap;\nuniform vec4 wxAmt;\nuniform float wxHold;\n`;
 // 1f.2: a second, eight times finer read breaks up the edges of every patch, so that rust, chips and
 // dirt have crisp, flaky borders at arm's length instead of soft clouds. Dust settles on faces that
 // look up; paint is a little bleached by the sun; the drill floor has wet, dark, mirror-like places.
@@ -132,6 +132,13 @@ const FRAG_COLOR = `
     wxWet = smoothstep(0.585, 0.625, wxW0) * smoothstep(0.02, 0.4, wxZone);
     diffuseColor.rgb *= 1.0 - 0.42 * smoothstep(0.50, 0.61, wxW0) * smoothstep(0.02, 0.4, wxZone); // damp around it
   #endif
+  #ifdef FX_OPEN_AIR
+    // decks and roofs at sea: spray and rain stand in shallow places wherever nothing is above them (./worldFx.js)
+    float wxOut = FX_OPEN_AIR * smoothstep(0.93, 0.985, wxNn.y) * wxHold;
+    float wxW1 = wxA.r * 0.5 + wxA.g * 0.5 + (wxF.b - 0.5) * 0.09;
+    wxWet = max(wxWet, smoothstep(0.575, 0.612, wxW1) * wxOut);
+    diffuseColor.rgb *= 1.0 - 0.34 * smoothstep(0.49, 0.60, wxW1) * wxOut;
+  #endif
 `;
 const FRAG_ROUGH = `
   roughnessFactor = clamp(roughnessFactor + (wxA.a - 0.5) * wxSet.w + (wxF.a - 0.5) * wxSet.w * 0.7 + wxRust * 0.45 + wxHalo * 0.15 + wxDirt * 0.3 + wxDust * 0.45 - wxStreak * 0.12, 0.05, 1.0);
@@ -144,7 +151,7 @@ const FRAG_METAL = `
 // flaked paint and rust are uneven; standing water is flat
 const FRAG_NORMAL = `
   normal = normalize(normal + (wxF.rgb - 0.5) * (0.85 * wxRust + 0.3 * wxChip + 0.05));
-  #ifdef WX_WET
+  #if defined(WX_WET) || defined(FX_OPEN_AIR)
     normal = normalize(mix(normal, nonPerturbedNormal, wxWet * 0.88));
   #endif
 `;
@@ -186,6 +193,7 @@ export function applyWeathering(material, texture, { local = false, wet: mayBeWe
   material.onBeforeCompile = (shader) => {
     shader.uniforms.wxMap = { value: texture };
     shader.uniforms.wxAmt = { value: new THREE.Vector4(...amt) };
+    shader.uniforms.wxHold = { value: material.name === 'Grating' ? 0 : 1 }; // water falls through a grating
     patchWeatherShader(shader);
   };
   const wet = /^Floor_Plate/.test(material.name) && mayBeWet;

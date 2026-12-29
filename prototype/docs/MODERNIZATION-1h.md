@@ -1534,3 +1534,47 @@ Not checked: a real phone (speed, memory, heat), and whether somebody who works 
 | Pictures | rooms, hull, decks, drill floor and overview by day and by night, before and after, looked at one by one |
 
 Not checked: a real phone (speed, memory, heat, and how the light looks on its screen).
+
+## 30. 1h.9b — water, sky and air at sea
+
+**What was there.** Close to the camera the sea looked good. Farther out a few long waves drew the same stripes to the horizon, the water carried no foam but on steel, only the vessel was mirrored in it, and the air was as dusty as in the desert. At night the installation that is not visited stood in the dark, although its lamps were lit.
+
+**What it is now**
+
+| Part | What one sees |
+|---|---|
+| Far sea | crests bend and come in groups, with calm and windy fields between them; no stripes and no tiles |
+| White caps | here and there a crest breaks, more of them where the wind is stronger; none at the horizon |
+| Mirrored in the water | hull and quarters of the jack-up, wellhead platform, production platform and the vessel, broken up by the ripples and with soft edges |
+| Air | by day and in the evening clearer and a little bluer than on land; the night as before |
+| Open decks and roofs | wet places with the sky in them, only where nothing is above; dry under decks and in rooms; gratings hold no water |
+| Night | the neighbouring installation is lit by its own lamps |
+
+**How it works**
+
+- `src/scene/offshore/sea.js`: the same two pictures of ripples are read in two more sizes; what is mirrored is ten plain boxes (`STANDS` in `layout.js`, and the vessel). While the jack-up is on its way in its exercise, the boxes are left out.
+- `src/scene/weathering.js` puts the wet places where the light file of 1h.9a says that the sky is open.
+- `src/scene/worldFx.js`, `setOther()`: a simple pattern of lamplight for the installation that is not visited. The one that is visited keeps its real lamps.
+- Qualities *high* and *medium*. On *low* and *minimal* only the air and the lamps of the neighbour changed.
+- The add-on uses the same sea without any of this and keeps its look.
+
+**Limits**
+
+- The waves are the ones from before, about a meter high at most, and do not follow a weather. No rain, no storm.
+- The mirrored boxes have no windows and no colours of their equipment. Legs and jackets are not mirrored.
+- ILLUSTRATIVE (Class C); no sea state is claimed.
+
+**Cost.** Web build 52.09 → 52.10 MB, no new file. Draw calls and triangles unchanged. The water is more work for the graphics card: with software graphics one picture of the open sea took 128 instead of 107 milliseconds, overviews and decks 7 to 13 percent more. These numbers only compare the two versions; they are not the speed of a phone.
+
+![Before and after: production platform, jack-up, night, wet deck](modern-1h/1h9b-sea.jpg)
+
+**Checked.** By programs with software graphics, not on a phone.
+
+| Check | Result |
+|---|---|
+| `npm test` | 2383 passed in 72 files; new: mirrored boxes stand above the crests and where the installations are, the new water and the lamps of the neighbour only where they are asked for |
+| Everything at sea in a browser | opened on *low*, *medium* and *high* without errors; under water 11, walking 9, vessel 8, bridge 8, lifting 21, placing the jack-up 25, muster 17, alarms 18; both environments 33, exploring 46, start 20; all passed |
+| Add-on (the game) | 173 tests passed, its third chapter played through in a browser (30 and 36 checks); nothing of it is in the normal build |
+| Pictures | day, sunset and night, near and far, before and after |
+
+Not checked: a real phone (speed, memory, heat). If the sea is slow there, the new part can be kept for *high* alone by changing one number.
