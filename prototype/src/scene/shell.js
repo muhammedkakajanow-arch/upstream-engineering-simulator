@@ -135,10 +135,14 @@ export function createScene(canvas) {
   const sky = createSky();
   scene.add(sky.mesh);
   scene.background = null;
-  let pmrem = new THREE.PMREMGenerator(renderer);
   let skyMap = null;
+  let reflections = null;
   function updateEnvironment() {
-    scene.environment = skyMap ? pmrem.fromEquirectangular(skyMap).texture : plainEnvironment(pmrem);
+    const pmrem = new THREE.PMREMGenerator(renderer); // its own two work pictures are as large as the result: not kept
+    if (reflections) reflections.dispose();
+    reflections = skyMap ? pmrem.fromEquirectangular(skyMap) : plainEnvironment(pmrem);
+    pmrem.dispose();
+    scene.environment = reflections.texture;
   }
   updateEnvironment();
   async function loadSky(files) {
@@ -489,7 +493,6 @@ export function createScene(canvas) {
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); lost = true; diag.contextLost = (diag.contextLost || 0) + 1; onContext('lost'); });
   canvas.addEventListener('webglcontextrestored', () => {
     lost = false;
-    pmrem = new THREE.PMREMGenerator(renderer);
     updateEnvironment();
     if (shadowCache) shadowCache.invalidate();
     renderer.shadowMap.needsUpdate = true;

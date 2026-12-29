@@ -16,7 +16,7 @@ rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 for (const dir of ['assets', 'assets3d']) cpSync(join(dist, dir), join(out, dir), { recursive: true });
 
-const BINARY = /\.(glb|bin|hdr)$/;
+const BINARY = /\.(glb|bin|hdr|ktx2|wasm)$/;
 const files = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? files(join(dir, e.name)) : [join(dir, e.name)]));
 for (const f of files(out)) if (BINARY.test(f)) { writeFileSync(f + '.txt', readFileSync(f).toString('base64')); rmSync(f); }
 
@@ -24,7 +24,7 @@ function decodeBinaries() { // runs in the page
   const real = window.fetch.bind(window);
   window.fetch = async (input, init) => {
     const url = typeof input === 'string' ? input : input.url || String(input);
-    if (!/^(?!blob:|data:).*\.(glb|bin|hdr)$/.test(url)) return real(input, init);
+    if (!/^(?!blob:|data:).*\.(glb|bin|hdr|ktx2|wasm)$/.test(url)) return real(input, init);
     const signal = (init && init.signal) || (input && input.signal) || undefined;
     const res = await real(url + '.txt', { signal });
     if (!res.ok || !res.body) return res;

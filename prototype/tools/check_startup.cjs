@@ -73,7 +73,7 @@ const ok = (name, cond, info) => { if (!cond) failed += 1; console.log((cond ? '
   await t.p.evaluate(() => 0);
   ok('stalled downloads end after the retries', await t.until(complete, 150000), await t.p.evaluate(() => window.__USE_DIAG.load()));
   const st = await t.p.evaluate(() => ({ failed: window.__USE_DIAG.load().failed.map((f) => f.id).sort(), chip: document.getElementById('loadChip').innerText, retries: window.__USE_DIAG.load().retries }));
-  ok('exactly the broken files are reported', st.failed.join() === 'env/sky_1k.hdr,props/korean_fire_extinguisher_01.glb,textures/paint_diff.jpg' && st.retries === 6, st);
+  ok('exactly the broken files are reported', st.failed.join() === 'env/sky_1k.hdr,props/korean_fire_extinguisher_01.glb,textures/paint_diff.ktx2' && st.retries === 6, st);
   ok('the learner is told that decorations are missing', /decorations/.test(st.chip), st);
   await t.shot('partial');
   await t.end();
