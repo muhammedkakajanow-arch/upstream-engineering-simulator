@@ -16,7 +16,8 @@
 // The scene only VISUALISES the simulation snapshot; it never computes engineering values.
 import * as THREE from 'three';
 import { applyWeathering, createWeatherTexture } from './weathering.js';
-import { applyWorldFx, clearPools, fxUniforms, setLampSlots, setSea, setSelection, updateLamps } from './worldFx.js';
+import { applyWorldFx, clearPools, daylightHere, fxUniforms, setLampSlots, setSea, setSelection, stepDaylight, updateLamps, useDaylight } from './worldFx.js';
+import { daylightTexture, eyesAt, readDaylight } from './daylight.js';
 import { TIMES, mixTime } from './timeOfDay.js';
 import { createSky } from './terrain.js';
 import { createOnshoreWorld } from './rig.js';
@@ -152,6 +153,13 @@ export function createScene(canvas) {
     diag.sky = 'ready';
   }
 
+  /** What tools/build_light.mjs worked out for an installation (1h.9), for setDaylight(); at: where that stands. */
+  async function loadDaylight(files, file, at = [0, 0, 0]) {
+    const d = readDaylight(await new Response(new Blob([await files.bytes(file)]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
+    diag.daylight = [...(diag.daylight || []), file];
+    return Object.assign(d, { at, texture: daylightTexture(d) });
+  }
+
   // ------------------------------------------------------------ surfaces
   // 1b.2 weathering mask: GPU tiers high and medium only (two extra texture reads per pixel)
   const weatherMap = tier.weathering ? createWeatherTexture(512) : null;
@@ -235,6 +243,7 @@ export function createScene(canvas) {
     revealed = false;
     geology = geoReach = geoComing = well = null;
     clearPools();
+    useDaylight(false);
     setSea(null);
     for (const r of roots) freeTree(r);
     sharedMats.clear();
@@ -300,6 +309,7 @@ export function createScene(canvas) {
   // ----------------------------------------------------------- time of day
   let timeName = (/[?&]time=(day|sunset|night)\b/.exec(location.search) || [])[1] || 'day';
   let timeFrom = mixTime(TIMES[timeName], TIMES[timeName], 0), timeNow = timeFrom, timeT = 1, timeDur = 1;
+  let eyes = 1, exposure = 1; // eyes that get used to the shade under a deck (1h.9)
   let supply = 1; // less when an exercise has switched the electric light off (world.supply, 1h.7e)
   function applyTime(s) {
     timeNow = s;
@@ -325,9 +335,12 @@ export function createScene(canvas) {
     u.sunDir.value.copy(sunDir);
     u.sunColor.value.setRGB(...s.sun).multiplyScalar(s.stars > 0.5 ? 0.14 : 0.55);
     fxUniforms.fxNight.value = under ? 0 : lamps * 1.55;
+    fxUniforms.fxRoom.value.set(1, 0.95, 0.86).multiplyScalar(1.6 * supply * (1 - 0.55 * s.lamps)); // at night the pools of light do the rest
     for (const m of glowMats.lamps) m.emissiveIntensity = 0.45 * supply + lamps * 2.6;
     for (const m of glowMats.windows) m.emissiveIntensity = s.windows * supply * 0.95;
     if (world && world.applyTime) world.applyTime(supply < 1 ? { ...s, lamps, headlamps: s.lamps } : s, under);
+    exposure = renderer.toneMappingExposure;
+    renderer.toneMappingExposure = exposure * eyes;
     placeSun(true);
   }
   let held = null; // light that an exercise needs; the learner's choice comes back afterwards
@@ -545,7 +558,7 @@ export function createScene(canvas) {
   let skipped = 0, shadowsHeld = false;
   let clock = 0;
   let frameNo = 0;
-  const lampFocus = new THREE.Vector3(), lampAt = [0, 0, 0];
+  const lampFocus = new THREE.Vector3(), lampAt = [0, 0, 0], eyeAt = [0, 0, 0];
   // view: snapshot from the sim; frameDt: real seconds (visual animation only).
   // Returns true when a frame was drawn, false when the frame cap skipped it.
   function render(view, frameDt) {
@@ -578,6 +591,9 @@ export function createScene(canvas) {
       updateLamps(lampFocus.toArray(lampAt), THREE.MathUtils.smoothstep(away, 26, 62), frameDt);
     }
     if (fxUniforms.fxSelAmt.value > 0) fxUniforms.fxSelAmt.value = selAmount * (0.8 + 0.2 * Math.sin(clock * 3.4));
+    if (underground) fxUniforms.fxSkyAmt.value = 0; else stepDaylight(frameDt, world.displaced ? 0 : 1);
+    const block = underground || world.displaced ? null : daylightHere(), wish = block ? eyesAt(block, camera.position.toArray(eyeAt), timeNow.lamps, supply) : 1;
+    if (Math.abs(wish - eyes) > 0.002) { eyes += (wish - eyes) * (1 - Math.exp(-frameDt * 2.2)); renderer.toneMappingExposure = exposure * eyes; }
     if (world.after) world.after(view, frameDt, clock);
     const power = world.supply === undefined ? 1 : world.supply;
     if (power !== supply) { supply = power; applyTime(timeNow); }
@@ -630,7 +646,7 @@ export function createScene(canvas) {
   /** What a world may use. */
   const shell = {
     diag, renderer, scene, camera, director, surface, sky, sun, hemi, tier, tierName, governor, anisotropy, weatherMap, lineMats,
-    tex, applySet, upgradeMaterials, prepareEquipment, compile, reveal, arrive, loadSky, setStage, yieldNow,
+    tex, applySet, upgradeMaterials, prepareEquipment, compile, reveal, arrive, loadSky, loadDaylight, setStage, yieldNow,
     ready: () => onInteractive(),
     redrawShadows() { if (shadowCache) shadowCache.invalidate(); renderer.shadowMap.needsUpdate = true; },
     refreshTime() { applyTime(timeNow); }, holdTime,

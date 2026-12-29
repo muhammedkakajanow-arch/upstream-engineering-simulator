@@ -1490,3 +1490,47 @@ The browser checks ran once before and partly once more after the last correctio
 | Pictures | every step looked at on a phone screen (Russian) and a desktop (English), by hand from the own eyes and from behind |
 
 Not checked: a real phone (speed, memory, heat), and whether somebody who works with drilling mud finds the behavior believable.
+
+## 29. 1h.9a — light under decks and in rooms
+
+**What was there.** One sun with shadows, and light from the sky that reached every surface alike: under a drill floor, in a hull and in a control room as strongly as in the open. Rooms looked grey and flat, their lamps lit nothing by day, and rust ran down the walls of an office as it does outside.
+
+**What it is now.** For every 60 centimeters of air on and around an installation it is worked out beforehand how much of the sky can be seen from there, how much of the surroundings, how much light comes from lamps, and whether it is a room. The picture uses these numbers for everything that is drawn there.
+
+| Part | What one sees |
+|---|---|
+| Under a deck, between tanks, under the drill floor | the light grows weaker with every meter away from the edge |
+| Rooms (control room, switch rooms, hull with the pumps, cabins, workshop) | lit by their ceiling lamps by day as well, warmer than outside, dark when an exercise switches the power off |
+| Walls of rooms | no rust and no streaks of rain |
+| Eyes | they get used to the shade within a second or so: under a deck one sees well again, and the sea outside looks brighter |
+| People, loads, machines that move | take the light of the place where they are, because the air is measured and not the surface |
+
+**How it works**
+
+- `tools/build_light.mjs` sends 64 rays from every point through the same models that the walking grids are made from, looks for ceiling lamps, softens hard edges inside the same air, and writes one small file for the land rig, the jack-up with the wellhead platform, and the production platform. It takes one to four minutes for each and has to be run again when a model changes; `test/daylight.test.js` says so.
+- `src/scene/daylight.js` reads the file, `src/scene/worldFx.js` looks into it once per pixel. No light, no shadow and no picture more is drawn.
+- Qualities *high* and *medium* use it. *Low* and *minimal* stay as they were and do not load the files. While the jack-up moves in its exercise, and below the ground, it is switched off.
+- The add-on does not ask for it and looks as before.
+
+**Limits**
+
+- It is a picture and no lighting calculation: strength of lamps and the way eyes open are chosen by eye. ILLUSTRATIVE (Class C).
+- Things that move throw no shade into these numbers. Their sun shadow is as before.
+- A door that opens does not let more light into a room.
+
+**Cost.** web build 51.62 → 52.09 MB: three light files of 71 kB (land), 246 kB (jack-up with wellhead platform) and 134 kB (production platform); only those of the chosen environment are loaded. Draw calls and triangles are the same as before. The graphics card reads one more small picture for every pixel and holds up to about 3.7 MB more. What that means for the speed on a phone is not measured.
+
+![Before and after at sea: switch room of the platform, pump room in the hull, control room](modern-1h/1h9a-sea.jpg)
+![Before and after on land: under the drill floor, switch house](modern-1h/1h9a-land.jpg)
+
+**Checked.** By programs with software graphics, not on a phone.
+
+| Check | Result |
+|---|---|
+| `npm test` | 2380 passed in 72 files, 11 of them new: every light file belongs to the models as they are now, open air is bright, places under decks are darker, rooms are rooms and have lamps |
+| Qualities | the offshore world opened on *medium* and *high*: loaded, no errors; the browser checks below run on *minimal*, which does not use the new light |
+| Everything in a browser | doors 89 and on the platform 30, crew 80, training on phone and desktop 72 each, geology 49, exploring 46, driller's desk 41, both environments 33 each on phone and desktop, hopper 31 and 30, languages 28, tanks 27, choke manifold 27, export pumps by hand 29, alarm panel 24, hands on the pump 23, electric power 22, solids control 22, helideck 22, muster 21, start 20, preventers 19, separator 19, shaker 12; ladders, traffic, carrying and the parts at sea too; 44 runs, all passed |
+| Add-on (the game) | 173 tests passed, its third chapter played through in a browser (30 and 36 checks); nothing of it is in the normal build |
+| Pictures | rooms, hull, decks, drill floor and overview by day and by night, before and after, looked at one by one |
+
+Not checked: a real phone (speed, memory, heat, and how the light looks on its screen).

@@ -22,7 +22,7 @@ const PLANS = {
     files: {
       rig: ['models/rig_main.glb', 'models/top_drive.glb', 'models/rig_layout.json', 'models/site_layout.json', 'models/site_nav.bin'],
       site: ['models/detail_kit.glb', 'models/rig_details.json', 'models/site_main.glb', 'models/site_kit.glb', 'models/site_details.json', 'models/crew.glb'],
-      textures: ['env/sky_1k.hdr', ...surfaces(['paint', 'floor', 'grating', 'pad', 'ground', 'container', 'concrete'])],
+      textures: ['env/sky_1k.hdr', 'models/site_light.bin', ...surfaces(['paint', 'floor', 'grating', 'pad', 'ground', 'container', 'concrete'])],
       extras: [...PEOPLE, ...['korean_fire_extinguisher_01', 'metal_jerrycan', 'industrial_pastic_container', 'wooden_crate_01', 'propane_tank', 'utility_box_01', 'barrel_03'].map((p) => 'props/' + p + '.glb')],
       // close-up models (1e.4), shown instead of the simple 'far_...' machines of rig_main.glb and site_main.glb
       equipment: equipment(['drill_floor', 'mud_pump', 'pump_control', 'shale_shaker', 'shaker_panel', 'bop_stack', 'bop_cut', 'accumulator', 'drawworks', 'top_drive', 'crown_block', 'driller_desk', 'pipe_panel', 'standpipe_manifold', 'tank_fittings', 'mixing_hopper', 'hopper_panel', 'pit_panel', 'hydrocyclones', 'cone_panel', 'centrifuge', 'bowl_panel', 'choke_manifold', 'choke_panel', 'genset', 'switchboard']),
@@ -37,7 +37,7 @@ const PLANS = {
     files: {
       rig: ['offshore/jackup_main.glb', 'offshore/offshore_kit.glb', 'offshore/jackup_details.json', 'models/top_drive.glb', 'offshore/jackup_layout.json', 'offshore/jackup_nav.bin', 'offshore/wellhead_main.glb', 'offshore/wellhead_layout.json'],
       site: ['models/detail_kit.glb', 'offshore/jackup_fittings.json', 'models/crew.glb', 'offshore/wellhead_fittings.json', 'offshore/wellhead_details.json', 'offshore/wellhead_bridge.glb'],
-      textures: ['env/sky_1k.hdr', ...surfaces(['paint', 'floor', 'grating', 'ground'])],
+      textures: ['env/sky_1k.hdr', 'offshore/jackup_light.bin', 'offshore/platform_light.bin', ...surfaces(['paint', 'floor', 'grating', 'ground'])],
       platform: ['offshore/platform_main.glb', 'offshore/platform_kit.glb', 'offshore/platform_details.json', 'offshore/platform_shared.json', 'offshore/platform_fittings.json', 'offshore/platform_layout.json', 'offshore/platform_nav.bin'],
       vessel: ['offshore/vessel_main.glb', 'offshore/vessel_fittings.json', 'offshore/vessel_layout.json'],
       extras: [...PEOPLE],

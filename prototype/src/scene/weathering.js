@@ -95,6 +95,10 @@ const FRAG_DECL = `${VERT_DECL}uniform sampler2D wxMap;\nuniform vec4 wxAmt;\n`;
 // dirt have crisp, flaky borders at arm's length instead of soft clouds. Dust settles on faces that
 // look up; paint is a little bleached by the sun; the drill floor has wet, dark, mirror-like places.
 const FRAG_COLOR = `
+  vec4 wxSet = wxAmt;
+  #ifdef FX_INDOOR
+    wxSet *= vec4(0.08, 0.35, 0.12, 0.8) * FX_INDOOR + (1.0 - FX_INDOOR); // nothing rusts and no rain runs down in a room (./worldFx.js)
+  #endif
   vec3 wxNn = normalize(vWxNrm);
   vec3 wxAn = abs(wxNn);
   vec2 wxUv = wxAn.y > max(wxAn.x, wxAn.z) ? vWxPos.xz : (wxAn.x > wxAn.z ? vWxPos.zy : vWxPos.xy);
@@ -103,16 +107,16 @@ const FRAG_COLOR = `
   // streaks: narrow across, long downwards, on upright faces only
   vec4 wxB = texture2D(wxMap, vec2((vWxPos.x + vWxPos.z) * 1.35, vWxPos.y * 0.09));
   float wxR0 = wxA.r + (wxF.r - 0.5) * 0.5 + (wxF.a - 0.5) * 0.22;
-  float wxRust = smoothstep(0.715, 0.755, wxR0) * wxAmt.x;
-  float wxHalo = smoothstep(0.64, 0.715, wxR0) * wxAmt.x * (1.0 - wxRust);
-  float wxChip = smoothstep(0.80, 0.82, wxF.a * 0.62 + wxA.a * 0.48) * wxAmt.x;
+  float wxRust = smoothstep(0.715, 0.755, wxR0) * wxSet.x;
+  float wxHalo = smoothstep(0.64, 0.715, wxR0) * wxSet.x * (1.0 - wxRust);
+  float wxChip = smoothstep(0.80, 0.82, wxF.a * 0.62 + wxA.a * 0.48) * wxSet.x;
   // dirt is strongest close to the ground and to the drill floor (7 m)
   float wxH = min(abs(vWxPos.y), abs(vWxPos.y - 7.0));
   float wxLow = 1.0 - smoothstep(0.0, 1.5 + wxA.g, wxH + wxF.g * 0.5);
-  float wxDirt = clamp(smoothstep(0.36, 0.74, wxA.g + (wxF.g - 0.5) * 0.45) * (0.25 + 0.55 * wxLow) + 0.35 * wxLow * wxF.b, 0.0, 1.0) * wxAmt.y;
-  float wxStreak = smoothstep(0.58, 0.72, wxB.b + (wxF.b - 0.5) * 0.18) * wxAmt.z * (1.0 - wxAn.y);
-  float wxDust = max(wxNn.y, 0.0) * smoothstep(0.32, 0.78, wxA.b * 0.6 + wxF.g * 0.5) * wxAmt.y * 0.5;
-  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.30, 0.59, 0.11))), 0.05 + 0.13 * wxA.b * wxAmt.y);
+  float wxDirt = clamp(smoothstep(0.36, 0.74, wxA.g + (wxF.g - 0.5) * 0.45) * (0.25 + 0.55 * wxLow) + 0.35 * wxLow * wxF.b, 0.0, 1.0) * wxSet.y;
+  float wxStreak = smoothstep(0.58, 0.72, wxB.b + (wxF.b - 0.5) * 0.18) * wxSet.z * (1.0 - wxAn.y);
+  float wxDust = max(wxNn.y, 0.0) * smoothstep(0.32, 0.78, wxA.b * 0.6 + wxF.g * 0.5) * wxSet.y * 0.5;
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.30, 0.59, 0.11))), 0.05 + 0.13 * wxA.b * wxSet.y);
   diffuseColor.rgb *= 1.0 + (wxA.a - 0.5) * 0.16 + (wxF.a - 0.5) * 0.14;
   diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.72, 0.56, 0.42) + vec3(0.020, 0.010, 0.004), wxHalo * 0.75);
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.040, 0.037, 0.034), wxChip * 0.7);
@@ -130,7 +134,7 @@ const FRAG_COLOR = `
   #endif
 `;
 const FRAG_ROUGH = `
-  roughnessFactor = clamp(roughnessFactor + (wxA.a - 0.5) * wxAmt.w + (wxF.a - 0.5) * wxAmt.w * 0.7 + wxRust * 0.45 + wxHalo * 0.15 + wxDirt * 0.3 + wxDust * 0.45 - wxStreak * 0.12, 0.05, 1.0);
+  roughnessFactor = clamp(roughnessFactor + (wxA.a - 0.5) * wxSet.w + (wxF.a - 0.5) * wxSet.w * 0.7 + wxRust * 0.45 + wxHalo * 0.15 + wxDirt * 0.3 + wxDust * 0.45 - wxStreak * 0.12, 0.05, 1.0);
   roughnessFactor = mix(roughnessFactor, 0.07, wxWet * 0.93);
 `;
 const FRAG_METAL = `

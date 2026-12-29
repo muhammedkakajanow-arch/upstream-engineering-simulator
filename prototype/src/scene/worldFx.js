@@ -24,6 +24,11 @@ export const fxUniforms = {
   fxPoolMix: { value: 1 }, // how much of the light map is used where near lamps take over
   fxSea: { value: new THREE.Vector2(0, 0) }, // height of the sea; 1 = the camera is under water
   fxShip: { value: new THREE.Vector4(0, -999, 0, 0) }, // floodlights of the supply vessel, xyz world; it lies outside the light map
+  fxSky: { value: null }, // how much of the sky each place sees (./daylight.js)
+  fxSkyMin: { value: new THREE.Vector3() },
+  fxSkyInv: { value: new THREE.Vector3(1, 1, 1) },
+  fxSkyAmt: { value: 0 },
+  fxRoom: { value: new THREE.Vector3() }, // colour and strength of the lamps in rooms
   fxLampPos: { value: [] }, // xyz world, w intensity (0 = off)
   fxLampAim: { value: [] }, // xyz direction, w 1 = drill floor lamp (does not shine through the floor)
 };
@@ -38,6 +43,34 @@ let sea = false;
 export function setSea(level) {
   sea = level !== null;
   fxUniforms.fxSea.value.set(sea ? level : 0, 0);
+}
+let daylight = false, blocks = [], here = null;
+/** Materials that are patched from now on read the block of daylight (1h.9); off: the shaders stay as they are. */
+export function useDaylight(on) {
+  daylight = on;
+  if (on) return;
+  setDaylight(null);
+  for (const d of blocks) d.texture.dispose();
+  blocks = [];
+}
+/** d: what readDaylight() gave, with its texture and its place in the world (at); null: every place is in the open. It fades in (stepDaylight). */
+export function setDaylight(d) {
+  const u = fxUniforms;
+  if (d && here === d) return;
+  here = d;
+  u.fxSky.value = d ? d.texture : null;
+  u.fxSkyAmt.value = 0;
+  if (!d) return;
+  if (!blocks.includes(d)) blocks.push(d);
+  u.fxSkyMin.value.fromArray(d.min).add(new THREE.Vector3(...d.at));
+  u.fxSkyInv.value.set(1 / (d.nx * d.cell), 1 / (d.ny * d.cell), 1 / (d.nz * d.cell));
+}
+/** The block of the place that is shown, or null. */
+export const daylightHere = () => here;
+/** Every picture: wish 0..1 is how much of it shall be seen. */
+export function stepDaylight(dt, wish) {
+  const u = fxUniforms.fxSkyAmt;
+  if (fxUniforms.fxSky.value) u.value = wish > u.value ? Math.min(wish, u.value + dt * 1.5) : Math.max(wish, u.value - dt * 1.5);
 }
 let lampList = [];
 const slots = [];
@@ -159,6 +192,34 @@ const FRAG_POOL = `
   }
 `;
 
+// Light from all around, dimmed by what stands in its way; what is left there comes back from walls and ground and is a
+// little warmer. The place is read half a step in front of the surface, outside the thing itself.
+const FRAG_DAYLIGHT_READ = `
+  vec4 fxS = vec4(1.0, 1.0, 0.0, 0.0);
+  vec3 fxUp = normalize(vFxNrm);
+  #ifdef DOUBLE_SIDED
+    fxUp *= gl_FrontFacing ? 1.0 : -1.0;
+  #endif
+  float fxK = 0.0;
+  if (fxSkyAmt > 0.0) {
+    vec3 fxQ = (vFxPos + fxUp * 0.62 - fxSkyMin) * fxSkyInv;
+    fxS = texture(fxSky, fxQ.xzy);
+    vec2 fxE = smoothstep(vec2(0.0), vec2(0.03), fxQ.xz) * smoothstep(vec2(0.0), vec2(0.03), 1.0 - fxQ.xz);
+    fxK = fxSkyAmt * fxE.x * fxE.y * smoothstep(0.0, 0.12, 1.0 - fxQ.y) * smoothstep(-0.25, 0.0, fxQ.y);
+  }
+  float fxIndoor = smoothstep(0.35, 0.65, fxS.a) * fxK;
+  #define FX_INDOOR fxIndoor
+`;
+const FRAG_DAYLIGHT = `
+  if (fxK > 0.0) {
+    float fxV = mix(1.0, 0.24 + 0.76 * mix(fxS.g, fxS.r, max(fxUp.y, 0.0)), fxK);
+    vec3 fxTint = mix(vec3(1.05, 0.98, 0.88), vec3(1.0), fxV) * fxV;
+    reflectedLight.indirectDiffuse *= fxTint;
+    reflectedLight.indirectSpecular *= fxTint;
+    reflectedLight.indirectDiffuse += material.diffuseColor * fxRoom * (fxS.b * fxS.b * fxK * (0.72 + 0.28 * fxUp.y));
+  }
+`;
+
 // one wide light over the cargo deck, and a little light on the walls of the house from its own lamps
 const FRAG_SHIP = `
   if (fxNight > 0.0) {
@@ -180,7 +241,8 @@ export function patchWorldFxShader(shader, { growth = true, ship = false } = {})
   shader.vertexShader = after(after(shader.vertexShader, 'common', VERT_DECL), 'fog_vertex', VERT_MAIN);
   let f = after(shader.fragmentShader, 'common', `#define FX_LAMPS ${lampSlots}\n${FRAG_DECL}`);
   f = after(f, 'emissivemap_fragment', FRAG_SELECT);
-  f = after(f, 'lights_fragment_end', ship ? FRAG_SHIP + FRAG_POOL : FRAG_POOL);
+  f = after(f, 'lights_fragment_end', (daylight ? FRAG_DAYLIGHT : '') + (ship ? FRAG_SHIP : '') + FRAG_POOL);
+  if (daylight) f = after(after(f, 'clipping_planes_fragment', FRAG_DAYLIGHT_READ), 'common', 'uniform mediump sampler3D fxSky;\nuniform vec3 fxSkyMin;\nuniform vec3 fxSkyInv;\nuniform float fxSkyAmt;\nuniform vec3 fxRoom;');
   if (ship) f = after(f, 'common', 'uniform vec4 fxShip;');
   if (sea) {
     f = after(f, 'common', 'uniform vec2 fxSea;');
@@ -202,7 +264,7 @@ export function applyWorldFx(material) {
     Object.assign(shader.uniforms, fxUniforms);
     patchWorldFxShader(shader, { growth: !material.userData.noGrowth, ship: Boolean(material.userData.ship) });
   };
-  const kind = (sea ? (material.userData.noGrowth ? 'sea|bare|' : 'sea|') : '') + (material.userData.ship ? 'ship|' : '');
+  const kind = (sea ? (material.userData.noGrowth ? 'sea|bare|' : 'sea|') : '') + (material.userData.ship ? 'ship|' : '') + (daylight ? 'day|' : '');
   material.customProgramCacheKey = () => 'fx|' + kind + (own ? prevKey() : material.userData.fxKey || '');
   material.needsUpdate = true;
   return true;

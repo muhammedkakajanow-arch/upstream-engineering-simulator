@@ -36,7 +36,7 @@ import { createMusterLesson } from './musterLesson.js';
 import { createDeckLesson } from './deckLesson.js';
 import { createWallScreens } from './wallScreens.js';
 import { PEOPLE, planOf } from '../../core/loadPlan.js';
-import { applyWorldFx, fxUniforms, setSea, createPoolTexture, clearPools } from '../worldFx.js';
+import { applyWorldFx, fxUniforms, setDaylight, setSea, createPoolTexture, clearPools, useDaylight } from '../worldFx.js';
 
 /** Is the point inside the outline [[x, z], ...]? */
 function inside(outline, x, z) {
@@ -114,6 +114,8 @@ export function createOffshoreWorld(shell, { files, tracker }) {
   const { filesOf } = planOf('offshore');
   if (!tier.closeups.count) tracker.leaveOut(filesOf('equipment'));
   if (!tier.people.count) tracker.leaveOut(PEOPLE);
+  const LIGHT = { rig: ['offshore/jackup_light.bin', [0, 0, 0]], platform: ['offshore/platform_light.bin', PLATFORM_AT] }, lit = {}; // daylight worked out before, one block for each installation
+  if (tier.daylight) useDaylight(true); else tracker.leaveOut(Object.values(LIGHT).map(([file]) => file));
   let loads = null; // what one can lift and carry (1h.5), on both installations
   let sea = null, bed = null, around = null, run = 0, shown = false, diving = false, close = false, station = 'rig';
   const company = (place) => (o) => createCompany({ plan: COMPANY[place], things: loads.others.filter((d) => d.homePlace === place), ...o }); // what the crew does together
@@ -199,6 +201,7 @@ export function createOffshoreWorld(shell, { files, tracker }) {
     wake();
     await Promise.all([
       one('env/sky_1k.hdr', () => shell.loadSky(files).then(() => { if (mine === run) sea.setSky(sky.uniforms.map.value); })),
+      ...Object.entries(LIGHT).map(([id, [file, at]]) => tier.daylight && one(file, () => shell.loadDaylight(files, file, at).then((d) => { if (mine !== run) return; lit[id] = d; if (id === station) setDaylight(d); }))),
       ...filesOf('textures').filter((f) => f.startsWith('textures/')).map((f) => one(f, () => files.picture(f.slice(9, -4)))),
     ]);
     if (mine !== run) return false;
@@ -342,6 +345,7 @@ export function createOffshoreWorld(shell, { files, tracker }) {
   function goTo(id, { onFoot = false } = {}) {
     if (!shown || id === station || !stations[id] || (id === 'platform' && !platform.ready) || shell.underground) return false;
     station = id;
+    if (lit[id]) setDaylight(lit[id]);
     settle();
     shell.director.setPlace(placeNow());
     shell.refreshTime();
@@ -373,6 +377,8 @@ export function createOffshoreWorld(shell, { files, tracker }) {
   return {
     get place() { return placeNow(); }, surfaces: ['paint', 'floor', 'grating', 'ground'],
     load, applyTime, dive, before(view, dt, clock) { rig.before(view, dt, clock); if (active) active.before(dt, clock); }, resize(h) { rig.resize(h); wellhead.resize(h); platform.resize(h); vessel.resize(h); },
+    /** The rig is not where it was when its light was worked out. */
+    get displaced() { return Boolean(moving && moving.running && station === 'rig'); },
     goTo, get crossing() { return crossing(); }, get station() { return station; }, get stations() { return { rig: shown, platform: platform.ready }; },
     get diving() { return diving; }, get marks() { return diving ? LEG_MARKS[station]() : []; },
     after(view, dt, clock) {

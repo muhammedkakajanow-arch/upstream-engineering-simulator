@@ -91,7 +91,7 @@ function modelTriangles(dir, mains, kits, without = null) {
   const V = new THREE.Vector3();
   for (const [kitFile, plan] of kits) {
     const byKit = {};
-    for (const m of readGlbTriangles(dir + kitFile)) (byKit[m.name.split('__')[0]] ||= []).push(m.tris);
+    for (const m of readGlbTriangles(dir + kitFile)) if (!without || !without.test(m.name)) (byKit[m.name.split('__')[0]] ||= []).push(m.tris);
     for (const [kit, def] of Object.entries(JSON.parse(readFileSync(dir + plan, 'utf8')).kits)) {
       for (const p of def.instances) {
         const M = new THREE.Matrix4().compose(new THREE.Vector3(p[0], p[1], p[2]), new THREE.Quaternion(p[3], p[4], p[5], p[6]).normalize(), new THREE.Vector3().setScalar(p[7]));
@@ -172,6 +172,23 @@ export function collectPlatform(root = MODELS + '../') {
 /** The production platform: from the boat landing to the helideck. */
 export function buildPlatformNav(root = MODELS + '../') {
   return buildNavGrid(collectPlatform(root), { start: PLATFORM_START, seeds: heads('platform'), ground: () => false, minFloor: -18, minX: -31.5, maxX: 39, minZ: -20, maxZ: 20 });
+}
+
+const LIGHT_PARTS = {
+  site: [['models/rig_main.glb', 'models/site_main.glb'], [['models/detail_kit.glb', 'models/rig_details.json'], ['models/site_kit.glb', 'models/site_details.json']]],
+  jackup: [['offshore/jackup_main.glb', 'offshore/wellhead_main.glb', 'offshore/wellhead_bridge.glb'], [['offshore/offshore_kit.glb', 'offshore/jackup_details.json'], ['models/detail_kit.glb', 'offshore/jackup_fittings.json'], ['offshore/platform_kit.glb', 'offshore/wellhead_details.json'], ['models/detail_kit.glb', 'offshore/wellhead_fittings.json']]],
+  platform: [['offshore/platform_main.glb'], [['offshore/platform_kit.glb', 'offshore/platform_details.json'], ['offshore/offshore_kit.glb', 'offshore/platform_shared.json'], ['models/detail_kit.glb', 'offshore/platform_fittings.json']]],
+};
+/** Digest of the model files that the light of a place was worked out from. */
+export function lightDigest(place, root = MODELS + '../') {
+  const h = createHash('sha256');
+  for (const f of new Set(LIGHT_PARTS[place].flat(2))) h.update(f).update(readFileSync(root + f));
+  return h.digest('hex');
+}
+/** For tools/build_light.mjs: what stops light, what lets a part of it through, and what shines; glass is left out. */
+export function lightParts(place, root = MODELS + '../') {
+  const pick = (without) => join(modelTriangles(root, ...LIGHT_PARTS[place], without));
+  return { solid: pick(/Glass|Window|Grating/), open: pick(/^(?!.*Grating)/), lamps: pick(/^(?!.*__Lamp$)/) };
 }
 
 const PLACES = {
