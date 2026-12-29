@@ -16,7 +16,8 @@
 // The scene only VISUALISES the simulation snapshot; it never computes engineering values.
 import * as THREE from 'three';
 import { applyWeathering, createWeatherTexture } from './weathering.js';
-import { applyWorldFx, clearPools, fxUniforms, setLampSlots, setSea, setSelection, updateLamps } from './worldFx.js';
+import { applyWorldFx, clearPools, fxUniforms, setDaylight, setLampSlots, setSea, setSelection, updateLamps, useDaylight } from './worldFx.js';
+import { daylightTexture, readDaylight } from './daylight.js';
 import { TIMES, mixTime } from './timeOfDay.js';
 import { createSky } from './terrain.js';
 import { createOnshoreWorld } from './rig.js';
@@ -152,6 +153,12 @@ export function createScene(canvas) {
     diag.sky = 'ready';
   }
 
+  async function loadDaylight(files, file) {
+    const d = readDaylight(await new Response(new Blob([await files.bytes(file)]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
+    setDaylight(d, daylightTexture(d));
+    diag.daylight = 'ready';
+  }
+
   // ------------------------------------------------------------ surfaces
   // 1b.2 weathering mask: GPU tiers high and medium only (two extra texture reads per pixel)
   const weatherMap = tier.weathering ? createWeatherTexture(512) : null;
@@ -235,6 +242,7 @@ export function createScene(canvas) {
     revealed = false;
     geology = geoReach = geoComing = well = null;
     clearPools();
+    useDaylight(false);
     setSea(null);
     for (const r of roots) freeTree(r);
     sharedMats.clear();
@@ -325,6 +333,7 @@ export function createScene(canvas) {
     u.sunDir.value.copy(sunDir);
     u.sunColor.value.setRGB(...s.sun).multiplyScalar(s.stars > 0.5 ? 0.14 : 0.55);
     fxUniforms.fxNight.value = under ? 0 : lamps * 1.55;
+    fxUniforms.fxRoom.value.set(1, 0.95, 0.86).multiplyScalar(1.6 * supply * (1 - 0.55 * s.lamps)); // at night the pools of light do the rest
     for (const m of glowMats.lamps) m.emissiveIntensity = 0.45 * supply + lamps * 2.6;
     for (const m of glowMats.windows) m.emissiveIntensity = s.windows * supply * 0.95;
     if (world && world.applyTime) world.applyTime(supply < 1 ? { ...s, lamps, headlamps: s.lamps } : s, under);
@@ -630,7 +639,7 @@ export function createScene(canvas) {
   /** What a world may use. */
   const shell = {
     diag, renderer, scene, camera, director, surface, sky, sun, hemi, tier, tierName, governor, anisotropy, weatherMap, lineMats,
-    tex, applySet, upgradeMaterials, prepareEquipment, compile, reveal, arrive, loadSky, setStage, yieldNow,
+    tex, applySet, upgradeMaterials, prepareEquipment, compile, reveal, arrive, loadSky, loadDaylight, setStage, yieldNow,
     ready: () => onInteractive(),
     redrawShadows() { if (shadowCache) shadowCache.invalidate(); renderer.shadowMap.needsUpdate = true; },
     refreshTime() { applyTime(timeNow); }, holdTime,

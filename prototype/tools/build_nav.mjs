@@ -91,7 +91,7 @@ function modelTriangles(dir, mains, kits, without = null) {
   const V = new THREE.Vector3();
   for (const [kitFile, plan] of kits) {
     const byKit = {};
-    for (const m of readGlbTriangles(dir + kitFile)) (byKit[m.name.split('__')[0]] ||= []).push(m.tris);
+    for (const m of readGlbTriangles(dir + kitFile)) if (!without || !without.test(m.name)) (byKit[m.name.split('__')[0]] ||= []).push(m.tris);
     for (const [kit, def] of Object.entries(JSON.parse(readFileSync(dir + plan, 'utf8')).kits)) {
       for (const p of def.instances) {
         const M = new THREE.Matrix4().compose(new THREE.Vector3(p[0], p[1], p[2]), new THREE.Quaternion(p[3], p[4], p[5], p[6]).normalize(), new THREE.Vector3().setScalar(p[7]));
@@ -172,6 +172,13 @@ export function collectPlatform(root = MODELS + '../') {
 /** The production platform: from the boat landing to the helideck. */
 export function buildPlatformNav(root = MODELS + '../') {
   return buildNavGrid(collectPlatform(root), { start: PLATFORM_START, seeds: heads('platform'), ground: () => false, minFloor: -18, minX: -31.5, maxX: 39, minZ: -20, maxZ: 20 });
+}
+
+/** For tools/build_light.mjs: what stops light, and what lets a part of it through, and what shines; glass is left out. */
+export function lightParts(place, root = MODELS + '../') {
+  const kits = { site: [['models/detail_kit.glb', 'models/rig_details.json'], ['models/site_kit.glb', 'models/site_details.json']] }[place], mains = { site: ['models/rig_main.glb', 'models/site_main.glb'] }[place];
+  const pick = (without) => join(modelTriangles(root, mains, kits, without));
+  return { solid: pick(/Glass|Window|Grating/), open: pick(/^(?!.*Grating)/), lamps: pick(/^(?!.*__Lamp$)/) };
 }
 
 const PLACES = {
