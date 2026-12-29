@@ -5970,5 +5970,552 @@
     "why": "When there is real danger, the general alarm comes first. Machines can wait, people cannot."
    }
   }
+ },
+ "muster": {
+  "title": "Muster and lifeboat",
+  "purpose": "Lead the muster area after the alarm: find out who is missing, report it, wait for the order, and bring the lifeboat to the water.",
+  "note": "Teaching model (Class C): nine names, one boat, and everything goes much faster than on a platform. This is no emergency plan and no manual of a boat. On a real platform its own plan, its boat manual and the orders of its manager apply.",
+  "parts": {
+   "people": {
+    "name": "Muster area",
+    "text": "The green place beside the lifeboats. In an alarm everybody on the list comes here and stays here, so that people can be counted."
+   },
+   "board": {
+    "name": "Tag board",
+    "text": "Every person on the list has a tag here. Whoever arrives turns the own tag to green. A white tag means: this person has not come yet."
+   },
+   "radio": {
+    "name": "Report switch",
+    "text": "Tells the control room what the count has shown: all are here, somebody is missing, or somebody is here who is not on the list."
+   },
+   "gripe1": {
+    "name": "Strap at the bow",
+    "text": "Holds the hanging boat firmly to its frame, so that wind and shaking do not move it. It has to come off before the boat goes down."
+   },
+   "gripe2": {
+    "name": "Strap at the stern",
+    "text": "The second strap. When only one of them is off, the boat would hang by the other one and tilt."
+   },
+   "brake": {
+    "name": "Brake of the winch",
+    "text": "A heavy lever that falls shut by itself. The boat goes down only as long as somebody holds it up."
+   },
+   "winch": {
+    "name": "Winch",
+    "text": "Its motor pulls the empty boat up again. Going down needs no motor: the boat is heavy enough."
+   },
+   "boat": {
+    "name": "Lifeboat",
+    "text": "A closed boat for everybody of this muster area. Water that washes over it stays outside as long as the door is shut."
+   },
+   "engine": {
+    "name": "Engine of the boat",
+    "text": "A small diesel engine. It is started before the boat goes down, because nobody wants to find out on the water that it does not run."
+   },
+   "hatch": {
+    "name": "Door of the boat",
+    "text": "Everybody goes in here. It is shut before the boat goes down."
+   },
+   "hooks": {
+    "name": "Hooks",
+    "text": "The boat hangs from two hooks. A lock keeps them shut until the water carries the boat."
+   },
+   "ropes": {
+    "name": "Wire ropes",
+    "text": "They run from the drum of the winch over the arms to the hooks. Both let out the same length, so the boat stays level."
+   }
+  },
+  "names": {
+   "sound": "Practice alarm",
+   "count": "Heads and tags",
+   "call": "Names",
+   "report": "Report",
+   "gripe1": "Strap at the bow",
+   "gripe2": "Strap at the stern",
+   "engine": "Engine",
+   "board": "People",
+   "hatch": "Door",
+   "brake": "Brake",
+   "hoist": "Winch",
+   "hooks": "Hooks",
+   "ahead": "Boat"
+  },
+  "controls": {
+   "sound": "Sound",
+   "count": "Count",
+   "call": "Call out",
+   "report": "Report",
+   "freeOne": "Take off",
+   "tieOne": "Put on",
+   "freeTwo": "Take off",
+   "tieTwo": "Put on",
+   "engineOn": "Start",
+   "engineOff": "Stop",
+   "board": "All aboard",
+   "shutHatch": "Shut",
+   "openHatch": "Open",
+   "lift": "Lift",
+   "letGo": "Let go",
+   "hoistOn": "Hoist",
+   "hoistOff": "Stop",
+   "openHooks": "Open",
+   "shutHooks": "Shut",
+   "goAhead": "Go ahead"
+  },
+  "options": {
+   "report": {
+    "all": "All here",
+    "missing": "One missing",
+    "extra": "One extra"
+   }
+  },
+  "readouts": {
+   "people": {
+    "name": "People"
+   },
+   "tags": {
+    "name": "Green tags"
+   },
+   "heads": {
+    "name": "Heads counted"
+   },
+   "order": {
+    "name": "Order"
+   },
+   "engine": {
+    "name": "Engine"
+   },
+   "boat": {
+    "name": "Boat"
+   },
+   "way": {
+    "name": "Way to the water",
+    "unit": "%"
+   }
+  },
+  "states": {
+   "alarm": {
+    "on": "sounds",
+    "off": "quiet"
+   },
+   "fresh": {
+    "on": "counted",
+    "off": "to be counted"
+   },
+   "named": {
+    "on": "called",
+    "off": "not called"
+   },
+   "gripe": {
+    "on": "on",
+    "off": "off"
+   },
+   "engine": {
+    "on": "on",
+    "off": "off"
+   },
+   "boards": {
+    "on": "going aboard",
+    "off": "on deck"
+   },
+   "hatch": {
+    "on": "shut",
+    "off": "open"
+   },
+   "brake": {
+    "on": "lifted",
+    "off": "holds"
+   },
+   "hoist": {
+    "on": "pulls",
+    "off": "stands"
+   },
+   "hooks": {
+    "on": "open",
+    "off": "shut"
+   },
+   "ahead": {
+    "on": "under way",
+    "off": "at the ropes"
+   },
+   "people": {
+    "work": "at work",
+    "coming": "coming",
+    "here": "gathered",
+    "back": "going back",
+    "boards": "going aboard",
+    "aboard": "all aboard"
+   },
+   "order": {
+    "none": "none yet",
+    "down": "back to work",
+    "leave": "leave"
+   },
+   "engineState": {
+    "stands": "stands",
+    "starts": "starting",
+    "runs": "running"
+   },
+   "boat": {
+    "tied": "strapped",
+    "free": "free",
+    "down": "going down",
+    "hangs": "hanging still",
+    "up": "going up",
+    "afloat": "on the water",
+    "loose": "off the hooks",
+    "away": "sailing",
+    "clear": "far enough"
+   }
+  },
+  "lessons": {
+   "works": {
+    "title": "From the alarm to the open sea",
+    "intro": "The general alarm sounds on the platform. Watch what happens between the first siren and the boat that sails away.",
+    "outro": "Count, report, wait for the order. Only then the boat: straps, engine, people, door, brake, hooks.",
+    "steps": {
+     "gather": {
+      "title": "Everybody comes",
+      "text": "People leave their work and walk to the green area beside the boats. Nobody goes to look for others on their own."
+     },
+     "tags": {
+      "title": "A tag for every name",
+      "text": "Whoever arrives turns the own tag on the board to green. One tag stays white."
+     },
+     "missing": {
+      "title": "Somebody is missing",
+      "text": "Heads and green tags say the same: one is missing. The control room is told, and a search team goes out and finds the person."
+     },
+     "order": {
+      "title": "The order comes from above",
+      "text": "Now all are here, and the report says so. The manager of the platform decides, and this time the order is to leave."
+     },
+     "ready": {
+      "title": "The boat gets ready",
+      "text": "The straps that hold the boat come off, first one, then the other. The engine is started while the boat still hangs in its place."
+     },
+     "aboard": {
+      "title": "Everybody goes in",
+      "text": "One after the other people climb in, sit down and buckle up. Then the door is shut."
+     },
+     "down": {
+      "title": "Its own weight takes it down",
+      "text": "Somebody holds the brake of the winch open, and the boat goes down. Whenever the lever is let go, the boat stops."
+     },
+     "away": {
+      "title": "Off the hooks and away",
+      "text": "The water carries the boat now, so the hooks can open. The boat sails away from the platform at once."
+     }
+    }
+   },
+   "count": {
+    "title": "Who is missing?",
+    "intro": "You lead the muster area. The alarm is about to sound. Find out whether everybody has come, and tell the control room.",
+    "outro": "Everybody has been found, and nobody was left behind. That is the only reason for all this counting.",
+    "steps": {
+     "wait": {
+      "title": "Let them come",
+      "text": "The alarm sounds. Wait until nobody is on the way any more.",
+      "why": "Who counts too early counts twice. Later comers would make the number wrong."
+     },
+     "count": {
+      "title": "Count heads and tags",
+      "text": "Count the people in the area, and the green tags on the board.",
+      "why": "The tags say who should be here, the heads say who really is. Only both together are worth a report."
+     },
+     "tell": {
+      "title": "Report it at once",
+      "text": "One tag is white, and there is one head less than names. Report that somebody is missing.",
+      "why": "The control room can only send a search team when it knows about it. Nobody runs off alone to look."
+     },
+     "found": {
+      "title": "The team is looking",
+      "text": "Wait until the search team has brought the missing person.",
+      "why": "The machines were so loud that the siren was not heard. That is why there are flashing lights as well."
+     },
+     "again": {
+      "title": "Count again",
+      "text": "Something has changed, so count once more.",
+      "why": "An old number is not worth anything. The report must fit what is true now."
+     },
+     "all": {
+      "title": "All are here",
+      "text": "Report that everybody is here, and wait for the answer.",
+      "why": "The control room compares the reports of all areas. Only when they fit, the manager can decide."
+     },
+     "back": {
+      "title": "The alarm is over",
+      "text": "The order is to go back to work. Wait until the area is empty.",
+      "why": "Everybody turns the tag back to white. Otherwise the board would be wrong in the next alarm."
+     }
+    }
+   },
+   "names": {
+    "title": "A tag that is not true",
+    "intro": "The alarm sounds again. This time heads and tags do not agree. Find out why before you report.",
+    "outro": "One person had forgotten to turn the tag. Without calling the names a team would have searched for somebody who stands right here.",
+    "steps": {
+     "wait": {
+      "title": "Let them come",
+      "text": "Wait until nobody is on the way any more.",
+      "why": "Only when nobody comes any more, the numbers stay as they are."
+     },
+     "count": {
+      "title": "Count heads and tags",
+      "text": "Count the people and the green tags.",
+      "why": "There is one head more than green tags. So the board does not tell the truth yet."
+     },
+     "call": {
+      "title": "Call the names",
+      "text": "Call out all names on the list and listen who answers.",
+      "why": "The person with the white tag answers and turns it. A name says more than a number."
+     },
+     "all": {
+      "title": "Now report",
+      "text": "Count again and report what is true now.",
+      "why": "Now heads, tags and the list say the same."
+     }
+    }
+   },
+   "drill": {
+    "title": "Lower and hoist the empty boat",
+    "intro": "A calm day. The boat is tried out: down to the water and up again. Nobody is inside while this is tried.",
+    "outro": "The boat goes down and up as it should, and it hangs firmly in its place again.",
+    "steps": {
+     "free": {
+      "title": "Take off the straps",
+      "text": "Take off both straps that hold the boat to its frame.",
+      "why": "With one strap still on, the boat would hang by it and tilt as soon as the brake opens."
+     },
+     "half": {
+      "title": "Down, and stop",
+      "text": "Lift the brake lever, let the boat go down about half way, and let the lever go.",
+      "why": "The lever falls shut by itself, and the boat stands still. So nothing happens when somebody slips or lets go."
+     },
+     "water": {
+      "title": "Down to the water",
+      "text": "Lift the lever again until the boat swims.",
+      "why": "No motor is needed for this. The boat would go down even if the platform had no electricity at all."
+     },
+     "up": {
+      "title": "Up again",
+      "text": "Let go of the lever and hoist the boat with the winch.",
+      "why": "Going up needs the motor. A switch at the top stops it before the boat is pulled into the arms."
+     },
+     "tie": {
+      "title": "Put the straps back on",
+      "text": "Put on both straps again.",
+      "why": "The boat has to hang still in every storm. And the next person has to find it as it always is."
+     }
+    }
+   },
+   "leave": {
+    "title": "Leave the platform",
+    "intro": "Everybody has gathered and has been counted. In a moment the order will come. Now you lead the boat, together with those who sit in it.",
+    "outro": "Everybody is in the boat, and the boat is far enough away from the platform. Now it waits for the ships that come to help.",
+    "steps": {
+     "order": {
+      "title": "Wait for the order",
+      "text": "Stay calm and wait for the decision of the manager.",
+      "why": "The platform is safer than a boat on the sea for as long as it can be. That is why nobody leaves without the order."
+     },
+     "ready": {
+      "title": "Get the boat ready",
+      "text": "Take off both straps and start the engine.",
+      "why": "All this can be done while people still stand on firm ground. In the water there would be no time for it."
+     },
+     "aboard": {
+      "title": "Everybody goes aboard",
+      "text": "Let people go in, one after the other, and wait until all of them sit.",
+      "why": "Who sits buckled up keeps the seat when the boat hits the waves. And the weight is spread evenly."
+     },
+     "shut": {
+      "title": "Shut the door",
+      "text": "Shut the door of the boat.",
+      "why": "A closed boat keeps out water, smoke and heat. It even rights itself when a wave turns it over."
+     },
+     "down": {
+      "title": "Go down",
+      "text": "Lift the brake and keep it lifted until the boat swims.",
+      "why": "From inside, the brake is held open with a thin wire that runs into the boat. Nobody has to stay behind on deck."
+     },
+     "off": {
+      "title": "Off the hooks",
+      "text": "The boat swims. Open the hooks.",
+      "why": "As long as the boat hangs, a lock keeps the hooks shut. Boats have fallen because hooks opened too early."
+     },
+     "away": {
+      "title": "Sail away",
+      "text": "Go ahead and keep going until the boat is far enough away.",
+      "why": "Close to the platform waves can push the boat against its legs, and burning oil may lie on the water."
+     }
+    }
+   },
+   "practice": {
+    "title": "Free practice",
+    "intro": "Sound the practice alarm as often as you like: every time something else is waiting for you. You can also lower and hoist the empty boat.",
+    "outro": "You have seen what can happen between the siren and the report, and how the boat behaves on its ropes."
+   },
+   "watch": {
+    "title": "What does the count say?",
+    "intro": "The alarm has sounded and people are coming. One look at the board may not be enough.",
+    "outro": "Heads, tags and names have to say the same. Where they do not, there is a reason, and somebody has to find it.",
+    "task": "Wait until everybody has come, and count. Say what the count means, and report what is true.",
+    "question": "What does the count say?",
+    "after": "Now make sure that the control room gets the right report."
+   },
+   "alone": {
+    "title": "Leave without help",
+    "intro": "The people have gathered, and you lead the boat. This time nobody tells you what comes next.",
+    "outro": "The order of the steps is what brings everybody away safely.",
+    "task": "Wait for the order. Then bring everybody safely away from the platform."
+   }
+  },
+  "discover": {
+   "tagTurned": "What happens when a person is here but the tag is white?",
+   "searching": "Who goes to look for somebody who is missing?",
+   "visitorKnown": "What if there are more heads than names?",
+   "orderDown": "When may people go back to work?",
+   "boatFree": "What holds the boat in its place?",
+   "holds": "What does the boat do when the brake lever is let go half way?",
+   "swims": "How does the boat reach the water without a motor?",
+   "atTop": "What stops the winch when the boat is up?"
+  },
+  "help": {
+   "sound": "Sound the practice alarm.",
+   "count": "Count the heads and the green tags.",
+   "call": "Call out the names on the list.",
+   "freeOne": "Take off the strap at the bow.",
+   "freeTwo": "Take off the strap at the stern.",
+   "tieOne": "Put on the strap at the bow.",
+   "tieTwo": "Put on the strap at the stern.",
+   "engineOn": "Start the engine of the boat.",
+   "board": "Let the people go aboard.",
+   "shutHatch": "Shut the door of the boat.",
+   "openHatch": "Open the door, so that people can go in.",
+   "lift": "Lift the brake lever.",
+   "letGo": "Let go of the brake lever.",
+   "hoistOn": "Hoist the boat with the winch.",
+   "openHooks": "Open the hooks.",
+   "goAhead": "Go ahead, away from the platform.",
+   "sayAll": "Report that everybody is here.",
+   "sayMissing": "Report that one person is missing.",
+   "sayExtra": "Report that somebody is here who is not on the list.",
+   "waitAlarm": "Wait a moment. The alarm is about to sound.",
+   "waitPeople": "People are still coming. Wait until nobody is on the way.",
+   "waitSearch": "The search team is looking. Wait until it has found the missing person.",
+   "waitOrder": "The control room compares the reports. Wait for the order.",
+   "waitBack": "People go back to work. Wait until the area is empty.",
+   "waitEngine": "The engine is starting. Wait until it runs evenly.",
+   "waitAboard": "People are going aboard. Wait until all of them sit.",
+   "waitWater": "The boat is going down. Keep the brake lifted.",
+   "waitTop": "The winch pulls. Wait until the boat is up.",
+   "waitClear": "Keep going until the boat is far enough away.",
+   "waitStill": "Wait a moment until the boat hangs still.",
+   "repairOrder": "Listen to what the control room says."
+  },
+  "reject": {
+   "peopleLeave": "People are just going back to work. Let them go first.",
+   "nobodyHere": "Nobody is in the muster area.",
+   "stillComing": "People are still coming. A count is only worth something when nobody is on the way.",
+   "knownNow": "The control room has its report.",
+   "searchRuns": "The search team is already looking. Count again when somebody has come.",
+   "countFirst": "Count first. A report without a count is only a guess.",
+   "countAgain": "Something has changed since you counted. Count again.",
+   "boatNotHome": "For this the boat has to hang up in its place.",
+   "engineNeeded": "People are in the boat. The engine stays on.",
+   "noOrder": "There is no order to leave. On the platform people are safer than in a boat.",
+   "hatchIsShut": "The door is shut. Open it first.",
+   "someoneInDoor": "People are still going aboard. Wait until all of them sit.",
+   "stayInside": "The boat is on its way. The door stays shut.",
+   "gripeHolds": "A strap is still on. The boat would hang by it and tilt.",
+   "winchPulls": "The winch is just pulling the boat up. Stop it first.",
+   "swimsNow": "The boat already swims.",
+   "brakeLifted": "The brake is still lifted. Let go of it first.",
+   "hooksAreOpen": "The boat is off the hooks. There is nothing to pull.",
+   "boatHome": "The boat hangs in its place already.",
+   "peopleInside": "People are in the boat. In this exercise only the empty boat is hoisted.",
+   "boatHangs": "The boat still hangs. A lock keeps the hooks shut until the water carries it.",
+   "nobodyInside": "Nobody is in the boat. It would drift away empty.",
+   "ropesGone": "The boat has left the ropes behind.",
+   "hooksHold": "The boat still hangs on its hooks. Open them first.",
+   "engineStands": "The engine does not run yet."
+  },
+  "wrong": {
+   "tagsOpen": "There are more heads than green tags, so somebody has not turned the tag. Call the names before you report.",
+   "wrongReport": "That does not fit what you counted. The control room would decide on a wrong number.",
+   "peopleOutside": "People still stand on the deck. Nobody is left behind.",
+   "hatchOpen": "The door is still open. Waves would come in.",
+   "engineFirst": "The engine does not run yet. On the water it may be too late to find out why."
+  },
+  "effects": {
+   "alarm": "The general alarm sounds. Everybody on the list goes to the muster area.",
+   "allThere": "Nobody is on the way any more.",
+   "counts": "You have counted heads and green tags.",
+   "tagTurned": "All names answer. One person had forgotten the tag and turns it now.",
+   "noAnswer": "You call the names. One of them gets no answer.",
+   "allAnswer": "All names on the list answer.",
+   "reported": "The control room has heard your report.",
+   "searching": "The control room sends the search team to the place where the missing person was working.",
+   "found": "The team has found the missing person. The siren had not been heard beside the loud machines.",
+   "visitorKnown": "The visitor belongs to the other muster area. The control room tells them there that nobody has to be searched for.",
+   "orderDown": "The danger is over. Everybody turns the tag back and goes to work.",
+   "orderLeave": "The manager gives the order to leave the platform.",
+   "wentBack": "The muster area is empty again.",
+   "gripeOff": "One strap is off. The other one still holds the boat.",
+   "boatFree": "Both straps are off. The boat hangs only on its ropes and the brake.",
+   "gripeOn": "One strap holds the boat again.",
+   "boatHeld": "Both straps are on. The boat hangs firmly in its place.",
+   "engineStarts": "The engine of the boat starts.",
+   "engineRuns": "The engine runs evenly.",
+   "engineStops": "The engine is off.",
+   "boarding": "People go aboard one after the other.",
+   "allAboard": "All of them sit and are buckled up.",
+   "hatchShuts": "The door is shut.",
+   "hatchOpens": "The door is open.",
+   "lowers": "The brake is open. The boat goes down by its own weight.",
+   "holds": "The lever has fallen shut. The boat hangs still.",
+   "brakeRests": "The lever has fallen shut. The ropes hang loose.",
+   "swims": "The boat swims. The ropes get loose.",
+   "hoists": "The winch pulls the boat up.",
+   "atTop": "The boat is up, and the switch at the top has stopped the winch.",
+   "hoistStops": "The winch stands, and its brake holds the boat.",
+   "hooksOpen": "Both hooks are open. The boat is free.",
+   "hooksShut": "The hooks are shut.",
+   "sails": "The boat sails away from the platform.",
+   "isClear": "The boat is far enough away."
+  },
+  "faults": {
+   "person": {
+    "name": "Somebody is missing",
+    "explain": "One tag is white, and there are as many heads as green tags. So the person is really not here."
+   },
+   "tag": {
+    "name": "A tag was forgotten",
+    "explain": "There is one head more than green tags. The person stands here, only the tag still says no."
+   },
+   "visitor": {
+    "name": "A visitor is here",
+    "explain": "All tags are green, and still there is one head more. This person is on the list of the other area and would be searched for there."
+   },
+   "all": {
+    "name": "Everything fits",
+    "explain": "All tags are green, and there are as many heads as names."
+   }
+  },
+  "criteria": {
+   "told": {
+    "name": "The right report has been given",
+    "why": "The control room only knows what you tell it. A missing person is searched for only after the report."
+   },
+   "saved": {
+    "name": "Everybody is safely away",
+    "why": "All people in the boat, the door shut, and the boat off its hooks and under way."
+   },
+   "rightOrder": {
+    "name": "No dangerous shortcut",
+    "why": "The door is shut and the engine runs before the boat goes down, and nobody stands on the deck any more."
+   }
+  }
  }
 }

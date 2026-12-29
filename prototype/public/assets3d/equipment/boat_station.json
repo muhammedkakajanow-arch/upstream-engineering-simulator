@@ -1,0 +1,57 @@
+{
+ "schema": "use.equipment/1",
+ "class": "C (illustrative)",
+ "model": "Lifeboat with davits, winch and straps",
+ "file": "boat_station.glb",
+ "units": "m",
+ "bounds": [[17.341, -0.95, 13.636], [26.12, 6.687, 18.387]],
+ "places": [
+  {"offset": [0.0, 0.0, 0.0], "replaces": ["kit_lifeboat"], "at": [21.73, 2.87, 16.01]}
+ ],
+ "moves": {
+  "gripe2": {"kind": "lever", "axis": [1.0, 0.0, 0.0], "range": [0.0, -2.25], "rest": 0.0, "nodes": ["move_gripe2__Paint_Yellow", "move_gripe2__Rubber"]},
+  "strap2": {"kind": "lever", "axis": [1.0, 0.0, 0.0], "range": [0.0, 0.1], "rest": 0.0, "nodes": ["move_strap2__Paint_Yellow", "move_strap2__Steel_Bare"]},
+  "loose2": {"kind": "lever", "axis": [1.0, 0.0, 0.0], "range": [-1.0, 1.0], "rest": 0.0, "nodes": ["move_loose2__Paint_Yellow", "move_loose2__Steel_Bare"]},
+  "gripe1": {"kind": "lever", "axis": [1.0, 0.0, 0.0], "range": [0.0, -2.25], "rest": 0.0, "nodes": ["move_gripe1__Paint_Yellow", "move_gripe1__Rubber"]},
+  "strap1": {"kind": "lever", "axis": [1.0, 0.0, 0.0], "range": [0.0, 0.1], "rest": 0.0, "nodes": ["move_strap1__Paint_Yellow", "move_strap1__Steel_Bare"]},
+  "loose1": {"kind": "lever", "axis": [1.0, 0.0, 0.0], "range": [-1.0, 1.0], "rest": 0.0, "nodes": ["move_loose1__Paint_Yellow", "move_loose1__Steel_Bare"]},
+  "fall1": {"kind": "slide", "axis": [0.0, -1.0, 0.0], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_fall1__Paint_Yellow", "move_fall1__Steel_Bare"]},
+  "fall2": {"kind": "slide", "axis": [0.0, -1.0, 0.0], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_fall2__Paint_Yellow", "move_fall2__Steel_Bare"]},
+  "drum": {"kind": "spin", "axis": [1.0, 0.0, 0.0], "range": null, "rest": 0.0, "nodes": ["move_drum__Paint_Dark", "move_drum__Paint_Yellow", "move_drum__Steel_Bare"]},
+  "hoist": {"kind": "slide", "axis": [0.0, 0.0, 1.0], "range": [0.0, 0.009], "rest": 0.0, "nodes": ["move_hoist__Paint_White"]},
+  "brake": {"kind": "lever", "axis": [1.0, 0.0, 0.0], "range": [0.0, 0.62], "rest": 0.0, "nodes": ["move_brake__Paint_Dark", "move_brake__Paint_Yellow", "move_brake__Rubber"]},
+  "boat": {"kind": "slide", "axis": [0.0, -1.0, 0.0], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_boat__Glass", "move_boat__Paint_Dark", "move_boat__Paint_Grey", "move_boat__Paint_Orange", "move_boat__Paint_White", "move_boat__Paint_Yellow", "move_boat__Rubber", "move_boat__Steel_Bare"]},
+  "hatch": {"kind": "slide", "axis": [1.0, 0.0, 0.0], "range": [-0.88, 0.0], "rest": 0.0, "nodes": ["move_hatch__Glass", "move_hatch__Paint_Dark", "move_hatch__Paint_Orange", "move_hatch__Steel_Bare"], "parent": "boat"},
+  "hook1": {"kind": "lever", "axis": [0.0, 0.0, 1.0], "range": [0.0, -1.9], "rest": 0.0, "nodes": ["move_hook1__Paint_Yellow"], "parent": "boat"},
+  "hook2": {"kind": "lever", "axis": [0.0, 0.0, 1.0], "range": [0.0, -1.9], "rest": 0.0, "nodes": ["move_hook2__Paint_Yellow"], "parent": "boat"},
+  "propeller": {"kind": "spin", "axis": [1.0, 0.0, 0.0], "range": null, "rest": 0.0, "nodes": ["move_propeller__Steel_Bare"], "parent": "boat"},
+  "rudder": {"kind": "lever", "axis": [0.0, 1.0, 0.0], "range": [-0.6, 0.6], "rest": 0.0, "nodes": ["move_rudder__Paint_Dark", "move_rudder__Steel_Bare"], "parent": "boat"}
+ },
+ "groups": {},
+ "anchors": {
+  "gripe2": [19.3, 1.72, 14.17],
+  "gripe1": [24.7, 1.72, 14.17],
+  "ropes": [24.7, 5.4, 16.8],
+  "brake": [23.08, 1.18, 13.66],
+  "winch": [22.0, 1.55, 14.3],
+  "hoist": [21.62, 1.36, 13.86],
+  "boat": [22.4, 5.5, 16.8],
+  "engine": [18.1, 3.85, 17.15],
+  "hatch": [22.75, 5.0, 15.4],
+  "hooks": [24.7, 5.5, 16.8]
+ },
+ "view": {
+  "az": 0.6,
+  "el": 0.25,
+  "dist": 13.0,
+  "target": [22.0, 3.4, 16.0]
+ },
+ "boat": {
+  "keel": [22.0, 2.9, 16.8],
+  "falls": [[19.3, 5.6, 16.900000000000002], [24.7, 5.6, 16.900000000000002]],
+  "blocks": [[19.312, 5.589, 16.8], [24.712, 5.599, 16.8]],
+  "float": 0.62,
+  "door": [22.75, 4.1499999999999995, 15.3],
+  "seats": [[20.7, 3.845, 17.72, 1], [21.25, 3.845, 17.72, 1], [21.8, 3.845, 17.72, 1], [22.35, 3.845, 17.72, 1], [22.9, 3.845, 17.72, 1], [23.45, 3.845, 17.72, 1], [24.0, 3.845, 17.72, 1], [20.7, 3.845, 15.88, -1], [21.25, 3.845, 15.88, -1], [21.8, 3.845, 15.88, -1]]
+ }
+}

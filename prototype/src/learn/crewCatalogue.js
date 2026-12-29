@@ -71,7 +71,7 @@ export const CREW_PLATFORM = [
   { id: 'pf-crew-instrument', role: 'instrument', look: 'instrument', act: 'note', place: [-11.4, 0, -10.2], yaw: 3.14, anim: 'note', cloth: GREY },
   { id: 'pf-crew-rigger-1', role: 'slinger', look: 'rigger1', act: 'signal', place: [-1.4, 14, 8.9], yaw: 1.9, anim: 'signal', cloth: ORANGE },
   { id: 'pf-crew-rigger-2', role: 'slinger', look: 'rigger2', act: 'inspect', place: [-4.4, 14, 7.4], yaw: 0.9, anim: 'work', cloth: ORANGE },
-  { id: 'pf-crew-boats', role: 'instrument', look: 'boats', act: 'radio', place: [23.9, 0, 12.6], yaw: 0.3, anim: 'idle', cloth: GREEN },
+  { id: 'pf-crew-boats', role: 'instrument', look: 'boats', act: 'radio', place: [22.4, 0, 12.5], yaw: 0.3, anim: 'idle', cloth: GREEN },
 ];
 
 /** On the supply vessel (1g.5), counted from amidships on its water line; the figures move with it. */

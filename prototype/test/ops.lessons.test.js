@@ -136,6 +136,8 @@ describe('guided', () => {
       ['power', 'join', ['startB', 6], 'closeB', 'closeOutOfStep'], ['power', 'join', ['pumpsDown', 'pumpsDown', 'topOff', 'startB', 8.5], 'closeB', 'closeTooSlow'], ['power', 'join', [], 'openA', 'lastOne'], ['power', 'join', [], 'lightsOff', 'lightsNeeded'],
       ['power', 'leave', [], 'openA', 'openUnderLoad'], ['power', 'leave', ['slowerA', 'slowerA', 'slowerA', 2, 'openA', 1], 'stopA', 'stopHot'], ['power', 'dark', ['startA', 8, 'closeA', 1], 'topOn', 'lightsFirst'],
       ['safety', 'leak', [], 'stopPlant', 'needlessStop'], ['safety', 'test', [], 'openWater', 'waterWithoutFire'], ['safety', 'fire', ['quiet', 'openVent', 1], 'shutVent', 'ventTooEarly'],
+      ['muster', 'names', [20, 'count'], ['report', 'missing'], 'tagsOpen'], ['muster', 'count', [20, 'count'], ['report', 'all'], 'wrongReport'], ['muster', 'leave', [3], 'shutHatch', 'peopleOutside'],
+      ['muster', 'leave', [3, 'freeOne', 'freeTwo', 'engineOn', 'board', 17], 'lift', 'hatchOpen'], ['muster', 'leave', [3, 'freeOne', 'freeTwo', 'board', 17, 'shutHatch', 2], 'lift', 'engineFirst'],
       ['closing', 'dark', [], 'bankShut', 'shutAway'], ['closing', 'dark', [], 'coverUp', 'coverForNothing'],
       ['manifold', 'swap', [], 'shut5', 'lastWay'], ['manifold', 'swap', [], 'open9', 'mudToFlare'], ['manifold', 'swap', ['open7'], 'open8', 'pastChokes'],
       ['hoist', 'raiseLower', [['lever', 1]], 'releaseBrake', 'releaseLever'], ['hoist', 'raiseLower', ['releaseBrake', ['lever', 1], 2], 'setBrake', 'brakeMoving'], ['hoist', 'raiseLower', ['releaseBrake', ['lever', 1], 18], ['lever', 2], 'fastAtTop'],
@@ -201,6 +203,9 @@ describe('practice', () => {
     safety: [ // a leak that a single detector sees; one that catches fire; a fire without the pump
       17, 'quiet', 'sirenOn', 'stopPlant', 'openVent', 16, 'sirenOff', 'reset', 4, 22, 'quiet', 'openVent', 34, 'shutWater', 2, 'stopPump', 'sirenOff', 'reset', 4,
       36, 'quiet', 'openVent', 'startPump', 20],
+    muster: [ // a forgotten tag; somebody missing; a visitor; then the empty boat
+      'sound', 17, 'count', 'call', 'count', ['report', 'all'], 20, 'sound', 17, 'count', ['report', 'missing'], 18, 'count', ['report', 'all'], 20, 'sound', 18, 'count', ['report', 'extra'], 20,
+      'freeOne', 'freeTwo', 'lift', 4, 'letGo', 2, 'lift', 14, 'letGo', 'hoistOn', 22],
     manifold: ['farNarrower', 4, 'farWider', 40, 'open3', 'open1', 'open2', 3, 'shut5', 'shut4', 3, 'open7', 'open8', 3, 'shut8', 'shut2', 3],
     crane: ['goFast', ['slew', 1], 6, ['slew', 0], 20, 'goSlow', ['slew', -1], 50, ['boom', 1], 14, ['boom', 1], 2.2, ['boom', 0], 1, ['hoist', -1], 28, 'callIn', 7, 'attach', 'sendAway', 7, ['hoist', 1], 4, ['slew', 1], 63, ['hoist', -1], 8, ['hoist', 1], 8, ['boom', -1], 30, ['hoist', -1], 45],
     jackup: ['goFast', ['tow', -1], 12, 'goSlow', ['tow', -1], 16, ['jack', 1], 42, ['jack', 1], 9, 'fill', 9, 'drain', 6, ['jack', -1], 14, ['jack', 1], 20, ['reach', 1], 39],
@@ -333,6 +338,16 @@ const solve = {
     if (id === 'leak') ok(t, 'sirenOn', 'stopPlant');
     if (id !== 'dirt') ok(t, 'openVent');
     expect(until(t, (v) => v.fine >= 2.5, 90), id).toBe(true); handIn(t);
+  },
+  'muster/watch'(t) {
+    expect(until(t, (v) => v.gathered, 40)).toBe(true); ok(t, 'count');
+    const { tagsCounted: tags, headsCounted: heads, names } = t.view, id = heads > tags ? (tags < names ? 'tag' : 'visitor') : tags < names ? 'person' : 'all';
+    answer(t, id); if (id === 'tag') ok(t, 'call', 'count');
+    ok(t, ['report', { person: 'missing', visitor: 'extra' }[id] || 'all']); handIn(t);
+  },
+  'muster/alone'(t) {
+    expect(until(t, (v) => v.leave, 20)).toBe(true); for (const [k, c] of [['gripe1', 'freeOne'], ['gripe2', 'freeTwo']]) if (t.view[k]) ok(t, c); if (!t.view.engineOn) ok(t, 'engineOn'); ok(t, 'board'); expect(until(t, (v) => v.aboard, 30)).toBe(true);
+    ok(t, 'shutHatch', 'lift'); expect(until(t, (v) => v.afloat, 40)).toBe(true); ok(t, 'openHooks', 'goAhead'); expect(until(t, (v) => v.clear, 60)).toBe(true);
   },
   'manifold/trace'(t) {
     const on = (n) => t.view['open' + n], left = t.view.out, high = t.view.before; // what the wheels and the gauges show

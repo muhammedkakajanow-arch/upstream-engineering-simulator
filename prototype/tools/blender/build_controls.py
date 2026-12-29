@@ -1044,6 +1044,76 @@ def fire_pump_panel():
     return a, {'az': PI, 'el': 0.4, 'dist': 1.8}, {}, {}
 
 
+def muster_board():
+    """Beside the place where people gather for the lifeboat (counted like the platform): nine tags on rods, white side forward
+    until somebody is there, then green; buttons for the drill alarm, for counting heads and for calling names; a switch
+    with the three reports and the radio for them."""
+    a = Equip(origin=(20.35, 0.0, 14.30), floor=0.0)
+    b = board(a, (0.0, 1.42, 0.0), (0, 0.10, -1), 1.12, 0.70)
+    man = [(0.012 * math.cos(k * PI / 4), 0.030 + 0.012 * math.sin(k * PI / 4)) for k in range(8)]
+    coat = [(-0.017, -0.026), (0.017, -0.026), (0.021, 0.004), (0.013, 0.014), (-0.013, 0.014), (-0.021, 0.004)]
+
+    def person(u, v, s=1.0, mat=WHITE):
+        b.mark(man, u, v, s, mat)
+        b.mark(coat, u, v, s, mat)
+
+    # --- tags: they turn over on their rods
+    OUT_, W, H = 0.056, 0.150, 0.092
+    for r in range(3):
+        v = 0.215 - 0.122 * r
+        bar(a, STEEL, b.on(-0.535, v, OUT_), b.on(0.005, v, OUT_), 0.004, seg=6)
+        for u in (-0.535, 0.005):
+            bar(a, STEEL, b.on(u, v, 0.0), b.on(u, v, OUT_ + 0.008), 0.006, seg=6)
+        for c in range(3):
+            u = -0.435 + 0.170 * c
+            C = b.on(u, v, OUT_)
+            with a.move(f'tag{3 * r + c}', 'lever', b.R, tuple(C), (0, PI)):
+                block(a, WHITE, C, (W, H, 0.010), 0.002, xd=b.R, yd=b.T)
+                block(a, GREEN, C - b.N * 0.006, (W - 0.008, H - 0.008, 0.004), 0.0, xd=b.R, yd=b.T)
+                for f, d in ((1, 0.0058), (-1, 0.0088)):  # strokes instead of a name, on both sides
+                    for q, l in ((0.018, 0.105), (-0.012, 0.070)):
+                        block(a, RUBBER, C + b.N * f * d + b.R * ((l - 0.105) / 2) + b.T * q * f, (l, 0.011, 0.002), 0.0, xd=b.R, yd=b.T)
+    # --- report: everybody, somebody is missing, one too many
+    RU, RV = 0.250, 0.135
+    b.knob('report', RU, RV, 0.034, (-PI / 3, PI / 3), 3)
+    for q, (du, dv) in enumerate(((-0.108, 0.050), (0.0, 0.106), (0.108, 0.050))):
+        if q == 0:
+            for d in (-0.028, 0.0, 0.028):
+                person(RU + du + d, RV + dv - (0.004 if d else 0.0), 0.72)
+        else:
+            person(RU + du - 0.014, RV + dv, 0.72)
+            for w, h in ((0.022, 0.006), (0.006, 0.022))[:q]:
+                b.mark([(-w / 2, -h / 2), (w / 2, -h / 2), (w / 2, h / 2), (-w / 2, h / 2)], RU + du + 0.020, RV + dv)
+    # --- buttons with their signs
+    LOW = -0.235
+    for name, u, mat in (('sound', 0.110, YELLOW), ('count', 0.260, GREY), ('call', 0.410, GREY)):
+        b.push(name, mat, u, LOW, 0.026)
+    b.mark(HORN, 0.104, LOW + 0.066, 1.2)
+    for r in (0.019, 0.027):
+        line_sign(b, [(math.cos(t) * r, math.sin(t) * r) for t in (-0.6, -0.2, 0.2, 0.6)], 0.110, LOW + 0.066)
+    for q in range(4):  # a tally: four strokes and one across
+        line_sign(b, [(-0.018 + 0.012 * q, -0.015), (-0.018 + 0.012 * q, 0.015)], 0.260, LOW + 0.066)
+    line_sign(b, [(-0.027, -0.010), (0.027, 0.010)], 0.260, LOW + 0.066)
+    person(0.392, LOW + 0.064, 0.85)
+    for r in (0.014, 0.022):
+        line_sign(b, [(math.cos(t) * r, math.sin(t) * r) for t in (-0.6, -0.2, 0.2, 0.6)], 0.408, LOW + 0.089)
+    # --- radio in its holder, beacon on top, two posts
+    R_ = b.on(0.462, 0.150, 0.035)
+    hand_radio(a, R_)
+    block(a, STEEL, R_ - b.T * 0.050 - b.N * 0.004, (0.070, 0.040, 0.050), 0.004, xd=b.R, yd=b.T)
+    T_ = Vector((0.0, 1.80, 0.02))
+    bar(a, GREY, T_, T_ + Y * 0.03, 0.050, 0.004, 16)
+    with a.move('lamp_siren', 'lamp', Y, tuple(T_), (0, 1)):
+        bar(a, RED, T_ + Y * 0.03, T_ + Y * 0.115, 0.038, 0.012, 14)
+    for x in (-0.40, 0.40):
+        bar(a, GREY, (x, 0.0, 0.10), (x, 1.70, 0.10), 0.028, seg=10)
+        block(a, GREY, (x, 0.006, 0.10), (0.16, 0.012, 0.16), 0.003)
+        block(a, GREY, (x, 1.42, 0.075), (0.06, 0.30, 0.03), 0.003)
+    pipe(a, RUBBER, [(0.22, 1.10, 0.05), (0.22, 0.90, 0.10), (0.38, 0.80, 0.12), (0.38, 0.02, 0.12)], 0.010, 6, 0.06, 2)
+    a.anchors = {n: tuple(b.on(u, v, 0.07)) for n, u, v in (('board', -0.265, 0.215), ('sound', 0.110, LOW), ('count', 0.260, LOW), ('call', 0.410, LOW), ('report', RU, RV), ('radio', 0.462, 0.250))}
+    return a, {'az': PI, 'el': 0.2, 'dist': 2.0}, {}, {}
+
+
 MODELS = {
     'switchboard': (switchboard, 'Cabinets with the switchgear and the drives'),
     'pump_control': (pump_control, 'Local control station of a mud pump'),
@@ -1061,6 +1131,7 @@ MODELS = {
     'meter_panel': (meter_panel, 'Panel of the oil meters'),
     'safety_panel': (safety_panel, 'Panel for alarm, shutdown and fire water in the control room'),
     'fire_pump_panel': (fire_pump_panel, 'Panel of the fire pump'),
+    'muster_board': (muster_board, 'Board with the tags of the muster area, radio and buttons'),
 }
 
 

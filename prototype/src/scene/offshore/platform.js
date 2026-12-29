@@ -111,6 +111,7 @@ export function createPlatform(shell, { files, kits, bridge = false, carrying = 
     await yieldNow();
     const own = buildInstancedDetails(kitGlb.scene, text(plan)), shared = buildInstancedDetails(offshore, text(lent)), fittings = buildInstancedDetails(detail, text(fit));
     dry.add(own.group, shared.group);
+    hideBoat(far, shared.group);
     cranes = createCranes(shared.group, layout.cranes);
     dry.add(cranes.ropes);
     restCranes(cranes, layout.cranes, 0);
@@ -145,6 +146,19 @@ export function createPlatform(shell, { files, kits, bridge = false, carrying = 
     if (on) await reveal([group]);
     ready = true;
     diag.crewPlatform = CREW_PLATFORM.length;
+  }
+
+  /** The boat of the muster area has a detailed twin as well (1h.7f2), but its simple one is drawn together with the other boats. */
+  function hideBoat(far, shared) {
+    const meshes = [], hide = far.hide, own = new THREE.Matrix4(), none = new THREE.Matrix4().makeScale(0, 0, 0);
+    let gone = false, at = -1;
+    shared.traverse((o) => { if (o.isInstancedMesh && o.name.startsWith('lifeboat__')) meshes.push(o); });
+    for (let i = 0; meshes[0] && i < meshes[0].count; i++) { meshes[0].getMatrixAt(i, own); if (own.elements[14] > 0) { at = i; break; } }
+    far.hide = (names) => {
+      const now = names.includes('kit_lifeboat');
+      if (now !== gone && at >= 0) { gone = now; for (const m of meshes) { m.setMatrixAt(at, gone ? none : own); m.instanceMatrix.needsUpdate = true; } }
+      return hide(names);
+    };
   }
 
   function makeLamps() {

@@ -45,6 +45,8 @@ PLACES = {  # name: [(offset, replaced node groups)]
     'fire_pump_panel': [(HERE, [])],
     'fire_pump': [(HERE, ['far_fire_pump'])],
     'deluge': [(HERE, ['far_deluge'])],  # water over the export pumps with its valve, the detectors, the siren
+    'boat_station': [(HERE, ['kit_lifeboat'])],  # one lifeboat of offshore_kit.glb, put out of sight by src/scene/offshore/platform.js
+    'muster_board': [(HERE, [])],
     'genset': [((0.0, 0.0, -3.7 * k), [f'far_genset{k + 1}']) for k in range(3)],
     'switchboard': [(HERE, ['far_switchboard'])],
     'pit_panel': [(HERE, [])],

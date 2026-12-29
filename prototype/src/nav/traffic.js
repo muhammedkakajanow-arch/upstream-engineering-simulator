@@ -85,6 +85,7 @@ export function createTraffic({ grid = null, people = [], vehicles = [], things 
   }
 
   function walk(p, dt) {
+    if (p.led) { show(p); return; } // a lesson says where this person is
     if (p.heed || p.stay) { // somebody speaks to this person, or there is something to do here (../people/company.js)
       p.go = Math.max(0, p.go - dt * WALKING.ease);
       p.vx = p.vz = 0;

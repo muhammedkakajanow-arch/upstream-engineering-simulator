@@ -16,6 +16,7 @@ import { createSeparatorSide } from '../ui/separatorSide.js';
 import { createPumpsSide } from '../ui/pumpsSide.js';
 import { createPowerSide } from '../ui/powerSide.js';
 import { createSafetySide } from '../ui/safetySide.js';
+import { createBoatSide } from '../ui/boatSide.js';
 import { HANDS } from '../hands/points.js';
 import { CARRY } from '../hands/carry.js';
 import { createByHand } from './byHand.js';
@@ -108,7 +109,7 @@ export function createTrainingUi({ scene, syncButtons, show, hide, hud, toast, a
 
   // ------------------------------------------------------------ running a lesson
   async function start(moduleId, lessonId, itemId = null, seed = null) {
-    const module = moduleById(moduleId), n = R.byHand && module.lessons.find((l) => l.id === lessonId).mode !== 'learn' ? machineOf(moduleId, itemId || module.items[0]) : -1, foot = n >= 0;
+    const module = moduleById(moduleId), own = module.lessons.find((l) => l.id === lessonId), n = R.byHand && own.mode !== 'learn' && !own.seat ? machineOf(moduleId, itemId || module.items[0]) : -1, foot = n >= 0; // seat: one sits in the boat, the buttons are on the screen
     halt();
     prepare({ walking: foot });
     enter();
@@ -155,7 +156,7 @@ export function createTrainingUi({ scene, syncButtons, show, hide, hud, toast, a
     if (v.bounds) director.frame(v.bounds, { hint: v.hint, seconds: fly(seconds) }); else director.flyFit(v, fly(seconds));
   }
   /** A drawing beside the 3D picture for what the picture cannot show; a tap makes it larger. */
-  const drawings = { jackup: createJackupSide, stack: createStackSide, manifold: createManifoldSide, separator: createSeparatorSide, pumps: createPumpsSide, power: createPowerSide, safety: createSafetySide };
+  const drawings = { jackup: createJackupSide, stack: createStackSide, manifold: createManifoldSide, separator: createSeparatorSide, pumps: createPumpsSide, power: createPowerSide, safety: createSafetySide, boat: createBoatSide };
   function drawSide(kind) {
     if (R.side) { R.side.el.remove(); R.side = null; }
     if (!kind) return;

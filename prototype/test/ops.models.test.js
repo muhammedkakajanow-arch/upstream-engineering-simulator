@@ -9,6 +9,7 @@ import { PLACE, STANDING, TARGETS, WAYS, hullOf, legsOf, metersOf } from '../src
 import { LOCALES } from '../src/i18n/locales/index.js';
 import { EMPTY, STANDS } from '../src/ops/modules/export.js';
 import { BURNING } from '../src/ops/modules/safety.js';
+import { TO_LEAVE, allThere } from '../src/ops/modules/muster.js';
 import { seededRng } from '../src/learn/rng.js';
 
 const make = (id, over) => createMachine(moduleById(id).machine, over);
@@ -63,7 +64,7 @@ describe('modules', () => {
     const items = MODULES.flatMap((m) => m.items), offshore = [contentOf('offshore'), ...Object.values(contentOf('offshore').stations)].flatMap((s) => s.hotspots || []);
     for (const [environment, list] of [['onshore', HOTSPOTS], ['offshore', offshore]]) for (const m of modulesOf(environment)) for (const id of m.items) expect(list.some((h) => h.id === id), id).toBe(true);
     expect(modulesOf('onshore').length + modulesOf('offshore').length).toBe(MODULES.length);
-    expect(modulesOf('offshore').map((m) => m.id)).toEqual(['jackup', 'crane', 'separator', 'export', 'safety']);
+    expect(modulesOf('offshore').map((m) => m.id)).toEqual(['jackup', 'crane', 'separator', 'export', 'safety', 'muster']);
     expect(new Set(items).size).toBe(items.length);
     expect(moduleFor('hs-mud-pump-2').id).toBe('mudPump');
     expect(moduleFor('hs-bop-accumulator').id).toBe('closing');
@@ -142,6 +143,14 @@ describe('every reason to refuse', () => {
     safety: {
       already: [{}, 'sirenOff'], nothingRings: [{}, 'quiet'], stillDanger: [{ ...BURNING, siren: 1 }, 'sirenOff'], plantRuns: [{}, 'openVent'], stillBurns: [{ ...BURNING, water: 1 }, 'shutWater'], waterFlows: [{ run: 1, speed: 1, water: 1, waterAt: 1 }, 'stopPump'],
       nothingKept: [{}, 'reset'], stillAlarmed: [{ latched: 1, hole: 1, gas: 0.8 }, 'reset'], sirenFirst: [{ latched: 2, siren: 1 }, 'reset'],
+    },
+    muster: {
+      already: [{}, 'tieOne'], unknown: [{}, 'report', 'nobody'], peopleLeave: [{ u: allThere() }, 'sound'], nobodyHere: [{}, 'count'], stillComing: [{ ...TO_LEAVE, counted: 0, u: allThere().map((u, i) => (i === 4 ? 0.5 : u)) }, 'count'],
+      knownNow: [{ ...TO_LEAVE, waits: 1 }, 'report', 'all'], searchRuns: [{ ...TO_LEAVE, seeks: 1 }, 'report', 'all'], countFirst: [{ ...TO_LEAVE, counted: 0 }, 'report', 'all'], countAgain: [{ ...TO_LEAVE, heads: 8 }, 'report', 'all'],
+      boatNotHome: [{ gripe1: 0, drop: 0.5 }, 'tieOne'], engineNeeded: [{ run: 1, inside: 1 }, 'engineOff'], noOrder: [TO_LEAVE, 'board'], hatchIsShut: [{ ...TO_LEAVE, order: 'leave', hatch: 1 }, 'board'], someoneInDoor: [{ boards: 1, inside: 0.4 }, 'shutHatch'],
+      stayInside: [{ hatch: 1, inside: 1, drop: 0.3 }, 'openHatch'], gripeHolds: [{ gripe1: 0 }, 'lift'], winchPulls: [{ gripe1: 0, gripe2: 0, hoist: 1, drop: 0.5 }, 'lift'], swimsNow: [{ gripe1: 0, gripe2: 0, drop: 1 }, 'lift'],
+      brakeLifted: [{ brake: 1, drop: 1 }, 'hoistOn'], hooksAreOpen: [{ hooks: 1, drop: 1 }, 'hoistOn'], boatHome: [{}, 'hoistOn'], peopleInside: [{ inside: 1, drop: 1 }, 'hoistOn'], boatHangs: [{ drop: 0.9 }, 'openHooks'],
+      nobodyInside: [{ drop: 1 }, 'openHooks'], ropesGone: [{ hooks: 1, ahead: 1, drop: 1 }, 'shutHooks'], hooksHold: [{ drop: 1 }, 'goAhead'], engineStands: [{ drop: 1, hooks: 1 }, 'goAhead'],
     },
     manifold: { already: [{}, 'open4'], narrowest: [{ handStep: 0 }, 'handNarrower'], widest: [{ farStep: 4 }, 'farWider'] },
     crane: {

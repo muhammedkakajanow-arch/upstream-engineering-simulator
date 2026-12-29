@@ -112,6 +112,7 @@ export function createCrew(root, pivots, list, { shadows = true } = {}) {
     /** player: null, or { x, y, z, yaw, stride, moving, act, own } to draw the player's own figure (act: what the hands do; own: seen from its own eyes); visitor: the eyes of a player on foot. */
     update(t, dt, player = null, eye = null, visitor = null) {
       people.forEach((c, i) => {
+        if (c.duty && c.duty.name === 'aboard') { for (const im of meshes) im.setMatrixAt(i, hidden); return; } // these figures cannot sit; nobody sees who sits in the boat from afar
         if (c.route && !guided) { // nobody leads the walk (../nav/traffic.js): along the round, whatever is there
           c.dist += dt * WALKING.speed;
           c.stride += dt * WALKING.speed;
