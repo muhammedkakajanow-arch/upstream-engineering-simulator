@@ -1441,12 +1441,14 @@ The browser checks ran once before and partly once more after the last correctio
 
 **Lessons.** *How powder gets into the mud* (explained) · *Make the mud heavier*, *The powder hangs*, *The throat is blocked* (guided) · free practice with eight things to find out · two self-checks: why nothing goes down (one of four reasons, the inside of the drawing is hidden), and an order of the mud engineer without help.
 
-**By hand.** Panel, gate and water valve in front of the hopper; sacks, mask and cup some steps to the right. The player takes the sack, walks with it along the table and empties it with both hands, seen from the own eyes or from behind. On the screen one of the crew does the same.
+**By hand.** Panel, gate and water valve in front of the hopper; sacks and mask one step to the right; the cup below its tap at the wall of the tank, one more step. The player takes the sack, walks with it along the table and empties it with both hands, seen from the own eyes or from behind. On the screen one of the crew does the same.
 
 **Found and corrected on the way**
 
 - Places of one exercise that are only some steps from each other were changed with a jump, and a control that is worked from beside its place led back again and again. Such places are walked to now (`walks` in `src/hands/points.js`).
 - The hopper is lower than before: its rim was above the shoulders of the person who pours.
+- The table with the sacks stood in front of the ladder of the tanks, and the sample tap inside it. The table is shorter, the tap is beside the ladder, and whoever looks at the ladder is offered to climb it although a place to work is next to it.
+- At the end of a row of places the next two are offered, not only the neighbour.
 - The mixing hopper no longer opens the exercise on the tanks; it has its own. The tanks keep theirs.
 
 **What was reused.** State machine, lessons, comments and assessment of 1e; people of 1h.5 and the way the platform's crew is led in 1h.7f2; hands and places of 1h.4; drawings, sounds, loader with far shapes, board parts of the Blender generator.
@@ -1471,11 +1473,20 @@ The browser checks ran once before and partly once more after the last correctio
 - The mask is shown on its hook and disappears when it is worn; the figure does not wear it.
 - Big bags, silos and automatic mixers are not there.
 
-**Cost.** @@COST@@
+**Cost.** web build 51.30 → 51.62 MB. The land rig draws the same as before: the new models take the place of the simple ones when somebody comes near. The add-on still adds 1474.1 kB of its 1500.
 
 ![The hopper from above, a sack on its way, mud running over](modern-1h/1h7g-hopper.jpg)
 ![On a phone: the exercise, and by hand](modern-1h/1h7g-phone.jpg)
 
 **Checked.** By programs with software graphics, not on a phone.
 
-@@CHECKS@@
+| Check | Result |
+|---|---|
+| `npm test` | 2369 passed in 71 files |
+| `check_panels.cjs`, hopper | phone Russian 31, desktop English 30 (heavier, thicker, blocked, free practice), worked with the hands only; all passed |
+| `check_ladders.cjs` | found that the ladder of the tanks could not be climbed any more; corrected, then 16 passed on the phone, and 16 for each of the three ladders on the desktop |
+| Everything else in a browser | doors 89 and on the platform 30, crew 80, training on phone and desktop 72 each, geology 49, exploring 46, driller's desk 41, both environments 33 each on phone and desktop, languages 28, carrying 28, tanks 27, choke manifold 27, export pumps by hand 29, alarm panel 24, hands on the pump 23, electric power 22, solids control 22, helideck 22, muster 21, start 20, preventers 19, separator 19, traffic 12, shaker 12, the parts at sea 8 to 21; all passed |
+| Add-on (the game) | 173 tests passed, its third chapter played through in a browser (30 and 36 checks); nothing of it is in the normal build |
+| Pictures | every step looked at on a phone screen (Russian) and a desktop (English), by hand from the own eyes and from behind |
+
+Not checked: a real phone (speed, memory, heat), and whether somebody who works with drilling mud finds the behavior believable.
