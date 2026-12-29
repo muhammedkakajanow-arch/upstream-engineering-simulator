@@ -1645,6 +1645,7 @@ Not checked: a real phone (speed, memory, heat).
 | Graphics memory at sea, highest value | 189 MB | 102 MB |
 | Web build | 52.10 MB | 51.27 MB |
 | Web build as a zip archive | 23.3 MB | 19.4 MB |
+| Archive with the test APK from GitHub | 27.2 MB | 23.5 MB |
 | Draw calls and triangles | | unchanged |
 
 Loading to the finished picture took the same time here as before (142 and 143 seconds on land, 281 and 273 at sea, with software graphics and other checks running beside it). The memory of the program itself grew by 5 to 16 MB, because the compressed copies are kept there.

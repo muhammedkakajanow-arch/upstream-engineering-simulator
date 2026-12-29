@@ -57,6 +57,8 @@ const ok = (name, cond, info) => { if (!cond) failed += 1; console.log((cond ? '
   ok('it can be used before everything has arrived', early === 'loading', early);
   ok('the start page is in English on a new device', await t.p.evaluate(() => document.documentElement.lang === 'en'));
   ok('normal start: everything arrives, nothing failed', await t.until(complete) && (await t.p.evaluate(() => window.__USE_DIAG.load().failed.length)) === 0);
+  const lost = await t.p.evaluate(() => (window.__USE_DIAG.optionalErrors || []).map((e) => String(e).slice(0, 120)));
+  ok('every surface picture could be read, on a page with a strict policy', lost.length === 0, lost.slice(0, 2));
   await t.p.waitForTimeout(700);
   ok('the loading screen and the chip are gone', !(await t.boot()).open && (await t.p.evaluate(() => document.getElementById('loadChip').hidden)));
   await t.p.evaluate(() => { const e = window.__GL.getExtension('WEBGL_lose_context'); window.__E = e; e.loseContext(); });
