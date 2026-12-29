@@ -72,9 +72,9 @@ export const OPS_VIEWS = {
       cone: { at: 'mixing_hopper:cone', view: { pos: [-28.9, 2.7, 14.3], target: [-27.55, 1.2, 13.65] } }, gate: { at: 'mixing_hopper:gate', view: { pos: [-28.9, 1.5, 15.1], target: [-27.6, 0.82, 14.0] } },
       throat: { at: 'mixing_hopper:throat', view: { pos: [-29.3, 1.1, 14.9], target: [-27.4, 0.55, 13.7] } }, pump: { at: 'mixing_hopper:pump', view: { pos: [-28.6, 1.9, 11.4], target: [-26.95, 0.55, 13.3] } },
       gauge: { at: 'hopper_panel:draught', view: { pos: [-28.3, 1.75, 15.15], target: [-27.9, 1.3, 14.2] } }, panel: { at: 'hopper_panel:start', view: { pos: [-28.3, 1.75, 15.15], target: [-27.9, 1.3, 14.2] } },
-      sacks: { at: 'mixing_hopper:sacks', view: { pos: [-28.7, 2.6, 15.0], target: [-26.9, 1.3, 13.8] } }, mask: { at: 'mixing_hopper:mask', view: { pos: [-27.6, 1.7, 15.2], target: [-26.6, 1.05, 14.3] } },
+      sacks: { at: 'mixing_hopper:sacks', view: { pos: [-28.7, 2.6, 15.0], target: [-26.9, 1.3, 13.8] } }, mask: { at: 'mixing_hopper:mask', view: { pos: [-27.6, 1.7, 15.2], target: [-26.6, 1.05, 14.2] } },
       shaker: { at: 'mixing_hopper:shaker', view: { pos: [-29.6, 1.75, 14.2], target: [-27.95, 1.05, 13.7] } }, water: { at: 'mixing_hopper:water', view: { pos: [-29.6, 2.2, 15.1], target: [-28.0, 1.3, 14.0] } },
-      cup: { at: 'mixing_hopper:cup', view: { pos: [-27.6, 1.85, 15.15], target: [-26.35, 1.15, 14.45] } }, tank: { at: 'mixing_hopper:cup', view: { pos: [-31.5, 5.4, 9.4], target: [-24.0, 2.2, 13.8] } },
+      cup: { at: 'mixing_hopper:cup', view: { pos: [-27.7, 1.75, 15.45], target: [-26.35, 1.15, 15.03] } }, tank: { at: 'mixing_hopper:cup', view: { pos: [-31.5, 5.4, 9.4], target: [-24.0, 2.2, 13.8] } },
     },
   },
   shaker: {

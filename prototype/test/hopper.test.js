@@ -2,6 +2,9 @@ import { describe, it, expect } from 'vitest';
 import { hopper } from '../src/ops/modules/hopper.js';
 import { createMachine, dispatch, tick, viewOf } from '../src/ops/machine.js';
 import { seededRng } from '../src/learn/rng.js';
+import { trainingView, createTraining } from '../src/ops/training.js';
+import { hopperOf } from '../src/ui/hopperSide.js';
+import { HOPPER, SACK_FROM, insideAt, powderAt, sackAt, wallAt } from '../src/scene/hopperLesson.js';
 
 // Mixing hopper (ROADMAP 1h.7g). ILLUSTRATIVE (Class C): shares and times for a clear picture, no recipe and no rate of a real hopper.
 const make = (state = {}) => createMachine(hopper.machine, state);
@@ -61,5 +64,44 @@ describe('mixing hopper', () => {
       expect(v(m).empty).toBe(false);
     }
     expect(seen.size).toBe(4);
+  });
+});
+
+describe('the drawing of the hopper', () => {
+  const sceneOf = (m) => hopper.scene(v(m)), seen = (m) => hopperOf(sceneOf(m));
+  it('shows powder going down, hanging, stuck, mud coming up and running over', () => {
+    expect(seen(make())).toMatchObject({ powder: null, liquid: null, gate: 0, jet: false, falls: false });
+    const down = seen(give(make({ ...JET, ...HALF }), 'pourBarite', 5)); expect(down).toMatchObject({ falls: true, hangs: false, plugged: false, gate: 0.5, jet: true, pulls: true, tone: 0 }); expect(down.powder).not.toBe(null);
+    expect(seen(make({ ...JET, ...HALF, clay: 0.6, hangs: true }))).toMatchObject({ hangs: true, falls: false, tone: 1 });
+    expect(seen(run(make({ ...JET, ...FULL, barite: 0.4, plugged: true, load: 1 }), 1))).toMatchObject({ plugged: true, falls: false, pulls: false, heap: 0 });
+    const spills = run(make({ ...FULL }), 1); give(spills, 'pumpOn', 5, 'pumpOff'); let highest = 999, over = false; run(spills, 30, () => { const s = seen(spills); if (s.liquid !== null) highest = Math.min(highest, s.liquid); over = over || s.over; });
+    expect(over).toBe(true); expect(highest).toBeLessThan(20);
+  });
+  it('hides the inside while the learner has to find the reason, and nothing else', () => {
+    const t = createTraining(hopper, 'stands', { seed: 3 }), s = hopperOf(trainingView(t).scene);
+    expect(s).toMatchObject({ hidden: true, powder: null, liquid: null, gate: null, falls: false, hangs: false, plugged: false, pulls: false });
+  });
+});
+
+describe('the way of a sack', () => {
+  const parts = { before: 1.7, pour: 1.9, away: 0.7 };
+  it('goes from the table over the opening without a jump, empties there, and never through the rim', () => {
+    for (const kind of ['barite', 'clay']) {
+      let last = null;
+      for (let t = 0; t <= 4.3; t += 0.02) {
+        const s = sackAt(kind, t, parts);
+        if (last) { expect(Math.hypot(...s.at.map((x, i) => x - last.at[i])), `${kind} ${t}`).toBeLessThan(0.05); expect(s.full).toBeLessThanOrEqual(last.full + 1e-9); expect(Math.abs(s.feet - last.feet)).toBeLessThan(0.035); }
+        if (s.at[0] < HOPPER.x + 0.55 && s.pours) expect(s.at[1] - 0.29 * Math.sin(0.62 * s.tilt), `${kind} ${t}`).toBeGreaterThan(HOPPER.rim);
+        last = s;
+      }
+      expect(sackAt(kind, 0, parts).at).toEqual(SACK_FROM[kind]);
+      const over = sackAt(kind, 2.4, parts), mouth = [over.at[0], over.at[2] - 0.29 * Math.cos(0.62 * over.tilt)];
+      expect(over.pours).toBe(true); expect(Math.hypot(mouth[0] - HOPPER.x, mouth[1] - HOPPER.z)).toBeLessThan(HOPPER.wide - 0.08);
+    }
+    expect(sackAt('barite', 5, parts)).toBe(null); expect(sackAt('none', 1, parts)).toBe(null);
+  });
+  it('pours onto the wall or the powder, not through the cone', () => {
+    for (let r = 0; r < HOPPER.wide; r += 0.05) { expect(insideAt(wallAt(r)), String(r)).toBeGreaterThanOrEqual(Math.min(r, HOPPER.wide) - 1e-9); expect(wallAt(r)).toBeLessThanOrEqual(HOPPER.high); }
+    for (let k = 0; k <= 1; k += 0.1) { expect(powderAt(k)).toBeGreaterThanOrEqual(HOPPER.low); expect(powderAt(k)).toBeLessThan(HOPPER.high); }
   });
 });

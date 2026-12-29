@@ -155,11 +155,11 @@ export function createByHand({ scene, ambience, act, view, wanted, walking, say,
   }
   /** The place one works from now, or the one of a control: where, which way, how far down the eyes look. */
   const place = (point = null) => beginAt(on.module, !HANDS[on.module].apart ? on.n : point ? point.place || 0 : nearest());
-  /** The other places to go to: the next one to either side along the row. */
+  /** The other places to go to: the next one to either side along the row; from its end the next two. */
   function beside() {
     const { machines } = HANDS[on.module], row = machines.map((m, n) => ({ n, x: beginAt(on.module, n).x, name: m.name ? t(`ops.${on.module}.names.${m.name}`) : m.part ? partName(moduleById(on.module), m.part) : itemTitle(m.item) })).sort((a, b) => a.x - b.x);
     const at = row.findIndex((r) => r.n === nearest());
-    return [row[at - 1], row[at + 1]].filter(Boolean);
+    return row.slice(Math.max(0, Math.min(at - 1, row.length - 3))).slice(0, 3).filter((r) => r.n !== nearest());
   }
   const facing = (g, w) => Math.atan2(-(g.at[0] - w.x), -(g.at[2] - w.z));
 
@@ -261,6 +261,7 @@ export function createByHand({ scene, ambience, act, view, wanted, walking, say,
   }
   /** The eyes follow the hands. The camera behind the player goes to the side of the working hand and looks down on it. */
   function turnView(w, g, dt, hand = go ? go.side : H.job && H.job.side) {
+    if (full()) return; // both hands carry something: the lesson leads the eyes
     const third = director.third, side = hand === 0 ? -1 : 1, narrow = innerWidth < innerHeight * 0.8, { square, bend = 1.1, turn: most = 0.6 } = HANDS[on.module], ahead = place(g.point), turn = facing(g, w), level = g.point.pitch === undefined ? ahead.pitch : g.point.pitch;
     const to = square ? ahead.yaw + Math.atan2(Math.sin(turn - ahead.yaw), Math.cos(turn - ahead.yaw)) * (narrow ? most : 0.25) : turn;
     w.yaw = turnTo(w.yaw, to + (third ? BESIDE * side : 0), dt, 2.6);

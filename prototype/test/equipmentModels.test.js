@@ -65,7 +65,7 @@ const MODELS = {
     moves: [...AGITATORS, ...TANK_VALVES, ...LEVELS], anchors: [...AGITATORS, ...TANK_VALVES, ...LEVELS, 'mud_gun', 'deck'] },
   // at the west end of the row (1h.7g): cone, slide gate and jet, sack table, pump, water, mask, sample tap; the panel at its left leg
   mixing_hopper: {
-    tris: 9600, kb: 390, draws: 24, floor: 0, areas: [farArea(/^far_hopper$/), [-26.48, -26.05, 14.2, 14.55]], joins: [[-26.05, 0.42, 13.6]], gap: 0.2,
+    tris: 9600, kb: 390, draws: 24, floor: 0, areas: [farArea(/^far_hopper$/), [-26.48, -26.05, 14.95, 15.17]], joins: [[-26.05, 0.42, 13.6]], gap: 0.2,
     moves: ['gate', 'gate_plate', 'shaker', 'water', 'mask', 'sack_barite', 'sack_clay', 'cup', 'shaft'], anchors: ['cone', 'gate', 'throat', 'shaker', 'sack_barite', 'sack_clay', 'sacks', 'water', 'mask', 'cup', 'pump'],
   },
   hopper_panel: { tris: 2100, kb: 95, draws: 12, floor: 0, areas: [farArea(/^far_hopper$/)], joins: [], moves: ['draught', 'lamp_run', 'lamp_shake', 'start', 'stop', 'shake'], anchors: ['draught', 'start', 'stop', 'shake', 'lamps'] },

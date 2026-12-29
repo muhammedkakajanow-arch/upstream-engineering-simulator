@@ -33,7 +33,7 @@ STEEL, RUB, GRAT, PAPER = 'Steel_Bare', 'Rubber', 'Grating', 'Interior'
 HX, HZ, YV = -27.6, 13.6, 0.42  # middle of the hopper, height of the pipe below it
 TABLE = 1.26
 SACK = {'barite': (-26.83, DARK), 'clay': (-26.46, BLUE)}  # where the next sack of each powder lies, and its stripe
-SACK_Z = 13.97
+SACK_Z = 13.89
 
 
 def sack(h, stripe, seg=3):
@@ -156,7 +156,7 @@ def mixing_hopper(out):
         h.anchor('shaker', tuple(c + d * 0.12 + vec((0, 0.10, 0))))
     # --- table with sacks: the next one of each powder in front, spare ones behind
     with h.on(tag='sack_table'):
-        x0, x1, z0, z1, yt = -27.0, -26.28, 13.1, 14.26, TABLE
+        x0, x1, z0, z1, yt = -27.0, -26.28, 13.1, 14.16, TABLE  # the foot of the tank's ladder has to stay free
         h.box(GREY, ((x0 + x1) / 2, yt, (z0 + z1) / 2), (x1 - x0, 0.03, z1 - z0), 0.004)
         for x in (x0 + 0.03, x1 - 0.03):
             for z in (z0 + 0.03, z1 - 0.03):
@@ -167,14 +167,14 @@ def mixing_hopper(out):
         h.bar(GREY, (x1 - 0.03, 0.3, z0 + 0.03), (x1 - 0.03, 0.3, z1 - 0.03), 0.035, 0.035)
         for (x, stripe), yaw in zip(SACK.values(), (0.03, -0.04)):
             for k in range(2):
-                with h.at((x + 0.01 * (1 - 2 * k), yt + 0.088 + 0.142 * k, 13.385), (math.cos(yaw), 0, math.sin(yaw)), Y):
+                with h.at((x + 0.01 * (1 - 2 * k), yt + 0.088 + 0.142 * k, 13.365), (math.cos(yaw), 0, math.sin(yaw)), Y):
                     sack(h, stripe, 2)
     for (name, (x, stripe)) in SACK.items():
         with h.on(tag='sack_' + name), h.move('sack_' + name, 'slide', (x, TABLE + 0.088, SACK_Z), Y, [0.0, 0.1]):
             with h.at((x, TABLE + 0.088, SACK_Z)):
                 sack(h, stripe)
         h.anchor('sack_' + name, (x, TABLE + 0.32, SACK_Z))
-    h.anchor('sacks', (-26.64, TABLE + 0.42, 13.7))
+    h.anchor('sacks', (-26.64, TABLE + 0.42, 13.62))
     # --- water: comes out of the ground, a valve, a bend over the rim
     with h.on(tag='water'):
         wx, wz = -28.33, 14.20
@@ -185,8 +185,8 @@ def mixing_hopper(out):
             ball_valve(h, 'water', 0.022, 0.19)
         h.anchor('water', (wx, 1.30, wz + 0.08))
     # --- mask and goggles on a hook at the edge of the table
-    mx, my, mz = -26.64, 1.085, 14.30
-    h.sweep(STEEL, [vec((mx, my + 0.07, 14.27)), vec((mx, my + 0.055, mz + 0.045)), vec((mx, my + 0.09, mz + 0.055))], 0.005, 6, True)
+    mx, my, mz = -26.64, 1.085, 14.20
+    h.sweep(STEEL, [vec((mx, my + 0.07, mz - 0.03)), vec((mx, my + 0.055, mz + 0.045)), vec((mx, my + 0.09, mz + 0.055))], 0.005, 6, True)
     with h.on(tag='mask'), h.move('mask', 'slide', (mx, my, mz), Y, [0.0, 0.05]):
         with h.at((mx, my, mz)):
             # goggles above, half mask with two filters below, straps over the hook
@@ -200,7 +200,7 @@ def mixing_hopper(out):
     h.anchor('mask', (mx, my + 0.18, mz + 0.05))
     # --- sample: a tap at the tank, a shelf with a cup below it
     with h.on(tag='sample'):
-        sx, sy, sz = -26.36, 1.30, 14.44
+        sx, sy, sz = -26.36, 1.30, 15.06  # beside the ladder of the tank, not in it
         h.rod(GREY, (-26.08, sy, sz), (sx + 0.02, sy, sz), 0.016, 8, caps=False)
         h.lathe(GREY, (-26.1, sy, sz), NX, [(0.045, 0), (0.045, 0.01)], 10, caps='end')
         h.nut(STEEL, (sx + 0.10, sy, sz), X, 0.026, 0.05)

@@ -17,8 +17,8 @@ export const wallAt = (r) => HOPPER.low + (HOPPER.high - HOPPER.low) * clamp((r 
 const liquidAt = (up) => 0.67 + (HOPPER.rim + 0.008 - 0.67) * clamp(up);
 const BARITE = new THREE.Color(0xb4aa9c), CLAY = new THREE.Color(0xc9b182), MUD = 0x6b4a2f, WATER = 0x9fb7bd;
 /** The next sack of each powder on the table, over the opening, and turned so that its mouth hangs into the hopper. */
-export const SACK_FROM = { barite: [-26.83, 1.348, 13.97], clay: [-26.46, 1.348, 13.97] };
-const OVER = [-27.36, 1.60, 14.21], TILT = 0.62, FEET = 14.76, REST = -27.02, POURER = 'crew-helper', RETURNS = 0.9; // s until the next sack lies there
+export const SACK_FROM = { barite: [-26.83, 1.348, 13.89], clay: [-26.46, 1.348, 13.89] };
+const OVER = [-27.36, 1.60, 14.21], TILT = 0.62, FEET = 14.68, REST = -26.82, POURER = 'crew-helper', RETURNS = 0.9; // s until the next sack lies there
 
 /** Way of a sack: t seconds since it was taken; before, pour, away: how long its parts take. { at, tilt 0..1, full 1..0, feet: x of who carries it } or null. */
 export function sackAt(kind, t, { before, pour, away }) {
@@ -54,7 +54,7 @@ export function createHopperLesson({ equipment, parent, crew, walker = () => nul
   // over the front rim, down the collar and the cone, into a puddle
   const film = mesh(new THREE.CylinderGeometry(0.579, 0.565, 0.29, 20, 1, true, -0.95, 1.9), MUD, { ...soft, opacity: 0.94, roughness: 0.16 }), fall = mesh(new THREE.CylinderGeometry(0.55, 0.5, 1.12, 14, 1, true, -0.55, 1.1), MUD, { ...soft, opacity: 0.8, roughness: 0.16 }), puddle = mesh(new THREE.CircleGeometry(1, 24).rotateX(-PI / 2), MUD, { transparent: true, opacity: 0.92, roughness: 0.12, depthWrite: false });
   const tap = mesh(new THREE.CylinderGeometry(0.008, 0.010, 0.13, 7), MUD, { roughness: 0.2 });
-  film.position.set(hx, 1.27, hz); fall.position.set(hx, 0.56, hz); puddle.position.set(hx + 0.02, 0.022, hz + 0.62); tap.position.set(-26.36, 1.17, 14.44);
+  film.position.set(hx, 1.27, hz); fall.position.set(hx, 0.56, hz); puddle.position.set(hx + 0.02, 0.022, hz + 0.62); tap.position.set(-26.36, 1.17, 15.06);
   const N = 14, dust = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshStandardMaterial({ color: 0xd8cfbe, transparent: true, opacity: 0.1, depthWrite: false, roughness: 1 }), N);
   dust.frustumCulled = false;
   dust.count = 0;

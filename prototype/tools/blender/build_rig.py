@@ -1539,13 +1539,13 @@ def build_pipework_detail(a):
     cyl(a, 'Paint_Grey', (hx, 0.92, hz), 0.15, 0.44, seg=20, r2=0.55, caps=False, node=F)  # hopper cone (open)
     cyl(a, 'Paint_Grey', (hx, 1.27, hz), 0.56, 0.28, seg=20, caps=False, node=F)  # its collar
     cyl(a, 'Grating', (hx, 1.18, hz), 0.54, 0.02, seg=20, node=F)  # grid under the opening
-    box(a, 'Paint_Grey', (-26.64, 1.26, 13.68), (0.72, 0.04, 1.16), node=F)  # sack table
+    box(a, 'Paint_Grey', (-26.64, 1.26, 13.63), (0.72, 0.04, 1.06), node=F)  # sack table
     for x in (-26.97, -26.31):
-        for z in (13.13, 14.23):
+        for z in (13.13, 14.13):
             beam(a, 'Paint_Grey', (x, 0.0, z), (x, 1.24, z), 0.045, node=F)
     for x in (-26.83, -26.46):
-        box(a, 'Paint_White', (x, 1.35, 13.97), (0.32, 0.13, 0.52), node=F)  # sacks
-        box(a, 'Paint_White', (x, 1.42, 13.385), (0.32, 0.27, 0.52), node=F)
+        box(a, 'Paint_White', (x, 1.35, 13.89), (0.32, 0.13, 0.52), node=F)  # sacks
+        box(a, 'Paint_White', (x, 1.42, 13.365), (0.32, 0.27, 0.52), node=F)
     box(a, 'Paint_Dark', (-27.985, 1.345, 14.21), (0.36, 0.32, 0.12), node=F)  # panel at the left leg
     pipe(a, 'Paint_Blue', [(-28.33, 0.0, 14.2), (-28.33, 1.56, 14.2), (hx - 0.36, 1.56, hz + 0.22)], 0.022, 6, node=F, flanges=False)  # water
     box(a, 'Paint_Blue', (-27.05, 0.36, 13.29), (0.98, 0.52, 0.32), node=F)  # pump and motor

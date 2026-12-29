@@ -77,10 +77,10 @@ const HOPPER = [
   { id: 'shake', model: 'hopper_panel', move: 'shake', how: 'press', deep: 0.017, side: 0, cmd: 'shake' },
   { id: 'gate', move: 'gate', how: 'lever', tip: [-0.206, 0.301, 0.03], side: 1, control: 'gate', pitch: -0.72 },
   { id: 'water', move: 'water', how: 'lever', tip: [0.15, 0, 0.02], side: 0, control: 'water', named: true, pitch: -0.72, stand: [-28.2, 0, 14.72] },
-  { id: 'mask', move: 'mask', how: 'pull', bar: [1, 0, 0], tip: [0, 0.05, 0.05], side: 1, control: 'mask', pitch: -0.72 },
-  ...['barite', 'clay'].map((k) => ({ id: 'sack_' + k, move: 'sack_' + k, how: 'pull', bar: [1, 0, 0], tip: [k === 'clay' ? -0.06 : 0, 0.02, 0.26], side: 1, cmd: k === 'clay' ? 'pourClay' : 'pourBarite', pitch: -0.5 })),
-  { id: 'cup', move: 'cup', how: 'pull', bar: [0, 1, 0], tip: [-0.06, 0.06, 0], side: 1, cmd: 'sample', pitch: -0.72 },
-].map((p) => ({ model: 'mixing_hopper', ...(['mask', 'sack_barite', 'sack_clay', 'cup'].includes(p.id) ? { place: 1 } : {}), ...p }));
+  { id: 'mask', move: 'mask', how: 'pull', bar: [1, 0, 0], tip: [0, 0.05, 0.05], side: 1, control: 'mask', pitch: -0.72, place: 1 },
+  ...['barite', 'clay'].map((k) => ({ id: 'sack_' + k, move: 'sack_' + k, how: 'pull', bar: [1, 0, 0], tip: [k === 'clay' ? -0.06 : 0, 0.02, 0.26], side: 1, cmd: k === 'clay' ? 'pourClay' : 'pourBarite', pitch: -0.5, place: 1 })),
+  { id: 'cup', move: 'cup', how: 'pull', bar: [0, 1, 0], tip: [-0.06, 0.06, 0], side: 1, cmd: 'sample', pitch: -0.62, place: 2 },
+].map((p) => ({ model: 'mixing_hopper', ...p }));
 /** The control unit of the preventers (1h.7c): three levers side by side, the last one under a hood; the switches of the pumps a step to the left, the valve of the bottles a step to the right. */
 const CLOSING = [
   ...['annular', 'pipe', 'blind'].map((n) => ({ id: 'lever_' + n, move: 'lever_' + n, how: 'lever', tip: [0, 0.15, 0.06], side: 1, control: n === 'annular' ? n : n + 'Rams', turns: true, ...(n === 'blind' && { behind: 'coverOpen', opener: 'cover' }) })),
@@ -233,7 +233,7 @@ export const HANDS = {
   },
   hopper: {
     begin: { at: [-27.74, 0, 14.74], yaw: 0, pitch: -0.42 }, near: 1.5, from: [0, 0, 1], square: true, apart: true, walks: true, narrow: 0.12, bend: 0.4, turn: 0.95, aside: true,
-    machines: [{ item: 'hs-mixing-hopper', offset: [0, 0, 0], part: 'panel' }, { item: 'hs-mixing-hopper', at: [-26.9, 0, 14.78], yaw: -0.3, pitch: -0.5, part: 'sacks' }],
+    machines: [{ item: 'hs-mixing-hopper', offset: [0, 0, 0], part: 'panel' }, { item: 'hs-mixing-hopper', at: [-26.9, 0, 14.72], yaw: -0.3, pitch: -0.5, part: 'sacks' }, { item: 'hs-mixing-hopper', at: [-27.0, 0, 15.08], yaw: -Math.PI / 2, pitch: -0.62, part: 'cup' }],
     points: HOPPER,
   },
   shaker: { begin: { at: [-1.3, 2.77, 14.3], yaw: -Math.PI / 2, pitch: -0.8 }, near: 1.4, from: [-1, 0, 0], square: true, machines: [{ item: 'hs-shaker', offset: [0, 0, 0] }], points: SHAKER },
