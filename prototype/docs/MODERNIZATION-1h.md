@@ -1243,3 +1243,62 @@ The browser checks ran once before and partly once more after the last correctio
 | Everything else in a browser | training on phone and desktop 65 each, both environments 33 each, crew 80, geology 49, exploring 46, driller's desk 41, helper 37 and on foot 9, languages 28, tanks 27, choke manifold 27, hands on the pump 23, mud cleaning 22, start-up 20, control unit of the preventers 19, shaker 12, traffic 12; all passed |
 | Add-on (the game) | 173 tests passed; it adds 1474.0 kB, nothing of it is in the normal build |
 | Size | web build 46.21 → 48.08 MB, mostly the two models |
+
+## 25. 1h.7f — safety at sea, part 1: control room, alarm, fire water
+
+**What was there.** A control room with dark screens and one fixed picture. Gas and flame detectors, sirens, a fire pump and nozzles did not exist or were simple shapes. Nothing on the platform could ring, stop or get wet.
+
+**What it is now.** One part of the lower deck, around the export pumps, is watched over. The learner sees what the platform does by itself when oil leaks, and learns to look for what did *not* happen by itself: people first, stop what feeds the leak, take the pressure away, let the water work, then bring everything back to rest.
+
+| Part | What it does | What answers |
+|---|---|---|
+| Three gas and three flame detectors | one that sees something warns, two are believed | lamps on the panel and on the detectors, buzzer |
+| Alarm panel in the control room | quiets the buzzer, sounds and ends the alarm, stops the oil pumps, opens the relief to the flare and the water valve, is reset | lamps, three gauges, sirens and beacons on the deck |
+| Export pumps of 1h.7d3 | stop, their valves shut, the pressure falls | the same pumps that the other exercise works with; the flare burns higher while the relief is open |
+| Water valve and nozzles above the pumps | open by themselves in a fire, or by lever or knob | spray, wet deck, falling flames, the first pump cools |
+| Fire pump behind the fire wall | starts by itself when the pressure of the fire water falls; only a person stops it | engine, coupling, gauge, lamps at its own panel |
+| Screens of the control room (four on the wall, twelve on the desks) | overview of the platform, fire and gas, oil meters with the last minute, list of alarms | they follow the three exercises at sea, and the platform at rest |
+
+**Lessons.** What happens by itself (7 steps) · *Test the fire pump* · *One detector sees gas* · *The fire pump does not start* (guided) · free practice in which something else goes wrong each time, with eight things to find out · self-check: one of four causes; name it before acting, then make the platform safe.
+
+**By hand.** Alarm panel, panel of the fire pump and lever of the water valve: nine controls at three places. The two on the deck are reached with a button or on foot.
+
+**Found and corrected on the way**
+
+- The button that resets the panel could be pressed on the screen but not by hand: it had nothing that says whether it does something now. A test looks at every such button in all exercises.
+- On a phone two views of the leak looked at pipes from very near. The places of the camera were searched again with the real, small free part of a phone's picture.
+
+**What was reused.** State machine, lessons, comments and assessment of 1e; hands, places and panels of 1h.4 and 1h.7; export pumps of 1h.7d3, flare of the platform, drawings, machine sounds, equipment loader with far shapes, engine and panel parts of the Blender generator. The room, the desks and the dark screens are those that were there.
+
+| Model | Triangles | Size |
+|---|---|---|
+| `safety_panel` (new) | 4,612 | 225 kB |
+| `fire_pump` (new) | 11,188 | 423 kB |
+| `fire_pump_panel` (new) | 1,900 | 86 kB |
+| `deluge` (new: valve, pipes, nozzles, detectors, sirens) | 10,926 | 433 kB |
+| `platform_main` (room for them, pipes, fire wall) | | 3,855 → 3,891 kB |
+
+**Sources**, for terms and principles only: statements O38 to O43 of `OFFSHORE-REFERENCE-AND-EVIDENCE-REGISTER.md`. They rest on extracts shown by a web search; the pages were not opened.
+
+**Not done here**
+
+- What people do after the alarm (muster places, lifeboats, helideck) comes with 1h.7f2. The people on the platform do not react to the sirens yet.
+- Only a pool of burning oil is shown, no jet of burning gas, and nothing about fighting a fire by hand. All readings are shares of a scale, and everything goes many times faster than on a platform. No emergency plan, limits or operating procedure. ILLUSTRATIVE (Class C).
+- Water is on one part of the deck only.
+- The screens cannot be operated; they show.
+
+**Cost.** All sixteen screens are one mesh with one picture, the flames and the smoke one mesh each, the spray one more. With the tier `medium`: in the control room on foot 163 draw calls and 378 k triangles; the fire at the pump 130 and 289 k on a desktop, 119 and 245 k on a phone's picture.
+
+![Fire at the first pump, the control room, and the alarm panel by hand](modern-1h/1h7f-safety.jpg)
+![On a phone: the exercise, the panel of the fire pump and the water valve](modern-1h/1h7f-phone.jpg)
+
+**Checked.** By programs with software graphics, not on a phone.
+
+| Check | Result |
+|---|---|
+| `npm test` | 2195 passed in 68 files |
+| `check_panels.cjs`, safety | phone Russian 25, desktop English 24 checks, all passed: the leak and the fire without the pump worked with the hands only, free practice at all three places |
+| `check_offshore.cjs` | safety 18 (phone), export pumps 18 (phone), separator 21 (desktop), platform on foot 11 (phone); all passed |
+| Everything else in a browser | doors 89, crew 80, training on phone and desktop 65 each, geology 49, exploring 46, driller's desk 41, helper 37 and on foot 9, both environments 33 each on phone and desktop, languages 28, tanks 27, choke manifold 27, hands on the pump 23, electric power 22, mud cleaning 22, start-up 20, control unit of the preventers 19, shaker 12, traffic 12; all passed |
+| Add-on (the game) | 173 tests passed; it adds 1474.0 kB, nothing of it is in the normal build |
+| Size | web build 48.08 → 49.37 MB, mostly the four models |

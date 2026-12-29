@@ -28,6 +28,10 @@ export const MACHINE_SOUND = {
     starts: 'windUp', stops: 'windDown', joins: 'seat', firstOn: 'seat', leaves: 'latch', quicker: 'latch', slower: 'latch', tripOver: 'strike', tripBack: 'strike', tripHot: 'strike', goesDark: 'windDown',
     pumpsUp: 'motor', pumpsDown: 'latch', topOn: 'motor', topOff: 'latch', lightsOn: 'latch', lightsOff: 'latch', driveStops: 'strike', holds: 'air',
   },
+  safety: {
+    warns: 'buzzer', confirms: 'siren', fireSeen: 'siren', sirenOn: 'siren', sirenOff: 'latch', quiets: 'latch', resets: 'latch', starts: 'air', plantStops: 'windDown', ventOpens: 'air', ventShuts: 'seat',
+    waterItself: 'wash', waterOpens: 'wash', waterShuts: 'seat', pumpItself: 'windUp', pumpStarts: 'windUp', pumpStops: 'windDown', burnsOut: 'wash',
+  },
   closing: {
     pumpStarts: 'motor', airHelps: 'air', annularGoes: 'air', annularBack: 'air', pipeGoes: 'air', pipeBack: 'air', blindGoes: 'air', blindBack: 'air',
     annularShut: 'seat', pipeShut: 'seat', blindShut: 'seat', pumpsStop: 'latch',

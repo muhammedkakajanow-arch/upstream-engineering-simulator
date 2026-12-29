@@ -5550,5 +5550,425 @@
     "why": "Let the healthy part take over first. So the protection does not have to act."
    }
   }
+ },
+ "safety": {
+  "title": "Alarm and fire water",
+  "purpose": "Watch the platform from the control room: understand what the detectors say, warn the people, stop the oil pumps and see that the fire water really flows.",
+  "note": "Teaching model (Class C): gas, pressure, warmth and fire are shares of a scale, and everything goes much faster than on a platform. This is not an emergency plan. On a real platform the plan of that platform and the orders of its manager apply.",
+  "parts": {
+   "gas_heads": {
+    "name": "Gas detectors",
+    "text": "Three of them hang around the oil pumps. Each one measures the gas in the air at its own place, so the wind decides who notices it first. Nobody sees gas: the light haze in the picture only shows where it is."
+   },
+   "flame_heads": {
+    "name": "Flame detectors",
+    "text": "They look at the pumps from three sides and see the light of a flame. Gas alone means nothing to them."
+   },
+   "panel": {
+    "name": "Alarm panel",
+    "text": "Every detector has a lamp here. The panel keeps an alarm in mind until somebody resets it, even when the detector has long been quiet."
+   },
+   "siren": {
+    "name": "General alarm",
+    "text": "Sirens and flashing lights on all decks. Everybody stops working and goes to the muster area."
+   },
+   "stop": {
+    "name": "Stop button of the oil pumps",
+    "text": "Stops the pumps and shuts the valves around them, so that no new oil comes in."
+   },
+   "vent": {
+    "name": "Relief to the flare",
+    "text": "Leads the oil and gas under pressure out of the shut pipes to the flare drum. Without pressure nothing is pushed out of a leak."
+   },
+   "line_gauge": {
+    "name": "Gauge of the oil pressure",
+    "text": "Shows the pressure in the pipes around the oil pumps. When oil escapes somewhere, it stands lower than usual."
+   },
+   "ring_gauge": {
+    "name": "Gauge of the fire water",
+    "text": "Small pumps keep the red ring full day and night. When the nozzles open, the pressure falls until the fire pump works."
+   },
+   "nozzles": {
+    "name": "Water nozzles",
+    "text": "Pipes with open nozzles above the oil pumps. The water cools the machines and holds the fire down."
+   },
+   "water_valve": {
+    "name": "Water valve",
+    "text": "Lets the water from the red ring into the nozzles. It opens by itself when the flame detectors see a fire, or by hand with its lever."
+   },
+   "pump": {
+    "name": "Fire pump",
+    "text": "Has its own diesel engine, so it also works without electricity. It starts by itself when the pressure in the red ring falls."
+   },
+   "pump_panel": {
+    "name": "Panel of the fire pump",
+    "text": "The pump can be started by hand here. It is stopped only here, by a person, never by itself."
+   },
+   "screens": {
+    "name": "Screens on the wall",
+    "text": "They show the whole platform: wells, separator, oil pumps, detectors and the list of alarms."
+   }
+  },
+  "names": {
+   "quiet": "Buzzer",
+   "siren": "Alarm",
+   "stop": "Oil pumps",
+   "vent": "To the flare",
+   "water": "Water",
+   "pump": "Fire pump",
+   "reset": "Alarm panel"
+  },
+  "controls": {
+   "quiet": "Quiet",
+   "sirenOn": "Sound",
+   "sirenOff": "All clear",
+   "stopPlant": "Stop",
+   "openVent": "Open",
+   "shutVent": "Shut",
+   "openWater": "Open",
+   "shutWater": "Shut",
+   "startPump": "Start",
+   "stopPump": "Stop",
+   "reset": "Reset"
+  },
+  "readouts": {
+   "alarm": {
+    "name": "Detectors"
+   },
+   "gas1": {
+    "name": "Gas 1",
+    "unit": "%"
+   },
+   "gas2": {
+    "name": "Gas 2",
+    "unit": "%"
+   },
+   "gas3": {
+    "name": "Gas 3",
+    "unit": "%"
+   },
+   "plant": {
+    "name": "Oil pumps"
+   },
+   "pressure": {
+    "name": "Oil pressure",
+    "unit": "%"
+   },
+   "heat": {
+    "name": "Heat at the pump",
+    "unit": "%"
+   },
+   "pump": {
+    "name": "Fire pump"
+   },
+   "ring": {
+    "name": "Fire water",
+    "unit": "%"
+   }
+  },
+  "states": {
+   "buzzer": {
+    "on": "sounds",
+    "off": "quiet"
+   },
+   "siren": {
+    "on": "sounds",
+    "off": "quiet"
+   },
+   "pumps": {
+    "on": "working",
+    "off": "stopped"
+   },
+   "valve": {
+    "on": "open",
+    "off": "shut"
+   },
+   "pump": {
+    "on": "running",
+    "off": "stands"
+   },
+   "alarm": {
+    "none": "all quiet",
+    "one": "one sees gas",
+    "gas": "several see gas",
+    "fire": "flames seen",
+    "was": "quiet again"
+   },
+   "plant": {
+    "works": "working",
+    "stopped": "stopped",
+    "empty": "stopped, no pressure"
+   },
+   "pumpState": {
+    "waits": "waits",
+    "starts": "starting",
+    "runs": "running",
+    "stops": "slowing down"
+   },
+   "kept": {
+    "on": "keeps the alarm",
+    "off": "clear"
+   }
+  },
+  "lessons": {
+   "works": {
+    "title": "What happens by itself",
+    "intro": "Oil begins to leak at one of the oil pumps. Watch what the platform does before anybody touches a button.",
+    "outro": "One warns, two are believed. Then the platform warns the people, shuts itself down and sends the water. What feeds the fire still has to be taken away.",
+    "steps": {
+     "one": {
+      "title": "One detector warns",
+      "text": "Gas comes out of the leaking oil and drifts away. The first detector notices it: a buzzer sounds in the control room, but nothing is switched yet."
+     },
+     "two": {
+      "title": "Two are believed",
+      "text": "Now a second detector sees gas as well. Two cannot be wrong at the same time so easily, so the sirens sound on all decks."
+     },
+     "stops": {
+      "title": "The pumps stop by themselves",
+      "text": "The oil pumps stop and the valves around them shut. The pressure falls, but a little oil still finds its way through the shut valves."
+     },
+     "relief": {
+      "title": "Pressure to the flare",
+      "text": "The relief valve opens. What is left in the pipes goes to the flare, and nothing pushes the oil out of the leak any more."
+     },
+     "flames": {
+      "title": "A spark is enough",
+      "text": "The oil on the deck has caught fire. The flame detectors see it, and the water valve opens by itself."
+     },
+     "water": {
+      "title": "The pump follows the pressure",
+      "text": "The nozzles take so much water that the pressure in the red ring falls. That is the sign for the fire pump: it starts and the pressure comes back."
+     },
+     "ends": {
+      "title": "Nothing is left to burn",
+      "text": "The water cools the pump beside the fire and washes the oil away. As no new oil comes, the fire goes out."
+     }
+    }
+   },
+   "test": {
+    "title": "Test the fire pump",
+    "intro": "A calm day. The fire pump is started regularly to see that it is ready. Start it, watch it, and leave it ready again.",
+    "outro": "The pump works, and it waits again for the moment when the pressure falls.",
+    "steps": {
+     "start": {
+      "title": "Start the pump",
+      "text": "Go to the panel of the fire pump and start it by hand.",
+      "why": "A pump that stands for months may not start when it is needed. That is why it is tried again and again."
+     },
+     "watch": {
+      "title": "Watch the gauge",
+      "text": "Let the pump run and look at the pressure of the fire water.",
+      "why": "The pressure stands a little above the usual reading, although nobody takes water. So the pump really pushes."
+     },
+     "stop": {
+      "title": "Stop it by hand",
+      "text": "Stop the pump at its panel.",
+      "why": "In a fire nobody wants a pump that switches itself off. So only a person stops it, right here."
+     },
+     "ready": {
+      "title": "Leave it ready",
+      "text": "Look once more at the pressure of the ring.",
+      "why": "The small pumps keep the ring full. If the pressure falls now, the fire pump starts by itself."
+     }
+    }
+   },
+   "leak": {
+    "title": "One detector sees gas",
+    "intro": "The oil pumps work as usual. Watch the detectors: something is about to happen, and this time the wind keeps the gas away from two of them.",
+    "outro": "One detector and one pressure gauge told the same story. You believed them, warned the people and took the pressure away.",
+    "steps": {
+     "look": {
+      "title": "Quiet the buzzer and look",
+      "text": "Wait for the buzzer. Then quiet it and see which detector it is.",
+      "why": "Quieting the buzzer solves nothing, but now you can think and talk. The lamp stays on so that nobody forgets it."
+     },
+     "compare": {
+      "title": "Ask a second witness",
+      "text": "Only one detector sees gas. Compare it with the pressure in the oil pipes.",
+      "why": "The pressure is lower than usual, so oil is really escaping. The wind just carries the gas past the other two."
+     },
+     "people": {
+      "title": "People first",
+      "text": "Sound the general alarm.",
+      "why": "The platform does it by itself only when two detectors agree. You know enough already, and a leak can catch fire at any moment."
+     },
+     "stop": {
+      "title": "Stop the oil pumps",
+      "text": "Press the stop button of the oil pumps.",
+      "why": "The valves around the pumps shut, and the wells can no longer push new oil to the leak."
+     },
+     "relief": {
+      "title": "Take the pressure away",
+      "text": "Open the relief to the flare and wait until the pressure is gone.",
+      "why": "Shut valves are never perfectly tight. Without pressure in the pipes, nothing comes out of the leak."
+     },
+     "gone": {
+      "title": "Let the gas drift away",
+      "text": "Wait until the detectors are quiet.",
+      "why": "As nothing feeds the cloud any more, the wind takes it away. Only now can somebody go there."
+     },
+     "clear": {
+      "title": "All clear",
+      "text": "End the alarm and reset the panel.",
+      "why": "The pumps stay stopped until the leak has been found and repaired. The panel is ready for the next alarm."
+     }
+    }
+   },
+   "fire": {
+    "title": "The fire pump does not start",
+    "intro": "Oil is burning at the first oil pump. Alarm, shutdown and water valve have worked by themselves. But look closely: something is missing.",
+    "outro": "You checked what should have happened by itself, and did by hand what was missing.",
+    "steps": {
+     "look": {
+      "title": "Check what has happened",
+      "text": "Quiet the buzzer. Then compare the lamps with the pressure of the fire water.",
+      "why": "The valve is open, but there is hardly any pressure in the ring. So the nozzles only drip."
+     },
+     "pump": {
+      "title": "Start the pump by hand",
+      "text": "Start the fire pump at its own panel.",
+      "why": "The pump stands on the other side of the fire wall. That is why somebody can still reach it."
+     },
+     "relief": {
+      "title": "Take away what feeds the fire",
+      "text": "Open the relief to the flare and wait until the pressure is gone.",
+      "why": "Water holds the fire down and cools the machines, but as long as oil comes, it goes on burning."
+     },
+     "out": {
+      "title": "Let the water work",
+      "text": "Wait until no flames are seen and the machines have cooled down.",
+      "why": "Hot steel could light the oil again. So the water goes on for a while after the last flame."
+     },
+     "water": {
+      "title": "Shut the water",
+      "text": "Shut the water valve.",
+      "why": "The ring fills up again and is ready, should the fire come back."
+     },
+     "rest": {
+      "title": "Stop the pump",
+      "text": "Stop the fire pump at its panel.",
+      "why": "Now the small pumps are enough to keep the ring full."
+     },
+     "clear": {
+      "title": "All clear",
+      "text": "End the alarm and reset the panel.",
+      "why": "The next task is for the mechanics: why did the pump not start by itself?"
+     }
+    }
+   },
+   "practice": {
+    "title": "Watch over the platform",
+    "intro": "The oil pumps work. Every now and then something goes wrong, and each time it is something else. Bring everything back to rest, and the pumps start again.",
+    "outro": "You have seen everything that was on the list."
+   },
+   "watch": {
+    "title": "Something is wrong",
+    "intro": "You take over the watch, and the buzzer is already sounding. Find out what is going on and make the platform safe.",
+    "outro": "You compared the signs with each other and brought the platform to rest.",
+    "question": "What is the matter here?",
+    "task": "Compare the detectors, the oil pressure and the fire water. Name the cause before you act: the first answer counts.",
+    "after": "Now do what is still missing. If there is a leak, nobody may be left there, and no pressure and no fire may remain. Then hand in your work."
+   }
+  },
+  "discover": {
+   "warns": "What does the platform do when only one detector sees gas?",
+   "confirms": "What happens when a second detector sees it too?",
+   "relieved": "How does the last pressure leave the shut pipes?",
+   "gasGone": "When do the gas detectors get quiet again?",
+   "waterItself": "What opens the water valve when nobody is there?",
+   "pumpItself": "What tells the fire pump to start?",
+   "cools": "What does the water do for the machine beside the fire?",
+   "burnsOut": "When does the fire really end?"
+  },
+  "help": {
+   "quiet": "Quiet the buzzer.",
+   "sirenOn": "Sound the general alarm.",
+   "sirenOff": "The danger is over. End the general alarm.",
+   "stopPlant": "Stop the oil pumps.",
+   "openVent": "Open the relief to the flare.",
+   "openWater": "Open the water valve.",
+   "shutWater": "Shut the water valve.",
+   "startPump": "Start the fire pump at its panel.",
+   "stopPump": "Stop the fire pump at its panel.",
+   "reset": "Reset the alarm panel.",
+   "watchHeads": "Nothing has happened yet. Keep an eye on the detectors.",
+   "pressureFalls": "The relief is open. Wait until the pressure is gone.",
+   "gasLeaves": "Wait until the wind has carried the gas away.",
+   "pumpSpeeds": "The fire pump is starting. Wait until it runs at full speed.",
+   "pumpSlows": "The fire pump is slowing down. Wait a moment.",
+   "ringFills": "Wait until the pressure in the ring is back.",
+   "fireDies": "The water is working. Wait until the fire is out and the machines are cool."
+  },
+  "reject": {
+   "nothingRings": "No buzzer is sounding.",
+   "stillDanger": "There is still danger on the deck. The alarm goes on until it is over.",
+   "plantRuns": "The oil pumps are still working. Stop them first, otherwise the wells push new oil after it.",
+   "stillBurns": "It is still burning. The water stays on until the last flame is out.",
+   "waterFlows": "The nozzles still take water. Shut the water valve first, then stop the pump.",
+   "nothingKept": "There is no alarm on the panel.",
+   "stillAlarmed": "A detector still sees something. The panel can only be reset when all of them are quiet.",
+   "sirenFirst": "The sirens are still sounding. End the general alarm first."
+  },
+  "wrong": {
+   "needlessStop": "The pressure is as usual, and at most one detector says something. Compare first: a stop costs the whole platform its oil.",
+   "waterWithoutFire": "Nothing is burning. Now everything gets wet for nothing, and the ring loses its pressure.",
+   "ventTooEarly": "The relief shuts before the danger is over. What is left in the pipes comes out of the leak again."
+  },
+  "effects": {
+   "worksAgain": "The place has been repaired and checked. The oil pumps work again.",
+   "confirms": "Two detectors see gas. By themselves the sirens sound, the oil pumps stop and the valves shut.",
+   "fireSeen": "The flame detectors see a fire. The alarm sounds and the oil pumps are stopped.",
+   "warns": "One detector sees gas. A buzzer sounds here, nothing else happens by itself.",
+   "starts": "The oil on the deck is on fire.",
+   "quiets": "The buzzer is quiet. The lamp stays on.",
+   "resets": "The panel has forgotten the alarm and is ready for the next one.",
+   "sirenOn": "The sirens sound on all decks. People leave their work and go to the muster area.",
+   "sirenOff": "The sirens are quiet. The danger is over.",
+   "plantStops": "The oil pumps stop, and the valves around them shut.",
+   "ventOpens": "The relief opens. Oil and gas go to the flare.",
+   "ventShuts": "The relief is shut.",
+   "relieved": "The pressure in the pipes is gone. Nothing is pushed out of the leak any more.",
+   "waterItself": "The water valve has opened by itself.",
+   "waterOpens": "The water valve is open. Water runs from the ring into the nozzles.",
+   "waterShuts": "The water valve is shut. The nozzles run dry.",
+   "ringSags": "The pressure in the red ring is falling.",
+   "pumpItself": "The fire pump has noticed the falling pressure and starts by itself.",
+   "pumpStarts": "The diesel engine of the fire pump starts.",
+   "pumpStops": "The fire pump is stopped and runs down.",
+   "ringHolds": "The fire pump holds the pressure. The nozzles spray at full strength.",
+   "heats": "The machine beside the fire is getting dangerously hot.",
+   "cools": "The water cools the machine beside the fire.",
+   "burnsOut": "The fire is out. There is nothing left to burn.",
+   "gasGone": "The gas has drifted away. All gas detectors are quiet."
+  },
+  "faults": {
+   "leak": {
+    "name": "Oil leaks at a pump",
+    "explain": "Only one detector sees gas, but the pressure in the oil pipes is lower than usual. Both together mean a leak."
+   },
+   "dirt": {
+    "name": "One detector is deceived",
+    "explain": "Its reading stands still, the other two see nothing, and the oil pressure is as usual. So there is no leak, and the detector has to be cleaned."
+   },
+   "pump": {
+    "name": "The fire pump did not start",
+    "explain": "It is burning and the water valve is open, but the pressure of the fire water is low and the pump stands."
+   },
+   "water": {
+    "name": "The water valve did not open",
+    "explain": "It is burning, but the pressure of the fire water is as usual. So nobody takes water, and the valve is still shut."
+   }
+  },
+  "criteria": {
+   "safe": {
+    "name": "The platform is safe at the end",
+    "why": "With a leak or a fire: pumps stopped, pressure gone, no flames. If only a detector was deceived, the oil pumps go on working."
+   },
+   "people": {
+    "name": "People were warned",
+    "why": "When there is real danger, the general alarm comes first. Machines can wait, people cannot."
+   }
+  }
  }
 }

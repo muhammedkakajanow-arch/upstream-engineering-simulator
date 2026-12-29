@@ -61,7 +61,8 @@
   "liftText": "Work the platform crane yourself: sling the load, lift it, set it down",
   "placeText": "Bring the rig beside the platform, stand it on its legs and move the derrick over a slot",
   "separatorText": "Take a well into the separator, hold pressure and levels, and measure what it gives",
-  "exportText": "Fill and start a pump, let it take over from the other one, and check the oil meters"
+  "exportText": "Fill and start a pump, let it take over from the other one, and check the oil meters",
+  "safetyText": "Find a leak or a fire by the detectors, stop the plant and put water on it"
  },
  "brief": {
   "kicker": "Guided lesson · Driller · about 2 minutes",
@@ -298,7 +299,8 @@
    "manifold": "The three lines from above with the numbers of their valves: green is open, red is shut. Tap to change the size.",
    "separator": "The separator cut lengthwise: water, oil and gas, the three valves and the pressure. Tap to change the size.",
    "pumps": "Both pumps cut open with their valves, and the two meters behind them. Tap to change the size.",
-   "power": "The lines from the two generators over the busbar to the pumps, the top drive and the lights, with the needle for joining. Tap to change the size."
+   "power": "The lines from the two generators over the busbar to the pumps, the top drive and the lights, with the needle for joining. Tap to change the size.",
+   "safety": "The detectors, the oil pump with its pipes, the nozzles, the ring of fire water and the fire pump in one drawing. Tap to change the size."
   },
   "how": "How do you want to work?",
   "onScreen": "With buttons on the screen",

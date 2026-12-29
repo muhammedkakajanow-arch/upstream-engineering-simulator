@@ -1,9 +1,9 @@
 // Browser check of what can be done in the offshore environment (ROADMAP 1g.2 onwards).
 //   npm run build && node tools/check_offshore.cjs [phone|desktop] [shots-dir]
 // The parts can run side by side: PART=dive, PART=back, PART=walk, PART=platform, PART=vessel, PART=bridge, PART=places,
-// PART=search, PART=learn, PART=tours, PART=games, PART=lift, PART=place, PART=separator, PART=export, PART=repair, PART=low, PART=medium, PART=high (default: all).
+// PART=search, PART=learn, PART=tours, PART=games, PART=lift, PART=place, PART=separator, PART=export, PART=safety, PART=repair, PART=low, PART=medium, PART=high (default: all).
 const { start, ok, parts: chosen, failed } = require('./check_kit.cjs');
-const parts = chosen('dive,back,walk,platform,vessel,bridge,places,search,learn,tours,games,lift,place,separator,export,repair,low,medium,high');
+const parts = chosen('dive,back,walk,platform,vessel,bridge,places,search,learn,tours,games,lift,place,separator,export,safety,repair,low,medium,high');
 
 (async () => {
   const { open, close } = await start();
@@ -335,7 +335,7 @@ const parts = chosen('dive,back,walk,platform,vessel,bridge,places,search,learn,
     await t.ready('offshore');
     if (lesson === 'learn') {
     v = await t.state();
-    ok('the start page offers lessons, practice and the self-check', v.starts.join() === 'explore,sea-tour,sea-mud,oil-path,geology,bit,place,lift,separator,export,game,quiz,report' && v.wide <= 0, v);
+    ok('the start page offers lessons, practice and the self-check', v.starts.join() === 'explore,sea-tour,sea-mud,oil-path,geology,bit,place,lift,separator,export,safety,game,quiz,report' && v.wide <= 0, v);
     await t.shot('learn-home');
     await t.p.click('[data-start="oil-path"]');
     await t.p.waitForTimeout(600);
@@ -664,6 +664,63 @@ const parts = chosen('dive,back,walk,platform,vessel,bridge,places,search,learn,
     await t.p.waitForTimeout(600);
     ok('and the card of the metering offers the exercise', await ev(() => /Operate/.test(document.getElementById('sheet').innerText)), await T());
     ok('no errors in the exercise at the pumps', errorsOf().length === 0, errorsOf());
+    await t.end();
+  }
+  if (parts.includes('safety')) { // detectors, alarm, shutdown and fire water (1h.7f)
+    t = await open({}, { 'use.environment': 'offshore', 'use.lang': 'ru' });
+    await t.ready('offshore');
+    const ev = (f, a) => t.p.evaluate(f, a), { T, follow, begin, fits } = exercise(t, 'safety');
+    /** What of the fire is in the picture. */
+    const shown = () => ev(() => { const o = {}; window.__USE_APP.scene.root.traverse((x) => { if (['pool-fire', 'spray', 'wall-screens'].includes(x.name)) { let v = true; for (let q = x; q; q = q.parent) v = v && q.visible; o[x.name] = v; } }); return o; });
+    ok('the start page offers alarm and fire water', await ev(() => document.querySelector('[data-start="safety"]').getClientRects().length > 0), await t.state());
+    await t.p.click('[data-start="safety"]');
+    await t.p.waitForTimeout(400);
+    ok('its six lessons are listed', await ev(() => document.querySelectorAll('#sheet [data-lesson]').length) === 6, await T());
+    await begin('works', 2);
+    let v = await T();
+    ok('the first begins on the platform, with the drawing', v.running && v.ops === 'safety' && v.station === 'platform' && v.side === 1, v);
+    const steps = [], fire = [];
+    for (let k = 0; k < 7; k++) {
+      steps.push(await ev(() => { const x = window.__USE_APP.explore, v = x.training.view; for (let i = 0; i < 1500 && x.training.training.demo; i++) x.tick(0.1); return [v.step.id, x.training.training.demo === null]; }));
+      await t.p.waitForTimeout(900);
+      fire.push((await shown())['pool-fire']);
+      if (steps[k][0] === 'flames') await t.shot('safe-flames');
+      await ev(() => document.querySelector('#sheetActions .act.main').click());
+    }
+    ok('seven steps are shown to the end', steps.length === 7 && steps.every((x) => x[1]) && (await T()).phase === 'done', [steps, await T()]);
+    ok('the fire is there when the flames are seen and gone at the end', fire[0] === false && fire[4] === true && fire[6] === false, fire);
+    await begin('leak', 3);
+    let f = await fits();
+    ok('every button fits', f.n >= 7 && f.cut.length === 0 && f.wide <= 0, f);
+    let end = await follow('stop');
+    await t.p.waitForTimeout(1200);
+    ok('people are warned before the machines are stopped, without a mistake', end[1] === 3 && end[2] === 0, end);
+    await ev(() => window.__USE_APP.i18n.setLang('en'));
+    await t.p.waitForTimeout(500);
+    v = await T(); f = await fits();
+    ok('the language changes in the middle, and the English buttons fit too', v.step === 'stop' && !/[а-яё]/i.test(v.text) && f.cut.length === 0 && f.wide <= 0, [v, f]);
+    end = await follow('-');
+    ok('it ends well and is remembered', end[0] === 'done' && end[2] === 0 && await ev(() => window.__USE_APP.explore.training.progress.get('safety', 'leak')), end);
+    await begin('test', 2); end = await follow('-'); ok('the fire pump can be tried out by following the help', end[0] === 'done' && end[2] === 0, end);
+    await begin('fire', 4);
+    await t.p.waitForTimeout(900);
+    v = await shown();
+    ok('oil burns, water falls', v['pool-fire'] === true && v.spray === true, v);
+    await t.shot('safe-fire');
+    ok('the first oil pump of the picture has stopped as well', await ev(() => window.__USE_APP.explore.training.view.machine.plantOn === false), await T());
+    end = await follow('-');
+    ok('and the fire can be put out by following the help', end[0] === 'done' && end[2] === 0, end);
+    await begin('watch', 5);
+    ok('the assessment asks for the cause and gives no help', await ev(() => { const v = window.__USE_APP.explore.training.view; return v.help === null && document.querySelectorAll('#sheet .opts .opt').length >= 3; }), await T());
+    await ev(() => window.__USE_APP.explore.training.leave());
+    await t.p.waitForTimeout(900);
+    v = await T(); f = await shown();
+    ok('leaving takes the drawing, the fire and the water away', !v.ops && !v.running && v.side === 0 && !f['pool-fire'] && !f.spray, [v, f]);
+    ok('the screens of the control room stay', f['wall-screens'] === true, f);
+    await ev(() => window.__USE_APP.explore.openItem('hs-pf-fire-pump', { speak: false }));
+    await t.p.waitForTimeout(600);
+    ok('and the card of the fire pump offers the exercise', await ev(() => /Operate/.test(document.getElementById('sheet').innerText)), await T());
+    ok('no errors in the exercise on alarm and fire water', errorsOf().length === 0, errorsOf());
     await t.end();
   }
   if (parts.includes('place')) { // putting the rig in place (1h.3b)

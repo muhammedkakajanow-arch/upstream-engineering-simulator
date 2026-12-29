@@ -60,6 +60,12 @@ textbook knowledge without an extract; "picture" means it is visible in the refe
 | O35 | Too little liquid at the inlet, for instance through a clogged strainer, makes a pump cavitate and rattle; a worn bearing shows as noise, shaking and heat | extract | Blackmer, Centrifugal pump troubleshooting guide [57]; Pumps & Systems, Pump troubleshooting [58]; Michael Smith Engineers [59] |
 | O36 | A check valve behind each pump keeps the liquid from flowing back through a pump that stands still and from turning it backwards | extract | KSB, Check valve [60]; POWER, Circulating water flow reversal [61]; Pump Industry, Check valve applications [62] |
 | O37 | Oil that leaves a platform goes through export pumps and is measured before it is handed over; meters are checked against a second device | extract | Rigzone, Crude oil transfer from offshore facilities [63]; OGA, Metering guidelines [64]; Offshore, Guidelines for offshore metering [65] |
+| O38 | One gas detector gives an alarm; two that agree set off the actions (voting) | extract | Offshore Technology, article on fire and gas detection [66] |
+| O39 | A confirmed detection sets off the general alarm; people go to their muster places, the pressure is let down and the deluge starts | extract | NOPSEMA, report on an inspection of a gas platform [67] |
+| O40 | Deluge water cools equipment near a fire and works against pool fires of oil; against jet fires it does little | extract | HSE, information sheets 1/2010 [68] and 5/2009 [69] |
+| O41 | Shutting valves and letting the pressure down limit what can feed a fire | extract | IChemE symposium series 130, paper 38 [70]; thesis in CORE [71] |
+| O42 | Fire pumps start by themselves when the pressure of the fire water falls; they are stopped by hand and are run regularly to see that they work | extract | Canadian regulations SOR/95-104 [72] and SOR/96-118 [73]; Eaton, controller manual [74]; Metron, controller manual [75]; FPA, Sprinkler pump maintenance [76] |
+| O43 | Control rooms show an overview and the alarms on large screens and on the desks | extract | ABB Review [77]; Norwegian principles for alarm systems, YA-711 [78]; CRIOP [79] |
 
 Sources: [1] https://www.bsee.gov/sites/bsee.gov/files/fact-sheet/bsee/select-glossery.pdf · [2] https://glossary.slb.com/en/terms/j/jackup ·
 [3] https://petrowiki.spe.org/Jackups · [4] https://www.rigzone.com/insights/how-it-works-3/how-do-jackups-work-1145 ·
@@ -94,7 +100,16 @@ Sources: [1] https://www.bsee.gov/sites/bsee.gov/files/fact-sheet/bsee/select-gl
 [61] https://www.powermag.com/how-to-prevent-circulating-water-flow-reversal/ · [62] https://www.pumpindustry.com.au/check-valve-applications ·
 [63] https://www.rigzone.com/insights/operational-questions-8/what-is-the-process-of-crude-oil-transfer-from-offshore-facilities-1072 ·
 [64] https://www.nstauthority.co.uk/media/6235/oga-metering-guidelines-2019_revised_dec-19.pdf ·
-[65] https://www.offshore-mag.com/equipment-engineering/article/16757462/guidelines-for-choosing-installing-maintaining-offshore-metering
+[65] https://www.offshore-mag.com/equipment-engineering/article/16757462/guidelines-for-choosing-installing-maintaining-offshore-metering ·
+[66] https://www.offshore-technology.com/?p=27671 ·
+[67] https://www.nopsema.gov.au/sites/default/files/documents/29.%20A1210469%20-%20Report%20-%20MRIR%20-%20Woodside%20Energy%20Ltd%20-%20North%20Rankin%20Complex%20Facility%20Operations%202025-04_Redacted%20%28A1250267%29.pdf ·
+[68] https://hse.gov.uk/offshore/infosheets/is1-2010.htm · [69] https://hse.gov.uk/offshore/infosheets/is5-2009.htm ·
+[70] https://www.icheme.org/media/25295/major-hazards-onshore-and-offshore-icheme-symposium-series-130-1992-38-dalzell.pdf · [71] https://core.ac.uk/download/288385353.pdf ·
+[72] https://laws.justice.gc.ca/eng/regulations/SOR-95-104/page-6.html · [73] https://laws-lois.justice.gc.ca/eng/regulations/SOR-96-118/page-5.html ·
+[74] https://www.manualslib.com/manual/2384117/Eaton-Fd120.html?page=20 · [75] https://hubbellcdn.com/installationmanuals/METRON_FD4_Manual.pdf ·
+[76] https://www.thefpa.co.uk/advice-and-guidance/advice-and-guidance-articles/sprinkler-pump-maintenance-requirements ·
+[77] https://library.e.abb.com/public/b40421c777e63818c1256ea80046bd8c/45-49%20M856.pdf ·
+[78] https://www.sintef.no/globalassets/project/hfc/documents/ya-711-principles-for-alarm-systems-design.pdf · [79] https://www.sintef.no/globalassets/project/criop/2025.07.04-criop-new.pdf
 
 O27 to O32 were read the same way on 28 Dec 2026: extracts shown by a web search, the pages themselves could not be opened from here.
 
@@ -176,12 +191,22 @@ The search also showed web articles with limits for waves, motion and loads in c
 - Invented: size and shape of pumps, meters and panels, two pumps of which one is enough, the switch that leads the oil through the meters, all shares, times and the points at which the protection acts. No pressure,
   flow, limit or operating procedure of real equipment is shown, and the exercise says so. A real metering station is checked with devices of its own (a prover or a master meter), not by a switch on a panel.
 
+### Alarm and fire water (1h.7f)
+- Supported by a statement of section 2: one detector warns and two are believed (O38), what follows by itself (O39), what the water does (O40), why the pressure is taken away (O41), how the fire pump starts, is
+  stopped and is tried (O42), overview and alarms on the screens (O43).
+- General knowledge without an opened source: a small pump keeps the ring of fire water full; the wind can carry gas past a detector; a dirty detector can show gas where there is none; hot steel can light oil again;
+  the fire pump stands behind a fire wall.
+- Invented: size and shape of the panel, pump, valve and nozzles, three detectors of each kind, the places of everything on the deck, the layout of the screens, all shares, times and the points at which something
+  acts. The exercise shows a pool of burning oil, not a jet fire, and says nothing about fighting one. No emergency plan, limit or operating procedure of a real platform is shown, and the
+  exercise says so. What people do after the alarm (muster, lifeboats) is not part of it yet.
+
 ## 4. Open points for a specialist
+- Review the exercise on alarm and fire water (1h.7f): the order of alarm, shutdown, relief and water, whether an operator may sound the alarm on one detector and a falling pressure, and the five causes in practice.
 - Review the exercise on the export pumps (1h.7d3): order of the change from one pump to the other, the causes in the self-check, and whether two meters behind each other are a fair picture of checking a meter.
 - Review the exercise on the test separator (1h.7d): order of the first start, what the protection closes, and whether the reset of all protections with one button teaches a wrong expectation.
 - Review the vessel beside the platform and the way of the load (1g.5a), above all the side on which a vessel would lie and where a load may pass.
 - Review the texts of the seabed and of the depth reference (1g.7).
-- Confirm the passages in [1] to [65] in the full documents before anything is raised to Class B.
+- Confirm the passages in [1] to [79] in the full documents before anything is raised to Class B.
 - Review the arrangement of the jack-up rig (1g.3), above all the way of the mud from the pits in the hull to the derrick and back.
 - Review the arrangement of the platform decks (1g.4): the order wells, manifold, separators, compressors, and what stands on the side of the quarters.
 - Review the lifting exercise (1g.5b): order of the steps, words, and whether an automatic stop in line with the load teaches a wrong expectation.

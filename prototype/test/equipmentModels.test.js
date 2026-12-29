@@ -93,6 +93,15 @@ const MODELS = {
   pump_post: { tris: 2500, kb: 115, draws: 12, floor: 0, areas: [farArea(/^far_pump_post_1$/)], joins: [], moves: ['heat', 'shake', 'lamp_run', 'lamp_warn', 'lamp_trip', 'start', 'stop'], anchors: ['heat', 'shake', 'start', 'stop', 'lamps'] },
   meter_skid: { tris: 16500, kb: 620, draws: 19, floor: 0, areas: [[-14.56, -5.04, -13.1, -10.65]], joins: [], moves: ['first_in', 'first_out', 'second_in', 'second_out', 'cross', 'read1', 'read2'], anchors: ['first_in', 'second_in', 'cross', 'read1', 'read2', 'meters'] },
   meter_panel: { tris: 2700, kb: 125, draws: 12, floor: 0, areas: [[-10.05, -9.15, -10.76, -10.2]], joins: [], middle: ['selector'], moves: ['meter1', 'meter2', 'line', 'lamp_first', 'lamp_second', 'lamp_differ', 'selector'], anchors: ['meter1', 'meter2', 'line', 'selector', 'lamps'] },
+  // alarm and fire water (1h.7f): panel on the wall of the control room, panel at the skid of the fire pump, the pump, the pipes with nozzles, valve, detectors and siren
+  safety_panel: {
+    tris: 4800, kb: 225, draws: 45, floor: 8.02, areas: [[6.9, 7.2, -11.2, -9.7]], joins: [], middle: ['vent', 'water'],
+    moves: ['pressure', 'ring', 'heat', 'quiet', 'siren', 'stop', 'reset', 'vent', 'water', ...['gas1', 'gas2', 'gas3', 'flame1', 'flame2', 'flame3', 'pump', 'buzzer', 'siren', 'stop', 'vent', 'water', 'reset'].map((n) => 'lamp_' + n)],
+    anchors: ['lamps', 'flames', 'pressure', 'ring', 'heat', 'quiet', 'siren', 'stop', 'vent', 'water', 'reset'],
+  },
+  fire_pump_panel: { tris: 2100, kb: 95, draws: 15, floor: 0, areas: [[9.1, 9.8, 3.2, 3.9]], joins: [], moves: ['ring', 'lamp_run', 'lamp_call', 'start', 'stop'], anchors: ['ring', 'start', 'stop', 'lamps'] },
+  fire_pump: { tris: 12000, kb: 450, draws: 14, floor: 0, areas: [farArea(/^far_fire_pump$/)], joins: [], moves: ['shaft', 'press'], anchors: ['pump', 'engine', 'coupling', 'batteries', 'press'] },
+  deluge: { tris: 11500, kb: 460, draws: 16, floor: 0, areas: [farArea(/^far_deluge$/)], joins: [], moves: ['valve', 'press', 'lamp_gas1', 'lamp_gas2', 'lamp_gas3', 'lamp_flame1', 'lamp_flame2', 'lamp_flame3', 'lamp_beacon'], anchors: ['gas', 'flame', 'siren', 'nozzles', 'valve', 'press'] },
   // a generator in its container, three times; the cabinets in the switch house (1h.7e)
   genset: {
     tris: 21500, kb: 830, draws: 23, floor: 0, areas: [[-35.1, -22.9, 0.18, 2.62]], joins: [[-35.12, 0.45, 1.85]], gap: 0.45,
@@ -108,7 +117,7 @@ const MODELS = {
   drill_floor: { tris: 36000, kb: 1320, draws: 28, floor: 7, areas: [[-3.4, 4.3, -6.35, 5.35]], joins: [], moves: ['rn_travel', 'rn_head', 'rn_torque', 'rn_roller1', 'rn_roller2', 'rn_roller3', 'rn_roller4', 'rn_needle1', 'rn_needle2', 'rn_needle3', 'slip1', 'slip2', 'slip3'], anchors: ['roughneck', 'roughneck_head', 'power_slips', 'slips', 'winch', 'subs'] },
 };
 const NAMES = Object.keys(MODELS);
-const SMALL = ['pump_control', 'crane_unit', 'driller_desk', 'pipe_panel', 'cone_panel', 'bowl_panel', 'pit_panel', 'shaker_panel', 'choke_panel', 'separator_panel', 'pump_post', 'meter_panel'], TWINLESS = ['drill_floor', 'pump_control', 'crane_station', 'driller_desk', 'pipe_panel', 'cone_panel', 'bowl_panel', 'pit_panel', 'shaker_panel', 'choke_panel'], ON_STAGE = ['bop_cut', 'crane_unit']; // boxes one stands close to; without a simple version; not in a place of their own
+const SMALL = ['pump_control', 'crane_unit', 'driller_desk', 'pipe_panel', 'cone_panel', 'bowl_panel', 'pit_panel', 'shaker_panel', 'choke_panel', 'separator_panel', 'pump_post', 'meter_panel', 'safety_panel', 'fire_pump_panel'], TWINLESS = ['drill_floor', 'pump_control', 'crane_station', 'driller_desk', 'pipe_panel', 'cone_panel', 'bowl_panel', 'pit_panel', 'shaker_panel', 'choke_panel', 'safety_panel', 'fire_pump_panel'], ON_STAGE = ['bop_cut', 'crane_unit']; // boxes one stands close to; without a simple version; not in a place of their own
 const RIG_MATERIALS = [...readFileSync(fileURLToPath(new URL('../tools/blender/build_rig.py', import.meta.url)), 'utf8').matchAll(/^ {4}'([A-Z]\w+)': \(0x/gm)].map((m) => m[1]);
 const KEYS = ['schema', 'class', 'model', 'file', 'units', 'bounds', 'places', 'moves', 'groups', 'anchors', 'view'];
 const point = (p) => Array.isArray(p) && p.length === 3 && p.every(Number.isFinite);

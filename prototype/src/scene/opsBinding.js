@@ -15,6 +15,8 @@ export const CRANE_PARTS = ['house', 'boom', 'winch', 'hook', 'slings', 'load', 
 export const SEPARATOR_PARTS = ['vessel', 'inlet', 'well', 'choke', 'weir', 'gas_space', 'gas_valve', 'oil_valve', 'water_valve', 'glass', 'oil_glass', 'gauge', 'meters', 'panel', 'stop', 'relief'];
 /** What the exercise on the export pumps can show. */
 export const EXPORT_PARTS = ['suction', 'strainer', 'in_gauge', 'casing', 'vent', 'motor', 'out_gauge', 'heat_gauge', 'shake_gauge', 'back', 'check', 'outlet', 'line_gauge', 'meters', 'selector'];
+/** What the exercise on alarm and fire water can show. */
+export const SAFETY_PARTS = ['gas_heads', 'flame_heads', 'panel', 'siren', 'stop', 'vent', 'line_gauge', 'ring_gauge', 'nozzles', 'water_valve', 'pump', 'pump_panel', 'screens'];
 /** Parts of the jack-up rig on its way over the well. */
 export const JACKUP_PARTS = ['hull', 'legs', 'feet', 'jacks', 'tanks', 'gap', 'cantilever', 'floor', 'slot', 'string'];
 
@@ -144,6 +146,12 @@ export const OPS_VIEWS = {
   export: {
     models: [], station: 'platform', whole: true, side: 'pumps', sideTop: true, view: { live: true }, hud: ['meterA', 'line'],
     parts: Object.fromEntries(EXPORT_PARTS.map((p) => [p, 'export:' + p])),
+  },
+  // offshore (1h.7f): the panel in the control room, the leak at the oil pumps, the fire pump; src/scene/offshore/safetyLesson.js.
+  // side: all of it in one drawing (src/ui/safetySide.js)
+  safety: {
+    models: [], station: 'platform', whole: true, side: 'safety', sideTop: true, view: { live: true }, hud: ['alarm', 'ring'],
+    parts: Object.fromEntries(SAFETY_PARTS.map((p) => [p, 'safety:' + p])),
   },
   // offshore (1h.3b): the whole rig moves; src/scene/offshore/jackupLesson.js. side: a drawing of the rig from the side
   // shows what the sea hides (src/ui/jackupSide.js).

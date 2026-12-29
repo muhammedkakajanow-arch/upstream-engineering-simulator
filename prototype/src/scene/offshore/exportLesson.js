@@ -41,6 +41,15 @@ export function createExportLesson({ shell, platform }) {
   const reserve = exporting.scene(machine.view({ ...machine.initial, B: EMPTY }));
   const world = ([x, y, z], n = 0) => [x + PLATFORM_AT[0], y + PLATFORM_AT[1], z + PLATFORM_AT[2] + STEP * n];
   group.name = 'export-flow';
+  /** As long as another lesson says so, the first pump works only so much (0..1): it slows down when the platform is stopped (./safetyLesson.js). */
+  let lent = null;
+  const partly = (k) => {
+    const moves = { ...rest.moves }, effects = { ...rest.effects, sent: rest.effects.sent * k };
+    for (const n of ['checkA', 'inA', 'pressA', 'meterA', 'meterB', 'line']) moves[n] *= k;
+    for (const n of ['speedA', 'flowA', 'backA']) effects[n] *= k;
+    if (k < 0.5) moves.lamp_runA = 0;
+    return { moves, effects };
+  };
   let state = null, running = null, body = null, pump = 1, before = null;
   const turned = [0, 0, 0], stand = {};
   const turnTo = (n, want, most) => (stand[n] = stand[n] === undefined ? want : stand[n] + Math.max(-most, Math.min(most, want - stand[n])));
@@ -83,12 +92,15 @@ export function createExportLesson({ shell, platform }) {
     start(id) { running = id; pump = 1; before = null; equipment.pin([...EACH.flatMap((m) => [m + '#0', m + '#1']), 'meter_skid#0', 'meter_panel#0']); shell.redrawShadows(); },
     follow() {}, before() {},
     stop() { if (!running) return; running = state = before = null; equipment.pin([]); machines(rest, 1); shell.redrawShadows(); },
+    /** What the pumps and the meters show now, for the screens of the control room (./wallScreens.js). */
+    get shows() { return running && state ? state : lent === null ? rest : partly(lent); },
+    lend(share) { lent = share; },
     /** Once a picture, whenever the visitor is on this platform. */
     update(dt) {
       const seen = [...EACH.flatMap((m) => [0, 1, 2].map((i) => m + '#' + i)), 'meter_skid#0', 'meter_panel#0'].some((k) => { const p = equipment.place(k); return p && p.group.visible; });
       group.visible = Boolean(running && body);
       if (!seen) return;
-      const s = running && state ? state : rest;
+      const s = running && state ? state : lent === null ? rest : partly(lent);
       machines(s, dt);
       if (body) for (const { f, amount } of body.rings) f.set(running ? Math.min(1, amount(s)) : 0, dt);
     },

@@ -1,0 +1,34 @@
+{
+ "schema": "use.equipment/1",
+ "class": "C (illustrative)",
+ "model": "Fire pump with its diesel engine",
+ "file": "fire_pump.glb",
+ "units": "m",
+ "bounds": [[7.6, 0.0, 3.628], [12.6, 1.634, 5.44]],
+ "places": [
+  {"offset": [0.0, 0.0, 0.0], "replaces": ["far_fire_pump"], "at": [10.1, 0.82, 4.53]}
+ ],
+ "moves": {
+  "press": {"kind": "needle", "axis": [0.0, 0.0, -1.0], "range": [0.0, -4.7124], "rest": 0.0, "nodes": ["move_press__Paint_Red"]},
+  "shaft": {"kind": "spin", "axis": [1.0, 0.0, 0.0], "range": null, "rest": 0.0, "nodes": ["move_shaft__Paint_White", "move_shaft__Paint_Yellow", "move_shaft__Steel_Bare"]}
+ },
+ "groups": {},
+ "anchors": {
+  "press": [8.72, 1.537, 4.4],
+  "pump": [8.5, 1.05, 4.1],
+  "engine": [11.0, 1.55, 4.4],
+  "coupling": [9.36, 1.12, 4.5],
+  "batteries": [10.78, 0.56, 3.88]
+ },
+ "view": {
+  "az": 3.141592653589793,
+  "el": 0.4,
+  "dist": 5.4,
+  "target": [10.1, 0.9, 4.5]
+ },
+ "flow": {
+  "in": [[8.0, 0.8, 5.0], [8.0, 0.8, 4.6]],
+  "out": [[8.5, 1.2, 4.5], [8.5, 2.6, 4.5], [8.5, 2.6, 2.4], [8.5, 5.6, 2.4]],
+  "shaft": [0.85, 4.5]
+ }
+}

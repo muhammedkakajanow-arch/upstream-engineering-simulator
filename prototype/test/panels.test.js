@@ -29,7 +29,7 @@ seaNav.minZ += PLATFORM_AT[2];
 const files = new Map(), file = (n) => { if (!files.has(n)) files.set(n, { ...readGlb(`equipment/${n}.glb`), info: infoOf(n) }); return files.get(n); };
 const packed = inflateSync(readFileSync(ASSETS + PEOPLE[0])), RIG = createRig(readPeople(packed.buffer.slice(packed.byteOffset, packed.byteOffset + packed.byteLength)).jointsOf('player'));
 
-describe.each(['solids', 'tanks', 'shaker', 'closing', 'manifold', 'separator', 'export', 'power'])('hands on the controls: %s', (id) => {
+describe.each(['solids', 'tanks', 'shaker', 'closing', 'manifold', 'separator', 'export', 'power', 'safety'])('hands on the controls: %s', (id) => {
   const module = moduleById(id), DEF = HANDS[id], sea = module.environment === 'offshore', nav = sea ? seaNav : siteNav, origin = sea ? PLATFORM_AT : [0, 0, 0];
   const people = CREW.filter((c) => c.place && (!sea || c.id.startsWith('pf-'))).map((c) => ({ id: c.id, place: add(c.place, origin) }));
   it('stand where the lesson says', () => { expect(DEF.environment || 'onshore').toBe(module.environment || 'onshore'); });
@@ -125,5 +125,11 @@ describe('a switch with several places', () => {
     expect([can('stop'), can('release')]).toEqual([true, false]);
     act(run, 'stop');
     expect([can('stop'), can('release')]).toEqual([false, true]);
+  });
+});
+
+describe('buttons without a second place', () => {
+  it('have something in the machine that says whether they do anything now', () => { // otherwise no button for the hand is ever offered (actionOf in src/hands/points.js)
+    for (const [id, def] of Object.entries(HANDS)) for (const p of def.points) { const c = p.control && moduleById(id).controls.find((x) => x.id === p.control); if (c && c.kind === 'button') expect(c.field, `${id} ${c.id}`).toBeTruthy(); }
   });
 });

@@ -19,6 +19,7 @@ import { joinFarParts } from '../farParts.js';
 import { PLATFORM_AT, PLATFORM_AREA } from './layout.js';
 
 const [AX, , AZ] = PLATFORM_AT;
+const FLARE = 6.5; // m, the flame of a quiet day
 const toWorld = ([x, y, z]) => [x + AX, y, z + AZ];
 /** The flame at the end of the flare boom: one quad that turns to the camera around the axis of the flame. */
 function createFlame(at, size) {
@@ -63,7 +64,7 @@ export function createPlatform(shell, { files, kits, bridge = false, carrying = 
   surface.add(group);
   dry.add(near); // what only counts when one is there
   const text = (buf) => JSON.parse(new TextDecoder().decode(buf));
-  let layout = null, nav = null, crew = null, traffic = null, equipment = null, cranes = null, sock = null, smoke = null, glow = null, beams = null, flame = null, lamps = [], here = false, under = false, close = false, built = false, ready = false, kitScene = null, doorways = null, company = null;
+  let layout = null, nav = null, crew = null, traffic = null, equipment = null, cranes = null, sock = null, smoke = null, glow = null, beams = null, flame = null, blaze = 0, lamps = [], here = false, under = false, close = false, built = false, ready = false, kitScene = null, doorways = null, company = null;
 
   // the control unit of the crane and the radio, in a cabinet at the rail (1h.4)
   const carry = carrying && carrying({ files, parent: dry, prepare: prepareEquipment, compile, origin: PLATFORM_AT, carries: 'crane', onShown: () => shell.redrawShadows(), onLoaded: ([x, y, z], [hx, h, hz]) => traffic.bodies.put('crane_station', { kind: 'thing', x, y, z, hx, hz, h, yaw: 0 }) });
@@ -130,7 +131,7 @@ export function createPlatform(shell, { files, kits, bridge = false, carrying = 
     sock = createWindsock(layout.windsock);
     near.add(crew.group, sock.mesh);
     if (tier.puffs > 0) { smoke = createSmoke(layout.smoke.map((p, i) => ({ pos: toWorld(p), size: 0.8, rise: 1.1 + i * 0.15 })), tier.puffs); near.add(smoke.mesh); }
-    flame = createFlame(layout.flare, 6.5);
+    flame = createFlame(layout.flare, FLARE);
     dry.add(flame.mesh);
     group.traverse((o) => { if (o.isMesh && o.material.isMeshStandardMaterial) applyWorldFx(o.material); });
     makeLamps();
@@ -174,6 +175,8 @@ export function createPlatform(shell, { files, kits, bridge = false, carrying = 
     /** The figures themselves: a lesson lets some of them walk. */
     get figures() { return crew ? crew.people : []; },
     get cranes() { return cranes; }, get craneList() { return layout.cranes; },
+    /** How much more than usual goes to the flare, 0..1. */
+    set blaze(share) { blaze = share; },
     /** The cranes stand still until something else moves them. */
     rest(clock) { if (built && !under) restCranes(cranes, layout.cranes, clock); },
     /** What the learner takes and carries: see ../carryBinding.js. */
@@ -196,6 +199,7 @@ export function createPlatform(shell, { files, kits, bridge = false, carrying = 
     after(dt, clock) {
       if (!built || under) return;
       glow.uniforms.time.value = flame.uniforms.time.value = clock;
+      flame.uniforms.size.value += (FLARE * (1 + blaze) - flame.uniforms.size.value) * Math.min(1, dt * 1.5);
       if (!here && !close) return;
       const walker = director.mode === 'walk' ? director.walker : null, act = carry && here ? carry.act : null, me = here ? ownFigure(walker, { third: director.third, act, at: PLATFORM_AT }) : null; // one's own body is seen while the hands work
       traffic.refresh(); // a lesson may lead some of them

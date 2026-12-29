@@ -104,6 +104,8 @@ export function createSeparatorLesson({ shell, platform }) {
 
   return {
     get running() { return running; },
+    /** What the panel shows, for the screens of the control room (./wallScreens.js). */
+    get shows() { return running && state ? state : rest; },
     /** Asks for the two models, also where the picture does without close-ups. */
     async load() { for (const id of MODELS) await equipment.load(id); if (!body) { build(); await shell.compile(group); } },
     set(s) { state = s; },
