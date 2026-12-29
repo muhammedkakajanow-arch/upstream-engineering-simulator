@@ -121,7 +121,7 @@ const COMPRESSOR = [
   { id: 'pump', how: 'knob', deep: 0.024, side: 0, control: 'pump', named: true }, { id: 'start', how: 'press', deep: 0.017, side: 0, cmd: 'start', named: true }, { id: 'stop', how: 'press', deep: 0.034, side: 0, cmd: 'stop', named: true },
   { id: 'inlet', how: 'knob', deep: 0.024, side: 0, control: 'inlet', named: true }, { id: 'back', how: 'knob', deep: 0.024, side: 1, control: 'back' }, { id: 'outlet', how: 'knob', deep: 0.024, side: 1, control: 'outlet', named: true },
   { id: 'fan', how: 'knob', deep: 0.024, side: 1, control: 'fan', named: true }, { id: 'ack', how: 'press', deep: 0.017, side: 1, control: 'ack', named: true }, { id: 'reset', how: 'press', deep: 0.017, side: 1, control: 'reset', named: true },
-  { id: 'drain', model: 'compressor', how: 'lever', tip: [0.125, 0, -0.021], bar: [1, 0, 0], side: 1, control: 'drain', named: true, place: 1 },
+  { id: 'drain', model: 'compressor', how: 'lever', tip: [-0.125, 0, -0.021], bar: [1, 0, 0], side: 1, control: 'drain', named: true, place: 1 },
 ].map((p) => ({ model: 'compressor_panel', move: p.id, ...p }));
 /** The switch house (1h.7e): the cabinet of each generator, between them the needle; then lights and drives, the switch of the top drive two steps further on.
  *  The knobs stand on upright doors, so the hand comes from the front and turns with them. */

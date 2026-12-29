@@ -1,7 +1,7 @@
 {
  "platform": {
   "place": "platform",
-  "digest": "6614a0c5eac3c7ee6e30ec1b1e9c3b915c6dd954670aac164a83c3a38a8ac44c",
+  "digest": "b5f39775dfa51de28f48e30393524bba5d16e6455f177afc6c3fdb96dc3de37a",
   "box": [
    -31.8,
    -4.2,
@@ -15,7 +15,7 @@
  },
  "jackup": {
   "place": "jackup",
-  "digest": "1bf46a4a66f2bc41f2f380b625d245cb7edf229e4c7e3f921ea88ae98133d3ef",
+  "digest": "84abca322d7e15d4946d3260b3c59885c5393f151f7da0dad00236e7bd2112a4",
   "box": [
    -17.4,
    -11.4,

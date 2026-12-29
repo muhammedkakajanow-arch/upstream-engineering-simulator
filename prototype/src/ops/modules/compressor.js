@@ -112,7 +112,7 @@ function view(s) {
     pump: s.pump === 1, oil: share(s.oil), oiled: s.oil >= P.oil, inletOpen: s.inlet === 1, inAt: round(s.inAt, 3), outletOpen: s.outlet === 1, outAt: round(s.outAt, 3), back: s.back, backAt: round(s.backAt / 3, 3),
     run: s.run === 1, speed: round(s.speed, 3), stands: s.speed < 0.02, full: s.speed === 1, fan: s.fan === 1, fanA: round(s.fanA, 2), fanB: round(s.fanB, 2), drainOpen: s.drain === 1, drainAt: round(s.drainAt, 2), auto: s.auto === 1,
     flow: share(s.flow), through: round(s.through, 3), sent: share(s.sent), flared: share(Math.max(0, s.supply - s.sent)), round: round(s.round, 3), in: share(s.in), out: share(s.out), gas: share(s.gas), heat: share(s.heat), shake: share(s.shake), level: share(s.level),
-    swings: s.surge === 1, bangs: s.bangs, blows: s.blow === 1, trip: s.trip, trips: s.trips, first: s.first, firstWord: s.first || 'none', lamps: { ...s.lamp }, fresh: TILES.filter((k) => s.lamp[k] === 1).length, lit: TILES.filter((k) => s.lamp[k] > 0).length,
+    swings: s.surge === 1, bangs: s.bangs, blows: s.blow === 1, trip: s.trip, holds: s.trip !== null, trips: s.trips, first: s.first, firstWord: s.first || 'none', lamps: { ...s.lamp }, fresh: TILES.filter((k) => s.lamp[k] === 1).length, flashes: TILES.some((k) => s.lamp[k] === 1), lit: TILES.filter((k) => s.lamp[k] > 0).length,
     passes: s.speed > 0.36 && s.speed < 0.54, fine: round(s.fine, 1),
     state: s.trip ? 'tripped' : s.surge ? 'swings' : s.run ? (s.speed < 0.95 ? 'runsUp' : s.sent > 0.1 ? 'sends' : 'around') : s.speed > 0.02 ? 'runsDown' : 'stands',
   };
@@ -219,8 +219,8 @@ export const compressor = {
     { id: 'outlet', kind: 'toggle', small: true, on: 'openOutlet', off: 'shutOutlet', field: 'outletOpen', words: 'valve', part: 'outlet' },
     { id: 'drain', kind: 'toggle', small: true, on: 'openDrain', off: 'shutDrain', field: 'drainOpen', words: 'valve', part: 'drain', dot: (v) => (v.lamps.level || v.blows ? 'bad' : 'rest') },
     { id: 'back', kind: 'stepper', row: true, down: 'backLess', up: 'backMore', field: 'back', words: 'back', part: 'back' },
-    { id: 'ack', kind: 'button', small: true, cmd: 'ack', part: 'tiles', dot: (v) => (v.fresh ? 'bad' : 'rest') },
-    { id: 'reset', kind: 'button', small: true, cmd: 'reset', part: 'tiles', dot: (v) => (v.trip ? 'bad' : 'rest') },
+    { id: 'ack', kind: 'button', small: true, cmd: 'ack', field: 'flashes', words: 'flashes', part: 'tiles', dot: (v) => (v.fresh ? 'bad' : 'rest') },
+    { id: 'reset', kind: 'button', small: true, cmd: 'reset', field: 'holds', words: 'holds', part: 'tiles', dot: (v) => (v.trip ? 'bad' : 'rest') },
   ],
   readouts: [
     { id: 'state', words: 'state' }, { id: 'first', words: 'first', field: 'firstWord' }, { id: 'flow', max: 150 }, { id: 'sent', max: 150 }, { id: 'flared', max: 150 }, { id: 'in', max: 150 }, { id: 'out', max: 150 },

@@ -6,7 +6,7 @@
  "units": "m",
  "bounds": [[-15.305, 7.0, -9.127], [-13.995, 8.334, -7.74]],
  "places": [
-  {"offset": [0.0, 0.0, 0.0], "replaces": [], "at": [-14.65, 7.67, -8.43]}
+  {"offset": [0.0, 0.0, 0.0], "replaces": ["far_compressor_panel"], "at": [-14.65, 7.67, -8.43]}
  ],
  "moves": {
   "lamp_level": {"kind": "lamp", "axis": [0.0, 0.722, -0.6919], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp_level__Paint_Yellow"]},

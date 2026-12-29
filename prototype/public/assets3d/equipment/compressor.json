@@ -4,10 +4,10 @@
  "model": "Motor-driven gas compressor with its oil and the drains of its scrubber",
  "file": "compressor.glb",
  "units": "m",
- "bounds": [[-21.0, 7.0, -8.118], [-10.867, 11.62, -4.14]],
+ "bounds": [[-21.0, 7.0, -8.118], [-10.867, 11.62, -4.16]],
  "places": [
-  {"offset": [0.0, 0.0, 0.0], "replaces": ["far_compressor_1"], "at": [-15.93, 9.31, -6.13]},
-  {"offset": [12.4, 0.0, 0.0], "replaces": ["far_compressor_2"], "at": [-3.53, 9.31, -6.13]}
+  {"offset": [0.0, 0.0, 0.0], "replaces": ["far_compressor_1"], "at": [-15.93, 9.31, -6.14]},
+  {"offset": [12.4, 0.0, 0.0], "replaces": ["far_compressor_2"], "at": [-3.53, 9.31, -6.14]}
  ],
  "moves": {
   "shaft": {"kind": "spin", "axis": [1.0, 0.0, 0.0], "range": null, "rest": 0.0, "nodes": ["move_shaft__Paint_Red", "move_shaft__Paint_White", "move_shaft__Steel_Bare"]},

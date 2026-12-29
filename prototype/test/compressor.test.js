@@ -1,8 +1,13 @@
 import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
 import { compressor, COMPRESSOR, STANDS, RUNS, TILES } from '../src/ops/modules/compressor.js';
 import { createMachine, dispatch, tick, viewOf } from '../src/ops/machine.js';
 import { act, advance, createTraining, followHelp, tickTraining, trainingView, wait } from './opsPlayer.js';
 import { seededRng } from '../src/learn/rng.js';
+import { MODELS, PART_AT, VIEWS, lampAt } from '../src/scene/offshore/compressorLesson.js';
+import { ON_PLATFORM } from '../src/scene/equipment.js';
+import { COMPRESSOR_PARTS } from '../src/scene/opsBinding.js';
+import { compressorOf } from '../src/ui/compressorSide.js';
 
 // The gas compressor of the platform (ROADMAP 1h.7h). ILLUSTRATIVE (Class C): shares of a scale, no engineering values.
 const make = (state = {}) => createMachine(compressor.machine, state);
@@ -83,5 +88,38 @@ describe('gas compressor', () => {
         expect(JSON.stringify(x)).not.toMatch(/fault|worn|supply/); expect(Object.keys(x.lamps)).toEqual(TILES);
       }
     }
+  });
+});
+
+describe('gas compressor on the screen', () => {
+  const info = Object.fromEntries(MODELS.map((m) => [m, JSON.parse(readFileSync(new URL(`../public/assets3d/equipment/${m}.json`, import.meta.url), 'utf8'))]));
+  const shown = (m) => compressor.scene(v(m)), at = (m) => compressorOf(shown(m));
+  it('has a place in the models and a view for every part of the exercise', () => {
+    expect(ON_PLATFORM).toEqual(expect.arrayContaining(MODELS)); expect(COMPRESSOR_PARTS).toEqual(compressor.parts);
+    expect(Object.keys(PART_AT).sort()).toEqual([...compressor.parts].sort()); expect(Object.keys(VIEWS).sort()).toEqual([...compressor.parts].sort());
+    for (const [part, to] of Object.entries(PART_AT)) { const [m, a] = to.split(':'); expect(Object.keys(info[m].anchors), part).toContain(a); }
+    expect([info.compressor.places.length, info.cooler_fans.places.length]).toEqual([2, 3]); // one works and one stands by; the gas of the first goes to the first cooler
+  });
+  it('gives every gauge, switch and lamp of the panel something to show', () => {
+    const { moves } = shown(make()), own = info.compressor_panel.moves;
+    for (const k of ['in', 'out', 'flow', 'gas', 'heat', 'shake', 'oil']) { expect(own[k], k).toBeTruthy(); expect(moves[k], k).toBeGreaterThanOrEqual(0); }
+    for (const k of TILES) for (const n of ['lamp_' + k, 'first_' + k]) { expect(own[n], n).toBeTruthy(); expect(moves[n], n).toBe(0); }
+    for (const k of ['pump', 'inlet', 'outlet', 'fan', 'back', 'lamp_run', 'lamp_oil_run', 'lamp_fan', 'lamp_reset', 'lamp_inlet', 'lamp_outlet']) expect(own[k], k).toBeTruthy();
+    for (const k of ['oilButton', 'inletSwitch', 'outletSwitch', 'fanButton', 'backStep']) expect(Number.isFinite(moves[k]), k).toBe(true);
+  });
+  it('lets a new lamp flash, and one that somebody has seen stay on', () => {
+    const m = make(); give(m, 'oilOff'); expect(until(m, (x) => x.trip)).not.toBeNull();
+    const lit = (k) => [0.1, 0.5].map((s) => lampAt(shown(m).moves['lamp_' + k], s));
+    expect(lit('oil')).toEqual([1, 0]); expect(shown(m).moves).toMatchObject({ first_oil: 1, first_stopped: 0 });
+    give(m, 'ack'); expect(lit('oil')).toEqual([1, 1]); expect(lit('hot')).toEqual([0, 0]);
+  });
+  it('draws the way of the gas: on, round, to the flare, and back through the wheels', () => {
+    expect(at(make())).toMatchObject({ inlet: 'open', outlet: 'open', enters: true, sent: true, round: false, wrongWay: false, state: 'good', oil: true, scarce: false });
+    expect(at(make()).flare).toBe(0);
+    const still = at(make({ ...STANDS })); expect(still).toMatchObject({ outlet: 'shut', enters: false, sent: false, oil: false, state: 'rest' }); expect(still.flare).toBeGreaterThan(0.9);
+    expect(at(started())).toMatchObject({ round: true, sent: false, back: 1, state: 'good' });
+    const m = make(); give(m, 'shutOutlet'); let wrong = false;
+    for (let k = 0; k < 400 && !wrong; k++) { tick(m); wrong = at(m).wrongWay; }
+    expect(wrong).toBe(true); expect(at(m).state).toBe('bad');
   });
 });

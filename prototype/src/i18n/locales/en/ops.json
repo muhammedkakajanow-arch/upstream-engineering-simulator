@@ -5734,6 +5734,14 @@
    }
   },
   "states": {
+   "flashes": {
+    "on": "a lamp flashes",
+    "off": "nothing new"
+   },
+   "holds": {
+    "on": "holds the machine",
+    "off": "ready"
+   },
    "runs": {
     "on": "running",
     "off": "stands"

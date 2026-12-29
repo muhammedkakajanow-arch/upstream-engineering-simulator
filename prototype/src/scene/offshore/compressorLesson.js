@@ -86,7 +86,7 @@ export function createCompressorLesson({ shell, platform }) {
     /** Once a picture, whenever the visitor is on this platform, after ./safetyLesson.js: gas that finds no way on feeds the flare as well. */
     update(dt, clock) {
       const s = running && state ? state : rest;
-      platform.blaze = Math.max(platform.blaze || 0, s.effects.flare);
+      platform.blaze = Math.max(platform.blaze, s.effects.flare);
       group.visible = Boolean(running && body);
       if (['compressor#0', 'compressor#1', 'compressor_panel#0', 'cooler_fans#0'].some((k) => { const p = equipment.place(k); return p && p.group.visible; })) machines(s, dt, clock);
       if (body) for (const { f, amount } of body.rings) f.set(running ? Math.min(1, amount(s.effects)) : 0, dt);

@@ -99,6 +99,18 @@ const MODELS = {
   pump_post: { tris: 2500, kb: 115, draws: 12, floor: 0, areas: [farArea(/^far_pump_post_1$/)], joins: [], moves: ['heat', 'shake', 'lamp_run', 'lamp_warn', 'lamp_trip', 'start', 'stop'], anchors: ['heat', 'shake', 'start', 'stop', 'lamps'] },
   meter_skid: { tris: 16500, kb: 620, draws: 19, floor: 0, areas: [[-14.56, -5.04, -13.1, -10.65]], joins: [], moves: ['first_in', 'first_out', 'second_in', 'second_out', 'cross', 'read1', 'read2'], anchors: ['first_in', 'second_in', 'cross', 'read1', 'read2', 'meters'] },
   meter_panel: { tris: 2700, kb: 125, draws: 12, floor: 0, areas: [[-10.05, -9.15, -10.76, -10.2]], joins: [], middle: ['selector'], moves: ['meter1', 'meter2', 'line', 'lamp_first', 'lamp_second', 'lamp_differ', 'selector'], anchors: ['meter1', 'meter2', 'line', 'selector', 'lamps'] },
+  // gas (1h.7h): the compressor with its oil and the drains of its scrubber, the panel in front of it, the fans on top of the coolers one deck higher
+  compressor: {
+    tris: 26500, kb: 1060, draws: 34, floor: 7, areas: [farArea(/^far_compressor_1$/)], joins: [[-11.4, 9.25, -6.6], [-12.6, 10.62, -7.3], [-15.2, 10.92, -6.0], [-13.9, 11.6, -8.0]], gap: 0.4, middle: ['level'],
+    moves: ['shaft', 'fast', 'pump', 'oil_local', 'inlet', 'check', 'outlet', 'press_in', 'press_out', 'back', 'level', 'auto', 'drain'],
+    anchors: ['oil_local', 'press_in', 'press_out', 'drain', 'scrubber', 'level', 'inlet', 'motor', 'gear', 'casing', 'oil', 'back', 'check', 'outlet', 'auto'],
+  },
+  compressor_panel: {
+    tris: 8600, kb: 415, draws: 60, floor: 7, areas: [farArea(/^far_compressor_panel$/), [-14.9, -14.4, -8.9, -7.7]], joins: [], middle: ['pump', 'inlet', 'back', 'outlet', 'fan'],
+    moves: [...['level', 'hot', 'oil', 'bearing', 'flow', 'stopped'].flatMap((n) => ['lamp_' + n, 'first_' + n]), 'flow', 'in', 'out', 'gas', 'heat', 'shake', 'oil', ...['oil_run', 'run', 'inlet', 'outlet', 'fan', 'reset'].map((n) => 'lamp_' + n), 'pump', 'inlet', 'outlet', 'fan', 'back', 'start', 'stop', 'ack', 'reset'],
+    anchors: ['flow', 'in', 'out', 'gas', 'heat', 'shake', 'oil', 'tiles', 'pump', 'start', 'stop', 'inlet', 'outlet', 'fan', 'ack', 'reset', 'back_knob'],
+  },
+  cooler_fans: { tris: 3900, kb: 130, draws: 10, floor: 18.1, areas: [[-14.4, -10.4, -12, -4]], joins: [], moves: ['fan_a', 'fan_b'], anchors: ['fan_a', 'fan_b'] },
   // alarm and fire water (1h.7f): panel on the wall of the control room, panel at the skid of the fire pump, the pump, the pipes with nozzles, valve, detectors and siren
   safety_panel: {
     tris: 4800, kb: 225, draws: 45, floor: 8.02, areas: [[6.9, 7.2, -11.2, -9.7]], joins: [], middle: ['vent', 'water'],
@@ -142,7 +154,7 @@ const MODELS = {
   drill_floor: { tris: 36000, kb: 1320, draws: 28, floor: 7, areas: [[-3.4, 4.3, -6.35, 5.35]], joins: [], moves: ['rn_travel', 'rn_head', 'rn_torque', 'rn_roller1', 'rn_roller2', 'rn_roller3', 'rn_roller4', 'rn_needle1', 'rn_needle2', 'rn_needle3', 'slip1', 'slip2', 'slip3'], anchors: ['roughneck', 'roughneck_head', 'power_slips', 'slips', 'winch', 'subs'] },
 };
 const NAMES = Object.keys(MODELS);
-const SMALL = ['pump_control', 'crane_unit', 'driller_desk', 'pipe_panel', 'cone_panel', 'bowl_panel', 'pit_panel', 'hopper_panel', 'shaker_panel', 'choke_panel', 'separator_panel', 'pump_post', 'meter_panel', 'safety_panel', 'fire_pump_panel', 'muster_board', 'deck_panel'], TWINLESS = ['drill_floor', 'pump_control', 'crane_station', 'driller_desk', 'pipe_panel', 'cone_panel', 'bowl_panel', 'pit_panel', 'hopper_panel', 'shaker_panel', 'choke_panel', 'safety_panel', 'fire_pump_panel', 'muster_board', 'helideck_gear', 'deck_panel'], ON_STAGE = ['bop_cut', 'crane_unit', 'helicopter']; // boxes one stands close to; without a simple version; not in a place of their own
+const SMALL = ['pump_control', 'crane_unit', 'driller_desk', 'pipe_panel', 'cone_panel', 'bowl_panel', 'pit_panel', 'hopper_panel', 'shaker_panel', 'choke_panel', 'separator_panel', 'pump_post', 'meter_panel', 'compressor_panel', 'safety_panel', 'fire_pump_panel', 'muster_board', 'deck_panel'], TWINLESS = ['drill_floor', 'pump_control', 'crane_station', 'driller_desk', 'pipe_panel', 'cone_panel', 'bowl_panel', 'pit_panel', 'hopper_panel', 'shaker_panel', 'choke_panel', 'safety_panel', 'fire_pump_panel', 'muster_board', 'helideck_gear', 'deck_panel'], ON_STAGE = ['bop_cut', 'crane_unit', 'helicopter']; // boxes one stands close to; without a simple version; not in a place of their own
 const RIG_MATERIALS = [...readFileSync(fileURLToPath(new URL('../tools/blender/build_rig.py', import.meta.url)), 'utf8').matchAll(/^ {4}'([A-Z]\w+)': \(0x/gm)].map((m) => m[1]);
 const KEYS = ['schema', 'class', 'model', 'file', 'units', 'bounds', 'places', 'moves', 'groups', 'anchors', 'view'];
 const point = (p) => Array.isArray(p) && p.length === 3 && p.every(Number.isFinite);

@@ -23,6 +23,9 @@ const LESSONS = [
   ['export', 'hs-pf-export-pumps', 'start', ['suctionB', 'ventB', 'startB', 'outletB'], 0],
   ['export', 'hs-pf-export-pumps', 'change', ['startB', 'outletB', 'outletA', 'stopA'], 0],
   ['export', 'hs-pf-export-pumps', 'trust', ['meter'], 1],
+  ['compressor', 'hs-pf-compressors', 'start', ['pump', 'back', 'start', 'outlet'], 0],
+  ['compressor', 'hs-pf-compressors', 'stop', ['back', 'outlet', 'stop', 'pump'], 0],
+  ['compressor', 'hs-pf-compressors', 'after', ['ack', 'drain', 'reset', 'start', 'back'], 0],
   ['safety', 'hs-pf-control', 'leak', ['quiet', 'siren', 'stop', 'vent', 'reset'], 0],
   ['safety', 'hs-pf-control', 'fire', ['quiet', 'start', 'vent', 'water', 'end', 'siren', 'reset'], 4], // up and down: the fire pump stands one deck lower
   ['muster', 'hs-pf-lifeboats', 'count', ['count', 'report'], 0],
@@ -30,7 +33,7 @@ const LESSONS = [
   ['helideck', 'hs-pf-helideck', 'people', ['chocks', 'out', 'in', 'clear'], 0],
   ['muster', 'hs-pf-lifeboats', 'drill', ['gripe1', 'gripe2', 'brake', 'hoist'], 2], // twice from the strap at the bow to the one at the stern
 ].filter((x) => (!process.env.PART || process.env.PART === x[0]) && (!process.env.ONLY || process.env.ONLY === x[2]));
-const AT_SEA = ['separator', 'export', 'safety', 'muster', 'helideck'];
+const AT_SEA = ['separator', 'export', 'compressor', 'safety', 'muster', 'helideck'];
 const FREE = {
   solids: { item: 'hs-hydrocyclones', steps: [['start1', '', 'pump1', true], ['lever1', '+', 'apexStep1', 2], ['start1', '', 'pump1', true], ['stop1', '', 'pump1', false], ['place1'], ['start', '', 'motor', true], ['feed_valve', '', 'feed', false], ['place0'], ['start2', '', 'pump2', true]] },
   tanks: { item: 'hs-mud-tanks', steps: [['stop2', '', 'agitator2', false], ['start2', '', 'agitator2', true], ['pump_start', '', 'pump', true], ['suction2', '', 'suctionOpen2', true], ['place3'], ['equalizer12', '', 'eqOpen12', true], ['place2'], ['suction1', '', 'suctionOpen1', false], ['place3'], ['place0'], ['place4'], ['equalizer23', '', 'eqOpen23', true], ['place1'], ['suction3', '', 'suctionOpen3', true]] },
@@ -39,6 +42,7 @@ const FREE = {
   separator: { item: 'hs-pf-test-separator', steps: [['oil', 'half', 'oilMode', 'half'], ['oil', 'auto', 'oilMode', 'auto'], ['narrower', '', 'chokeStep', 1], ['wider', '', 'chokeStep', 2], ['test', '', 'test', true], ['stop', '', 'button', true], ['release', '', 'button', false], ['well_shut', '', 'wellOpen', false]] },
   // the same controls stand at both pumps: each works its own
   export: { item: 'hs-pf-export-pumps', steps: [['outletA', '−', 'outA', 2], ['place1'], ['suctionB', '', 'suctionOpenB', true], ['ventB', '', 'ventOpenB', true], ['ventB', '', 'ventOpenB', false], ['startB', '', 'runB', true], ['stopB', '', 'runB', false], ['place0'], ['outletA', '+', 'outA', 3], ['place2'], ['meter', 'compare', 'meter', 'compare']] },
+  compressor: { item: 'hs-pf-compressors', steps: [['back', '+', 'back', 1], ['fan', '', 'fan', true], ['outlet', '', 'outletOpen', false], ['back', '+', 'back', 2], ['back', '+', 'back', 3], ['stop', '', 'run', false], ['place1'], ['drain', '', 'drainOpen', true], ['drain', '', 'drainOpen', false], ['place0'], ['pump', '', 'pump', false]] },
   safety: { item: 'hs-pf-control', steps: [['siren', '', 'siren', true], ['siren', '', 'siren', false], ['stop', '', 'plantOn', false], ['vent', '', 'ventOpen', true], ['place1'], ['start', '', 'pumpOn', true], ['place0'], ['place2'], ['lever', '', 'waterOpen', true], ['place0']] },
   muster: { item: 'hs-pf-lifeboats', steps: [['sound', '', 'gather', true], ['count', '', 'fresh', true], ['call', '', 'calls', 1], ['count', '', 'counts', 2], ['report', 'all', 'said', 'all'], ['place1'], ['place2'], ['gripe1', '', 'gripe1', false]] },
   helideck: { item: 'hs-pf-helideck', steps: [['red', '', 'red', true], ['red', '', 'red', false], ['wind', 'left', 'told', 'left'], ['posts', '', 'toPosts', true], ['crane', '', 'asked', true], ['place1'], ['foam', '', 'foam', true], ['place0'], ['no', '', 'said', 'no']] },
