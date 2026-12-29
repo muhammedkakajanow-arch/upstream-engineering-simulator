@@ -24,6 +24,7 @@ export const fxUniforms = {
   fxPoolMix: { value: 1 }, // how much of the light map is used where near lamps take over
   fxSea: { value: new THREE.Vector2(0, 0) }, // height of the sea; 1 = the camera is under water
   fxShip: { value: new THREE.Vector4(0, -999, 0, 0) }, // floodlights of the supply vessel, xyz world; it lies outside the light map
+  fxOther: { value: new THREE.Vector4(0, 0, 0, 0) }, // the installation beside the one that is visited: middle and half size; the light map does not reach it
   fxSky: { value: null }, // how much of the sky each place sees (./daylight.js)
   fxSkyMin: { value: new THREE.Vector3() },
   fxSkyInv: { value: new THREE.Vector3(1, 1, 1) },
@@ -34,16 +35,20 @@ export const fxUniforms = {
 };
 
 let lampSlots = 0;
-let sea = false;
+let sea = false, other = false;
 /**
  * At sea (1g.2): materials that are patched from now on carry growth and wet dirt below and just above
  * the water line, and lose their colours with the depth while the camera is under water. Without a sea
- * (null, the land rig) the shaders stay as they are.
+ * (null, the land rig) the shaders stay as they are. pair: two installations side by side, see setOther().
  */
-export function setSea(level) {
+export function setSea(level, pair = false) {
   sea = level !== null;
+  other = sea && pair;
+  setOther(null);
   fxUniforms.fxSea.value.set(sea ? level : 0, 0);
 }
+/** At night the lamps of the installation that is not visited shine as well, only simpler (1h.9b). area: [x, z, half x, half z], or null. */
+export function setOther(area) { fxUniforms.fxOther.value.set(...(area || [0, 0, 0, 0])); }
 let daylight = false, blocks = [], here = null;
 /** Materials that are patched from now on read the block of daylight (1h.9); off: the shaders stay as they are. */
 export function useDaylight(on) {
@@ -230,6 +235,16 @@ const FRAG_SHIP = `
   }
 `;
 
+// lamps every few metres under and over the decks of the other installation, without a picture of them
+const FRAG_OTHER = `
+  if (fxNight > 0.0 && fxOther.z > 0.0) {
+    vec2 fxO = abs(vFxPos.xz - fxOther.xy) / fxOther.zw;
+    float fxG = (1.0 - smoothstep(0.9, 1.05, max(fxO.x, fxO.y))) * smoothstep(-14.0, -3.0, vFxPos.y) * (1.0 - smoothstep(18.0, 34.0, vFxPos.y));
+    float fxP = 0.5 + 0.5 * cos(vFxPos.x * 0.70) * cos(vFxPos.z * 0.62);
+    reflectedLight.indirectDiffuse += fxPoolColor * (fxNight * fxG * (0.16 + 0.80 * fxP * fxP) * (0.5 + 0.5 * max(normalize(vFxNrm).y, 0.0))) * BRDF_Lambert(material.diffuseColor);
+  }
+`;
+
 function after(source, chunk, code) {
   const tag = `#include <${chunk}>`;
   if (!source.includes(tag)) throw new Error('worldFx: shader chunk not found: ' + chunk);
@@ -241,9 +256,10 @@ export function patchWorldFxShader(shader, { growth = true, ship = false } = {})
   shader.vertexShader = after(after(shader.vertexShader, 'common', VERT_DECL), 'fog_vertex', VERT_MAIN);
   let f = after(shader.fragmentShader, 'common', `#define FX_LAMPS ${lampSlots}\n${FRAG_DECL}`);
   f = after(f, 'emissivemap_fragment', FRAG_SELECT);
-  f = after(f, 'lights_fragment_end', (daylight ? FRAG_DAYLIGHT : '') + (ship ? FRAG_SHIP : '') + FRAG_POOL);
+  f = after(f, 'lights_fragment_end', (daylight ? FRAG_DAYLIGHT : '') + (ship ? FRAG_SHIP : '') + (other ? FRAG_OTHER : '') + FRAG_POOL);
   if (daylight) f = after(after(f, 'clipping_planes_fragment', FRAG_DAYLIGHT_READ), 'common', 'uniform mediump sampler3D fxSky;\nuniform vec3 fxSkyMin;\nuniform vec3 fxSkyInv;\nuniform float fxSkyAmt;\nuniform vec3 fxRoom;');
   if (ship) f = after(f, 'common', 'uniform vec4 fxShip;');
+  if (other) f = after(f, 'common', 'uniform vec4 fxOther;');
   if (sea) {
     f = after(f, 'common', 'uniform vec2 fxSea;');
     if (growth) f = after(f, 'color_fragment', FRAG_GROWTH);
@@ -264,7 +280,7 @@ export function applyWorldFx(material) {
     Object.assign(shader.uniforms, fxUniforms);
     patchWorldFxShader(shader, { growth: !material.userData.noGrowth, ship: Boolean(material.userData.ship) });
   };
-  const kind = (sea ? (material.userData.noGrowth ? 'sea|bare|' : 'sea|') : '') + (material.userData.ship ? 'ship|' : '') + (daylight ? 'day|' : '');
+  const kind = (sea ? (material.userData.noGrowth ? 'sea|bare|' : 'sea|') : '') + (material.userData.ship ? 'ship|' : '') + (other ? 'pair|' : '') + (daylight ? 'day|' : '');
   material.customProgramCacheKey = () => 'fx|' + kind + (own ? prevKey() : material.userData.fxKey || '');
   material.needsUpdate = true;
   return true;

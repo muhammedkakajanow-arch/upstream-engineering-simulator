@@ -59,6 +59,15 @@ export const PLATFORM_POSTS = [
   ...[[11, 6.2], [13, 6.2]].map(([x, z]) => [PLATFORM_AT[0] + x, PLATFORM_AT[2] + z, 0.44]),
 ];
 /** What the sea has to know at each place; both lists are of the same length, because it counts with a fixed number. */
+/** What the water mirrors of the installations, as plain boxes (1h.9b): middle, half size, colour with the share of the view it hides. */
+export const STANDS = [
+  { at: [28, -4, 0], half: [18, 4, 32], look: [0.030, 0.034, 0.060, 0.85] }, // hull of the jack-up
+  { at: [63, -4, 0], half: [17, 4, 22], look: [0.030, 0.034, 0.060, 0.85] },
+  { at: [68, 10.5, -1.4], half: [7, 10.5, 15], look: [0.42, 0.43, 0.42, 0.6] }, // its quarters
+  { at: [-5.2, -7.5, 0], half: [10.8, 3.6, 11.2], look: [0.10, 0.10, 0.09, 0.55] }, // wellhead platform
+  { at: [PLATFORM_AT[0], 5.5, PLATFORM_AT[2]], half: [27, 8.5, 15.5], look: [0.09, 0.095, 0.10, 0.6] }, // decks of the production platform
+  { at: [PLATFORM_AT[0] + 20.7, 13.8, PLATFORM_AT[2] - 0.6], half: [6.4, 6.8, 13.8], look: [0.42, 0.43, 0.42, 0.6] }, // and its quarters
+];
 export const SEA_POSTS = { rig: [...POSTS, ...WELLHEAD_POSTS], platform: [...PLATFORM_POSTS, ...WELLHEAD_POSTS] };
 /** Area of its light map: the decks with the stairs, the helideck and the boat landing. */
 export const PLATFORM_AREA = { minX: PLATFORM_AT[0] - 40, minZ: PLATFORM_AT[2] - 28, maxX: PLATFORM_AT[0] + 46, maxZ: PLATFORM_AT[2] + 28 };
