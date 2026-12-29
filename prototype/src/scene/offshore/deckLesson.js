@@ -19,10 +19,10 @@ export const PART_AT = {
 /** Who of the platform helps here: two at the monitors, one on the deck, three who come and three who leave. */
 export const PEOPLE = ['rigger-1', 'rigger-2', 'helper', 'boats', 'mechanic', 'instrument', 'separator', 'round', 'control-2'].map((n) => 'pf-crew-' + n);
 // cameras, counted like the platform; w, h: m that have to be seen
-/** Over the deck to a point far out, where the helicopter waits or where it flies to; so flat that both are seen on a phone. */
+/** Over the deck to a point far out, where the helicopter waits or where it flies to; so flat that both are seen on a phone, and a little from the side, so that it is on the right of the drawing. */
 export function over([x, , z], w) {
-  const dx = PAD[0] - x, dz = PAD[1] - z, d = Math.hypot(dx, dz), target = [PAD[0], 27, PAD[1]];
-  return { pos: [target[0] + (40 * dx) / d, target[1] + 4, target[2] + (40 * dz) / d], target, w, h: 11 };
+  const a = Math.atan2(PAD[1] - z, PAD[0] - x) - 0.17, target = [PAD[0], 27, PAD[1]];
+  return { pos: [target[0] + 40 * Math.cos(a), target[1] + 4, target[2] + 40 * Math.sin(a)], target, w, h: 11 };
 }
 const COMES = [0, 1, 2].map((w) => over(holdAt(w), 34)), LEAVES = [0, 1, 2].map((w) => over(outAt(w), 28));
 /** The side with the door while it stands. */

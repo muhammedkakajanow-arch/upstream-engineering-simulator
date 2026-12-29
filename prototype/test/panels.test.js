@@ -12,6 +12,7 @@ import { wayTo } from '../src/app/byHand.js';
 import { flatOn, gripOf, gripPoint, tipOf } from '../src/hands/grip.js';
 import { REACH, withinReach } from '../src/hands/reach.js';
 import { act, createTraining, partName, trainingView } from '../src/ops/training.js';
+import { wait } from './opsPlayer.js';
 import { decodeNavGrid, floorAt } from '../src/nav/navGrid.js';
 import { t } from '../src/i18n/i18n.js';
 import { palm } from '../src/people/acts.js';
@@ -132,6 +133,23 @@ describe('a switch with several places', () => {
 });
 
 describe('buttons without a second place', () => {
+  it('are offered whenever the help asks for them, in every guided lesson on foot', () => {
+    let asked = 0;
+    for (const [id, def] of Object.entries(HANDS)) for (const lesson of moduleById(id).lessons.filter((l) => l.mode === 'guided' && !l.seat)) {
+      const run = createTraining(moduleById(id), lesson.id, { seed: 1, byHand: true });
+      for (let k = 0; k < 2000 && run.phase === 'run'; k++) {
+        wait(run, 0.2);
+        const hint = run.phase === 'run' && run.helpKey && run.def.module.hints[run.helpKey];
+        if (!hint || !hint.cmd) continue;
+        const { controls } = trainingView(run);
+        expect(def.points.some((p) => wantedOf(actionsOf(p, controls), hint)), `${id} ${lesson.id} ${run.helpKey}`).toBe(true);
+        asked++;
+        act(run, hint.cmd, hint.arg);
+      }
+      expect(run.phase, `${id} ${lesson.id}`).toBe('done');
+    }
+    expect(asked).toBeGreaterThan(100);
+  });
   it('have something in the machine that says whether they do anything now', () => { // otherwise no button for the hand is ever offered (actionOf in src/hands/points.js)
     for (const [id, def] of Object.entries(HANDS)) for (const p of def.points) { const c = p.control && moduleById(id).controls.find((x) => x.id === p.control); if (c && c.kind === 'button') expect(c.field, `${id} ${c.id}`).toBeTruthy(); }
   });

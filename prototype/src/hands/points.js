@@ -227,11 +227,12 @@ export const HANDS = {
 export const PER_MACHINE = new Set(['mud_pump', 'pump_control']);
 export const pointOf = (moduleId, id) => (HANDS[moduleId] ? HANDS[moduleId].points.find((p) => p.id === id) || null : null);
 
-/** What a point does now: { cmd, arg, label, idle } from the controls of the running lesson (trainingView), or null. idle: it would change nothing. */
+/** What a point does now: { cmd, arg, label, idle } from the controls of the running lesson (trainingView), or null. idle: it would change nothing: the field of
+ *  a button says that there is something to do, or with `once` that it has been done. */
 export function actionOf(point, controls) {
   if (point.control) {
     const c = controls.find((x) => x.id === point.control);
-    return c && c.enabled !== false && c.actions.length ? { ...c.actions[0], idle: c.kind === 'button' && !c.value } : null;
+    return c && c.enabled !== false && c.actions.length ? { ...c.actions[0], idle: c.kind === 'button' && Boolean(c.value) === c.once } : null;
   }
   for (const c of controls) { const a = c.enabled !== false && c.actions.find((x) => x.cmd === point.cmd); if (a) return a; }
   // a toggle shows only the action that makes sense now; the other button is there all the same

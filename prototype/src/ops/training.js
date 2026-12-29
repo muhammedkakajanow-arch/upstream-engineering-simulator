@@ -431,7 +431,7 @@ function controlsView(t, hint) {
       const now = c.positions.find((p) => p.arg === value);
       valueText = now ? option(now.id) : null;
     }
-    return { id: c.id, kind: c.kind, row: Boolean(c.row), tight: Boolean(c.tight), dot: c.dot ? c.dot(t.view) : null, name: tr(keyFor(module, 'names.' + c.id)), part: c.part || null, of: c.of || null, value, valueText, enabled, highlight: hint.control === c.id, actions };
+    return { id: c.id, kind: c.kind, once: Boolean(c.once), row: Boolean(c.row), tight: Boolean(c.tight), dot: c.dot ? c.dot(t.view) : null, name: tr(keyFor(module, 'names.' + c.id)), part: c.part || null, of: c.of || null, value, valueText, enabled, highlight: hint.control === c.id, actions };
   });
 }
 

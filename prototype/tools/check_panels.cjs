@@ -1,6 +1,6 @@
 // Lessons at the panels of the machines, worked with one's own hands in a real browser (ROADMAP 1h.7b and later): always the button that the step asks for.
 //   npm run build && npx vite preview --port 4173 &   node tools/check_panels.cjs [url] [phone|desktop] [en|ru] [shots-dir]
-// PART=<module> does the lessons of one module, Q=minimal|low|medium the tier. The hands need real time, some minutes with software graphics.
+// PART=<module> does the lessons of one module, Q=minimal|low|medium the tier, ONLY=<lesson>|free one lesson or the free practice, so that they can run side by side. The hands need real time, some minutes with software graphics.
 const { chromium } = require('playwright');
 const base = process.argv[2] || 'http://localhost:4173/', phone = (process.argv[3] || 'phone') === 'phone', lang = process.argv[4] || 'en', shots = process.argv[5], tier = process.env.Q || 'low';
 // module, machine one begins at, guided lesson, controls that must have been used, how often a button leads to a place farther than five meters; free: buttons in the free practice and what they must do
@@ -26,7 +26,7 @@ const LESSONS = [
   ['helideck', 'hs-pf-helideck', 'ready', ['crane', 'sweep', 'posts', 'foam', 'wind', 'red', 'clear'], 0],
   ['helideck', 'hs-pf-helideck', 'people', ['chocks', 'out', 'in', 'clear'], 0],
   ['muster', 'hs-pf-lifeboats', 'drill', ['gripe1', 'gripe2', 'brake', 'hoist'], 2], // twice from the strap at the bow to the one at the stern
-].filter((x) => !process.env.PART || process.env.PART === x[0]);
+].filter((x) => (!process.env.PART || process.env.PART === x[0]) && (!process.env.ONLY || process.env.ONLY === x[2]));
 const AT_SEA = ['separator', 'export', 'safety', 'muster', 'helideck'];
 const FREE = {
   solids: { item: 'hs-hydrocyclones', steps: [['start1', '', 'pump1', true], ['lever1', '+', 'apexStep1', 2], ['start1', '', 'pump1', true], ['stop1', '', 'pump1', false], ['place1'], ['start', '', 'motor', true], ['feed_valve', '', 'feed', false], ['place0'], ['start2', '', 'pump2', true]] },
@@ -48,13 +48,13 @@ let failed = 0;
 const ok = (name, cond, info) => { if (!cond) failed += 1; console.log((cond ? 'ok   ' : 'FAIL ') + name + (cond ? '' : '  ' + JSON.stringify(info))); };
 
 (async () => {
-  for (const place of ['onshore', 'offshore']) { const here = (m) => AT_SEA.includes(m) === (place === 'offshore'); await at(place, LESSONS.filter((x) => here(x[0])), Object.entries(FREE).filter(([m]) => here(m) && (!process.env.PART || process.env.PART === m))); }
+  for (const place of ['onshore', 'offshore']) { const here = (m) => AT_SEA.includes(m) === (place === 'offshore'); await at(place, LESSONS.filter((x) => here(x[0])), Object.entries(FREE).filter(([m]) => here(m) && (!process.env.PART || process.env.PART === m) && (!process.env.ONLY || process.env.ONLY === 'free'))); }
   console.log(failed ? failed + ' failed' : 'all checks passed');
   process.exit(failed ? 1 : 0);
 })().catch((e) => { console.log('FAIL ' + e.message.slice(0, 400)); process.exit(1); });
 
 async function at(place, lessons, practice) {
-  if (!practice.length) return;
+  if (!practice.length && !lessons.length) return;
   const browser = await chromium.launch({ args: ['--ignore-gpu-blocklist', '--enable-unsafe-swiftshader'] });
   const c = await browser.newContext({ viewport: phone ? { width: 390, height: 844 } : { width: 1100, height: 700 }, reducedMotion: 'reduce', deviceScaleFactor: shots ? Number(process.env.DPR || 2) : 1, isMobile: phone, hasTouch: phone });
   await c.addInitScript(([l, e]) => { localStorage.setItem('use.lang', l); localStorage.setItem('use.environment', e); }, [lang, place]);
