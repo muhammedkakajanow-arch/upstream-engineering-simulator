@@ -89,7 +89,7 @@ function again(s) { Object.assign(s, { hole: 0, pool: 0, lit: 0, fault: null, ve
 
 function view(s) {
   const share = (x) => round(100 * x), gas = gasVotes(s), fire = fireVotes(s), v = {
-    votesGas: gas, votesFire: fire, votes: Math.max(gas, fire), latched: s.latched, believed: s.latched === 2, buzzer: s.buzzer === 1, siren: s.siren === 1, told: s.told === 1, danger: danger(s),
+    votesGas: gas, votesFire: fire, votes: Math.max(gas, fire), latched: s.latched, kept: s.latched > 0, believed: s.latched === 2, buzzer: s.buzzer === 1, siren: s.siren === 1, told: s.told === 1, danger: danger(s),
     plantOn: s.plant === 1, valve: round(s.valve, 3), pressure: round(s.p, 3), pressurePercent: share(s.p), sagging: s.p < P.sagging, relieved: s.p < P.empty, ventOpen: s.vent === 1, vent: round(s.ventAt, 3),
     burning: s.lit === 1, fire: round(s.fire, 3), pool: round(s.pool, 3), gas: round(s.gas, 3), heat: share(s.heat), hot: s.heat >= P.hot, warm: s.heat > 0.4,
     ring: round(s.ring, 3), ringPercent: share(s.ring), ringLow: s.ring < P.low, pumpOn: s.run === 1, speed: round(s.speed, 3), pumpAuto: s.runAuto === 1, waterOpen: s.water === 1, waterAt: round(s.waterAt, 3), waterAuto: s.waterAuto === 1, wet: round(wetOf(s), 3),
@@ -172,10 +172,10 @@ export const safety = {
     { id: 'quiet', kind: 'button', small: true, cmd: 'quiet', field: 'buzzer', words: 'buzzer', part: 'panel', dot: (v) => (v.buzzer ? 'bad' : 'rest') },
     { id: 'siren', kind: 'toggle', small: true, on: 'sirenOn', off: 'sirenOff', field: 'siren', words: 'siren', part: 'siren', dot: (v) => (v.siren ? 'bad' : 'rest') },
     { id: 'stop', kind: 'button', small: true, cmd: 'stopPlant', field: 'plantOn', words: 'pumps', part: 'stop', dot: (v) => (v.plantOn ? 'good' : 'bad') },
-    { id: 'vent', kind: 'toggle', small: true, on: 'openVent', off: 'shutVent', field: 'ventOpen', words: 'valve', part: 'vent' },
+    { id: 'vent', kind: 'toggle', small: true, on: 'openVent', off: 'shutVent', field: 'ventOpen', words: 'valve', part: 'vent', dot: (v) => (v.ventOpen ? 'good' : 'rest') },
     { id: 'water', kind: 'toggle', small: true, on: 'openWater', off: 'shutWater', field: 'waterOpen', words: 'valve', part: 'water_valve', dot: (v) => (v.waterOpen ? 'good' : 'rest') },
     { id: 'pump', kind: 'toggle', small: true, on: 'startPump', off: 'stopPump', field: 'pumpOn', words: 'pump', part: 'pump_panel', dot: (v) => (v.pumpOn ? 'good' : 'rest') },
-    { id: 'reset', kind: 'button', cmd: 'reset', part: 'panel' },
+    { id: 'reset', kind: 'button', small: true, cmd: 'reset', field: 'kept', words: 'kept', part: 'panel', dot: (v) => (v.kept ? 'bad' : 'rest') },
   ],
   readouts: [
     { id: 'alarm', words: 'alarm', field: 'alarm' }, { id: 'gas1', field: 'gas1', max: 100 }, { id: 'gas2', field: 'gas2', max: 100 }, { id: 'gas3', field: 'gas3', max: 100 },
@@ -194,7 +194,7 @@ export const safety = {
       lamp_siren: v.siren ? 1 : 0, lamp_stop: v.plantOn ? 0 : 1, lamp_vent: v.ventOpen ? 1 : 0, lamp_water: v.waterOpen ? 1 : 0, lamp_pump: v.pumpOn ? 1 : 0, lamp_reset: v.latched ? 1 : 0, lamp_buzzer: v.buzzer ? 1 : 0, lamp_run: v.pumpOn ? 1 : 0, lamp_call: v.ringLow ? 1 : 0,
     };
     for (let i = 1; i <= 3; i++) Object.assign(moves, { ['lamp_gas' + i]: v['alarmed' + i] ? 1 : 0, ['lamp_flame' + i]: v['flame' + i] ? 1 : 0 });
-    return { moves, effects: { gas: v.burning ? 0 : v.gas, pool: v.pool, fire: v.fire, wet: v.wet, spray: round(v.waterAt * clamp(v.ring, 0, 1), 3), speed: v.speed, siren: v.siren ? 1 : 0, leak: v.gas > 0.02 || v.pool > 0.02 ? round(v.pressure, 3) : 0 } };
+    return { moves, effects: { gas: v.burning ? 0 : v.gas, pool: v.pool, fire: v.fire, wet: v.wet, spray: round(v.waterAt * clamp(v.ring, 0, 1), 3), flare: round(v.vent * v.pressure, 3), speed: v.speed, siren: v.siren ? 1 : 0, leak: v.gas > 0.02 || v.pool > 0.02 ? round(v.pressure, 3) : 0 } };
   },
   lessons: [
     {

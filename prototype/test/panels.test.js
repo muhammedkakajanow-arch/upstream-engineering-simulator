@@ -127,3 +127,9 @@ describe('a switch with several places', () => {
     expect([can('stop'), can('release')]).toEqual([false, true]);
   });
 });
+
+describe('buttons without a second place', () => {
+  it('have something in the machine that says whether they do anything now', () => { // otherwise no button for the hand is ever offered (actionOf in src/hands/points.js)
+    for (const [id, def] of Object.entries(HANDS)) for (const p of def.points) { const c = p.control && moduleById(id).controls.find((x) => x.id === p.control); if (c && c.kind === 'button') expect(c.field, `${id} ${c.id}`).toBeTruthy(); }
+  });
+});

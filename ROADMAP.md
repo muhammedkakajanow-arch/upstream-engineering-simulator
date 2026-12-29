@@ -162,8 +162,8 @@ Priority 4 — equipment
 - [x] 1h.7d2 The same by hand: at the panel of the separator one presses, turns the valves to a place, pushes the emergency button in and pulls it out.
 - [x] 1h.7d3 Production, part 2: export pumps and oil meters: filling, venting, starting, changing from one pump to the other, comparing two meters; on the screen and by hand.
 - [x] 1h.7e Power on the land rig: three diesel generators, a switch house to walk into, drives; bringing generators into step, sharing the load, coming back after a blackout; on the screen and by hand.
-- [ ] 1h.7f Safety at sea, part 1: the control room of the platform with screens that follow the plant, detectors, alarm, shutdown, fire pump and water on one part of the deck; on the screen and by hand.
-- [ ] 1h.7f2 Safety at sea, part 2: lifeboats and helideck.
+- [x] 1h.7f Safety at sea, part 1: control room of the platform with screens that follow the plant, gas and flame detectors, alarm, shutdown, relief to the flare, fire pump and water above the export pumps; on the screen and by hand. No emergency plan of a real platform.
+- [ ] 1h.7f2 Safety at sea, part 2: what people do after the alarm: muster places, lifeboats, helideck.
 - [ ] 1h.7g Mixing hopper: a small exercise on adding material to the mud, on the screen and by hand (from 1h.7b2; there was no exercise yet that a hand could work).
 
 Priority 5 — voice

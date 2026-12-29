@@ -5581,11 +5581,11 @@
     "text": "Leads the oil and gas under pressure out of the shut pipes to the flare drum. Without pressure nothing is pushed out of a leak."
    },
    "line_gauge": {
-    "name": "Pressure in the oil pipes",
-    "text": "When oil escapes somewhere, it stands lower than usual."
+    "name": "Gauge of the oil pressure",
+    "text": "Shows the pressure in the pipes around the oil pumps. When oil escapes somewhere, it stands lower than usual."
    },
    "ring_gauge": {
-    "name": "Pressure of the fire water",
+    "name": "Gauge of the fire water",
     "text": "Small pumps keep the red ring full day and night. When the nozzles open, the pressure falls until the fire pump works."
    },
    "nozzles": {
@@ -5629,7 +5629,7 @@
    "shutWater": "Shut",
    "startPump": "Start",
    "stopPump": "Stop",
-   "reset": "Reset the panel"
+   "reset": "Reset"
   },
   "readouts": {
    "alarm": {
@@ -5704,6 +5704,10 @@
     "starts": "starting",
     "runs": "running",
     "stops": "slowing down"
+   },
+   "kept": {
+    "on": "keeps the alarm",
+    "off": "clear"
    }
   },
   "lessons": {

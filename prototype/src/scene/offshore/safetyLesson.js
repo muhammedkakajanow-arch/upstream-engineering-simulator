@@ -21,19 +21,19 @@ export const PART_AT = {
 /** Where the oil runs out: at the outlet of the first pump; and where it lies on the deck. */
 export const LEAK = [-1.15, 1.2, -6.06], POOL = [-0.95, 0.02, -5.0];
 // cameras, counted like the platform; w, h: m that have to be seen
-const WHOLE = { pos: [1.37, 3.45, -0.78], target: [-0.6, 1.8, -6.2], w: 5.6, h: 4.2 }; // over the first pump, below the deck above: free of pipes on a narrow and on a wide screen
+const WHOLE = { pos: [0.46, 3.0, 0.13], target: [-0.6, 1.7, -5.9], w: 6.2, h: 3.0 }; // over the first pump, below the deck above: free of pipes also from as far back as a phone needs
 const PANEL = { pos: [8.9, 8.75, -10.45], target: [7.03, 8.4, -10.45], w: 1.45, h: 0.95 };
 export const VIEWS = {
-  gas_heads: { pos: [3.3, 3.0, -2.2], target: [0.9, 1.15, -7.8], w: 4.6, h: 2.6 }, flame_heads: { pos: [-1.6, 3.3, -2.4], target: [3.6, 3.1, -7.2], w: 7.2, h: 2.4 },
+  gas_heads: { pos: [-2.86, 3.5, -5.45], target: [1.4, 1.3, -7.0], w: 5.0, h: 2.2 }, flame_heads: { pos: [0.53, 3.74, -1.97], target: [2.6, 2.7, -6.4], w: 5.0, h: 2.4 },
   panel: PANEL, siren: PANEL, stop: PANEL, vent: PANEL, line_gauge: PANEL, ring_gauge: PANEL,
-  nozzles: WHOLE, water_valve: { pos: [2.35, 1.95, 0.1], target: [2.55, 1.15, 2.4], w: 1.7, h: 1.4 },
-  pump: { pos: [9.0, 2.6, 0.2], target: [10.1, 0.85, 4.5], w: 5.4, h: 2.2 }, pump_panel: { pos: [9.5, 1.95, 1.9], target: [9.45, 1.14, 3.46], w: 0.8, h: 0.75 },
+  nozzles: WHOLE, water_valve: { pos: [2.35, 1.95, 0.1], target: [2.55, 1.15, 2.4], w: 1.6, h: 1.0 },
+  pump: { pos: [9.9, 2.5, -0.26], target: [10.1, 0.9, 4.5], w: 5.0, h: 1.8 }, pump_panel: { pos: [9.5, 1.95, 1.9], target: [9.45, 1.14, 3.46], w: 0.8, h: 0.75 },
   screens: { pos: [7.9, 9.3, -9.4], target: [13.0, 8.7, -9.4], w: 6.5, h: 1.6 },
 };
 const WATER = 0x59c5f2;
 /** How the pool looks: a round edge that is not quite round. */
 function poolShape() {
-  const shape = new THREE.Shape(Array.from({ length: 28 }, (_, k) => { const a = (k / 28) * 2 * Math.PI, r = 1 + 0.13 * Math.sin(3 * a + 1) + 0.07 * Math.sin(7 * a); return new THREE.Vector2(Math.cos(a) * r * 1.25, Math.sin(a) * r); }));
+  const shape = new THREE.Shape(Array.from({ length: 72 }, (_, k) => { const a = (k / 72) * 2 * Math.PI, r = 1 + 0.13 * Math.sin(3 * a + 1) + 0.05 * Math.sin(5 * a); return new THREE.Vector2(Math.cos(a) * r * 1.25, Math.sin(a) * r); }));
   return new THREE.ShapeGeometry(shape).rotateX(-Math.PI / 2);
 }
 
@@ -110,11 +110,12 @@ export function createSafetyLesson({ shell, platform, pumping }) {
     set(s) { state = s; },
     start(id) { running = id; equipment.pin([...MODELS.map((m) => m + '#0'), 'export_pump#0']); shell.redrawShadows(); },
     follow() {}, before() {},
-    stop() { if (!running) return; running = state = null; pumping.lend(null); equipment.pin([]); visuals(rest.effects, 1, 0); machines(rest, 1, 0); shell.redrawShadows(); },
+    stop() { if (!running) return; running = state = null; pumping.lend(null); platform.blaze = 0; equipment.pin([]); visuals(rest.effects, 1, 0); machines(rest, 1, 0); shell.redrawShadows(); },
     /** Once a picture, whenever the visitor is on this platform. */
     update(dt, clock) {
       const s = running && state ? state : rest;
       pumping.lend(running ? s.moves.plant : null);
+      platform.blaze = s.effects.flare;
       if (MODELS.some((m) => { const p = equipment.place(m + '#0'); return p && p.group.visible; })) machines(s, dt, clock);
       if (body && (running || body.wet.visible)) visuals(s.effects, dt, clock);
     },

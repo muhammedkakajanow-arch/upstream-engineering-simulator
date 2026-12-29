@@ -208,7 +208,7 @@ export function createOffshoreWorld(shell, { files, tracker }) {
       plant = createSeparatorLesson({ shell, platform });
       pumping = createExportLesson({ shell, platform });
       alarm = createSafetyLesson({ shell, platform, pumping });
-      screens = createWallScreens({ parent: platform.dry, at: PLATFORM_AT });
+      screens = createWallScreens({ parent: platform.dry, at: PLATFORM_AT, fine: !['low', 'minimal'].includes(shell.tierName) });
       await shell.compile(screens.mesh);
       wake();
       for (const f of filesOf('platform')) got.delete(f);
