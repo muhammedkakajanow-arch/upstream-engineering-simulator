@@ -73,6 +73,12 @@ jobs:
       - name: Assemble debug and instrumentation APKs
         working-directory: prototype/android
         run: ./gradlew assembleDebug assembleDebugAndroidTest --no-daemon --stacktrace
+      - name: Sizes (web files, web files as packed, APK)
+        run: |
+          APK=$(ls android/app/build/outputs/apk/debug/*.apk)
+          WEB=$(find dist -type f -printf '%s\n' | awk '{ s += $1 } END { print s }')
+          PACKED=$(unzip -v "$APK" 'assets/public/*' | awk '$1 ~ /^[0-9]+$/ && NF >= 8 { s += $3 } END { print s }')
+          echo "web files $WEB bytes, the same inside of the APK $PACKED bytes, APK $(stat -c %s "$APK") bytes" | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
           name: use-prototype-0.4-debug-apk
