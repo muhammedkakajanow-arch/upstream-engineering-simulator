@@ -688,6 +688,34 @@ def far_safety(a):
     a.node = 'lower'
 
 
+BOARD_Y = 3.6  # floor beside the door of a lifeboat; build_equipment_i.py counts on it
+
+
+def boarding(a, s):
+    """Steep stair and small platform from which people get into a lifeboat (1h.7f2); open towards the door of the boat."""
+    y, zo, w = BOARD_Y, s * 15.2, 0.95
+    if s > 0:  # beside the place where the crew gathers
+        x0, x1, zi, door = 21.0, 24.45, 14.2, (22.3, 23.2)
+        flight(a, (23.95, D1, 11.2), (23.95, y, zi), w)
+        rail(a, (x0, y, zi), (23.95 - w / 2, y, zi))
+        rail(a, (x0, y, zi), (x0, y, zo))
+    else:
+        x0, x1, zi, door = 21.6, 24.4, -13.25, (22.0, 23.0)
+        flight(a, (18.6, D1, -13.74), (x0, y, -13.74), w)
+        rail(a, (x0, y, zi), (x1, y, zi))
+        rail(a, (x0, y, -13.74 - w / 2), (x0, y, zo))
+    B2(a, 'Grating', x0, x1, y - 0.05, y, min(zi, zo), max(zi, zo))
+    rail(a, (x1, y, zi), (x1, y, zo))
+    rail(a, (x0, y, zo), (door[0], y, zo))
+    rail(a, (door[1], y, zo), (x1, y, zo))
+    for z in (zi, zo):
+        beam(a, 'frame*', (x0, y - 0.13, z), (x1, y - 0.13, z), 0.10, 0.16)
+    for x in (x0 + 0.05, x1 - 0.05):
+        beam(a, 'frame*', (x, y - 0.13, zi), (x, y - 0.13, zo), 0.10, 0.16)
+        beam(a, 'frame*', (x, D1, s * 14.74), (x, y - 0.21, s * 14.74), 0.10)
+        beam(a, 'frame*', (x, 2.5, s * 14.74), (x, y - 0.21, s * 15.14), 0.07)
+
+
 def build_utility(a):
     a.node = 'rooms'
     # switch room; its open door is a part of its own ('leaf'), which gives way to the one that moves (src/scene/doorways.js, 1h.5)
@@ -749,6 +777,7 @@ def build_utility(a):
         q = [(20.6, D1, s * 13.1), (23.4, D1, s * 13.1), (23.4, D1, s * 9.0 if s > 0 else -12.6), (20.6, D1, s * 9.0 if s > 0 else -12.6)]
         quad(a, 'green', q, (0, 1, 0), 0.01)
         put_shared('lifeboat', 22.0, D1, s * 16.8, 0.0 if s > 0 else PI)
+        boarding(a, s)
         for x in (25.3, 26.2):
             cyl(a, 'white', (x, 0.85, s * 12.2), 0.42, 1.4, axis='z', seg=16)
             B2(a, 'dgrey', x - 0.3, x + 0.3, 0, 0.45, s * 12.2 - 0.5, s * 12.2 + 0.5)

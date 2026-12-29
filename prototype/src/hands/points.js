@@ -129,6 +129,14 @@ const SAFETY = [
   { id: 'start', move: 'start', how: 'press', deep: 0.017, side: 0, cmd: 'startPump', named: true, model: 'fire_pump_panel', place: 1 }, { id: 'end', move: 'stop', how: 'press', deep: 0.017, side: 1, cmd: 'stopPump', named: true, model: 'fire_pump_panel', place: 1 },
   { id: 'lever', move: 'valve', how: 'lever', tip: [0, 0.24, 0], bar: [0, 1, 0], side: 0, control: 'water', named: true, model: 'deluge', place: 2 },
 ];
+/** Muster area and lifeboat (1h.7f2), without anybody aboard: the board with the tags, the winch, the lever of the strap at the bow and the one at the stern. The boat itself is worked from its seat, with the buttons on the screen. */
+const MUSTER = [
+  ...[['sound', 1, 'back'], ['count', 1, 'gathered'], ['call', 0, 'gathered']].map(([id, side, only]) => ({ id, move: id, how: 'press', deep: 0.017, side, cmd: id, named: true, only, model: 'muster_board', place: 0, pitch: -0.62 })),
+  { id: 'report', move: 'report', how: 'lever', tip: [0, 0.003, -0.034], bar: [0, 1, 0], side: 1, control: 'report', named: true, only: 'counted', model: 'muster_board', place: 0, pitch: -0.3 },
+  { id: 'brake', move: 'brake', how: 'lever', tip: [0, -0.172, -0.67], bar: [1, 0, 0], side: 0, control: 'brake', named: true, model: 'boat_station', place: 1, stand: [-47.1, 0, 22.3], pitch: -0.75 },
+  { id: 'hoist', move: 'hoist', how: 'press', deep: 0.017, side: 1, control: 'hoist', named: true, model: 'boat_station', place: 1, stand: [-48.2, 0, 22.35], pitch: -0.72 },
+  ...[['gripe1', 2], ['gripe2', 3]].map(([id, place]) => ({ id, move: id, how: 'lever', tip: [0, 0.31, -0.056], bar: [1, 0, 0], side: 1, control: id, named: true, model: 'boat_station', place })),
+];
 export const HANDS = {
   mudPump: {
     /** One place for every machine of this kind, by the number of the machine: where one begins to work. */
@@ -192,6 +200,11 @@ export const HANDS = {
     environment: 'offshore', narrow: 0.12, bend: 0.4, turn: 0.95, aside: true, apart: true, begin: { at: [-62.29, 7, -1.42], yaw: Math.PI / 2, pitch: -0.32 }, near: 1.8, from: [1, 0, 0], square: true,
     machines: [{ item: 'hs-pf-control', offset: [0, 0, 0], part: 'panel' }, { item: 'hs-pf-fire-pump', at: [-60.62, 0, 11.83], yaw: Math.PI, pitch: -0.72, from: [0, 0, -1], part: 'pump_panel' }, { item: 'hs-pf-fire-pump', at: [-67.4, 0, 10.6], yaw: Math.PI, pitch: -0.5, from: [0, 0, -1], part: 'water_valve' }],
     points: SAFETY,
+  },
+  muster: {
+    environment: 'offshore', narrow: 0.12, bend: 0.4, turn: 0.95, aside: true, apart: true, begin: { at: [-49.9, 0, 22.7], yaw: Math.PI, pitch: -0.4 }, near: 1.8, from: [0, 0, -1], square: true,
+    machines: [{ item: 'hs-pf-lifeboats', offset: [0, 0, 0], part: 'board' }, { item: 'hs-pf-lifeboats', at: [-47.6, 0, 22.3], part: 'winch', pitch: -0.7 }, { item: 'hs-pf-lifeboats', at: [-45.1, 0, 22.6], part: 'gripe1', pitch: -0.4 }, { item: 'hs-pf-lifeboats', at: [-50.5, 0, 22.6], part: 'gripe2', pitch: -0.4 }],
+    points: MUSTER,
   },
   power: {
     begin: { at: [-31.8, 0.2, 5.2], yaw: 0, pitch: -0.3 }, near: 1.7, from: [0, 0, 1], square: true, apart: true, aside: true, turn: 0.95,

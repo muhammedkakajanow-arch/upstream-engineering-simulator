@@ -62,6 +62,7 @@ MATS = {
     'Paint_Yellow': (0xE0A526, 0.2, 0.55),
     'Paint_Blue': (0x2F5E8C, 0.2, 0.5),
     'Paint_Red': (0xB3261E, 0.2, 0.5),
+    'Paint_Orange': (0xD9541A, 0.05, 0.45),  # lifeboats, the same as 'boat' in build_jackup.py
     'Button_Green': (0x1F8A3D, 0.0, 0.4),
     'Paint_White': (0xE4E4DE, 0.1, 0.55),
     'Paint_Grey': (0x6E737A, 0.25, 0.55),

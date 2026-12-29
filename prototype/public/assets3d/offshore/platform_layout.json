@@ -181,10 +181,10 @@
  ],
  "landing": [-16.1, -12.1, 3.9, 11.1],
  "triangles": {
-  "platform_main": 106623,
+  "platform_main": 107847,
   "platform_kit": 10340,
   "kit_drawn": 44480,
   "shared_drawn": 9962,
-  "fittings_drawn": 41752
+  "fittings_drawn": 43240
  }
 }

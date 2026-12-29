@@ -32,6 +32,7 @@ import { createJackupLesson } from './jackupLesson.js';
 import { createSeparatorLesson } from './separatorLesson.js';
 import { createExportLesson } from './exportLesson.js';
 import { createSafetyLesson } from './safetyLesson.js';
+import { createMusterLesson } from './musterLesson.js';
 import { createWallScreens } from './wallScreens.js';
 import { PEOPLE, planOf } from '../../core/loadPlan.js';
 import { applyWorldFx, fxUniforms, setSea, createPoolTexture, clearPools } from '../worldFx.js';
@@ -118,8 +119,8 @@ export function createOffshoreWorld(shell, { files, tracker }) {
   const rig = createJackup(shell, { files, company: company('jackup') }), platform = createPlatform(shell, { files, kits: rig.kits, bridge: true, carrying: createCarryBinding, doors: (o) => createDoorways({ list: doorsOf('platform', PLATFORM_AT), ...o }), company: company('platform') }), wellhead = createWellhead(shell, { files });
   const vessel = createVessel(shell, { files, kits: rig.kits });
   let lifting = null, lesson = null, working = 0, past = false; // working: how many load() have not ended yet; past: the present one goes on without the vessel
-  let grips = null, moving = null, plant = null, pumping = null, alarm = null, screens = null, active = null; // the exercise with the whole rig; the one on the separator; on the export pumps; alarm and fire water; the screens of the control room; the exercise that runs
-  const waiting = [], ready = { crane: () => lesson, jackup: () => moving, separator: () => plant, export: () => pumping, safety: () => alarm }; // exercises that wait for what they show
+  let grips = null, moving = null, plant = null, pumping = null, alarm = null, gather = null, screens = null, active = null; // the exercise with the whole rig; the one on the separator; on the export pumps; alarm and fire water; the screens of the control room; the exercise that runs
+  const waiting = [], ready = { crane: () => lesson, jackup: () => moving, separator: () => plant, export: () => pumping, safety: () => alarm, muster: () => gather }; // exercises that wait for what they show
   let early = null; // the first state comes before the start
   const wake = () => { for (const w of [...waiting]) if (ready[w.id]()) { waiting.splice(waiting.indexOf(w), 1); w.ok(); } };
   const stations = { rig, platform }, now = () => stations[station], placeNow = () => PLACES[station][diving ? 1 : 0];
@@ -208,6 +209,7 @@ export function createOffshoreWorld(shell, { files, tracker }) {
       plant = createSeparatorLesson({ shell, platform });
       pumping = createExportLesson({ shell, platform });
       alarm = createSafetyLesson({ shell, platform, pumping });
+      gather = createMusterLesson({ shell, platform });
       screens = createWallScreens({ parent: platform.dry, at: PLATFORM_AT, fine: !['low', 'minimal'].includes(shell.tierName) });
       await shell.compile(screens.mesh);
       wake();
@@ -368,7 +370,7 @@ export function createOffshoreWorld(shell, { files, tracker }) {
 
   return {
     get place() { return placeNow(); }, surfaces: ['paint', 'floor', 'grating', 'ground'],
-    load, applyTime, dive, before(view, dt, clock) { rig.before(view, dt, clock); if (active) active.before(dt); }, resize(h) { rig.resize(h); wellhead.resize(h); platform.resize(h); vessel.resize(h); },
+    load, applyTime, dive, before(view, dt, clock) { rig.before(view, dt, clock); if (active) active.before(dt, clock); }, resize(h) { rig.resize(h); wellhead.resize(h); platform.resize(h); vessel.resize(h); },
     goTo, get crossing() { return crossing(); }, get station() { return station; }, get stations() { return { rig: shown, platform: platform.ready }; },
     get diving() { return diving; }, get marks() { return diving ? LEG_MARKS[station]() : []; },
     after(view, dt, clock) {
@@ -383,7 +385,7 @@ export function createOffshoreWorld(shell, { files, tracker }) {
       rig.after(view, dt);
       wellhead.after(clock);
       platform.after(dt, clock);
-      if (plant && station === 'platform' && !diving) { alarm.update(dt, clock); plant.update(dt, clock); pumping.update(dt); screens.update({ plant: plant.shows, pumps: pumping.shows, alarm: alarm.shows }, shell.camera.position, clock); }
+      if (plant && station === 'platform' && !diving) { alarm.update(dt, clock); gather.update(dt, clock); plant.update(dt, clock); pumping.update(dt); screens.update({ plant: plant.shows, pumps: pumping.shows, alarm: alarm.shows }, shell.camera.position, clock); }
       const crowd = crowds.get(now()); // the player is drawn with the people of the place
       loads.after(dt, { eye: shell.camera.position, walker, figure: crowd && crowd.frame, from: station === 'rig' ? undefined : PLATFORM_AT });
       if (vessel.ready) {

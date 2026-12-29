@@ -102,6 +102,16 @@ const MODELS = {
   fire_pump_panel: { tris: 2100, kb: 95, draws: 15, floor: 0, areas: [[9.1, 9.8, 3.2, 3.9]], joins: [], moves: ['ring', 'lamp_run', 'lamp_call', 'start', 'stop'], anchors: ['ring', 'start', 'stop', 'lamps'] },
   fire_pump: { tris: 12000, kb: 450, draws: 14, floor: 0, areas: [farArea(/^far_fire_pump$/)], joins: [], moves: ['shaft', 'press'], anchors: ['pump', 'engine', 'coupling', 'batteries', 'press'] },
   deluge: { tris: 11500, kb: 460, draws: 16, floor: 0, areas: [farArea(/^far_deluge$/)], joins: [], moves: ['valve', 'press', 'lamp_gas1', 'lamp_gas2', 'lamp_gas3', 'lamp_flame1', 'lamp_flame2', 'lamp_flame3', 'lamp_beacon'], anchors: ['gas', 'flame', 'siren', 'nozzles', 'valve', 'press'] },
+  // muster area (1h.7f2): the board with the tags; the lifeboat with its arms, winch and straps
+  muster_board: {
+    tris: 3600, kb: 200, draws: 42, floor: 0, areas: [[19.75, 20.95, 14.2, 14.5]], joins: [], middle: ['report'],
+    moves: [...Array.from({ length: 9 }, (_, i) => 'tag' + i), 'report', 'sound', 'count', 'call', 'lamp_siren'], anchors: ['board', 'sound', 'count', 'call', 'report', 'radio'],
+  },
+  boat_station: {
+    tris: 16500, kb: 640, draws: 48, floor: -0.96, areas: [[17.3, 26.2, 13.6, 18.4]], joins: [], middle: ['loose1', 'loose2', 'rudder'],
+    moves: ['gripe1', 'gripe2', 'strap1', 'strap2', 'loose1', 'loose2', 'fall1', 'fall2', 'drum', 'hoist', 'brake', 'boat', 'hatch', 'hook1', 'hook2', 'propeller', 'rudder'],
+    anchors: ['gripe1', 'gripe2', 'ropes', 'brake', 'winch', 'hoist', 'boat', 'engine', 'hatch', 'hooks'],
+  },
   // a generator in its container, three times; the cabinets in the switch house (1h.7e)
   genset: {
     tris: 21500, kb: 830, draws: 23, floor: 0, areas: [[-35.1, -22.9, 0.18, 2.62]], joins: [[-35.12, 0.45, 1.85]], gap: 0.45,
@@ -117,7 +127,7 @@ const MODELS = {
   drill_floor: { tris: 36000, kb: 1320, draws: 28, floor: 7, areas: [[-3.4, 4.3, -6.35, 5.35]], joins: [], moves: ['rn_travel', 'rn_head', 'rn_torque', 'rn_roller1', 'rn_roller2', 'rn_roller3', 'rn_roller4', 'rn_needle1', 'rn_needle2', 'rn_needle3', 'slip1', 'slip2', 'slip3'], anchors: ['roughneck', 'roughneck_head', 'power_slips', 'slips', 'winch', 'subs'] },
 };
 const NAMES = Object.keys(MODELS);
-const SMALL = ['pump_control', 'crane_unit', 'driller_desk', 'pipe_panel', 'cone_panel', 'bowl_panel', 'pit_panel', 'shaker_panel', 'choke_panel', 'separator_panel', 'pump_post', 'meter_panel', 'safety_panel', 'fire_pump_panel'], TWINLESS = ['drill_floor', 'pump_control', 'crane_station', 'driller_desk', 'pipe_panel', 'cone_panel', 'bowl_panel', 'pit_panel', 'shaker_panel', 'choke_panel', 'safety_panel', 'fire_pump_panel'], ON_STAGE = ['bop_cut', 'crane_unit']; // boxes one stands close to; without a simple version; not in a place of their own
+const SMALL = ['pump_control', 'crane_unit', 'driller_desk', 'pipe_panel', 'cone_panel', 'bowl_panel', 'pit_panel', 'shaker_panel', 'choke_panel', 'separator_panel', 'pump_post', 'meter_panel', 'safety_panel', 'fire_pump_panel', 'muster_board'], TWINLESS = ['drill_floor', 'pump_control', 'crane_station', 'driller_desk', 'pipe_panel', 'cone_panel', 'bowl_panel', 'pit_panel', 'shaker_panel', 'choke_panel', 'safety_panel', 'fire_pump_panel', 'muster_board'], ON_STAGE = ['bop_cut', 'crane_unit']; // boxes one stands close to; without a simple version; not in a place of their own
 const RIG_MATERIALS = [...readFileSync(fileURLToPath(new URL('../tools/blender/build_rig.py', import.meta.url)), 'utf8').matchAll(/^ {4}'([A-Z]\w+)': \(0x/gm)].map((m) => m[1]);
 const KEYS = ['schema', 'class', 'model', 'file', 'units', 'bounds', 'places', 'moves', 'groups', 'anchors', 'view'];
 const point = (p) => Array.isArray(p) && p.length === 3 && p.every(Number.isFinite);
@@ -145,7 +155,7 @@ describe.each(Object.entries(MODELS))('close-up model %s', (name, want) => {
 
   it('is described in the one format of all models', () => {
     expect(Object.keys(info).slice(0, KEYS.length)).toEqual(KEYS);
-    for (const k of Object.keys(info).slice(KEYS.length)) expect(['views', 'reeving', 'note', 'flow']).toContain(k);
+    for (const k of Object.keys(info).slice(KEYS.length)) expect(['views', 'reeving', 'note', 'flow', 'boat']).toContain(k);
     expect(info).toMatchObject({ schema: 'use.equipment/1', class: 'C (illustrative)', file: name + '.glb', units: 'm' });
     expect([info.model, info.note, info.reeving && info.reeving.about, JSON.stringify(g.doc.asset.extras)].join(' ')).not.toMatch(/\d/); // no claimed sizes or ratings
     for (const m of Object.values(info.moves)) {
@@ -245,7 +255,7 @@ describe('simple versions of the machines', () => {
   it('are node groups of their own, and each is hidden by exactly one close-up model', () => {
     const hidden = places.flatMap((p) => p.replaces);
     expect(new Set(hidden).size).toBe(hidden.length);
-    for (const id of hidden) if (id === 'top_drive') expect(existsSync(ASSETS + 'models/top_drive.glb')).toBe(true); else expect(ids.has(id), id).toBe(true);
+    for (const id of hidden) if (id === 'top_drive') expect(existsSync(ASSETS + 'models/top_drive.glb')).toBe(true); else if (id.startsWith('kit_')) expect(readFileSync(ASSETS + 'offshore/platform_shared.json', 'utf8'), id).toContain(`"${id.slice(4)}":`); else expect(ids.has(id), id).toBe(true); // kit_: one of the repeated parts, src/scene/offshore/platform.js
     for (const id of ids) if (/^(far_|pump\d_rod|shaker_deck)/.test(id)) expect(hidden, id).toContain(id);
     for (const id of ['rotary', 'line_suction', 'line_discharge', 'line_return', 'static']) { expect(ids.has(id), id).toBe(true); expect(hidden).not.toContain(id); }
     expect(group(/^far_choke$/).map((n) => n.mat)).toEqual(['Site_VC']);

@@ -94,6 +94,11 @@ export const ACTS = {
     if (p.name === 'hips') return { pose: 'hips', look: [0.5, 1.2, 2] };
     return { pose: 'idle', hands: [null, { at: [-0.22, 1.28, 0.42], dir: unit([0.1, 0.02, 1]), thumb: unit([0.5, 0.85, 0]), grip: 0.45 }], look: [0, 1.25, 2], moves: true };
   },
+  // sits on the bench of the lifeboat, the hands on the knees
+  aboard(t, s) {
+    const q = (i) => ({ at: [i ? -0.15 : 0.15, 0.63, 0.36], dir: unit([i ? 0.08 : -0.08, -0.22, 1]), thumb: i ? LEFT : RIGHT, grip: 0.35 });
+    return { pose: 'sit', seat: 0.445, hands: [q(0), q(1)], look: [0.9 * sin(Math.floor(t / 3.7 + s) * 2.3), 1.15, 1.6] };
+  },
   walk() { return { pose: 'idle' }; },
 };
 /** Spoken to by the player (./heed.js): what is in the hands stays there, the work rests. */

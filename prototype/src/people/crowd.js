@@ -157,7 +157,7 @@ export function createCrowd(kit, { people, looks, limit, shadows = true, fx = ()
         if (!had.has(i)) { a.yaw = p.yaw; show(a, true); }
         a.yaw = p.route || p.anim === 'walk' ? p.yaw : turnTo(a.yaw, p.yaw, dt, 5);
         a.act = actOf(p, t, a.seed, at, a.yaw, visitor, a.size);
-        stepMotion(a.m, dt, { ...a.act, rest: restOf(a), x: at[0], y: at[1], z: at[2], yaw: a.yaw, ground: p.route ? ground : null });
+        stepMotion(a.m, dt, { ...a.act, rest: restOf(a), x: at[0], y: at[1], z: at[2], yaw: a.yaw, ground: p.route || p.led === 'foot' ? ground : null });
         draw(a, dist[i], t);
       }
       for (const i of had) if (i < people.length && !now.has(i)) show(cast[i], false);

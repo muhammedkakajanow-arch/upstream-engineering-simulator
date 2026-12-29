@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { inflateSync } from 'node:zlib';
 import { moduleById } from '../src/ops/index.js';
 import { OPS_VIEWS } from '../src/scene/opsBinding.js';
-import { CREW } from '../src/learn/crewCatalogue.js';
+import { CREW, CREW_PLATFORM } from '../src/learn/crewCatalogue.js';
 import { PEOPLE } from '../src/core/loadPlan.js';
 import { HANDS, actionsOf, beginAt, fromOf, machineNear, pointOf, wantedOf } from '../src/hands/points.js';
 import { wayTo } from '../src/app/byHand.js';
@@ -29,9 +29,11 @@ seaNav.minZ += PLATFORM_AT[2];
 const files = new Map(), file = (n) => { if (!files.has(n)) files.set(n, { ...readGlb(`equipment/${n}.glb`), info: infoOf(n) }); return files.get(n); };
 const packed = inflateSync(readFileSync(ASSETS + PEOPLE[0])), RIG = createRig(readPeople(packed.buffer.slice(packed.byteOffset, packed.byteOffset + packed.byteLength)).jointsOf('player'));
 
-describe.each(['solids', 'tanks', 'shaker', 'closing', 'manifold', 'separator', 'export', 'power', 'safety'])('hands on the controls: %s', (id) => {
+describe.each(['solids', 'tanks', 'shaker', 'closing', 'manifold', 'separator', 'export', 'power', 'safety', 'muster'])('hands on the controls: %s', (id) => {
   const module = moduleById(id), DEF = HANDS[id], sea = module.environment === 'offshore', nav = sea ? seaNav : siteNav, origin = sea ? PLATFORM_AT : [0, 0, 0];
-  const people = CREW.filter((c) => c.place && (!sea || c.id.startsWith('pf-'))).map((c) => ({ id: c.id, place: add(c.place, origin) }));
+  /** Controls that a lesson on foot offers; a lesson with a seat is worked with the buttons on the screen. */
+  const onFoot = new Set(module.lessons.filter((l) => l.mode !== 'learn' && !l.seat).flatMap((l) => l.controls || module.controls.map((c) => c.id)));
+  const people = (sea ? CREW_PLATFORM : CREW).filter((c) => c.place).map((c) => ({ id: c.id, place: add(c.place, origin) }));
   it('stand where the lesson says', () => { expect(DEF.environment || 'onshore').toBe(module.environment || 'onshore'); });
   const PARTS = DEF.points.map((p) => {
     const { nodes, rows, info } = file(p.model), from0 = add(origin, info.places[p.nth || 0].offset), own = nodes.filter((n) => n.id === 'move_' + p.move), points = [], m = info.moves[p.move];
@@ -45,12 +47,13 @@ describe.each(['solids', 'tanks', 'shaker', 'closing', 'manifold', 'separator', 
   it('reach every control of the lesson', () => {
     for (const p of DEF.points) if (p.cmd) expect(module.machine.commands[p.cmd], p.id).toBeTruthy(); else expect(module.controls.map((c) => c.id), p.id).toContain(p.control);
     const reached = DEF.points.map((p) => p.control).filter(Boolean), pressed = DEF.points.map((p) => p.cmd).filter(Boolean);
-    for (const c of module.controls) expect(reached.includes(c.id) || pressed.includes(c.cmd) || (pressed.includes(c.on) && pressed.includes(c.off)) || (pressed.includes(c.down) && pressed.includes(c.up)), c.id).toBe(true);
+    for (const c of module.controls) if (onFoot.has(c.id)) expect(reached.includes(c.id) || pressed.includes(c.cmd) || (pressed.includes(c.on) && pressed.includes(c.off)) || (pressed.includes(c.down) && pressed.includes(c.up)), c.id).toBe(true);
   });
   it('can do whatever the help asks for', () => {
     for (const [key, hint] of Object.entries(module.hints)) {
       if (!hint.cmd) continue;
-      const control = module.controls.find((c) => Object.values(c).includes(hint.cmd));
+      const control = module.controls.find((c) => [c.cmd, c.on, c.off, c.up, c.down].includes(hint.cmd));
+      if (!onFoot.has(control.id)) continue;
       expect(DEF.points.some((p) => (p.cmd ? p.cmd === hint.cmd : p.control === control.id)), key).toBe(true);
     }
   });

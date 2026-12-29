@@ -32,6 +32,10 @@ export const MACHINE_SOUND = {
     warns: 'buzzer', confirms: 'siren', fireSeen: 'siren', sirenOn: 'siren', sirenOff: 'latch', quiets: 'latch', resets: 'latch', starts: 'air', plantStops: 'windDown', ventOpens: 'air', ventShuts: 'seat',
     waterItself: 'wash', waterOpens: 'wash', waterShuts: 'seat', pumpItself: 'windUp', pumpStarts: 'windUp', pumpStops: 'windDown', burnsOut: 'wash',
   },
+  muster: {
+    alarm: 'siren', tagTurned: 'latch', reported: 'latch', searching: 'latch', visitorKnown: 'latch', gripeOff: 'strike', boatFree: 'strike', gripeOn: 'latch', boatHeld: 'latch', engineStarts: 'windUp', engineStops: 'windDown',
+    hatchShuts: 'seat', hatchOpens: 'seat', lowers: 'rollers', holds: 'seat', brakeRests: 'latch', swims: 'wash', hoists: 'motor', atTop: 'seat', hoistStops: 'latch', hooksOpen: 'strike', hooksShut: 'latch', sails: 'wash',
+  },
   closing: {
     pumpStarts: 'motor', airHelps: 'air', annularGoes: 'air', annularBack: 'air', pipeGoes: 'air', pipeBack: 'air', blindGoes: 'air', blindBack: 'air',
     annularShut: 'seat', pipeShut: 'seat', blindShut: 'seat', pumpsStop: 'latch',

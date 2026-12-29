@@ -429,14 +429,16 @@ body[data-step="explore"] .perf-hud { left: calc(10px + var(--safe-l)); top: aut
 .ops-side .amount.warn { fill: #ffc24a; } .ops-side .amount.bad { fill: #ff5d52; } .ops-side .pointer.off { stroke: #55636e; } .ops-side .dial.good { stroke: #4be08a; }
 .ops-side.safety { width: 184px; } .ops-side .lamp { fill: #24394a; stroke: #7d8b96; stroke-width: 1.2; } .ops-side .lamp.warn { fill: #ffd35a; stroke: #fff; } .ops-side .lamp.bad { fill: #ff5d52; stroke: #fff; } .ops-side .sky { fill: #ffd35a; opacity: .8; } .ops-side .blaze { fill: #ff8a3c; } .ops-side .haze { fill: #ffd35a; } .ops-side .drop { fill: #59c5f2; }
 .ops-side .horn .body { fill: #7d8b96; } .ops-side .horn .wave { stroke: none; } .ops-side .horn.on .body { fill: #ff5d52; } .ops-side .horn.on .wave { stroke: #ff5d52; stroke-width: 1.8; } .ops-side .jet { stroke: #8fdcff; stroke-width: 1.2; } .ops-side .amount.water { fill: #59c5f2; }
+.ops-side.muster { width: 184px; } .ops-side .tagcard { fill: #eef3f6; } .ops-side .tagcard.on { fill: #35c06f; } .ops-side .crewman { fill: #ff9a4a; } .ops-side .crewman.guest { fill: #39b8ff; } .ops-side .arm { stroke: #e8eef2; stroke-width: 3; } .ops-side .rope { stroke: #c3ced6; stroke-width: 1; }
+.ops-side .lifeboat { fill: #ff6a2b; stroke: #10202b; stroke-width: .8; } .ops-side .fender { stroke: #10202b; stroke-width: 1.8; } .ops-side .hatchway { fill: #10202b; } .ops-side .hatchway.on { fill: #ff9a5e; stroke: #10202b; stroke-width: .8; } .ops-side .gripe { stroke: #ffd35a; stroke-width: 2.4; }
 .ops-side .dial { fill: #14232e; stroke: #dbe6ee; stroke-width: 1.4; } .ops-side .dial.warn { stroke: #ffc24a; } .ops-side .scale.fine { stroke-width: 1.4; }
-@media (min-width: 900px) { .ops-side { width: 190px; } .ops-side.lines, .ops-side.vessel, .ops-side.pumps, .ops-side.power, .ops-side.safety { width: 270px; } .ops-side.stack { width: 140px; } .ops-side[aria-expanded="true"] { width: 380px; } }
+@media (min-width: 900px) { .ops-side { width: 190px; } .ops-side.lines, .ops-side.vessel, .ops-side.pumps, .ops-side.power, .ops-side.safety, .ops-side.muster { width: 270px; } .ops-side.stack { width: 140px; } .ops-side[aria-expanded="true"] { width: 380px; } }
 .part { position: absolute; left: 0; top: 0; width: 0; height: 0; padding: 0; border: 0; background: none; pointer-events: none; font-family: inherit; }
 .part i { position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; border-radius: 50%; background: rgba(10,16,24,.7); border: 2px solid #dbe6ee; box-shadow: 0 1px 5px rgba(0,0,0,.6); pointer-events: auto; cursor: pointer; }
 .part i::before { content: ''; position: absolute; inset: -13px; }
 .part span { position: absolute; left: 14px; top: -13px; height: 26px; line-height: 26px; padding: 0 9px; border-radius: 8px; background: rgba(10,16,24,.84); color: #eaf2f7; font-size: 12.5px; font-weight: 600; white-space: nowrap; pointer-events: auto; cursor: pointer; }
 .part.left span { left: auto; right: 14px; }
-.part.below span { left: 0; top: 14px; transform: translateX(-50%); }
+.part.below span { left: var(--shift, 0px); top: 14px; transform: translateX(-50%); }
 .part.bare span { display: none; }
 .part.works i { background: var(--accent); border-color: #fff; }
 .part.focus i { background: #ffc24a; border-color: #fff; animation: part-pulse 1.4s infinite; }

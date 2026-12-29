@@ -114,7 +114,7 @@ export function createCompany({ plan, people, bodies = null, origin = [0, 0], th
     const p = of(d.who), way = [[p.pos.x, p.pos.z], ...d.way];
     return { ...d, p, way, yaw: p.yaw, at: 0, busy: false, length: way.reduce((l, q, i) => (i ? l + Math.hypot(q[0] - way[i - 1][0], q[1] - way[i - 1][1]) : 0), 0) };
   });
-  let clear = false;
+  let clear = false, away = false;
 
   const home = (p, dt) => { p.yaw = turnTo(p.yaw, p.base, dt, 2.6); if (Math.abs(wrap(p.base - p.yaw)) < 0.02) p.yaw = p.base; };
   const face = (p, q, dt) => { if (p.act !== 'desk') p.yaw = turnTo(p.yaw, towards(p, place(q)), dt, 2.6); };
@@ -284,8 +284,11 @@ export function createCompany({ plan, people, bodies = null, origin = [0, 0], th
     pairs, rounds, things, asides,
     /** While a machine moves where somebody stands: true lets them step back, false lets them return. */
     standClear(on) { clear = Boolean(on); },
+    /** Somebody else leads the people (a lesson): everything waits where it is, and nobody has a duty of ours meanwhile. */
+    set away(on) { away = Boolean(on); for (const { a, b } of pairs) a.duty = b.duty = null; }, get away() { return away; },
     /** dt: s; before the people walk. */
     step(dt) {
+      if (away) return;
       const n = Math.max(1, Math.ceil(dt / 0.05)), d = Math.min(dt, 0.5) / n;
       for (let i = 0; i < n; i++) {
         for (const P of pairs) { if (P.a.heed || P.b.heed) rest(P, d); else if (P.kind === 'talk') stepTalk(P, d); else stepPass(P, d); }
