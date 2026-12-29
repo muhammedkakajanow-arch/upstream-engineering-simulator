@@ -1,0 +1,63 @@
+{
+ "schema": "use.equipment/1",
+ "class": "C (illustrative)",
+ "model": "Panel of the wells",
+ "file": "well_panel.glb",
+ "units": "m",
+ "bounds": [[-20.63, 0.0, -2.03], [-19.571, 2.21, 2.03]],
+ "places": [
+  {"offset": [0.0, 0.0, 0.0], "replaces": ["far_well_panel"], "at": [-20.1, 1.1, 0.0]}
+ ],
+ "moves": {
+  "lamp_high": {"kind": "lamp", "axis": [0.97, 0.243, 0.0], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp_high__Paint_Yellow"]},
+  "lamp_low": {"kind": "lamp", "axis": [0.97, 0.243, 0.0], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp_low__Paint_Yellow"]},
+  "lamp_oil": {"kind": "lamp", "axis": [0.97, 0.243, 0.0], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp_oil__Paint_Yellow"]},
+  "lamp_cold": {"kind": "lamp", "axis": [0.97, 0.243, 0.0], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp_cold__Paint_Yellow"]},
+  "lamp_stopped": {"kind": "lamp", "axis": [0.97, 0.243, 0.0], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp_stopped__Paint_Red"]},
+  "oil": {"kind": "needle", "axis": [-0.97, -0.243, 0.0], "range": [0.0, 4.7124], "rest": 0.0, "nodes": ["move_oil__Rubber"]},
+  "before": {"kind": "needle", "axis": [-0.97, -0.243, 0.0], "range": [0.0, 4.7124], "rest": 0.0, "nodes": ["move_before__Rubber"]},
+  "after": {"kind": "needle", "axis": [-0.97, -0.243, 0.0], "range": [0.0, 4.7124], "rest": 0.0, "nodes": ["move_after__Rubber"]},
+  "warm": {"kind": "needle", "axis": [-0.97, -0.243, 0.0], "range": [0.0, 4.7124], "rest": 0.0, "nodes": ["move_warm__Rubber"]},
+  "lamp_run": {"kind": "lamp", "axis": [0.97, 0.243, 0.0], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp_run__Button_Green"]},
+  "pump": {"kind": "lever", "axis": [-0.97, -0.243, 0.0], "range": [-0.7854, 0.7854], "rest": 0.0, "nodes": ["move_pump__Paint_White", "move_pump__Rubber"]},
+  "lamp_deep": {"kind": "lamp", "axis": [0.97, 0.243, 0.0], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp_deep__Button_Green"]},
+  "deep": {"kind": "lever", "axis": [-0.97, -0.243, 0.0], "range": [-0.7854, 0.7854], "rest": 0.0, "nodes": ["move_deep__Paint_White", "move_deep__Rubber"]},
+  "lamp_master": {"kind": "lamp", "axis": [0.97, 0.243, 0.0], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp_master__Button_Green"]},
+  "master": {"kind": "lever", "axis": [-0.97, -0.243, 0.0], "range": [-0.7854, 0.7854], "rest": 0.0, "nodes": ["move_master__Paint_White", "move_master__Rubber"]},
+  "lamp_wing": {"kind": "lamp", "axis": [0.97, 0.243, 0.0], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp_wing__Button_Green"]},
+  "wing": {"kind": "lever", "axis": [-0.97, -0.243, 0.0], "range": [-0.7854, 0.7854], "rest": 0.0, "nodes": ["move_wing__Paint_White", "move_wing__Rubber"]},
+  "lamp_main": {"kind": "lamp", "axis": [0.97, 0.243, 0.0], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp_main__Button_Green"]},
+  "main": {"kind": "lever", "axis": [-0.97, -0.243, 0.0], "range": [-0.7854, 0.7854], "rest": 0.0, "nodes": ["move_main__Paint_White", "move_main__Rubber"]},
+  "lamp_test": {"kind": "lamp", "axis": [0.97, 0.243, 0.0], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp_test__Button_Green"]},
+  "test": {"kind": "lever", "axis": [-0.97, -0.243, 0.0], "range": [-0.7854, 0.7854], "rest": 0.0, "nodes": ["move_test__Paint_White", "move_test__Rubber"]},
+  "lamp_inject": {"kind": "lamp", "axis": [0.97, 0.243, 0.0], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp_inject__Button_Green"]},
+  "inject": {"kind": "lever", "axis": [-0.97, -0.243, 0.0], "range": [-0.7854, 0.7854], "rest": 0.0, "nodes": ["move_inject__Paint_White", "move_inject__Rubber"]},
+  "lamp_reset": {"kind": "lamp", "axis": [0.97, 0.243, 0.0], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp_reset__Paint_Red"]},
+  "reset": {"kind": "slide", "axis": [-0.97, -0.243, 0.0], "range": [0.0, 0.009], "rest": 0.0, "nodes": ["move_reset__Paint_Blue"]},
+  "stop": {"kind": "slide", "axis": [-0.97, -0.243, 0.0], "range": [0.0, 0.009], "rest": 0.0, "nodes": ["move_stop__Paint_Red"]},
+  "lamp_ready": {"kind": "lamp", "axis": [0.97, 0.243, 0.0], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp_ready__Button_Green"]}
+ },
+ "groups": {},
+ "anchors": {
+  "oil": [-19.647, 1.533, 0.465],
+  "before": [-19.647, 1.533, 0.155],
+  "after": [-19.647, 1.533, -0.155],
+  "warm": [-19.647, 1.533, -0.465],
+  "lamps": [-19.682, 1.673, 0.0],
+  "pump": [-19.567, 1.213, 0.59],
+  "deep": [-19.567, 1.213, 0.455],
+  "master": [-19.567, 1.213, 0.335],
+  "wing": [-19.567, 1.213, 0.215],
+  "main": [-19.567, 1.213, -0.035],
+  "test": [-19.567, 1.213, -0.155],
+  "inject": [-19.567, 1.213, -0.29],
+  "reset": [-19.567, 1.213, -0.42],
+  "stop": [-19.567, 1.213, -0.565]
+ },
+ "view": {
+  "az": 1.5707963267948966,
+  "el": 0.18,
+  "dist": 2.9,
+  "target": [-20.1, 1.1, 0.0]
+ }
+}

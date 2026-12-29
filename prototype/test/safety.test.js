@@ -4,6 +4,7 @@ import { safety, SAFETY, NEAR, away, BURNING } from '../src/ops/modules/safety.j
 import { exporting } from '../src/ops/modules/export.js';
 import { separator } from '../src/ops/modules/separator.js';
 import { compressor } from '../src/ops/modules/compressor.js';
+import { wells } from '../src/ops/modules/wells.js';
 import { createMachine, dispatch, tick, viewOf } from '../src/ops/machine.js';
 import { seededRng } from '../src/learn/rng.js';
 import { safetyOf } from '../src/ui/safetySide.js';
@@ -87,18 +88,20 @@ describe('alarm and fire water on the screen', () => {
 });
 
 describe('screens of the control room', () => {
-  const scenes = (a = safety.machine.initial, p = exporting.machine.initial, s = separator.machine.initial, c = compressor.machine.initial) => ({ gas: compressor.scene(compressor.machine.view(c)), alarm: safety.scene(safety.machine.view(a)), pumps: exporting.scene(exporting.machine.view(p)), plant: separator.scene(separator.machine.view(s)) });
+  const scenes = (a = safety.machine.initial, p = exporting.machine.initial, s = separator.machine.initial, c = compressor.machine.initial, w = wells.machine.initial) => ({ wells: wells.scene(wells.machine.view(w)), gas: compressor.scene(compressor.machine.view(c)), alarm: safety.scene(safety.machine.view(a)), pumps: exporting.scene(exporting.machine.view(p)), plant: separator.scene(separator.machine.view(s)) });
   const keys = (x) => alarmsOf(x).map((q) => q.key);
   it('have nothing to report while everything works', () => { expect(keys(scenes())).toEqual([]); });
   it('name what has to be looked at, the most serious first', () => {
     const m = run(make({ ...BURNING, fault: 'pump' }), 15), list = keys(scenes(m.s)); expect(list[0]).toBe('flame'); for (const k of ['siren', 'stopped', 'ringLow', 'water']) expect(list).toContain(k); expect(list).not.toContain('firePump');
     const now = scenes(); now.pumps = { ...now.pumps, moves: { ...now.pumps.moves, lamp_tripA: 1, lamp_differ: 1 } }; expect(keys(now)).toEqual(['pumpTrip', 'metersDiffer']);
     const gas = (moves) => { const x = scenes(); x.gas = { ...x.gas, moves: { ...x.gas.moves, ...moves } }; return keys(x); };
+    const well = (moves) => { const x = scenes(); x.wells = { ...x.wells, moves: { ...x.wells.moves, ...moves } }; return keys(x); };
+    expect(well({ lamp_cold: 1 })).toEqual(['wellWarn']); expect(well({ lamp_high: 1, lamp_reset: 1 })).toEqual(['wellTrip']);
     expect(gas({ lamp_hot: 1 })).toEqual(['compressorWarn']); expect(gas({ lamp_hot: 1, lamp_reset: 1 })).toEqual(['compressorTrip']);
   });
   it('have words in both languages for all of it', () => {
     const src = readFileSync(new URL('../src/scene/offshore/wallScreens.js', import.meta.url), 'utf8'), used = [...src.matchAll(/T\('(\w+)'\)/g)].map((x) => x[1]);
-    for (const l of ['en', 'ru']) { setLang(l); for (const k of [...used, 'flame', 'gas', 'siren', 'stopped', 'ringLow', 'separatorStop', 'separatorPressure', 'separatorLevel', 'pumpTrip', 'pumpWarn', 'compressorTrip', 'compressorWarn', 'metersDiffer', 'kept', 'water', 'firePump', 'relief', 'pumpsStopped', 'first', 'second', 'lastMinute']) expect(has('scene.room.' + k), l + ' ' + k).toBe(true); }
+    for (const l of ['en', 'ru']) { setLang(l); for (const k of [...used, 'flame', 'gas', 'siren', 'stopped', 'ringLow', 'separatorStop', 'separatorPressure', 'separatorLevel', 'pumpTrip', 'pumpWarn', 'compressorTrip', 'compressorWarn', 'wellTrip', 'wellWarn', 'metersDiffer', 'kept', 'water', 'firePump', 'relief', 'pumpsStopped', 'first', 'second', 'lastMinute']) expect(has('scene.room.' + k), l + ' ' + k).toBe(true); }
     setLang('en');
   });
   it('lie on the dark screens of the room, not in the air and not behind them', () => {

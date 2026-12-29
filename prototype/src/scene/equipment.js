@@ -10,7 +10,7 @@ export const EQUIPMENT = ['drill_floor', 'mud_pump', 'shale_shaker', 'drawworks'
 /** Only at sea: a cabinet on the platform and what hangs in it (./carryBinding.js). */
 export const CARRIED = ['crane_station', 'crane_unit'];
 /** Only on the production platform (1h.7d, 1h.7f): the test separator, the export pumps and the oil meters with their panels, alarm and fire water, the board of the muster area and the lifeboat, what stands beside the helideck (./offshore/platform.js). */
-export const ON_PLATFORM = ['test_separator', 'separator_panel', 'export_pump', 'pump_post', 'meter_skid', 'meter_panel', 'compressor', 'compressor_panel', 'cooler_fans', 'safety_panel', 'fire_pump_panel', 'fire_pump', 'deluge', 'muster_board', 'boat_station', 'helideck_gear', 'deck_panel'];
+export const ON_PLATFORM = ['test_separator', 'separator_panel', 'export_pump', 'pump_post', 'meter_skid', 'meter_panel', 'compressor', 'compressor_panel', 'cooler_fans', 'well_panel', 'well_tree', 'well_manifold', 'safety_panel', 'fire_pump_panel', 'fire_pump', 'deluge', 'muster_board', 'boat_station', 'helideck_gear', 'deck_panel'];
 /** At sea: comes only when its exercise begins, for nothing shows it before (./offshore/deckLesson.js). */
 export const ON_DEMAND = ['helicopter'];
 
@@ -36,7 +36,7 @@ export function chooseCloseups(list, { count, dist }) {
 export const moveValue = (move, v) => (move.range ? move.range[0] + (move.range[1] - move.range[0]) * Math.max(0, Math.min(1, v)) : v);
 const SLIDES = new Set(['slide', 'shake']);
 
-/** places: { id: [{ offset, replaces }] } where the machines stand on another rig than the one in their files. */
+/** places: { id: [{ offset, replaces }] } where the machines stand on another rig than the one in their files; turned: it stands the other way round there. */
 export function createEquipment({ files, parent, prepare, compile, far, getTopDrive, places: elsewhere = {}, deferred = false, onShown = () => {} }) {
   const kinds = new Map(); // id -> { info, scene, promise }
   const places = []; // { key, id, info, group, moves, bounds, replaces, drive }
@@ -91,7 +91,9 @@ export function createEquipment({ files, parent, prepare, compile, far, getTopDr
       const place = { key: id + '#' + i, id, index: i, info, group, moves: movesOf(info, group), replaces: p.replaces, state: {}, offset: p.offset };
       if (!p.offset) { stageOnly.set(id, place); return; }
       group.position.fromArray(p.offset);
-      place.bounds = info.bounds.map((c) => c.map((v, k) => v + p.offset[k]));
+      if (p.turned) group.rotation.y = Math.PI;
+      const box = p.turned ? [0, 1].map((n) => info.bounds[n].map((v, k) => (k === 1 ? v : -info.bounds[1 - n][k]))) : info.bounds;
+      place.bounds = box.map((c) => c.map((v, k) => v + p.offset[k]));
       place.moving = p.replaces.includes('top_drive'); // hangs on the traveling block
       (place.moving ? getTopDrive() : parent).add(group);
       places.push(place);

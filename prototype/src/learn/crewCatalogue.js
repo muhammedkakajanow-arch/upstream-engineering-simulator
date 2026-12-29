@@ -61,7 +61,7 @@ export const CREW_OFFSHORE = [
 
 /** The people on the production platform (1g.4), counted from the middle of its lower deck. */
 export const CREW_PLATFORM = [
-  { id: 'pf-crew-wells', role: 'operator', look: 'wells', act: 'panel', place: [-19.3, 0, 0.5], yaw: -1.57, anim: 'work', cloth: ORANGE },
+  { id: 'pf-crew-wells', role: 'operator', look: 'wells', act: 'panel', place: [-19.1, 0, 1.38], yaw: -1.57, anim: 'work', cloth: ORANGE },
   { id: 'pf-crew-separator', role: 'operator', look: 'separator', act: 'note', place: [-13.2, 7, 8.95], yaw: 3.14, anim: 'note', cloth: ORANGE },
   { id: 'pf-crew-round', role: 'operator', look: 'rounds', yaw: 0, anim: 'walk', cloth: ORANGE, route: [[-24, -14.2], [2, -14.2], [2.4, -13.4], [1.4, -13.2], [0.5, -13.85], [-23.4, -13.85], [-24.4, -13.4]] },
   { id: 'pf-crew-control-1', role: 'controlroom', look: 'control1', act: 'desk', place: [10.6, 7.03, -8.18], yaw: 3.14, anim: 'work', cloth: BLUE },

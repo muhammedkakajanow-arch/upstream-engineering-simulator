@@ -137,13 +137,18 @@ export function seePhrase(id, list, station) {
   const see = seeOf(id, Boolean(station)), it = see && see.item && list.find((h) => h.id === see.item);
   return it ? suggest('show', it) : see && see.geology ? t('assistant.suggest.geology.' + see.geology) : null;
 }
-/** A part of the machine of the present exercise that the words name; null when none or when several fit equally. */
-function partIn(subject, parts) {
-  const said = [...new Set(subject.map(stem))];
+/**
+ * A part of the machine of the present exercise that the words name; null when none or when several fit equally.
+ * "Gauge before the choke", "gauge behind the choke": between names that fit equally, the small words (all of them: line) decide.
+ */
+function partIn(subject, parts, line) {
+  const said = [...new Set(subject.map(stem))], all = new Set(line.map(stem));
   if (!said.length) return null;
-  const found = parts.map((p) => { const own = [...new Set(tokenize(p.name).map(stem))], hits = said.filter((w) => own.includes(w)).length; return { p, fits: hits === said.length, part: hits / own.length }; })
-    .filter((x) => x.fits).sort((a, b) => b.part - a.part);
-  return found.length && (found.length === 1 || found[0].part > found[1].part) ? { ...found[0].p, whole: found[0].part === 1 } : null;
+  const share = (own, has) => own.filter(has).length / own.length;
+  const found = parts.map((p) => { const own = [...new Set(tokenize(p.name).map(stem))]; return { p, fits: said.every((w) => own.includes(w)), part: share(own, (w) => said.includes(w)), near: share(own, (w) => all.has(w)) }; })
+    .filter((x) => x.fits).sort((a, b) => b.part - a.part || b.near - a.near);
+  const [best, next] = found;
+  return best && (!next || best.part > next.part || best.near > next.near) ? { ...best.p, whole: best.part === 1 || best.near === 1 } : null;
 }
 
 const phrases = (kind, station) => raw('assistant.suggest.' + (station ? 'sea-' : '') + kind);
@@ -207,7 +212,8 @@ export function parseRequest(text, context) {
   if (s.quits && now.lesson && !s.training && !s.exercises) return simple('stop', REPLIES.quiet, 'reading'); // a bare "stop" ends no exercise
   if (s.quits && (s.tour || s.game || s.walk || s.card || s.training || (!named && !s.asks))) return simple('stop');
   if ((!s.asks || s.sets) && !named && (s.night || s.day)) return simple(s.day !== s.off ? 'day' : 'night');
-  if (s.quiz) return offers('quiz') ? simple('quiz') : notHere();
+  const partSaid = now.lesson && subject.length ? partIn(subject, now.parts || [], tokens) : null;
+  if (s.quiz && !(partSaid && partSaid.whole)) return offers('quiz') ? simple('quiz') : notHere(); // "the test header valve" is a thing, "test me" a wish
   if (s.game) return offers('find-game') ? simple('find-game', REPLIES['find-game'], s.level) : notHere();
 
   const question = s.procedure ? null : questionIn(line, rules); // "what to do when the well kicks" gets no steps, only the refusal below
@@ -231,7 +237,7 @@ export function parseRequest(text, context) {
 
   // ---- the machine of the exercise and its parts
   if (now.lesson && !s.who && !s.procedure) {
-    const part = subject.length ? partIn(subject, now.parts || []) : (s.wantsStory || s.purpose) && !s.connects && !s.parts ? now.part : null;
+    const part = subject.length ? partSaid : (s.wantsStory || s.purpose) && !s.connects && !s.parts ? now.part : null;
     if (part && (!s.numbers || part.whole)) return simple('part', part.name + '. ' + part.text, part.id);
   }
   // ---- prepared questions about drilling

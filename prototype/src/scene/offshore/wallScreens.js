@@ -1,5 +1,5 @@
 // The screens of the control room on the production platform (ROADMAP 1h.7f): four pictures on the wall, parts of them on the
-// monitors of the desks. They show what the separator, the export pumps, the gas compressor and the alarm panel show at this moment, in a lesson
+// monitors of the desks. They show what the separator, the export pumps, the gas compressor, the first well and the alarm panel show at this moment, in a lesson
 // or at rest; nothing is computed here. One canvas, one mesh, one draw call; redrawn only for somebody in the room and when
 // something has changed. ILLUSTRATIVE (Class C): no real display, all values are shares of a scale.
 import * as THREE from 'three';
@@ -17,11 +17,11 @@ const C = { bg: '#0b1620', box: '#122331', line: '#35505f', text: '#e8f1f6', dim
 const share = (x) => Math.max(0, Math.min(1, x || 0));
 
 /** What has to be looked at, the most serious first: [{ key, level: 'bad' | 'warn' | 'ok' }] (pure; exported for tests). */
-export function alarmsOf({ plant, pumps, gas, alarm }) {
-  const s = plant.moves, p = pumps.moves, c = gas.moves, a = alarm.moves, any = (m, name) => [1, 2, 3].some((i) => m[name + i] > 0), one = (n) => ['A', 'B'].some((k) => p[n + k] > 0);
+export function alarmsOf({ plant, pumps, gas, wells, alarm }) {
+  const s = plant.moves, w = wells.moves, p = pumps.moves, c = gas.moves, a = alarm.moves, any = (m, name) => [1, 2, 3].some((i) => m[name + i] > 0), one = (n) => ['A', 'B'].some((k) => p[n + k] > 0);
   return [
     [any(a, 'lamp_flame'), 'flame', 'bad'], [any(a, 'lamp_gas'), 'gas', 'bad'], [a.lamp_siren, 'siren', 'bad'], [a.lamp_stop, 'stopped', 'bad'], [a.ring < 0.62, 'ringLow', 'bad'],
-    [s.lamp_stop, 'separatorStop', 'bad'], [s.lamp_pressure, 'separatorPressure', 'bad'], [s.lamp_level || s.lamp_oil || s.lamp_water, 'separatorLevel', 'bad'], [one('lamp_trip'), 'pumpTrip', 'bad'], [c.lamp_reset, 'compressorTrip', 'bad'], [one('lamp_warn'), 'pumpWarn', 'warn'], [!c.lamp_reset && ['level', 'hot', 'oil', 'bearing', 'flow'].some((k) => c['lamp_' + k] > 0), 'compressorWarn', 'warn'], [p.lamp_differ, 'metersDiffer', 'warn'],
+    [s.lamp_stop, 'separatorStop', 'bad'], [s.lamp_pressure, 'separatorPressure', 'bad'], [s.lamp_level || s.lamp_oil || s.lamp_water, 'separatorLevel', 'bad'], [one('lamp_trip'), 'pumpTrip', 'bad'], [c.lamp_reset, 'compressorTrip', 'bad'], [w.lamp_reset, 'wellTrip', 'bad'], [one('lamp_warn'), 'pumpWarn', 'warn'], [!c.lamp_reset && ['level', 'hot', 'oil', 'bearing', 'flow'].some((k) => c['lamp_' + k] > 0), 'compressorWarn', 'warn'], [!w.lamp_reset && ['high', 'low', 'oil', 'cold'].some((k) => w['lamp_' + k] > 0), 'wellWarn', 'warn'], [p.lamp_differ, 'metersDiffer', 'warn'],
     [a.lamp_reset && !any(a, 'lamp_gas') && !any(a, 'lamp_flame'), 'kept', 'warn'], [a.lamp_water, 'water', 'ok'], [a.lamp_pump, 'firePump', 'ok'], [a.lamp_vent, 'relief', 'ok'],
   ].filter(([on]) => on).map(([, key, level]) => ({ key, level }));
 }
@@ -49,12 +49,12 @@ function line(g, points, color, w = 4) { g.strokeStyle = color; g.lineWidth = w;
 
 const DRAW = [
   /** From the wells to the pipeline. */
-  function overview(g, { plant, pumps, gas }) {
+  function overview(g, { plant, pumps, gas, wells }) {
     pageOf(g, T('platform'));
     const s = plant.moves, e = plant.effects, p = pumps.moves, q = pumps.effects, off = s.lamp_stop > 0;
     line(g, [[74, 178], [104, 178]], s.well > 0 ? C.oil : C.line); line(g, [[210, 100], [210, 74], [306, 74]], s.flow_gas > 0.02 ? C.gas : C.line); line(g, [[412, 74], [488, 74]], gas.effects.sent > 0.02 ? C.gas : C.line);
     line(g, [[236, 220], [236, 262], [272, 262]], s.flow_oil > 0.02 ? C.oil : C.line); line(g, [[150, 220], [150, 384], [488, 384]], s.flow_water > 0.02 ? C.water : C.line);
-    box(g, 18, 128, 56, 100, s.well > 0 ? C.ok : C.bad); words(g, T('wells'), 46, 184, 17, C.text, 50, 'center');
+    box(g, 18, 128, 56, 100, wells.moves.lamp_reset || !(s.well > 0) ? C.bad : C.ok); words(g, T('wells'), 46, 184, 17, C.text, 50, 'center');
     box(g, 104, 100, 190, 120, off || s.lamp_pressure ? C.bad : C.ok);
     g.fillStyle = C.water; g.fillRect(107, 217 - 112 * share(e.border), 128, 112 * share(e.border));
     g.fillStyle = C.oil; g.fillRect(107, 217 - 112 * share(e.level), 128, 112 * share(e.level - e.border)); g.fillRect(240, 217 - 112 * share(e.chamber), 51, 112 * share(e.chamber));
@@ -131,14 +131,14 @@ export function createWallScreens({ parent, at, fine = true }) {
   let drawn = '', next = 0;
   return {
     mesh, trend,
-    /** now: { plant, pumps, gas, alarm }, the scenes of the four; clock: s. */
+    /** now: { plant, pumps, gas, wells, alarm }, the scenes of the five; clock: s. */
     update(now, eye, clock) {
       if (clock < next && clock > next - 2 * TREND.every && drawn) return; // looks twice a second
       next = clock + TREND.every / 2;
       const last = trend[trend.length - 1];
       if (!last || Math.abs(clock - last.t) >= TREND.every) { trend.push({ t: clock, a: now.pumps.moves.meterA, b: now.pumps.moves.meterB }); if (trend.length > TREND.keep) trend.shift(); }
       if (drawn && eye.distanceTo(middle) > FAR) return;
-      const key = JSON.stringify([now.plant, now.pumps, now.gas, now.alarm.moves, getLang(), trend.length && trend.some((v) => v.a !== trend[0].a || v.b !== trend[0].b) ? clock : trend.length], (_, v) => (typeof v === 'number' ? Math.round(v * 100) : v));
+      const key = JSON.stringify([now.plant, now.pumps, now.gas, now.wells.moves, now.alarm.moves, getLang(), trend.length && trend.some((v) => v.a !== trend[0].a || v.b !== trend[0].b) ? clock : trend.length], (_, v) => (typeof v === 'number' ? Math.round(v * 100) : v));
       if (key === drawn) return;
       drawn = key;
       DRAW.forEach((draw, i) => { g.setTransform(k, 0, 0, k, (i % 2) * W * k, Math.floor(i / 2) * H * k); g.save(); g.beginPath(); g.rect(0, 0, W, H); g.clip(); draw(g, now, trend); g.restore(); });

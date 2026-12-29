@@ -1,9 +1,9 @@
 // Browser check of what can be done in the offshore environment (ROADMAP 1g.2 onwards).
 //   npm run build && node tools/check_offshore.cjs [phone|desktop] [shots-dir]
 // The parts can run side by side: PART=dive, PART=back, PART=walk, PART=platform, PART=vessel, PART=bridge, PART=places,
-// PART=search, PART=learn, PART=tours, PART=games, PART=lift, PART=place, PART=separator, PART=export, PART=compressor, PART=safety, PART=muster, PART=helideck, PART=repair, PART=low, PART=medium, PART=high (default: all).
+// PART=search, PART=learn, PART=tours, PART=games, PART=lift, PART=place, PART=wells, PART=separator, PART=export, PART=compressor, PART=safety, PART=muster, PART=helideck, PART=repair, PART=low, PART=medium, PART=high (default: all).
 const { start, ok, parts: chosen, failed } = require('./check_kit.cjs');
-const parts = chosen('dive,back,walk,platform,vessel,bridge,places,search,learn,tours,games,lift,place,separator,export,compressor,safety,muster,helideck,repair,low,medium,high');
+const parts = chosen('dive,back,walk,platform,vessel,bridge,places,search,learn,tours,games,lift,place,wells,separator,export,compressor,safety,muster,helideck,repair,low,medium,high');
 
 (async () => {
   const { open, close } = await start();
@@ -335,7 +335,7 @@ const parts = chosen('dive,back,walk,platform,vessel,bridge,places,search,learn,
     await t.ready('offshore');
     if (lesson === 'learn') {
     v = await t.state();
-    ok('the start page offers lessons, practice and the self-check', v.starts.join() === 'explore,sea-tour,sea-mud,oil-path,geology,bit,place,lift,separator,export,compressor,safety,muster,helideck,game,quiz,report' && v.wide <= 0, v);
+    ok('the start page offers lessons, practice and the self-check', v.starts.join() === 'explore,sea-tour,sea-mud,oil-path,geology,bit,place,lift,wells,separator,export,compressor,safety,muster,helideck,game,quiz,report' && v.wide <= 0, v);
     await t.shot('learn-home');
     await t.p.click('[data-start="oil-path"]');
     await t.p.waitForTimeout(600);
@@ -601,6 +601,60 @@ const parts = chosen('dive,back,walk,platform,vessel,bridge,places,search,learn,
     await ev(() => window.__USE_APP.environment.set('onshore'));
     ok('Onshore has no such exercise', await t.ready('onshore') && await ev(() => { window.__USE_APP.explore.training.openMenu(); return !document.querySelector('#sheet [data-module="separator"]'); }), await t.state());
     ok('no errors in the exercise at the separator', errorsOf().length === 0, errorsOf());
+    await t.end();
+  }
+  if (parts.includes('wells')) { // well, Christmas tree, manifold and the panel of the wells (1h.7i)
+    t = await open({}, { 'use.environment': 'offshore', 'use.lang': 'ru' });
+    await t.ready('offshore');
+    const ev = (f, a) => t.p.evaluate(f, a), { T, follow, begin, fits } = exercise(t, 'wells');
+    ok('the start page offers the well at sea', await ev(() => document.querySelector('[data-start="wells"]').getClientRects().length > 0), await t.state());
+    await t.p.click('[data-start="wells"]');
+    await t.p.waitForTimeout(400);
+    ok('its seven lessons are listed', await ev(() => document.querySelectorAll('#sheet [data-lesson]').length) === 7, await T());
+    await begin('works', 2);
+    let v = await T();
+    ok('the first begins on the platform, with the drawing', v.running && v.ops === 'wells' && v.station === 'platform' && v.side === 1, v);
+    const steps = [];
+    for (let k = 0; k < 7; k++) {
+      steps.push(await ev(() => { const x = window.__USE_APP.explore, v = x.training.view; for (let i = 0; i < 1200 && x.training.training.demo; i++) x.tick(0.1); return [v.step.id, x.training.training.demo === null]; }));
+      await t.p.waitForTimeout(400);
+      if (k === 4) await t.shot('well-ways');
+      await ev(() => document.querySelector('#sheetActions .act.main').click());
+    }
+    ok('seven steps are shown to the end', steps.length === 7 && steps.every((x) => x[1]) && (await T()).phase === 'done', [steps, await T()]);
+    await begin('start', 3);
+    let f = await fits();
+    ok('every button fits', f.n >= 9 && f.cut.length === 0 && f.wide <= 0, f);
+    let end = await follow('load');
+    await t.p.waitForTimeout(1200);
+    ok('the well flows, without a mistake', end[1] === 5 && end[2] === 0, end);
+    await t.shot('well-load');
+    await ev(() => window.__USE_APP.i18n.setLang('en'));
+    await t.p.waitForTimeout(500);
+    v = await T(); f = await fits();
+    ok('the language changes in the middle, and the English buttons fit too', v.step === 'load' && !/[а-яё]/i.test(v.text) && f.cut.length === 0 && f.wide <= 0, [v, f]);
+    end = await follow('end');
+    ok('it ends well and is remembered', end[0] === 'done' && end[2] === 0 && await ev(() => window.__USE_APP.explore.training.progress.get('wells', 'start')), end);
+    for (const l of ['test', 'stop', 'after']) { await begin(l, 4); end = await follow('-'); ok(l + ' can be done by following the help', end[0] === 'done' && end[2] === 0, end); }
+    await begin('practice', 1);
+    v = await ev(() => { const E = window.__USE_APP.explore, run = E.training.training; E.training.act('shutMain'); for (let i = 0; i < 900 && !run.view.trip; i++) E.tick(0.1); for (let i = 0; i < 80; i++) E.tick(0.1); return run.view; });
+    ok('without a way on the well shuts itself, but not the valve deep in it', v.trip === 'high' && v.wing === 0 && v.master === 0 && v.deep === 1 && !v.flows, v);
+    await t.p.waitForTimeout(900);
+    await t.shot('well-trip');
+    await begin('drift', 5);
+    ok('the assessment asks for the cause and gives no help', await ev(() => { const v = window.__USE_APP.explore.training.view; return v.help === null && document.querySelectorAll('#sheet .opts .opt').length === 4; }), await T());
+    await ev(() => window.__USE_APP.explore.training.leave());
+    await t.p.waitForTimeout(900);
+    v = await T();
+    ok('leaving takes the drawing away', !v.ops && !v.running && v.side === 0, v);
+    for (const id of ['hs-pf-wells', 'hs-pf-well-panel', 'hs-pf-manifold']) {
+      await ev((x) => window.__USE_APP.explore.openItem(x, { speak: false }), id);
+      await t.p.waitForTimeout(600);
+      ok(`the card of ${id} offers the exercise`, await ev(() => /Operate/.test(document.getElementById('sheet').innerText)), await T());
+    }
+    await ev(() => window.__USE_APP.environment.set('onshore'));
+    ok('Onshore has no such exercise', await t.ready('onshore') && await ev(() => { window.__USE_APP.explore.training.openMenu(); return !document.querySelector('#sheet [data-module="wells"]'); }), await t.state());
+    ok('no errors in the exercise at the well', errorsOf().length === 0, errorsOf());
     await t.end();
   }
   if (parts.includes('export')) { // the export pumps and the oil meters (1h.7d3)

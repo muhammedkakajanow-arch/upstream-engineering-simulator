@@ -61,7 +61,9 @@
   "kept": "Alarm panel not reset",
   "compressor": "Compressor",
   "compressorTrip": "Gas compressor tripped",
-  "compressorWarn": "Gas compressor: warning"
+  "compressorWarn": "Gas compressor: warning",
+  "wellTrip": "Well held shut",
+  "wellWarn": "Well: warning"
  },
  "sign": {
   "pressure": "HIGH PRESSURE",

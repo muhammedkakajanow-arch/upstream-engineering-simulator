@@ -886,6 +886,112 @@ def compressor_panel():
     return a, {'az': PI, 'el': 0.55, 'dist': 2.6}, {}, {}
 
 
+BOW = [[(-0.016, 0.010), (-0.016, -0.010), (0.0, 0.0)], [(0.016, -0.010), (0.016, 0.010), (0.0, 0.0)]]  # sign of a valve
+
+
+def well_panel():
+    """Cabinet at the west end of the well bay (counted like the platform). In the middle the part of the first well: lamps,
+    gauges, a line with its valves up to the two headers, switches, the red button. Left and right a gauge for each of the others."""
+    a = Equip(origin=(-20.2, 0.0, 0.0), floor=0.0)
+    F, W = 0.40, 4.0
+    block(a, GREY, (0.0, 1.135, 0.0), (2 * F, 2.03, W), 0.014, 2, 0.4)
+    block(a, RUBBER, (0.0, 0.06, 0.0), (2 * F - 0.10, 0.12, W - 0.10))
+    block(a, GREY, (0.05, 2.165, 0.0), (2 * F + 0.16, 0.03, W + 0.06), 0.004)  # roof
+    for z in (-1.36, -0.72, 0.72, 1.36):  # doors below, seams beside the panel
+        block(a, RUBBER, (F + 0.001, 1.13, z), (0.004, 1.96, 0.008))
+    for z in (-1.10, 1.10):
+        for k in range(5):  # slots for air
+            block(a, RUBBER, (F + 0.001, 0.34 + 0.035 * k, z), (0.004, 0.010, 0.30))
+    for z in (-0.78, 0.66):
+        grip(a, STEEL, (F, 0.62, z), X, Y, 0.16)
+    side(a, GREY, [(F - 0.02, 1.02), (F + 0.21, 1.05), (F + 0.05, 1.69), (F - 0.02, 1.72)], -0.655, 0.655, 0.0)  # what carries the board
+    b = board(a, (F + 0.14, 1.38, 0.0), (0.97, 0.243, 0), 1.34, 0.72, face=RUBBER)
+    TILE, DIAL, LINE, LAMP, LOW = 0.290, 0.145, -0.040, -0.110, -0.185
+    # lamps: pressure high and low, oil, cold, stopped by the button
+    U = [-0.48 + 0.21 * k for k in range(5)]
+    for name, u in zip(('high', 'low', 'oil', 'cold', 'stopped'), U):
+        slab(a, GREY, [(-0.085, -0.034), (0.085, -0.034), (0.085, 0.034), (-0.085, 0.034)], b.N, 0.0031, 0.0037, 0, u=b.R, c=b.on(u, TILE))
+        b.lamp('lamp_' + name, RED if name == 'stopped' else YELLOW, u - 0.036, TILE, 0.021)
+        s = u + 0.034
+        if name in ('high', 'low'):  # an arrow against a line
+            q = 1 if name == 'high' else -1
+            b.mark([(-0.018, q * 0.019 - 0.0018), (0.018, q * 0.019 - 0.0018), (0.018, q * 0.019 + 0.0018), (-0.018, q * 0.019 + 0.0018)], s, TILE)
+            b.mark([(-0.010, 0.0), (0.010, 0.0), (0.0, q * 0.014)], s, TILE)
+            b.mark([(-0.003, -q * 0.018), (0.003, -q * 0.018), (0.003, 0.0), (-0.003, 0.0)], s, TILE)
+        elif name == 'oil':
+            b.mark(DROP, s, TILE, 1.5)
+        elif name == 'cold':  # a star of frost
+            for k in range(3):
+                d = (math.cos(PI * k / 3), math.sin(PI * k / 3))
+                line_sign(b, [(-0.020 * d[0], -0.020 * d[1]), (0.020 * d[0], 0.020 * d[1])], s, TILE)
+        else:
+            b.mark([(0.019 * math.cos(PI / 8 + q * PI / 4), 0.019 * math.sin(PI / 8 + q * PI / 4)) for q in range(8)], s, TILE, mat=RED)
+    # gauges: control oil, before and behind the choke, warmth; yellow where a lamp comes on
+    G = [-0.465, -0.155, 0.155, 0.465]
+    for name, u, band in zip(('oil', 'before', 'after', 'warm'), G, ((0.0, 0.6), None, (0.5, 1.0), (0.0, 0.45))):
+        b.gauge(name, u, DIAL, 0.082, band)
+        v = DIAL - 0.092
+        if name == 'oil':
+            b.mark(DROP, u + 0.105, v + 0.02, 1.4)
+        elif name == 'warm':
+            b.mark([(-0.003, -0.002), (0.003, -0.002), (0.003, 0.018), (-0.003, 0.018)], u + 0.105, v + 0.02)
+            b.mark([(x * 0.7, y * 0.7 - 0.006) for x, y in RING], u + 0.105, v + 0.02)
+        else:  # the narrow place, and the side that is measured
+            q = -1 if name == 'before' else 1
+            for w in (-1, 1):
+                b.mark([(-0.022, w * 0.012), (-0.006, w * 0.004), (0.006, w * 0.004), (0.022, w * 0.012), (0.022, w * 0.015), (-0.022, w * 0.015)], u + 0.112, v + 0.02)
+            b.mark([(x * 0.40, y * 0.40) for x, y in RING], u + 0.112 + q * 0.016, v + 0.02, mat=YELLOW)
+    # the way of the oil as a line: up from the depth, through three valves and the choke, to the large or to the small header
+    at = {'pump': -0.590, 'deep': -0.455, 'master': -0.335, 'wing': -0.215, 'main': 0.035, 'test': 0.155, 'inject': 0.290, 'reset': 0.420, 'stop': 0.565}
+    u0, u1 = at['deep'] - 0.035, at['test'] + 0.050
+
+    def run(points):
+        line_sign(b, points, 0.0, 0.0, 0.004)
+    run([(u0, LINE - 0.030), (u0, LINE), (u1, LINE)])
+    b.mark(DROP, at['pump'], LINE, 1.6)
+    for n in ('deep', 'master', 'wing'):
+        for part in BOW:
+            b.mark(part, at[n], LINE, 1.25)
+    c = -0.090  # choke
+    for w in (-1, 1):
+        b.mark([(-0.020, w * 0.016), (-0.004, w * 0.004), (0.004, w * 0.004), (0.020, w * 0.016)], c, LINE)
+    for n, s in (('main', 1.5), ('test', 0.95)):
+        run([(at[n], LINE), (at[n], LINE + 0.022)])
+        b.mark([(x * s, y * s) for x, y in RING], at[n], LINE + 0.022)
+        b.mark([(x * s * 0.62, y * s * 0.62) for x, y in RING], at[n], LINE + 0.022, mat=RUBBER)
+    b.mark(DROP, at['inject'] - 0.012, LINE, 1.3)
+    b.mark([(-0.003, -0.012), (0.003, -0.012), (0.003, 0.012), (-0.003, 0.012)], at['inject'] + 0.018, LINE)
+    b.mark([(-0.012, -0.003), (0.012, -0.003), (0.012, 0.003), (-0.012, 0.003)], at['inject'] + 0.018, LINE)
+    b.mark([(math.cos(t) * r, math.sin(t) * r) for r, ts in ((0.017, [0.4 + 0.5 * k for k in range(11)]), (0.010, [5.4 - 0.5 * k for k in range(11)])) for t in ts], at['reset'], LINE)
+    b.mark(RING, at['stop'], LINE, 1.1)
+    b.mark([(x * 0.48, y * 0.48) for x, y in RING], at['stop'], LINE, 1.1, mat=RUBBER)
+    for n in ('pump', 'deep', 'master', 'wing', 'main', 'test', 'inject'):
+        b.lamp('lamp_' + ('run' if n == 'pump' else n), GREEN, at[n], LAMP, 0.011)
+        b.knob(n, at[n], LOW, 0.032, (-PI / 4, PI / 4), 2)
+    b.lamp('lamp_reset', RED, at['reset'], LAMP, 0.011)
+    b.push('reset', BLUE, at['reset'], LOW, 0.026)
+    b.push('stop', RED, at['stop'], LOW + 0.004, 0.038, True)
+    b.lamp('lamp_ready', GREEN, 0.575, TILE, 0.015)
+    # hand pump below the board, for the day when there is no power
+    block(a, GREY, (F + 0.05, 0.82, 0.0), (0.10, 0.07, 0.34), 0.006)
+    bar(a, STEEL, (F + 0.06, 0.84, 0.10), (F + 0.06, 0.93, 0.10), 0.022, 0.003, 12)
+    bar(a, STEEL, (F + 0.06, 0.915, 0.10), (F + 0.10, 0.86, -0.24), 0.009, seg=7)
+    bar(a, RED, (F + 0.085, 0.877, -0.14), (F + 0.10, 0.86, -0.25), 0.014, 0.003, 10)
+    # the other wells: a gauge and a lamp each
+    for z in (1.66, 1.02, -0.90, -1.28, -1.66):
+        block(a, RUBBER, (F + 0.002, 1.45, z), (0.006, 0.42, 0.30), 0.0)
+        gp, ge = dial(a, (F + 0.020, 1.52, z), X, 0.072, STEEL, WHITE, depth=0.016)
+        with a.look(ang=25):
+            pointer(a, RUBBER, gp, X, ge, 0.072)
+        bar(a, STEEL, (F + 0.005, 1.345, z), (F + 0.009, 1.345, z), 0.017, seg=12)
+        bar(a, GREEN, (F + 0.005, 1.345, z), (F + 0.016, 1.345, z), 0.012, 0.002, 10)
+    for k in range(6):  # thin pipes up to the wells
+        z = -1.65 + 0.66 * k
+        bar(a, STEEL, (0.0, 2.17, z), (0.0, 2.21, z), 0.034, 0.005, 8)
+    a.anchors = {n: tuple(b.on(u, v, 0.05)) for n, u, v in (*((k, u, DIAL) for k, u in zip(('oil', 'before', 'after', 'warm'), G)), ('lamps', 0.0, TILE), *((k, u, LOW) for k, u in at.items()))}
+    return a, {'az': PI / 2, 'el': 0.18, 'dist': 2.9}, {}, {}
+
+
 def switchboard():
     """Cabinets in the switch house: two generators, between them the busbar with the synchroscope, the third generator
     (locked for repair), lights and cabins, the drives of the mud pumps, of the top drive and of the drawworks."""
@@ -1309,6 +1415,7 @@ MODELS = {
     'pump_post': (pump_post, 'Post beside an export pump: start, stop, warmth, shaking'),
     'meter_panel': (meter_panel, 'Panel of the oil meters'),
     'compressor_panel': (compressor_panel, 'Panel of the gas compressor'),
+    'well_panel': (well_panel, 'Panel of the wells'),
     'safety_panel': (safety_panel, 'Panel for alarm, shutdown and fire water in the control room'),
     'fire_pump_panel': (fire_pump_panel, 'Panel of the fire pump'),
     'muster_board': (muster_board, 'Board with the tags of the muster area, radio and buttons'),

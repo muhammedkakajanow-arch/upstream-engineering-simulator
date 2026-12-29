@@ -127,7 +127,7 @@ def heads(r, L, n=5):
 def far_separator(a):
     """Test separator and its panel from afar; build_equipment_e.py and build_controls.py have the same machine in detail and give the places."""
     keep, a.node = a.node, 'far_test_separator'
-    y, z = 1.75, 7.0
+    y, z, a.smooth = 1.75, 7.0, 50
     vessel_h(a, -24.9, -19.0, y, z, 0.78, 'white', D1, 20, (), 0, -1)
     rod(a, 'oilp*', (-17.9, 1.7, z), (-19.2, 1.7, z), 0.13, 12)
     for x in (-21.55, -23.62):  # level glasses
@@ -149,7 +149,7 @@ def far_separator(a):
     for x, q, r, l in ((-18.25, 1.7, 0.13, 0.42), (-24.1, 3.05, 0.06, 0.24)):  # on-off valves
         rod(a, 'steel', (x - 0.2, q, z), (x + 0.2, q, z), r * 1.7, 12, caps=True)
         rod(a, 'dgrey', (x, q + r * 1.8 + 0.12, z - 0.2), (x, q + r * 1.8 + 0.12, z + 0.1 + l), 0.075, 10, caps=True)
-    a.node = 'far_separator_panel'
+    a.node, a.smooth = 'far_separator_panel', None
     prism(a, 'dgrey', [(4.86, 1.18), (5.20, 0.83), (5.28, 0.90), (4.94, 1.25)][::-1], 'x', -19.43, -18.47)
     for x in (-19.31, -18.59):
         rod(a, 'dgrey', (x, 0.0, 5.1), (x, 0.95, 5.1), 0.03, 8)
@@ -643,19 +643,19 @@ def build_wells(a):
         line(a, 'yellow', (-17.0, D1, z), (-7.0, D1, z), 0.14, (0, 1, 0), 0.012)
     for x in (-17.0, -7.0):
         line(a, 'yellow', (x, D1, -2.95), (x, D1, 2.95), 0.14, (0, 1, 0), 0.012)
-    # flow lines to the manifold: every well can go to either header
-    k = 0
+    # flow lines to the manifold: each well can go to either header, below to the main one, or over it to the one for tests
+    # (measures shared with build_equipment_m.py)
+    a.smooth = 50  # round pipes of few sides
     for i, x in enumerate((-15.0, -12.0, -9.0)):
         for s in (1, -1):
-            lane = s * (3.35 + 0.42 * i)
-            zb = s * (0.9 + 1.35 * i)
-            tube(a, 'oilp*', [(x, 1.5, s * 2.95), (x, 1.5, lane), (x, 0.42, lane), (-5.6, 0.42, lane), (-5.6, 1.3, lane), (-5.6, 1.3, zb), (-5.0, 1.3, zb), (-1.9, 1.3, zb)] if abs(lane - zb) > 0.3
-                 else [(x, 1.5, s * 2.95), (x, 1.5, lane), (x, 0.42, lane), (-5.6, 0.42, lane), (-5.6, 1.3, lane), (-1.9, 1.3, zb)], 0.085, 10, 0.26)
-            esd(-4.4, 1.3, zb, 0.0, 0.62)
-            esd(-2.6, 1.3, zb, 0.0, 0.55)
-            for xs in np.arange(x + 1.2, -6.0, 2.6):
+            lane, zb, rise = s * (3.35 + 0.42 * i), s * (0.9 + 1.35 * i), -6.3 + 0.35 * i
+            tube(a, 'oilp*', [(x, 1.5, s * 2.95), (x, 1.5, lane), (x, 0.42, lane), (rise, 0.42, lane), (rise, 1.3, lane), (rise, 1.3, zb), (-3.4, 1.3, zb)], 0.085, 9, 0.22)
+            tube(a, 'oilp*', [(-5.0, 1.3, zb), (-5.0, 1.95, zb), (-1.9, 1.95, zb), (-1.9, 1.3, zb)], 0.07, 8, 0.12)
+            esd(-4.2, 1.3, zb, 0.0, 0.6)
+            esd(-2.75, 1.95, zb, 0.0, 0.5)
+            for xs in np.arange(x + 1.2, rise - 0.3, 2.6):
                 B2(a, 'dgrey', xs - 0.05, xs + 0.05, D1, 0.35, lane - 0.12, lane + 0.12)
-            k += 1
+    a.smooth = None
     tube(a, 'oilp*', [(-3.4, 1.3, -4.3), (-3.4, 1.3, 5.2), (-3.4, 11.6, 5.2)], 0.18, 14, 0.5)
     tube(a, 'oilp*', [(-1.9, 1.3, -4.3), (-1.9, 1.3, 5.9), (-1.9, 4.6, 5.9), (-1.9, 4.6, 7.0), (-17.4, 4.6, 7.0), (-17.4, 1.7, 7.0), (-18.1, 1.7, 7.0)], 0.13, 12, 0.45)
     for x, r in ((-3.4, 0.18), (-1.9, 0.13)):
@@ -666,16 +666,12 @@ def build_wells(a):
             B2(a, 'dgrey*', x - 0.07, x + 0.07, 0.16, 1.12, z - 0.07, z + 0.07)
     for x in (-5.3, -1.4):
         B2(a, 'yellow*', x - 0.1, x + 0.1, 0.0, 0.16, -4.1, 4.1)
-    # control panel of the wells
+    for k in range(6):  # thin pipes with oil from the panel to the wells
+        rod(a, 'steel', (-20.2, 2.14, -1.65 + 0.66 * k), (-20.2, 5.7, -1.65 + 0.66 * k), 0.018, 5)
+    a.node = 'far_well_panel'  # build_controls.py has the one with gauges and switches
     B2(a, 'lgrey*', -20.6, -19.8, 0.12, 2.15, -2.0, 2.0, 0.02)
     B2(a, 'dgrey', -20.55, -19.85, 0.0, 0.12, -1.95, 1.95)
-    for k in range(6):
-        z = -1.65 + 0.66 * k
-        B2(a, 'dark', -19.8, -19.78, 1.15, 1.95, z - 0.27, z + 0.27)
-        for j in range(2):
-            rod(a, 'white', (-19.79, 1.72, z - 0.13 + 0.26 * j), (-19.76, 1.72, z - 0.13 + 0.26 * j), 0.075, 10, caps=True)
-        B2(a, ('red', 'green')[k % 2], -19.79, -19.75, 1.28, 1.36, z - 0.05, z + 0.05)
-        rod(a, 'steel', (-20.2, 2.15, z), (-20.2, 5.7, z), 0.018, 5)
+    B2(a, 'dark', -19.8, -19.77, 0.95, 1.95, -1.85, 1.85)
     a.node = 'lower'
     # test separator, treatment of the produced water, closed drain
     far_separator(a)

@@ -81,6 +81,18 @@ describe('what the helper knows during an exercise', () => {
     expect([...missing]).toEqual([]);
   });
 
+  it('tells parts apart whose names differ in a small word only', () => {
+    setLang('en', { persist: false });
+    const n = lessonNow(trainingView(createTraining(moduleFor('hs-pf-wells'), 'works', { seed: 2 })));
+    const part = (text) => { const r = parseRequest(text, land({ now: n })); return r.intent === 'part' ? r.value : r.intent; };
+    expect(part('what is the main header valve')).toBe('main');
+    expect(part('what is the test header valve')).toBe('test');
+    expect(part('what does the gauge behind the choke show')).toBe('after_gauge');
+    expect(part('explain the gauge before the choke')).toBe('before_gauge');
+    expect(part('what is the choke')).toBe('choke');
+    expect(part('test me')).toBe('quiz');
+    expect(part('what is a header valve')).not.toBe('test'); // both fit: no guess
+  });
   it('names each part of the machine by the words on the screen', () => {
     for (const { id: lang } of LANGS) {
       setLang(lang, { persist: false });
