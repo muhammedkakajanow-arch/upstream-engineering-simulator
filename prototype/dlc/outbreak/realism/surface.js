@@ -80,7 +80,15 @@ const INSIDE = `
       // where boots, bags and trolleys go by
       float scuff = smoothstep(0.55, 0.85, texture2D(uDetail, vec2(at.x / 1.3, at.y / 0.35)).b) * (1.0 - smoothstep(0.25, 1.1, low));
       diffuseColor.rgb *= 1.0 - 0.18 * scuff * (1.0 - skirt);
+      // lining panels: a joint every 1.2 m
+      float joint = 1.0 - smoothstep(0.003, 0.008, abs(fract(at.x / 1.2) - 0.5) * 1.2);
+      diffuseColor.rgb *= 1.0 - 0.32 * joint * (1.0 - skirt);
     }
+    // ceiling tiles in their frame, and seams of the floor covering
+    float roof = step(0.6, -vSide.y) * step(high, 0.08);
+    vec2 tile = abs(fract(vPlace.xz / 0.6) - 0.5) * 0.6, seam = abs(fract(vPlace.xz / 1.8) - 0.5) * 1.8;
+    diffuseColor.rgb *= 1.0 - 0.3 * roof * (1.0 - smoothstep(0.006, 0.012, min(tile.x, tile.y)));
+    diffuseColor.rgb *= 1.0 - 0.22 * floor_ * (1.0 - smoothstep(0.003, 0.007, min(seam.x, seam.y)));
     float worn = floor_ * smoothstep(0.45, 0.75, far.b * 0.7 + d.b * 0.4);
     diffuseColor.rgb *= 1.0 - 0.18 * worn;
     sRough = clamp(sRough + (d.r - 0.5) * 0.08 + worn * 0.18, 0.05, 1.0);

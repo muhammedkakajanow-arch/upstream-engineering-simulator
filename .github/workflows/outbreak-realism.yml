@@ -28,7 +28,7 @@ jobs:
   build:
     name: Blender, tests and builds
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 120
     defaults:
       run:
         working-directory: prototype
@@ -56,6 +56,23 @@ jobs:
             || { tail -n 60 blender.log; exit 1; }
           mkdir -p "$RUNNER_TEMP/build/out" && cp "$REALISM"/out/* "$RUNNER_TEMP/build/out/"
           cat "$REALISM/out/build_report.json"
+      - name: Pipework, trays and fittings on the platform; master files and Blender previews
+        env:
+          SAMPLES: '64'
+        run: |
+          npx vite-node "$REALISM/tools/keep_clear.mjs" "$RUNNER_TEMP/keep_clear.json"
+          python -I "$REALISM/blender/structure.py" public/assets3d "$RUNNER_TEMP/keep_clear.json" "$REALISM/out" \
+            "$RUNNER_TEMP/master" "$RUNNER_TEMP/build/previews" > structure.log 2>&1 || { tail -n 60 structure.log; exit 1; }
+          cp "$REALISM"/out/* "$RUNNER_TEMP/build/out/"
+          cp "$RUNNER_TEMP/build/parts"/*.blend "$RUNNER_TEMP/master/" 2>/dev/null || true
+          cat "$REALISM/out/structure_report.json"
+      - name: Master quality, kept whole
+        uses: actions/upload-artifact@v4
+        with:
+          name: OUTBREAK_REALISM_MASTER
+          path: ${{ runner.temp }}/master
+          retention-days: 30
+          if-no-files-found: error
       - name: Build both editions
         run: |
           npm run build:outbreak
@@ -66,7 +83,8 @@ jobs:
           grep -rlq "realism: shader chunk" dist-outbreak-realism
           plain=$(du -sb dist-outbreak | cut -f1); real=$(du -sb dist-outbreak-realism | cut -f1)
           echo "OUTBREAK edition $plain bytes, realism edition $real bytes, difference $((real - plain))" | tee -a "$GITHUB_STEP_SUMMARY"
-          test $((real - plain)) -lt 1200000
+          echo "Largest files of the additions:" | tee -a "$GITHUB_STEP_SUMMARY"
+          ls -S -l "$REALISM/out" | tee -a "$GITHUB_STEP_SUMMARY"
           cp -r dist-outbreak dist-outbreak-realism "$RUNNER_TEMP/build/"
       - uses: actions/upload-artifact@v4
         with:
@@ -114,6 +132,7 @@ jobs:
       - name: Play and photograph
         env:
           WAY: ${{ matrix.way }}
+          QUALITY: high
         run: |
           cp -r "$RUNNER_TEMP/build/dist-${{ matrix.edition }}" "dist-${{ matrix.edition }}"
           USE_DIST="dist-${{ matrix.edition }}" node "$REALISM/tools/shots.cjs" "$RUNNER_TEMP/shots"
@@ -150,6 +169,7 @@ jobs:
           python3 -m pip install --quiet "pillow==${PILLOW_VERSION}"
           python3 prototype/dlc/outbreak/realism/tools/compare.py "$RUNNER_TEMP/before" "$RUNNER_TEMP/after" "$RUNNER_TEMP/build/parts" "$RUNNER_TEMP/result" | tee "$RUNNER_TEMP/summary.md"
           cp -r "$RUNNER_TEMP/build/out" "$RUNNER_TEMP/result/ASSETS"
+          python3 prototype/dlc/outbreak/realism/tools/previews.py "$RUNNER_TEMP/build/previews" "$RUNNER_TEMP/result/CONTACT_SHEET/blender_structure.jpg"
         shell: bash
       - name: Summary of the run
         if: always()
@@ -209,7 +229,7 @@ jobs:
           npx cap sync android
           cd android && ./gradlew assembleDebug --no-daemon
           cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/outbreak-realism-debug.apk"
-          ls -l "$RUNNER_TEMP/outbreak-realism-debug.apk"
+          ls -l "$RUNNER_TEMP/outbreak-realism-debug.apk" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules

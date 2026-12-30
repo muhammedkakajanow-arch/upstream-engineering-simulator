@@ -27,6 +27,12 @@ describe('realism edition', () => {
   it('stands in only for files that the simulator has', () => {
     for (const [, name] of read('realism/index.js').matchAll(/'((?:offshore|models)\/[a-z_]+\.glb)'/g)) expect(existsSync(new URL('../../../public/assets3d/' + name, import.meta.url)), name).toBe(true);
   });
+  it('leaves the ladders, doors and spots of every chapter clear', () => {
+    const tool = read('realism/tools/keep_clear.mjs'), structure = read('realism/blender/structure.py');
+    for (const kind of ['ladder', 'spot', 'door']) expect(tool).toContain(`kind: '${kind}'`);
+    for (const chapter of ['incident', 'below', 'signal']) expect(tool).toContain(`content/${chapter}/`);
+    expect(structure).toContain('forbidden(');
+  });
   it('is switched on by its own build only', () => {
     expect(readFileSync(new URL('../../../.env.outbreak', import.meta.url), 'utf8')).toContain('VITE_OUTBREAK_REALISM=0');
     expect(readFileSync(new URL('../../../.env.outbreak-realism', import.meta.url), 'utf8')).toContain('VITE_OUTBREAK_REALISM=1');

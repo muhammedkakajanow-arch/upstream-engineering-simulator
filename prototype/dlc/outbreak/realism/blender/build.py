@@ -12,13 +12,15 @@ Names of parts and materials, node transforms (so the places of things) and outl
 import json
 import math
 import os
-import struct
 import sys
 
 import bpy
 import bmesh
 import numpy as np
 from mathutils import Vector
+
+sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+from glbq import quantize  # noqa: E402
 
 assets, out = sys.argv[-3:-1] if len(sys.argv) > 3 else sys.argv[-2:]
 pictures = sys.argv[-1] if len(sys.argv) > 3 else None
@@ -35,7 +37,10 @@ ROUND = {'pump_skid', 'sea_pump', 'gen_set', 'drum', 'valve_butterfly'}
 ROUND_M = 0.012  # width of a rounded edge
 
 
-def noise(rng, cells_u, cells_v=None, size=512):
+SIZE = 1024
+
+
+def noise(rng, cells_u, cells_v=None, size=SIZE):
     """Smooth value noise that repeats at the edges."""
     cells_v = cells_v or cells_u
     grid = rng.random((cells_v, cells_u))
@@ -64,9 +69,9 @@ def detail():
     grain = np.clip(0.5 + (skin - 0.5) * 0.9 - chips * 0.45, 0, 1)
     rust = np.clip((fbm(rng, 5) - 0.5) * 2.4 + (noise(rng, 90) - 0.5) * 0.35 + 0.42, 0, 1)
     dirt = np.clip((fbm(rng, 4) - 0.5) * 2.1 + 0.5, 0, 1)
-    rgba = np.ones((512, 512, 4), dtype=np.float32)
+    rgba = np.ones((SIZE, SIZE, 4), dtype=np.float32)
     rgba[..., 0], rgba[..., 1], rgba[..., 2] = grain, rust, dirt
-    image = bpy.data.images.new('detail', 512, 512, alpha=True)
+    image = bpy.data.images.new('detail', SIZE, SIZE, alpha=True)
     image.colorspace_settings.name = 'Non-Color'
     image.pixels.foreach_set(rgba.ravel())
     image.filepath_raw, image.file_format = os.path.join(out, 'detail.webp'), 'WEBP'
@@ -115,60 +120,6 @@ def rounded(o):
     moved = max((Vector(c) - b).length for c, b in zip(o.bound_box, before)) * scale
     if moved > 0.03:
         raise RuntimeError(f'{o.name}: the outline moved by {moved:.3f} m')
-
-
-def quantize(path):
-    """Normals and colours as bytes (KHR_mesh_quantization, which three.js reads): a third of the size of floats."""
-    data = open(path, 'rb').read()
-    n = struct.unpack('<I', data[12:16])[0]
-    doc = json.loads(data[20:20 + n])
-    binary = data[28 + n:]
-    views, acc = doc['bufferViews'], doc['accessors']
-    kind = {a: name for m in doc['meshes'] for p in m['primitives'] for name, a in p['attributes'].items()}
-    chunks, offset = {}, 0
-    for i, a in enumerate(acc):
-        view = views[a['bufferView']]
-        width = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4}[a['type']]
-        dtype = {5121: '<u1', 5123: '<u2', 5125: '<u4', 5126: '<f4'}[a['componentType']]
-        item = np.dtype(dtype).itemsize * width
-        stride = view.get('byteStride', item)
-        start = view.get('byteOffset', 0) + a.get('byteOffset', 0)
-        raw = b''.join(binary[start + k * stride:start + k * stride + item] for k in range(a['count']))
-        values = np.frombuffer(raw, dtype).reshape(a['count'], width)
-        name = kind.get(i, '')
-        step = None
-        if name == 'NORMAL':
-            packed = np.zeros((a['count'], 4), np.int8)
-            packed[:, :3] = np.round(np.clip(values, -1, 1) * 127)
-            raw, step, a['componentType'], a['normalized'] = packed.tobytes(), 4, 5120, True
-        elif name.startswith('COLOR'):
-            top = {5121: 255, 5123: 65535, 5126: 1}[a['componentType']]
-            packed = np.full((a['count'], 4), 255, np.uint8)
-            packed[:, :width] = np.round(np.clip(values / top, 0, 1) * 255)
-            raw, step, a['componentType'], a['normalized'], a['type'] = packed.tobytes(), 4, 5121, True, 'VEC4'
-        elif width > 1:
-            step = item
-        a.pop('byteOffset', None)
-        target = view.get('target')
-        a['bufferView'] = len(chunks)
-        chunks[len(chunks)] = (raw, step, target)
-    assert not doc.get('images'), 'the kits carry no pictures of their own'
-    body, doc['bufferViews'] = b'', []
-    for raw, step, target in chunks.values():
-        v = {'buffer': 0, 'byteOffset': len(body), 'byteLength': len(raw)}
-        if step and target == 34962:
-            v['byteStride'] = step
-        if target:
-            v['target'] = target
-        doc['bufferViews'].append(v)
-        body += raw + b'\0' * (-len(raw) % 4)
-    doc['buffers'] = [{'byteLength': len(body)}]
-    for key in ('extensionsUsed', 'extensionsRequired'):
-        doc[key] = sorted(set(doc.get(key, [])) | {'KHR_mesh_quantization'})
-    text = json.dumps(doc, separators=(',', ':')).encode()
-    text += b' ' * (-len(text) % 4)
-    with open(path, 'wb') as f:
-        f.write(struct.pack('<III', 0x46546C67, 2, 28 + len(text) + len(body)) + struct.pack('<II', len(text), 0x4E4F534A) + text + struct.pack('<II', len(body), 0x004E4942) + body)
 
 
 def names(objects):
