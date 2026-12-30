@@ -62,8 +62,8 @@ for way in ('investigation', 'below', 'signal', 'survival'):
         changed = sum(ImageStat.Stat(ImageChops.difference(Image.open(first).convert('RGB'), Image.open(second).convert('RGB'))).mean) / 3
         u = drawn[v['id']]
         rows.append((way, v['id'], u['calls'], v['calls'], u['triangles'], v['triangles'], changed))
-        calls, triangles = LIMIT[v['group']]
-        if v['calls'] > calls or v['triangles'] > triangles:
+        calls, triangles = LIMIT.get(v['group'], (None, None)) # a close look at somebody may be indoors or out: no limit of its own
+        if calls and (v['calls'] > calls or v['triangles'] > triangles):
             over.append(f"{name}: {v['calls']} calls, {v['triangles']} triangles; limit {calls}, {triangles} (game now: {u['calls']}, {u['triangles']})")
         tiles.append(sheet.resize((800, round(sheet.height / 2)), Image.LANCZOS))
     if tiles:
