@@ -96,12 +96,22 @@ async function main() {
     return r.id in DECK_ROOMS ? { ...view, zone: 'deck' } : view;
   });
   let views = [...VIEWS.filter((v) => v.ways.includes(way)), ...inRooms];
+  views.unshift({ id: 'worker_close', group: 'people', ways: [way], person: 1, turn: 0.45, fov: 52 }); // first: before the player is put elsewhere
   if (only) views = views.filter((v) => only.split(',').includes(v.id));
   const taken = [], failures = [];
   for (const view of views) {
     try {
+      // a chapter may begin with nobody near: then there is no close look to take, which is no fault
+      if (view.person && !(await page.evaluate((n) => window.__USE_APP.outbreak.stage.people.cast.filter((p) => p.id !== 'player').length >= n, view.person))) { console.log('nobody near', way); continue; }
       await page.evaluate(([view, boat]) => {
-        const O = window.__USE_APP.outbreak, s = O.game.state, inside = view.zone === 'quarters';
+        const O = window.__USE_APP.outbreak, s = O.game.state;
+        if (view.person) { // a close look at the nearest of those who are on the stage now
+          const who = O.stage.people.cast.filter((p) => p.id !== 'player')[view.person - 1];
+          const [x, y, z] = who.at, f = [Math.sin(who.yaw), Math.cos(who.yaw)], a = view.turn || 0;
+          const d = [f[0] * Math.cos(a) + f[1] * Math.sin(a), f[1] * Math.cos(a) - f[0] * Math.sin(a)];
+          view = { ...view, pos: [x + d[0] * 1.9, y + 1.5, z + d[1] * 1.9], at: [x, y + 1.1, z], zone: s.zone, floor: y };
+        }
+        const inside = view.zone === 'quarters';
         window.__cap.view = view;
         s.zone = view.zone;
         // the player stands where the picture is taken (so that the game draws that room), outside on the deck

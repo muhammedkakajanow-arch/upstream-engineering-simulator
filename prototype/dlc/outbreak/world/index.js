@@ -98,7 +98,7 @@ export function createWorld(shell, { files, tracker, pack, episode, stories = [e
     items = createItems(steel, stories, pack.ITEMS);
     walls = [...wallPieces(episode.plan, inDoors).map(([axis, at, a, b, lo, hi]) => (axis === 'x' ? [[a, lo, at - 0.09], [b, hi, at + 0.09]] : [[at - 0.09, lo, a], [at + 0.09, hi, b]])),
       ...episode.plan.boxes.filter((b) => b.y + b.h > 1.4).map((b) => [[b.x[0], episode.plan.floor.y + b.y, b.z[0]], [b.x[1], episode.plan.floor.y + b.y + b.h, b.z[1]]])];
-    cast = createPeople({ episode, looks: pack.LOOKS, buffer, pictures, material: steel, tier, tierName: shell.tierName, fx: lit });
+    cast = createPeople({ episode, looks: pack.LOOKS, buffer, pictures, material: steel, tier, tierName: shell.tierName, fx: lit, extra: realism && realism.people });
     root.add(cast.group);
     const bed = pack.BLANKET;
     if (bed) quarters.group.add(blanket = createBlanket({ ...bed, points: cast.pointsOf(bed.who) }, steel));
@@ -203,7 +203,7 @@ export function createWorld(shell, { files, tracker, pack, episode, stories = [e
     applyTime(s) {
       if (!sea) return;
       platform.applyTime(s);
-      sea.applyTime(s, false);
+      sea.applyTime(realism ? realism.moonlight(s, sky.uniforms, scene.fog) : s, false);
       if (inside) {
         // no moon and no sky in here: what the lamps do not reach stays dark
         sun.intensity = 0;

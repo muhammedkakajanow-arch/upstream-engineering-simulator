@@ -3,8 +3,12 @@
 import { existsSync, readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
+import { inflateSync } from 'node:zlib';
 import { patchRoom } from '../place/shader.js';
-import { patchInside, patchOutside } from '../realism/surface.js';
+import { createBody, createDresser, readPeople } from '../people/model.js';
+import { createMotion, createRig } from '../people/motion.js';
+import { equip, FABRIC } from '../realism/people.js';
+import { patchInside, patchOutside, patchPerson } from '../realism/surface.js';
 
 const standard = () => ({ vertexShader: THREE.ShaderLib.standard.vertexShader, fragmentShader: THREE.ShaderLib.standard.fragmentShader, uniforms: {} });
 const read = (f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
@@ -23,6 +27,27 @@ describe('realism edition', () => {
     const f = shader.fragmentShader;
     expect(f.indexOf('float shade')).toBeGreaterThan(f.indexOf('sRough = sKind.a'));
     expect(f.indexOf('float shade')).toBeLessThan(f.indexOf('roughnessFactor = sRough'));
+  });
+  it('gives the figures their cloth and what they carry', () => {
+    const packed = inflateSync(readFileSync(new URL('../assets/people.bin', import.meta.url)));
+    const file = readPeople(packed.buffer.slice(packed.byteOffset, packed.byteOffset + packed.length));
+    const looks = JSON.parse(read('content/incident/looks.json')), dresser = createDresser(file, { colour: null, relief: null, masks: null });
+    const look = looks.find((l) => (l.gear || []).includes('helmet')), m = createMotion(createRig(file.jointsOf(look.id)), {}), body = createBody(dresser, look.id, look, m);
+    const shader = standard();
+    body.mesh.material.onBeforeCompile(shader);
+    patchPerson(FABRIC)(shader);
+    expect(shader.fragmentShader.indexOf('rlHeight = d.r')).toBeGreaterThan(shader.fragmentShader.indexOf('roughnessFactor = pRough;'));
+    const carried = [];
+    equip({ body, m, wears: look.gear }, file, (a, bone, geometry) => carried.push({ bone, geometry }), null);
+    expect(carried.map((c) => c.bone)).toEqual(['hips', 'chest', 'head']);
+    for (const { bone, geometry } of carried) {
+      geometry.computeBoundingBox();
+      const { min, max } = geometry.boundingBox;
+      expect([min.x, max.x, min.y, max.y, min.z, max.z].every(Number.isFinite), bone).toBe(true);
+      expect(max.x - min.x, bone).toBeLessThan(0.6); // on the body, not somewhere else
+      expect(min.y, bone).toBeGreaterThan(0.6);
+      expect(max.y, bone).toBeLessThan(2.1);
+    }
   });
   it('stands in only for files that the simulator has', () => {
     for (const [, name] of read('realism/index.js').matchAll(/'((?:offshore|models)\/[a-z_]+\.glb)'/g)) expect(existsSync(new URL('../../../public/assets3d/' + name, import.meta.url)), name).toBe(true);

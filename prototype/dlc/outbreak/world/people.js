@@ -58,8 +58,8 @@ function cutShape(rig) {
  * episode.people: who stands where and how (of: with the body of somebody else; afloat: `at` and `yaw` as seen from the middle of the boat); episode.threat.figure: the one in the corridor.
  * looks: how everybody looks; buffer: people.bin; pictures: readPictures(); material: for small things made of shapes.
  */
-export function createPeople({ episode, looks, buffer, pictures, material, tier, tierName = 'medium', fx = () => {} }) {
-  const group = new THREE.Group(), file = readPeople(buffer), torch = { value: 0 }, dresser = createDresser(file, pictures, { torch }), steps = LEVELS[tierName] || LEVELS.medium;
+export function createPeople({ episode, looks, buffer, pictures, material, tier, tierName = 'medium', fx = () => {}, extra = null }) {
+  const group = new THREE.Group(), file = readPeople(buffer), torch = { value: 0 }, dresser = createDresser(file, pictures, { torch }), steps = (extra && extra.reach) || LEVELS[tierName] || LEVELS.medium;
   group.name = 'outbreak_people';
   const cast = new Map(), spots = createSpots(66);
   function join(id, { own = false, wear = {}, of = id } = {}) {
@@ -69,8 +69,9 @@ export function createPeople({ episode, looks, buffer, pictures, material, tier,
     body.mesh.visible = false;
     solve(m);
     group.add(body.mesh);
-    const a = { id, m, body, yaw: 0, here: false, act: null, things: [] };
+    const a = { id, m, body, yaw: 0, here: false, act: null, things: [], wears: look.gear || [] };
     cast.set(id, a);
+    if (extra && !own) extra.equip(a, file, hang, material);
     return a;
   }
   /** Something that moves with one bone; its shape stands in the rest position of the body. */

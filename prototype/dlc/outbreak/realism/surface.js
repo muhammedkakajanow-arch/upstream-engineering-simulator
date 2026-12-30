@@ -35,12 +35,12 @@ const OUTSIDE = `
     // small patches where the paint has given up, only in some places, and thin runs below them
     // rarer on large flat faces than low down near the sea, and never on the underside of a deck
     float low = 1.0 - smoothstep(-12.0, 2.0, p.y), under = smoothstep(0.5, 0.9, -n.y);
-    float spot = smoothstep(0.74, 0.93, near.g) * smoothstep(0.66 - 0.1 * low, 0.86, wide.g) * (1.0 - under);
-    float rust = clamp(spot + smoothstep(0.62, 0.95, run) * smoothstep(0.5, 0.8, wide.b) * 0.5, 0.0, 1.0) * uRust;
-    float dirt = smoothstep(0.42, 0.8, wide.b * 0.7 + near.b * 0.45);
-    diffuseColor.rgb *= (0.9 + 0.2 * wide.r) * (0.94 + 0.12 * near.r);
-    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.14, 0.058, 0.022) * (0.55 + near.r), rust * 0.6);
-    diffuseColor.rgb *= 1.0 - dirt * mix(0.16, 0.32, up);
+    float spot = smoothstep(0.8, 0.95, near.g) * smoothstep(0.7 - 0.1 * low, 0.88, wide.g) * (1.0 - under);
+    float rust = clamp(spot + smoothstep(0.66, 0.95, run) * smoothstep(0.55, 0.82, wide.b) * 0.45, 0.0, 1.0) * uRust;
+    float dirt = smoothstep(0.52, 0.86, wide.b * 0.7 + near.b * 0.45);
+    diffuseColor.rgb *= (0.94 + 0.12 * wide.r) * (0.95 + 0.1 * near.r);
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.14, 0.058, 0.022) * (0.55 + near.r), rust * 0.55);
+    diffuseColor.rgb *= 1.0 - dirt * mix(0.1, 0.16, up);
     rlWet = up * smoothstep(0.5, 0.62, wide.b * 0.8 + wide.r * 0.3) * uWet;
     diffuseColor.rgb *= 1.0 - 0.38 * rlWet;
     rlRough = (near.r - 0.5) * 0.3 + rust * 0.32 + dirt * 0.14;
@@ -103,4 +103,18 @@ export function patchInside(shader) {
   f = f.replace('#include <roughnessmap_fragment>', `${INSIDE}\n#include <roughnessmap_fragment>`);
   f = after(f, 'normal_fragment_maps', BUMP);
   shader.fragmentShader = f;
+}
+
+/** A figure (people/model.js): vKind says what a point is: skin, cloth, leather. */
+export function patchPerson(fabric) {
+  return function patchFigure(shader) {
+    shader.vertexShader = after(after(shader.vertexShader, 'common', 'varying vec3 rlRest; varying vec3 rlSide;'), 'begin_vertex', '  rlRest = position; rlSide = objectNormal;');
+    let f = after(shader.fragmentShader, 'common', HEAD + '\nvarying vec3 rlRest; varying vec3 rlSide;');
+    // the figure's own colour and roughness come first (people/model.js): the weave goes on top of them
+    const set = 'roughnessFactor = pRough;';
+    if (!f.includes(set)) throw new Error('realism: the shader of the figures has changed');
+    f = f.replace(set, `${set}\n${fabric}\n  roughnessFactor = clamp(roughnessFactor + rlRough, 0.2, 1.0);`);
+    f = after(f, 'normal_fragment_maps', BUMP);
+    shader.fragmentShader = f;
+  };
 }

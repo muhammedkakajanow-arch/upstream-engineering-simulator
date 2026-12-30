@@ -85,7 +85,7 @@ if os.path.isdir(parts):
     for f in pictures:
         im = Image.open(os.path.join(parts, f)).convert('RGB')
         d = ImageDraw.Draw(im)
-        d.text((12, 10), f'BLENDER  {f[5:-4]}: original (left), rounded (right)', fill=(255, 255, 255))
+        d.text((12, 10), f'BLENDER  {f[8:-4]}: the old part (left or behind) and the rebuilt one', fill=(255, 255, 255))
         blender.append(im.resize((800, round(im.height * 800 / im.width)), Image.LANCZOS))
     if blender:
         h = blender[0].height
@@ -100,7 +100,7 @@ lines = ['# OUTBREAK: the game now and the realism edition', '',
 lines += [f'| {w} | {v} | {c0} | {c1} | {t0} | {t1} | {d:.1f} |' for w, v, c0, c1, t0, t1, d in rows]
 lines += ['', f'## Over the limits of the game ({len(over)})', 'platform_overview and accommodation_block are far views with every deck forced on, which no player sees.'] + ([f'- {x}' for x in over] or ['- none'])
 lines += ['', f'## Problems ({len(problems)})'] + ([f'- {x}' for x in problems] or ['- none'])
-for name in ('build_report.json',):
+for name in ('build_report.json', 'machines_report.json', 'structure_report.json'):
     source = os.path.join(parts, '..', 'out', name)
     if os.path.exists(source):
         shutil.copy(source, os.path.join(out, 'REPORTS', name))

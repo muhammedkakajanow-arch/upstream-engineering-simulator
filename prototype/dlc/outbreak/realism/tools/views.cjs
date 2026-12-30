@@ -16,6 +16,7 @@ const VIEWS = [
   v('lower_deck_walk', 'exterior', ['investigation', 'survival'], [5.0, 1.7, -2.0], [12, 1.1, 7], 70),
   v('process_deck_walk', 'exterior', ['investigation'], [5.0, 8.7, 12.0], [11, 7.8, 0], 70),
   v('wellhead_area', 'equipment', ['investigation'], [-3, 2.6, 9.5], [-9, 1, 0], 68),
+  v('pumps_close', 'equipment', ['investigation', 'survival'], [-3.6, 8.8, 8.6], [0.4, 7.7, 5.0], 58),
   v('lower_deck_machinery', 'equipment', ['investigation'], [-2, 2.4, -9], [-8, 1, -1], 68),
   v('deck_stores_and_props', 'equipment', ['investigation'], [9.6, 8.9, -3.4], [5.6, 7.3, 0.4], 66),
   v('crane_and_ladder', 'equipment', ['investigation'], [4.0, 2.2, 8.0], [12, 3.5, 12.6], 70),

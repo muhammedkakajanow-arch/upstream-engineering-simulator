@@ -1,18 +1,24 @@
 // The opt-in realism edition (npm run build:outbreak-realism). Only the look changes: detail on the surfaces of the
-// platform and the rooms, parts of machines that Blender has rounded, and pipework and fittings it has added. Nothing of the rules, the walking grid,
+// platform and the rooms, machines that Blender has built again in detail, and pipework and fittings it has added. Nothing of the rules, the walking grid,
 // the places of things or the people is touched, and if anything here fails the game looks as it always does.
 import * as THREE from 'three';
 import { createClouds } from './sky.js';
-import { patchInside, patchOutside } from './surface.js';
+import { equip, FABRIC, REACH } from './people.js';
+import { patchInside, patchOutside, patchPerson } from './surface.js';
 
-// made by blender/build.py, never committed
+// made by the scripts in blender/, never committed
 const made = import.meta.glob('./out/*.{glb,webp}', { query: '?url', import: 'default', eager: true });
-/** File of the simulator -> the file that stands in for it. */
-export const SWAP = { 'offshore/platform_kit.glb': './out/platform_kit.glb', 'models/detail_kit.glb': './out/detail_kit.glb' };
+/** File of the simulator -> the files that stand in for it: the machines in detail, and lighter ones for the weakest tier that shows them. */
+export const SWAP = {
+  'offshore/platform_kit.glb': { full: './out/platform_kit.glb', light: './out/platform_kit_mobile.glb' },
+  'models/detail_kit.glb': { full: './out/detail_kit.glb', light: './out/detail_kit_mobile.glb' },
+};
 /** Materials that stay as they are: light, glass, marks. */
 const PLAIN = /^(Lamp|Glass|Line_|Flame|Site_Window|Outbreak_Spot)/;
 /** How much rust and standing water a material of the platform takes. */
-const amount = (name) => (/Chrome|Stainless|Steel_Bare/.test(name) ? [0.3, 0.5] : /Rubber|Wood|Room_/.test(name) ? [0, /Room_/.test(name) ? 0 : 0.6] : /Grating|Floor|Concrete/.test(name) ? [0.7, 1] : [1, 0.85]);
+const amount = (name) => (/Chrome|Stainless|Steel_Bare/.test(name) ? [0.15, 0.5] : /Rubber|Wood|Room_/.test(name) ? [0, /Room_/.test(name) ? 0 : 0.6] : /Grating|Floor|Concrete/.test(name) ? [0.18, 0.9] : [0.55, 0.7]);
+/** A clear night with a moon: there is a horizon, and the sea can be told from the sky. */
+const NIGHT = { zenith: [0.0036, 0.0085, 0.022], haze: [0.02, 0.034, 0.058] };
 
 async function bytes(url) {
   const r = await fetch(url);
@@ -22,7 +28,8 @@ async function bytes(url) {
 
 export function createRealism({ tierName }) {
   const uniforms = { uDetail: { value: null } }, models = new Map(), done = new WeakSet(), copies = new Map();
-  const info = { swapped: [], structure: 0, outside: 0, inside: 0, errors: [] };
+  const info = { swapped: [], structure: 0, outside: 0, inside: 0, people: 0, errors: [] };
+  const figure = patchPerson(FABRIC);
   const fail = (e) => { info.errors.push(String((e && e.message) || e)); };
   const fine = tierName !== 'minimal';
   let steel = null, read = null; // the pipework and fittings that Blender has put on the platform
@@ -76,12 +83,38 @@ export function createRealism({ tierName }) {
         Object.assign(texture, { wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, minFilter: THREE.LinearMipmapLinearFilter, anisotropy: tierName === 'high' ? 8 : 4, flipY: false, needsUpdate: true });
         uniforms.uDetail.value = texture;
       } catch (e) { fail(e); }
-      if (tierName === 'low') return; // the far view of this tier has no triangles to spare: surfaces only
-      for (const [name, file] of Object.entries(SWAP)) if (made[file]) await bytes(made[file]).then((b) => models.set(name, b), fail);
+      for (const [name, { full, light }] of Object.entries(SWAP)) {
+        const file = made[tierName === 'low' ? light : full];
+        if (file) await bytes(file).then((b) => models.set(name, b), fail);
+      }
+      if (tierName === 'low') return; // the far view of this tier has no triangles to spare for more
       const file = made[tierName === 'high' ? './out/structure.glb' : './out/structure_mobile.glb'];
       if (file) await bytes(file).then((b) => { steel = b; }, fail);
     },
-    /** The loader of the simulator, with the rounded parts in place of its own. */
+    /**
+     * The stage of the simulator has set its sky; at night it is made lighter here. sky: uniforms of the dome,
+     * fog: of the scene. Returns the state of the time that the sea goes by.
+     */
+    moonlight(state, sky, fog) {
+      if (!fine || !(state.stars > 0.5)) return state;
+      const night = { ...state, ...NIGHT };
+      sky.zenith.value.setRGB(...night.zenith);
+      sky.haze.value.setRGB(...night.haze);
+      sky.sunColor.value.setRGB(...state.sun).multiplyScalar(0.42); // the moon and its way across the water
+      fog.color.setRGB(...night.haze);
+      return night;
+    },
+    /** For world/people.js: how far the finer meshes reach, what everybody carries, and the cloth. */
+    people: fine ? {
+      reach: REACH[tierName],
+      equip(a, file, hang, material) {
+        try {
+          if (tierName !== 'low') equip(a, file, hang, material);
+          if (uniforms.uDetail.value && patch(a.body.mesh.material, figure, {})) info.people += 1;
+        } catch (e) { fail(e); }
+      },
+    } : null,
+    /** The loader of the simulator, with the rebuilt machines in place of its own. */
     files(files) {
       read = files.model;
       return { ...files, model: (name, buf = null) => { if (!models.has(name)) return files.model(name, buf); info.swapped.push(name); return files.model(name, models.get(name)); } };
