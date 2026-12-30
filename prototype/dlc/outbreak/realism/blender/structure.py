@@ -381,7 +381,7 @@ def columns(site, build, counts):
                         hits.append(2.0 - hit[0])
                 if len(hits) < 2:
                     continue
-                r = sorted(hits)[len(hits) // 2]
+                r = min(hits)  # the column itself: anything else near it only makes a ray come back sooner
                 if not 0.15 < r < 0.9 or forbidden(x0, floor + 0.3, z0, r):
                     continue
                 counts['columns'] += 1
