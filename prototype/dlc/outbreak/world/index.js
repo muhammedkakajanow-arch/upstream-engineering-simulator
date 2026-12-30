@@ -30,7 +30,7 @@ export const PLACE = {
 };
 
 /** pack: everything that belongs to one place (content/levels.js): its rooms, what lies around, looks, light. stories: the episodes that are played in it. */
-export function createWorld(shell, { files, tracker, pack, episode, stories = [episode], words, onStage, reduced = false }) {
+export function createWorld(shell, { files, tracker, pack, episode, stories = [episode], words, onStage, reduced = false, realism = null }) {
   const { scene, camera, director, surface, tier, hemi, sun, sky } = shell;
   const root = new THREE.Group(), deck = new THREE.Group();
   root.name = 'outbreak';
@@ -46,6 +46,7 @@ export function createWorld(shell, { files, tracker, pack, episode, stories = [e
   const text = (buf) => JSON.parse(new TextDecoder().decode(buf));
   async function build() {
     const get = (list) => Promise.all(list.map((f) => files.bytes(f)));
+    if (realism) { await realism.load(); shell.diag.realism = realism.info; files = realism.files(files); }
     const [kitBytes, parts, buffer, colour, relief, masks, light, air] = await Promise.all([get(FILES.kits), get(FILES.platform), ...['buffer', 'colour', 'relief', 'masks', pack.LIGHT, pack.AIR].map((k) => fetchOwn(k, tracker))]);
     const here = () => { if (left) throw new Error('left'); };
     here();
@@ -61,12 +62,13 @@ export function createWorld(shell, { files, tracker, pack, episode, stories = [e
       sea.group.visible = false;
       surface.add(sea.group);
       root.visible = false;
-      platform = createPlatform(shell, { files, kits: () => kits });
+      platform = createPlatform(realism ? realism.shell(shell) : shell, { files, kits: () => kits });
       platform.show(false, true); // hidden until everything stands
       await platform.build(parts);
       here();
       platform.group.traverse((o) => { if (o.isMesh && /^rooms__/.test(o.name)) o.castShadow = false; if (o.name === 'crew') o.visible = false; }); // the game has people of its own
       makeLadders();
+      if (realism) realism.dress({ platform: platform.group, rooms: place.group });
       shell.refreshTime();
       await shell.compile(root);
       here();

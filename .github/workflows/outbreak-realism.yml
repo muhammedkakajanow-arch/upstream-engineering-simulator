@@ -1,0 +1,257 @@
+# OUTBREAK realism edition (prototype/dlc/outbreak/realism): Blender makes its files, both editions are built and
+# photographed in the running game, and the result is an artifact. Scripts only: no AI service is called, nothing
+# is committed. To run it again: open a finished run and choose «Re-run all jobs».
+name: OUTBREAK realism
+
+on:
+  pull_request:
+    paths:
+      - 'prototype/dlc/outbreak/realism/**'
+      - 'prototype/.env.outbreak-realism'
+      - '.github/workflows/outbreak-realism.yml'
+  workflow_dispatch: # offered by GitHub once this file is also on the default branch
+
+permissions:
+  contents: read
+
+concurrency:
+  group: outbreak-realism-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  REALISM: dlc/outbreak/realism
+  BPY_VERSION: '4.5.3'
+  PLAYWRIGHT_VERSION: '1.63.0'
+  PILLOW_VERSION: '11.3.0'
+
+jobs:
+  build:
+    name: Blender, tests and builds
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: prototype
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: prototype/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: npm ci
+      - run: npm run test:outbreak
+      - run: node tools/check_editions.mjs
+      - name: Blender (the bpy package of this version)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libgl1 libegl1 libsm6 libxi6 libxkbcommon0 libxrender1 libxfixes3 libxxf86vm1
+          python -m pip install --quiet "bpy==${BPY_VERSION}"
+      - name: Detail picture, rounded parts, comparison pictures of the parts
+        run: |
+          python -I "$REALISM/blender/build.py" public/assets3d "$REALISM/out" "$RUNNER_TEMP/build/parts" > blender.log 2>&1 \
+            || { tail -n 60 blender.log; exit 1; }
+          mkdir -p "$RUNNER_TEMP/build/out" && cp "$REALISM"/out/* "$RUNNER_TEMP/build/out/"
+          cat "$REALISM/out/build_report.json"
+      - name: Build both editions
+        run: |
+          npm run build:outbreak
+          npm run build:outbreak-realism
+      - name: Only the realism build holds the additions, and what they weigh
+        run: |
+          if grep -rlq "realism: shader chunk" dist-outbreak; then echo "the OUTBREAK edition holds the additions"; exit 1; fi
+          grep -rlq "realism: shader chunk" dist-outbreak-realism
+          plain=$(du -sb dist-outbreak | cut -f1); real=$(du -sb dist-outbreak-realism | cut -f1)
+          echo "OUTBREAK edition $plain bytes, realism edition $real bytes, difference $((real - plain))" | tee -a "$GITHUB_STEP_SUMMARY"
+          test $((real - plain)) -lt 1200000
+          cp -r dist-outbreak dist-outbreak-realism "$RUNNER_TEMP/build/"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: outbreak-realism-build
+          path: ${{ runner.temp }}/build
+          retention-days: 7
+          if-no-files-found: error
+      - name: Playable web build (serve the folder with any web server)
+        uses: actions/upload-artifact@v4
+        with:
+          name: OUTBREAK_REALISM_WEB
+          path: prototype/dist-outbreak-realism
+          retention-days: 30
+          if-no-files-found: error
+
+  shots:
+    name: In the game · ${{ matrix.edition }} · ${{ matrix.way }}
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        edition: [outbreak, outbreak-realism]
+        way: [investigation, below, signal, survival]
+    defaults:
+      run:
+        working-directory: prototype
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: prototype/package-lock.json
+      - uses: actions/download-artifact@v4
+        with:
+          name: outbreak-realism-build
+          path: ${{ runner.temp }}/build
+      - run: npm ci
+      - name: Browser
+        run: |
+          npm install --no-save "playwright@${PLAYWRIGHT_VERSION}"
+          npx playwright install --with-deps chromium
+      - name: Play and photograph
+        env:
+          WAY: ${{ matrix.way }}
+        run: |
+          cp -r "$RUNNER_TEMP/build/dist-${{ matrix.edition }}" "dist-${{ matrix.edition }}"
+          USE_DIST="dist-${{ matrix.edition }}" node "$REALISM/tools/shots.cjs" "$RUNNER_TEMP/shots"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shots-${{ matrix.edition }}-${{ matrix.way }}
+          path: ${{ runner.temp }}/shots
+          retention-days: 7
+
+  results:
+    name: Comparisons and report
+    needs: [build, shots]
+    if: ${{ !cancelled() && needs.build.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: outbreak-realism-build
+          path: ${{ runner.temp }}/build
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: shots-outbreak-{investigation,below,signal,survival}
+          path: ${{ runner.temp }}/before
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: shots-outbreak-realism-*
+          path: ${{ runner.temp }}/after
+      - name: Side by side, contact sheets, counts
+        id: compare
+        run: |
+          python3 -m pip install --quiet "pillow==${PILLOW_VERSION}"
+          python3 prototype/dlc/outbreak/realism/tools/compare.py "$RUNNER_TEMP/before" "$RUNNER_TEMP/after" "$RUNNER_TEMP/build/parts" "$RUNNER_TEMP/result" | tee "$RUNNER_TEMP/summary.md"
+          cp -r "$RUNNER_TEMP/build/out" "$RUNNER_TEMP/result/ASSETS"
+        shell: bash
+      - name: Summary of the run
+        if: always()
+        run: cat "$RUNNER_TEMP/summary.md" >> "$GITHUB_STEP_SUMMARY" || true
+      - name: Small package for a phone
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: OUTBREAK_REALISM_PHONE
+          path: |
+            ${{ runner.temp }}/result/CONTACT_SHEET
+            ${{ runner.temp }}/result/BEFORE_AFTER
+            ${{ runner.temp }}/result/REPORTS
+          retention-days: 30
+      - name: Complete result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: OUTBREAK_REALISM_RESULTS
+          path: ${{ runner.temp }}/result
+          retention-days: 30
+
+  apk:
+    name: Android test APK (own app id) and launch check
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: prototype
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: prototype/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+          cache-dependency-path: |
+            prototype/android/**/*.gradle*
+            prototype/android/**/gradle-wrapper.properties
+      - uses: actions/download-artifact@v4
+        with:
+          name: outbreak-realism-build
+          path: ${{ runner.temp }}/build
+      - run: npm ci
+      - name: Assemble, as a second app beside the simulator
+        run: |
+          cp -r "$RUNNER_TEMP/build/dist-outbreak-realism" dist
+          sed -i 's/applicationId "io.github.upstreamsim.prototype"/applicationId "io.github.upstreamsim.prototype.realism"/' android/app/build.gradle
+          grep -q 'prototype.realism"' android/app/build.gradle
+          sed -i 's/>Upstream Simulator</>USE Outbreak Realism</' android/app/src/main/res/values/strings.xml
+          npx cap sync android
+          cd android && ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/outbreak-realism-debug.apk"
+          ls -l "$RUNNER_TEMP/outbreak-realism-debug.apk"
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Script of the launch check
+        working-directory: .
+        run: |
+          mkdir -p evidence
+          cat > launch.sh <<'SH'
+          set -ex
+          APP=io.github.upstreamsim.prototype.realism
+          adb shell svc power stayon true || true
+          adb shell wm dismiss-keyguard || true
+          adb install -r "$RUNNER_TEMP/outbreak-realism-debug.apk"
+          adb logcat -c || true
+          adb shell am start -W -n $APP/io.github.upstreamsim.prototype.MainActivity
+          sleep 45
+          adb exec-out screencap -p > evidence/launch.png
+          adb logcat -d -v time > evidence/logcat.txt
+          adb shell pidof $APP
+          if grep -A3 'FATAL EXCEPTION' evidence/logcat.txt | grep -q $APP; then exit 1; fi
+          SH
+      - name: The app starts on an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: bash launch.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: outbreak-realism-launch-check
+          path: evidence
+          retention-days: 7
+      - name: Test APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: OUTBREAK_REALISM_APK
+          path: ${{ runner.temp }}/outbreak-realism-debug.apk
+          retention-days: 30
