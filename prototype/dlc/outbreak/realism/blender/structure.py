@@ -87,7 +87,12 @@ def tree(objects):
 
 
 def forbidden(x, y, z, r=0.0):
-    return any(k['y'][0] - r <= y <= k['y'][1] + r and math.hypot(x - k['x'], z - k['z']) < k['r'] + r for k in KEEP)
+    def inside(k):
+        if k['kind'] == 'room':
+            return all(a - r - 0.15 <= v <= b + r + 0.15 for v, a, b in zip((x, y, z), k['min'], k['max']))
+        return k['y'][0] - r <= y <= k['y'][1] + r and math.hypot(x - k['x'], z - k['z']) < k['r'] + r
+
+    return any(inside(k) for k in KEEP)
 
 
 class Site:
@@ -464,6 +469,8 @@ def drains(site, build, counts):
 
 def lamp_cages(site, build, counts):
     for x, y, z in LAYOUT['lowLamps'] + LAYOUT['highLamps']:
+        if forbidden(x, y, z, 0.2):
+            continue
         roof = site.ceiling(x, y + 0.2, z, 2.0)
         for dz in (-0.19, 0.19):
             build.box((x, y + 0.085, z + dz), (1.3, 0.03, 0.035), PAINT['dark'])

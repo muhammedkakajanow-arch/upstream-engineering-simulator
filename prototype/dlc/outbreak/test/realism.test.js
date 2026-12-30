@@ -32,6 +32,7 @@ describe('realism edition', () => {
     for (const kind of ['ladder', 'spot', 'door']) expect(tool).toContain(`kind: '${kind}'`);
     for (const chapter of ['incident', 'below', 'signal']) expect(tool).toContain(`content/${chapter}/`);
     expect(structure).toContain('forbidden(');
+    expect(tool).toContain("kind: 'room'");
   });
   it('is switched on by its own build only', () => {
     expect(readFileSync(new URL('../../../.env.outbreak', import.meta.url), 'utf8')).toContain('VITE_OUTBREAK_REALISM=0');
