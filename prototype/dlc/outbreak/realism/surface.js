@@ -33,11 +33,13 @@ const OUTSIDE = `
     float run = (texture2D(uDetail, vec2(p.z / 2.1, p.y / 9.0)).g * w.x + texture2D(uDetail, vec2(p.x / 2.1, p.y / 9.0)).g * w.z) * (1.0 - w.y);
     float up = smoothstep(0.75, 0.95, n.y);
     // small patches where the paint has given up, only in some places, and thin runs below them
-    float spot = smoothstep(0.66, 0.86, near.g) * smoothstep(0.55, 0.8, wide.g);
+    // rarer on large flat faces than low down near the sea, and never on the underside of a deck
+    float low = 1.0 - smoothstep(-12.0, 2.0, p.y), under = smoothstep(0.5, 0.9, -n.y);
+    float spot = smoothstep(0.74, 0.93, near.g) * smoothstep(0.66 - 0.1 * low, 0.86, wide.g) * (1.0 - under);
     float rust = clamp(spot + smoothstep(0.62, 0.95, run) * smoothstep(0.5, 0.8, wide.b) * 0.5, 0.0, 1.0) * uRust;
     float dirt = smoothstep(0.42, 0.8, wide.b * 0.7 + near.b * 0.45);
     diffuseColor.rgb *= (0.9 + 0.2 * wide.r) * (0.94 + 0.12 * near.r);
-    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.14, 0.058, 0.022) * (0.55 + near.r), rust * 0.75);
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.14, 0.058, 0.022) * (0.55 + near.r), rust * 0.6);
     diffuseColor.rgb *= 1.0 - dirt * mix(0.16, 0.32, up);
     rlWet = up * smoothstep(0.5, 0.62, wide.b * 0.8 + wide.r * 0.3) * uWet;
     diffuseColor.rgb *= 1.0 - 0.38 * rlWet;
