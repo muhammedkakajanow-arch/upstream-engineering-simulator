@@ -10,6 +10,8 @@ import { createMotion, createRig } from '../people/motion.js';
 import { equip, FABRIC } from '../realism/people.js';
 import { patchInside, patchOutside, patchPerson } from '../realism/surface.js';
 import { patchBaked } from '../realism/baked.js';
+import { patchCabin } from '../realism/cabin.js';
+import { cabinSpec } from '../realism/tools/cabin_spec.mjs';
 
 const standard = () => ({ vertexShader: THREE.ShaderLib.standard.vertexShader, fragmentShader: THREE.ShaderLib.standard.fragmentShader, uniforms: {} });
 const read = (f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
@@ -30,6 +32,18 @@ describe('realism edition', () => {
     expect(f).toContain('uniform sampler2D uBake');
     expect(f.indexOf('vec3 rlDirect')).toBeGreaterThan(f.indexOf('#include <lights_fragment_end>'));
     expect(f.indexOf('reflectedLight.indirectDiffuse = bk')).toBeGreaterThan(f.indexOf('vec3 rlDirect'));
+  });
+  it('lights the rebuilt cabin from its two pictures, keeps the moon out and follows the power', () => {
+    const shader = standard();
+    patchCabin(shader);
+    expect(shader.vertexShader).toContain('vCabinUv = uv1;');
+    expect(shader.fragmentShader).toContain('directLight.color *= 0.0;');
+    expect(shader.fragmentShader).toContain('mix(b * b, a * a, uLamp)');
+  });
+  it('takes the measures of cabin 03 from the game: its two doors and its floor', () => {
+    const spec = cabinSpec();
+    expect(spec.openings.map((o) => o.side).sort()).toEqual(['x-', 'z-']);
+    expect([spec.y, spec.height]).toEqual([7, 2.5]);
   });
   it('adds corners and trim to the rooms, after their own surfaces and before roughness is taken', () => {
     const shader = standard();

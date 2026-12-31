@@ -22,6 +22,10 @@ const BENCH = [
 ];
 const VIEWS = [
   ...BENCH,
+  // cabin 03, the room Blender has built again
+  room('cabin3_door', 'interiors', ['investigation', 'survival'], [22.2, 8.62, 2.55], [25.6, 7.75, 3.0], 7.0, 68),
+  room('cabin3_window', 'interiors', ['investigation', 'survival'], [26.0, 8.62, 4.35], [22.9, 7.8, 1.6], 7.0, 68),
+  room('cabin3_bed', 'interiors', ['investigation', 'survival'], [24.3, 8.5, 1.35], [26.0, 7.62, 3.0], 7.0, 62),
   v('platform_overview', 'exterior', ALL, [-34, 16, -46], [12, 0, 2], 55, { all: true }),
   v('accommodation_block', 'exterior', ['investigation'], [-6, 14, -20], [20, 8, 0], 60, { all: true }),
   v('lower_deck_walk', 'exterior', ['investigation', 'survival'], [5.0, 1.7, -2.0], [12, 1.1, 7], 70),

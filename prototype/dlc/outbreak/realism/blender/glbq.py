@@ -40,7 +40,11 @@ def quantize(path):
         target = view.get('target')
         a['bufferView'] = len(chunks)
         chunks[len(chunks)] = (raw, step, target)
-    assert not doc.get('images'), 'the kits carry no pictures of their own'
+    for image in doc.get('images', []):  # pictures carried inside the file stay as they are
+        view = views[image['bufferView']]
+        start = view.get('byteOffset', 0)
+        image['bufferView'] = len(chunks)
+        chunks[len(chunks)] = (binary[start:start + view['byteLength']], None, None)
     body, doc['bufferViews'] = b'', []
     for raw, step, target in chunks.values():
         v = {'buffer': 0, 'byteOffset': len(body), 'byteLength': len(raw)}

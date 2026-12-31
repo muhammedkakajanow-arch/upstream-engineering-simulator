@@ -13,6 +13,7 @@
 | benchmark: the pump bay of the process deck (lamps with real shadows, the bay mirrored by paint and metal) | `lighting.js`, views `bench_*` in `tools/views.cjs` |
 | sharper picture on phones (`setPicture`, given back step by step if too slow) | `index.js` → `src/scene/shell.js` |
 | the light of the platform at night: every lamp, its shadows and the light thrown back, worked out by Cycles and drawn by the game in place of its estimate | `blender/bake.py` → `out/` (`platform_main.glb` with a second UV set, `bake_*.webp`), `baked.js` |
+| cabin 03 built again in full detail (wood, cloth let fall by Blender, curtains, its own surfaces), its light worked out by Cycles with and without power | `tools/cabin_spec.mjs`, `blender/cabin.py`, `blender/textures.py`, `blender/packing.py` → `out/` (`cabin.glb`, `cabin_*.webp`), `cabin.js` |
 | painted-steel pictures (slopes, roughness, wear, chips, grime) | `blender/build.py` → `out/`, full size in the artifact |
 | added pipework, trays, fittings | `blender/structure.py` → `out/` |
 | pictures of both editions in the game | `tools/shots.cjs`, `tools/compare.py` |

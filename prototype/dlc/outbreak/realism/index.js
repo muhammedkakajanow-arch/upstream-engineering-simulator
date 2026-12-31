@@ -3,6 +3,7 @@
 // the places of things or the people is touched, and if anything here fails the game looks as it always does.
 import * as THREE from 'three';
 import { loadBaked, patchBaked } from './baked.js';
+import { loadCabin } from './cabin.js';
 import { createLighting } from './lighting.js';
 import { createClouds } from './sky.js';
 import { equip, FABRIC, REACH } from './people.js';
@@ -34,13 +35,14 @@ async function bytes(url) {
 
 export function createRealism({ tierName }) {
   const uniforms = { uDetail: { value: null }, uSteelN: { value: null }, uSteelA: { value: null } }, models = new Map(), done = new WeakSet(), copies = new Map();
-  const info = { swapped: [], structure: 0, outside: 0, inside: 0, people: 0, baked: 0, errors: [] };
+  const info = { swapped: [], structure: 0, outside: 0, inside: 0, people: 0, baked: 0, cabin: false, errors: [] };
   const figure = patchPerson(FABRIC);
   const fail = (e) => { info.errors.push(String((e && e.message) || e)); };
   const fine = tierName !== 'minimal';
   let steel = null, read = null; // the pipework and fittings that Blender has put on the platform
   const lighting = createLighting(); // the lamps of the pump bay, and what metal mirrors
   let stage = null, baked = null; // the light that Blender has worked out for the platform model
+  let cabin = null, lampPower = () => 1; // cabin 03, built again in full detail
 
   function patch(material, code, extra) {
     if (done.has(material)) return false;
@@ -116,6 +118,7 @@ export function createRealism({ tierName }) {
         baked = await loadBaked(made, tierName, bytes);
         if (baked) models.set('offshore/platform_main.glb', await bytes(made['./out/platform_main.glb']));
       } catch (e) { fail(e); baked = null; }
+      cabin = await loadCabin(made, tierName, bytes).catch((e) => { fail(e); return null; });
       for (const [name, { full, light }] of Object.entries(SWAP)) {
         const file = made[tierName === 'low' ? light : full];
         if (file) await bytes(file).then((b) => models.set(name, b), fail);
@@ -172,10 +175,12 @@ export function createRealism({ tierName }) {
       },
     }),
     /** Every picture: the lamps follow the player, and once outside the surroundings are taken for the metal to mirror. */
-    frame(where) { try { lighting.frame(where); } catch (e) { fail(e); lighting.dispose(); } info.lamps = lighting.info; },
-    dispose() { lighting.dispose(); if (baked) baked.dispose(); },
+    frame(where) { if (cabin) cabin.uniforms.uLamp.value = lampPower(); try { lighting.frame(where); } catch (e) { fail(e); lighting.dispose(); } info.lamps = lighting.info; },
+    dispose() { lighting.dispose(); if (baked) baked.dispose(); if (cabin) cabin.dispose(); },
     /** After everything stands and before it is compiled. */
-    async dress({ platform, rooms, sky = null }) {
+    async dress({ platform, rooms, sky = null, power = null }) {
+      if (power) lampPower = power;
+      if (cabin && read) await cabin.mount(rooms, read, tierName === 'high' ? 8 : 4).then((ok) => { info.cabin = ok; }, fail);
       if (!uniforms.uDetail.value || !uniforms.uSteelA.value) return;
       try {
         if (stage && tierName !== 'low') {

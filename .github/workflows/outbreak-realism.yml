@@ -74,6 +74,13 @@ jobs:
           python -I "$REALISM/blender/bake.py" public/assets3d "$REALISM/out" "$RUNNER_TEMP/master/light" 4096 64 > bake.log 2>&1 || { tail -n 60 bake.log; exit 1; }
           cp "$REALISM"/out/* "$RUNNER_TEMP/build/out/"
           cat "$REALISM/out/bake_report.json"
+      - name: Cabin 03 built again in full detail, its light worked out by Cycles
+        run: |
+          npx vite-node "$REALISM/tools/cabin_spec.mjs" "$RUNNER_TEMP/cabin.json"
+          python -I "$REALISM/blender/cabin.py" "$RUNNER_TEMP/cabin.json" "$REALISM/out" "$RUNNER_TEMP/master/cabin" 2048 192 540 > cabin.log 2>&1 || { tail -n 60 cabin.log; exit 1; }
+          mkdir -p "$RUNNER_TEMP/build/previews/cabin" && cp "$RUNNER_TEMP"/master/cabin/previews/*.png "$RUNNER_TEMP/build/previews/cabin/"
+          cp "$REALISM"/out/cabin* "$RUNNER_TEMP/build/out/"
+          cat "$REALISM/out/cabin_report.json"
       - name: Master quality, kept whole
         uses: actions/upload-artifact@v4
         with:
