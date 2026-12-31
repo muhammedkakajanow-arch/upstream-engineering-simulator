@@ -179,7 +179,8 @@ group = {o.name: (1 if o.name.split('__')[0] in LOWER else 0) for o in bake}
 
 
 def edit(objs):
-    bpy.ops.object.mode_set(mode='OBJECT')
+    if bpy.context.active_object:
+        bpy.ops.object.mode_set(mode='OBJECT')
     bpy.ops.object.select_all(action='DESELECT')
     for o in objs:
         o.select_set(True)
