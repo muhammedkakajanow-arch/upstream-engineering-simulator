@@ -15,6 +15,8 @@ export const SWAP = {
   'offshore/platform_kit.glb': { full: './out/platform_kit.glb', light: './out/platform_kit_mobile.glb' },
   'models/detail_kit.glb': { full: './out/detail_kit.glb', light: './out/detail_kit_mobile.glb' },
 };
+/** Rooms and doors of the platform model: the game has its own, and hides these in its own way. */
+const HIDDEN = /^(rooms|leaf)__/;
 /** Materials that stay as they are: light, glass, marks. */
 const PLAIN = /^(Lamp|Glass|Line_|Flame|Site_Window|Outbreak_Spot)/;
 /** How much rust and standing water a material of the platform takes. */
@@ -22,7 +24,7 @@ const amount = (name) => (/Chrome|Stainless|Steel_Bare/.test(name) ? [0.15, 0.5]
 /** What a material is, for the shader: 0 painted steel, 1 bare or plated metal, 2 rubber and the like, 3 it has pictures of its own. */
 const kind = (name) => (/Chrome|Stainless|Steel_Bare/.test(name) ? 1 : /Rubber|Wood|Room_/.test(name) ? 2 : /Grating|Floor|Concrete/.test(name) ? 3 : 0);
 /** A clear night with a moon: there is a horizon, and the sea can be told from the sky. */
-const NIGHT = { zenith: [0.0036, 0.0085, 0.022], haze: [0.02, 0.034, 0.058] };
+const NIGHT = { zenith: [0.0026, 0.0042, 0.0082], haze: [0.013, 0.018, 0.026] };
 
 async function bytes(url) {
   const r = await fetch(url);
@@ -182,7 +184,7 @@ export function createRealism({ tierName }) {
         }
         if (sky && tierName !== 'low') platform.add(createClouds(uniforms.uDetail, sky));
         if (steel && read) await addSteel(platform).catch(fail);
-        if (baked) meshes(platform, (o) => { const k = baked.atlas(o); if (k >= 0 && o.material.userData.fx) bake(o, k); });
+        if (baked) meshes(platform, (o) => { const k = baked.atlas(o); if (k >= 0 && o.material.userData.fx && !HIDDEN.test(o.name)) bake(o, k); });
         meshes(platform, (o) => outside(o.material));
         meshes(rooms, (o) => { if (o.geometry.getAttribute('aInfo') && o.material.userData.fx !== undefined && /^(room|later)_/.test(o.name) && patch(o.material, patchInside, {})) info.inside += 1; });
       } catch (e) { fail(e); }

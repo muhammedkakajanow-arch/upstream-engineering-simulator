@@ -36,6 +36,7 @@ SIZE = int(sys.argv[4]) if len(sys.argv) > 4 else 4096
 SAMPLES = int(sys.argv[5]) if len(sys.argv) > 5 else 256
 RANGE = 4.0
 SKIP = ('Lamp', 'Site_Window', 'Glass_Clear')  # light and glass: drawn as they are
+OWN = ('rooms__', 'leaf__')  # rooms and doors that the game hides and draws itself: they only cast shadows here
 LOWER = ('jacket', 'piles', 'pipes_sea', 'landing', 'flare', 'helideck', 'bridge')  # the second picture
 os.makedirs(OUT, exist_ok=True)
 os.makedirs(MASTER, exist_ok=True)
@@ -170,7 +171,7 @@ for o in bpy.data.objects:
     if o.get('source') == 'main' and o.name.split('.')[0].startswith('static') and any(s in o.name for s in ('Lamp',)):
         o.visible_shadow = False  # the lamp glass does not shade its own lamp
 
-bake = [o for o in main if not any(o.name.endswith('__' + s) for s in SKIP) and len(o.data.polygons)]
+bake = [o for o in main if not any(o.name.endswith('__' + s) for s in SKIP) and not o.name.startswith(OWN) and len(o.data.polygons)]
 group = {o.name: (1 if o.name.split('__')[0] in LOWER else 0) for o in bake}
 
 # --- second UV set: every surface its own place in one of two pictures, in proportion to its size ---------------

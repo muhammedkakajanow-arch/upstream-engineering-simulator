@@ -50,12 +50,12 @@ export async function loadBaked(made, tierName, bytes) {
     Object.assign(t, { minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, flipY: false, generateMipmaps: true, needsUpdate: true });
     textures.push(t);
   }
-  const gain = { value: GAIN };
+  const gain = [{ value: GAIN }, { value: GAIN * 1.5 }]; // the jacket gets only the sky and some spill: drawn a little lighter
   return {
     textures,
     gain,
     /** The uniforms of one picture. */
-    uniforms: (k) => ({ uBake: { value: textures[k] }, uBakeGain: gain }),
+    uniforms: (k) => ({ uBake: { value: textures[k] }, uBakeGain: gain[k] }),
     /** Which picture a mesh of the platform model has its light in, or -1. */
     atlas(o) {
       if (!o.isMesh || o.isInstancedMesh || !o.geometry.getAttribute('uv1')) return -1;
