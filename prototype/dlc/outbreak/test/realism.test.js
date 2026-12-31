@@ -9,6 +9,7 @@ import { createBody, createDresser, readPeople } from '../people/model.js';
 import { createMotion, createRig } from '../people/motion.js';
 import { equip, FABRIC } from '../realism/people.js';
 import { patchInside, patchOutside, patchPerson } from '../realism/surface.js';
+import { patchBaked } from '../realism/baked.js';
 
 const standard = () => ({ vertexShader: THREE.ShaderLib.standard.vertexShader, fragmentShader: THREE.ShaderLib.standard.fragmentShader, uniforms: {} });
 const read = (f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
@@ -19,6 +20,16 @@ describe('realism edition', () => {
     patchOutside(shader);
     expect(shader.fragmentShader).toContain('uniform sampler2D uDetail');
     expect(shader.fragmentShader).toContain('diffuseColor.rgb');
+  });
+  it('takes the light of the platform from the baked picture, after the surfaces and the lights of three.js', () => {
+    const shader = standard();
+    patchOutside(shader);
+    patchBaked(shader);
+    const f = shader.fragmentShader;
+    expect(shader.vertexShader).toContain('vBakeUv = uv1;');
+    expect(f).toContain('uniform sampler2D uBake');
+    expect(f.indexOf('vec3 rlDirect')).toBeGreaterThan(f.indexOf('#include <lights_fragment_end>'));
+    expect(f.indexOf('reflectedLight.indirectDiffuse = bk')).toBeGreaterThan(f.indexOf('vec3 rlDirect'));
   });
   it('adds corners and trim to the rooms, after their own surfaces and before roughness is taken', () => {
     const shader = standard();

@@ -28,7 +28,7 @@ jobs:
   build:
     name: Blender, tests and builds
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: 170
     defaults:
       run:
         working-directory: prototype
@@ -69,6 +69,11 @@ jobs:
             "$RUNNER_TEMP/master" "$RUNNER_TEMP/build/previews" > structure.log 2>&1 || { tail -n 60 structure.log; exit 1; }
           cp "$REALISM"/out/* "$RUNNER_TEMP/build/out/"
           cat "$REALISM/out/structure_report.json"
+      - name: The light of the platform at night, worked out by Cycles and kept in pictures
+        run: |
+          python -I "$REALISM/blender/bake.py" public/assets3d "$REALISM/out" "$RUNNER_TEMP/master/light" 4096 64 > bake.log 2>&1 || { tail -n 60 bake.log; exit 1; }
+          cp "$REALISM"/out/* "$RUNNER_TEMP/build/out/"
+          cat "$REALISM/out/bake_report.json"
       - name: Master quality, kept whole
         uses: actions/upload-artifact@v4
         with:

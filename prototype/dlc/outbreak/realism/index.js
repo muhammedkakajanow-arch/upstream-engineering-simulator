@@ -2,6 +2,7 @@
 // platform and the rooms, machines that Blender has built again in detail, and pipework and fittings it has added. Nothing of the rules, the walking grid,
 // the places of things or the people is touched, and if anything here fails the game looks as it always does.
 import * as THREE from 'three';
+import { loadBaked, patchBaked } from './baked.js';
 import { createLighting } from './lighting.js';
 import { createClouds } from './sky.js';
 import { equip, FABRIC, REACH } from './people.js';
@@ -31,13 +32,13 @@ async function bytes(url) {
 
 export function createRealism({ tierName }) {
   const uniforms = { uDetail: { value: null }, uSteelN: { value: null }, uSteelA: { value: null } }, models = new Map(), done = new WeakSet(), copies = new Map();
-  const info = { swapped: [], structure: 0, outside: 0, inside: 0, people: 0, errors: [] };
+  const info = { swapped: [], structure: 0, outside: 0, inside: 0, people: 0, baked: 0, errors: [] };
   const figure = patchPerson(FABRIC);
   const fail = (e) => { info.errors.push(String((e && e.message) || e)); };
   const fine = tierName !== 'minimal';
   let steel = null, read = null; // the pipework and fittings that Blender has put on the platform
   const lighting = createLighting(); // the lamps of the pump bay, and what metal mirrors
-  let stage = null;
+  let stage = null, baked = null; // the light that Blender has worked out for the platform model
 
   function patch(material, code, extra) {
     if (done.has(material)) return false;
@@ -58,6 +59,23 @@ export function createRealism({ tierName }) {
     const [rust, wet] = amount(material.name);
     if (patch(material, patchOutside, { uRust: { value: rust }, uWet: { value: wet }, uKind: { value: kind(material.name) } })) info.outside += 1;
   };
+
+  /** A mesh of the platform model takes its light from picture k: on its own copy of the material, after the surfaces. */
+  const lit = new Map();
+  function bake(o, k) {
+    const m = o.material, key = m.uuid + k;
+    if (!lit.has(key)) {
+      const c = m.clone();
+      Object.assign(c, { onBeforeCompile: m.onBeforeCompile, customProgramCacheKey: m.customProgramCacheKey, userData: m.userData });
+      outside(c);
+      const before = c.onBeforeCompile, own = c.customProgramCacheKey.bind(c), extra = baked.uniforms(k);
+      c.onBeforeCompile = (shader, renderer) => { before.call(c, shader, renderer); Object.assign(shader.uniforms, extra); patchBaked(shader); };
+      c.customProgramCacheKey = () => 'bk|' + own();
+      lit.set(key, c);
+    }
+    o.material = lit.get(key);
+    info.baked += 1;
+  }
 
   /** The new parts wear the materials of the platform: the same lamps, night and marks fall on them. */
   async function addSteel(platform) {
@@ -93,7 +111,9 @@ export function createRealism({ tierName }) {
           Object.assign(t, { wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, minFilter: THREE.LinearMipmapLinearFilter, anisotropy: tierName === 'high' ? 8 : 4, flipY: false, needsUpdate: true });
           uniforms[u].value = t;
         }
-      } catch (e) { fail(e); }
+        baked = await loadBaked(made, tierName, bytes);
+        if (baked) models.set('offshore/platform_main.glb', await bytes(made['./out/platform_main.glb']));
+      } catch (e) { fail(e); baked = null; }
       for (const [name, { full, light }] of Object.entries(SWAP)) {
         const file = made[tierName === 'low' ? light : full];
         if (file) await bytes(file).then((b) => models.set(name, b), fail);
@@ -151,7 +171,7 @@ export function createRealism({ tierName }) {
     }),
     /** Every picture: the lamps follow the player, and once outside the surroundings are taken for the metal to mirror. */
     frame(where) { try { lighting.frame(where); } catch (e) { fail(e); lighting.dispose(); } info.lamps = lighting.info; },
-    dispose() { lighting.dispose(); },
+    dispose() { lighting.dispose(); if (baked) baked.dispose(); },
     /** After everything stands and before it is compiled. */
     async dress({ platform, rooms, sky = null }) {
       if (!uniforms.uDetail.value || !uniforms.uSteelA.value) return;
@@ -162,6 +182,7 @@ export function createRealism({ tierName }) {
         }
         if (sky && tierName !== 'low') platform.add(createClouds(uniforms.uDetail, sky));
         if (steel && read) await addSteel(platform).catch(fail);
+        if (baked) meshes(platform, (o) => { const k = baked.atlas(o); if (k >= 0 && o.material.userData.fx) bake(o, k); });
         meshes(platform, (o) => outside(o.material));
         meshes(rooms, (o) => { if (o.geometry.getAttribute('aInfo') && o.material.userData.fx !== undefined && /^(room|later)_/.test(o.name) && patch(o.material, patchInside, {})) info.inside += 1; });
       } catch (e) { fail(e); }
