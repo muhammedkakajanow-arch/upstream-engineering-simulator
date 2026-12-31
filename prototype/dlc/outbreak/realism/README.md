@@ -11,7 +11,7 @@
 | belts, radios, gas detectors, helmet straps, cloth weave, longer reach of the finer figures | `people.js` |
 | night sky, moon and horizon | `index.js` (`moonlight`) |
 | benchmark: the pump bay of the process deck (lamps with real shadows, the bay mirrored by paint and metal) | `lighting.js`, views `bench_*` in `tools/views.cjs` |
-| sharper picture and contact shading on phones (`setPicture`, given back step by step if too slow) | `index.js` → `src/scene/shell.js` |
+| sharper picture on phones (`setPicture`, given back step by step if too slow) | `index.js` → `src/scene/shell.js` |
 | painted-steel pictures (slopes, roughness, wear, chips, grime) | `blender/build.py` → `out/`, full size in the artifact |
 | added pipework, trays, fittings | `blender/structure.py` → `out/` |
 | pictures of both editions in the game | `tools/shots.cjs`, `tools/compare.py` |

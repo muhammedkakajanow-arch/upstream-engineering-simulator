@@ -157,7 +157,7 @@ export function createRealism({ tierName }) {
       if (!uniforms.uDetail.value || !uniforms.uSteelA.value) return;
       try {
         if (stage && tierName !== 'low') {
-          stage.setPicture({ pixelRatio: 2, contactShading: true });
+          stage.setPicture({ pixelRatio: 2 });
           lighting.mount(stage, platform);
         }
         if (sky && tierName !== 'low') platform.add(createClouds(uniforms.uDetail, sky));

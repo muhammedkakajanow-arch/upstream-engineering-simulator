@@ -515,25 +515,16 @@ export function createScene(canvas) {
   const shadowInfo = { calls: 0, triangles: 0, now: 0, nowTriangles: 0 };
   // contact shading on the screen: high tier with a real graphics card only
   let post = null;
-  const aoAllowed = (!isSoftwareRenderer(glRenderer) || /[?&]ao=1\b/.test(location.search)) && !/[?&]ao=0\b/.test(location.search);
-  let postAsked = false;
-  function loadPost() {
-    if (postAsked || !aoAllowed) return;
-    postAsked = true;
+  if (tier.ao && (!isSoftwareRenderer(glRenderer) || /[?&]ao=1\b/.test(location.search)) && !/[?&]ao=0\b/.test(location.search)) {
     import('./post.js').then((m) => { post = m.createPost(renderer, scene, camera); diag.ao = 'on'; }).catch((e) => { diag.ao = 'error: ' + ((e && e.message) || e); });
   }
-  if (tier.ao) loadPost();
-  /**
-   * A world may ask for a finer picture while it is on the stage: { pixelRatio, contactShading }; null: as the tier says.
-   * A device that cannot keep up takes it back step by step, the contact shading first.
-   */
+  /** A world may ask for a sharper picture while it is on the stage: { pixelRatio }; null: as the tier says. A device that cannot keep up takes it back step by step. */
   function setPicture(wish) {
     if (tier.maxFps) return;
     finer = wish;
     governor = createGovernor(wish ? { ...tier, pixelRatio: Math.max(tier.pixelRatio, wish.pixelRatio || 0) } : tier, { enabled: automatic, wish: wish ? 0 : TRIAL.wish });
     pixelRatio = Math.min(window.devicePixelRatio || 1, governor.now.pixelRatio);
     renderer.setPixelRatio(pixelRatio);
-    if (wish && wish.contactShading) loadPost();
   }
   const shadowCache = tier.shadows === 'off' || /[?&]shadowcache=0\b/.test(location.search) ? null : createShadowCache({ THREE, renderer, light: sun, diag }); // 1d.9
   const shadowRender = renderer.shadowMap.render;
@@ -628,7 +619,7 @@ export function createScene(canvas) {
     if (!underground && !shadowsHeld && (every === 1 || frameNo % every === 0)) renderer.shadowMap.needsUpdate = true;
     renderer.info.reset();
     shadowInfo.now = shadowInfo.nowTriangles = 0;
-    if (post && !underground && (tier.ao || (finer && finer.contactShading && governor.level === 0))) post.render(); else renderer.render(scene, camera);
+    if (post && !underground) post.render(); else renderer.render(scene, camera);
     updatePerf(frameDt, began);
     drawn();
     return true;

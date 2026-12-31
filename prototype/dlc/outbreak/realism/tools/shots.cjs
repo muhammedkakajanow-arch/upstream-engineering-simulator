@@ -70,7 +70,7 @@ async function main() {
   page.on('pageerror', (e) => errors.push(String(e.stack || e).slice(0, 500)));
   page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push(m.text().slice(0, 1500)); });
   await page.addInitScript(hooks, [STORE, quality]);
-  await page.goto(srv.url + `?quality=${quality}&ao=1&debug`, { timeout: 600000 });
+  await page.goto(srv.url + `?quality=${quality}&debug`, { timeout: 600000 });
   // without a graphics card the first pictures of the game take minutes (its shaders are built by the processor)
   const until = (f, arg, ms = 2400000) => page.waitForFunction(f, arg, { timeout: ms, polling: 250 });
   const watch = setInterval(() => console.log('working', seconds(), 's', errors.length, 'errors'), 120000);
