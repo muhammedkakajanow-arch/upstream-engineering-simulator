@@ -10,7 +10,18 @@ const WAYS = {
   signal: { boat: 'waits' },
   survival: { boat: 'waits' },
 };
+// The benchmark of the realism work: the pump bay of the process deck, the same places before and after.
+const BENCH = [
+  v('bench_1_area', 'bench', ['investigation', 'survival'], [-6.4, 10.6, -1.6], [0.6, 7.8, 5.6], 66),
+  v('bench_2_eye', 'bench', ['investigation', 'survival'], [-0.6, 8.75, -0.9], [-0.2, 7.7, 5.0], 62),
+  v('bench_3_machines', 'bench', ['investigation', 'survival'], [-4.2, 8.5, 6.4], [0.2, 7.6, 4.6], 58),
+  v('bench_4_closeup', 'bench', ['investigation', 'survival'], [-2.7, 8.25, 2.0], [-0.6, 7.7, 3.8], 46),
+  v('bench_5_surface', 'bench', ['investigation', 'survival'], [-2.9, 8.5, 0.6], [-3.2, 7.1, 3.8], 52),
+  // the player as the third-person view shows them, between the pumps
+  v('bench_6_worker', 'bench', ['survival'], [-1.3, 8.7, -0.5], [-0.3, 7.9, 3.0], 56, { player: [-0.5, 7.03, 1.7], yaw: 2.9 }),
+];
 const VIEWS = [
+  ...BENCH,
   v('platform_overview', 'exterior', ALL, [-34, 16, -46], [12, 0, 2], 55, { all: true }),
   v('accommodation_block', 'exterior', ['investigation'], [-6, 14, -20], [20, 8, 0], 60, { all: true }),
   v('lower_deck_walk', 'exterior', ['investigation', 'survival'], [5.0, 1.7, -2.0], [12, 1.1, 7], 70),

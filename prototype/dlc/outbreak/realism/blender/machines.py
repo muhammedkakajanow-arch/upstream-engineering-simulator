@@ -114,8 +114,15 @@ def channel(b, a, c, h, w, colour):
         b.box(mid + V((0, s * (h / 2 - 0.009), 0)), size(0.018, w), colour, bevel=0.003)
 
 
+def near(b):
+    """Seen from an arm's length in the benchmark bay: round parts stay round on the good tiers as well."""
+    if not (b.m or b.lean):
+        b.sides = 36
+
+
 def pump_skid(b):
     """Centrifugal pump and motor on a skid along x; suction towards -x, discharge up."""
+    near(b)
     frame_c = P['dgrey']
     b.box((0.05, 0.025, 0), (4.36, 0.05, 1.34), P['concrete'], bevel=0.02)  # grout under the skid
     for z in (-0.55, 0.55):
@@ -129,13 +136,7 @@ def pump_skid(b):
             lug(b, (x, 0.17, z), Z, 0.045)
     casing = P['grey']
     # volute: a ring whose cross section grows towards the discharge
-    steps = 48 if b.m else 12 if b.lean else 24
-    for k in range(steps):
-        t0, t1 = TAU * k / steps, TAU * (k + 1) / steps
-        grow = 0.11 + 0.075 * (k / steps)
-        a0 = V((-1.2, 0.75 + math.cos(t0) * 0.33, math.sin(t0) * 0.33))
-        a1 = V((-1.2, 0.75 + math.cos(t1) * 0.33, math.sin(t1) * 0.33))
-        b.rod(a0, a1, grow, casing, caps=False, sides=b.sides)
+    b.volute((-1.2, 0.75, 0), 0.33, 0.11, 0.185, casing)
     b.cylinder((-1.36, 0.75, 0), X, 0.36, 0.32, casing)
     for x, way in ((-1.36, NX), (-1.04, X)):
         b.lathe((x, 0.75, 0), way, [(0.36, 0), (0.37, 0.012), (0.3, 0.035), (0.19, 0.06)], casing)
@@ -169,7 +170,7 @@ def pump_skid(b):
     b.cylinder((-0.86, 0.62, 0.36), Y, 0.075, 0.3, P['bright'], 'Chrome')
     b.rod((-0.86, 0.23, 0.36), (-0.86, 0.62, 0.36), 0.018, P['dgrey'])
     # coupling guard: a yellow hood with slots, open under the shaft
-    seg = 16 if b.m else 6 if b.lean else 10
+    seg = 28 if b.m else 6 if b.lean else 20
     for k in range(seg):
         t = math.pi * (k + 0.5) / seg
         b.box((-0.3, 0.8 + math.sin(t) * 0.22, math.cos(t) * 0.22), (0.62, 0.012, 0.22 * math.pi / seg * 1.06), P['yellow'], bevel=0.002, turn=(X, math.pi / 2 - t))
@@ -248,6 +249,7 @@ def sea_pump(b):
 
 def valve_gate(b):
     """Gate valve along x with a rising stem and a handwheel on top; for pipes of 0.1 m radius."""
+    near(b)
     body = P['grey']
     b.lathe((-0.17, 0, 0), X, [(0.115, 0), (0.13, 0.06), (0.158, 0.13), (0.165, 0.17), (0.158, 0.21), (0.13, 0.28), (0.115, 0.34)], body)
     for s in (-1, 1):

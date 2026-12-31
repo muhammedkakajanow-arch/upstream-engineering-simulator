@@ -226,6 +226,7 @@ export function createWorld(shell, { files, tracker, pack, episode, stories = [e
       }
       if (Boolean(cam) !== (lens !== null)) { if (cam) { lens = camera.fov; camera.fov = 74; } else { camera.fov = lens; lens = null; } camera.updateProjectionMatrix(); }
       if (cam) camera.updateMatrixWorld();
+      if (realism) realism.frame({ at: director.mode === 'walk' && director.walker ? director.walker : camera.position, inside, open: Boolean(state) && !inside });
       camera.getWorldDirection(ahead);
       // the torch is in the hand: a little to the right and below, and it follows a turn a moment later
       eye.set(0.24, -0.26, 0.05).applyQuaternion(camera.quaternion).add(camera.position);
@@ -252,7 +253,7 @@ export function createWorld(shell, { files, tracker, pack, episode, stories = [e
       if (who && who.third && torchNow > 0.01) { const [x, y, z] = cast.lampAt(); torch.position.set(x + AX, y + 0.05, z + AZ); torch.target.position.copy(torch.position).addScaledVector(aim, 8); }
     },
     resize(h) { if (platform) platform.resize(h); },
-    dispose() { left = true; if (lens !== null) { camera.fov = lens; camera.updateProjectionMatrix(); } if (cast) cast.dispose(); if (place) place.dispose(); scene.background = null; sky.mesh.visible = true; if (platform) platform.show(false, false); },
+    dispose() { left = true; if (realism) realism.dispose(); if (lens !== null) { camera.fov = lens; camera.updateProjectionMatrix(); } if (cast) cast.dispose(); if (place) place.dispose(); scene.background = null; sky.mesh.visible = true; if (platform) platform.show(false, false); },
     get nav() { return platform && platform.nav; }, people: null,
   };
   /** Pictures of the surfaces and the sky; the game is played without them if they fail. */

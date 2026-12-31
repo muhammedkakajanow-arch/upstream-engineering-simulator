@@ -71,7 +71,7 @@ export function createPeople({ episode, looks, buffer, pictures, material, tier,
     group.add(body.mesh);
     const a = { id, m, body, yaw: 0, here: false, act: null, things: [], wears: look.gear || [] };
     cast.set(id, a);
-    if (extra && !own) extra.equip(a, file, hang, material);
+    if (extra) extra.equip(a, file, hang, material); // the player too: gloves and cloth; what is carried stays off the own body
     return a;
   }
   /** Something that moves with one bone; its shape stands in the rest position of the body. */

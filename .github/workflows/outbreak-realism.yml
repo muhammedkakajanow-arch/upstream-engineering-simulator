@@ -57,6 +57,7 @@ jobs:
           python -I "$REALISM/blender/build.py" "$REALISM/out" > blender.log 2>&1 || { tail -n 60 blender.log; exit 1; }
           python -I "$REALISM/blender/machines.py" public/assets3d "$REALISM/out" "$RUNNER_TEMP/master" \
             "$RUNNER_TEMP/build/parts" > machines.log 2>&1 || { tail -n 60 machines.log; exit 1; }
+          mkdir -p "$RUNNER_TEMP/master" && mv "$REALISM/out/master" "$RUNNER_TEMP/master/surfaces"  # the surface pictures at full size
           mkdir -p "$RUNNER_TEMP/build/out" && cp "$REALISM"/out/* "$RUNNER_TEMP/build/out/"
           cat "$REALISM/out/machines_report.json"
       - name: Pipework, trays and fittings on the platform; master files and Blender previews

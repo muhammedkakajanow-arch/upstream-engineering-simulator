@@ -2,6 +2,7 @@
 // platform and the rooms, machines that Blender has built again in detail, and pipework and fittings it has added. Nothing of the rules, the walking grid,
 // the places of things or the people is touched, and if anything here fails the game looks as it always does.
 import * as THREE from 'three';
+import { createLighting } from './lighting.js';
 import { createClouds } from './sky.js';
 import { equip, FABRIC, REACH } from './people.js';
 import { patchInside, patchOutside, patchPerson } from './surface.js';
@@ -17,6 +18,8 @@ export const SWAP = {
 const PLAIN = /^(Lamp|Glass|Line_|Flame|Site_Window|Outbreak_Spot)/;
 /** How much rust and standing water a material of the platform takes. */
 const amount = (name) => (/Chrome|Stainless|Steel_Bare/.test(name) ? [0.15, 0.5] : /Rubber|Wood|Room_/.test(name) ? [0, /Room_/.test(name) ? 0 : 0.6] : /Grating|Floor|Concrete/.test(name) ? [0.18, 0.9] : [0.55, 0.7]);
+/** What a material is, for the shader: 0 painted steel, 1 bare or plated metal, 2 rubber and the like, 3 it has pictures of its own. */
+const kind = (name) => (/Chrome|Stainless|Steel_Bare/.test(name) ? 1 : /Rubber|Wood|Room_/.test(name) ? 2 : /Grating|Floor|Concrete/.test(name) ? 3 : 0);
 /** A clear night with a moon: there is a horizon, and the sea can be told from the sky. */
 const NIGHT = { zenith: [0.0036, 0.0085, 0.022], haze: [0.02, 0.034, 0.058] };
 
@@ -27,12 +30,14 @@ async function bytes(url) {
 }
 
 export function createRealism({ tierName }) {
-  const uniforms = { uDetail: { value: null } }, models = new Map(), done = new WeakSet(), copies = new Map();
+  const uniforms = { uDetail: { value: null }, uSteelN: { value: null }, uSteelA: { value: null } }, models = new Map(), done = new WeakSet(), copies = new Map();
   const info = { swapped: [], structure: 0, outside: 0, inside: 0, people: 0, errors: [] };
   const figure = patchPerson(FABRIC);
   const fail = (e) => { info.errors.push(String((e && e.message) || e)); };
   const fine = tierName !== 'minimal';
   let steel = null, read = null; // the pipework and fittings that Blender has put on the platform
+  const lighting = createLighting(); // the lamps of the pump bay, and what metal mirrors
+  let stage = null;
 
   function patch(material, code, extra) {
     if (done.has(material)) return false;
@@ -51,7 +56,7 @@ export function createRealism({ tierName }) {
   const outside = (material) => {
     if (!material.userData.fx) return; // without the additions of the simulator there is no place in the world to go by
     const [rust, wet] = amount(material.name);
-    if (patch(material, patchOutside, { uRust: { value: rust }, uWet: { value: wet } })) info.outside += 1;
+    if (patch(material, patchOutside, { uRust: { value: rust }, uWet: { value: wet }, uKind: { value: kind(material.name) } })) info.outside += 1;
   };
 
   /** The new parts wear the materials of the platform: the same lamps, night and marks fall on them. */
@@ -82,6 +87,12 @@ export function createRealism({ tierName }) {
         const texture = new THREE.Texture(await createImageBitmap(new Blob([await bytes(map)], { type: 'image/webp' }), { colorSpaceConversion: 'none' }));
         Object.assign(texture, { wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, minFilter: THREE.LinearMipmapLinearFilter, anisotropy: tierName === 'high' ? 8 : 4, flipY: false, needsUpdate: true });
         uniforms.uDetail.value = texture;
+        for (const [u, name] of [['uSteelN', './out/steel_n.webp'], ['uSteelA', './out/steel_a.webp']]) {
+          if (!made[name]) throw new Error('no ' + name + ' in this build');
+          const t = new THREE.Texture(await createImageBitmap(new Blob([await bytes(made[name])], { type: 'image/webp' }), { colorSpaceConversion: 'none' }));
+          Object.assign(t, { wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, minFilter: THREE.LinearMipmapLinearFilter, anisotropy: tierName === 'high' ? 8 : 4, flipY: false, needsUpdate: true });
+          uniforms[u].value = t;
+        }
       } catch (e) { fail(e); }
       for (const [name, { full, light }] of Object.entries(SWAP)) {
         const file = made[tierName === 'low' ? light : full];
@@ -110,7 +121,7 @@ export function createRealism({ tierName }) {
       equip(a, file, hang, material) {
         try {
           if (tierName !== 'low') equip(a, file, hang, material);
-          if (uniforms.uDetail.value && patch(a.body.mesh.material, figure, {})) info.people += 1;
+          if (uniforms.uDetail.value && patch(a.body.mesh.material, figure, { uGloves: { value: a.wears.includes('helmet') ? 1 : 0 } })) info.people += 1;
         } catch (e) { fail(e); }
       },
     } : null,
@@ -120,7 +131,7 @@ export function createRealism({ tierName }) {
       return { ...files, model: (name, buf = null) => { if (!models.has(name)) return files.model(name, buf); info.swapped.push(name); return files.model(name, models.get(name)); } };
     },
     /** The stage of the simulator: detailed machines that come later get the same surfaces, on copies of their materials. */
-    shell: (shell) => ({
+    shell: (shell) => (stage = shell) && ({
       ...shell,
       prepareEquipment(root) {
         shell.prepareEquipment(root);
@@ -138,10 +149,17 @@ export function createRealism({ tierName }) {
         });
       },
     }),
+    /** Every picture: the lamps follow the player, and once outside the surroundings are taken for the metal to mirror. */
+    frame(where) { try { lighting.frame(where); } catch (e) { fail(e); lighting.dispose(); } info.lamps = lighting.info; },
+    dispose() { lighting.dispose(); },
     /** After everything stands and before it is compiled. */
     async dress({ platform, rooms, sky = null }) {
-      if (!uniforms.uDetail.value) return;
+      if (!uniforms.uDetail.value || !uniforms.uSteelA.value) return;
       try {
+        if (stage && tierName !== 'low') {
+          stage.setPicture({ pixelRatio: 2, contactShading: true });
+          lighting.mount(stage, platform);
+        }
         if (sky && tierName !== 'low') platform.add(createClouds(uniforms.uDetail, sky));
         if (steel && read) await addSteel(platform).catch(fail);
         meshes(platform, (o) => outside(o.material));

@@ -1,6 +1,6 @@
 // Photographs one built edition in the real game, from fixed places, and counts what is drawn there.
 //   USE_DIST=dist-outbreak-realism WAY=investigation node dlc/outbreak/realism/tools/shots.cjs <out folder>
-//   QUALITY=medium|minimal, ONLY=a,b (some views)
+//   QUALITY=medium|minimal, ONLY=a,b (some views), PHONE=1
 // The game is not changed: three.js announces its renderer to window.__THREE_DEVTOOLS__, and the game's own
 // ?debug handle puts the player where a picture is taken. The same way as check_game.cjs.
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -10,7 +10,9 @@ const { WAYS, VIEWS, room } = require('./views.cjs');
 const root = path.join(__dirname, '..', '..', '..', '..', process.env.USE_DIST || 'dist-outbreak');
 const way = process.env.WAY || 'investigation', quality = process.env.QUALITY || 'medium', only = process.env.ONLY;
 const out = path.resolve(process.argv[2] || 'shots');
-const W = 1280, H = 720;
+// PHONE=1: as an upright phone with a sharp screen shows it, so that the resolution the game draws at is seen too
+const PHONE = process.env.PHONE === '1';
+const W = PHONE ? 393 : 1280, H = PHONE ? 852 : 720, SCALE = PHONE ? 2.75 : 1;
 const TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.jpg': 'image/jpeg', '.webp': 'image/webp' };
 const serve = () => new Promise((res) => {
   const srv = http.createServer((q, r) => {
@@ -23,7 +25,7 @@ const serve = () => new Promise((res) => {
 });
 
 /** Results of the chapters before, so that every chapter is open: the same as check_game.cjs uses. */
-const STORE = { sound: false, best: { electrician: 'in', count: '23', trace: true }, below: { save: null, best: { is: { stays: 'demir' }, hands: ['has:tag', 'count:23', 'rand:in', 'safe:tarr', 'safe:santos', 'calm:demir', 'line:radio', 'line:heli'] } } };
+const STORE = { sound: false, behind: true, best: { electrician: 'in', count: '23', trace: true }, below: { save: null, best: { is: { stays: 'demir' }, hands: ['has:tag', 'count:23', 'rand:in', 'safe:tarr', 'safe:santos', 'calm:demir', 'line:radio', 'line:heli'] } } };
 
 function hooks([store, quality]) {
   localStorage.setItem('use.lang', 'en');
@@ -46,7 +48,8 @@ function hooks([store, quality]) {
         if (camera.fov !== v.fov) { camera.fov = v.fov; camera.updateProjectionMatrix(); }
         camera.updateMatrixWorld();
         scene.traverse((o) => {
-          if (o.name === 'person_player' || (o.name === 'outbreak_people' && v.empty)) o.visible = false;
+          if ((o.name === 'person_player' && !v.player) || (o.name === 'outbreak_people' && v.empty)) o.visible = false;
+          else if (o.name === 'person_player') o.visible = true;
           else if (o.name === 'outbreak_people') o.visible = true;
           if (v.all && /^deck_/.test(o.name)) o.visible = true;
         });
@@ -62,12 +65,12 @@ async function main() {
   fs.mkdirSync(out, { recursive: true });
   const srv = await serve();
   const browser = await chromium.launch({ args: ['--ignore-gpu-blocklist', '--enable-unsafe-swiftshader'] });
-  const page = await (await browser.newContext({ viewport: { width: W, height: H } })).newPage();
+  const page = await (await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: SCALE })).newPage();
   const errors = [], started = Date.now(), seconds = () => Math.round((Date.now() - started) / 1000);
   page.on('pageerror', (e) => errors.push(String(e.stack || e).slice(0, 500)));
   page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push(m.text().slice(0, 1500)); });
   await page.addInitScript(hooks, [STORE, quality]);
-  await page.goto(srv.url + `?quality=${quality}&debug`, { timeout: 600000 });
+  await page.goto(srv.url + `?quality=${quality}&ao=1&debug`, { timeout: 600000 });
   // without a graphics card the first pictures of the game take minutes (its shaders are built by the processor)
   const until = (f, arg, ms = 2400000) => page.waitForFunction(f, arg, { timeout: ms, polling: 250 });
   const watch = setInterval(() => console.log('working', seconds(), 's', errors.length, 'errors'), 120000);
@@ -116,7 +119,7 @@ async function main() {
         s.zone = view.zone;
         // the player stands where the picture is taken (so that the game draws that room), outside on the deck
         const at = view.floor !== undefined ? [view.pos[0], view.floor, view.pos[2]] : [Math.min(13, Math.max(5, view.pos[0])), view.pos[1] > 6 ? 7.03 : view.pos[1] < -10 ? -17.6 : 0.03, Math.min(12, Math.max(-12, view.pos[2]))];
-        O.put(at, 0);
+        O.put(view.player || at, view.yaw || 0);
         if (!inside) O.stage.boat(boat);
       }, [view, WAYS[way].boat]);
       const from = await page.evaluate(() => window.__cap.frames);

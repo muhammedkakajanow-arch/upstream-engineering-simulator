@@ -77,6 +77,23 @@ class Build:
             faces = [[i, (i + 1) % n, n + (i + 1) % n, n + i] for i in range(n)]
             self.add(rings[k] + rings[k + 1], faces, colour, material, smooth=abs(r1 - r0) < abs(t1 - t0) * 2.5 or n > 12)
 
+    def volute(self, centre, ring, thin, thick, colour, material='Site_VC'):
+        """One smooth tube around the x axis, growing from thin to thick: the casing of a centrifugal pump."""
+        c = Vector(centre)
+        around, across = (72, 32) if self.m else (16, 8) if self.lean else (56, 24)
+        rows = []
+        for k in range(around + 1):
+            t = 2 * math.pi * k / around
+            out = Vector((0, math.cos(t), math.sin(t)))
+            r = thin + (thick - thin) * k / around
+            rows.append([G(*(c + out * ring + out * (math.cos(a) * r) + Vector((math.sin(a) * r, 0, 0))))
+                         for a in (2 * math.pi * j / across for j in range(across))])
+        verts = [p for row in rows for p in row]
+        faces = [[k * across + j, (k + 1) * across + j, (k + 1) * across + (j + 1) % across, k * across + (j + 1) % across]
+                 for k in range(around) for j in range(across)]
+        faces.append([around * across + j for j in range(across)])  # the thick end, where it leaves the ring
+        self.add(verts, faces, colour, material)
+
     def disc(self, centre, axis, r, colour, material='Site_VC', sides=None):
         o = Vector(centre)
         a, u, w = frame(axis)

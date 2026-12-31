@@ -33,7 +33,7 @@ function belt(cloth, y) {
   for (let k = 0; k < BINS; k++) if (!far[k]) far[k] = far[(k + 1) % BINS] || far[(k + BINS - 1) % BINS] || 0.14;
   const at = (k, lift, out = 0) => { const a = ((k + 0.5) / BINS) * Math.PI * 2, r = (far[(k + BINS) % BINS] + far[(k + BINS - 1) % BINS] + far[(k + 1) % BINS]) / 3 + 0.004 + out; return [Math.cos(a) * r, y + lift, cz + Math.sin(a) * r]; };
   const shape = createShape(), ring = (lift, radius, colour) => shape.tube(Array.from({ length: BINS + 1 }, (_, k) => at(k % BINS, lift)), radius, colour, { sides: 6, closed: false });
-  ring(-0.012, 0.0085, WEBBING); ring(0, 0.0085, WEBBING); ring(0.012, 0.0085, WEBBING);
+  ring(-0.011, 0.0058, WEBBING); ring(0, 0.0058, WEBBING); ring(0.011, 0.0058, WEBBING);
   const b = at(Math.round(BINS / 4) - 1, 0, 0.006); // the front looks to +z
   shape.box([b[0] - 0.028, y - 0.022, b[2] - 0.004], [b[0] + 0.028, y + 0.022, b[2] + 0.008], METAL);
   for (const [k, colour, h] of [[1, LEATHER, 0.11], [Math.round(BINS / 2) - 2, WEBBING, 0.09]]) {
@@ -93,11 +93,24 @@ export const FABRIC = `
     float scale = vKind < 0.5 ? 9.0 : vKind < 1.5 ? 14.0 : 7.0;
     vec3 d = texture2D(uDetail, p.zy * scale).rgb * w.x + texture2D(uDetail, p.xz * scale).rgb * w.y + texture2D(uDetail, p.xy * scale).rgb * w.z;
     vec3 worn = texture2D(uDetail, p.xy * 1.6 + 0.3).rgb * (w.z + w.x) + texture2D(uDetail, p.xz * 1.6).rgb * w.y;
-    if (vKind < 0.5) { diffuseColor.rgb *= 0.95 + 0.1 * d.r; rlHeight = d.r * 0.00012; rlRough = (worn.b - 0.5) * 0.22 - 0.1; }
+    // those who wear a helmet wear gloves as well: the hands are the part of the skin below the hips
+    if (vKind < 0.5 && uGloves > 0.5 && rlRest.y < 1.2) {
+      pSkin = 0.0;
+      diffuseColor.rgb = vec3(0.045, 0.047, 0.05) * (0.75 + 0.5 * d.r) + vec3(0.12, 0.05, 0.008) * smoothstep(0.55, 0.9, worn.b);
+      rlHeight = d.r * 0.0005; rlRough = 0.18;
+    }
+    else if (vKind < 0.5) { diffuseColor.rgb *= 0.95 + 0.1 * d.r; rlHeight = d.r * 0.00012; rlRough = (worn.b - 0.5) * 0.22 - 0.1; }
     else if (vKind < 2.5) {
       float low = 1.0 - smoothstep(0.1, 0.65, p.y), grime = smoothstep(0.55, 0.9, worn.b) * (0.2 + 0.8 * low);
-      diffuseColor.rgb *= (0.92 + 0.16 * d.r) * (1.0 - 0.24 * grime);
+      diffuseColor.rgb *= (0.92 + 0.16 * d.r) * (1.0 - 0.13 * grime);
       rlHeight = d.r * (vKind < 1.5 ? 0.00045 : 0.0002);
       rlRough = vKind < 1.5 ? (d.r - 0.5) * 0.25 : (worn.g - 0.5) * 0.4 - 0.15;
+      if (vKind < 1.5) { // the cloth gathers in folds where the body bends: knees, hips, elbows
+        float knee = 1.0 - smoothstep(0.03, 0.17, abs(p.y - 0.52)), hip = 1.0 - smoothstep(0.03, 0.14, abs(p.y - 0.93));
+        float elbow = (1.0 - smoothstep(0.03, 0.14, abs(p.y - 1.12))) * step(0.19, abs(p.x));
+        float bend = max(max(knee, hip * 0.7), elbow), fold = sin(p.y * 150.0 + sin(p.x * 34.0 + p.z * 21.0) * 2.6 + worn.r * 3.0);
+        rlHeight += bend * fold * 0.0022;
+        diffuseColor.rgb *= 1.0 + bend * fold * 0.09;
+      }
     }
   }`;
