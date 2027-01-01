@@ -4,6 +4,8 @@
 import * as THREE from 'three';
 import { loadBaked, patchBaked } from './baked.js';
 import { loadCabin } from './cabin.js';
+import { createCinema } from './cinema.js';
+import { createAir } from './air.js';
 import { createLighting } from './lighting.js';
 import { loadRooms, patchRooms } from './rooms.js';
 import { createClouds } from './sky.js';
@@ -47,6 +49,9 @@ export function createRealism({ tierName }) {
   let stage = null, baked = null; // the light that Blender has worked out for the platform model
   let cabin = null, lampPower = () => 1; // cabin 03, built again in full detail
   let lights = null, roomPower = () => 1; // the light of the other rooms
+  let cinema = null; // the picture as a film camera takes it
+  let raw = null; // the files of the simulator as they are
+  let air = null, dark = { night: 0, lamps: 1 }; // the lit mist round the lamps, and how dark it is
 
   function patch(material, code, extra) {
     if (done.has(material)) return false;
@@ -137,12 +142,14 @@ export function createRealism({ tierName }) {
      * fog: of the scene. Returns the state of the time that the sea goes by.
      */
     moonlight(state, sky, fog) {
+      dark = { night: THREE.MathUtils.clamp(state.stars || 0, 0, 1), lamps: state.lamps === undefined ? 1 : state.lamps };
       if (!fine || !(state.stars > 0.5)) return state;
       const night = { ...state, ...NIGHT };
       sky.zenith.value.setRGB(...night.zenith);
       sky.haze.value.setRGB(...night.haze);
       sky.sunColor.value.setRGB(...state.sun).multiplyScalar(0.42); // the moon and its way across the water
       fog.color.setRGB(...night.haze);
+      if (air) Object.assign(fog, { near: Math.min(fog.near, 18), far: Math.min(fog.far, 520) }); // damp air: the far lamps and the horizon sink into it
       return night;
     },
     /** For world/people.js: how far the finer meshes reach, what everybody carries, and the cloth. */
@@ -158,6 +165,7 @@ export function createRealism({ tierName }) {
     /** The loader of the simulator, with the rebuilt machines in place of its own. */
     files(files) {
       read = files.model;
+      raw = files.bytes;
       return { ...files, model: (name, buf = null) => { if (!models.has(name)) return files.model(name, buf); info.swapped.push(name); return files.model(name, models.get(name)); } };
     },
     /** The stage of the simulator: detailed machines that come later get the same surfaces, on copies of their materials. */
@@ -180,8 +188,8 @@ export function createRealism({ tierName }) {
       },
     }),
     /** Every picture: the lamps follow the player, and once outside the surroundings are taken for the metal to mirror. */
-    frame(where) { if (cabin) cabin.uniforms.uLamp.value = lampPower(); if (lights) lights.uniforms.uRoomsPower.value.set(roomPower(0), roomPower(1)); try { lighting.frame(where); } catch (e) { fail(e); lighting.dispose(); } info.lamps = lighting.info; },
-    dispose() { lighting.dispose(); if (baked) baked.dispose(); if (cabin) cabin.dispose(); if (lights) lights.dispose(); },
+    frame(where) { if (cabin) cabin.uniforms.uLamp.value = lampPower(); if (lights) lights.uniforms.uRoomsPower.value.set(roomPower(0), roomPower(1)); if (air) air.set({ ...dark, inside: where.inside }); if (cinema && cinema.tooSlow && !/[?&]cinema=1\b/.test(location.search)) { stage.setPost(null); cinema.dispose(); cinema = null; info.cinema = 'too slow'; } try { lighting.frame(where); } catch (e) { fail(e); lighting.dispose(); } info.lamps = lighting.info; },
+    dispose() { if (air) { air.dispose(); air = null; } if (cinema) { if (stage.setPost) stage.setPost(null); cinema.dispose(); cinema = null; } lighting.dispose(); if (baked) baked.dispose(); if (cabin) cabin.dispose(); if (lights) lights.dispose(); },
     /** After everything stands and before it is compiled. */
     async dress({ platform, rooms, sky = null, power = null }) {
       if (power) { lampPower = () => power(1); roomPower = power; }
@@ -192,8 +200,13 @@ export function createRealism({ tierName }) {
         if (stage && tierName !== 'low') {
           stage.setPicture({ pixelRatio: 2 });
           lighting.mount(stage, platform);
+          if (stage.setPost && !/[?&]cinema=0\b/.test(globalThis.location ? location.search : '')) {
+            cinema = await createCinema({ renderer: stage.renderer, scene: stage.scene, camera: stage.camera, tierName, ao: stage.diag.ao === 'on' }).catch((e) => { fail(e); return null; });
+            if (cinema) { stage.setPost(cinema); info.cinema = cinema.passes; }
+          }
         }
         if (sky && tierName !== 'low') platform.add(createClouds(uniforms.uDetail, sky));
+        if (tierName !== 'low' && !/[?&]air=0\b/.test(globalThis.location ? location.search : '')) { air = raw ? createAir(JSON.parse(new TextDecoder().decode(await raw('offshore/platform_layout.json')))) : null; if (air) { platform.add(air.mesh); info.air = air.count; } }
         if (steel && read) await addSteel(platform).catch(fail);
         if (baked) meshes(platform, (o) => { const k = baked.atlas(o); if (k >= 0 && o.material.userData.fx && !HIDDEN.test(o.name)) bake(o, k); });
         meshes(platform, (o) => outside(o.material));

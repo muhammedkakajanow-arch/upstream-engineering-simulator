@@ -15,6 +15,10 @@ import { cabinSpec } from '../realism/tools/cabin_spec.mjs';
 import { fits, patchRooms, unfold } from '../realism/rooms.js';
 import { exportLevel } from '../realism/tools/rooms_export.mjs';
 import { createMesh } from '../place/mesh.js';
+import { GLOWS, glowsOf } from '../realism/air.js';
+import { CINEMA, GRADE, usable } from '../realism/cinema.js';
+import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 
 const standard = () => ({ vertexShader: THREE.ShaderLib.standard.vertexShader, fragmentShader: THREE.ShaderLib.standard.fragmentShader, uniforms: {} });
 const read = (f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
@@ -121,5 +125,23 @@ describe('realism edition', () => {
     expect(readFileSync(new URL('../../../.env.outbreak', import.meta.url), 'utf8')).toContain('VITE_OUTBREAK_REALISM=0');
     expect(readFileSync(new URL('../../../.env.outbreak-realism', import.meta.url), 'utf8')).toContain('VITE_OUTBREAK_REALISM=1');
     expect(read('index.js')).toContain("import.meta.env.VITE_OUTBREAK_REALISM === '1'");
+  });
+
+  it('the film picture: only the finer tiers, lamps in the mist from the layout, numbers the glow can use', () => {
+    expect(Object.keys(CINEMA).sort()).toEqual(['high', 'medium']);
+    for (const t of Object.values(CINEMA)) expect(t.threshold).toBeGreaterThanOrEqual(1); // only what is brighter than white glows
+    expect(GRADE.fragmentShader).toContain('gl_FragColor');
+    const layout = JSON.parse(readFileSync(new URL('../../../public/assets3d/offshore/platform_layout.json', import.meta.url)));
+    const glows = glowsOf(layout);
+    const lamps = Object.keys(GLOWS).reduce((n, k) => n + layout[k].length, 0);
+    expect(glows.length).toBe(lamps);
+    expect(glows.every((g) => g.at.every(Number.isFinite) && g.size > 0 && g.power > 0)).toBe(true);
+    // the two passes read their picture in the line the cleaning stands in front of (a new three.js would say so here)
+    const glow = new UnrealBloomPass(new THREE.Vector2(8, 8), 0.5, 0.5, 1), output = new OutputPass();
+    usable(glow.materialHighPassFilter, 'vec4 texel = texture2D( tDiffuse, vUv );', 'vec4 texel = cleanTexel( texture2D( tDiffuse, vUv ), 4.0 );');
+    usable(output.material, 'gl_FragColor = texture2D( tDiffuse, vUv );', 'gl_FragColor = cleanTexel( texture2D( tDiffuse, vUv ), 64.0 );');
+    expect(output.material.fragmentShader).toContain('cleanTexel(');
+    expect(() => usable(output.material, 'no such line', '')).toThrow();
+    glow.dispose(); output.dispose();
   });
 });

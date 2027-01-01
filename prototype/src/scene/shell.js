@@ -515,6 +515,7 @@ export function createScene(canvas) {
   const shadowInfo = { calls: 0, triangles: 0, now: 0, nowTriangles: 0 };
   // contact shading on the screen: high tier with a real graphics card only
   let post = null;
+  let own = null; // a world's own way of drawing the picture (setPost), in place of the tier's
   if (tier.ao && (!isSoftwareRenderer(glRenderer) || /[?&]ao=1\b/.test(location.search)) && !/[?&]ao=0\b/.test(location.search)) {
     import('./post.js').then((m) => { post = m.createPost(renderer, scene, camera); diag.ao = 'on'; }).catch((e) => { diag.ao = 'error: ' + ((e && e.message) || e); });
   }
@@ -619,7 +620,7 @@ export function createScene(canvas) {
     if (!underground && !shadowsHeld && (every === 1 || frameNo % every === 0)) renderer.shadowMap.needsUpdate = true;
     renderer.info.reset();
     shadowInfo.now = shadowInfo.nowTriangles = 0;
-    if (post && !underground) post.render(); else renderer.render(scene, camera);
+    if (own && !underground) own.render(); else if (post && !underground) post.render(); else renderer.render(scene, camera);
     updatePerf(frameDt, began);
     drawn();
     return true;
@@ -661,7 +662,7 @@ export function createScene(canvas) {
 
   /** What a world may use. */
   const shell = {
-    diag, renderer, scene, camera, director, surface, sky, sun, hemi, tier, tierName, get governor() { return governor; }, setPicture, anisotropy, weatherMap, lineMats,
+    diag, renderer, scene, camera, director, surface, sky, sun, hemi, tier, tierName, get governor() { return governor; }, setPicture, setPost(p) { own = p || null; }, anisotropy, weatherMap, lineMats,
     tex, applySet, upgradeMaterials, prepareEquipment, compile, reveal, arrive, loadSky, loadDaylight, setStage, yieldNow,
     ready: () => onInteractive(),
     redrawShadows() { if (shadowCache) shadowCache.invalidate(); renderer.shadowMap.needsUpdate = true; },
