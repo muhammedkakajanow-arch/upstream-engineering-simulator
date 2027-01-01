@@ -6,6 +6,7 @@
 // the signs and the moving parts of the unit at work.
 // Presentation only and ILLUSTRATIVE (Class C): the motion shows what the machines do, at a pace for the eye.
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { t, onLang } from '../i18n/i18n.js';
 import { WELLS } from './productionLayout.js';
 import { BAYS, CT_STACK, DEFAULT_SCENARIO, FLUIDS_AT, SCENARIOS, STACK_SKID, STAND, TREE_TOPS, ZONES, legScale, yawTowards, zonePosts } from './interventionLayout.js';
@@ -25,6 +26,9 @@ const CT_R = 0.019;
 const PERIOD = 16; // s: running in, then pulling out, for the eye
 const COLORS = { pumped: 0x2f8cff, returns: 0xe07a3a };
 
+/** Parts that move in the field besides the turning, running and sliding ones of the model: see setScenario. */
+const FIELD_MOVES = ['landing_feet', 'leg_inner', 'tractor'];
+
 export function createIntervention({ files, parent, tier, prepare, compile, fx = () => {} }) {
   const q = productionQuality(tier);
   const group = new THREE.Group();
@@ -40,6 +44,7 @@ export function createIntervention({ files, parent, tier, prepare, compile, fx =
   let scenario = null;
   const mats = {
     wire: new THREE.MeshStandardMaterial({ color: 0xc9ccd0, metalness: 1, roughness: 0.35, name: 'Wire' }),
+    wireLine: new THREE.LineBasicMaterial({ color: 0xaeb4ba, transparent: true, opacity: 0.75, name: 'Wire_Line' }),
     ct: new THREE.MeshStandardMaterial({ color: 0x8e9194, metalness: 0.9, roughness: 0.38, name: 'Steel_Oiled' }),
     iron: new THREE.MeshStandardMaterial({ color: 0x9a9c98, metalness: 0.85, roughness: 0.45, name: 'Steel_Bare' }),
     hose: new THREE.MeshStandardMaterial({ color: 0x1d1e20, metalness: 0, roughness: 0.85, name: 'Rubber' }),
@@ -65,6 +70,7 @@ export function createIntervention({ files, parent, tier, prepare, compile, fx =
         rest.set(o, o.position.clone());
       }
       M[m.name] = { ...m, nodes, rest };
+      mergeStill(M[m.name]);
       group.add(m.scene);
     }
     // the tractor in a group of its own, so that it can stay on the service pad when the trailer goes to a well
@@ -81,6 +87,42 @@ export function createIntervention({ files, parent, tier, prepare, compile, fx =
     await compile(group);
     group.visible = true;
     return group;
+  }
+
+  /**
+   * Every part is a node of its own so that the inspection view can take it out; in the field only the parts that move
+   * there need that. The others of a model are joined into one mesh per material: far fewer draw calls. The inspection
+   * view loads its own copy of the model and keeps all its parts.
+   */
+  function mergeStill(m) {
+    const I = m.info;
+    const live = new Set([...Object.keys(I.turn || {}), ...Object.keys(I.conveyor || {}), ...Object.keys(I.shuttle || {}), ...FIELD_MOVES]);
+    const bins = new Map();
+    for (const o of m.scene.children) {
+      if (!o.isMesh || o.isInstancedMesh) continue;
+      const mm = /^move_(.+?)__/.exec(o.name);
+      if (mm && live.has(mm[1])) continue;
+      const g = o.geometry;
+      const key = o.material.name + '|' + Object.keys(g.attributes).sort().join(',') + '|' + (g.index ? 'i' : 'n'); // the same surface, moving or not
+      if (!bins.has(key)) bins.set(key, []);
+      bins.get(key).push(o);
+    }
+    for (const list of bins.values()) {
+      if (list.length < 2) continue;
+      const merged = mergeGeometries(list.map((o) => { o.updateMatrix(); return o.geometry.clone().applyMatrix4(o.matrix); }), false);
+      if (!merged) continue;
+      const fixed = list.find((o) => !/^move_/.test(o.name)) || list[0]; // its material keeps its dirt in place
+      const mesh = new THREE.Mesh(merged, fixed.material);
+      mesh.name = 'still__' + fixed.material.name;
+      mesh.castShadow = mesh.receiveShadow = true;
+      for (const o of list) {
+        m.scene.remove(o);
+        o.geometry.dispose();
+        const mm = /^move_(.+?)__/.exec(o.name);
+        if (mm) m.nodes.delete(mm[1]);
+      }
+      m.scene.add(mesh);
+    }
   }
 
   // ------------------------------------------------------------ placing
@@ -194,6 +236,10 @@ export function createIntervention({ files, parent, tier, prepare, compile, fx =
     sag.y -= 0.08;
     const span = new THREE.QuadraticBezierCurve3(out, sag, into);
     g.add(tube(span, WIRE_R, mats.wire, 'slickline_wire', 4));
+    // the wire is a few millimetres thick: from afar the tube is thinner than a pixel, so a line of one pixel follows it
+    const glint = new THREE.Line(new THREE.BufferGeometry().setFromPoints(span.getPoints(24)), mats.wireLine);
+    glint.name = 'slickline_wire_line';
+    g.add(glint);
     g.add(zone(sc.well, { from: into, to: out }));
     dyn = { group: g, beads: [], kind: 'sl' };
     group.add(g);

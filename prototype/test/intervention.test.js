@@ -213,5 +213,6 @@ describe('inspection of the intervention equipment', () => {
     expect(boxText([8.7, 3.8, 3.2])).toMatch(/8\.7.*3\.2.*3\.8/);
     expect(sizeOf('sl_unit', 'drum', [1, 1, 1])).toMatch(/1\.0/);
     expect(sizeOf('ct_bha', 'mill', [0.06, 0.12, 0.06])).toMatch(/60/);
+    expect(sizeOf('sl_pce', 'wireline_valve', [1.02, 0.42, 0.3])).toMatch(/1\.0.*0\.3.*0\.4/); // the rams stand out sideways: no «diameter»
   });
 });

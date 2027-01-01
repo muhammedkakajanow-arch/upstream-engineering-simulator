@@ -43,7 +43,7 @@ export const ASSEMBLIES = {
     outer: ['control_house', 'cab'],
   },
   sl_pce: {
-    ...INT, animation: 'turn',
+    ...INT, size: 'box', animation: 'turn', // valves and gin pole stand out sideways: a box, not a diameter
     parts: ['stuffing_box', 'top_sheave', 'tool_catcher', 'lifting_clamp', 'lubricator_upper', 'lubricator_middle', 'lubricator_lower', 'bleed_valve', 'toolstring', 'wireline_valve', 'wellhead_adapter', 'hay_pulley', 'load_cell', 'anchor_chain', 'gin_pole', 'wire'],
     outer: ['lubricator_upper', 'lubricator_middle', 'lubricator_lower'],
   },

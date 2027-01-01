@@ -188,6 +188,14 @@ Results, screenshots and limitations: `prototype/docs/PRODUCTION-1i.md`.
 
 - [x] 1i.1 Production pad beside the land rig: wells with a sucker rod pump, an ESP and a hydraulic jet pump, their surface equipment, gathering manifold, flowlines and a gathering line to the edge of the world, power and cable routes; «Inspect completion» from the card of each well: turn, zoom, move, select parts with English and Russian names and descriptions, section, clear or hidden casing, exploded view, motion of the lift. MASTER, HIGH and MOBILE models from one generator.
 
+## Stage 1j — Well intervention (presentation and isolated prototype models; Gate A not required)
+
+Owner authorization: 1 Jan 2027, «STAGE 1j — REALISTIC WELL INTERVENTION SYSTEMS — Slickline Unit, Coiled Tubing Unit, Surface Equipment, Downhole Tools and Interactive 3D Inspection» (Project Owner in Claude chat).
+Built on Stage 1i (PR #108, not merged): its Draft PR targets the branch of PR #108 and is not merged by automation. Everything stays illustrative (Class C); no manufacturer data, branding, ratings or dimensions.
+Results, screenshots and limitations: `prototype/docs/INTERVENTION-1j.md`.
+
+- [x] 1j.1 Service pad beside the production pad with a slickline unit and a coiled tubing spread (reel trailer, injector and gooseneck, pressure-control stack, pump truck, fluid tanks); one job at a time rigged up at a producing well, chosen on the card; seven new entries in the 1i inspection view (unit, pressure control and toolstring for slickline; unit, injector, pressure control and downhole assembly for coiled tubing) with make-ups, a tool library and motion. MASTER, HIGH and MOBILE models from one generator.
+
 ## Stage 2 — Kernel foundation (needs Gate A: ADR-03, 06, 09, 13, 14, 15)
 
 - [ ] Kernel state store, command gateway, fixed-step scheduler, event log, units dictionary.
