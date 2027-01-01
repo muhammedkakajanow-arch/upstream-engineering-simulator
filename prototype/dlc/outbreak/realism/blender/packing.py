@@ -18,8 +18,9 @@ def uvs(o):
     return uv.reshape(-1, 2)
 
 
-def pack(objs, size_px, gap=4.0):
-    """Shelf packing of all islands of all objects into the unit square, one scale for all, a margin of some pixels."""
+def pack(objs, size_px, gap=4.0, least=0.0):
+    """Shelf packing of all islands of all objects into the unit square, one scale for all, a margin of some pixels.
+    least: no island is narrower than this many pixels, or a thin edge would catch no light and stay black."""
     islands = []  # (object, loop index array, uv min, size)
     meshes = []
     for o in objs:
@@ -38,11 +39,11 @@ def pack(objs, size_px, gap=4.0):
     area = sum(float(i[3][0] * i[3][1]) for i in islands)
     side = math.sqrt(area / 0.72)
     for _ in range(200):
-        margin = side * gap / size_px
+        margin, small = side * gap / size_px, side * least / size_px
         x = y = row = 0.0
         place = []
         for k in sorted(range(len(islands)), key=lambda k: (-min(islands[k][3]), -max(islands[k][3]))):
-            w, h = islands[k][3]
+            w, h = np.maximum(islands[k][3], small)
             turn = h > w
             if turn:
                 w, h = h, w
@@ -56,9 +57,10 @@ def pack(objs, size_px, gap=4.0):
         side *= 1.02
     for k, px, py, turn in place:
         m, loops, lo, size = islands[k]
-        p = meshes[m][1][loops] - lo
+        wide = np.maximum(size, side * least / size_px)
+        p = (meshes[m][1][loops] - lo) * (wide / size)
         if turn:
-            p = np.stack([p[:, 1], size[0] - p[:, 0]], axis=1)
+            p = np.stack([p[:, 1], wide[0] - p[:, 0]], axis=1)
         meshes[m][1][loops] = (p + (px, py)) / side
     for o, uv in meshes:
         o.data.uv_layers['Bake'].data.foreach_set('uv', uv.ravel())

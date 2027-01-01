@@ -29,7 +29,7 @@ from cloth import made_of  # noqa: E402
 from packing import RANGE, denoise, halve, pack, save_picture, uvs  # noqa: E402
 
 SRC, OUT, MASTER = (os.path.abspath(a) for a in sys.argv[1:4])
-SIZE = int(sys.argv[4]) if len(sys.argv) > 4 else 2048
+SIZE = int(sys.argv[4]) if len(sys.argv) > 4 else 1536
 SAMPLES = int(sys.argv[5]) if len(sys.argv) > 5 else 128
 OWN = {'incident': ('cabin3',)}  # rooms that cabin.py has built again: not lit here
 SOFT = {'duvet': 0, 'cushion': 0, 'curtain': 0}  # how many have been built again
@@ -236,6 +236,21 @@ def mapping(o, room, count, gone):
     return np.array(src, '<u4'), all_uv, np.concatenate([full, index[kept:]]).ravel()
 
 
+def filled(light, holes, steps):
+    """Gives every shut-in point the mean light of its lit neighbours, some steps inwards."""
+    light, holes = light.copy(), holes.copy()
+    for _ in range(steps):
+        total, count = np.zeros_like(light), np.zeros(holes.shape, np.float32)
+        for axis, way in ((0, 1), (0, -1), (1, 1), (1, -1)):
+            ok = ~np.roll(holes, way, axis)
+            total += np.roll(light, way, axis) * ok[..., None]
+            count += ok
+        take = holes & (count > 0)
+        light[take] = total[take] / count[take][:, None]
+        holes &= ~take
+    return light
+
+
 def padded(a):
     raw = a.tobytes()
     return raw + b'\0' * (-len(raw) % 4)
@@ -254,7 +269,7 @@ for name in ('incident', 'below'):
     objects = [o for o, _ in made]
     for o in objects:
         unwrap(o)
-    pack(objects, SIZE, gap=2.0)
+    pack(objects, SIZE, gap=2.0, least=2.0)
     leaves(level, shut)
     lit, own = lamps(level)
 
@@ -285,11 +300,16 @@ for name in ('incident', 'below'):
         t = time.time()
         bpy.ops.object.bake(type='DIFFUSE', pass_filter={'DIRECT', 'INDIRECT'}, uv_layer='Bake', use_clear=True, margin=2, margin_type='EXTEND')
         light = np.clip(denoise(img, MASTER), 0, None)
+        if key == 'lit':  # where trim sits in a wall, points are shut in and stay black; they would shade the edge beside them
+            shut_in = light.sum(axis=2) < 0.004
+        light = filled(light, shut_in, 4)
         scene.use_nodes = False
         stem = 'rooms_%s_%s' % (name, key)
         save_picture(stem + '_master', np.clip(light / RANGE, 0, 1), os.path.join(MASTER, stem + '.png'), 'PNG')
-        save_picture(stem, np.sqrt(np.clip(light / RANGE, 0, 1)), os.path.join(OUT, stem + '.webp'), 'WEBP', 95)
-        save_picture(stem + '_half', np.sqrt(np.clip(halve(light) / RANGE, 0, 1)), os.path.join(OUT, stem + '_mobile.webp'), 'WEBP', 90)
+        # kept without loss: loss shows as coloured blotches in dim corners. Without power there is little to see: half the size
+        full, half = (light, halve(light)) if key == 'lit' else (halve(light), halve(halve(light)))
+        save_picture(stem, np.sqrt(np.clip(full / RANGE, 0, 1)), os.path.join(OUT, stem + '.webp'), 'WEBP', 100)
+        save_picture(stem + '_half', np.sqrt(np.clip(half / RANGE, 0, 1)), os.path.join(OUT, stem + '_mobile.webp'), 'WEBP', 100)
         pictures[key] = {'seconds': round(time.time() - t), 'mean': float(light.mean()), 'bytes': os.path.getsize(os.path.join(OUT, stem + '.webp'))}
         print(name, key, pictures[key], flush=True)
 

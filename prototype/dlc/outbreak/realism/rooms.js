@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { RANGE } from './baked.js';
 
 /** How bright the stored light is drawn. */
-export const ROOMS_GAIN = 1.5;
+export const ROOMS_GAIN = 1.9;
 
 /** Reads rooms_<place>.bin: the list of rooms and where their arrays stand. */
 export function readRooms(buffer) {
