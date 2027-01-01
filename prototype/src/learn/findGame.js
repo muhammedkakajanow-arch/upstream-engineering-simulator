@@ -27,7 +27,7 @@ export const CLUES = Object.fromEntries([
   'hs-mud-tanks', 'hs-mud-pump-1', 'hs-standpipe', 'hs-top-drive', 'hs-drill-string', 'hs-flowline', 'hs-shaker', 'hs-hydrocyclones', 'hs-centrifuge', 'hs-cuttings', 'hs-mixing-hopper',
   'hs-water-tank', 'hs-water-pit', 'hs-mast', 'hs-crown-block', 'hs-racking-board', 'hs-drawworks', 'hs-drill-floor', 'hs-iron-roughneck', 'hs-driller-cabin',
   'hs-doghouse', 'hs-bop', 'hs-wellhead', 'hs-bop-accumulator', 'hs-choke-manifold', 'hs-gas-separator', 'hs-flare', 'hs-pipe-rack', 'hs-casing',
-  'hs-crane', 'hs-generators', 'hs-vfd-house', 'hs-fuel-tank', 'hs-chem-store', 'hs-warehouse', 'hs-workshop', 'hs-camp', 'hs-gate',
+  'hs-crane', 'hs-generators', 'hs-vfd-house', 'hs-fuel-tank', 'hs-chem-store', 'hs-warehouse', 'hs-workshop', 'hs-camp', 'hs-gate', 'hs-prod-srp', 'hs-prod-esp', 'hs-prod-jet', 'hs-prod-manifold',
 ].map((id) => [id, bindText(ALSO[id] ? { accept: ALSO[id] } : {}, 'game.clues.' + id, ['name', 'clue', 'hint'])]));
 
 /** Where the game is played: on land or on one of the two installations at sea. */

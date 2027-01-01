@@ -688,6 +688,18 @@ export function createScene(canvas) {
     /** For checks (1h.5): the people of the place, and who of them is drawn with a skeleton now. */
     get people() { return (world && world.people) || []; }, get bodies() { return world && world.crowds ? world.crowds().flatMap((c) => c.shown) : []; },
     get ops() { return world && world.ops; }, get hands() { return world && world.hands; }, get equipment() { return world && world.equipment; }, showFlow(on) { if (world && world.showFlow) world.showFlow(on); },
+    /** Production area (1i) of the land rig; inspect: another scene drawn with this renderer (src/app/inspect.js). */
+    get production() { return (world && world.production) || null; }, get renderer() { return renderer; },
+    /** 1i inspection view: the surface of a material as in the world (textures), without weather or world effects. */
+    dress(m) {
+      const rule = TEX_RULES.find((r) => r.test.test(m.name));
+      if (rule) applySet(m, rule.set, rule, rule.repeat);
+      if (m.name === 'Chrome') m.envMapIntensity = 1.4;
+      if (m.name === 'Lamp') { m.emissive.set(0xfff1d0); m.emissiveIntensity = 0.6; }
+    },
+    get reflections() { return scene.environment; },
+    /** the canvas follows the screen while the world is not drawn (the inspection view draws instead) */
+    fit() { resize(); },
     get pumpRun() { return world && world.pumpRun; }, markPumpPart(id) { if (world && world.markPumpPart) world.markPumpPart(id); }, get PUMP_VIEW() { return world && world.PUMP_VIEW; }, get WELL_VIEW() { return world && world.WELL_VIEW; },
   };
 }

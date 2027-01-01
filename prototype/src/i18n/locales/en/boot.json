@@ -13,7 +13,8 @@
   "graphics": "Preparing graphics",
   "marine": "Sea and seabed",
   "platform": "Production platform",
-  "vessel": "Supply vessel"
+  "vessel": "Supply vessel",
+  "production": "Production wells"
  },
  "stageState": {
   "waiting": "waiting",

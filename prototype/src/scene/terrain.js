@@ -2,9 +2,11 @@
 // contact shading and wheel tracks, the access road, shrubs, stones, a power line and the sky.
 // Everything is generated in code (seeded, deterministic). ILLUSTRATIVE (Class C) scenery.
 import * as THREE from 'three';
+import { PROD_PAD, PROD_ROAD, GATHERING, lineDistance } from './productionLayout.js';
 import { openGround } from '../nav/navGrid.js';
 
 export const PAD = { minX: -60, maxX: 60, minZ: -44, maxZ: 52 };
+// 1i: the production pad beside it, its road and the gathering line (./productionLayout.js)
 // centre line of the access road from the gate to the field road, and of the field road (x, z)
 export const ACCESS_ROAD = [[4, 50], [4, 62], [3, 84], [10, 112], [30, 138], [62, 152]];
 export const FIELD_ROAD = [[-640, 262], [-420, 214], [-240, 172], [-90, 150], [62, 152], [210, 176], [380, 168], [660, 236]];
@@ -37,7 +39,7 @@ let roadSamples = null;
 function roads() {
   if (!roadSamples) {
     roadSamples = [];
-    for (const [pts, n] of [[ACCESS_ROAD, 60], [FIELD_ROAD, 220]]) for (const p of roadCurve(pts).getSpacedPoints(n)) roadSamples.push(p.x, p.z);
+    for (const [pts, n] of [[ACCESS_ROAD, 60], [FIELD_ROAD, 220], [PROD_ROAD, 50]]) for (const p of roadCurve(pts).getSpacedPoints(n)) roadSamples.push(p.x, p.z);
   }
   return roadSamples;
 }
@@ -95,7 +97,8 @@ export function patchGroundShader(shader, mask = null, pad = false) {
 /** Terrain height in metres; 0 at the pad and along the roads. */
 export function terrainHeight(x, z) {
   const dx = Math.max(PAD.minX - x, 0, x - PAD.maxX), dz = Math.max(PAD.minZ - z, 0, z - PAD.maxZ);
-  const away = Math.hypot(dx, dz);
+  const px = Math.max(PROD_PAD.minX - x, 0, x - PROD_PAD.maxX), pz = Math.max(PROD_PAD.minZ - z, 0, z - PROD_PAD.maxZ);
+  const away = Math.min(Math.hypot(dx, dz), Math.hypot(px, pz));
   if (away <= 2) return 0;
   const dunes = (noise2(x / 62 + 9.1, z / 48 + 3.7) - 0.42) * 4.6 + (noise2(x / 19, z / 15) - 0.5) * 0.9;
   const R = Math.hypot(x, z);
@@ -172,6 +175,29 @@ function apronGeometry() {
   g.computeVertexNormals();
   const nrm = g.attributes.normal;
   if (nrm.getY(0) < 0) { for (let i = 0; i < idx.length; i += 3) { const t = idx[i + 1]; idx[i + 1] = idx[i + 2]; idx[i + 2] = t; } g.setIndex(idx); g.computeVertexNormals(); }
+  return g;
+}
+
+/** Gravel of the production pad: a grid with a soft edge that runs out onto the ground. */
+function prodPadGeometry() {
+  const { minX, maxX, minZ, maxZ } = PROD_PAD, m = 2, step = 2;
+  const nx = Math.round((maxX - minX + 2 * m) / step), nz = Math.round((maxZ - minZ + 2 * m) / step);
+  const pos = [], uv = [], col = [], idx = [];
+  for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) {
+    const x = minX - m + i * step, z = minZ - m + j * step;
+    const edge = Math.min(i, j, nx - i, nz - j) === 0;
+    const v = (0.9 + noise2(x / 9, z / 9) * 0.14) * (edge ? 0.93 : 1);
+    pos.push(x, edge ? Math.max(terrainHeight(x, z), 0) - 0.02 : 0.03, z);
+    uv.push(x / 4, z / 4);
+    col.push(v, v * 0.98, v * 0.95);
+    if (i < nx && j < nz) { const a = j * (nx + 1) + i; idx.push(a, a + nx + 1, a + 1, a + 1, a + nx + 1, a + nx + 2); }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  g.setIndex(idx);
+  g.computeVertexNormals();
   return g;
 }
 
@@ -287,7 +313,7 @@ function shrubGeometry(rand) {
   return g;
 }
 
-function poleGeometry() {
+export function poleGeometry() {
   const parts = [[0.16, 9, 0.16, 0, 4.5, 0], [0.12, 0.14, 2.4, 0, 8.5, 0], [0.08, 0.26, 0.08, 0, 8.7, -1.05], [0.08, 0.26, 0.08, 0, 9.12, 0], [0.08, 0.26, 0.08, 0, 8.7, 1.05]];
   const pos = [], nrm = [], idx = [];
   for (const [w, h, d, x, y, z] of parts) {
@@ -396,17 +422,25 @@ export function createTerrain({ applySet, scenery = 2, hole = null, mask = null 
   roadMat.metalnessMap = null;
   roadMat.color.set(0xcabfae);
   if (scenery > 0) { roadMat.onBeforeCompile = worked; roadMat.userData.fxKey = 'road'; }
-  for (const [pts, w, n] of [[ACCESS_ROAD, 8.5, 60], [FIELD_ROAD, 9.5, 180]]) {
+  for (const [pts, w, n] of [[ACCESS_ROAD, 8.5, 60], [FIELD_ROAD, 9.5, 180], [PROD_ROAD, 7, 50]]) {
     const m = new THREE.Mesh(roadGeometry(pts, w, n), roadMat);
     m.receiveShadow = true;
     m.name = 'road';
     group.add(m);
   }
 
+  // 1i: the gravel of the production pad, the same surface as the roads
+  const prod = new THREE.Mesh(prodPadGeometry(), roadMat);
+  prod.name = 'prod_pad';
+  prod.receiveShadow = true;
+  group.add(prod);
+
   if (scenery > 0) {
     const rand = seeded(41);
     const free = (x, z) => {
       const out = x < PAD.minX - 5 || x > PAD.maxX + 5 || z < PAD.minZ - 5 || z > PAD.maxZ + 5;
+      if (x < PROD_PAD.maxX + 6 && x > PROD_PAD.minX - 6 && z < PROD_PAD.maxZ + 6 && z > PROD_PAD.minZ - 6) return false;
+      if (lineDistance(GATHERING, x, z) < 5) return false;
       return out && roadDistance(x, z) > 8 && Math.hypot(x - 108, z + 24) > 17 && !(x > 60 && x < 108 && Math.abs(z - (10.6 - ((x - 60) * 32.6) / 44)) < 3);
     };
     const scatter = (geo, mat, count, rMax, size, sink = 0) => {

@@ -1,0 +1,42 @@
+{
+ "schema": "use.equipment/1",
+ "class": "C (illustrative)",
+ "model": "Hydraulic jet pump well P-3: wellhead and power-fluid skid",
+ "file": "jet_surface.glb",
+ "units": "m",
+ "bounds": [[-142.8, -0.35, 24.2], [-129.4, 2.345, 27.8]],
+ "places": [
+  {"offset": null, "replaces": [], "at": [-136.1, 1.0, 26.0]}
+ ],
+ "moves": {
+  "jet_tubing_gauge": {"kind": "needle", "axis": [1.0, 0.0, 0.0], "range": [0.0, -4.7124], "rest": 0.0, "nodes": ["move_jet_tubing_gauge__Paint_Red"]},
+  "jet_casing_gauge": {"kind": "needle", "axis": [0.0, 0.0, 1.0], "range": [0.0, -4.7124], "rest": 0.0, "nodes": ["move_jet_casing_gauge__Paint_Red"]},
+  "filter_dp_a": {"kind": "needle", "axis": [1.0, 0.0, 0.0], "range": [0.0, -4.7124], "rest": 0.0, "nodes": ["move_filter_dp_a__Paint_Red"]},
+  "filter_dp_b": {"kind": "needle", "axis": [1.0, 0.0, 0.0], "range": [0.0, -4.7124], "rest": 0.0, "nodes": ["move_filter_dp_b__Paint_Red"]},
+  "pf_discharge_gauge": {"kind": "needle", "axis": [1.0, 0.0, 0.0], "range": [0.0, -4.7124], "rest": 0.0, "nodes": ["move_pf_discharge_gauge__Paint_Red"]}
+ },
+ "groups": {},
+ "anchors": {
+  "jet_tubing_gauge": [-131.925, 1.84, 26.0],
+  "jet_casing_gauge": [-132.0, 0.38, 26.2],
+  "wellhead": [-131.7, 1.9, 26.0],
+  "vessel": [-140.45, 2.45, 26.0],
+  "filter_dp_a": [-137.52, 1.338, 25.5],
+  "filter_dp_b": [-137.52, 1.338, 26.5],
+  "filters": [-137.7, 1.7, 26.0],
+  "pump": [-135.7, 1.6, 26.0],
+  "motor": [-137.2, 1.5, 26.0],
+  "pf_discharge_gauge": [-135.1, 1.34, 25.35],
+  "flowmeter": [-134.0, 1.5, 25.0],
+  "control_valve": [-133.2, 1.65, 25.45],
+  "skid_panel": [-135.5, 2.1, 27.0]
+ },
+ "view": {
+  "az": -2.6,
+  "el": 0.32,
+  "dist": 14.0,
+  "target": [-135.0, 1.2, 26.0]
+ },
+ "well": [-132.0, 0.0, 26.0],
+ "outlet": [-129.4, 0.55, 27.3]
+}
