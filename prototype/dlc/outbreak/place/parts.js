@@ -14,17 +14,19 @@ const folds = (x, y, seed, k = 1) => (sin(x * 11 * k + seed * 3 + sin(y * 7 * k 
 /** A cushion: w × h × d around its middle, thinner at the seams. */
 function cushion(m, [x, y, z], w, h, d, color, seed = 1, layer = 'cloth') {
   const f = (s) => (u, v) => { const a = u * 2 - 1, b = v * 2 - 1, k = (1 - a ** 4) ** 0.5 * (1 - b ** 4) ** 0.5, c = 1 - 0.09 * (a * a * b * b); return [x + (a * w * c) / 2, y + s * (h / 2) * k * (1 + 0.16 * folds(u * w * 2, v * d * 2, seed)) + (s > 0 ? 0 : 0.15 * h * (1 - k)), z - (s * b * d * c) / 2]; };
-  m.sheet(12, 9, f(1), w, d, color, layer, { tint: (u, v) => 0.86 + 0.14 * smooth(0, 0.18, min(u, v, 1 - u, 1 - v)) });
-  m.sheet(12, 9, f(-1), w, d, color, layer, { light: false });
+  m.mark('cushion', { at: [x, y, z], w, h, d, seed, layer, color }, () => {
+    m.sheet(12, 9, f(1), w, d, color, layer, { tint: (u, v) => 0.86 + 0.14 * smooth(0, 0.18, min(u, v, 1 - u, 1 - v)) });
+    m.sheet(12, 9, f(-1), w, d, color, layer, { light: false });
+  });
 }
 /** Cloth over a bed: from z0 to z1 across, hanging over the front edge. */
 function duvet(m, x0, x1, z0, z1, y, color, { seed = 1, hang = 0.22, thick = 0.05, rough = 1, turn = 0 } = {}) {
   const W = x1 - x0, D = z1 - z0 + hang;
-  m.sheet(26, 18, (q, v) => {
+  m.mark('duvet', { x0, x1, z0, z1, y, hang, thick, rough, turn, seed, color }, () => m.sheet(26, 18, (q, v) => {
     const u = 1 - q, across = v * D, over = max(0, across - (z1 - z0)), k = smooth(0, 0.06, u) * smooth(0, 0.06, 1 - u), f = folds(u * W, across, seed) * 0.014 * rough;
     const e = turn ? turn * smooth(0.55, 1, u) * smooth(0.35, 0.9, v) : 0; // a corner thrown back
     return [x0 + W * u - e * 0.3 * W, y + thick * (0.35 + 0.65 * k) + f - over * 0.98 + (over > 0 ? 0.01 : 0) + e * 0.1, z0 + min(across, z1 - z0) + (over > 0 ? 0.02 + f * 1.6 + 0.012 * sin(u * 19 + seed) * (over / hang) : 0) - e * 0.25];
-  }, W, D, color, 'cloth', { tint: (q, v) => 0.92 + 5 * folds((1 - q) * W, v * D, seed) * 0.014 * rough - 0.25 * smooth(0.8, 1, v) });
+  }, W, D, color, 'cloth', { tint: (q, v) => 0.92 + 5 * folds((1 - q) * W, v * D, seed) * 0.014 * rough - 0.25 * smooth(0.8, 1, v) }));
 }
 /** Work clothes or a jacket on a hook: hangs from y down, front to +z. */
 function hung(m, x, y, z, color, { long = 1.25, wide = 0.42, seed = 1, bands = true } = {}) {
@@ -115,7 +117,7 @@ export const PARTS = {
     m.box([-w / 2 + 0.05, 1.02, -d / 2 + 0.0], [-w / 2 + 0.3, 1.09, -d / 2 + 0.06], WHITE, 'plain', { r: 0.012, skip: 'z-' });
   },
   curtain(m, { w = 1, h = 1.4, x = 0, y = 0, z = 0, color = 0x6a7f6f, seed = 1, waves = 7, thin = 1 }) {
-    m.sheet(max(12, waves * 6), 5, (u, v) => [x + (u - 0.5) * w * (1 + 0.04 * v * sin(seed)), y + h * (1 - v), z + 0.028 * thin * sin(u * waves * 2 * PI + seed + 0.5 * sin(v * 2 + seed)) * (0.6 + 0.5 * v)], w, h, color, 'cloth', { both: true, tint: (u) => 0.72 + 0.28 * (0.5 + 0.5 * sin(u * waves * 2 * PI + seed)) });
+    m.mark('curtain', { w, h, x, y, z, seed, waves, thin, color }, () => m.sheet(max(12, waves * 6), 5, (u, v) => [x + (u - 0.5) * w * (1 + 0.04 * v * sin(seed)), y + h * (1 - v), z + 0.028 * thin * sin(u * waves * 2 * PI + seed + 0.5 * sin(v * 2 + seed)) * (0.6 + 0.5 * v)], w, h, color, 'cloth', { both: true, tint: (u) => 0.72 + 0.28 * (0.5 + 0.5 * sin(u * waves * 2 * PI + seed)) }));
     m.tube([[x - w / 2 - 0.06, y + h + 0.012, z], [x + w / 2 + 0.06, y + h + 0.012, z]], 0.01, STEEL, 'steel', { sides: 6 });
   },
   wardrobe(m, { w = 1, d = 0.6, h = 2, color = LIGHTWOOD, ajar = 0 }) {

@@ -210,7 +210,7 @@ export function createPlace({ renderer, episode, content, light, air, tierName, 
     take({ room, at }, gone) {
       const key = room + at, i0 = index[room], faces = rooms[i0].geometry.index;
       if (!taken.has(key)) {
-        const p = made.rooms[i0].pos, near = (i) => Math.abs(p[i * 3] - at[0]) < 0.16 && Math.abs(p[i * 3 + 2] - at[2]) < 0.16 && p[i * 3 + 1] > at[1] - 0.01 && p[i * 3 + 1] < at[1] + 0.62, list = [];
+        const p = rooms[i0].geometry.attributes.position.array, near = (i) => Math.abs(p[i * 3] - at[0]) < 0.16 && Math.abs(p[i * 3 + 2] - at[2]) < 0.16 && p[i * 3 + 1] > at[1] - 0.01 && p[i * 3 + 1] < at[1] + 0.62, list = [];
         for (let i = 0; i < faces.count; i += 3) { const f = [0, 1, 2].map((k) => faces.getX(i + k)); if (f.every(near)) list.push([i, f]); }
         taken.set(key, { list, gone: false });
       }

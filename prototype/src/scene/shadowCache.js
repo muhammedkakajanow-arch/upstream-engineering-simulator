@@ -75,6 +75,11 @@ export function createShadowCache({ THREE, renderer, light, diag = {} }) {
   function render(lights, scene, camera) {
     const map = renderer.shadowMap;
     if (!map.enabled || !map.needsUpdate) return;
+    if (on && lights.length > 1 && lights.includes(light)) { // lamps with shadows of their own are drawn as they are, when they ask
+      const lamps = lights.filter((l) => l !== light && (l.shadow.autoUpdate || l.shadow.needsUpdate));
+      if (lamps.length) { draw.call(map, lamps, scene, camera); map.needsUpdate = true; }
+      lights = [light];
+    }
     if (!on || lights.length !== 1 || lights[0] !== light) { draw.call(map, lights, scene, camera); return; }
     const c = shadow.camera, s = light.matrixWorld.elements, t = light.target.matrixWorld.elements;
     const { fresh, moved } = watch.scan(scene, [s[12], s[13], s[14], t[12], t[13], t[14], c.left, c.right, c.top, c.bottom, c.near, c.far, shadow.mapSize.x, camera.layers.mask].join());

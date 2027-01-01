@@ -327,7 +327,9 @@ export async function open(host) {
     try {
       host.scene.setTime('night', 0);
       director.setThird(false);
-      const done = await host.scene.load({ environment: 'outbreak' + (id === 'incident' ? '' : '-' + id), guest: (shell, given) => createWorld(shell, { ...given, pack, episode, stories: Object.values(pack.EPISODES), words: signs(), reduced, onStage: (x) => { stage = x; } }), tracker });
+      // the graphics of the opt-in realism edition: its code and its files are in that build only
+      const realism = import.meta.env.VITE_OUTBREAK_REALISM === '1' ? (await import('./realism/index.js')).createRealism : null;
+      const done = await host.scene.load({ environment: 'outbreak' + (id === 'incident' ? '' : '-' + id), guest: (shell, given) => createWorld(shell, { ...given, realism: realism && realism({ tierName: shell.tierName }), pack, episode, stories: Object.values(pack.EPISODES), words: signs(), reduced, onStage: (x) => { stage = x; } }), tracker });
       if (done === false) throw new Error('the platform could not be loaded: ' + ((window.__USE_DIAG || {}).loadError || ''));
       if (!done || closed) return false;
       standing = id;

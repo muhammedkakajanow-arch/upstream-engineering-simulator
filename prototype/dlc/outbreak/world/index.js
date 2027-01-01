@@ -30,7 +30,7 @@ export const PLACE = {
 };
 
 /** pack: everything that belongs to one place (content/levels.js): its rooms, what lies around, looks, light. stories: the episodes that are played in it. */
-export function createWorld(shell, { files, tracker, pack, episode, stories = [episode], words, onStage, reduced = false }) {
+export function createWorld(shell, { files, tracker, pack, episode, stories = [episode], words, onStage, reduced = false, realism = null }) {
   const { scene, camera, director, surface, tier, hemi, sun, sky } = shell;
   const root = new THREE.Group(), deck = new THREE.Group();
   root.name = 'outbreak';
@@ -46,6 +46,7 @@ export function createWorld(shell, { files, tracker, pack, episode, stories = [e
   const text = (buf) => JSON.parse(new TextDecoder().decode(buf));
   async function build() {
     const get = (list) => Promise.all(list.map((f) => files.bytes(f)));
+    if (realism) { await realism.load(); shell.diag.realism = realism.info; files = realism.files(files); }
     const [kitBytes, parts, buffer, colour, relief, masks, light, air] = await Promise.all([get(FILES.kits), get(FILES.platform), ...['buffer', 'colour', 'relief', 'masks', pack.LIGHT, pack.AIR].map((k) => fetchOwn(k, tracker))]);
     const here = () => { if (left) throw new Error('left'); };
     here();
@@ -61,12 +62,13 @@ export function createWorld(shell, { files, tracker, pack, episode, stories = [e
       sea.group.visible = false;
       surface.add(sea.group);
       root.visible = false;
-      platform = createPlatform(shell, { files, kits: () => kits });
+      platform = createPlatform(realism ? realism.shell(shell) : shell, { files, kits: () => kits });
       platform.show(false, true); // hidden until everything stands
       await platform.build(parts);
       here();
       platform.group.traverse((o) => { if (o.isMesh && /^rooms__/.test(o.name)) o.castShadow = false; if (o.name === 'crew') o.visible = false; }); // the game has people of its own
       makeLadders();
+      if (realism) await realism.dress({ platform: platform.group, rooms: place.group, sky: sky.uniforms, power: (k = 1) => place.now(k) });
       shell.refreshTime();
       await shell.compile(root);
       here();
@@ -96,7 +98,7 @@ export function createWorld(shell, { files, tracker, pack, episode, stories = [e
     items = createItems(steel, stories, pack.ITEMS);
     walls = [...wallPieces(episode.plan, inDoors).map(([axis, at, a, b, lo, hi]) => (axis === 'x' ? [[a, lo, at - 0.09], [b, hi, at + 0.09]] : [[at - 0.09, lo, a], [at + 0.09, hi, b]])),
       ...episode.plan.boxes.filter((b) => b.y + b.h > 1.4).map((b) => [[b.x[0], episode.plan.floor.y + b.y, b.z[0]], [b.x[1], episode.plan.floor.y + b.y + b.h, b.z[1]]])];
-    cast = createPeople({ episode, looks: pack.LOOKS, buffer, pictures, material: steel, tier, tierName: shell.tierName, fx: lit });
+    cast = createPeople({ episode, looks: pack.LOOKS, buffer, pictures, material: steel, tier, tierName: shell.tierName, fx: lit, extra: realism && realism.people });
     root.add(cast.group);
     const bed = pack.BLANKET;
     if (bed) quarters.group.add(blanket = createBlanket({ ...bed, points: cast.pointsOf(bed.who) }, steel));
@@ -201,7 +203,7 @@ export function createWorld(shell, { files, tracker, pack, episode, stories = [e
     applyTime(s) {
       if (!sea) return;
       platform.applyTime(s);
-      sea.applyTime(s, false);
+      sea.applyTime(realism ? realism.moonlight(s, sky.uniforms, scene.fog) : s, false);
       if (inside) {
         // no moon and no sky in here: what the lamps do not reach stays dark
         sun.intensity = 0;
@@ -224,6 +226,7 @@ export function createWorld(shell, { files, tracker, pack, episode, stories = [e
       }
       if (Boolean(cam) !== (lens !== null)) { if (cam) { lens = camera.fov; camera.fov = 74; } else { camera.fov = lens; lens = null; } camera.updateProjectionMatrix(); }
       if (cam) camera.updateMatrixWorld();
+      if (realism) realism.frame({ at: director.mode === 'walk' && director.walker ? director.walker : camera.position, inside, open: Boolean(state) && !inside });
       camera.getWorldDirection(ahead);
       // the torch is in the hand: a little to the right and below, and it follows a turn a moment later
       eye.set(0.24, -0.26, 0.05).applyQuaternion(camera.quaternion).add(camera.position);
@@ -250,7 +253,7 @@ export function createWorld(shell, { files, tracker, pack, episode, stories = [e
       if (who && who.third && torchNow > 0.01) { const [x, y, z] = cast.lampAt(); torch.position.set(x + AX, y + 0.05, z + AZ); torch.target.position.copy(torch.position).addScaledVector(aim, 8); }
     },
     resize(h) { if (platform) platform.resize(h); },
-    dispose() { left = true; if (lens !== null) { camera.fov = lens; camera.updateProjectionMatrix(); } if (cast) cast.dispose(); if (place) place.dispose(); scene.background = null; sky.mesh.visible = true; if (platform) platform.show(false, false); },
+    dispose() { left = true; if (realism) realism.dispose(); if (lens !== null) { camera.fov = lens; camera.updateProjectionMatrix(); } if (cast) cast.dispose(); if (place) place.dispose(); scene.background = null; sky.mesh.visible = true; if (platform) platform.show(false, false); },
     get nav() { return platform && platform.nav; }, people: null,
   };
   /** Pictures of the surfaces and the sky; the game is played without them if they fail. */
