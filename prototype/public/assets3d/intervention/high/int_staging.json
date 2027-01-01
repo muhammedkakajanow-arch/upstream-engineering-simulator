@@ -1,0 +1,36 @@
+{
+ "schema": "use.equipment/1",
+ "class": "C (illustrative)",
+ "model": "Well intervention staging area: barriers, racks, containers, stands, storage, lights",
+ "file": "int_staging.glb",
+ "units": "m",
+ "bounds": [[-145.98, -0.05, 47.03], [-118.547, 8.25, 73.98]],
+ "places": [
+  {"offset": null, "replaces": [], "at": [-132.26, 4.1, 60.51]}
+ ],
+ "moves": {},
+ "groups": {},
+ "anchors": {
+  "area": [-132.0, 3.0, 61.0],
+  "storage": [-123.2, 3.2, 54.5]
+ },
+ "view": {
+  "az": -0.6,
+  "el": 0.55,
+  "dist": 40.0,
+  "target": [-132.0, 0.0, 61.0]
+ },
+ "pad": [-146.0, -119.0, 48.0, 74.0],
+ "bays": {
+  "sl_unit": [-141.0, 51.5],
+  "ct_unit": [-144.5, 57.2],
+  "ct_pump": [-141.0, 62.6]
+ },
+ "fluids": [-136.0, 68.6],
+ "stand": [-124.0, 1.62, 63.0],
+ "stackSkid": [-120.8, 0.2, 63.0],
+ "tops": {"esp": 1.74, "jet": 1.9},
+ "ctStack": 4.75,
+ "legs": [1.6, 1.0],
+ "lamps": [[-131.0, 7.78, 49.8], [-131.0, 7.78, 72.19999999999999]]
+}

@@ -61,6 +61,8 @@ import { createOpsView } from './opsView.js';
 import { OPS_VIEWS } from './opsBinding.js';
 import { createHandBinding } from './handBinding.js';
 import { createProduction, productionQuality, completionFiles } from './production.js';
+import { createIntervention } from './intervention.js';
+import { ASSEMBLIES, assetOf } from '../learn/completions.js';
 
 const { filesOf } = planOf('onshore');
 
@@ -72,6 +74,7 @@ export function createOnshoreWorld(shell, { files, tracker }) {
   if (tier.daylight) useDaylight(true); else tracker.leaveOut(['models/site_light.bin']);
   const prodQ = productionQuality(shell.tierName);
   tracker.leaveOut(filesOf('production').filter((f) => !f.startsWith(`production/${prodQ}/`)));
+  tracker.leaveOut(filesOf('intervention').filter((f) => !f.startsWith(`intervention/${prodQ}/`)));
 
   // ------------------------------------------------------------ rig assets
   const rig = new THREE.Group();
@@ -213,6 +216,7 @@ export function createOnshoreWorld(shell, { files, tracker }) {
     const one = async (id, job) => { if (pending(id)) await soft(job().then(() => loaded.add(id))); };
     await soft(loadSite());
     await soft(loadProduction());
+    await soft(loadIntervention());
     await Promise.all([
       one('env/sky_1k.hdr', () => shell.loadSky(files)),
       tier.daylight && one('models/site_light.bin', () => shell.loadDaylight(files, 'models/site_light.bin').then((d) => { if (mine === run) setDaylight(d); })),
@@ -253,7 +257,27 @@ export function createOnshoreWorld(shell, { files, tracker }) {
       shell.redrawShadows();
     });
   }
+  // the well intervention equipment on its service pad (1j): slickline unit and coiled tubing spread, one at a well
+  async function loadIntervention() {
+    if (site.intervention) return;
+    await tracker.run('build-intervention', async () => {
+      const p = createIntervention({ files, parent: rig, tier: shell.tierName, prepare: prepareEquipment, compile, fx: applyWorldFx });
+      try { await p.load(); } catch (e) { diag.interventionError = String((e && e.stack) || e).slice(0, 600); throw e; }
+      site.intervention = p;
+      diag.intervention = { quality: p.quality, scenario: p.scenario, job: p.job };
+      shell.redrawShadows();
+    });
+  }
   /** A completion for the inspection view (1i), in the quality of this tier: { scene, info }. */
+  // any assembly of the inspection view (src/learn/completions.js): a completion or a piece of intervention equipment
+  async function loadInspect(key) {
+    if (ASSEMBLIES[key].dir === 'production') return loadCompletion(key);
+    const q = prodQ, { dir, name } = assetOf(key);
+    const get = (f) => fetchAsset(assetUrl(f));
+    const [bytes, json] = await Promise.all([get(`${dir}/${q}/${name}.glb`), get(`${dir}/${q}/${name}.json`)]);
+    const glb = await files.model(`${dir}/${q}/${name}.glb`, bytes);
+    return { scene: glb.scene, info: JSON.parse(new TextDecoder().decode(json)), quality: q, files: [`${dir}/${q}/${name}.glb`, `${dir}/${q}/${name}.json`] };
+  }
   async function loadCompletion(key) {
     const name = key + '_completion', q = prodQ;
     // not in the start plan (loadPlan INSPECT_FILES): fetched when the view opens, as the geology bits are
@@ -438,6 +462,7 @@ export function createOnshoreWorld(shell, { files, tracker }) {
   function after(view, frameDt) {
     const flowFrac = Math.min(view.flowInGpm / 480, 1), flowing = flowFrac > 0.01, underground = shell.underground;
     if (site.production && !underground) site.production.update(frameDt);
+    if (site.intervention && !underground) site.intervention.update(frameDt);
     if (site.ready && !underground) {
       const walker = director.mode === 'walk' ? director.walker : null;
       loads.before(frameDt, walker);
@@ -507,5 +532,8 @@ export function createOnshoreWorld(shell, { files, tracker }) {
     pumpRun, markPumpPart: (id) => site.pump && site.pump.mark(id), PUMP_VIEW, WELL_VIEW,
     /** The production area (1i): the running models and the completions of the inspection view. */
     production: { get site() { return site.production; }, loadCompletion },
+    loadInspect,
+    /** The well intervention equipment (1j): its service pad and the job chosen (setScenario). */
+    intervention: { get site() { return site.intervention; }, redraw: () => shell.redrawShadows() },
   };
 }

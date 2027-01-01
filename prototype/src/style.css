@@ -549,7 +549,19 @@ body.walking .geo-in { top: calc(var(--banner-h) + var(--safe-t) + 74px + var(--
 .cv-legend { position: absolute; left: calc(10px + var(--safe-l)); top: calc(var(--banner-h) + var(--safe-t) + 66px); display: flex; flex-direction: column; gap: 4px; pointer-events: none; }
 .cv-key { font-size: 12.5px; padding: 3px 8px 3px 6px; border-radius: 6px; background: rgba(13,18,25,.78); display: inline-flex; align-items: center; gap: 6px; width: max-content; }
 .cv-key::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: currentColor; }
-.cv-power { color: #5aa6ff; } .cv-produced { color: #e3b45f; } .cv-mixed { color: #f08a4b; } .cv-gas { color: #dbe6ef; }
+.cv-power { color: #5aa6ff; } .cv-produced { color: #e3b45f; } .cv-mixed { color: #f08a4b; } .cv-gas { color: #dbe6ef; } .cv-pumped { color: #5aa6ff; } .cv-returns { color: #f08a4b; }
+/* 1j: make-ups of a toolstring, the library of the downhole tools, and the jobs of the service pad */
+.cv-variants { margin-top: 10px; } .cv-variants .cv-row { flex-wrap: wrap; margin-top: 4px; } .cv-variants .cv-row .act { flex: 1 1 30%; }
+.cv-small { margin-top: 6px !important; font-size: 12px; color: var(--muted); }
+.cv-library { margin-top: 12px; border-top: 1px solid #2c3946; padding-top: 8px; }
+.cv-library summary { min-height: 40px; display: flex; align-items: center; cursor: pointer; font-weight: 700; color: var(--accent); }
+.cv-library h5 { margin: 10px 0 2px; font-size: 12px; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.cv-library li { margin: 2px 0; } .cv-library i { color: var(--muted); font-size: 12px; }
+.cv-tool-link { min-height: 36px; padding: 2px 0; text-align: left; }
+.jobs { margin-top: 12px; } .jobs h3 { margin: 0 0 4px; font-size: 15px; } .jobs > p { margin: 0 0 6px; }
+.jobs .link { min-height: 48px; align-items: flex-start; text-align: left; } .jobs .link span { display: flex; flex-direction: column; gap: 2px; } .jobs .link b { font-weight: 700; }
+.jobs .link.on { border-color: var(--accent); background: rgba(63,208,255,.14); }
+.jobs .note { font-size: 12px; color: var(--muted); }
 .cv-phase { position: absolute; left: calc((100% - 372px) / 2); transform: translateX(-50%); bottom: calc(66px + var(--safe-b)); margin: 0; width: max-content; max-width: min(520px, calc(100% - 400px)); font-size: 13.5px; text-align: center; padding: 6px 12px; border-radius: 10px; background: rgba(13,18,25,.85); pointer-events: none; }
 .cv-tag { position: fixed; left: 0; top: 0; margin: -34px 0 0 12px; padding: 3px 9px; border-radius: 8px; background: var(--accent); color: #052430; font-size: 13px; font-weight: 700; white-space: nowrap; pointer-events: none; box-shadow: 0 2px 8px rgba(0,0,0,.4); }
 .cv-tag::before { content: ''; position: absolute; left: -12px; bottom: -8px; width: 14px; height: 2px; background: var(--accent); transform: rotate(-35deg); transform-origin: right; }

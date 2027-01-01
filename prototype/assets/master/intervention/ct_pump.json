@@ -1,0 +1,29 @@
+{
+ "schema": "use.equipment/1",
+ "class": "C (illustrative)",
+ "model": "Pump truck for the coiled tubing job: plunger pump, deck engine, relief valve",
+ "file": "ct_pump.glb",
+ "units": "m",
+ "bounds": [[-0.3, 0.0, -1.58], [9.14, 3.86, 1.58]],
+ "places": [
+  {"offset": null, "replaces": [], "at": [4.42, 1.93, 0.0]}
+ ],
+ "moves": {
+  "ct_pump_discharge": {"kind": "needle", "axis": [1.0, 0.0, 0.0], "range": [0.0, -4.7124], "rest": 0.0, "nodes": ["move_ct_pump_discharge__Paint_Red"]}
+ },
+ "groups": {},
+ "anchors": {
+  "ct_pump_discharge": [0.3, 2.552, 0.05],
+  "suction_in": [0.7, 0.9, -1.5],
+  "discharge_out": [-0.3, 0.75, 0.0],
+  "pump": [1.2, 2.8, 0.0]
+ },
+ "view": {
+  "az": -2.4,
+  "el": 0.3,
+  "dist": 12.0,
+  "target": [3.0, 1.4, 0.0]
+ },
+ "suctionIn": [0.7, 0.9, -1.5],
+ "dischargeOut": [-0.3, 0.75, 0.0]
+}

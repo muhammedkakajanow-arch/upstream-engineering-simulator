@@ -10,6 +10,7 @@ import { projectAnchors } from '../src/scene/shell.js';
 import { LANGS, DEFAULT_LANG, missing, setLang } from '../src/i18n/i18n.js';
 import { LOCALES } from '../src/i18n/locales/index.js';
 import { onProdPad } from '../src/scene/productionLayout.js';
+import { onServicePad } from '../src/scene/interventionLayout.js';
 
 const clone = () => structuredClone(HOTSPOTS);
 const byId = (id) => HOTSPOTS.find((h) => h.id === id);
@@ -49,6 +50,8 @@ const SITE_IDS = ['hs-crown-block', 'hs-racking-board', 'hs-doghouse', 'hs-mixin
   'hs-wellhead', 'hs-iron-roughneck', 'hs-hydrocyclones', 'hs-centrifuge'];
 // The production area beside the site (1i): three producing wells and their gathering manifold.
 const PRODUCTION_IDS = ['hs-prod-srp', 'hs-prod-esp', 'hs-prod-jet', 'hs-prod-manifold'];
+// 1j: the units move with the job; their markers stand on the service pad or, at a well, on the production pad
+const INTERVENTION_IDS = ['hs-int-area', 'hs-int-sl', 'hs-int-ct', 'hs-int-pump'];
 
 // Candidate records listed in USC-RIG-EQP-REG-001 §6.3–6.5 (Draft; "proposed pending approval").
 const REGISTER_CANDIDATES = new Set([
@@ -66,7 +69,7 @@ describe('equipment hotspot catalogue (1c.1)', () => {
   });
 
   it('keeps every id of 1c.1 and has every place of the bigger site', () => {
-    expect(HOTSPOTS.map((h) => h.id).sort()).toEqual([...FIRST_IDS, ...SITE_IDS, ...PRODUCTION_IDS].sort());
+    expect(HOTSPOTS.map((h) => h.id).sort()).toEqual([...FIRST_IDS, ...SITE_IDS, ...PRODUCTION_IDS, ...INTERVENTION_IDS].sort());
   });
 
   it('covers the surface part of the MVP mud-circulation chain with priority-1 markers', () => {
@@ -92,6 +95,13 @@ describe('equipment hotspot catalogue (1c.1)', () => {
         expect(onProdPad(x, z), h.id).toBe(true);
         expect(y, h.id).toBeGreaterThan(0.5);
         expect(y, h.id).toBeLessThan(10);
+        continue;
+      }
+      if (INTERVENTION_IDS.includes(h.id)) {
+        expect(onProdPad(x, z) || onServicePad(x, z), h.id).toBe(true);
+        expect(y, h.id).toBeGreaterThan(0.5);
+        expect(y, h.id).toBeLessThan(15); // above the injector head on its legs
+        expect(h.bounds[0][1], h.id).toBe(0);
         continue;
       }
       expect(x, h.id).toBeGreaterThan(-60);
@@ -125,7 +135,8 @@ describe('equipment hotspot catalogue (1c.1)', () => {
     HOTSPOTS.forEach((a, i) => HOTSPOTS.slice(i + 1).forEach((b) => {
       if (overlap(a.bounds, b.bounds)) nested.push([a.id, b.id].sort().join(' + '));
     }));
-    expect(nested.sort()).toEqual(['hs-drill-string + hs-mast', 'hs-iron-roughneck + hs-mast', 'hs-mast + hs-racking-board', 'hs-mast + hs-standpipe', 'hs-mast + hs-top-drive']);
+    // 1j: the coiled tubing unit rigged up on the jet pump well stands over the wellhead; below the injector a tap finds the well
+    expect(nested.sort()).toEqual(['hs-drill-string + hs-mast', 'hs-int-ct + hs-prod-jet', 'hs-iron-roughneck + hs-mast', 'hs-mast + hs-racking-board', 'hs-mast + hs-standpipe', 'hs-mast + hs-top-drive']);
     // so a tap that picks the smallest box still reaches the thing inside
     const volume = ([lo, hi]) => lo.reduce((v, c, i) => v * (hi[i] - c), 1);
     for (const id of ['hs-drill-string', 'hs-iron-roughneck', 'hs-racking-board', 'hs-standpipe', 'hs-top-drive']) {
@@ -144,7 +155,7 @@ describe('equipment hotspot catalogue (1c.1)', () => {
   });
 
   it('names a known system and area for every entry and uses all of them', () => {
-    expect(Object.keys(AREAS)).toEqual(['rig', 'mud', 'wellcontrol', 'pipe', 'power', 'yard', 'camp', 'field', 'underground', 'production']);
+    expect(Object.keys(AREAS)).toEqual(['rig', 'mud', 'wellcontrol', 'pipe', 'power', 'yard', 'camp', 'field', 'underground', 'production', 'intervention']);
     expect(Object.keys(AREA_HINTS)).toEqual(Object.keys(AREAS));
     for (const h of HOTSPOTS) { expect(SYSTEMS[h.system], h.id).toBeTruthy(); expect(AREAS[h.area], h.id).toBeTruthy(); }
     for (const key of Object.keys(SYSTEMS)) expect(HOTSPOTS.some((h) => h.system === key), key).toBe(true);

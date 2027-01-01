@@ -3,6 +3,7 @@
 // Everything is generated in code (seeded, deterministic). ILLUSTRATIVE (Class C) scenery.
 import * as THREE from 'three';
 import { PROD_PAD, PROD_ROAD, GATHERING, lineDistance } from './productionLayout.js';
+import { SERVICE_PAD } from './interventionLayout.js';
 import { openGround } from '../nav/navGrid.js';
 
 export const PAD = { minX: -60, maxX: 60, minZ: -44, maxZ: 52 };
@@ -98,7 +99,8 @@ export function patchGroundShader(shader, mask = null, pad = false) {
 export function terrainHeight(x, z) {
   const dx = Math.max(PAD.minX - x, 0, x - PAD.maxX), dz = Math.max(PAD.minZ - z, 0, z - PAD.maxZ);
   const px = Math.max(PROD_PAD.minX - x, 0, x - PROD_PAD.maxX), pz = Math.max(PROD_PAD.minZ - z, 0, z - PROD_PAD.maxZ);
-  const away = Math.min(Math.hypot(dx, dz), Math.hypot(px, pz));
+  const sx = Math.max(SERVICE_PAD.minX - x, 0, x - SERVICE_PAD.maxX), sz = Math.max(SERVICE_PAD.minZ - z, 0, z - SERVICE_PAD.maxZ); // 1j
+  const away = Math.min(Math.hypot(dx, dz), Math.hypot(px, pz), Math.hypot(sx, sz));
   if (away <= 2) return 0;
   const dunes = (noise2(x / 62 + 9.1, z / 48 + 3.7) - 0.42) * 4.6 + (noise2(x / 19, z / 15) - 0.5) * 0.9;
   const R = Math.hypot(x, z);
@@ -179,8 +181,8 @@ function apronGeometry() {
 }
 
 /** Gravel of the production pad: a grid with a soft edge that runs out onto the ground. */
-function prodPadGeometry() {
-  const { minX, maxX, minZ, maxZ } = PROD_PAD, m = 2, step = 2;
+function prodPadGeometry(pad = PROD_PAD) {
+  const { minX, maxX, minZ, maxZ } = pad, m = 2, step = 2;
   const nx = Math.round((maxX - minX + 2 * m) / step), nz = Math.round((maxZ - minZ + 2 * m) / step);
   const pos = [], uv = [], col = [], idx = [];
   for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) {
@@ -434,12 +436,18 @@ export function createTerrain({ applySet, scenery = 2, hole = null, mask = null 
   prod.name = 'prod_pad';
   prod.receiveShadow = true;
   group.add(prod);
+  // 1j: the service pad of the well intervention equipment, south of it across the pad road
+  const service = new THREE.Mesh(prodPadGeometry(SERVICE_PAD), roadMat);
+  service.name = 'service_pad';
+  service.receiveShadow = true;
+  group.add(service);
 
   if (scenery > 0) {
     const rand = seeded(41);
     const free = (x, z) => {
       const out = x < PAD.minX - 5 || x > PAD.maxX + 5 || z < PAD.minZ - 5 || z > PAD.maxZ + 5;
       if (x < PROD_PAD.maxX + 6 && x > PROD_PAD.minX - 6 && z < PROD_PAD.maxZ + 6 && z > PROD_PAD.minZ - 6) return false;
+      if (x < SERVICE_PAD.maxX + 6 && x > SERVICE_PAD.minX - 6 && z < SERVICE_PAD.maxZ + 6 && z > SERVICE_PAD.minZ - 6) return false;
       if (lineDistance(GATHERING, x, z) < 5) return false;
       return out && roadDistance(x, z) > 8 && Math.hypot(x - 108, z + 24) > 17 && !(x > 60 && x < 108 && Math.abs(z - (10.6 - ((x - 60) * 32.6) / 44)) < 3);
     };

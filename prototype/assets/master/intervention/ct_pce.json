@@ -1,0 +1,51 @@
+{
+ "schema": "use.equipment/1",
+ "class": "C (illustrative)",
+ "model": "Coiled tubing pressure control: flow cross, quad BOP, riser and stripper",
+ "file": "ct_pce.glb",
+ "units": "m",
+ "bounds": [[-0.72, -0.6, -0.68], [0.72, 4.8, 0.85]],
+ "places": [
+  {"offset": null, "replaces": [], "at": [0.0, 2.1, 0.09]}
+ ],
+ "moves": {
+  "wellhead_adapter": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 0.0], "rest": 0.0, "nodes": ["move_wellhead_adapter__Paint_Grey", "move_wellhead_adapter__Steel_Bare"]},
+  "flow_cross": {"kind": "slide", "axis": [0.0, 0.0, 1.0], "range": [0.0, 0.45], "rest": 0.0, "nodes": ["move_flow_cross__Chrome", "move_flow_cross__Interior", "move_flow_cross__Paint_Grey", "move_flow_cross__Paint_Yellow", "move_flow_cross__Rubber", "move_flow_cross__Steel_Bare"]},
+  "ct_wellhead_pressure": {"kind": "needle", "axis": [1.0, 0.0, 0.0], "range": [0.0, -4.7124], "rest": 0.0, "nodes": ["move_ct_wellhead_pressure__Paint_Red"]},
+  "bop_body": {"kind": "slide", "axis": [0.0, 0.0, -1.0], "range": [0.0, 0.0], "rest": 0.0, "nodes": ["move_bop_body__Paint_Dark", "move_bop_body__Paint_Grey", "move_bop_body__Paint_Red", "move_bop_body__Steel_Bare"]},
+  "pipe_rams": {"kind": "slide", "axis": [-1.0, 0.0, 0.0], "range": [0.0, 0.55], "rest": 0.0, "nodes": ["move_pipe_rams__Chrome", "move_pipe_rams__Paint_Dark", "move_pipe_rams__Paint_Grey", "move_pipe_rams__Paint_Yellow", "move_pipe_rams__Rubber_Seal", "move_pipe_rams__Steel_Bare"]},
+  "pipe_rams_b": {"kind": "slide", "axis": [1.0, 0.0, 0.0], "range": [0.0, 0.55], "rest": 0.0, "nodes": ["move_pipe_rams_b__Chrome", "move_pipe_rams_b__Paint_Dark", "move_pipe_rams_b__Paint_Grey", "move_pipe_rams_b__Paint_Yellow", "move_pipe_rams_b__Rubber_Seal", "move_pipe_rams_b__Steel_Bare"]},
+  "slip_rams": {"kind": "slide", "axis": [-1.0, 0.0, 0.0], "range": [0.0, 0.55], "rest": 0.0, "nodes": ["move_slip_rams__Chrome", "move_slip_rams__Paint_Dark", "move_slip_rams__Paint_Grey", "move_slip_rams__Paint_Yellow", "move_slip_rams__Steel_Bare"]},
+  "slip_rams_b": {"kind": "slide", "axis": [1.0, 0.0, 0.0], "range": [0.0, 0.55], "rest": 0.0, "nodes": ["move_slip_rams_b__Chrome", "move_slip_rams_b__Paint_Dark", "move_slip_rams_b__Paint_Grey", "move_slip_rams_b__Paint_Yellow", "move_slip_rams_b__Steel_Bare"]},
+  "shear_rams": {"kind": "slide", "axis": [-1.0, 0.0, 0.0], "range": [0.0, 0.55], "rest": 0.0, "nodes": ["move_shear_rams__Chrome", "move_shear_rams__Paint_Grey", "move_shear_rams__Paint_Yellow", "move_shear_rams__Steel_Bare"]},
+  "shear_rams_b": {"kind": "slide", "axis": [1.0, 0.0, 0.0], "range": [0.0, 0.55], "rest": 0.0, "nodes": ["move_shear_rams_b__Chrome", "move_shear_rams_b__Paint_Grey", "move_shear_rams_b__Paint_Yellow", "move_shear_rams_b__Steel_Bare"]},
+  "blind_rams": {"kind": "slide", "axis": [-1.0, 0.0, 0.0], "range": [0.0, 0.55], "rest": 0.0, "nodes": ["move_blind_rams__Chrome", "move_blind_rams__Paint_Grey", "move_blind_rams__Paint_Yellow", "move_blind_rams__Rubber_Seal", "move_blind_rams__Steel_Bare"]},
+  "blind_rams_b": {"kind": "slide", "axis": [1.0, 0.0, 0.0], "range": [0.0, 0.55], "rest": 0.0, "nodes": ["move_blind_rams_b__Chrome", "move_blind_rams_b__Paint_Grey", "move_blind_rams_b__Paint_Yellow", "move_blind_rams_b__Rubber_Seal", "move_blind_rams_b__Steel_Bare"]},
+  "riser": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_riser__Paint_Grey"]},
+  "stripper_body": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 1.5], "rest": 0.0, "nodes": ["move_stripper_body__Paint_Grey", "move_stripper_body__Steel_Bare"]},
+  "stripper_piston": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 1.9], "rest": 0.0, "nodes": ["move_stripper_piston__Paint_Grey", "move_stripper_piston__Paint_Yellow"]},
+  "packer_elements": {"kind": "slide", "axis": [0.0, 0.0, 1.0], "range": [0.0, 0.5], "rest": 0.0, "nodes": ["move_packer_elements__Brass", "move_packer_elements__Rubber_Seal"]},
+  "coiled_tubing": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 0.0], "rest": 0.0, "nodes": ["move_coiled_tubing__Steel_Oiled"]},
+  "control_hoses": {"kind": "slide", "axis": [-1.0, 0.0, 0.0], "range": [0.0, 0.8], "rest": 0.0, "nodes": ["move_control_hoses__Paint_Dark", "move_control_hoses__Rubber"]}
+ },
+ "groups": {},
+ "anchors": {
+  "ct_wellhead_pressure": [0.16, 1.012, 0.0],
+  "return_out": [0.0, 0.575, 0.85],
+  "kill_in": [0.0, 0.575, -0.68],
+  "top": [0.0, 4.75, 0.0],
+  "bop": [0.0, 1.5, 0.3]
+ },
+ "view": {
+  "az": 0.6,
+  "el": 0.15,
+  "dist": 7.0,
+  "target": [0.0, 2.3, 0.0]
+ },
+ "assembly": "ct_pce",
+ "note": "illustrative (Class C): generic construction, no manufacturer data; sizes are not specifications",
+ "height": 4.75,
+ "returnOut": [0.0, 0.575, 0.85],
+ "rams": ["pipe_rams", "slip_rams", "shear_rams", "blind_rams"],
+ "follow": {"pipe_rams_b": "pipe_rams", "slip_rams_b": "slip_rams", "shear_rams_b": "shear_rams", "blind_rams_b": "blind_rams", "ct_wellhead_pressure": "flow_cross"}
+}

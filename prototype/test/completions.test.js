@@ -90,7 +90,7 @@ describe('completion texts', () => {
     for (const key of COMPLETION_KEYS) for (const id of ASSEMBLIES[key].parts) expect(sourcesOf(key, id)).toEqual([]);
   });
   it('is opened from the cards of the three wells', () => {
-    const wells = HOTSPOTS.filter((x) => x.inspect);
+    const wells = HOTSPOTS.filter((x) => typeof x.inspect === 'string');
     expect(wells.map((x) => [x.id, x.inspect])).toEqual([['hs-prod-srp', 'srp'], ['hs-prod-esp', 'esp'], ['hs-prod-jet', 'jet']]);
   });
 });

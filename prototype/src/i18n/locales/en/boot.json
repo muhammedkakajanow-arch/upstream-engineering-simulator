@@ -14,7 +14,8 @@
   "marine": "Sea and seabed",
   "platform": "Production platform",
   "vessel": "Supply vessel",
-  "production": "Production wells"
+  "production": "Production wells",
+  "intervention": "Well service equipment"
  },
  "stageState": {
   "waiting": "waiting",

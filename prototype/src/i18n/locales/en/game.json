@@ -229,6 +229,26 @@
    "name": "Find the gathering manifold",
    "clue": "Find where the flowlines of the three wells join before the oil leaves the pad",
    "hint": "Look at the east side of the production pad, where a long pipeline leaves towards the horizon."
+  },
+  "hs-int-area": {
+   "name": "Find the service pad",
+   "clue": "Find where the trucks for work on live wells wait between jobs",
+   "hint": "Look south of the production pad, across the pad road, behind concrete barriers."
+  },
+  "hs-int-sl": {
+   "name": "Find the slickline unit",
+   "clue": "Find the truck that runs tools into a well on a single solid wire",
+   "hint": "Look for a truck with a small drum in a house and a thin wire, on the service pad or at a well."
+  },
+  "hs-int-ct": {
+   "name": "Find the coiled tubing unit",
+   "clue": "Find the unit that pushes one continuous tube into a well",
+   "hint": "Look for a large reel on a trailer and a tall injector head with an arch on top."
+  },
+  "hs-int-pump": {
+   "name": "Find the pump truck",
+   "clue": "Find the vehicle that sends liquid at high pressure down the coiled tubing",
+   "hint": "Look beside the coiled tubing unit for a truck with a plunger pump and tanks."
   }
  }
 }

@@ -7,6 +7,8 @@ import { h, icon } from '../ui/dom.js';
 import { CLASS_NOTE } from '../learn/equipmentCatalogue.js';
 import { allPlaces, contentOf, levelOf, onLevel } from '../learn/content.js';
 import { createCompletion } from './completion.js';
+import { assemblyText } from '../learn/completions.js';
+import { SCENARIO_KEYS } from '../scene/interventionLayout.js';
 import { getEnvironment } from '../core/environments.js';
 import { ENVIRONMENT_ICON, environmentSwitch } from '../ui/environmentSwitch.js';
 import { openHotspot, closeHotspot, hotspotView, spokenTitle } from '../learn/hotspots.js';
@@ -111,15 +113,49 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
   const things = scene ? createLoadHand({ scene, ambience, say: (key) => toast(t('talk.msg.' + key)), taken: (d, waiting) => { if (waiting) meeting.seek(d); toast(t(waiting ? `talk.errand.${d.id}.who` : 'talk.msg.free')); }, given: (d, p) => meeting.given(d, p) }) : null; // what one lifts and carries
   // 1i: the down-hole completion of a production well, examined on a stage of its own; back to its card afterwards
   const completion = scene ? createCompletion({ scene, diag, onClose: () => { if (S.inspected) { const id = S.inspected; S.inspected = null; syncButtons(); openItem(id, { fly: false, speak: false }); } } }) : null;
-  function openCompletion(item) {
-    if (!completion || !item.inspect) return;
+  function openCompletion(item, key = item.inspect) {
+    if (!completion || !key) return;
     voice.stop();
     closeHotspot(hotspots);
     mark(null);
     if (director.mode === 'walk') { director.leaveWalk(); afterWalk(); }
     hideSheet();
     S.inspected = item.id;
-    completion.open(item.inspect);
+    completion.open(key);
+  }
+  // the inspection buttons of a card: one for a completion, one per assembly for the intervention units (1j)
+  const inspectButtons = (item) => (!item.inspect || !completion || getMode() !== 'explore' ? []
+    : Array.isArray(item.inspect) ? item.inspect.map((k, i) => btn(assemblyText(k, 'open'), () => openCompletion(item, k), i ? '' : 'main', 'eye'))
+      : [btn(t('production.inspect.open'), () => openCompletion(item), 'main', 'eye')]);
+  // ------------------------------------------------------------ the jobs of the well intervention units (1j)
+  const interventionSite = () => (scene && scene.intervention && scene.intervention.site) || null;
+  /** The markers of the units follow them to the well of the job (src/scene/intervention.js: anchors). */
+  function syncJobMarkers() {
+    const iv = interventionSite(), a = iv && iv.info.anchors;
+    if (!a || !byId) return;
+    for (const [id, key] of [['hs-int-area', 'area'], ['hs-int-sl', 'sl'], ['hs-int-ct', 'ct'], ['hs-int-pump', 'pump']]) {
+      const it = byId.get(id);
+      if (!it || !a[key]) continue;
+      it.anchor.splice(0, 3, ...a[key].anchor);
+      it.bounds[0].splice(0, 3, ...a[key].bounds[0]);
+      it.bounds[1].splice(0, 3, ...a[key].bounds[1]);
+    }
+  }
+  function jobsBlock() {
+    const iv = interventionSite();
+    if (!iv) return null;
+    return h('div', { class: 'jobs' }, h('h3', {}, t('intervention.scenarios.title')), h('p', {}, t('intervention.scenarios.choose')),
+      h('div', { class: 'links' }, SCENARIO_KEYS.map((k) => h('button', { type: 'button', class: 'link' + (iv.scenario === k ? ' on' : ''), 'aria-pressed': String(iv.scenario === k), data: { job: k }, onclick: () => chooseJob(k) },
+        icon(iv.scenario === k ? 'target' : 'next'), h('span', {}, h('b', {}, t(`intervention.scenarios.${k}.name`)), t(`intervention.scenarios.${k}.text`))))),
+      h('p', { class: 'note' }, t('intervention.scenarios.note')));
+  }
+  function chooseJob(k) {
+    const iv = interventionSite();
+    if (!iv || !iv.setScenario(k)) return;
+    syncJobMarkers();
+    diag.intervention = { ...(diag.intervention || {}), scenario: k, job: iv.job };
+    scene.intervention.redraw();
+    openItem('hs-int-area', { fly: false, speak: false });
   }
   const meeting = scene ? createMeeting({ scene, things, voice, sheet: { show: (...a) => show(...a), shown: () => S.view, close: () => closeSheet(), btn: (...a) => btn(...a), say: (text) => sayBtn(text), about: (id) => openCrew(id) } }) : null; // talking to the crew
   let training = null; // lessons on the machines (./training.js)
@@ -208,6 +244,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
 
   // ------------------------------------------------------------ cards
   function openItem(id, { fly: move = true, speak = true } = {}) {
+    syncJobMarkers();
     const item = byId.get(id);
     if (!item) return;
     if (elsewhere(item)) { goTo(item.station, () => openItem(id, { fly: move, speak })); return; }
@@ -224,8 +261,9 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
       h('h3', {}, ui('card.links')),
       h('div', { class: 'links' }, item.connects.map((c) => h('button', { type: 'button', class: 'link', onclick: () => openItem(c.to) }, icon('next'), h('span', {}, h('b', {}, byId.get(c.to).title), c.how)))),
       onTours(id),
+      item.jobs ? jobsBlock() : null,
       h('p', { class: 'note' }, CLASS_NOTE), h('p', { class: 'progress' }, ui('card.progress', { n: v.viewed, total: v.total })),
-    ], [training && getMode() === 'explore' && training.canOperate(id) ? btn(ui('card.train'), () => training.openMenu(training.moduleFor(id).id, id), 'main', 'gear') : null, item.inspect && completion && getMode() === 'explore' ? btn(t('production.inspect.open'), () => openCompletion(item), 'main', 'eye') : null, btn(ui('card.show'), () => lookAt(item), (training && training.canOperate(id)) || item.inspect ? '' : 'main', 'target'), LIVE[id] && LIVE[id].pumps && getMode() === 'explore' ? btn(ui('card.inside'), () => openPump(), '', 'eye') : null, ROOMS[id] && getMode() === 'explore' ? btn(ui('card.enter'), () => goInside(id), '', 'walk') : null, listen, getMode() !== 'explore' || !content.rock[id] ? null : content.rock[id] === 'bit' ? btn(ui('card.rock'), () => geology.openDrill(), 'main', 'eye') : content.rock[id] === 'hole' ? btn(ui('card.hole'), () => geology.openHole(null, { zoom: 'whole' }), '', 'layers') : btn(ui('card.below'), () => geology.openBlock(content.rock[id]), '', 'eye'), canWalkTo(item) && !ROOMS[id] ? btn(ui('card.walk'), () => walkTo(item), '', 'walk') : null], () => openItem(id, { fly: false, speak: false }));
+    ], [training && getMode() === 'explore' && training.canOperate(id) ? btn(ui('card.train'), () => training.openMenu(training.moduleFor(id).id, id), 'main', 'gear') : null, ...inspectButtons(item), btn(ui('card.show'), () => lookAt(item), (training && training.canOperate(id)) || item.inspect ? '' : 'main', 'target'), LIVE[id] && LIVE[id].pumps && getMode() === 'explore' ? btn(ui('card.inside'), () => openPump(), '', 'eye') : null, ROOMS[id] && getMode() === 'explore' ? btn(ui('card.enter'), () => goInside(id), '', 'walk') : null, listen, getMode() !== 'explore' || !content.rock[id] ? null : content.rock[id] === 'bit' ? btn(ui('card.rock'), () => geology.openDrill(), 'main', 'eye') : content.rock[id] === 'hole' ? btn(ui('card.hole'), () => geology.openHole(null, { zoom: 'whole' }), '', 'layers') : btn(ui('card.below'), () => geology.openBlock(content.rock[id]), '', 'eye'), canWalkTo(item) && !ROOMS[id] ? btn(ui('card.walk'), () => walkTo(item), '', 'walk') : null], () => openItem(id, { fly: false, speak: false }));
     if (S.live.length) updateLive();
     mark(item);
     layer.sync();
