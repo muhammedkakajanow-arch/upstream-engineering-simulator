@@ -1,0 +1,53 @@
+{
+ "schema": "use.equipment/1",
+ "class": "C (illustrative)",
+ "model": "Slickline toolstring with three bottom tools, one at a time",
+ "file": "sl_tools.glb",
+ "units": "m",
+ "bounds": [[-0.044, -4.2, -0.044], [0.044, 0.5, 0.044]],
+ "places": [
+  {"offset": null, "replaces": [], "at": [0.0, -1.85, 0.0]}
+ ],
+ "moves": {
+  "well_tubing": {"kind": "slide", "axis": [1.0, 0.0, 0.0], "range": [0.0, 0.0], "rest": 0.0, "nodes": ["move_well_tubing__Steel_Mill"]},
+  "wire": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 0.4], "rest": 0.0, "nodes": ["move_wire__Wire"]},
+  "rope_socket": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 0.3], "rest": 0.0, "nodes": ["move_rope_socket__Chrome", "move_rope_socket__Steel_Bare"]},
+  "stem": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 0.15], "rest": 0.0, "nodes": ["move_stem__Paint_Grey"]},
+  "jar_housing": {"kind": "slide", "axis": [0.0, -1.0, 0.0], "range": [0.0, 0.1], "rest": 0.0, "nodes": ["move_jar_housing__Paint_Dark", "move_jar_housing__Steel_Bare"]},
+  "jar_mandrel": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 0.25], "rest": 0.0, "nodes": ["move_jar_mandrel__Chrome"]},
+  "knuckle_joint": {"kind": "slide", "axis": [0.0, -1.0, 0.0], "range": [0.0, 0.25], "rest": 0.0, "nodes": ["move_knuckle_joint__Chrome", "move_knuckle_joint__Paint_Grey"]},
+  "gauge_cutter": {"kind": "slide", "axis": [0.0, -1.0, 0.0], "range": [0.0, 0.45], "rest": 0.0, "nodes": ["move_gauge_cutter__Carbide", "move_gauge_cutter__Paint_Dark", "move_gauge_cutter__Steel_Bare"]},
+  "pulling_tool": {"kind": "slide", "axis": [0.0, -1.0, 0.0], "range": [0.0, 0.45], "rest": 0.0, "nodes": ["move_pulling_tool__Brass", "move_pulling_tool__Chrome", "move_pulling_tool__Paint_Dark", "move_pulling_tool__Steel_Bare"]},
+  "running_tool": {"kind": "slide", "axis": [0.0, -1.0, 0.0], "range": [0.0, 0.45], "rest": 0.0, "nodes": ["move_running_tool__Brass", "move_running_tool__Paint_Grey", "move_running_tool__Steel_Bare"]},
+  "lock_mandrel": {"kind": "slide", "axis": [0.0, -1.0, 0.0], "range": [0.0, 0.75], "rest": 0.0, "nodes": ["move_lock_mandrel__Chrome", "move_lock_mandrel__Paint_Grey", "move_lock_mandrel__Rubber_Seal"]},
+  "fishing_necks": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 0.3], "rest": 0.0, "nodes": ["move_fishing_necks__Brass"]},
+  "neck_stem": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 0.15], "rest": 0.0, "nodes": ["move_neck_stem__Brass"]},
+  "neck_knuckle": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, -0.25], "rest": 0.0, "nodes": ["move_neck_knuckle__Brass"]},
+  "neck_gauge": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, -0.45], "rest": 0.0, "nodes": ["move_neck_gauge__Brass"]},
+  "neck_pulling": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, -0.45], "rest": 0.0, "nodes": ["move_neck_pulling__Brass"]}
+ },
+ "groups": {},
+ "anchors": {},
+ "view": {
+  "az": 0.3,
+  "el": 0.15,
+  "dist": 4.0,
+  "target": [0.0, -1.8, 0.0]
+ },
+ "assembly": "sl_tools",
+ "note": "lengths compressed, not to scale; illustrative (Class C)",
+ "variants": {
+  "gauge": ["gauge_cutter", "neck_gauge"],
+  "pull": ["pulling_tool", "neck_pulling"],
+  "run": ["running_tool", "lock_mandrel"]
+ },
+ "shuttle": {
+  "wire": {"axis": [0, 1, 0], "amp": 0.08, "period": 3.0, "profile": "jar"},
+  "rope_socket": {"axis": [0, 1, 0], "amp": 0.08, "period": 3.0, "profile": "jar"},
+  "stem": {"axis": [0, 1, 0], "amp": 0.08, "period": 3.0, "profile": "jar"},
+  "jar_mandrel": {"axis": [0, 1, 0], "amp": 0.08, "period": 3.0, "profile": "jar"},
+  "fishing_necks": {"axis": [0, 1, 0], "amp": 0.08, "period": 3.0, "profile": "jar"},
+  "neck_stem": {"axis": [0, 1, 0], "amp": 0.08, "period": 3.0, "profile": "jar"}
+ },
+ "follow": {"neck_stem": "fishing_necks", "neck_knuckle": "fishing_necks", "neck_gauge": "fishing_necks", "neck_pulling": "fishing_necks"}
+}

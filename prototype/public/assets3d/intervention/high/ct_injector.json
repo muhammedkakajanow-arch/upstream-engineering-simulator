@@ -1,0 +1,72 @@
+{
+ "schema": "use.equipment/1",
+ "class": "C (illustrative)",
+ "model": "Coiled tubing injector head with gooseneck and support legs",
+ "file": "ct_injector.glb",
+ "units": "m",
+ "bounds": [[-1.0, -2.615, -0.9], [2.672, 4.739, 0.949]],
+ "places": [
+  {"offset": null, "replaces": [], "at": [0.84, 1.06, 0.02]}
+ ],
+ "moves": {
+  "base_frame": {"kind": "slide", "axis": [0.0, -1.0, 0.0], "range": [0.0, 0.6], "rest": 0.0, "nodes": ["move_base_frame__Paint_Grey", "move_base_frame__Paint_Yellow"]},
+  "support_legs": {"kind": "slide", "axis": [0.0, -1.0, 0.0], "range": [0.0, 0.6], "rest": 0.0, "nodes": ["move_support_legs__Paint_Yellow", "move_support_legs__Steel_Bare"]},
+  "leg_inner": {"kind": "slide", "axis": [0.0, -1.0, 0.0], "range": [0.0, 0.6], "rest": 0.0, "nodes": ["move_leg_inner__Paint_Yellow", "move_leg_inner__Steel_Galv"]},
+  "load_cells": {"kind": "slide", "axis": [0.0, -1.0, 0.0], "range": [0.0, 0.3], "rest": 0.0, "nodes": ["move_load_cells__Paint_Dark", "move_load_cells__Rubber", "move_load_cells__Steel_Stainless"]},
+  "side_frames": {"kind": "slide", "axis": [0.0, 0.0, 1.0], "range": [0.0, 0.8], "rest": 0.0, "nodes": ["move_side_frames__Paint_Dark", "move_side_frames__Paint_Yellow"]},
+  "side_frame_b": {"kind": "slide", "axis": [0.0, 0.0, -1.0], "range": [0.0, 0.8], "rest": 0.0, "nodes": ["move_side_frame_b__Paint_Dark", "move_side_frame_b__Paint_Grey", "move_side_frame_b__Paint_Yellow"]},
+  "sprockets": {"kind": "slide", "axis": [-1.0, 0.0, 0.0], "range": [0.0, 0.6], "rest": 0.0, "nodes": ["move_sprockets__Chrome", "move_sprockets__Steel_Bare"]},
+  "sprocket_a_bot": {"kind": "slide", "axis": [-1.0, 0.0, 0.0], "range": [0.0, 0.6], "rest": 0.0, "nodes": ["move_sprocket_a_bot__Chrome", "move_sprocket_a_bot__Steel_Bare"]},
+  "sprocket_b_top": {"kind": "slide", "axis": [1.0, 0.0, 0.0], "range": [0.0, 0.6], "rest": 0.0, "nodes": ["move_sprocket_b_top__Chrome", "move_sprocket_b_top__Steel_Bare"]},
+  "sprocket_b_bot": {"kind": "slide", "axis": [1.0, 0.0, 0.0], "range": [0.0, 0.6], "rest": 0.0, "nodes": ["move_sprocket_b_bot__Chrome", "move_sprocket_b_bot__Steel_Bare"]},
+  "chains": {"kind": "slide", "axis": [-1.0, 0.0, 0.0], "range": [0.0, 0.6], "rest": 0.0, "nodes": ["move_chains__Paint_Dark", "move_chains__Paint_Grey", "move_chains__Steel_Bare"]},
+  "chain_a_bot": {"kind": "slide", "axis": [-1.0, 0.0, 0.0], "range": [0.0, 0.6], "rest": 0.0, "nodes": ["move_chain_a_bot__Paint_Dark", "move_chain_a_bot__Paint_Grey", "move_chain_a_bot__Steel_Bare"]},
+  "chain_a_out": {"kind": "slide", "axis": [-1.0, 0.0, 0.0], "range": [0.0, 0.6], "rest": 0.0, "nodes": ["move_chain_a_out__Paint_Dark", "move_chain_a_out__Paint_Grey", "move_chain_a_out__Steel_Bare"]},
+  "chain_a_top": {"kind": "slide", "axis": [-1.0, 0.0, 0.0], "range": [0.0, 0.6], "rest": 0.0, "nodes": ["move_chain_a_top__Paint_Dark", "move_chain_a_top__Paint_Grey", "move_chain_a_top__Steel_Bare"]},
+  "chain_b_in": {"kind": "slide", "axis": [1.0, 0.0, 0.0], "range": [0.0, 0.6], "rest": 0.0, "nodes": ["move_chain_b_in__Paint_Dark", "move_chain_b_in__Paint_Grey", "move_chain_b_in__Steel_Bare"]},
+  "chain_b_bot": {"kind": "slide", "axis": [1.0, 0.0, 0.0], "range": [0.0, 0.6], "rest": 0.0, "nodes": ["move_chain_b_bot__Paint_Dark", "move_chain_b_bot__Paint_Grey", "move_chain_b_bot__Steel_Bare"]},
+  "chain_b_out": {"kind": "slide", "axis": [1.0, 0.0, 0.0], "range": [0.0, 0.6], "rest": 0.0, "nodes": ["move_chain_b_out__Paint_Dark", "move_chain_b_out__Paint_Grey", "move_chain_b_out__Steel_Bare"]},
+  "chain_b_top": {"kind": "slide", "axis": [1.0, 0.0, 0.0], "range": [0.0, 0.6], "rest": 0.0, "nodes": ["move_chain_b_top__Paint_Dark", "move_chain_b_top__Paint_Grey", "move_chain_b_top__Steel_Bare"]},
+  "traction_system": {"kind": "slide", "axis": [1.0, 0.0, 0.0], "range": [0.0, 0.0], "rest": 0.0, "nodes": ["move_traction_system__Chrome", "move_traction_system__Paint_Grey", "move_traction_system__Paint_Yellow"]},
+  "drive_motors": {"kind": "slide", "axis": [0.0, 0.0, 1.0], "range": [0.0, 1.1], "rest": 0.0, "nodes": ["move_drive_motors__Paint_Blue", "move_drive_motors__Paint_Grey", "move_drive_motors__Paint_Red", "move_drive_motors__Steel_Bare"]},
+  "hydraulic_hoses": {"kind": "slide", "axis": [0.0, 0.0, 1.0], "range": [0.0, 1.1], "rest": 0.0, "nodes": ["move_hydraulic_hoses__Rubber"]},
+  "depth_encoder": {"kind": "slide", "axis": [0.0, 0.0, -1.0], "range": [0.0, 0.8], "rest": 0.0, "nodes": ["move_depth_encoder__Paint_Dark"]},
+  "gooseneck": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_gooseneck__Paint_Grey", "move_gooseneck__Steel_Bare"]},
+  "coiled_tubing": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 0.0], "rest": 0.0, "nodes": ["move_coiled_tubing__Steel_Oiled"]}
+ },
+ "groups": {},
+ "anchors": {
+  "ct_in": [2.663, 4.5, 0.0],
+  "top": [1.8, 4.92, 0.0],
+  "chains": [0.0, 1.5, 0.5]
+ },
+ "view": {
+  "az": 0.7,
+  "el": 0.2,
+  "dist": 9.0,
+  "target": [0.6, 2.0, 0.0]
+ },
+ "assembly": "ct_injector",
+ "note": "illustrative (Class C): generic construction, no manufacturer data; sizes are not specifications",
+ "ctIn": [2.663, 4.5, 0.0],
+ "ctDir": [0.8776, -0.4794, 0.0],
+ "legs": [1.6, 1.0],
+ "conveyor": {
+  "chains": {"axis": [0, -1, 0], "speed": 0.12, "pitch": 0.08623},
+  "chain_a_out": {"axis": [0, 1, 0], "speed": 0.12, "pitch": 0.08623},
+  "chain_b_in": {"axis": [0, -1, 0], "speed": 0.12, "pitch": 0.08623},
+  "chain_b_out": {"axis": [0, 1, 0], "speed": 0.12, "pitch": 0.08623}
+ },
+ "turn": {
+  "chain_a_top": {"axis": [0, 0, -1], "rate": 0.6, "wrap": 0.43117},
+  "chain_a_bot": {"axis": [0, 0, -1], "rate": 0.6, "wrap": 0.43117},
+  "sprockets": {"axis": [0, 0, -1], "rate": 0.6},
+  "sprocket_a_bot": {"axis": [0, 0, -1], "rate": 0.6},
+  "chain_b_top": {"axis": [0, 0, 1], "rate": 0.6, "wrap": 0.43117},
+  "chain_b_bot": {"axis": [0, 0, 1], "rate": 0.6, "wrap": 0.43117},
+  "sprocket_b_top": {"axis": [0, 0, 1], "rate": 0.6},
+  "sprocket_b_bot": {"axis": [0, 0, 1], "rate": 0.6}
+ },
+ "reverse": 8.0,
+ "follow": {"leg_inner": "support_legs", "side_frame_b": "side_frames", "sprocket_a_bot": "sprockets", "sprocket_b_top": "sprockets", "sprocket_b_bot": "sprockets", "chain_a_bot": "chains", "chain_a_out": "chains", "chain_a_top": "chains", "chain_b_in": "chains", "chain_b_bot": "chains", "chain_b_out": "chains", "chain_b_top": "chains"}
+}

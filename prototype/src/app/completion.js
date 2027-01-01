@@ -1,10 +1,11 @@
-// «Inspect completion» (ROADMAP 1i): the screen around the inspection view of a down-hole completion. Touch first:
+// «Inspect completion» (ROADMAP 1i) and «Inspect equipment» (1j): the screen around the inspection view of a
+// down-hole completion or of a piece of well intervention equipment. Touch first:
 // one finger turns, two fingers zoom and move, a tap selects a part; a mouse turns with the left button, moves with
-// the right one and zooms with the wheel. The texts come from the `production` namespace, the model and its moving
-// parts from the generated completion (src/scene/inspectView.js). Presentation only.
+// the right one and zooms with the wheel. The texts come from the `production` and `intervention` namespaces, the
+// model and its moving parts from the generated models (src/scene/inspectView.js). Presentation only.
 import { h, icon } from '../ui/dom.js';
 import { t, onLang } from '../i18n/i18n.js';
-import { ASSEMBLIES, CASING_MODES, nextCasing, partNames, partText, sizeText, sourcesOf } from '../learn/completions.js';
+import { ASSEMBLIES, CASING_MODES, TOOL_LIBRARY, assemblyText, nextCasing, partNames, partText, sizeOf, sourcesOf } from '../learn/completions.js';
 import { createInspectView } from '../scene/inspectView.js';
 
 const TAP_MOVE = 9; // px a finger may move and still count as a tap
@@ -12,7 +13,9 @@ const TAP_TIME = 450; // ms
 
 export function createCompletion({ scene, diag = {}, onClose = () => {} }) {
   let view = null, key = null, active = false, loading = false;
-  const T = (k, p) => t('production.inspect.' + k, p);
+  const T = (k, p) => t('production.inspect.' + k, p); // the words of the screen, shared by all assemblies
+  const I = (k, p) => t('intervention.inspect.' + k, p);
+  const nsOf = (k) => ASSEMBLIES[k].ns;
   const btn = (label, onclick, cls = '', ic = null) => h('button', { type: 'button', class: 'act ' + cls, onclick }, ic ? icon(ic) : null, h('span', {}, label));
 
   // ------------------------------------------------------------ the screen
@@ -44,7 +47,7 @@ export function createCompletion({ scene, diag = {}, onClose = () => {} }) {
     if (!view || !key) return;
     const id = view.state.selected;
     const spec = ASSEMBLIES[key];
-    const ids = [...view.parts.keys()];
+    const ids = view.listed();
     const partBtns = ids.map((p) => h('button', { type: 'button', class: 'cv-part', 'aria-pressed': String(p === id), data: { part: p }, onclick: () => choose(p === id ? null : p, true) }, partText(key, p).name));
     list = h('div', { class: 'cv-parts' }, partBtns);
     let top;
@@ -59,20 +62,42 @@ export function createCompletion({ scene, diag = {}, onClose = () => {} }) {
           btn(view.state.isolate ? T('showAll') : T('isolate'), () => { view.setIsolate(!view.state.isolate); drawPanel(); }, view.state.isolate ? 'main' : '', 'eye'),
           btn('', () => choose(ids[(i + 1) % ids.length], true), 'cv-step', 'next')),
         field(T('fn'), x.fn), field(T('build'), x.build), field(T('links'), x.links),
-        field(T('size'), sizeText(p.size, (spec.enlarged && spec.enlarged[id]) || 1)), field(T('material'), x.material), field(T('params'), x.params),
+        field(T('size'), sizeOf(key, id, p.size)), field(T('material'), x.material), field(T('params'), x.params),
         h('h4', {}, T('drawing')),
         src.length ? h('ul', {}, src.map((s) => h('li', {}, s.title))) : h('p', {}, T('drawingNone')),
       ];
     } else {
       top = [
         h('p', { class: 'cv-none' }, T('none')),
-        field(T('principle'), t('production.' + key + '.principle')),
-        field(T('config'), t('production.' + key + '.config')),
+        field(T('principle'), assemblyText(key, 'principle')),
+        field(T('config'), assemblyText(key, 'config')),
+        library(),
       ];
     }
+    const variants = spec.variants ? h('div', { class: 'cv-variants', role: 'group', 'aria-label': I('variant') }, h('h4', {}, I('variant')),
+      h('div', { class: 'cv-row' }, spec.variants.map((v) => h('button', { type: 'button', class: 'act cv-variant' + (v === view.state.variant ? ' main' : ''), 'aria-pressed': String(v === view.state.variant), data: { variant: v }, onclick: () => setVariant(v) }, h('span', {}, t(`intervention.${key}.variants.${v}`))))),
+      h('p', { class: 'cv-small' }, t(`intervention.${key}.variantNote`))) : null;
+    if (variants) top.splice(1, 0, variants);
     panel.replaceChildren(...[top, h('h4', {}, T('parts')), list, h('p', { class: 'note' }, T('note'))].flat(3).filter(Boolean));
-    legend.replaceChildren(...spec.flows.filter((f) => view.info.flow && view.info.flow[f]).map((f) => h('span', { class: 'cv-key cv-' + f }, T('legend.' + f))));
+    const paths = (view.info.variantFlow && view.info.variantFlow[view.state.variant]) || view.info.flow || {};
+    legend.replaceChildren(...spec.flows.filter((f) => paths[f]).map((f) => h('span', { class: 'cv-key cv-' + f }, spec.ns === 'production' ? T('legend.' + f) : I('legend.' + f))));
     if (id) panel.scrollTop = 0;
+  }
+  // the downhole tools of the service, by what they are run for: a modelled one makes up its toolstring and is shown
+  function library() {
+    const groups = TOOL_LIBRARY[key];
+    if (!groups) return null;
+    return h('details', { class: 'cv-library' }, h('summary', {}, I('library')),
+      h('p', { class: 'cv-small' }, I('libraryNote')),
+      groups.map((g) => [h('h5', {}, t(`intervention.library.${g.group}`)),
+        h('ul', {}, g.tools.map((tool) => h('li', {}, tool.part
+          ? h('button', { type: 'button', class: 'link cv-tool-link', data: { tool: tool.id }, onclick: () => { if (tool.variant && tool.variant !== view.state.variant) setVariant(tool.variant); choose(tool.part, true); } }, t(`intervention.tools.${tool.id}`))
+          : h('span', {}, t(`intervention.tools.${tool.id}`), ' — ', h('i', {}, I('notModelled'))))))]));
+  }
+  function setVariant(v) {
+    view.setVariant(v);
+    drawPanel();
+    sync();
   }
   function choose(id, fromList = false) {
     view.select(id);
@@ -84,8 +109,8 @@ export function createCompletion({ scene, diag = {}, onClose = () => {} }) {
   function sync() {
     if (!view) return;
     const s = view.state;
-    title.textContent = t('production.' + key + '.title');
-    kicker.textContent = T('kicker');
+    title.textContent = assemblyText(key, 'title');
+    kicker.textContent = t(nsOf(key) + '.inspect.kicker');
     back.lastChild.textContent = T('back');
     resetBtn.lastChild.textContent = T('reset');
     sectionBtn.lastChild.textContent = T('section');
@@ -100,9 +125,13 @@ export function createCompletion({ scene, diag = {}, onClose = () => {} }) {
     runBtn.setAttribute('aria-pressed', String(s.running));
     for (const b of [back, resetBtn, sectionBtn, explodeBtn, casingBtn, flowBtn, runBtn]) { b.setAttribute('aria-label', b.lastChild.textContent); b.title = b.lastChild.textContent; } // the words go on a phone on its side
     hint.textContent = T('hint');
+    const spec = ASSEMBLIES[key];
+    flowBtn.hidden = !spec.flows.length;
+    runBtn.hidden = !spec.animation;
+    sectionBtn.hidden = spec.section === false;
     legend.hidden = !s.flow;
     const d = diag.completion || (diag.completion = {});
-    Object.assign(d, { key, selected: s.selected, section: s.section, exploded: s.explodeTo, casing: s.casing, isolate: s.isolate, running: s.running, flow: s.flow, parts: view.parts.size });
+    Object.assign(d, { key, selected: s.selected, section: s.section, exploded: s.explodeTo, casing: s.casing, isolate: s.isolate, running: s.running, flow: s.flow, parts: view.parts.size, variant: s.variant, listed: view.listed().length });
   }
   onLang(() => { if (active) { sync(); drawPanel(); } });
 
@@ -165,7 +194,7 @@ export function createCompletion({ scene, diag = {}, onClose = () => {} }) {
   // ------------------------------------------------------------ open and close
   async function open(k) {
     if (loading) return false;
-    if (!scene.production) return false;
+    if (!scene.loadInspect) return false;
     loading = true;
     key = k;
     active = true;
@@ -173,15 +202,15 @@ export function createCompletion({ scene, diag = {}, onClose = () => {} }) {
     root.hidden = false;
     panel.replaceChildren();
     legend.replaceChildren();
-    title.textContent = t('production.' + k + '.title');
-    kicker.textContent = T('kicker');
+    title.textContent = assemblyText(k, 'title');
+    kicker.textContent = t(nsOf(k) + '.inspect.kicker');
     back.lastChild.textContent = T('back');
     status.hidden = false;
     status.textContent = T('loading');
     tools.hidden = true;
     try {
       if (!view) view = createInspectView({ renderer: scene.renderer, dress: (m) => scene.dress(m), reflections: scene.reflections });
-      const loaded = await scene.production.loadCompletion(k);
+      const loaded = await scene.loadInspect(k);
       if (!active || key !== k) return false;
       view.open(loaded, k);
       diag.completion = { key: k, quality: loaded.quality, files: loaded.files };
@@ -229,7 +258,7 @@ export function createCompletion({ scene, diag = {}, onClose = () => {} }) {
     const s = view.state;
     const ph = view.phase();
     phaseLine.hidden = !ph || !s.running;
-    if (ph) { const txt = T(ph.up ? 'phase.up' : 'phase.down'); if (phaseLine.textContent !== txt) phaseLine.textContent = txt; }
+    if (ph) { const txt = ph.key ? I(ph.key) : T(ph.up ? 'phase.up' : 'phase.down'); if (phaseLine.textContent !== txt) phaseLine.textContent = txt; }
     const at = s.selected && view.screenOf(s.selected);
     tag.hidden = !at;
     if (at) {
@@ -247,6 +276,7 @@ export function createCompletion({ scene, diag = {}, onClose = () => {} }) {
     /** for the checks: the buttons by role */
     controls: { back, reset: resetBtn, section: sectionBtn, exploded: explodeBtn, casing: casingBtn, flow: flowBtn, run: runBtn },
     choose: (id) => choose(id, true),
+    setVariant: (v) => setVariant(v),
     modes: CASING_MODES,
   };
 }

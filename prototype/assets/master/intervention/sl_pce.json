@@ -1,0 +1,56 @@
+{
+ "schema": "use.equipment/1",
+ "class": "C (illustrative)",
+ "model": "Slickline pressure control on the wellhead: wireline valve, lubricator, stuffing box",
+ "file": "sl_pce.glb",
+ "units": "m",
+ "bounds": [[-0.55, -1.769, -0.15], [1.965, 10.45, 0.345]],
+ "places": [
+  {"offset": null, "replaces": [], "at": [0.71, 4.34, 0.1]}
+ ],
+ "moves": {
+  "wellhead_adapter": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 0.0], "rest": 0.0, "nodes": ["move_wellhead_adapter__Paint_Grey", "move_wellhead_adapter__Steel_Bare"]},
+  "wireline_valve": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 0.4], "rest": 0.0, "nodes": ["move_wireline_valve__Chrome", "move_wireline_valve__Paint_Dark", "move_wireline_valve__Paint_Grey", "move_wireline_valve__Paint_Red", "move_wireline_valve__Paint_Yellow", "move_wireline_valve__Steel_Bare"]},
+  "lubricator_lower": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 0.8], "rest": 0.0, "nodes": ["move_lubricator_lower__Paint_Grey", "move_lubricator_lower__Rubber_Seal", "move_lubricator_lower__Steel_Bare"]},
+  "lubricator_middle": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 1.3], "rest": 0.0, "nodes": ["move_lubricator_middle__Paint_Grey", "move_lubricator_middle__Rubber_Seal", "move_lubricator_middle__Steel_Bare"]},
+  "lubricator_upper": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 1.8], "rest": 0.0, "nodes": ["move_lubricator_upper__Paint_Grey", "move_lubricator_upper__Rubber_Seal", "move_lubricator_upper__Steel_Bare"]},
+  "bleed_valve": {"kind": "slide", "axis": [0.7071, 0.7071, 0.0], "range": [0.0, 0.5], "rest": 0.0, "nodes": ["move_bleed_valve__Chrome", "move_bleed_valve__Interior", "move_bleed_valve__Paint_Grey", "move_bleed_valve__Paint_Red", "move_bleed_valve__Rubber", "move_bleed_valve__Steel_Bare"]},
+  "sl_lubricator_gauge": {"kind": "needle", "axis": [0.0, 0.0, 1.0], "range": [0.0, -4.7124], "rest": 0.0, "nodes": ["move_sl_lubricator_gauge__Paint_Red"]},
+  "tool_catcher": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 2.3], "rest": 0.0, "nodes": ["move_tool_catcher__Paint_Grey", "move_tool_catcher__Paint_Red"]},
+  "stuffing_box": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 2.7], "rest": 0.0, "nodes": ["move_stuffing_box__Brass", "move_stuffing_box__Paint_Grey"]},
+  "top_sheave": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 3.0], "rest": 0.0, "nodes": ["move_top_sheave__Chrome", "move_top_sheave__Paint_Yellow", "move_top_sheave__Steel_Bare"]},
+  "hay_pulley": {"kind": "slide", "axis": [1.0, 0.0, 0.0], "range": [0.0, 0.6], "rest": 0.0, "nodes": ["move_hay_pulley__Chrome", "move_hay_pulley__Paint_Yellow", "move_hay_pulley__Steel_Bare"]},
+  "pulley_frame": {"kind": "slide", "axis": [1.0, 0.0, 0.0], "range": [0.0, 0.6], "rest": 0.0, "nodes": ["move_pulley_frame__Paint_Yellow", "move_pulley_frame__Steel_Bare"]},
+  "load_cell": {"kind": "slide", "axis": [1.0, 0.0, 0.0], "range": [0.0, 0.9], "rest": 0.0, "nodes": ["move_load_cell__Paint_Dark", "move_load_cell__Paint_Grey", "move_load_cell__Rubber"]},
+  "anchor_chain": {"kind": "slide", "axis": [-1.0, 0.0, 0.0], "range": [0.0, 0.3], "rest": 0.0, "nodes": ["move_anchor_chain__Paint_Yellow", "move_anchor_chain__Steel_Bare"]},
+  "gin_pole": {"kind": "slide", "axis": [-1.0, 0.0, 0.0], "range": [0.0, 0.8], "rest": 0.0, "nodes": ["move_gin_pole__Paint_Grey", "move_gin_pole__Paint_Red", "move_gin_pole__Paint_Yellow", "move_gin_pole__Steel_Bare"]},
+  "lifting_clamp": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 2.4], "rest": 0.0, "nodes": ["move_lifting_clamp__Paint_Yellow"]},
+  "toolstring": {"kind": "slide", "axis": [0.0, -1.0, 0.0], "range": [0.0, 0.0], "rest": 0.0, "nodes": ["move_toolstring__Paint_Grey", "move_toolstring__Steel_Bare"]},
+  "wire": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 0.0], "rest": 0.0, "nodes": ["move_wire__Wire"]}
+ },
+ "groups": {},
+ "anchors": {
+  "sl_lubricator_gauge": [0.0, 1.49, 0.195],
+  "wire_in": [0.58, -1.28, 0.0],
+  "top": [0.0, 8.5, 0.0],
+  "valve": [0.0, 1.0, 0.0]
+ },
+ "view": {
+  "az": 0.6,
+  "el": 0.15,
+  "dist": 12.0,
+  "target": [0.0, 4.0, 0.0]
+ },
+ "assembly": "sl_pce",
+ "note": "illustrative (Class C): generic construction, no manufacturer data; sizes are not specifications",
+ "wireIn": [0.5800000000000001, -1.28, 0.0],
+ "height": 8.4,
+ "turn": {
+  "top_sheave": {"axis": [0, 0, -1], "rate": 2.0},
+  "hay_pulley": {"axis": [0, 0, 1], "rate": 2.2222222222222223}
+ },
+ "shuttle": {
+  "toolstring": {"axis": [0, -1, 0], "amp": 0.6, "period": 10.0}
+ },
+ "follow": {"pulley_frame": "hay_pulley", "sl_lubricator_gauge": "lubricator_lower"}
+}

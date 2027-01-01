@@ -1,0 +1,61 @@
+{
+ "schema": "use.equipment/1",
+ "class": "C (illustrative)",
+ "model": "Slickline unit on a truck: drum and wire, level wind, measuring head, control house",
+ "file": "sl_unit.glb",
+ "units": "m",
+ "bounds": [[-0.22, -0.001, -1.58], [8.74, 3.78, 1.58]],
+ "places": [
+  {"offset": null, "replaces": [], "at": [4.26, 1.89, 0.0]}
+ ],
+ "moves": {
+  "chassis": {"kind": "slide", "axis": [0.0, -1.0, 0.0], "range": [0.0, 0.5], "rest": 0.0, "nodes": ["move_chassis__Chrome", "move_chassis__Paint_Dark", "move_chassis__Paint_Grey", "move_chassis__Paint_Red", "move_chassis__Rubber", "move_chassis__Steel_Bare"]},
+  "cab": {"kind": "slide", "axis": [1.0, 0.0, 0.0], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_cab__Floor_Plate", "move_cab__Glass", "move_cab__Lamp", "move_cab__Paint_Dark", "move_cab__Paint_Grey", "move_cab__Paint_Orange", "move_cab__Paint_SL"]},
+  "deck": {"kind": "slide", "axis": [0.0, -1.0, 0.0], "range": [0.0, 0.25], "rest": 0.0, "nodes": ["move_deck__Floor_Plate", "move_deck__Paint_SL", "move_deck__Paint_Yellow"]},
+  "lockers": {"kind": "slide", "axis": [0.0, -1.0, 0.0], "range": [0.0, 0.6], "rest": 0.0, "nodes": ["move_lockers__Chrome", "move_lockers__Paint_SL"]},
+  "control_house": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 1.4], "rest": 0.0, "nodes": ["move_control_house__Glass", "move_control_house__Paint_Dark", "move_control_house__Paint_Grey", "move_control_house__Paint_Orange", "move_control_house__Paint_White"]},
+  "console": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 0.7], "rest": 0.0, "nodes": ["move_console__Chrome", "move_console__Interior", "move_console__Paint_Dark", "move_console__Paint_Grey", "move_console__Paint_Red", "move_console__Rubber", "move_console__Steel_Bare"]},
+  "sl_depth": {"kind": "needle", "axis": [1.0, 0.0, 0.0], "range": [0.0, -4.7124], "rest": 0.0, "nodes": ["move_sl_depth__Paint_Red"]},
+  "sl_weight": {"kind": "needle", "axis": [1.0, 0.0, 0.0], "range": [0.0, -4.7124], "rest": 0.0, "nodes": ["move_sl_weight__Paint_Red"]},
+  "sl_pressure": {"kind": "needle", "axis": [1.0, 0.0, 0.0], "range": [0.0, -4.7124], "rest": 0.0, "nodes": ["move_sl_pressure__Paint_Red"]},
+  "drum_stand": {"kind": "slide", "axis": [0.0, -1.0, 0.0], "range": [0.0, 0.35], "rest": 0.0, "nodes": ["move_drum_stand__Paint_SL", "move_drum_stand__Steel_Bare"]},
+  "drum": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_drum__Paint_SL", "move_drum__Steel_Bare"]},
+  "wire": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_wire__Wire"]},
+  "wire_run": {"kind": "slide", "axis": [-1.0, 0.0, 0.0], "range": [0.0, 0.0], "rest": 0.0, "nodes": ["move_wire_run__Wire"]},
+  "drum_drive": {"kind": "slide", "axis": [0.0, 0.0, 1.0], "range": [0.0, 0.9], "rest": 0.0, "nodes": ["move_drum_drive__Paint_Grey", "move_drum_drive__Paint_SL", "move_drum_drive__Rubber", "move_drum_drive__Steel_Bare"]},
+  "drum_brake": {"kind": "slide", "axis": [0.0, 0.0, -1.0], "range": [0.0, 0.8], "rest": 0.0, "nodes": ["move_drum_brake__Paint_Red", "move_drum_brake__Steel_Bare"]},
+  "level_wind": {"kind": "slide", "axis": [-1.0, 0.0, 0.0], "range": [0.0, 0.5], "rest": 0.0, "nodes": ["move_level_wind__Chrome", "move_level_wind__Paint_SL", "move_level_wind__Steel_Bare"]},
+  "lw_carriage": {"kind": "slide", "axis": [-1.0, 0.0, 0.0], "range": [0.0, -0.5], "rest": 0.0, "nodes": ["move_lw_carriage__Chrome", "move_lw_carriage__Paint_Grey"]},
+  "measuring_head": {"kind": "slide", "axis": [-1.0, 0.0, 0.0], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_measuring_head__Paint_Dark", "move_measuring_head__Paint_Grey", "move_measuring_head__Steel_Bare"]},
+  "measuring_wheel": {"kind": "slide", "axis": [-1.0, 0.0, 0.0], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_measuring_wheel__Paint_Dark", "move_measuring_wheel__Steel_Stainless"]},
+  "hydraulic_tank": {"kind": "slide", "axis": [0.0, 0.0, -1.0], "range": [0.0, 0.9], "rest": 0.0, "nodes": ["move_hydraulic_tank__Chrome", "move_hydraulic_tank__Glass", "move_hydraulic_tank__Paint_Grey", "move_hydraulic_tank__Paint_SL"]},
+  "hydraulic_pump": {"kind": "slide", "axis": [0.0, -1.0, 0.0], "range": [0.0, 0.7], "rest": 0.0, "nodes": ["move_hydraulic_pump__Paint_Dark", "move_hydraulic_pump__Paint_Grey", "move_hydraulic_pump__Rubber"]}
+ },
+ "groups": {},
+ "anchors": {
+  "sl_depth": [3.89, 2.384, 0.562],
+  "sl_weight": [3.89, 2.384, 0.188],
+  "sl_pressure": [3.89, 2.384, -0.188],
+  "wire_out": [0.02, 1.56, 0.0],
+  "drum": [1.95, 3.02, 0.0],
+  "house": [4.8, 3.8, 0.0]
+ },
+ "view": {
+  "az": -2.4,
+  "el": 0.3,
+  "dist": 13.0,
+  "target": [3.6, 1.6, 0.0]
+ },
+ "assembly": "sl_unit",
+ "note": "illustrative (Class C): generic construction, no manufacturer data; sizes are not specifications",
+ "wireOut": [0.02, 1.56, 0.0],
+ "turn": {
+  "drum": {"axis": [0, 0, 1], "rate": 1.2},
+  "wire": {"axis": [0, 0, 1], "rate": 1.2},
+  "measuring_wheel": {"axis": [0, 0, -1], "rate": 8.4}
+ },
+ "shuttle": {
+  "lw_carriage": {"axis": [0, 0, 1], "amp": 0.45, "period": 9.0}
+ },
+ "follow": {"wire_run": "wire", "lw_carriage": "level_wind", "measuring_wheel": "measuring_head", "sl_depth": "console", "sl_weight": "console", "sl_pressure": "console"}
+}

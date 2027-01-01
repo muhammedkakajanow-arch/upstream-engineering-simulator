@@ -1,0 +1,903 @@
+{
+ "signs": {
+  "pad": "SERVICE PAD\nWell intervention",
+  "entry": "AUTHORISED\nPERSONS ONLY\nPPE required"
+ },
+ "inspect": {
+  "kicker": "Equipment inspection",
+  "variant": "Made up for",
+  "library": "Tool library",
+  "libraryNote": "Grouped by what the tools are run for. A tool with a link is modelled and is shown when chosen; which tools a job needs depends on the well and the job.",
+  "notModelled": "named only, not modelled",
+  "sizeBox": "In the model: about {x} m long, {z} m wide and {y} m high. No verified dimension is in the project sources yet.",
+  "legend": {
+   "pumped": "Pumped fluid",
+   "returns": "Returns"
+  },
+  "phase": {
+   "in": "Running in: the tubing goes into the well.",
+   "out": "Pulling out: the tubing comes back onto the reel.",
+   "jar": "Jarring: the wire is pulled, the jar opens and strikes at the end of its stroke."
+  }
+ },
+ "library": {
+  "basic": "Basic toolstring",
+  "gauge": "Gauging and cleaning",
+  "pulling": "Pulling tools",
+  "running": "Running tools",
+  "fishing": "Fishing tools",
+  "connection": "Connection to the tubing",
+  "circulation": "Circulation",
+  "cleaning": "Cleaning and jetting",
+  "milling": "Milling"
+ },
+ "tools": {
+  "rope_socket": "Rope socket",
+  "stem": "Stem (weight bar)",
+  "jar": "Mechanical jar",
+  "knuckle_joint": "Knuckle joint",
+  "gauge_cutter": "Gauge cutter",
+  "lead_block": "Lead impression block",
+  "pulling_tool": "Pulling tool",
+  "running_tool": "Running tool",
+  "lock_mandrel": "Lock mandrel",
+  "wire_grab": "Wire grab",
+  "overshot": "Overshot",
+  "ct_connector": "Coiled tubing connector",
+  "check_valves": "Double check valve",
+  "hydraulic_disconnect": "Hydraulic disconnect",
+  "circulating_sub": "Circulating sub",
+  "jetting_nozzle": "Jetting nozzle",
+  "rotating_wash": "Rotating wash tool",
+  "motor": "Downhole motor",
+  "mill": "Mill"
+ },
+ "scenarios": {
+  "title": "Job on the field",
+  "choose": "Choose the job:",
+  "note": "One unit works at a well at a time; the other waits on the service pad. Not shown: the beam pump well, whose rods fill the tubing, and coiled tubing in the ESP well, where the pump blocks the tubing.",
+  "staged": {
+   "name": "Both units on the service pad",
+   "text": "The slickline unit and the coiled tubing spread are parked and rigged down on the service pad."
+  },
+  "sl-p2": {
+   "name": "Slickline: gauge cutter run in the ESP well",
+   "text": "The slickline unit stands at the ESP well. A gauge cutter is run down the tubing to check it is clear and to cut wax, down to above the pump."
+  },
+  "sl-p3": {
+   "name": "Slickline: pulling the jet pump",
+   "text": "The slickline unit stands at the jet pump well. A pulling tool latches the fishing neck of the jet pump and brings it up through the lubricator."
+  },
+  "ct-p3": {
+   "name": "Coiled tubing: jetting the jet pump well",
+   "text": "With the jet pump pulled, the coiled tubing spread cleans the tubing with a jetting nozzle down to the pump cavity. The tractor waits on the service pad; the pump truck and the tanks stand in the pad lane."
+  }
+ },
+ "sl_unit": {
+  "title": "Slickline unit",
+  "open": "Inspect slickline unit",
+  "principle": "A drum on the truck holds a single solid wire. The operator runs the toolstring into the well and pulls it out by turning the drum, watching the depth and the pull on the wire. The wire carries no power or signal: the tools work by weight, pulls and blows.",
+  "config": "Truck-mounted unit with the drum in a control house. Skid and trailer units exist; the arrangement depends on the contractor.",
+  "parts": {
+   "cab": {
+    "name": "Truck cab",
+    "fn": "Drives the unit to the well.",
+    "build": "Forward-control cab on the truck chassis.",
+    "links": "Stands at the front of the chassis.",
+    "material": "Painted steel, glass.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "chassis": {
+    "name": "Chassis",
+    "fn": "Carries the whole unit on the road and at the well.",
+    "build": "Truck frame with axles and wheels.",
+    "links": "Carries the deck, the control house and the drive.",
+    "material": "Steel, rubber tyres.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "deck": {
+    "name": "Deck",
+    "fn": "Working floor behind the control house.",
+    "build": "Chequer plate on cross members.",
+    "links": "Lies on the chassis; the wire leaves over its rear end.",
+    "material": "Steel plate.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "lockers": {
+    "name": "Tool lockers",
+    "fn": "Keep the tools and spares on the way to the well.",
+    "build": "Boxes with doors along the deck sides.",
+    "links": "Fixed to the deck.",
+    "material": "Painted steel.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "control_house": {
+    "name": "Control house",
+    "fn": "Shelters the operator and the drum.",
+    "build": "Steel house with a window towards the rear and the wire.",
+    "links": "Stands on the deck; the drum and the console are inside.",
+    "material": "Painted steel, glass.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "console": {
+    "name": "Operator console",
+    "fn": "Controls the drum and shows depth, line tension and pressure.",
+    "build": "Desk with gauges, a display and control levers.",
+    "links": "Faces the drum and the rear window; the measuring head and the load cell report to it.",
+    "material": "Steel, instruments.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "drum_stand": {
+    "name": "Drum stand",
+    "fn": "Holds the drum on its shaft.",
+    "build": "Two side frames with bearings.",
+    "links": "Bolted to the floor of the control house.",
+    "material": "Steel.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "drum": {
+    "name": "Wireline drum",
+    "fn": "Stores the wire and runs it in and out.",
+    "build": "Steel drum between two flanges.",
+    "links": "Turns on its stand, driven by the hydraulic motor.",
+    "material": "Steel.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "wire": {
+    "name": "Slickline wire",
+    "fn": "Lowers and pulls the toolstring and transmits the pulls of the jars.",
+    "build": "One solid round wire, wound on the drum in layers.",
+    "links": "From the drum over the level wind and the measuring head to the sheaves at the well.",
+    "material": "High-strength steel or corrosion-resistant alloy, chosen for the well.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "drum_drive": {
+    "name": "Drum drive",
+    "fn": "Turns the drum in both directions and holds it.",
+    "build": "Hydraulic motor with a chain or gear drive to the drum.",
+    "links": "Fed by the hydraulic pump; worked from the console.",
+    "material": "Steel.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "drum_brake": {
+    "name": "Drum brake",
+    "fn": "Holds the drum still when the operator stops.",
+    "build": "Brake band or disc on the drum flange.",
+    "links": "On the drum; released from the console.",
+    "material": "Steel, friction lining.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "level_wind": {
+    "name": "Level wind",
+    "fn": "Lays the wire evenly across the drum.",
+    "build": "Carriage with guide rollers that travels across the drum on a screw.",
+    "links": "In front of the drum, in the path of the wire.",
+    "material": "Steel, hardened rollers.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "measuring_head": {
+    "name": "Measuring head",
+    "fn": "Measures the depth of the toolstring from the wire that passes.",
+    "build": "Measuring wheel pressed against the wire, with a counter.",
+    "links": "On the wire after the level wind; reports to the console.",
+    "material": "Hardened steel wheel.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "hydraulic_tank": {
+    "name": "Hydraulic tank",
+    "fn": "Holds the oil of the hydraulic drive.",
+    "build": "Steel tank with filler, level glass and return filter.",
+    "links": "Feeds the pump; oil returns from the motor.",
+    "material": "Steel, hydraulic oil.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "hydraulic_pump": {
+    "name": "Hydraulic pump",
+    "fn": "Gives the oil flow that turns the drum.",
+    "build": "Pump driven from the truck engine through a power take-off.",
+    "links": "From the tank to the drum motor.",
+    "material": "Steel.",
+    "params": "No figure is given: it depends on the unit and the job."
+   }
+  }
+ },
+ "sl_pce": {
+  "title": "Slickline pressure control",
+  "open": "Inspect slickline pressure control",
+  "principle": "The pressure control lets the toolstring enter and leave a well under pressure. The toolstring waits in the lubricator above the closed well; the lubricator is pressured up, the tree valve is opened and the wire runs in through the stuffing box, which seals round it while it moves.",
+  "config": "One common arrangement from bottom to top: adapter on the tree, wireline valve, lubricator sections, tool catcher, stuffing box. The stack, its length and the pressure class depend on the well and the job; none is given here.",
+  "parts": {
+   "stuffing_box": {
+    "name": "Stuffing box",
+    "fn": "Seals round the moving wire at the top of the lubricator.",
+    "build": "Body with a packing that is squeezed round the wire, and a sheave above it.",
+    "links": "On top of the tool catcher; the wire comes from the top sheave.",
+    "material": "Steel body, elastomer packing.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "top_sheave": {
+    "name": "Top sheave",
+    "fn": "Turns the wire from the gin pole side down into the stuffing box.",
+    "build": "Grooved wheel in a frame on the stuffing box.",
+    "links": "Above the stuffing box; the wire comes up from the hay pulley.",
+    "material": "Steel.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "tool_catcher": {
+    "name": "Tool catcher",
+    "fn": "Catches the toolstring by its fishing neck if it is pulled up into the top of the lubricator.",
+    "build": "Body with a spring latch that the fishing neck passes and cannot pass back.",
+    "links": "Between the upper lubricator and the stuffing box.",
+    "material": "Steel.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "lifting_clamp": {
+    "name": "Lifting clamp",
+    "fn": "Takes the lift line when the lubricator is raised and set on the well.",
+    "build": "Split clamp with a lifting eye round the lubricator.",
+    "links": "On the upper lubricator section.",
+    "material": "Steel.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "lubricator_upper": {
+    "name": "Lubricator, upper section",
+    "fn": "Part of the pressure chamber that houses the toolstring.",
+    "build": "Steel tube with a quick union at each end.",
+    "links": "Between the middle section and the tool catcher.",
+    "material": "Steel tube.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "lubricator_middle": {
+    "name": "Lubricator, middle section",
+    "fn": "Part of the pressure chamber that houses the toolstring.",
+    "build": "Steel tube with a quick union at each end.",
+    "links": "Between the lower and the upper sections.",
+    "material": "Steel tube.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "lubricator_lower": {
+    "name": "Lubricator, lower section",
+    "fn": "Part of the pressure chamber; carries the bleed valve and the gauge.",
+    "build": "Steel tube with quick unions, a bleed port and a gauge.",
+    "links": "On top of the wireline valve.",
+    "material": "Steel tube.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "bleed_valve": {
+    "name": "Bleed valve",
+    "fn": "Pressures the lubricator up before the tree is opened and bleeds it down afterwards.",
+    "build": "Needle valve on a side port of the lower section.",
+    "links": "On the lower lubricator section.",
+    "material": "Steel.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "toolstring": {
+    "name": "Toolstring",
+    "fn": "The tools on the wire, waiting in the lubricator before they go down the well.",
+    "build": "Rope socket, stem, jar, knuckle joint and the tool for the job.",
+    "links": "Hangs on the wire from the stuffing box; see the toolstring inspection.",
+    "material": "Steel.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "wireline_valve": {
+    "name": "Wireline valve",
+    "fn": "Closes on the wire to hold the well without cutting the wire.",
+    "build": "Body with a pair of rams that close from the sides, worked by hand or hydraulically.",
+    "links": "On the adapter, below the lubricator.",
+    "material": "Steel body, elastomer ram seals.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "wellhead_adapter": {
+    "name": "Wellhead adapter",
+    "fn": "Joins the pressure control to the top of the tree.",
+    "build": "Flange below, quick union above.",
+    "links": "On the top connection of the tree; the wireline valve on top.",
+    "material": "Steel.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "hay_pulley": {
+    "name": "Hay pulley",
+    "fn": "Turns the wire from the truck up towards the top sheave.",
+    "build": "Sheave in a frame, chained to the wellhead.",
+    "links": "Near the foot of the tree; the wire comes in from the truck.",
+    "material": "Steel.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "load_cell": {
+    "name": "Load cell",
+    "fn": "Measures the pull on the wire for the weight indicator.",
+    "build": "Sensor between the hay pulley and its anchor chain.",
+    "links": "On the anchor of the hay pulley; reports to the console.",
+    "material": "Steel, sensor.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "anchor_chain": {
+    "name": "Anchor chain",
+    "fn": "Holds the hay pulley against the pull of the wire.",
+    "build": "Chain round the wellhead.",
+    "links": "From the load cell to the wellhead.",
+    "material": "Steel chain.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "gin_pole": {
+    "name": "Gin pole",
+    "fn": "Lifts and holds the lubricator above the well.",
+    "build": "Pole clamped to the stack with a block at the top.",
+    "links": "Beside the lubricator.",
+    "material": "Steel.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "wire": {
+    "name": "Slickline wire",
+    "fn": "Carries the toolstring into the well.",
+    "build": "One solid round wire.",
+    "links": "From the truck over the hay pulley and the top sheave into the stuffing box.",
+    "material": "Steel.",
+    "params": "No figure is given: it depends on the unit and the job."
+   }
+  }
+ },
+ "sl_tools": {
+  "title": "Slickline toolstring",
+  "open": "Inspect slickline toolstring",
+  "principle": "A toolstring is made up for one job. The stem gives it weight to go down against the well pressure; the jar lets the operator strike up or down with sharp pulls on the wire; the tool at the bottom does the work.",
+  "config": "Three make-ups are shown: a gauge cutter run, a pulling tool run and a running tool with a lock mandrel. Lengths and sizes follow the tubing; the drawing is compressed.",
+  "variants": {
+   "gauge": "Gauge run",
+   "pull": "Pulling",
+   "run": "Running"
+  },
+  "variantNote": "Only the tool at the bottom changes; the basic toolstring above it is the same.",
+  "parts": {
+   "wire": {
+    "name": "Slickline wire",
+    "fn": "Carries the toolstring and the pulls of the operator.",
+    "build": "One solid round wire.",
+    "links": "Tied off in the rope socket.",
+    "material": "Steel.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "rope_socket": {
+    "name": "Rope socket",
+    "fn": "Ties the wire to the toolstring.",
+    "build": "Body with a spring and a disc round which the wire is wrapped.",
+    "links": "On top of the stem.",
+    "material": "Steel.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "fishing_necks": {
+    "name": "Fishing necks",
+    "fn": "Give a pulling tool something to latch if the string is left in the well.",
+    "build": "Turned neck at the top of each tool.",
+    "links": "On the top of the rope socket, stem, knuckle joint and the bottom tool.",
+    "material": "Steel.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "stem": {
+    "name": "Stem",
+    "fn": "Gives weight to run against the well pressure and force to the jar blows.",
+    "build": "Solid bars joined end to end.",
+    "links": "Below the rope socket, above the jar.",
+    "material": "Steel; heavy alloys exist.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "jar_housing": {
+    "name": "Jar housing",
+    "fn": "Guides the jar mandrel over its stroke.",
+    "build": "Tube with a slot and stops at the ends.",
+    "links": "Below the stem.",
+    "material": "Steel.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "jar_mandrel": {
+    "name": "Jar mandrel",
+    "fn": "Strikes the housing at the end of its free stroke: the blow of the jar.",
+    "build": "Rod that slides in the housing.",
+    "links": "Tied to the stem above; the housing carries the tools below.",
+    "material": "Hardened steel.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "knuckle_joint": {
+    "name": "Knuckle joint",
+    "fn": "Lets the toolstring bend, so that the tool can line up with the tubing.",
+    "build": "Ball in a socket.",
+    "links": "Below the jar, above the bottom tool.",
+    "material": "Steel.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "gauge_cutter": {
+    "name": "Gauge cutter",
+    "fn": "Checks that the tubing is open to the size of the next tool and cuts wax or scale.",
+    "build": "Ring with a sharp edge at the bottom of a body.",
+    "links": "At the bottom of the toolstring, for the gauge run.",
+    "material": "Hardened steel.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "pulling_tool": {
+    "name": "Pulling tool",
+    "fn": "Latches the fishing neck of a device in the well so that it can be pulled.",
+    "build": "Dogs on a core; a shear pin releases the tool if the device does not come.",
+    "links": "At the bottom of the toolstring for pulling.",
+    "material": "Steel, brass shear pin.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "running_tool": {
+    "name": "Running tool",
+    "fn": "Carries a lock mandrel down and lets it go once it is set.",
+    "build": "Body that holds the mandrel by shear pins.",
+    "links": "At the bottom of the toolstring for running.",
+    "material": "Steel, brass shear pins.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "lock_mandrel": {
+    "name": "Lock mandrel",
+    "fn": "Holds a device such as a plug or a gauge in a landing nipple of the tubing.",
+    "build": "Body with keys that lock into the nipple and a packing that seals.",
+    "links": "Below the running tool.",
+    "material": "Steel, elastomer packing.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "well_tubing": {
+    "name": "Tubing",
+    "fn": "The tube the toolstring travels in.",
+    "build": "Drawn short around the tools.",
+    "links": "The tools pass through it.",
+    "material": "Steel.",
+    "params": "No figure is given: it depends on the unit and the job."
+   }
+  }
+ },
+ "ct_unit": {
+  "title": "Coiled tubing unit",
+  "open": "Inspect coiled tubing unit",
+  "principle": "One continuous steel tube is wound on a large reel. The injector at the well pushes it in and pulls it out; the reel keeps it taut and the level wind lays it back in tidy wraps. Fluid can be pumped through the tubing while it moves, through a swivel on the reel shaft.",
+  "config": "Reel trailer with the power pack and the control cab, pulled by a tractor. Truck-mounted and skid units exist; the size of reel and tubing depends on the job.",
+  "parts": {
+   "tractor": {
+    "name": "Tractor",
+    "fn": "Pulls the trailer to the well; can be unhooked there.",
+    "build": "Road tractor with a fifth wheel.",
+    "links": "The trailer rests on its fifth wheel or on its landing legs.",
+    "material": "Painted steel.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "trailer": {
+    "name": "Trailer",
+    "fn": "Carries the reel, the power pack and the cab.",
+    "build": "Low frame with a raised front deck, axles and landing legs.",
+    "links": "Carries all parts of the unit.",
+    "material": "Steel.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "reel_stands": {
+    "name": "Reel stands",
+    "fn": "Hold the reel shaft.",
+    "build": "Two side frames with bearings.",
+    "links": "On the trailer deck.",
+    "material": "Steel.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "reel": {
+    "name": "Reel",
+    "fn": "Stores the coiled tubing.",
+    "build": "Drum with large flanges on a through shaft.",
+    "links": "Turns on the stands, driven by the reel drive.",
+    "material": "Painted steel.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "coiled_tubing": {
+    "name": "Coiled tubing",
+    "fn": "The continuous tube that goes into the well.",
+    "build": "Steel tube wound in wraps and layers on the reel.",
+    "links": "From the reel over the level wind to the gooseneck.",
+    "material": "Steel; the grade depends on the job.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "reel_drive": {
+    "name": "Reel drive",
+    "fn": "Keeps the tubing taut and winds it back.",
+    "build": "Hydraulic motor with a chain drive to the reel.",
+    "links": "On the side of the reel; fed by the power pack.",
+    "material": "Steel.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "reel_brake": {
+    "name": "Reel brake",
+    "fn": "Holds the reel still.",
+    "build": "Brake on the reel flange.",
+    "links": "On the reel; worked from the cab.",
+    "material": "Steel, friction lining.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "reel_swivel": {
+    "name": "Reel swivel",
+    "fn": "Lets fluid be pumped into the turning reel.",
+    "build": "Rotating joint on the shaft, with an inlet valve.",
+    "links": "From the treating iron into the core of the reel and the tubing.",
+    "material": "Steel, seals.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "level_wind": {
+    "name": "Level wind",
+    "fn": "Lays the tubing evenly across the reel.",
+    "build": "Guide that travels across the reel on a screw.",
+    "links": "Between the reel and the gooseneck.",
+    "material": "Steel, rollers.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "depth_counter": {
+    "name": "Depth counter",
+    "fn": "A second depth measurement at the reel.",
+    "build": "Measuring wheel on the tubing at the level wind.",
+    "links": "On the level wind; reports to the cab.",
+    "material": "Steel.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "power_pack": {
+    "name": "Power pack",
+    "fn": "Gives hydraulic power to the injector, the reel and the pressure control.",
+    "build": "Enclosure with the engine and the pumps.",
+    "links": "Hoses to the injector and the reel; controls in the cab.",
+    "material": "Painted steel.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "engine_pumps": {
+    "name": "Engine and pumps",
+    "fn": "Drive the hydraulics.",
+    "build": "Diesel engine with hydraulic pumps.",
+    "links": "Inside the power pack.",
+    "material": "Steel.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "hydraulic_tank": {
+    "name": "Hydraulic tank",
+    "fn": "Holds the hydraulic oil.",
+    "build": "Tank with filters.",
+    "links": "Feeds the pumps of the power pack.",
+    "material": "Steel, hydraulic oil.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "control_cab": {
+    "name": "Control cab",
+    "fn": "Where the operator runs the job.",
+    "build": "Raised cab with windows towards the reel and the well.",
+    "links": "On the front deck of the trailer.",
+    "material": "Painted steel, glass.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "console": {
+    "name": "Control console",
+    "fn": "Controls the injector, the reel and the pressure control; shows depth, weight and pressures.",
+    "build": "Desk with gauges, displays and levers.",
+    "links": "Inside the cab.",
+    "material": "Steel, instruments.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "accumulators": {
+    "name": "Accumulators",
+    "fn": "Keep hydraulic pressure stored to work the BOP even without the power pack.",
+    "build": "Bottles charged with gas behind a bladder.",
+    "links": "On the cab side; lines to the BOP.",
+    "material": "Steel.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "hose_reels": {
+    "name": "Hose reels",
+    "fn": "Carry the hydraulic hoses to the injector and the BOP.",
+    "build": "Reels with hose bundles.",
+    "links": "On the trailer; unrolled to the well.",
+    "material": "Steel, rubber hose.",
+    "params": "No figure is given: it depends on the unit and the job."
+   }
+  }
+ },
+ "ct_injector": {
+  "title": "Injector head and gooseneck",
+  "open": "Inspect injector and gooseneck",
+  "principle": "Two chains with gripper blocks squeeze the tubing between them and turn in opposite directions: the tubing is pushed into the well or pulled out. The gooseneck above guides the tubing from the reel in a smooth arch into the chains.",
+  "config": "Injector on telescopic legs above the pressure control. The leg height, the gooseneck radius and the chain size depend on the unit; the legs here are drawn to reach the ground.",
+  "parts": {
+   "gooseneck": {
+    "name": "Gooseneck",
+    "fn": "Guides the tubing from the reel into the injector.",
+    "build": "Arch of rollers on a frame.",
+    "links": "On top of the injector; aligned with the reel.",
+    "material": "Steel, rollers.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "coiled_tubing": {
+    "name": "Coiled tubing",
+    "fn": "The tube gripped and moved by the chains.",
+    "build": "Steel tube.",
+    "links": "Over the gooseneck, through the chains, down to the stripper.",
+    "material": "Steel.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "side_frames": {
+    "name": "Side frames",
+    "fn": "Carry the chain sprockets and the traction system.",
+    "build": "Two plates with cross members.",
+    "links": "On the base frame; the gooseneck on top.",
+    "material": "Steel.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "chains": {
+    "name": "Gripper chains",
+    "fn": "Grip the tubing and move it.",
+    "build": "Two roller chains with gripper blocks shaped to the tubing.",
+    "links": "Run over the sprockets; pressed on the tubing by the traction system.",
+    "material": "Steel.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "sprockets": {
+    "name": "Sprockets",
+    "fn": "Drive and guide the chains.",
+    "build": "Toothed wheels at the top and bottom of each chain.",
+    "links": "On shafts in the side frames; the drive motors turn the top ones.",
+    "material": "Steel.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "traction_system": {
+    "name": "Traction system",
+    "fn": "Presses the chains on the tubing.",
+    "build": "Skates behind the inner runs, pushed by hydraulic cylinders.",
+    "links": "Between the side frames, behind the chains.",
+    "material": "Steel.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "drive_motors": {
+    "name": "Drive motors",
+    "fn": "Turn the chains.",
+    "build": "Hydraulic motors with gearboxes.",
+    "links": "On the upper sprocket shafts; fed from the power pack.",
+    "material": "Steel.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "hydraulic_hoses": {
+    "name": "Hydraulic hoses",
+    "fn": "Bring power to the motors and the traction system.",
+    "build": "Hose bundle.",
+    "links": "From the power pack to the injector.",
+    "material": "Rubber hose, steel fittings.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "depth_encoder": {
+    "name": "Depth encoder",
+    "fn": "Measures the depth from the movement of the chains or the tubing.",
+    "build": "Encoder on a sprocket shaft or a measuring wheel.",
+    "links": "On the injector; reports to the cab.",
+    "material": "Steel, sensor.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "load_cells": {
+    "name": "Load cells",
+    "fn": "Measure the weight of the tubing and the push or pull of the injector.",
+    "build": "Sensors between the injector and its base.",
+    "links": "Under the injector; report to the cab.",
+    "material": "Steel, sensor.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "base_frame": {
+    "name": "Base frame",
+    "fn": "Sets the injector on the pressure control.",
+    "build": "Frame with the stripper connection below.",
+    "links": "On the stripper.",
+    "material": "Steel.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "support_legs": {
+    "name": "Support legs",
+    "fn": "Carry the injector so that the stack below does not take its weight and bending.",
+    "build": "Telescopic legs with feet.",
+    "links": "From the base frame to the ground.",
+    "material": "Steel.",
+    "params": "No figure is given: it depends on the unit and the job."
+   }
+  }
+ },
+ "ct_pce": {
+  "title": "Coiled tubing pressure control",
+  "open": "Inspect CT pressure control",
+  "principle": "The stripper seals round the moving tubing. The BOP below can hold the well whatever happens: the rams can seal round the tubing, hold it, cut it, or close the open well. The flow cross takes the returns out of the well.",
+  "config": "Shown: flow cross on the tree, a four-ram BOP, a riser and the stripper. A common order of the rams from the top is blind, shear, slip, pipe; combined rams exist. The arrangement depends on the well and the rules that apply; no pressure class is given.",
+  "parts": {
+   "stripper_piston": {
+    "name": "Stripper actuator",
+    "fn": "Squeezes the packing round the tubing.",
+    "build": "Hydraulic piston in a housing.",
+    "links": "On top of the stripper body.",
+    "material": "Steel.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "stripper_body": {
+    "name": "Stripper body",
+    "fn": "Holds the packing elements; its doors open to change them.",
+    "build": "Body with side doors.",
+    "links": "Below the injector, above the riser.",
+    "material": "Steel.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "packer_elements": {
+    "name": "Packer elements",
+    "fn": "Seal round the tubing while it moves.",
+    "build": "Elastomer rings between bushings.",
+    "links": "Inside the stripper body.",
+    "material": "Elastomer, brass.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "riser": {
+    "name": "Riser",
+    "fn": "Gives room between the BOP and the stripper.",
+    "build": "Tube with flanges.",
+    "links": "Between the BOP and the stripper.",
+    "material": "Steel.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "bop_body": {
+    "name": "BOP body",
+    "fn": "Holds the ram pairs and the side port.",
+    "build": "Body with a through bore and ram cavities.",
+    "links": "On the flow cross; the riser on top.",
+    "material": "Steel.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "blind_rams": {
+    "name": "Blind rams",
+    "fn": "Close the open well when no tubing is in it.",
+    "build": "Pair of rams with flat sealing faces.",
+    "links": "Top pair of the BOP.",
+    "material": "Steel, elastomer.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "shear_rams": {
+    "name": "Shear rams",
+    "fn": "Cut the tubing in an emergency.",
+    "build": "Pair of rams with blades.",
+    "links": "Second pair from the top.",
+    "material": "Hardened steel.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "slip_rams": {
+    "name": "Slip rams",
+    "fn": "Hold the tubing against moving up or down.",
+    "build": "Pair of rams with toothed slips.",
+    "links": "Third pair from the top.",
+    "material": "Hardened steel.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "pipe_rams": {
+    "name": "Pipe rams",
+    "fn": "Seal round the tubing.",
+    "build": "Pair of rams with seals shaped to the tubing.",
+    "links": "Bottom pair.",
+    "material": "Steel, elastomer.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "flow_cross": {
+    "name": "Flow cross",
+    "fn": "Takes the returns out of the well and lets fluid be pumped in.",
+    "build": "Cross with a valved side outlet and a kill inlet.",
+    "links": "On the tree adapter, below the BOP; the return line to the choke.",
+    "material": "Steel.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "wellhead_adapter": {
+    "name": "Wellhead adapter",
+    "fn": "Joins the stack to the tree.",
+    "build": "Flanged spool.",
+    "links": "On the tree.",
+    "material": "Steel.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "coiled_tubing": {
+    "name": "Coiled tubing",
+    "fn": "Passes through the stack into the well.",
+    "build": "Steel tube.",
+    "links": "From the injector down through the stripper and the BOP.",
+    "material": "Steel.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "control_hoses": {
+    "name": "Control hoses",
+    "fn": "Work the rams and the stripper.",
+    "build": "Hydraulic hoses.",
+    "links": "From the accumulator and the cab.",
+    "material": "Rubber hose.",
+    "params": "No figure is given: it depends on the unit and the job."
+   }
+  }
+ },
+ "ct_bha": {
+  "title": "Coiled tubing downhole assembly",
+  "open": "Inspect CT downhole assembly",
+  "principle": "Fluid pumped down the tubing leaves through the tool at the bottom and comes back up the space between the coiled tubing and the well tubing, carrying fill or debris to the surface.",
+  "config": "Two make-ups are shown: a jetting nozzle for cleaning, and a motor with a mill. The connector, check valves, disconnect and circulating sub above are common to both. Which tools are run depends on the job.",
+  "variants": {
+   "jet": "Jetting",
+   "mill": "Milling"
+  },
+  "variantNote": "Only the bottom tools change.",
+  "parts": {
+   "coiled_tubing": {
+    "name": "Coiled tubing",
+    "fn": "Carries the assembly and the pumped fluid.",
+    "build": "Steel tube.",
+    "links": "Fixed in the connector.",
+    "material": "Steel.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "ct_connector": {
+    "name": "CT connector",
+    "fn": "Fixes the assembly to the end of the tubing.",
+    "build": "Sleeve with slips or screws that grip the tubing.",
+    "links": "On the tubing; the check valves below.",
+    "material": "Steel.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "check_valves": {
+    "name": "Double check valve",
+    "fn": "Stops well fluid from entering the tubing.",
+    "build": "Two flappers in series.",
+    "links": "Below the connector.",
+    "material": "Steel, elastomer seals.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "hydraulic_disconnect": {
+    "name": "Hydraulic disconnect",
+    "fn": "Lets the tubing come free of a stuck tool.",
+    "build": "Collet released when a ball is pumped onto its seat.",
+    "links": "Below the check valves.",
+    "material": "Steel.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "circulating_sub": {
+    "name": "Circulating sub",
+    "fn": "Opens side ports to circulate above the tools.",
+    "build": "Sleeve that uncovers ports when shifted.",
+    "links": "Below the disconnect.",
+    "material": "Steel.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "jetting_nozzle": {
+    "name": "Jetting nozzle",
+    "fn": "Washes fill and deposits with jets of fluid.",
+    "build": "Body with forward and side jets.",
+    "links": "At the bottom for the jetting job.",
+    "material": "Hardened steel.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "motor_power_section": {
+    "name": "Motor power section",
+    "fn": "Turns the pumped fluid into rotation.",
+    "build": "Helical rotor turning in an elastomer-lined stator.",
+    "links": "Below the circulating sub, for the milling job.",
+    "material": "Steel, elastomer.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "motor_bearing_section": {
+    "name": "Motor bearing section",
+    "fn": "Carries the loads of the mill and passes the rotation on.",
+    "build": "Shaft in bearings.",
+    "links": "Below the power section.",
+    "material": "Steel.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "mill": {
+    "name": "Mill",
+    "fn": "Grinds away scale or obstructions.",
+    "build": "Face with hard inserts.",
+    "links": "On the motor shaft.",
+    "material": "Steel, tungsten carbide.",
+    "params": "No figure is given: it depends on the unit and the job."
+   },
+   "well_tubing": {
+    "name": "Well tubing",
+    "fn": "The tube the assembly works in; the returns rise around the coiled tubing.",
+    "build": "Drawn short around the tools.",
+    "links": "The assembly runs through it.",
+    "material": "Steel.",
+    "params": "No figure is given: it depends on the unit and the job."
+   }
+  }
+ }
+}

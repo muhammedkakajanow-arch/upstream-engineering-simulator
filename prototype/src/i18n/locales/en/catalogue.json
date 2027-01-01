@@ -10,7 +10,8 @@
   "supply": "Supplies and storage",
   "service": "Maintenance and heavy vehicles",
   "camp": "Camp and site access",
-  "production": "Production"
+  "production": "Production",
+  "intervention": "Well intervention"
  },
  "areas": {
   "rig": "Mast and rig floor",
@@ -22,7 +23,8 @@
   "camp": "Rig camp",
   "field": "Beyond the site",
   "underground": "Below ground",
-  "production": "Production wells"
+  "production": "Production wells",
+  "intervention": "Service pad"
  },
  "areaHints": {
   "rig": "Look on the mast or on the rig floor.",
@@ -34,7 +36,8 @@
   "camp": "Look near the site entrance and the living trailers.",
   "field": "Look far from the mast, beyond the edge of the site.",
   "underground": "Look below ground, on the diagram of the well.",
-  "production": "Look west of the drilling site, on the pad with the producing wells."
+  "production": "Look west of the drilling site, on the pad with the producing wells.",
+  "intervention": "Look south of the production wells, across the pad road, on the pad with the service trucks."
  },
  "classNote": "Illustrative (Class C): a simplified teaching description. These are not the specifications of real equipment, and this is not an operating manual.",
  "hs-mud-tanks": {
@@ -891,5 +894,78 @@
    "hs-prod-jet": "Receives the flowline of the well with the jet pump"
   },
   "synonyms": ["gathering manifold", "well manifold", "production manifold", "header", "flowline", "flow line", "gathering line", "pipeline", "export line"]
+ },
+ "hs-int-area": {
+  "label": "Service pad",
+  "title": "Well intervention service pad",
+  "what": "A gravel pad beside the production wells where the slickline unit and the coiled tubing spread are parked, with racks for the lubricator, a tool container, a stand for the injector and storage for hoses and treating iron.",
+  "purpose": "Keeps the intervention equipment ready near the wells. One unit at a time is taken to a well and rigged up there; choose the job on this card.",
+  "who": "The well service crews park, check and load their units here; the wellsite supervisor decides which job runs.",
+  "parts": [
+   { "name": "Parking bays", "text": "One bay for each vehicle, with wheel stops, facing the pad road." },
+   { "name": "Lubricator rack", "text": "Carries the lubricator sections and the gin pole while they are not on a well." },
+   { "name": "Injector stand", "text": "Holds the injector head with its gooseneck between jobs, beside the skid of the pressure control stack." },
+   { "name": "Barriers and signs", "text": "Concrete barriers round the pad, and signs at the entry from the pad road." }
+  ],
+  "connects": {
+   "hs-int-sl": "Is where the slickline unit waits between jobs",
+   "hs-int-ct": "Is where the coiled tubing spread waits between jobs"
+  },
+  "synonyms": ["service pad", "staging area", "intervention area", "well intervention", "well service", "rig up area", "laydown area"]
+ },
+ "hs-int-sl": {
+  "label": "Slickline unit",
+  "title": "Slickline unit",
+  "what": "A truck with a drum of single solid wire in a control house. At a well, the wire runs over a pulley at the foot of the tree and a sheave at the top of the lubricator into the stuffing box.",
+  "purpose": "Runs tools on the wire into a live well and pulls them out: gauging and cleaning the tubing, pulling and setting devices in the tubing, fishing.",
+  "who": "A slickline operator runs the drum from the control house; a helper rigs up the pressure control and makes up the toolstring.",
+  "parts": [
+   { "name": "Drum and wire", "text": "Store the wire and run it in and out." },
+   { "name": "Depth counter", "text": "Counts the depth from the wire that passes over its wheel." },
+   { "name": "Lubricator", "text": "Pressure chamber above the well where the toolstring waits before it goes down." },
+   { "name": "Stuffing box", "text": "Seals round the moving wire at the top of the lubricator." }
+  ],
+  "connects": {
+   "hs-int-area": "Waits on the service pad between jobs",
+   "hs-prod-esp": "Can work in the tubing of the well with the electric submersible pump, above the pump",
+   "hs-prod-jet": "Can pull the jet pump by its fishing neck"
+  },
+  "synonyms": ["slickline", "slickline unit", "wireline", "wireline unit", "wire", "lubricator", "stuffing box", "toolstring", "gauge cutter", "jars"]
+ },
+ "hs-int-ct": {
+  "label": "Coiled tubing",
+  "title": "Coiled tubing unit",
+  "what": "A reel trailer with one continuous steel tube wound on a large reel, a power pack and a control cab. At the well an injector head on legs pushes the tubing through a stripper and a blowout preventer into the well; a gooseneck guides it from the reel.",
+  "purpose": "Runs a continuous tube into a live well to pump fluid where it is needed: cleaning out fill, jetting, milling with a motor, and other work that needs circulation.",
+  "who": "The coiled tubing operator runs the injector and the reel from the cab; the crew rigs up the stack, the injector and the lines.",
+  "parts": [
+   { "name": "Reel", "text": "Stores the tubing; a swivel on its shaft lets fluid be pumped in while it turns." },
+   { "name": "Injector head", "text": "Two gripper chains push the tubing in or pull it out." },
+   { "name": "Gooseneck", "text": "Arch of rollers that guides the tubing from the reel into the injector." },
+   { "name": "Stripper and preventer", "text": "Seal round the moving tubing and can close the well." }
+  ],
+  "connects": {
+   "hs-int-pump": "Takes the fluid of the pump truck through the reel swivel",
+   "hs-prod-jet": "Cleans out the tubing of the jet pump well after the pump was pulled",
+   "hs-int-area": "Waits on the service pad between jobs"
+  },
+  "synonyms": ["coiled tubing", "coiled tubing unit", "coil", "ct", "ctu", "reel", "injector", "injector head", "gooseneck", "stripper", "coil tubing"]
+ },
+ "hs-int-pump": {
+  "label": "Pump truck",
+  "title": "Pump truck and fluid tanks",
+  "what": "A truck with a plunger pump and its deck engine, a fluid tank, a filter skid, a return tank and a choke manifold, set up beside the coiled tubing spread.",
+  "purpose": "Pumps clean fluid through the reel and down the coiled tubing; the returns from the well come back through the choke manifold into the return tank.",
+  "who": "The pump operator runs the pump on the instructions of the coiled tubing operator and watches the pressures.",
+  "parts": [
+   { "name": "Plunger pump", "text": "Raises the pressure of the fluid, with a relief valve and a gauge on the discharge." },
+   { "name": "Fluid tank and filters", "text": "Hold and clean the fluid before the pump." },
+   { "name": "Treating iron", "text": "Steel high pressure line from the pump to the reel swivel." },
+   { "name": "Choke manifold and return tank", "text": "Control the returns from the well and take them in." }
+  ],
+  "connects": {
+   "hs-int-ct": "Pumps through the reel and the coiled tubing"
+  },
+  "synonyms": ["pump truck", "pumping unit", "cementing pump", "fluid pump", "treating iron", "return tank", "choke manifold", "flowback"]
  }
 }

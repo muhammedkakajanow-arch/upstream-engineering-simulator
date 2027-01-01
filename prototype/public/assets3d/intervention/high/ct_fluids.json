@@ -1,0 +1,32 @@
+{
+ "schema": "use.equipment/1",
+ "class": "C (illustrative)",
+ "model": "Fluid tank, filter skid, return tank and choke manifold of the coiled tubing job",
+ "file": "ct_fluids.glb",
+ "units": "m",
+ "bounds": [[-7.7, 0.0, -3.905], [3.025, 3.767, 3.74]],
+ "places": [
+  {"offset": null, "replaces": [], "at": [-2.34, 1.88, -0.08]}
+ ],
+ "moves": {
+  "ct_filter_dp": {"kind": "needle", "axis": [1.0, 0.0, 0.0], "range": [0.0, -4.7124], "rest": 0.0, "nodes": ["move_ct_filter_dp__Paint_Red"]},
+  "ct_return_pressure": {"kind": "needle", "axis": [1.0, 0.0, 0.0], "range": [0.0, -4.7124], "rest": 0.0, "nodes": ["move_ct_return_pressure__Paint_Red"]}
+ },
+ "groups": {},
+ "anchors": {
+  "ct_filter_dp": [-6.8, 1.56, 0.5],
+  "ct_return_pressure": [-5.6, 1.132, -3.0],
+  "filtered_out": [-7.72, 0.45, -0.3],
+  "return_in": [-6.0, 0.5, -3.0],
+  "tank": [-1.5, 3.5, 2.5],
+  "return_tank": [0.0, 2.6, -2.7]
+ },
+ "view": {
+  "az": -0.8,
+  "el": 0.45,
+  "dist": 16.0,
+  "target": [-2.0, 1.0, 0.0]
+ },
+ "filteredOut": [-7.72, 0.45, -0.30000000000000004],
+ "returnIn": [-6.0, 0.5, -3.0]
+}

@@ -93,6 +93,7 @@ describe('search: English queries', () => {
     ['manifoild', 'hs-choke-manifold'], ['MGS', 'hs-gas-separator'], ['poor boy degasser', 'hs-gas-separator'], ['seperator', 'hs-gas-separator'], ['dog house', 'hs-doghouse'], ['crane', 'hs-crane'], ['spare parts', 'hs-warehouse'],
     ['barite', 'hs-chem-store'], ['mud hopper', 'hs-mixing-hopper'], ['cuttings', 'hs-cuttings'], ['main gate', 'hs-gate'], ['mess hall', 'hs-camp'], ['toolpusher', 'hs-camp'], ['welding', 'hs-workshop'], ['wellhead', 'hs-wellhead'],
     ['pumpjack', 'hs-prod-srp'], ['sucker rod pump', 'hs-prod-srp'], ['electric submersible pump', 'hs-prod-esp'], ['ESP', 'hs-prod-esp'], ['jet pump', 'hs-prod-jet'], ['power fluid', 'hs-prod-jet'], ['gathering manifold', 'hs-prod-manifold'], ['pipeline', 'hs-prod-manifold'],
+    ['service pad', 'hs-int-area'], ['well intervention', 'hs-int-area'], ['slickline', 'hs-int-sl'], ['lubricator', 'hs-int-sl'], ['coiled tubing', 'hs-int-ct'], ['injector head', 'hs-int-ct'], ['pump truck', 'hs-int-pump'], ['treating iron', 'hs-int-pump'],
     ['well centre', 'hs-wellhead'], ['red bottles', 'hs-bop-accumulator'], ['VFD', 'hs-vfd-house'], ['crown', 'hs-crown-block'], ['rotary table', 'hs-drill-floor'], ['slips', 'hs-drill-floor'], ['iron roughneck', 'hs-iron-roughneck'], ['power tongs', 'hs-iron-roughneck'], ['roughneck', 'hs-drill-floor'], ['return line', 'hs-flowline'],
     ['mud pits', 'hs-mud-tanks'], ['tanks', 'hs-mud-tanks'], ["driller's chair", 'hs-driller-cabin'],
   ];
@@ -163,6 +164,7 @@ describe('search: Russian queries', () => {
     ['автокран', 'hs-crane'], ['запчасти', 'hs-warehouse'], ['барит', 'hs-chem-store'], ['гидроворонка', 'hs-mixing-hopper'], ['шлам', 'hs-cuttings'],
     ['проходная', 'hs-gate'], ['столовая', 'hs-camp'], ['сварка', 'hs-workshop'], ['устье', 'hs-wellhead'],
     ['станок-качалка', 'hs-prod-srp'], ['ШГН', 'hs-prod-srp'], ['ЭЦН', 'hs-prod-esp'], ['погружной насос', 'hs-prod-esp'], ['струйный насос', 'hs-prod-jet'], ['гребёнка', 'hs-prod-manifold'], ['трубопровод', 'hs-prod-manifold'], ['красные баллоны', 'hs-bop-accumulator'],
+    ['площадка сервиса', 'hs-int-area'], ['канатные работы', 'hs-int-sl'], ['лубрикатор', 'hs-int-sl'], ['ГНКТ', 'hs-int-ct'], ['колтюбинг', 'hs-int-ct'], ['насосный агрегат', 'hs-int-pump'],
     ['частотник', 'hs-vfd-house'], ['кронблок', 'hs-crown-block'], ['ротор', 'hs-drill-floor'], ['желоб', 'hs-flowline'], ['емкости', 'hs-mud-tanks'],
   ];
   it.each(cases)('%s → %s', (q, id) => {

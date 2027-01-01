@@ -3,14 +3,14 @@
 // hidden outer shells, an exploded view and the motion of the lift. Drawn with the renderer of the world while the
 // world is not drawn. Reads the model and its JSON (tools/blender/build_production.py); simulation is not touched.
 import * as THREE from 'three';
-import { ASSEMBLIES, explodeOffset, followerOf, partOfNode, partsOf } from '../learn/completions.js';
+import { ASSEMBLIES, direction, explodeMoveOf, explodeOffset, followerOf, hiddenByVariant, jarStroke, partOfNode, partsOf } from '../learn/completions.js';
 import { along, rodPumpPhase } from '../learn/lift.js';
 
 const BG = 0x1d2630;
 const SELECT = new THREE.Color(0x3fd0ff);
 const OPEN = new THREE.Color(0x3ecf6e), SHUT = new THREE.Color(0xe0523f);
 const CUT = new THREE.Color(0xc9733a); // the faces the section cuts open: one flat colour, as on a drawing
-const FLOW_COLORS = { power: 0x2f8cff, produced: 0xd8a24a, mixed: 0xe07a3a, gas: 0xd9e4ee };
+const FLOW_COLORS = { power: 0x2f8cff, produced: 0xd8a24a, mixed: 0xe07a3a, gas: 0xd9e4ee, pumped: 0x2f8cff, returns: 0xe07a3a };
 const STROKE_PERIOD = 4.0; // seconds per pump stroke in the view: slowed down to be followed, not a rate of the unit
 const SPIN = 2.2; // rad/s of the ESP shafts in the view: slowed down to be seen, not a speed of the motor
 
@@ -43,7 +43,8 @@ export function createInspectView({ renderer, dress = () => {}, reflections = nu
   let model = null, info = null, key_ = null;
   const parts = new Map(); // id → { meshes, nodes: [{ node, base }], move, size, centre }
   const mats = []; // every material of the model: { m, base: { color, emissive, opacity } }
-  const state = { exploded: 0, explodeTo: 0, section: false, casing: 'shown', isolate: false, selected: null, running: true, flow: true, phase: 0, time: 0, lying: false };
+  const state = { exploded: 0, explodeTo: 0, section: false, casing: 'shown', isolate: false, selected: null, running: true, flow: true, phase: 0, time: 0, lying: false, variant: null, drive: 0 };
+  let follow = {}, hidden = new Set(); // pieces that follow a part; the moves of the toolstrings not chosen
   const orbit = { az: 0.3, el: 0.15, dist: 4, target: [0, 0, 0] };
   const goal = { ...orbit, target: [0, 0, 0] };
   let fit = null;
@@ -83,7 +84,8 @@ export function createInspectView({ renderer, dress = () => {}, reflections = nu
     fit = null;
     pivot.add(model);
     const moves = info.moves || {};
-    const ids = partsOf(k, moves);
+    follow = info.follow || {};
+    const ids = partsOf(k, moves, follow);
     for (const id of ids) parts.set(id, { id, meshes: [], nodes: [], move: moves[id], size: [0, 0, 0], centre: [0, 0, 0] });
     model.updateMatrixWorld(true);
     model.traverse((o) => {
@@ -91,13 +93,14 @@ export function createInspectView({ renderer, dress = () => {}, reflections = nu
       o.castShadow = o.receiveShadow = false;
       o.material = ownMaterial(o.material); // one material per mesh: one part can glow or clear alone
       const name = partOfNode(o.name);
-      const id = name && followerOf(name, moves[name]);
+      const id = name && followerOf(name, moves[name], follow);
       const p = parts.get(id);
+      o.userData.move = name;
       if (p) { p.meshes.push(o); o.userData.part = id; } else o.userData.part = null;
     });
     // nodes that slide: the mesh or its parent carries the move
     for (const [name, mv] of Object.entries(moves)) {
-      const p = parts.get(followerOf(name, mv));
+      const p = parts.get(followerOf(name, mv, follow));
       if (!p) continue;
       for (const node of mv.nodes || []) {
         const o = model.getObjectByName(node);
@@ -113,8 +116,10 @@ export function createInspectView({ renderer, dress = () => {}, reflections = nu
       p.size = [s.x, s.y, s.z];
       p.centre = [c.x, c.y, c.z];
     }
+    const spec = ASSEMBLIES[k];
+    Object.assign(state, { exploded: 0, explodeTo: 0, section: false, casing: 'shown', isolate: false, selected: null, running: true, flow: true, phase: 0, time: 0, variant: spec.variants ? spec.variants[0] : null, drive: 0 });
+    hidden = hiddenByVariant(info.variants, state.variant);
     buildFlows();
-    Object.assign(state, { exploded: 0, explodeTo: 0, section: false, casing: 'shown', isolate: false, selected: null, running: true, flow: true, phase: 0, time: 0 });
     applyLook();
     reset(true);
     return [...parts.keys()];
@@ -128,19 +133,23 @@ export function createInspectView({ renderer, dress = () => {}, reflections = nu
     for (const m of xray) m.parent.remove(m);
     xray.length = 0;
     for (const { m } of mats) m.dispose(); // textures are the shared ones of the world: they stay
-    for (const f of flows) { pivot.remove(f.mesh); f.mesh.geometry.dispose(); f.mesh.material.dispose(); }
+    clearFlows();
     mats.length = 0;
-    flows.length = 0;
     parts.clear();
     model = null;
     info = null;
   }
 
   // ------------------------------------------------------------ flow paths: small beads running along the paths of the model
+  const flowPaths = () => (info.variantFlow && info.variantFlow[state.variant]) || info.flow || {};
+  function clearFlows() {
+    for (const f of flows) { pivot.remove(f.mesh); f.mesh.geometry.dispose(); f.mesh.material.dispose(); }
+    flows.length = 0;
+  }
   function buildFlows() {
     const spec = ASSEMBLIES[key_];
     for (const name of spec.flows) {
-      const pts = info.flow && info.flow[name];
+      const pts = flowPaths()[name];
       if (!pts || pts.length < 2) continue;
       let len = 0;
       for (let i = 1; i < pts.length; i++) len += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1], pts[i][2] - pts[i - 1][2]);
@@ -153,7 +162,7 @@ export function createInspectView({ renderer, dress = () => {}, reflections = nu
       flows.push({ name, pts, mesh, n, len, speed: name === 'power' ? 0.9 : 0.5 });
     }
   }
-  const tmpM = new THREE.Matrix4(), tmpV = new THREE.Vector3(), tmpQ = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1);
+  const tmpM = new THREE.Matrix4(), tmpV = new THREE.Vector3(), tmpQ = new THREE.Quaternion(), tmpA = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1);
   function updateFlows(dt) {
     const up = key_ === 'srp' ? rodPumpPhase(state.phase).up : true;
     for (const f of flows) {
@@ -182,12 +191,13 @@ export function createInspectView({ renderer, dress = () => {}, reflections = nu
         if (p) for (const m of p.meshes) openMats.set(m.material, open);
       }
     }
+    const hiddenMoves = hidden;
     for (const p of parts.values()) {
       const outer = spec.outer.includes(p.id);
-      const hidden = outer && state.casing === 'hidden' && p !== sel;
+      const hidden = (outer && state.casing === 'hidden' && p !== sel) || hiddenMoves.has(p.id);
       const ghost = !hidden && p !== sel && ((outer && state.casing === 'ghost') || Boolean(state.isolate && sel));
       for (const mesh of p.meshes) {
-        mesh.visible = !hidden;
+        mesh.visible = !hidden && !hiddenMoves.has(mesh.userData.move);
         mesh.material.userData.ghost = ghost;
       }
     }
@@ -225,15 +235,35 @@ export function createInspectView({ renderer, dress = () => {}, reflections = nu
       const step = dt * 2.2;
       state.exploded = state.explodeTo > state.exploded ? Math.min(state.explodeTo, state.exploded + step) : Math.max(state.explodeTo, state.exploded - step);
     }
-    if (state.running) { state.time += dt; state.phase = (state.phase + dt / STROKE_PERIOD) % 1; }
+    if (state.running) {
+      state.time += dt;
+      state.phase = (state.phase + dt / STROKE_PERIOD) % 1;
+      state.drive += dt * direction(state.time, info.reverse); // runs in, then out: the signed time of the turning parts
+    }
+    const turn = info.turn || {}, conveyor = info.conveyor || {}, shuttle = info.shuttle || {};
     const e = state.exploded * state.exploded * (3 - 2 * state.exploded);
     const scale = explodeScale();
     const stroke = info.stroke || [0, 0], strokeMoves = new Set(info.strokeMoves || []), spin = new Set(info.spin || []);
     const k = key_ === 'srp' ? rodPumpPhase(state.phase).k : 0;
     for (const p of parts.values()) {
       for (const n of p.nodes) {
-        const off = explodeOffset(n.name === p.id ? n.move : p.move, e, scale);
+        const off = explodeOffset(explodeMoveOf(n.move, p.move), e, scale);
         n.node.position.set(n.base.x + off[0], n.base.y + off[1], n.base.z + off[2]);
+        const tr = turn[n.name], cv = conveyor[n.name], sh = shuttle[n.name];
+        if (tr) {
+          let a = state.drive * tr.rate;
+          if (tr.wrap) a = ((a % tr.wrap) + tr.wrap) % tr.wrap; // a run of chain around a sprocket: one pitch, again and again
+          n.node.quaternion.setFromAxisAngle(tmpA.set(tr.axis[0], tr.axis[1], tr.axis[2]), a);
+        }
+        if (cv) {
+          const d = (((state.drive * cv.speed) % cv.pitch) + cv.pitch) % cv.pitch;
+          n.node.position.x += cv.axis[0] * d; n.node.position.y += cv.axis[1] * d; n.node.position.z += cv.axis[2] * d;
+        }
+        if (sh) {
+          const u = state.time / sh.period;
+          const d = sh.profile === 'jar' ? jarStroke(u) * sh.amp : Math.sin(u * Math.PI * 2) * sh.amp;
+          n.node.position.x += sh.axis[0] * d; n.node.position.y += sh.axis[1] * d; n.node.position.z += sh.axis[2] * d;
+        }
         if (strokeMoves.has(n.name)) n.node.position.y += (stroke[0] + (stroke[1] - stroke[0]) * k) * 0.35; // stroke drawn short: lengths are compressed
         if (spin.has(n.name)) n.node.rotation.y = state.time * SPIN;
       }
@@ -290,7 +320,7 @@ export function createInspectView({ renderer, dress = () => {}, reflections = nu
     view.tanV = (t * fh) / FH;
     view.tanH = (t * camera.aspect * fw) / FW;
     view.free = fw / fh;
-    const lying = view.free > 1.15 && W > H; // a screen held upright keeps the well upright
+    const lying = ASSEMBLIES[key_].lie !== false && view.free > 1.15 && W > H; // a screen held upright keeps the well upright; a vehicle stays on its wheels
     const shape = [W, H, Math.round(R), Math.round(B), Math.round(T)].join();
     if (lying !== state.lying || !pivot.userData.set || shape !== view.shape) {
       view.shape = shape;
@@ -371,7 +401,25 @@ export function createInspectView({ renderer, dress = () => {}, reflections = nu
     setExploded(on) { state.explodeTo = on ? 1 : 0; },
     setRunning(on) { state.running = Boolean(on); applyLook(); },
     setFlow(on) { state.flow = Boolean(on); },
-    phase: () => (key_ === 'srp' ? rodPumpPhase(state.phase) : null),
+    phase() {
+      if (key_ === 'srp') return rodPumpPhase(state.phase);
+      if (info && info.reverse) return { key: direction(state.time, info.reverse) > 0 ? 'phase.in' : 'phase.out' };
+      if (info && key_ === 'sl_tools') return { key: 'phase.jar' };
+      return null;
+    },
+    /** the toolstring or assembly made up: one of ASSEMBLIES[key].variants */
+    setVariant(v) {
+      const spec = ASSEMBLIES[key_];
+      if (!spec.variants || !spec.variants.includes(v)) return;
+      state.variant = v;
+      hidden = hiddenByVariant(info.variants, v);
+      if (state.selected && hidden.has(state.selected)) { state.selected = null; drawXray(); }
+      clearFlows();
+      buildFlows();
+      applyLook();
+    },
+    /** the parts listed now: those of the toolstring not chosen are left out */
+    listed() { return [...parts.keys()].filter((id) => !hidden.has(id)); },
     /** screen position (0..1) of a part, for the label of the selection */
     screenOf(id) {
       const p = parts.get(id);

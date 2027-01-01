@@ -1,0 +1,50 @@
+{
+ "schema": "use.equipment/1",
+ "class": "C (illustrative)",
+ "model": "Coiled tubing downhole assembly: connector, check valves, disconnect, circulating sub, nozzle or motor and mill",
+ "file": "ct_bha.glb",
+ "units": "m",
+ "bounds": [[-0.044, -2.3, -0.043], [0.044, 0.5, 0.044]],
+ "places": [
+  {"offset": null, "replaces": [], "at": [0.0, -0.9, 0.0]}
+ ],
+ "moves": {
+  "well_tubing": {"kind": "slide", "axis": [1.0, 0.0, 0.0], "range": [0.0, 0.0], "rest": 0.0, "nodes": ["move_well_tubing__Steel_Mill"]},
+  "coiled_tubing": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 0.4], "rest": 0.0, "nodes": ["move_coiled_tubing__Steel_Oiled"]},
+  "ct_connector": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 0.25], "rest": 0.0, "nodes": ["move_ct_connector__Chrome", "move_ct_connector__Paint_Dark", "move_ct_connector__Steel_Bare"]},
+  "check_valves": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 0.05], "rest": 0.0, "nodes": ["move_check_valves__Brass", "move_check_valves__Paint_Grey", "move_check_valves__Steel_Bare"]},
+  "hydraulic_disconnect": {"kind": "slide", "axis": [0.0, -1.0, 0.0], "range": [0.0, 0.15], "rest": 0.0, "nodes": ["move_hydraulic_disconnect__Brass", "move_hydraulic_disconnect__Chrome", "move_hydraulic_disconnect__Steel_Bare"]},
+  "circulating_sub": {"kind": "slide", "axis": [0.0, -1.0, 0.0], "range": [0.0, 0.3], "rest": 0.0, "nodes": ["move_circulating_sub__Chrome", "move_circulating_sub__Paint_Dark", "move_circulating_sub__Paint_Grey"]},
+  "jetting_nozzle": {"kind": "slide", "axis": [0.0, -1.0, 0.0], "range": [0.0, 0.5], "rest": 0.0, "nodes": ["move_jetting_nozzle__Paint_Dark", "move_jetting_nozzle__Steel_Bare"]},
+  "motor_power_section": {"kind": "slide", "axis": [0.0, -1.0, 0.0], "range": [0.0, 0.5], "rest": 0.0, "nodes": ["move_motor_power_section__Paint_Grey", "move_motor_power_section__Rubber_Seal"]},
+  "motor_rotor": {"kind": "slide", "axis": [0.0, -1.0, 0.0], "range": [0.0, 0.5], "rest": 0.0, "nodes": ["move_motor_rotor__Chrome"]},
+  "motor_bearing_section": {"kind": "slide", "axis": [0.0, -1.0, 0.0], "range": [0.0, 0.7], "rest": 0.0, "nodes": ["move_motor_bearing_section__Steel_Bare"]},
+  "mill": {"kind": "slide", "axis": [0.0, -1.0, 0.0], "range": [0.0, 0.9], "rest": 0.0, "nodes": ["move_mill__Carbide", "move_mill__Steel_Bare"]}
+ },
+ "groups": {},
+ "anchors": {},
+ "view": {
+  "az": 0.3,
+  "el": 0.15,
+  "dist": 3.0,
+  "target": [0.0, -1.0, 0.0]
+ },
+ "assembly": "ct_bha",
+ "note": "lengths compressed, not to scale; illustrative (Class C)",
+ "variants": {
+  "jet": ["jetting_nozzle"],
+  "mill": ["motor_power_section", "motor_rotor", "motor_bearing_section", "mill"]
+ },
+ "turn": {
+  "mill": {"axis": [0, 1, 0], "rate": 3.0},
+  "motor_rotor": {"axis": [0, 1, 0], "rate": 3.0}
+ },
+ "flow": {
+  "pumped": [[0.0, 0.45, 0.0], [0.0, -0.9, 0.0], [0.0, -1.12, 0.0], [0.02, -1.16, 0.0]],
+  "returns": [[0.03, -1.22, 0.0], [0.033, -1.0, 0.0], [0.033, 0.45, 0.0]]
+ },
+ "variantFlow": {
+  "mill": {"pumped": [[0.0, 0.45, 0.0], [0.0, -0.95, 0.0], [0.017, -1.05, 0.0], [0.017, -1.65, 0.0], [0.0, -1.75, 0.0], [0.0, -2.1, 0.0]], "returns": [[0.034, -2.12, 0.0], [0.034, -1.0, 0.0], [0.034, 0.45, 0.0]]}
+ },
+ "follow": {"motor_rotor": "motor_power_section"}
+}

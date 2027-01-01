@@ -43,10 +43,10 @@ export const HOTSPOT_SCHEMA = 'use.hotspots/2';
 export const CONTENT_CLASS = 'C';
 
 // Names by key, always in the selected language.
-export const SYSTEMS = bindText({}, 'catalogue.systems', ['mud', 'hoist', 'pipe', 'control', 'wellcontrol', 'power', 'well', 'supply', 'service', 'camp', 'production']);
+export const SYSTEMS = bindText({}, 'catalogue.systems', ['mud', 'hoist', 'pipe', 'control', 'wellcontrol', 'power', 'well', 'supply', 'service', 'camp', 'production', 'intervention']);
 
 // Parts of the site, for the search list, the map and the hints of the find game.
-const AREA_IDS = ['rig', 'mud', 'wellcontrol', 'pipe', 'power', 'yard', 'camp', 'field', 'underground', 'production'];
+const AREA_IDS = ['rig', 'mud', 'wellcontrol', 'pipe', 'power', 'yard', 'camp', 'field', 'underground', 'production', 'intervention'];
 export const AREAS = bindText({}, 'catalogue.areas', AREA_IDS);
 
 // One whole sentence per area: "where to look".
@@ -290,6 +290,30 @@ export const HOTSPOTS = [
     id: 'hs-prod-manifold', system: 'production', area: 'production', priority: 2, registerCandidate: null,
     anchor: [-100.0, 2.2, 8.0], bounds: [[-101.6, 0, 0.0], [-98.4, 1.5, 15.6]],
     connects: [{ to: 'hs-prod-srp' }, { to: 'hs-prod-esp' }, { to: 'hs-prod-jet' }],
+  },
+  // ------------------------------------------------------------------- well intervention (1j)
+  // positions: tools/blender/build_intervention.py and src/scene/interventionLayout.js. The units move with the job
+  // chosen on the card of the service pad (jobs); src/scene/intervention.js then gives their anchors and bounds, and
+  // these are the ones of the job shown first (DEFAULT_SCENARIO). inspect: the assemblies of the inspection view.
+  {
+    id: 'hs-int-area', system: 'intervention', area: 'intervention', priority: 2, registerCandidate: null, jobs: true,
+    anchor: [-123.2, 4.6, 61.0], bounds: [[-126.4, 0, 48.6], [-119.2, 3.0, 73.6]], // the storage side of the pad: racks, container, stands
+    connects: [{ to: 'hs-int-sl' }, { to: 'hs-int-ct' }],
+  },
+  {
+    id: 'hs-int-sl', system: 'intervention', area: 'intervention', priority: 2, registerCandidate: null, inspect: ['sl_unit', 'sl_pce', 'sl_tools'], unit: 'sl',
+    anchor: [-136.6, 5.0, 51.5], bounds: [[-141.2, 0, 49.9], [-132.3, 3.8, 53.1]],
+    connects: [{ to: 'hs-int-area' }, { to: 'hs-prod-esp' }, { to: 'hs-prod-jet' }],
+  },
+  {
+    id: 'hs-int-ct', system: 'intervention', area: 'intervention', priority: 2, registerCandidate: null, inspect: ['ct_unit', 'ct_injector', 'ct_pce', 'ct_bha'], unit: 'ct',
+    anchor: [-119.4, 12.7, 25.2], bounds: [[-133.0, 0, 23.2], [-105.8, 11.6, 27.2]],
+    connects: [{ to: 'hs-int-pump' }, { to: 'hs-prod-jet' }, { to: 'hs-int-area' }],
+  },
+  {
+    id: 'hs-int-pump', system: 'intervention', area: 'intervention', priority: 3, registerCandidate: null, unit: 'pump',
+    anchor: [-112.0, 5.1, 16.1], bounds: [[-117.7, 0, 9.3], [-106.2, 3.9, 22.9]],
+    connects: [{ to: 'hs-int-ct' }],
   },
 ];
 
