@@ -44,6 +44,7 @@ export function createRealism({ tierName }) {
   const figure = patchPerson(FABRIC);
   const fail = (e) => { info.errors.push(String((e && e.message) || e)); };
   const fine = tierName !== 'minimal';
+  let far = null; // machines of the platform model that Blender has built again, standing where the old ones stood
   let steel = null, read = null; // the pipework and fittings that Blender has put on the platform
   const lighting = createLighting(); // the lamps of the pump bay, and what metal mirrors
   let stage = null, baked = null; // the light that Blender has worked out for the platform model
@@ -91,6 +92,25 @@ export function createRealism({ tierName }) {
   }
 
   /** The new parts wear the materials of the platform: the same lamps, night and marks fall on them. */
+  /** Parts of the platform model built again: the old ones are taken out of the model as it is read (before the game joins its far parts). */
+  const OLD_FAR = /^far_fire_pump__/;
+  async function addFar(platform) {
+    const own = new Map();
+    platform.traverse((o) => { if (o.isMesh && !own.has(o.material.name)) own.set(o.material.name, o.material); });
+    if (!own.has('Site_VC')) throw new Error('the platform has no painted steel');
+    const parts = (await read('realism/far_kit.glb', far)).scene;
+    parts.name = 'realism_far';
+    let count = 0;
+    parts.traverse((o) => {
+      if (!o.isMesh) return;
+      o.material = own.get(o.material.name) || own.get('Site_VC');
+      o.castShadow = o.receiveShadow = true;
+      count += 1;
+    });
+    platform.add(parts);
+    info.far = count;
+  }
+
   async function addSteel(platform) {
     const own = new Map();
     platform.traverse((o) => { if (o.isMesh && !own.has(o.material.name)) own.set(o.material.name, o.material); });
@@ -136,6 +156,8 @@ export function createRealism({ tierName }) {
       if (tierName === 'low') return; // the far view of this tier has no triangles to spare for more
       const file = made[tierName === 'high' ? './out/structure.glb' : './out/structure_mobile.glb'];
       if (file) await bytes(file).then((b) => { steel = b; }, fail);
+      const farFile = made[tierName === 'high' ? './out/far_kit.glb' : './out/far_kit_mobile.glb'];
+      if (farFile && !/[?&]far=0\b/.test(globalThis.location ? location.search : '')) await bytes(farFile).then((b) => { far = b; }, fail);
     },
     /**
      * The stage of the simulator has set its sky; at night it is made lighter here. sky: uniforms of the dome,
@@ -166,7 +188,18 @@ export function createRealism({ tierName }) {
     files(files) {
       read = files.model;
       raw = files.bytes;
-      return { ...files, model: (name, buf = null) => { if (!models.has(name)) return files.model(name, buf); info.swapped.push(name); return files.model(name, models.get(name)); } };
+      const model = async (name, buf = null) => {
+        if (models.has(name)) { info.swapped.push(name); buf = models.get(name); }
+        const loaded = await files.model(name, buf);
+        if (far && name === 'offshore/platform_main.glb') {
+          const gone = [];
+          loaded.scene.traverse((o) => { if (OLD_FAR.test(o.name)) gone.push(o); });
+          for (const o of gone) o.removeFromParent();
+          info.replaced = gone.length;
+        }
+        return loaded;
+      };
+      return { ...files, model };
     },
     /** The stage of the simulator: detailed machines that come later get the same surfaces, on copies of their materials. */
     shell: (shell) => (stage = shell) && ({
@@ -208,6 +241,7 @@ export function createRealism({ tierName }) {
         if (sky && tierName !== 'low') platform.add(createClouds(uniforms.uDetail, sky));
         if (tierName !== 'low' && !/[?&]air=0\b/.test(globalThis.location ? location.search : '')) { air = raw ? createAir(JSON.parse(new TextDecoder().decode(await raw('offshore/platform_layout.json')))) : null; if (air) { platform.add(air.mesh); info.air = air.count; } }
         if (steel && read) await addSteel(platform).catch(fail);
+        if (far && read) await addFar(platform).catch(fail);
         if (baked) meshes(platform, (o) => { const k = baked.atlas(o); if (k >= 0 && o.material.userData.fx && !HIDDEN.test(o.name)) bake(o, k); });
         meshes(platform, (o) => outside(o.material));
         meshes(rooms, (o) => { if (o.geometry.getAttribute('aInfo') && o.material.userData.fx !== undefined && /^(room|later)_/.test(o.name) && patch(o.material, info.rooms ? litRooms : patchInside, info.rooms ? lights.uniforms : {})) info.inside += 1; });
