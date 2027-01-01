@@ -74,6 +74,12 @@ jobs:
           python -I "$REALISM/blender/bake.py" public/assets3d "$REALISM/out" "$RUNNER_TEMP/master/light" 4096 64 > bake.log 2>&1 || { tail -n 60 bake.log; exit 1; }
           cp "$REALISM"/out/* "$RUNNER_TEMP/build/out/"
           cat "$REALISM/out/bake_report.json"
+      - name: Light of all other rooms worked out by Cycles, their bedding and curtains built again
+        run: |
+          npx vite-node "$REALISM/tools/rooms_export.mjs" "$RUNNER_TEMP/rooms"
+          python -I "$REALISM/blender/rooms.py" "$RUNNER_TEMP/rooms" "$REALISM/out" "$RUNNER_TEMP/master/rooms" 2048 64 > rooms.log 2>&1 || { tail -n 60 rooms.log; exit 1; }
+          cp "$REALISM"/out/rooms_* "$RUNNER_TEMP/build/out/"
+          cat "$REALISM/out/rooms_report.json"
       - name: Cabin 03 built again in full detail, its light worked out by Cycles
         run: |
           npx vite-node "$REALISM/tools/cabin_spec.mjs" "$RUNNER_TEMP/cabin.json"

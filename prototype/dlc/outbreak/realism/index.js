@@ -5,12 +5,13 @@ import * as THREE from 'three';
 import { loadBaked, patchBaked } from './baked.js';
 import { loadCabin } from './cabin.js';
 import { createLighting } from './lighting.js';
+import { loadRooms, patchRooms } from './rooms.js';
 import { createClouds } from './sky.js';
 import { equip, FABRIC, REACH } from './people.js';
 import { patchInside, patchOutside, patchPerson } from './surface.js';
 
 // made by the scripts in blender/, never committed
-const made = import.meta.glob('./out/*.{glb,webp}', { query: '?url', import: 'default', eager: true });
+const made = import.meta.glob(['./out/*.{glb,webp}', './out/rooms_*.bin'], { query: '?url', import: 'default', eager: true });
 /** File of the simulator -> the files that stand in for it: the machines in detail, and lighter ones for the weakest tier that shows them. */
 export const SWAP = {
   'offshore/platform_kit.glb': { full: './out/platform_kit.glb', light: './out/platform_kit_mobile.glb' },
@@ -25,6 +26,8 @@ const amount = (name) => (/Chrome|Stainless|Steel_Bare/.test(name) ? [0.15, 0.5]
 /** What a material is, for the shader: 0 painted steel, 1 bare or plated metal, 2 rubber and the like, 3 it has pictures of its own. */
 const kind = (name) => (/Chrome|Stainless|Steel_Bare/.test(name) ? 1 : /Rubber|Wood|Room_/.test(name) ? 2 : /Grating|Floor|Concrete/.test(name) ? 3 : 0);
 /** A clear night with a moon: there is a horizon, and the sea can be told from the sky. */
+/** The room material with the surfaces of the realism edition and the light from Blender. */
+function litRooms(shader) { patchRooms(shader); patchInside(shader); }
 const NIGHT = { zenith: [0.0026, 0.0042, 0.0082], haze: [0.013, 0.018, 0.026] };
 
 async function bytes(url) {
@@ -35,7 +38,7 @@ async function bytes(url) {
 
 export function createRealism({ tierName }) {
   const uniforms = { uDetail: { value: null }, uSteelN: { value: null }, uSteelA: { value: null } }, models = new Map(), done = new WeakSet(), copies = new Map();
-  const info = { swapped: [], structure: 0, outside: 0, inside: 0, people: 0, baked: 0, cabin: false, errors: [] };
+  const info = { swapped: [], structure: 0, outside: 0, inside: 0, people: 0, baked: 0, cabin: false, rooms: 0, errors: [] };
   const figure = patchPerson(FABRIC);
   const fail = (e) => { info.errors.push(String((e && e.message) || e)); };
   const fine = tierName !== 'minimal';
@@ -43,6 +46,7 @@ export function createRealism({ tierName }) {
   const lighting = createLighting(); // the lamps of the pump bay, and what metal mirrors
   let stage = null, baked = null; // the light that Blender has worked out for the platform model
   let cabin = null, lampPower = () => 1; // cabin 03, built again in full detail
+  let lights = null, roomPower = () => 1; // the light of the other rooms
 
   function patch(material, code, extra) {
     if (done.has(material)) return false;
@@ -118,6 +122,7 @@ export function createRealism({ tierName }) {
         baked = await loadBaked(made, tierName, bytes);
         if (baked) models.set('offshore/platform_main.glb', await bytes(made['./out/platform_main.glb']));
       } catch (e) { fail(e); baked = null; }
+      lights = await loadRooms(made, tierName, bytes).catch((e) => { fail(e); return null; });
       cabin = await loadCabin(made, tierName, bytes).catch((e) => { fail(e); return null; });
       for (const [name, { full, light }] of Object.entries(SWAP)) {
         const file = made[tierName === 'low' ? light : full];
@@ -175,11 +180,12 @@ export function createRealism({ tierName }) {
       },
     }),
     /** Every picture: the lamps follow the player, and once outside the surroundings are taken for the metal to mirror. */
-    frame(where) { if (cabin) cabin.uniforms.uLamp.value = lampPower(); try { lighting.frame(where); } catch (e) { fail(e); lighting.dispose(); } info.lamps = lighting.info; },
-    dispose() { lighting.dispose(); if (baked) baked.dispose(); if (cabin) cabin.dispose(); },
+    frame(where) { if (cabin) cabin.uniforms.uLamp.value = lampPower(); if (lights) lights.uniforms.uRoomsPower.value.set(roomPower(0), roomPower(1)); try { lighting.frame(where); } catch (e) { fail(e); lighting.dispose(); } info.lamps = lighting.info; },
+    dispose() { lighting.dispose(); if (baked) baked.dispose(); if (cabin) cabin.dispose(); if (lights) lights.dispose(); },
     /** After everything stands and before it is compiled. */
     async dress({ platform, rooms, sky = null, power = null }) {
-      if (power) lampPower = power;
+      if (power) { lampPower = () => power(1); roomPower = power; }
+      if (lights) await lights.mount(rooms).then((n) => { info.rooms = n; }, fail);
       if (cabin && read) await cabin.mount(rooms, read, tierName === 'high' ? 8 : 4).then((ok) => { info.cabin = ok; }, fail);
       if (!uniforms.uDetail.value || !uniforms.uSteelA.value) return;
       try {
@@ -191,7 +197,7 @@ export function createRealism({ tierName }) {
         if (steel && read) await addSteel(platform).catch(fail);
         if (baked) meshes(platform, (o) => { const k = baked.atlas(o); if (k >= 0 && o.material.userData.fx && !HIDDEN.test(o.name)) bake(o, k); });
         meshes(platform, (o) => outside(o.material));
-        meshes(rooms, (o) => { if (o.geometry.getAttribute('aInfo') && o.material.userData.fx !== undefined && /^(room|later)_/.test(o.name) && patch(o.material, patchInside, {})) info.inside += 1; });
+        meshes(rooms, (o) => { if (o.geometry.getAttribute('aInfo') && o.material.userData.fx !== undefined && /^(room|later)_/.test(o.name) && patch(o.material, info.rooms ? litRooms : patchInside, info.rooms ? lights.uniforms : {})) info.inside += 1; });
       } catch (e) { fail(e); }
     },
   };

@@ -15,7 +15,7 @@ export const chance = (n) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.545
 
 /** charts: false: nothing gets a place in the map of the light, everything takes the light of its place in the room. */
 export function createMesh({ charts: own = true } = {}) {
-  const pos = [], nor = [], col = [], uv = [], info = [], luv = [], index = [], charts = [], sway = [], glow = [];
+  const pos = [], nor = [], col = [], uv = [], info = [], luv = [], index = [], charts = [], sway = [], glow = [], marks = [];
   let space = 0, wind = 0, m = [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0], shade = 1, mirrored = false;
   /** Triangles; a mirrored part turns them round. */
   const tri = (...k) => { for (let i = 0; i < k.length; i += 3) index.push(k[i], k[i + (mirrored ? 2 : 1)], k[i + (mirrored ? 1 : 2)]); };
@@ -31,6 +31,8 @@ export function createMesh({ charts: own = true } = {}) {
   const tone = (c) => (Array.isArray(c) ? c : linear(c));
 
   const api = {
+    /** Notes which points fill() makes and from what, for an edition that builds the same thing in more detail. Changes nothing. */
+    mark(kind, data, fill) { const from = pos.length / 3; fill(api); marks.push({ kind, from, to: pos.length / 3, m: [...m], mirrored, ...data, ...(data.color !== undefined && { color: tone(data.color).map((c) => c * shade) }) }); return api; },
     /** Things made by fill(api) stand at x, y, z, turned by quarter turns: 0 front to +z, 1 +x, 2 -z, 3 -x; tilt: [around x, around z] in radians; mirror: left and right change places. */
     at(x, y, z, turn, fill, tilt = null, mirror = false) {
       const old = m, was = mirrored, a = (turn * Math.PI) / 2, c = Math.cos(a), s = Math.sin(a);
@@ -153,7 +155,7 @@ export function createMesh({ charts: own = true } = {}) {
     build() {
       const p = (k) => [pos[k * 3], pos[k * 3 + 1], pos[k * 3 + 2]], whole = []; // at the tip of a round body triangles have no area
       for (let i = 0; i < index.length; i += 3) { const a = p(index[i]); if (len(cross(sub(p(index[i + 1]), a), sub(p(index[i + 2]), a))) > 1e-9) whole.push(index[i], index[i + 1], index[i + 2]); }
-      return { pos: Float32Array.from(pos), nor: Float32Array.from(nor), col: Float32Array.from(col), uv: Float32Array.from(uv), info: Uint8Array.from(info), luv: Float32Array.from(luv), index: Uint32Array.from(whole), charts, glow, sway: sway.some(Boolean) ? Float32Array.from(sway) : null };
+      return { pos: Float32Array.from(pos), nor: Float32Array.from(nor), col: Float32Array.from(col), uv: Float32Array.from(uv), info: Uint8Array.from(info), luv: Float32Array.from(luv), index: Uint32Array.from(whole), charts, glow, marks, sway: sway.some(Boolean) ? Float32Array.from(sway) : null };
     },
     get triangles() { return index.length / 3; },
   };

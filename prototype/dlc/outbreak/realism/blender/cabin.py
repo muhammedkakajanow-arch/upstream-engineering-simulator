@@ -29,6 +29,7 @@ from mathutils import Matrix, Vector
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from glbq import quantize  # noqa: E402
+from cloth import apply_modifiers, cloth  # noqa: E402
 from packing import bake_two, unwrap_all  # noqa: E402
 from textures import make_materials  # noqa: E402
 
@@ -72,15 +73,6 @@ def link(name, verts, faces, mat, smooth=False, uvs=None):
     o['uv_done'] = uvs is not None
     OBJECTS.append(o)
     return o
-
-
-def apply_modifiers(o):
-    dg = bpy.context.evaluated_depsgraph_get()
-    me = bpy.data.meshes.new_from_object(o.evaluated_get(dg), depsgraph=dg)
-    old = o.data
-    o.modifiers.clear()
-    o.data = me
-    bpy.data.meshes.remove(old)
 
 
 def bevel(o, width, segments=1):
@@ -159,6 +151,14 @@ def tube(name, points, radius, mat, sides=14, bend=0.0):
     return o
 
 
+def thin(o, ratio):
+    m = o.modifiers.new('decimate', 'DECIMATE')
+    m.ratio = ratio
+    apply_modifiers(o)
+    for p in o.data.polygons:
+        p.use_smooth = True
+
+
 def grid(name, nu, nv, at, mat, uvsize, away=None):
     """A sheet: at(u, v) -> game point; UVs in metres over uvsize = (width, height). away: a game point that the
     lit side turns away from (Cycles stores the light of one side only)."""
@@ -191,34 +191,6 @@ def thicken(o, t, offset=0.0, sub=0):
     apply_modifiers(o)
     for p in o.data.polygons:
         p.use_smooth = True
-
-
-def cloth(o, colliders, frames=45, pin=None, pressure=0.0, stiff=8.0, bending=0.4):
-    """Lets Blender drop the sheet over the colliders and keeps the shape it comes to."""
-    for c in colliders:
-        if not any(m.type == 'COLLISION' for m in c.modifiers):
-            c.modifiers.new('collision', 'COLLISION')
-            c.collision.thickness_outer, c.collision.cloth_friction = 0.012, 18
-    m = o.modifiers.new('cloth', 'CLOTH')
-    s = m.settings
-    s.quality, s.mass, s.air_damping = 7, 0.35, 1.5
-    s.tension_stiffness = s.compression_stiffness = s.shear_stiffness = stiff
-    s.bending_stiffness = bending
-    if pressure:
-        s.use_pressure, s.uniform_pressure_force = True, pressure
-    if pin is not None:
-        group = o.vertex_groups.new(name='pin')
-        group.add(pin, 1.0, 'REPLACE')
-        s.vertex_group_mass = 'pin'
-    m.collision_settings.distance_min = 0.008
-    m.collision_settings.use_self_collision = True
-    m.collision_settings.self_distance_min = 0.006
-    m.point_cache.frame_start, m.point_cache.frame_end = 1, frames
-    scene = bpy.context.scene
-    for f in range(1, frames + 1):
-        scene.frame_set(f)
-    apply_modifiers(o)
-    scene.frame_set(1)
 
 
 def noise2(x, z, seed=0, scale=1.0):
@@ -293,7 +265,7 @@ def window():
     for a, b, c, d in ((-0.40, -0.40, 0.40, -0.35), (-0.40, 0.35, 0.40, 0.40), (-0.40, -0.35, -0.35, 0.35), (0.35, -0.35, 0.40, 0.35)):
         box('wframe', (X1 - 0.03, cy + b, cz + a), (X1 + 0.012, cy + d, cz + c), 'frame', r=0.008)
     box('mullion', (X1 - 0.012, cy - 0.35, cz - 0.014), (X1 + 0.02, cy + 0.35, cz + 0.014), 'frame', r=0.005)
-    box('sill', (X1 - 0.14, cy - 0.45, cz - 0.47), (X1 + 0.03, cy - 0.40, cz + 0.47), 'enamel', r=0.012)
+    box('sill', (X1 - 0.05, cy - 0.45, cz - 0.47), (X1 + 0.03, cy - 0.40, cz + 0.47), 'enamel', r=0.012)
     box('reveal', (X1 + 0.02, cy - 0.35, cz - 0.35), (X1 + 0.03, cy + 0.35, cz + 0.35), 'night', r=0)
     # rod, rings and two curtains in deep pleats, one drawn across a third of the glass
     rod_y = cy + 0.52
@@ -308,12 +280,12 @@ def window():
             x = X1 - 0.11 - deep * math.sin(u * folds * 2 * math.pi + 0.5 * noise2(u, drop, seed, 3)) - 0.008 * noise2(u * 3, drop * 2, seed + 4, 2)
             spread = 1 + 0.10 * drop * (u - 0.5)
             return (x, rod_y - 0.02 - 1.05 * drop, (z0 + z1) / 2 + (z - (z0 + z1) / 2) * spread)
-        o = grid('curtain', folds * 14, 30, at, 'curtain', (folds * 0.16, 1.05))
+        o = grid('curtain', folds * 9, 16, at, 'curtain', (folds * 0.16, 1.05))
         thicken(o, 0.004)
         for k in range(folds + 1):
             zz = z0 + (z1 - z0) * k / folds
             ring = [(X1 - 0.11 + 0.017 * math.cos(a), rod_y + 0.017 * math.sin(a), zz) for a in np.linspace(0, 2 * math.pi, 13)]
-            tube('ring', ring, 0.003, 'brass', sides=8)
+            tube('ring', ring, 0.003, 'brass', sides=4)
 
 
 # ------------------------------------------------------------------------------------------------ the bed
@@ -347,8 +319,8 @@ def bed():
         h = 0.085 * full * (1 - (hollow if side > 0 else 0)) + 0.005 * noise2(u, v, 7, 9) * full
         pinch = 1 - 0.07 * (1 - full)
         return (px + a * 0.2 * (1 - 0.06 * b * b), y + 0.515 + (h if side > 0 else -h * 0.35), pz + b * 0.33 * pinch * (1 - 0.05 * a * a))
-    grid('pillow_top', 36, 40, lambda u, v: pill(u, v, 1), 'cotton', (0.5, 0.7), away=(px, y + 0.515, pz))
-    grid('pillow_under', 36, 40, lambda u, v: pill(1 - u, v, -1), 'cotton', (0.5, 0.7), away=(px, y + 0.515, pz))
+    grid('pillow_top', 22, 24, lambda u, v: pill(u, v, 1), 'cotton', (0.5, 0.7), away=(px, y + 0.515, pz))
+    grid('pillow_under', 22, 24, lambda u, v: pill(1 - u, v, -1), 'cotton', (0.5, 0.7), away=(px, y + 0.515, pz))
     # the duvet: thrown back from the head end, hanging over the side that faces the room
     nu, nv = 78, 70
     bx0, bx1, bz0, bz1 = x0 + 0.075, x1 - 0.58, z0 - 0.30, z1 + 0.02
@@ -367,6 +339,7 @@ def bed():
     if low < y - 0.02 or wide > 1.7:
         raise RuntimeError('the duvet did not come to rest')
     thicken(sheet, 0.009, offset=1.0, sub=1)
+    thin(sheet, 0.14)  # the shape stays, the points the cloth needed to fall do not
     # reading lamp on the headboard
     box('lampbase', (x1 - 0.09, y + 1.02, z0 + 0.14), (x1 - 0.064, y + 1.09, z0 + 0.3), 'enamel', r=0.008)
     tube('lamparm', [(x1 - 0.08, y + 1.055, z0 + 0.22), (x1 - 0.17, y + 1.10, z0 + 0.22), (x1 - 0.21, y + 1.075, z0 + 0.22)], 0.008, 'steel', bend=0.04)
@@ -402,7 +375,7 @@ def wardrobe():
     for k, (zz, mat) in enumerate(((5.62, 'navy'), (5.74, 'orange'), (5.50, 'linen'))):
         hanger(26.38, Y0 + 1.66, zz, mat, seed=k + 3)
     for k, yy in enumerate((0, 0.06, 0.115)):
-        box('folded', (26.1, Y0 + 1.74 + yy, 5.05 + 0.01 * k), (26.6, Y0 + 1.79 + yy, 5.45 - 0.008 * k), 'linen' if k != 1 else 'navy', r=0.022, segments=4)
+        box('folded', (26.1, Y0 + 1.74 + yy, 5.05 + 0.01 * k), (26.6, Y0 + 1.79 + yy, 5.45 - 0.008 * k), 'linen' if k != 1 else 'navy', r=0.022, segments=2)
 
 
 def hanger(x, y, z, mat, seed=1, long=0.72, across='x'):
@@ -419,13 +392,13 @@ def hanger(x, y, z, mat, seed=1, long=0.72, across='x'):
         top = -0.085 - 0.06 * abs(2 * u - 1) ** 1.6
         return put(a, top - long * v - 0.008 * noise2(u, 0.0, seed, 5) * v, side * (0.022 * (1 - abs(2 * u - 1) ** 6) * (1 - 0.6 * v) + 0.003) + fold)
     for side in (1, -1):
-        grid('shirt', 22, 26, lambda u, v, side=side: shirt(u if side > 0 else 1 - u, v, side), mat, (0.45, long), away=put(0, -0.45, 0))
+        grid('shirt', 12, 14, lambda u, v, side=side: shirt(u if side > 0 else 1 - u, v, side), mat, (0.45, long), away=put(0, -0.45, 0))
     for s in (-1, 1):  # sleeves hang along the sides
         def sleeve(u, v, s=s):
             a = u * 2 * math.pi
             r = 0.04 - 0.012 * v
             return put(s * (0.19 + 0.045 * v) + r * math.cos(a) * 0.7, -0.14 - 0.56 * v + r * math.sin(a) * 0.25 * (1 - v), r * math.sin(a) * 0.55 + 0.006 * noise2(u, v, seed + s, 6))
-        grid('sleeve', 14, 18, sleeve, mat, (0.25, 0.56), away=put(s * 0.212, -0.42, 0))
+        grid('sleeve', 8, 10, sleeve, mat, (0.25, 0.56), away=put(s * 0.212, -0.42, 0))
 
 
 def shelf():
@@ -446,7 +419,7 @@ def shelf():
                 if h + t > 0.36:
                     break
                 dx, dz = 0.02 * RNG.random(), 0.02 * (RNG.random() - 0.5)
-                box('linen', (x0 + 0.08 + dx, Y0 + yy + h, z + dz), (x1 - 0.07 - dx, Y0 + yy + h + t, z + wide + dz), ('linen', 'sheet', 'navy', 'linen')[int(4 * RNG.random())], r=0.02, segments=4)
+                box('linen', (x0 + 0.08 + dx, Y0 + yy + h, z + dz), (x1 - 0.07 - dx, Y0 + yy + h + t, z + wide + dz), ('linen', 'sheet', 'navy', 'linen')[int(4 * RNG.random())], r=0.02, segments=2)
                 h += t * 0.96
             z += wide + 0.06
     # on top: a pile of books and a red mug
@@ -471,7 +444,7 @@ def book(at, w, d, t, turn, mat):
 
 
 def mug(at, mat):
-    lathe('mug', at, [(0.0, 0.004), (0.034, 0.0), (0.04, 0.006), (0.042, 0.092), (0.039, 0.096), (0.036, 0.092), (0.034, 0.016), (0.0, 0.014)], mat, sides=36)
+    lathe('mug', at, [(0.0, 0.004), (0.034, 0.0), (0.04, 0.006), (0.042, 0.092), (0.039, 0.096), (0.036, 0.092), (0.034, 0.016), (0.0, 0.014)], mat, sides=20)
     x, y, z = at
     tube('handle', [(x + 0.04, y + 0.078, z), (x + 0.066, y + 0.072, z), (x + 0.068, y + 0.045, z), (x + 0.056, y + 0.026, z), (x + 0.04, y + 0.024, z)], 0.0065, mat, sides=10, bend=0.012)
 
@@ -494,7 +467,7 @@ def seats():
         slump = 0.9 if math.cos(a) > 0 else 1.0
         wr = 1 + 0.05 * noise2(u * 6, v * 4, 3, 2)
         return (23.75 + (v - 0.5) * 0.62, Y0 + 0.59 - 0.14 * k * math.cos(a) * slump * wr, 5.72 + 0.15 * k * math.sin(a) * wr)
-    grid('duffel', 40, 28, duffel, 'rust', (0.9, 0.62), away=(23.75, Y0 + 0.59, 5.72))
+    grid('duffel', 24, 18, duffel, 'rust', (0.9, 0.62), away=(23.75, Y0 + 0.59, 5.72))
     tube('strap', [(23.6, Y0 + 0.70, 5.72 - 0.06), (23.65, Y0 + 0.80, 5.69), (23.85, Y0 + 0.80, 5.69), (23.9, Y0 + 0.70, 5.66)], 0.011, 'webbing', bend=0.05)
     tube('zip', [(23.47, Y0 + 0.70, 5.72), (24.03, Y0 + 0.70, 5.72)], 0.006, 'webbing', sides=8)
     # towel over a short rail on the wall
@@ -508,7 +481,7 @@ def seats():
         if s < over:
             return (x, Y0 + 1.57 - (over - s), Z1 - 0.032 + 0.3 * fold)
         return (x, Y0 + 1.57 - (s - over), Z1 - 0.075 - fold)
-    o = grid('towel', 30, 46, towel, 'rust', (0.36, 0.76))
+    o = grid('towel', 14, 20, towel, 'rust', (0.36, 0.76))
     thicken(o, 0.008)
 
 
@@ -530,13 +503,13 @@ def wet_unit():
 def floor_things():
     # the rug between door and bed
     box('rug', (23.15, Y0, 2.3), (24.85, Y0 + 0.012, 3.5), 'rug_edge', r=0.005)
-    o = grid('rugfield', 60, 44, lambda u, v: (23.24 + 1.52 * u, Y0 + 0.0135 + 0.001 * noise2(u, v, 2, 22), 2.39 + 1.02 * v), 'rug', (1.52, 1.02), away=(24.0, Y0 - 3.0, 2.9))
+    o = grid('rugfield', 14, 10, lambda u, v: (23.24 + 1.52 * u, Y0 + 0.0135 + 0.001 * noise2(u, v, 2, 22), 2.39 + 1.02 * v), 'rug', (1.52, 1.02), away=(24.0, Y0 - 3.0, 2.9))
     del o
     for x, z, turn, mat in ((25.0, 1.9, 0.12, 'leather'), (24.98, 2.04, -0.08, 'leather'), (23.62, 5.7, 3.14 + 0.1, 'boot'), (23.82, 5.7, 3.14 - 0.15, 'boot'), (24.14, 5.71, 3.3, 'boot')):
         shoe((x, Y0, z), turn, mat, high=mat == 'boot')
     crate((26.55, Y0, 1.5))
     # the laptop on the bed cover
-    at = (25.38, Y0 + 0.585, 2.66)
+    at = (25.38, Y0 + 0.562, 2.66)
     before = len(OBJECTS)
     box('lapbase', (at[0] - 0.12, at[1], at[2] - 0.17), (at[0] + 0.12, at[1] + 0.018, at[2] + 0.17), 'graphite', r=0.006)
     box('keys', (at[0] - 0.08, at[1] + 0.018, at[2] - 0.15), (at[0] + 0.04, at[1] + 0.02, at[2] + 0.15), 'webbing', r=0)
@@ -562,7 +535,7 @@ def shoe(at, turn, mat, high=False):
         tall = (0.085 if not high else 0.10) - 0.045 * max(0.0, t - 0.45)
         end = max(0.0, 1 - (2 * t - 1) ** 8) ** 0.35
         return (x + half * math.cos(a) * end, y + 0.02 + tall * 0.5 + tall * 0.5 * math.sin(a) * end, z - 0.135 + 0.27 * t)
-    grid('shoe', 26, 24, upper, mat, (0.3, 0.27), away=(x, y + 0.05, z))
+    grid('shoe', 14, 14, upper, mat, (0.3, 0.27), away=(x, y + 0.05, z))
     box('sole', (x - 0.055, y, z - 0.14), (x + 0.055, y + 0.028, z + 0.14), 'rubber', r=0.012, segments=3)
     if high:
         lathe('shaft', (x, y + 0.08, z - 0.07), [(0.052, 0.0), (0.055, 0.08), (0.058, 0.13), (0.052, 0.135), (0.048, 0.08)], mat, sides=24)
@@ -578,7 +551,7 @@ def crate(at):
             box('crate', (x + a[0], y + yy, z + a[1]), (x + b[0], y + yy + 0.065, z + b[1]), 'plastic', r=0.005)
     for ix in (-0.08, 0.08):
         for iz in (-0.15, 0.0, 0.15):
-            lathe('bottle', (x + ix, y + 0.01, z + iz), [(0.0, 0.0), (0.036, 0.0), (0.038, 0.02), (0.038, 0.2), (0.03, 0.235), (0.014, 0.255), (0.013, 0.285), (0.016, 0.29), (0.016, 0.3), (0.0, 0.302)], 'bottle', sides=24)
+            lathe('bottle', (x + ix, y + 0.01, z + iz), [(0.0, 0.0), (0.036, 0.0), (0.038, 0.02), (0.038, 0.2), (0.03, 0.235), (0.014, 0.255), (0.013, 0.285), (0.016, 0.29), (0.016, 0.3), (0.0, 0.302)], 'bottle', sides=14)
 
 
 def fittings():
@@ -729,6 +702,10 @@ for o in [o for o in bpy.data.objects if o != cabin]:
 for m in cabin.data.materials:  # the light pictures of the bake are not a part of the model
     for n in [n for n in m.node_tree.nodes if n.name == 'bake target']:
         m.node_tree.nodes.remove(n)
+for i in bpy.data.images:  # half the size is enough on a phone; the master keeps the full pictures
+    if i.size[0] > 512 and i.users:
+        i.scale(512, 512)
+        i.pack()
 cabin.select_set(True)
 bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, 'cabin.glb'), export_format='GLB', use_selection=True, export_image_format='WEBP',
                           export_image_quality=82, export_apply=True, export_vertex_color='NONE', export_extras=True, export_yup=True)

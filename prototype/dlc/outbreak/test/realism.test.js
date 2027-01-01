@@ -12,6 +12,9 @@ import { patchInside, patchOutside, patchPerson } from '../realism/surface.js';
 import { patchBaked } from '../realism/baked.js';
 import { patchCabin } from '../realism/cabin.js';
 import { cabinSpec } from '../realism/tools/cabin_spec.mjs';
+import { fits, patchRooms, unfold } from '../realism/rooms.js';
+import { exportLevel } from '../realism/tools/rooms_export.mjs';
+import { createMesh } from '../place/mesh.js';
 
 const standard = () => ({ vertexShader: THREE.ShaderLib.standard.vertexShader, fragmentShader: THREE.ShaderLib.standard.fragmentShader, uniforms: {} });
 const read = (f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
@@ -44,6 +47,36 @@ describe('realism edition', () => {
     const spec = cabinSpec();
     expect(spec.openings.map((o) => o.side).sort()).toEqual(['x-', 'z-']);
     expect([spec.y, spec.height]).toEqual([7, 2.5]);
+  });
+  it('lights the rooms from Blender only where a point has a place, and keeps the light of open doors', () => {
+    const shader = standard();
+    patchRoom(shader, { rooms: 2, fine: true, trails: 1, lights: THREE.ShaderChunk.lights_fragment_begin });
+    patchRooms(shader);
+    expect(shader.vertexShader).toContain('vLit = aLit;');
+    expect(shader.fragmentShader).toContain('if (vLit.x + vLit.y > 0.0)');
+  });
+  it('notes the bedding and curtains of the rooms without changing what the game builds', () => {
+    const plain = createMesh({ charts: false }), noted = createMesh({ charts: false });
+    plain.box([0, 0, 0], [1, 1, 1], 0x808080, 'cloth');
+    noted.mark('cushion', { color: 0x808080 }, (m) => m.box([0, 0, 0], [1, 1, 1], 0x808080, 'cloth'));
+    const [a, b] = [plain.build(), noted.build()];
+    expect(b.pos).toEqual(a.pos);
+    expect(b.index).toEqual(a.index);
+    expect(b.marks).toMatchObject([{ kind: 'cushion', from: 0, to: a.pos.length / 3 }]);
+    const kinds = new Set(exportLevel('incident').rooms.flatMap((r) => r.marks.map((k) => k.kind)));
+    expect([...kinds].sort()).toEqual(['curtain', 'cushion', 'duvet']);
+  });
+  it('puts new points behind the room\'s own and keeps its faces in order', () => {
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.BufferAttribute(Float32Array.from([0, 0, 0, 1, 0, 0, 0, 1, 0]), 3));
+    geometry.setAttribute('aMap', new THREE.BufferAttribute(Uint16Array.from([1, 1, 2, 2, 3, 3]), 2, true));
+    geometry.setIndex(new THREE.BufferAttribute(Uint16Array.from([0, 1, 2]), 1));
+    const room = { points: 3, triangles: 1, sum: 2, added: 1, more: { pos: Float32Array.from([5, 5, 5]) }, src: Uint16Array.from([3]), uv: new Uint16Array(10), index: Uint16Array.from([0, 0, 0, 0, 1, 4]) };
+    expect(fits(geometry, room)).toBe(true);
+    unfold(geometry, room);
+    expect(Array.from(geometry.attributes.position.array.slice(9))).toEqual([5, 5, 5, 5, 5, 5]);
+    expect(Array.from(geometry.attributes.aMap.array.slice(6))).toEqual([65535, 65535, 65535, 65535]);
+    expect(Array.from(geometry.index.array)).toEqual([0, 0, 0, 0, 1, 4]);
   });
   it('adds corners and trim to the rooms, after their own surfaces and before roughness is taken', () => {
     const shader = standard();

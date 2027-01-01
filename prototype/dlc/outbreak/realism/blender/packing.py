@@ -18,7 +18,7 @@ def uvs(o):
     return uv.reshape(-1, 2)
 
 
-def pack(objs, size_px):
+def pack(objs, size_px, gap=4.0):
     """Shelf packing of all islands of all objects into the unit square, one scale for all, a margin of some pixels."""
     islands = []  # (object, loop index array, uv min, size)
     meshes = []
@@ -38,7 +38,7 @@ def pack(objs, size_px):
     area = sum(float(i[3][0] * i[3][1]) for i in islands)
     side = math.sqrt(area / 0.72)
     for _ in range(200):
-        margin = side * 4.0 / size_px
+        margin = side * gap / size_px
         x = y = row = 0.0
         place = []
         for k in sorted(range(len(islands)), key=lambda k: (-min(islands[k][3]), -max(islands[k][3]))):

@@ -68,7 +68,7 @@ export function createWorld(shell, { files, tracker, pack, episode, stories = [e
       here();
       platform.group.traverse((o) => { if (o.isMesh && /^rooms__/.test(o.name)) o.castShadow = false; if (o.name === 'crew') o.visible = false; }); // the game has people of its own
       makeLadders();
-      if (realism) await realism.dress({ platform: platform.group, rooms: place.group, sky: sky.uniforms, power: () => place.now(1) });
+      if (realism) await realism.dress({ platform: platform.group, rooms: place.group, sky: sky.uniforms, power: (k = 1) => place.now(k) });
       shell.refreshTime();
       await shell.compile(root);
       here();
