@@ -1,0 +1,61 @@
+{
+ "schema": "use.equipment/1",
+ "class": "C (illustrative)",
+ "model": "Electric submersible pump completion of well P-2",
+ "file": "esp_completion.glb",
+ "units": "m",
+ "bounds": [[-0.416, -7.6, -0.534], [0.416, 1.9, 0.44]],
+ "places": [
+  {"offset": null, "replaces": [], "at": [0.0, -2.85, -0.05]}
+ ],
+ "moves": {
+  "wellhead": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 0.5], "rest": 0.0, "nodes": ["move_wellhead__Chrome", "move_wellhead__Interior", "move_wellhead__Paint_Grey", "move_wellhead__Paint_Yellow", "move_wellhead__Rubber", "move_wellhead__Steel_Bare", "move_wellhead__Steel_Mill"]},
+  "esp_tubing_gauge": {"kind": "needle", "axis": [1.0, 0.0, 0.0], "range": [0.0, -4.7124], "rest": 0.0, "nodes": ["move_esp_tubing_gauge__Paint_Red"]},
+  "casing": {"kind": "slide", "axis": [1.0, 0.0, 0.0], "range": [0.0, 0.5], "rest": 0.0, "nodes": ["move_casing__Paint_Dark", "move_casing__Steel_Mill"]},
+  "tubing": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 0.25], "rest": 0.0, "nodes": ["move_tubing__Steel_Mill"]},
+  "check_valve": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 0.22], "rest": 0.0, "nodes": ["move_check_valve__Paint_Grey", "move_check_valve__Steel_Stainless"]},
+  "drain_valve": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 0.2], "rest": 0.0, "nodes": ["move_drain_valve__Brass", "move_drain_valve__Paint_Grey"]},
+  "discharge_head": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 0.18], "rest": 0.0, "nodes": ["move_discharge_head__Paint_Grey"]},
+  "pump_housing": {"kind": "slide", "axis": [1.0, 0.0, 0.0], "range": [0.0, 0.28], "rest": 0.0, "nodes": ["move_pump_housing__Paint_Blue"]},
+  "pump_shaft": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 0.05], "rest": 0.0, "nodes": ["move_pump_shaft__Steel_Stainless"]},
+  "diffusers": {"kind": "slide", "axis": [0.0, 0.0, 1.0], "range": [0.0, 0.18], "rest": 0.0, "nodes": ["move_diffusers__Paint_Grey"]},
+  "impellers": {"kind": "spin", "axis": [0.0, 1.0, 0.0], "range": null, "rest": 0.0, "nodes": ["move_impellers__Brass", "move_impellers__Paint_Grey"]},
+  "stage_diffuser": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 0.0], "rest": 0.0, "nodes": ["move_stage_diffuser__Paint_Grey"]},
+  "stage_impeller": {"kind": "spin", "axis": [0.0, 1.0, 0.0], "range": null, "rest": 0.0, "nodes": ["move_stage_impeller__Brass", "move_stage_impeller__Paint_Grey", "move_stage_impeller__Steel_Stainless"]},
+  "gas_separator": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, -0.12], "rest": 0.0, "nodes": ["move_gas_separator__Paint_Dark", "move_gas_separator__Paint_Grey", "move_gas_separator__Steel_Bare", "move_gas_separator__Steel_Stainless"]},
+  "intake": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, -0.2], "rest": 0.0, "nodes": ["move_intake__Paint_Dark", "move_intake__Paint_Grey", "move_intake__Steel_Stainless"]},
+  "protector": {"kind": "slide", "axis": [1.0, 0.0, 0.0], "range": [0.0, -0.25], "rest": 0.0, "nodes": ["move_protector__Paint_Blue"]},
+  "seal_bags": {"kind": "slide", "axis": [0.0, 0.0, 1.0], "range": [0.0, -0.18], "rest": 0.0, "nodes": ["move_seal_bags__Rubber"]},
+  "mechanical_seals": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, -0.1], "rest": 0.0, "nodes": ["move_mechanical_seals__Epoxy", "move_mechanical_seals__Steel_Stainless"]},
+  "thrust_bearing": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, -0.1], "rest": 0.0, "nodes": ["move_thrust_bearing__Brass", "move_thrust_bearing__Steel_Bare"]},
+  "seal_shaft": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, -0.15], "rest": 0.0, "nodes": ["move_seal_shaft__Steel_Stainless"]},
+  "shaft_couplings": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, -0.15], "rest": 0.0, "nodes": ["move_shaft_couplings__Steel_Bare"]},
+  "motor_housing": {"kind": "slide", "axis": [1.0, 0.0, 0.0], "range": [0.0, -0.4], "rest": 0.0, "nodes": ["move_motor_housing__Paint_Blue"]},
+  "pothead": {"kind": "slide", "axis": [0.0, 0.0, 1.0], "range": [0.0, 0.2], "rest": 0.0, "nodes": ["move_pothead__Paint_Grey"]},
+  "stator": {"kind": "slide", "axis": [0.0, 0.0, 1.0], "range": [0.0, -0.3], "rest": 0.0, "nodes": ["move_stator__Copper"]},
+  "rotor": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, -0.3], "rest": 0.0, "nodes": ["move_rotor__Brass", "move_rotor__Steel_Bare"]},
+  "motor_shaft": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, -0.32], "rest": 0.0, "nodes": ["move_motor_shaft__Steel_Stainless"]},
+  "sensor": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, -0.5], "rest": 0.0, "nodes": ["move_sensor__Steel_Stainless"]},
+  "power_cable": {"kind": "slide", "axis": [0.0, 0.0, 1.0], "range": [0.0, 0.35], "rest": 0.0, "nodes": ["move_power_cable__Rubber"]},
+  "cable_clamps": {"kind": "slide", "axis": [0.0, 0.0, 1.0], "range": [0.0, 0.42], "rest": 0.0, "nodes": ["move_cable_clamps__Steel_Bare"]},
+  "cable_guards": {"kind": "slide", "axis": [0.0, 0.0, 1.0], "range": [0.0, 0.5], "rest": 0.0, "nodes": ["move_cable_guards__Steel_Bare"]}
+ },
+ "groups": {},
+ "anchors": {
+  "esp_tubing_gauge": [0.0, 1.91, 0.0]
+ },
+ "view": {
+  "az": 0.3,
+  "el": 0.15,
+  "dist": 4.2,
+  "target": [0.0, -3.5, 0.0]
+ },
+ "assembly": "esp",
+ "note": "lengths compressed, not to scale; illustrative (Class C)",
+ "spin": ["impellers", "stage_impeller", "pump_shaft", "motor_shaft", "rotor", "seal_shaft", "gas_separator", "shaft_couplings"],
+ "solo": ["stage_diffuser", "stage_impeller"],
+ "flow": {
+  "produced": [[0.0, -7.2, 0.07], [0.0, -6.5, 0.068], [0.0, -4.2, 0.065], [0.0, -3.72, 0.06], [0.0, -3.72, 0.02], [0.0, -3.3, 0.03], [0.0, -1.6, 0.03], [0.0, -1.2, 0.0], [0.0, 1.4, 0.0], [0.5, 1.4, 0.0]],
+  "gas": [[0.0, -3.2, 0.03], [0.0, -3.17, 0.06], [0.0, -2.0, 0.07], [0.0, 0.2, 0.07]]
+ }
+}

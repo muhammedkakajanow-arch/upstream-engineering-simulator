@@ -6,6 +6,7 @@
 import { h, icon } from '../ui/dom.js';
 import { CLASS_NOTE } from '../learn/equipmentCatalogue.js';
 import { allPlaces, contentOf, levelOf, onLevel } from '../learn/content.js';
+import { createCompletion } from './completion.js';
 import { getEnvironment } from '../core/environments.js';
 import { ENVIRONMENT_ICON, environmentSwitch } from '../ui/environmentSwitch.js';
 import { openHotspot, closeHotspot, hotspotView, spokenTitle } from '../learn/hotspots.js';
@@ -108,6 +109,18 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
   const ambience = createAmbience();
   const doorHand = scene ? createDoorHand({ scene, ambience }) : null; // doors opened by hand
   const things = scene ? createLoadHand({ scene, ambience, say: (key) => toast(t('talk.msg.' + key)), taken: (d, waiting) => { if (waiting) meeting.seek(d); toast(t(waiting ? `talk.errand.${d.id}.who` : 'talk.msg.free')); }, given: (d, p) => meeting.given(d, p) }) : null; // what one lifts and carries
+  // 1i: the down-hole completion of a production well, examined on a stage of its own; back to its card afterwards
+  const completion = scene ? createCompletion({ scene, diag, onClose: () => { if (S.inspected) { const id = S.inspected; S.inspected = null; syncButtons(); openItem(id, { fly: false, speak: false }); } } }) : null;
+  function openCompletion(item) {
+    if (!completion || !item.inspect) return;
+    voice.stop();
+    closeHotspot(hotspots);
+    mark(null);
+    if (director.mode === 'walk') { director.leaveWalk(); afterWalk(); }
+    hideSheet();
+    S.inspected = item.id;
+    completion.open(item.inspect);
+  }
   const meeting = scene ? createMeeting({ scene, things, voice, sheet: { show: (...a) => show(...a), shown: () => S.view, close: () => closeSheet(), btn: (...a) => btn(...a), say: (text) => sayBtn(text), about: (id) => openCrew(id) } }) : null; // talking to the crew
   let training = null; // lessons on the machines (./training.js)
   let geology = null; // the ground below the rig (./geology.js)
@@ -212,7 +225,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
       h('div', { class: 'links' }, item.connects.map((c) => h('button', { type: 'button', class: 'link', onclick: () => openItem(c.to) }, icon('next'), h('span', {}, h('b', {}, byId.get(c.to).title), c.how)))),
       onTours(id),
       h('p', { class: 'note' }, CLASS_NOTE), h('p', { class: 'progress' }, ui('card.progress', { n: v.viewed, total: v.total })),
-    ], [training && getMode() === 'explore' && training.canOperate(id) ? btn(ui('card.train'), () => training.openMenu(training.moduleFor(id).id, id), 'main', 'gear') : null, btn(ui('card.show'), () => lookAt(item), training && training.canOperate(id) ? '' : 'main', 'target'), LIVE[id] && LIVE[id].pumps && getMode() === 'explore' ? btn(ui('card.inside'), () => openPump(), '', 'eye') : null, ROOMS[id] && getMode() === 'explore' ? btn(ui('card.enter'), () => goInside(id), '', 'walk') : null, listen, getMode() !== 'explore' || !content.rock[id] ? null : content.rock[id] === 'bit' ? btn(ui('card.rock'), () => geology.openDrill(), 'main', 'eye') : content.rock[id] === 'hole' ? btn(ui('card.hole'), () => geology.openHole(null, { zoom: 'whole' }), '', 'layers') : btn(ui('card.below'), () => geology.openBlock(content.rock[id]), '', 'eye'), canWalkTo(item) && !ROOMS[id] ? btn(ui('card.walk'), () => walkTo(item), '', 'walk') : null], () => openItem(id, { fly: false, speak: false }));
+    ], [training && getMode() === 'explore' && training.canOperate(id) ? btn(ui('card.train'), () => training.openMenu(training.moduleFor(id).id, id), 'main', 'gear') : null, item.inspect && completion && getMode() === 'explore' ? btn(t('production.inspect.open'), () => openCompletion(item), 'main', 'eye') : null, btn(ui('card.show'), () => lookAt(item), (training && training.canOperate(id)) || item.inspect ? '' : 'main', 'target'), LIVE[id] && LIVE[id].pumps && getMode() === 'explore' ? btn(ui('card.inside'), () => openPump(), '', 'eye') : null, ROOMS[id] && getMode() === 'explore' ? btn(ui('card.enter'), () => goInside(id), '', 'walk') : null, listen, getMode() !== 'explore' || !content.rock[id] ? null : content.rock[id] === 'bit' ? btn(ui('card.rock'), () => geology.openDrill(), 'main', 'eye') : content.rock[id] === 'hole' ? btn(ui('card.hole'), () => geology.openHole(null, { zoom: 'whole' }), '', 'layers') : btn(ui('card.below'), () => geology.openBlock(content.rock[id]), '', 'eye'), canWalkTo(item) && !ROOMS[id] ? btn(ui('card.walk'), () => walkTo(item), '', 'walk') : null], () => openItem(id, { fly: false, speak: false }));
     if (S.live.length) updateLive();
     mark(item);
     layer.sync();
@@ -780,7 +793,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
   window.addEventListener('keydown', (e) => {
     if (typing(e)) { if (e.key === 'Escape') e.target.blur(); return; }
     if (getMode() === 'home' || e.ctrlKey || e.metaKey || e.altKey) return;
-    if (e.key === 'Escape') { if (talk.open) talk.close(); else if (!sheet.hidden) closeSheet(); else if (S.game) stopGame(); else if (S.quiz) stopQuiz(); else if (director && director.mode === 'walk') setWalk(false); return; }
+    if (e.key === 'Escape') { if (completion && completion.active) completion.close(); else if (talk.open) talk.close(); else if (!sheet.hidden) closeSheet(); else if (S.game) stopGame(); else if (S.quiz) stopQuiz(); else if (director && director.mode === 'walk') setWalk(false); return; }
     if (getMode() !== 'explore') return;
     if (KEY[e.code]) { keys.add(KEY[e.code]); e.preventDefault(); }
     if (e.key === 'Shift') keys.add('run');
@@ -1243,5 +1256,5 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
 
   for (const [id, name] of [['sheetClose', 'close'], ['xHome', 'menu'], ['xSearch', 'search'], ['xSettings', 'gear'], ['xMinus', 'minus'], ['xPlus', 'plus'], ['xAll', 'map'], ['xThird', 'person'], ['xNext', 'next'], ['xInspect', 'eye'], ['xHands', 'hand'], ['hotspotToggle', 'labels']]) setIcon(id, name);
   syncButtons();
-  return { talk, useEnvironment, tick: (dt) => training.tick(dt), loop: () => training.loop(), update, reset, redraw, layout, markerTap, openItem, openCrew, openPump, training, geology, speed, goInside, startTour, startGame, startQuiz, setWalk, run, enter, syncButtons, voice, ambience, state: S };
+  return { completion, talk, useEnvironment, tick: (dt) => training.tick(dt), loop: () => training.loop(), update, reset, redraw, layout, markerTap, openItem, openCrew, openPump, training, geology, speed, goInside, startTour, startGame, startQuiz, setWalk, run, enter, syncButtons, voice, ambience, state: S };
 }

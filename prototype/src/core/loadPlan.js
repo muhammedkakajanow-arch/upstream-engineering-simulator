@@ -8,6 +8,11 @@ import SIZES from './assetSizes.json';
 const surfaces = (sets) => sets.flatMap((s) => ['diff', 'nor', 'arm'].map((k) => 'textures/' + s + '_' + k + '.ktx2'));
 const equipment = (ids) => ids.flatMap((n) => ['.glb', '.json'].map((e) => 'equipment/' + n + e));
 const steps = (stage, ids) => ids.map((id) => ({ id, stage }));
+/** The production area beside the land rig (1i), both qualities; the world leaves out the one the tier does not draw. */
+const production = (names) => ['high', 'mobile'].flatMap((q) => names.flatMap((n) => [`production/${q}/${n}.glb`, `production/${q}/${n}.json`]));
+export const PRODUCTION_SITE = ['field', 'srp_unit', 'esp_surface', 'jet_surface'];
+/** The three completions of the inspection view (1i): fetched when it opens, never at the start. */
+export const INSPECT_FILES = production(['srp_completion', 'esp_completion', 'jet_completion']);
 
 /** The figures with a skeleton (1h.5): one mesh for all bodies and three pictures; ../people/crowd.js. */
 export const PEOPLE = ['people/people.bin', 'people/people_colour.webp', 'people/people_relief.webp', 'people/people_masks.webp'];
@@ -17,7 +22,7 @@ const PLANS = {
     stages: [
       { id: 'app', required: true }, { id: 'rig', required: true }, { id: 'graphics', required: true },
       { id: 'site', required: false }, { id: 'textures', required: false }, { id: 'extras', required: false },
-      { id: 'equipment', required: false },
+      { id: 'production', required: false }, { id: 'equipment', required: false },
     ],
     files: {
       rig: ['models/rig_main.glb', 'models/top_drive.glb', 'models/rig_layout.json', 'models/site_layout.json', 'models/site_nav.bin'],
@@ -25,9 +30,10 @@ const PLANS = {
       textures: ['env/sky_1k.hdr', 'models/site_light.bin', ...surfaces(['paint', 'floor', 'grating', 'pad', 'ground', 'container', 'concrete'])],
       extras: [...PEOPLE, ...['korean_fire_extinguisher_01', 'metal_jerrycan', 'industrial_pastic_container', 'wooden_crate_01', 'propane_tank', 'utility_box_01', 'barrel_03'].map((p) => 'props/' + p + '.glb')],
       // close-up models (1e.4), shown instead of the simple 'far_...' machines of rig_main.glb and site_main.glb
+      production: production(PRODUCTION_SITE),
       equipment: equipment(['drill_floor', 'mud_pump', 'pump_control', 'shale_shaker', 'shaker_panel', 'bop_stack', 'bop_cut', 'accumulator', 'drawworks', 'top_drive', 'crown_block', 'driller_desk', 'pipe_panel', 'standpipe_manifold', 'tank_fittings', 'mixing_hopper', 'hopper_panel', 'pit_panel', 'hydrocyclones', 'cone_panel', 'centrifuge', 'bowl_panel', 'choke_manifold', 'choke_panel', 'genset', 'switchboard']),
     },
-    steps: [...steps('app', ['world']), ...steps('graphics', ['build-rig', 'compile-rig', 'first-picture']), ...steps('site', ['build-site'])],
+    steps: [...steps('app', ['world']), ...steps('graphics', ['build-rig', 'compile-rig', 'first-picture']), ...steps('site', ['build-site']), ...steps('production', ['build-production'])],
   },
   offshore: {
     stages: [

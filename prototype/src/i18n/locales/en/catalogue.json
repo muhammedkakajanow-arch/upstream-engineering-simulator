@@ -9,7 +9,8 @@
   "well": "The well",
   "supply": "Supplies and storage",
   "service": "Maintenance and heavy vehicles",
-  "camp": "Camp and site access"
+  "camp": "Camp and site access",
+  "production": "Production"
  },
  "areas": {
   "rig": "Mast and rig floor",
@@ -20,7 +21,8 @@
   "yard": "Stores and workshop",
   "camp": "Rig camp",
   "field": "Beyond the site",
-  "underground": "Below ground"
+  "underground": "Below ground",
+  "production": "Production wells"
  },
  "areaHints": {
   "rig": "Look on the mast or on the rig floor.",
@@ -31,7 +33,8 @@
   "yard": "Look closer to the edge of the site, among the stores and the vehicles.",
   "camp": "Look near the site entrance and the living trailers.",
   "field": "Look far from the mast, beyond the edge of the site.",
-  "underground": "Look below ground, on the diagram of the well."
+  "underground": "Look below ground, on the diagram of the well.",
+  "production": "Look west of the drilling site, on the pad with the producing wells."
  },
  "classNote": "Illustrative (Class C): a simplified teaching description. These are not the specifications of real equipment, and this is not an operating manual.",
  "hs-mud-tanks": {
@@ -763,5 +766,130 @@
    "hs-camp": "From here the road leads to the rig camp"
   },
   "synonyms": ["entrance", "site entrance", "gate", "main gate", "entry", "way in", "exit", "barrier", "security", "security guard", "guard", "guard booth", "guard shack", "gatehouse", "checkpoint", "passes", "sign in"]
+ },
+ "hs-prod-srp": {
+  "label": "Rod pump well",
+  "title": "Well with a beam pump",
+  "what": "A producing well lifted by a sucker rod pump. On the surface a beam pumping unit rocks a walking beam; a string of steel rods carries its motion down to a plunger pump deep in the tubing.",
+  "purpose": "Lifts oil from a well that no longer flows by itself. Each upstroke of the rods lifts the liquid above the plunger and draws new fluid from the formation into the pump barrel.",
+  "who": "Production operators check the unit, the stuffing box and the flowline; well service crews pull the rods and the pump for repair.",
+  "parts": [
+   {
+    "name": "Beam and horsehead",
+    "text": "Rocks on the saddle bearing. The curved horsehead keeps the polished rod straight above the well."
+   },
+   {
+    "name": "Cranks and counterweights",
+    "text": "Turned by the gearbox. The weights balance the load of the rods and the fluid column."
+   },
+   {
+    "name": "Gearbox and motor",
+    "text": "The electric motor drives the gearbox through belts; the gearbox turns the cranks slowly."
+   },
+   {
+    "name": "Polished rod and stuffing box",
+    "text": "The smooth top rod slides through packing that keeps the well fluid inside."
+   },
+   {
+    "name": "Guard fence",
+    "text": "Keeps people away from the turning cranks and counterweights."
+   }
+  ],
+  "connects": {
+   "hs-prod-manifold": "Sends its oil through its own flowline to the gathering manifold",
+   "hs-prod-esp": "Stands beside the well with the submersible pump"
+  },
+  "synonyms": ["rod pump", "sucker rod pump", "beam pump", "pumpjack", "pump jack", "nodding donkey", "horsehead", "artificial lift", "srp"]
+ },
+ "hs-prod-esp": {
+  "label": "Submersible",
+  "title": "Well with a submersible pump",
+  "what": "A producing well with an electric submersible pump: a long electric motor and a multistage centrifugal pump hang on the tubing deep in the well. On the surface only the wellhead, a junction box, a drive cabinet and a transformer are seen.",
+  "purpose": "Lifts large volumes of liquid. The drive on the surface sets the speed of the motor down in the well; a power cable strapped to the tubing brings the power.",
+  "who": "Production operators watch the drive and the readings of the downhole gauge; electricians work on the drive and the transformer.",
+  "parts": [
+   {
+    "name": "Wellhead with penetrator",
+    "text": "The power cable passes through the tubing hanger in a sealed feed-through."
+   },
+   {
+    "name": "Junction box",
+    "text": "Joins the well cable to the surface cable and vents gas that may travel up the cable."
+   },
+   {
+    "name": "Drive cabinet",
+    "text": "Changes the frequency of the power and so the speed of the pump."
+   },
+   {
+    "name": "Transformer",
+    "text": "Raises the voltage for the long cable down the well."
+   }
+  ],
+  "connects": {
+   "hs-prod-manifold": "Sends its oil through its own flowline to the gathering manifold",
+   "hs-prod-jet": "Stands beside the well with the jet pump"
+  },
+  "synonyms": ["esp", "electric submersible pump", "submersible pump", "centrifugal pump", "downhole pump", "variable speed drive", "vsd", "junction box", "esp well"]
+ },
+ "hs-prod-jet": {
+  "label": "Jet pump well",
+  "title": "Well with a hydraulic jet pump",
+  "what": "A producing well lifted by a hydraulic jet pump. A pump on the skid beside the well pushes clean power fluid down the tubing; deep in the well it passes through a nozzle and drags the well fluid along.",
+  "purpose": "Lifts fluid without moving parts down in the well. The jet pump can be circulated out and back in with the fluid itself, without a rig.",
+  "who": "Production operators run the skid, change the filters and watch the pressures; the well service crew changes the nozzle and throat.",
+  "parts": [
+   {
+    "name": "Power fluid vessel",
+    "text": "Takes the returns from the well, lets them settle and keeps clean fluid for the pump."
+   },
+   {
+    "name": "Filters",
+    "text": "Clean the power fluid before the plunger pump."
+   },
+   {
+    "name": "Plunger pump and motor",
+    "text": "Raise the pressure of the power fluid."
+   },
+   {
+    "name": "Blue high pressure line",
+    "text": "Carries the power fluid to the top of the tubing through a flow meter and a control valve."
+   }
+  ],
+  "connects": {
+   "hs-prod-manifold": "Sends the produced oil through its own flowline to the gathering manifold",
+   "hs-prod-srp": "Stands on the same pad as the well with the beam pump"
+  },
+  "synonyms": ["jet pump", "hydraulic jet pump", "hydraulic pump", "power fluid", "power fluid skid", "nozzle", "throat", "jet"]
+ },
+ "hs-prod-manifold": {
+  "label": "Gathering",
+  "title": "Gathering manifold",
+  "what": "The place where the flowlines of the three wells join one header. Each line has a check valve, an isolation valve and a pressure gauge; a shutdown valve sits on the outlet.",
+  "purpose": "Collects the oil of the wells and sends it into the gathering line. The line leaves the pad towards a gathering station far away, beyond what can be seen.",
+  "who": "Production operators read the gauges, line up the valves and isolate a well for work.",
+  "parts": [
+   {
+    "name": "Flowlines",
+    "text": "One pipe from each well, on concrete sleepers, under the lane in a sleeve."
+   },
+   {
+    "name": "Check valves",
+    "text": "Let the oil flow only towards the header."
+   },
+   {
+    "name": "Header",
+    "text": "The larger pipe that collects the flow of all wells."
+   },
+   {
+    "name": "Gathering line",
+    "text": "Runs on low supports to the horizon, with yellow marker posts."
+   }
+  ],
+  "connects": {
+   "hs-prod-srp": "Receives the flowline of the well with the beam pump",
+   "hs-prod-esp": "Receives the flowline of the well with the submersible pump",
+   "hs-prod-jet": "Receives the flowline of the well with the jet pump"
+  },
+  "synonyms": ["gathering manifold", "well manifold", "production manifold", "header", "flowline", "flow line", "gathering line", "pipeline", "export line"]
  }
 }

@@ -49,6 +49,8 @@ import { CREW } from '../learn/crewCatalogue.js';
 import { decodeNavGrid, floorAt } from '../nav/navGrid.js';
 import { ONSHORE_PLACE } from '../nav/cameraDirector.js';
 import { PEOPLE, planOf } from '../core/loadPlan.js';
+import { fetchAsset } from '../core/fetchAsset.js';
+import { assetUrl } from './assets.js';
 import { joinFarParts } from './farParts.js';
 import { createEquipment, EQUIPMENT } from './equipment.js';
 import { createHoist } from './hoist.js';
@@ -58,6 +60,7 @@ import { createSolidsAtWork } from './solidsFlow.js';
 import { createOpsView } from './opsView.js';
 import { OPS_VIEWS } from './opsBinding.js';
 import { createHandBinding } from './handBinding.js';
+import { createProduction, productionQuality, completionFiles } from './production.js';
 
 const { filesOf } = planOf('onshore');
 
@@ -67,6 +70,8 @@ export function createOnshoreWorld(shell, { files, tracker }) {
   if (!tier.closeups.count) tracker.leaveOut(filesOf('equipment'));
   if (!tier.people.count) tracker.leaveOut(PEOPLE);
   if (tier.daylight) useDaylight(true); else tracker.leaveOut(['models/site_light.bin']);
+  const prodQ = productionQuality(shell.tierName);
+  tracker.leaveOut(filesOf('production').filter((f) => !f.startsWith(`production/${prodQ}/`)));
 
   // ------------------------------------------------------------ rig assets
   const rig = new THREE.Group();
@@ -207,6 +212,7 @@ export function createOnshoreWorld(shell, { files, tracker }) {
     const pending = (id) => !loaded.has(id) || open.has(id);
     const one = async (id, job) => { if (pending(id)) await soft(job().then(() => loaded.add(id))); };
     await soft(loadSite());
+    await soft(loadProduction());
     await Promise.all([
       one('env/sky_1k.hdr', () => shell.loadSky(files)),
       tier.daylight && one('models/site_light.bin', () => shell.loadDaylight(files, 'models/site_light.bin').then((d) => { if (mine === run) setDaylight(d); })),
@@ -234,6 +240,27 @@ export function createOnshoreWorld(shell, { files, tracker }) {
     site.pump.group.visible = false;
     scene.add(site.pump.group);
     compile(site.pump.group);
+  }
+
+  // the production area beside the drilling site (1i): three producing wells, flowlines, manifold, gathering line
+  async function loadProduction() {
+    if (site.production) return;
+    await tracker.run('build-production', async () => {
+      const p = createProduction({ files, parent: rig, tier: shell.tierName, prepare: prepareEquipment, compile, fx: applyWorldFx });
+      await p.load();
+      site.production = p;
+      diag.production = { quality: p.quality, gathering: p.info.gathering, spur: p.info.spur };
+      shell.redrawShadows();
+    });
+  }
+  /** A completion for the inspection view (1i), in the quality of this tier: { scene, info }. */
+  async function loadCompletion(key) {
+    const name = key + '_completion', q = prodQ;
+    // not in the start plan (loadPlan INSPECT_FILES): fetched when the view opens, as the geology bits are
+    const get = (f) => fetchAsset(assetUrl(f));
+    const [bytes, json] = await Promise.all([get(`production/${q}/${name}.glb`), get(`production/${q}/${name}.json`)]);
+    const glb = await files.model(`production/${q}/${name}.glb`, bytes);
+    return { scene: glb.scene, info: JSON.parse(new TextDecoder().decode(json)), quality: q, files: completionFiles(q).filter((f) => f.includes(name)) };
   }
 
   // the site around the rig, people, vehicles and effects
@@ -410,6 +437,7 @@ export function createOnshoreWorld(shell, { files, tracker }) {
   }
   function after(view, frameDt) {
     const flowFrac = Math.min(view.flowInGpm / 480, 1), flowing = flowFrac > 0.01, underground = shell.underground;
+    if (site.production && !underground) site.production.update(frameDt);
     if (site.ready && !underground) {
       const walker = director.mode === 'walk' ? director.walker : null;
       loads.before(frameDt, walker);
@@ -477,5 +505,7 @@ export function createOnshoreWorld(shell, { files, tracker }) {
     /** Moving markers along the mud lines: shown where a lesson is about the way of the mud. */
     showFlow(on) { if (flow) flow.on = Boolean(on); },
     pumpRun, markPumpPart: (id) => site.pump && site.pump.mark(id), PUMP_VIEW, WELL_VIEW,
+    /** The production area (1i): the running models and the completions of the inspection view. */
+    production: { get site() { return site.production; }, loadCompletion },
   };
 }

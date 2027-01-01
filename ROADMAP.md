@@ -180,6 +180,14 @@ Priority 6 — graphics and identity
   - [x] 1h.9d Below the ground, and one more look at speed and size: worn steel of the bit and the drill string, a core box of boards; compressed surface pictures and lighter shadow maps, so that the scene needs about half of the graphics memory; smaller models in the app package.
 - [x] 1h.10 "YAZ Energy" as plain lettering on the start, training and result screens; training report on one page. No invented logo, no claim of approval.
 
+## Stage 1i — Onshore production field (presentation and isolated prototype models; Gate A not required)
+
+Owner authorization: 1 Jan 2027, «ONSHORE PRODUCTION FIELD EXPANSION — Artificial Lift Systems, Producing Wells, Field Infrastructure and Interactive 3D Completion Inspection» (Project Owner in Claude chat).
+The owner asked for a Draft PR and no merge: this stage is not merged by automation. Everything stays illustrative (Class C); no manufacturer data, ratings or dimensions.
+Results, screenshots and limitations: `prototype/docs/PRODUCTION-1i.md`.
+
+- [x] 1i.1 Production pad beside the land rig: wells with a sucker rod pump, an ESP and a hydraulic jet pump, their surface equipment, gathering manifold, flowlines and a gathering line to the edge of the world, power and cable routes; «Inspect completion» from the card of each well: turn, zoom, move, select parts with English and Russian names and descriptions, section, clear or hidden casing, exploded view, motion of the lift. MASTER, HIGH and MOBILE models from one generator.
+
 ## Stage 2 — Kernel foundation (needs Gate A: ADR-03, 06, 09, 13, 14, 15)
 
 - [ ] Kernel state store, command gateway, fixed-step scheduler, event log, units dictionary.

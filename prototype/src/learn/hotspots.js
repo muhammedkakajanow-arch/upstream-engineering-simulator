@@ -39,7 +39,7 @@ export const ANCHOR_SLACK_M = 2;
  * sea also has wet: what is seen under water.
  */
 export const SITE_LIMITS = {
-  surface: { min: [-60, 0.5, -44], max: [115, 52, 54], minBoundsY: -2 },
+  surface: { min: [-150, 0.5, -44], max: [115, 52, 54], minBoundsY: -2 }, // x from -150: the production pad beside the site (1i)
   underground: { min: [-3, -30, -3], max: [3, -1, 3] },
 };
 

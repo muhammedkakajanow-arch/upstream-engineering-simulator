@@ -209,6 +209,26 @@
    "name": "Find the site entrance",
    "clue": "Find the place where passes are checked",
    "hint": "Look for the barrier and the booth where the road enters the site."
+  },
+  "hs-prod-srp": {
+   "name": "Find the well with the beam pump",
+   "clue": "Find the machine that nods up and down and lifts oil with a string of steel rods",
+   "hint": "Look on the production pad west of the rig, where a large beam rocks over a well."
+  },
+  "hs-prod-esp": {
+   "name": "Find the well with the submersible pump",
+   "clue": "Find the well whose pump deep below is driven by power sent down a cable",
+   "hint": "Look on the production pad for the well with a drive cabinet and a transformer beside it."
+  },
+  "hs-prod-jet": {
+   "name": "Find the well with the jet pump",
+   "clue": "Find the well that is lifted by clean fluid pumped down at high pressure",
+   "hint": "Look on the production pad for the well with a skid of tanks, filters and a pump beside it."
+  },
+  "hs-prod-manifold": {
+   "name": "Find the gathering manifold",
+   "clue": "Find where the flowlines of the three wells join before the oil leaves the pad",
+   "hint": "Look at the east side of the production pad, where a long pipeline leaves towards the horizon."
   }
  }
 }

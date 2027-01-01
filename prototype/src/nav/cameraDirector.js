@@ -10,7 +10,7 @@ import { frameBox } from './picking.js';
 export const OVERVIEW = { pos: [68, 46, 82], target: [0, 6, 6] };
 export const OVERVIEW_PORTRAIT = { pos: [62, 62, 118], target: [0, 8, 6] };
 export const START_WALK = { x: 4, z: 46, yaw: 0.05 };
-const REACH = { minX: -120, maxX: 130, minZ: -90, maxZ: 170, minY: -34, maxY: 50 };
+const REACH = { minX: -160, maxX: 130, minZ: -90, maxZ: 170, minY: -34, maxY: 50 };
 /**
  * Where the camera belongs in an environment (1g.1): the two pictures of the whole installation, the
  * place where a walk begins (y: height of the floor there), how far the view may be moved (floor: the

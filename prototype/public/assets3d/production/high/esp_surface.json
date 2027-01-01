@@ -1,0 +1,32 @@
+{
+ "schema": "use.equipment/1",
+ "class": "C (illustrative)",
+ "model": "Electric submersible pump well P-2: wellhead, junction box, drive and transformer",
+ "file": "esp_surface.glb",
+ "units": "m",
+ "bounds": [[-133.8, -0.35, 6.2], [-119.1, 2.395, 13.05]],
+ "places": [
+  {"offset": null, "replaces": [], "at": [-126.45, 1.02, 9.62]}
+ ],
+ "moves": {
+  "esp_tubing_gauge": {"kind": "needle", "axis": [1.0, 0.0, 0.0], "range": [0.0, -4.7124], "rest": 0.0, "nodes": ["move_esp_tubing_gauge__Paint_Red"]}
+ },
+ "groups": {},
+ "anchors": {
+  "esp_tubing_gauge": [-132.0, 1.91, 8.0],
+  "wellhead": [-131.7, 1.9, 8.0],
+  "wing": [-131.2, 1.6, 8.0],
+  "junction_box": [-128.5, 1.8, 11.8],
+  "vsd": [-122.4, 2.5, 12.0],
+  "transformer": [-120.1, 2.35, 12.0],
+  "cable": [-125.25, 1.0, 12.0]
+ },
+ "view": {
+  "az": -2.4,
+  "el": 0.3,
+  "dist": 14.0,
+  "target": [-127.0, 1.2, 10.5]
+ },
+ "well": [-132.0, 0.0, 8.0],
+ "outlet": [-131.75, 1.12, 8.0]
+}

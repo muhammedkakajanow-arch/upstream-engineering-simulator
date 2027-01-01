@@ -1,0 +1,51 @@
+{
+ "schema": "use.equipment/1",
+ "class": "C (illustrative)",
+ "model": "Hydraulic jet pump completion of well P-3 (free pump, casing return)",
+ "file": "jet_completion.glb",
+ "units": "m",
+ "bounds": [[-0.416, -6.4, -0.42], [0.534, 1.9, 0.42]],
+ "places": [
+  {"offset": null, "replaces": [], "at": [0.06, -2.25, 0.0]}
+ ],
+ "moves": {
+  "wellhead": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 0.5], "rest": 0.0, "nodes": ["move_wellhead__Chrome", "move_wellhead__Interior", "move_wellhead__Paint_Grey", "move_wellhead__Paint_Yellow", "move_wellhead__Rubber", "move_wellhead__Steel_Bare", "move_wellhead__Steel_Mill"]},
+  "jet_tubing_gauge": {"kind": "needle", "axis": [1.0, 0.0, 0.0], "range": [0.0, -4.7124], "rest": 0.0, "nodes": ["move_jet_tubing_gauge__Paint_Red"]},
+  "jet_casing_gauge": {"kind": "needle", "axis": [0.0, 0.0, 1.0], "range": [0.0, -4.7124], "rest": 0.0, "nodes": ["move_jet_casing_gauge__Paint_Red"]},
+  "casing": {"kind": "slide", "axis": [1.0, 0.0, 0.0], "range": [0.0, 0.5], "rest": 0.0, "nodes": ["move_casing__Paint_Dark", "move_casing__Steel_Mill"]},
+  "tubing": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 0.3], "rest": 0.0, "nodes": ["move_tubing__Steel_Mill"]},
+  "cavity": {"kind": "slide", "axis": [-1.0, 0.0, 0.0], "range": [0.0, 0.3], "rest": 0.0, "nodes": ["move_cavity__Paint_Dark", "move_cavity__Paint_Grey", "move_cavity__Steel_Stainless"]},
+  "packer": {"kind": "slide", "axis": [0.0, 0.0, -1.0], "range": [0.0, 0.3], "rest": 0.0, "nodes": ["move_packer__Paint_Grey", "move_packer__Rubber", "move_packer__Steel_Bare"]},
+  "tail_pipe": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, -0.3], "rest": 0.0, "nodes": ["move_tail_pipe__Steel_Mill"]},
+  "standing_valve": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, -0.2], "rest": 0.0, "nodes": ["move_standing_valve__Steel_Bare", "move_standing_valve__Steel_Stainless"]},
+  "fishing_neck": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 0.35], "rest": 0.0, "nodes": ["move_fishing_neck__Steel_Bare"]},
+  "pump_body": {"kind": "slide", "axis": [0.0, 0.0, 1.0], "range": [0.0, 0.2], "rest": 0.0, "nodes": ["move_pump_body__Paint_Dark", "move_pump_body__Paint_Grey", "move_pump_body__Rubber"]},
+  "nozzle": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 0.22], "rest": 0.0, "nodes": ["move_nozzle__Steel_Stainless"]},
+  "throat": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 0.05], "rest": 0.0, "nodes": ["move_throat__Steel_Stainless"]},
+  "diffuser": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, -0.12], "rest": 0.0, "nodes": ["move_diffuser__Steel_Stainless"]}
+ },
+ "groups": {},
+ "anchors": {
+  "jet_tubing_gauge": [0.075, 1.84, 0.0],
+  "jet_casing_gauge": [0.0, 0.38, 0.2]
+ },
+ "view": {
+  "az": 0.3,
+  "el": 0.15,
+  "dist": 3.6,
+  "target": [0.0, -3.0, 0.0]
+ },
+ "assembly": "jet",
+ "note": "lengths compressed, not to scale; illustrative (Class C)",
+ "flow": {
+  "power": [[-0.4, 1.33, 0.0], [0.0, 1.33, 0.0], [0.0, 0.5, 0.0], [0.0, -3.4, 0.0], [0.0, -3.72, 0.0]],
+  "produced": [[0.0, -6.0, 0.06], [0.0, -5.5, 0.0], [0.0, -4.4, 0.0], [0.018, -4.24, 0.0], [0.018, -3.8, 0.0], [0.008, -3.76, 0.0], [0.0, -3.82, 0.0]],
+  "mixed": [[0.0, -3.82, 0.0], [0.0, -3.95, 0.0], [0.0, -4.15, 0.0], [0.012, -4.02, 0.0], [0.045, -4.0, 0.0], [0.06, -3.6, 0.0], [0.06, 0.2, 0.0], [0.33, 0.22, 0.0], [0.7, 0.22, 0.0]]
+ },
+ "zones": {
+  "nozzle": [-3.72, -3.46],
+  "suction": [-3.82, -3.72],
+  "throat": [-3.95, -3.82],
+  "diffuser": [-4.15, -3.95]
+ }
+}

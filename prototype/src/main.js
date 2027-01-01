@@ -353,8 +353,12 @@ function frame(now) {
       const strokes = modes.current === 'guided' ? session.model.strokes : modes.current === 'freePlay' ? freePlay.model.strokes : modes.current === 'explore' ? siteModel.model.strokes : homeModel.strokes;
       // a lesson with a mud loop of its own (circulation, driller's cabin) drives the site while it runs
       const loop = modes.current === 'explore' && explore ? explore.loop() : null;
-      const drawn = scene.render(loop || { ...v.model, strokesExact: strokes }, dt);
-      if (drawn && hotspotLayer) updateHotspots(v.model, strokes, dt);
+      // 1i: while a completion is examined it is drawn in place of the world; the simulation runs on
+      if (explore && explore.completion && explore.completion.active) explore.completion.render(dt);
+      else {
+        const drawn = scene.render(loop || { ...v.model, strokesExact: strokes }, dt);
+        if (drawn && hotspotLayer) updateHotspots(v.model, strokes, dt);
+      }
     } catch (err) {
       diag.sceneOk = false;
       diag.sceneError = String(err && err.message ? err.message : err);

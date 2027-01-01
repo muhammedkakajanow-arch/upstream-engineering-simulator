@@ -43,10 +43,10 @@ export const HOTSPOT_SCHEMA = 'use.hotspots/2';
 export const CONTENT_CLASS = 'C';
 
 // Names by key, always in the selected language.
-export const SYSTEMS = bindText({}, 'catalogue.systems', ['mud', 'hoist', 'pipe', 'control', 'wellcontrol', 'power', 'well', 'supply', 'service', 'camp']);
+export const SYSTEMS = bindText({}, 'catalogue.systems', ['mud', 'hoist', 'pipe', 'control', 'wellcontrol', 'power', 'well', 'supply', 'service', 'camp', 'production']);
 
 // Parts of the site, for the search list, the map and the hints of the find game.
-const AREA_IDS = ['rig', 'mud', 'wellcontrol', 'pipe', 'power', 'yard', 'camp', 'field', 'underground'];
+const AREA_IDS = ['rig', 'mud', 'wellcontrol', 'pipe', 'power', 'yard', 'camp', 'field', 'underground', 'production'];
 export const AREAS = bindText({}, 'catalogue.areas', AREA_IDS);
 
 // One whole sentence per area: "where to look".
@@ -268,6 +268,28 @@ export const HOTSPOTS = [
     id: 'hs-gate', system: 'camp', area: 'camp', priority: 3, registerCandidate: null,
     anchor: [6.0, 3.8, 50.0], bounds: [[-2.2, 0, 46.3], [15.1, 3.0, 53.2]],
     connects: [{ to: 'hs-camp' }],
+  },
+  // ------------------------------------------------------------------- production area beside the site (1i)
+  // positions: tools/blender/build_production.py; inspect: the completion shown by src/app/inspect.js
+  {
+    id: 'hs-prod-srp', system: 'production', area: 'production', priority: 2, registerCandidate: null, inspect: 'srp',
+    anchor: [-135.0, 7.2, -10.0], bounds: [[-141.2, 0, -12.1], [-129.7, 6.5, -7.9]],
+    connects: [{ to: 'hs-prod-manifold' }, { to: 'hs-prod-esp' }],
+  },
+  {
+    id: 'hs-prod-esp', system: 'production', area: 'production', priority: 2, registerCandidate: null, inspect: 'esp',
+    anchor: [-130.0, 3.0, 9.0], bounds: [[-133.8, 0, 6.2], [-119.1, 2.5, 13.1]],
+    connects: [{ to: 'hs-prod-manifold' }, { to: 'hs-prod-jet' }],
+  },
+  {
+    id: 'hs-prod-jet', system: 'production', area: 'production', priority: 2, registerCandidate: null, inspect: 'jet',
+    anchor: [-136.0, 3.0, 26.0], bounds: [[-142.8, 0, 24.2], [-129.4, 2.4, 27.8]],
+    connects: [{ to: 'hs-prod-manifold' }, { to: 'hs-prod-srp' }],
+  },
+  {
+    id: 'hs-prod-manifold', system: 'production', area: 'production', priority: 2, registerCandidate: null,
+    anchor: [-100.0, 2.2, 8.0], bounds: [[-101.6, 0, 0.0], [-98.4, 1.5, 15.6]],
+    connects: [{ to: 'hs-prod-srp' }, { to: 'hs-prod-esp' }, { to: 'hs-prod-jet' }],
   },
 ];
 
