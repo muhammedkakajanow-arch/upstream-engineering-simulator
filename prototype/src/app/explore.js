@@ -7,6 +7,7 @@ import { h, icon } from '../ui/dom.js';
 import { CLASS_NOTE } from '../learn/equipmentCatalogue.js';
 import { allPlaces, contentOf, levelOf, onLevel } from '../learn/content.js';
 import { createCompletion } from './completion.js';
+import { createOperate } from './operate.js';
 import { assemblyText } from '../learn/completions.js';
 import { SCENARIO_KEYS } from '../scene/interventionLayout.js';
 import { getEnvironment } from '../core/environments.js';
@@ -742,6 +743,7 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
   }
   function setWalk(on) {
     if (!director || (on && director.mode === 'walk') || (!on && director.mode !== 'walk')) return;
+    if (!on && stations && stations.seated) stations.leave(true); // out of the cab first (1k)
     if (!on && training.onFoot) training.leave();
     if (on && scene.diving) scene.dive(false); // on foot one is on the deck
     if (on) {
@@ -1079,10 +1081,11 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     const panel = rect($('panel'));
     const sh = sheet.hidden ? null : sheet.getBoundingClientRect();
     const ex = document.body.dataset.step === 'explore';
-    const dock = ex ? $('dock').getBoundingClientRect() : null;
+    const dock = ex ? rect($('dock')) : null; // none while hidden (at the controls of a machine)
     const bar = rect(stationBar) || ($('underBar').hidden ? null : rect($('underBar').lastElementChild)), way = rect($('xGeo')), top = bar && ex ? bar.bottom : $('banner').getBoundingClientRect().bottom;
     const f = { left: 0, top, right: W, bottom: H };
-    for (const r of [panel, sh]) {
+    const controls = rect(document.querySelector('#opHud:not([hidden]):not([data-unit="pickup"]) .op-controls')); // the panel of a machine one sits at (the driver looks straight ahead)
+    for (const r of [panel, sh, controls]) {
       if (!r) continue;
       if (r.width > W * 0.7) f.bottom = Math.min(f.bottom, r.top);
       else if (r.left > W * 0.4) f.right = Math.min(f.right, r.left);
@@ -1154,11 +1157,14 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
     $('seaLabels').replaceChildren(...seaEls);
   }
 
+  // 1k: the cabs and operator positions of the machines in the onshore field (./operate.js)
+  const stations = scene && 'fieldOps' in scene ? createOperate({ scene, director, toast, fade, onChange: (id) => { if (id && director.third) setThird(false); noOffers(); layout(); } }) : null;
   let tick = 0;
   /** Every drawn frame. s: { model (snapshot), strokes, on } */
   function update(s, dt) {
     S.model = s.model;
     if (!scene) return;
+    if (stations && scene.fieldOps && scene.fieldOps.site) stations.frame(dt);
     scene.showFlow(getMode() !== 'explore' || training.flow || Boolean(S.tour && /mud/.test(S.tour.tourId)));
     training.frame(dt);
     geology.frame(dt);
@@ -1194,7 +1200,8 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
         S.door = d;
         // one button for what the hands or the feet can do here, the nearest wish first
         const calm = free && !S.game && !S.quiz && !training.onFoot, who = calm && !things.held ? meeting.near(w) : null, load = calm ? things.offer(w, { door: d, ladder: l, machine, talk: Boolean(who) }) : null;
-        const deed = d && !(load && things.full) ? { key: 'ui.door.open', run: () => doorHand.use(d) } : load ? { ...load, key: 'talk.' + load.key } : who ? { key: 'talk.talk', run: () => meeting.open(who) } : l ? { key: l.end === 'top' ? 'ui.climb.down' : 'ui.climb.up', run: climb } : null, way = deed && deed.key;
+        const seat = calm && !things.held && !d && !l && stations ? stations.near(w) : null; // a cab or an operator position (1k)
+        const deed = d && !(load && things.full) ? { key: 'ui.door.open', run: () => doorHand.use(d) } : load ? { ...load, key: 'talk.' + load.key } : who ? { key: 'talk.talk', run: () => meeting.open(who) } : l ? { key: l.end === 'top' ? 'ui.climb.down' : 'ui.climb.up', run: climb } : seat ? { key: 'fieldops.enter.' + seat.id, run: () => stations.enter(seat.id) } : null, way = deed && deed.key;
         if (way !== S.way) { S.way = way; $('xPass').hidden = !way; if (way) $('xPass').lastChild.textContent = t(way); }
         S.deed = deed;
         if (n !== S.near) { S.near = n; $('xInspect').hidden = !n; if (n) $('xInspect').lastChild.textContent = n.label; }
@@ -1294,5 +1301,5 @@ export function createExplore({ scene, hotspots, layer, diag, getMode, setMode, 
 
   for (const [id, name] of [['sheetClose', 'close'], ['xHome', 'menu'], ['xSearch', 'search'], ['xSettings', 'gear'], ['xMinus', 'minus'], ['xPlus', 'plus'], ['xAll', 'map'], ['xThird', 'person'], ['xNext', 'next'], ['xInspect', 'eye'], ['xHands', 'hand'], ['hotspotToggle', 'labels']]) setIcon(id, name);
   syncButtons();
-  return { completion, talk, useEnvironment, tick: (dt) => training.tick(dt), loop: () => training.loop(), update, reset, redraw, layout, markerTap, openItem, openCrew, openPump, training, geology, speed, goInside, startTour, startGame, startQuiz, setWalk, run, enter, syncButtons, voice, ambience, state: S };
+  return { stations, completion, talk, useEnvironment, tick: (dt) => training.tick(dt), loop: () => training.loop(), update, reset, redraw, layout, markerTap, openItem, openCrew, openPump, training, geology, speed, goInside, startTour, startGame, startQuiz, setWalk, run, enter, syncButtons, voice, ambience, state: S };
 }

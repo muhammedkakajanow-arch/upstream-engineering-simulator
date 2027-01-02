@@ -1,0 +1,36 @@
+{
+ "schema": "use.equipment/1",
+ "class": "C (illustrative)",
+ "model": "Equipment yard: loads for the crane, dunnage, container, barriers, lighting tower",
+ "file": "fo_yard.glb",
+ "units": "m",
+ "bounds": [[-140.5, -0.001, -0.001], [0.001, 7.59, 110.855]],
+ "places": [
+  {"offset": null, "replaces": [], "at": [-70.25, 3.79, 55.43]}
+ ],
+ "moves": {
+  "basket": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 0.0], "rest": 0.0, "nodes": ["move_basket__Floor_Plate", "move_basket__Paint_Blue", "move_basket__Paint_Grey", "move_basket__Paint_Yellow", "move_basket__Rope_Wire", "move_basket__Steel_Bare"]},
+  "bundle": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 0.0], "rest": 0.0, "nodes": ["move_bundle__Paint_Dark", "move_bundle__Paint_Grey", "move_bundle__Paint_Red", "move_bundle__Rope_Wire", "move_bundle__Steel_Bare", "move_bundle__Wood"]},
+  "tank": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 0.0], "rest": 0.0, "nodes": ["move_tank__Paint_Grey", "move_tank__Paint_Red", "move_tank__Paint_White", "move_tank__Rope_Wire", "move_tank__Steel_Bare"]},
+  "dunnage": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 0.0], "rest": 0.0, "nodes": ["move_dunnage__Paint_Yellow", "move_dunnage__Wood"]},
+  "container": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 0.0], "rest": 0.0, "nodes": ["move_container__Container_White", "move_container__Paint_Dark", "move_container__Steel_Bare"]},
+  "barriers": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 0.0], "rest": 0.0, "nodes": ["move_barriers__Concrete"]},
+  "light_tower": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 0.0], "rest": 0.0, "nodes": ["move_light_tower__Lamp", "move_light_tower__Paint_Dark", "move_light_tower__Paint_Grey", "move_light_tower__Paint_Yellow", "move_light_tower__Rubber", "move_light_tower__Steel_Bare", "move_light_tower__Steel_Galv"]}
+ },
+ "groups": {},
+ "anchors": {},
+ "view": {
+  "az": 0.6,
+  "el": 0.4,
+  "dist": 30.0,
+  "target": [-70.25, 3.79, 55.43]
+ },
+ "yard": {
+  "bounds": {"minX": -141.0, "maxX": -116.0, "minZ": 86.0, "maxZ": 112.0},
+  "crane": [-130.0, 99.0, 0.0],
+  "loads": {"basket": [-125.0, 107.0, 0.0], "bundle": [-133.0, 107.5, 0.0], "tank": [-127.0, 89.3, 0.0]},
+  "setDown": [-122.0, 106.0],
+  "container": [-137.0, 88.5],
+  "lightTower": [-119.0, 110.0]
+ }
+}

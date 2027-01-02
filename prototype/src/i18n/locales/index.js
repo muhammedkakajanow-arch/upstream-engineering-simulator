@@ -19,6 +19,7 @@ import enOffshoreLearning from './en/offshoreLearning.json';
 import enTalk from './en/talk.json';
 import enProduction from './en/production.json';
 import enIntervention from './en/intervention.json';
+import enFieldops from './en/fieldops.json';
 import ruBoot from './ru/boot.json';
 import ruUi from './ru/ui.json';
 import ruCatalogue from './ru/catalogue.json';
@@ -39,12 +40,13 @@ import ruOffshoreLearning from './ru/offshoreLearning.json';
 import ruTalk from './ru/talk.json';
 import ruProduction from './ru/production.json';
 import ruIntervention from './ru/intervention.json';
+import ruFieldops from './ru/fieldops.json';
 
 export const LOCALES = {
   en: {
-    boot: enBoot, ui: enUi, catalogue: enCatalogue, crew: enCrew, tours: enTours, game: enGame, quiz: enQuiz, pump: enPump, console: enConsole, assistant: enAssistant, voice: enVoice, lab: enLab, scene: enScene, ops: enOps, geology: enGeology, offshore: enOffshore, offshoreLearning: enOffshoreLearning, talk: enTalk, production: enProduction, intervention: enIntervention,
+    boot: enBoot, ui: enUi, catalogue: enCatalogue, crew: enCrew, tours: enTours, game: enGame, quiz: enQuiz, pump: enPump, console: enConsole, assistant: enAssistant, voice: enVoice, lab: enLab, scene: enScene, ops: enOps, geology: enGeology, offshore: enOffshore, offshoreLearning: enOffshoreLearning, talk: enTalk, production: enProduction, intervention: enIntervention, fieldops: enFieldops,
   },
   ru: {
-    boot: ruBoot, ui: ruUi, catalogue: ruCatalogue, crew: ruCrew, tours: ruTours, game: ruGame, quiz: ruQuiz, pump: ruPump, console: ruConsole, assistant: ruAssistant, voice: ruVoice, lab: ruLab, scene: ruScene, ops: ruOps, geology: ruGeology, offshore: ruOffshore, offshoreLearning: ruOffshoreLearning, talk: ruTalk, production: ruProduction, intervention: ruIntervention,
+    boot: ruBoot, ui: ruUi, catalogue: ruCatalogue, crew: ruCrew, tours: ruTours, game: ruGame, quiz: ruQuiz, pump: ruPump, console: ruConsole, assistant: ruAssistant, voice: ruVoice, lab: ruLab, scene: ruScene, ops: ruOps, geology: ruGeology, offshore: ruOffshore, offshoreLearning: ruOffshoreLearning, talk: ruTalk, production: ruProduction, intervention: ruIntervention, fieldops: ruFieldops,
   },
 };

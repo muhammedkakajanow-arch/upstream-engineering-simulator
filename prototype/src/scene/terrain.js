@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { PROD_PAD, PROD_ROAD, GATHERING, lineDistance } from './productionLayout.js';
 import { SERVICE_PAD } from './interventionLayout.js';
+import { FIELD_YARD } from './fieldOpsLayout.js';
 import { openGround } from '../nav/navGrid.js';
 
 export const PAD = { minX: -60, maxX: 60, minZ: -44, maxZ: 52 };
@@ -100,7 +101,8 @@ export function terrainHeight(x, z) {
   const dx = Math.max(PAD.minX - x, 0, x - PAD.maxX), dz = Math.max(PAD.minZ - z, 0, z - PAD.maxZ);
   const px = Math.max(PROD_PAD.minX - x, 0, x - PROD_PAD.maxX), pz = Math.max(PROD_PAD.minZ - z, 0, z - PROD_PAD.maxZ);
   const sx = Math.max(SERVICE_PAD.minX - x, 0, x - SERVICE_PAD.maxX), sz = Math.max(SERVICE_PAD.minZ - z, 0, z - SERVICE_PAD.maxZ); // 1j
-  const away = Math.min(Math.hypot(dx, dz), Math.hypot(px, pz), Math.hypot(sx, sz));
+  const yx = Math.max(FIELD_YARD.minX - x, 0, x - FIELD_YARD.maxX), yz = Math.max(FIELD_YARD.minZ - z, 0, z - FIELD_YARD.maxZ); // 1k
+  const away = Math.min(Math.hypot(dx, dz), Math.hypot(px, pz), Math.hypot(sx, sz), Math.hypot(yx, yz));
   if (away <= 2) return 0;
   const dunes = (noise2(x / 62 + 9.1, z / 48 + 3.7) - 0.42) * 4.6 + (noise2(x / 19, z / 15) - 0.5) * 0.9;
   const R = Math.hypot(x, z);
@@ -441,6 +443,11 @@ export function createTerrain({ applySet, scenery = 2, hole = null, mask = null 
   service.name = 'service_pad';
   service.receiveShadow = true;
   group.add(service);
+  // 1k: the equipment yard of the mobile crane, beside the production road
+  const yard = new THREE.Mesh(prodPadGeometry(FIELD_YARD), roadMat);
+  yard.name = 'field_yard';
+  yard.receiveShadow = true;
+  group.add(yard);
 
   if (scenery > 0) {
     const rand = seeded(41);
@@ -448,6 +455,7 @@ export function createTerrain({ applySet, scenery = 2, hole = null, mask = null 
       const out = x < PAD.minX - 5 || x > PAD.maxX + 5 || z < PAD.minZ - 5 || z > PAD.maxZ + 5;
       if (x < PROD_PAD.maxX + 6 && x > PROD_PAD.minX - 6 && z < PROD_PAD.maxZ + 6 && z > PROD_PAD.minZ - 6) return false;
       if (x < SERVICE_PAD.maxX + 6 && x > SERVICE_PAD.minX - 6 && z < SERVICE_PAD.maxZ + 6 && z > SERVICE_PAD.minZ - 6) return false;
+      if (x < FIELD_YARD.maxX + 6 && x > FIELD_YARD.minX - 6 && z < FIELD_YARD.maxZ + 6 && z > FIELD_YARD.minZ - 6) return false;
       if (lineDistance(GATHERING, x, z) < 5) return false;
       return out && roadDistance(x, z) > 8 && Math.hypot(x - 108, z + 24) > 17 && !(x > 60 && x < 108 && Math.abs(z - (10.6 - ((x - 60) * 32.6) / 44)) < 3);
     };

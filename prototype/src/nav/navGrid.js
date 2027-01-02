@@ -230,7 +230,7 @@ export function decodeNavGrid(buf) {
  */
 export function floorAt(g, x, z, y, up = NAV_DEFAULTS.stepUp, down = NAV_DEFAULTS.stepDown) {
   const i = Math.floor((x - g.minX) / g.cell), j = Math.floor((z - g.minZ) / g.cell);
-  if (i < 0 || j < 0 || i >= g.nx || j >= g.nz) return null;
+  if (i < 0 || j < 0 || i >= g.nx || j >= g.nz) return g.outside ? g.outside(x, z, y, up, down) : null; // beyond the grid: the open field, if the world has one (1k)
   const c = j * g.nx + i;
   let best = null;
   const test = (h) => {

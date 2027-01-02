@@ -585,3 +585,77 @@ body.walking .geo-in { top: calc(var(--banner-h) + var(--safe-t) + 74px + var(--
   .cv-title { font-size: 15px; } .cv-tools .act span { display: none; } .cv-tools .act { min-width: 48px; padding: 0; }
   .cv-hint { left: calc((100% - 318px) / 2); max-width: min(420px, calc(100% - 340px)); font-size: 12px; } .cv-phase { left: calc((100% - 318px) / 2); max-width: calc(100% - 340px); bottom: calc(64px + var(--safe-b)); font-size: 12.5px; }
 }
+
+/* 1k: at the controls of a machine in the field (src/app/operate.js). The view stays free in the middle; the panel
+   takes the right side in landscape and the lower part in portrait. Big touch targets; held buttons do not scroll. */
+.at-controls .stick, .at-controls #dock, .at-controls #xInspect, .at-controls #xHands, .at-controls #xPass, .at-controls .crosshair, .at-controls #handBar, .at-controls #xGeo { display: none !important; }
+.op-hud { position: fixed; z-index: 6; top: calc(var(--banner-h, 0px) + var(--safe-t, 0px) + 6px); bottom: calc(6px + var(--safe-b, 0px)); left: calc(6px + var(--safe-l, 0px)); right: calc(6px + var(--safe-r, 0px));
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 36%); grid-template-rows: auto auto auto 1fr auto; grid-template-areas: "top ctl" "gauges ctl" "info ctl" ". ctl" "note ctl"; gap: 6px;
+  pointer-events: none; color: #f2f4f5; font: 13px/1.25 system-ui, sans-serif; }
+.op-hud[hidden] { display: none; }
+.op-hud > * { pointer-events: auto; }
+.op-top { grid-area: top; display: flex; gap: 8px; align-items: center; justify-content: space-between; }
+.op-title { background: rgba(14, 18, 22, .78); border-radius: 10px; padding: 6px 10px; display: flex; gap: 8px; align-items: baseline; }
+.op-state { font-size: 12px; padding: 2px 7px; border-radius: 9px; background: #2e3a44; }
+.op-state[data-state="operating"] { background: #1c6b3c; } .op-state[data-state="estop"] { background: #b3261e; }
+.op-exit { min-height: 44px; padding: 0 14px; border-radius: 10px; border: 0; background: #e8e6df; color: #111; font-weight: 600; display: flex; gap: 8px; align-items: center; }
+.op-gauges { grid-area: gauges; display: flex; flex-wrap: wrap; gap: 4px; align-content: flex-start; }
+.op-gauge { position: relative; overflow: hidden; min-width: 82px; padding: 4px 8px 5px; border-radius: 8px; background: rgba(14, 18, 22, .78); }
+.op-gauge small { display: block; font-size: 11px; opacity: .8; white-space: nowrap; }
+.op-gauge b { font-size: 17px; font-variant-numeric: tabular-nums; } .op-gauge i { font-style: normal; font-size: 11px; margin-left: 3px; opacity: .8; }
+.op-gauge::after { content: ''; position: absolute; left: 0; bottom: 0; height: 3px; width: calc(var(--fill, 0) * 100%); background: #3fa3ff; }
+.op-gauge.warn { background: rgba(150, 38, 24, .88); }
+.op-hud .op-warn, .op-hud .op-step, .op-hud .op-well, .op-hud .op-rig { grid-area: info; }
+.op-info { grid-area: info; }
+.op-warn:empty { display: none; }
+.op-warn { background: rgba(179, 38, 30, .9); border-radius: 8px; padding: 5px 9px; font-weight: 600; }
+.op-step { background: rgba(14, 18, 22, .78); border-radius: 8px; padding: 6px 10px; align-self: start; }
+.op-step .link { color: #9fd0ff; background: none; border: 0; text-decoration: underline; margin-left: 6px; }
+.op-well { align-self: start; justify-self: start; display: flex; gap: 8px; align-items: center; background: rgba(14, 18, 22, .78); border-radius: 8px; padding: 5px 9px; }
+.op-well i { position: relative; width: 10px; height: 56px; border: 2px solid #9aa3aa; border-top: 0; border-radius: 0 0 4px 4px; }
+.op-well i::after { content: ''; position: absolute; left: 1px; right: 1px; top: 0; height: calc(var(--depth, 0) * 100%); background: linear-gradient(#c9ccd0, #c9ccd0) center / 2px 100% no-repeat; }
+.op-well i::before { content: ''; position: absolute; left: 0; right: 0; height: 6px; top: calc(var(--depth, 0) * (100% - 6px)); background: #ffb347; border-radius: 2px; }
+.op-hud .op-warn { grid-row: 3; } .op-hud .op-step { grid-row: 4; align-self: start; margin-top: 0; } .op-hud .op-well { grid-row: 4; align-self: end; } .op-hud .op-rig { grid-row: 4; align-self: center; }
+.op-rig { background: rgba(14, 18, 22, .85); border-radius: 10px; padding: 10px; display: grid; gap: 8px; justify-self: start; max-width: 420px; }
+.op-controls { grid-area: ctl; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 6px; padding: 6px; border-radius: 12px; background: rgba(14, 18, 22, .62); }
+.op-controls.off .op-group:not([data-group="safety"]) { opacity: .35; pointer-events: none; }
+.op-group > small { display: block; font-size: 11px; opacity: .75; margin: 0 0 3px 2px; }
+.op-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 5px; }
+.op-btn { position: relative; min-height: 52px; padding: 6px 6px 14px; border-radius: 10px; border: 1px solid #56606a; background: #2a3138; color: #f2f4f5; font: 600 13px/1.15 system-ui, sans-serif;
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.op-btn kbd { position: absolute; right: 5px; bottom: 3px; font: 10px/1 ui-monospace, monospace; opacity: .6; }
+.op-btn.on { background: #1f5f8f; border-color: #58a6e0; } .op-btn.down { background: #e0a030; color: #111; border-color: #ffd27a; }
+.op-btn.danger { background: #b3261e; border-color: #ff6f61; min-height: 60px; font-size: 15px; }
+.op-hud.estop .op-btn.danger { box-shadow: 0 0 0 3px #ffd27a inset; }
+.op-note { grid-area: note; margin: 0; font-size: 11px; opacity: .8; background: rgba(14, 18, 22, .6); border-radius: 6px; padding: 3px 7px; align-self: end; }
+@media (pointer: coarse) { .op-btn kbd, .op-exit kbd { display: none; } .op-btn { padding-bottom: 6px; } }
+@media (max-aspect-ratio: 1/1) {
+  .op-hud { grid-template-columns: 1fr; grid-template-rows: auto auto auto 1fr minmax(0, auto) auto; grid-template-areas: "top" "gauges" "info" "." "ctl" "note"; }
+  .op-hud .op-warn { grid-row: 3; } .op-hud .op-step { grid-row: 3; } .op-hud .op-well, .op-hud .op-rig { grid-row: 4; }
+  .op-hud .op-warn:not(:empty) + .op-well + .op-step, .op-hud .op-warn:not(:empty) ~ .op-step { display: none; }
+  .op-controls { max-height: 44vh; }
+  .op-row { grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); }
+  .op-gauge { min-width: 70px; padding: 3px 6px 4px; } .op-gauge b { font-size: 15px; }
+  .op-note { display: none; }
+}
+@media (max-height: 480px) and (min-aspect-ratio: 1/1) { .op-btn { min-height: 46px; } .op-gauge b { font-size: 15px; } .op-note { display: none; } .op-hud { grid-template-columns: minmax(0, 1fr) minmax(300px, 42%); } }
+.at-controls .minimap, .at-controls #hotspotLayer, .at-controls #underBar, .at-controls .station-bar, .at-controls #topBar { display: none !important; }
+.op-controls { align-self: end; max-height: 100%; }
+/* driving: the steering under the left thumb, the pedals under the right one, the road free in the middle */
+.op-hud[data-unit="pickup"] { grid-template-columns: minmax(0, 1fr) minmax(230px, 24%); }
+.op-hud[data-unit="pickup"] .op-group[data-group="steer"], .op-hud[data-unit="pickup"] .op-group[data-group="pedals"] { position: fixed; bottom: calc(34px + var(--safe-b, 0px)); z-index: 7; }
+.op-hud[data-unit="pickup"] .op-group[data-group="steer"] { left: calc(10px + var(--safe-l, 0px)); }
+.op-hud[data-unit="pickup"] .op-group[data-group="pedals"] { right: calc(10px + var(--safe-r, 0px)); }
+.op-hud[data-unit="pickup"] .op-group[data-group="steer"] .op-row, .op-hud[data-unit="pickup"] .op-group[data-group="pedals"] .op-row { grid-template-columns: repeat(2, 96px); }
+.op-hud[data-unit="pickup"] .op-group[data-group="steer"] .op-btn, .op-hud[data-unit="pickup"] .op-group[data-group="pedals"] .op-btn { min-height: 88px; background: rgba(42, 49, 56, .82); }
+.op-hud[data-unit="pickup"] .op-group[data-group="steer"] > small, .op-hud[data-unit="pickup"] .op-group[data-group="pedals"] > small { display: none; }
+.op-hud[data-unit="pickup"] .op-controls { align-self: start; }
+@media (max-aspect-ratio: 1/1) { .op-hud[data-unit="pickup"] { grid-template-columns: 1fr; } .op-hud[data-unit="pickup"] .op-controls { align-self: end; margin-bottom: 110px; } .op-hud[data-unit="pickup"] .op-group[data-group="steer"], .op-hud[data-unit="pickup"] .op-group[data-group="pedals"] { bottom: calc(8px + var(--safe-b, 0px)); } }
+/* the emergency stop and reset never scroll out of sight */
+.op-group[data-group="safety"] { position: sticky; bottom: -6px; margin: 0 -6px -6px; padding: 4px 6px 6px; background: rgba(20, 24, 28, .96); border-radius: 0 0 12px 12px; z-index: 1; }
+.op-hud[data-unit="pickup"] .op-controls { max-height: calc(100vh - var(--banner-h, 30px) - 160px); }
+.op-hud[data-unit="pickup"] .op-group[data-group="gear"] .op-row { grid-template-columns: repeat(4, minmax(48px, 1fr)); }
+@media (min-aspect-ratio: 1/1) and (max-width: 1100px) { .op-hud[data-unit="pickup"] { grid-template-columns: minmax(0, 1fr) minmax(300px, 24%); } .op-hud[data-unit="pickup"] .op-group[data-group="gear"] .op-btn { padding-left: 2px; padding-right: 2px; font-size: 14px; } } /* a narrow panel on its side: room for the four gears in one row */
+.op-hud[data-unit="pickup"] .op-row { grid-template-columns: repeat(2, minmax(48px, 1fr)); }
+@media (max-aspect-ratio: 1/1) { .op-hud[data-unit="pickup"] .op-group[data-group="steer"] .op-row, .op-hud[data-unit="pickup"] .op-group[data-group="pedals"] .op-row { grid-template-columns: repeat(2, minmax(70px, calc(25vw - 14px))); } .op-hud[data-unit="pickup"] .op-controls { max-height: none; } }
+@media (max-height: 480px) and (min-aspect-ratio: 1/1) { .op-hud[data-unit="pickup"] .op-group[data-group="steer"] .op-btn, .op-hud[data-unit="pickup"] .op-group[data-group="pedals"] .op-btn { min-height: 76px; } .op-hud[data-unit="pickup"] .op-btn { min-height: 44px; } }

@@ -690,7 +690,7 @@ export function createScene(canvas) {
     get ops() { return world && world.ops; }, get hands() { return world && world.hands; }, get equipment() { return world && world.equipment; }, showFlow(on) { if (world && world.showFlow) world.showFlow(on); },
     /** Production area (1i) of the land rig; inspect: another scene drawn with this renderer (src/app/inspect.js). */
     get production() { return (world && world.production) || null; }, get renderer() { return renderer; },
-    get intervention() { return (world && world.intervention) || null; }, get loadInspect() { return (world && world.loadInspect) || null; },
+    get intervention() { return (world && world.intervention) || null; }, get fieldOps() { return (world && world.fieldOps) || null; }, get loadInspect() { return (world && world.loadInspect) || null; },
     /** 1i inspection view: the surface of a material as in the world (textures), without weather or world effects. */
     dress(m) {
       const rule = TEX_RULES.find((r) => r.test.test(m.name));

@@ -1,0 +1,32 @@
+{
+ "schema": "use.equipment/1",
+ "class": "C (illustrative)",
+ "model": "Workover floor over the well: well control stack, floor, slips, tong, catwalk and racks",
+ "file": "fo_wo_floor.glb",
+ "units": "m",
+ "bounds": [[-1.66, -0.06, -3.775], [11.3, 5.0, 2.6]],
+ "places": [
+  {"offset": null, "replaces": [], "at": [4.82, 2.47, -0.59]}
+ ],
+ "moves": {
+  "stack": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 0.6], "rest": 0.0, "nodes": ["move_stack__Paint_Grey", "move_stack__Paint_Red", "move_stack__Rubber", "move_stack__Steel_Bare"]},
+  "floor": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_floor__Grating", "move_floor__Paint_Dark", "move_floor__Paint_Grey", "move_floor__Paint_Yellow"]},
+  "slips": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 0.3], "rest": 0.0, "nodes": ["move_slips__Paint_Dark", "move_slips__Steel_Bare"]},
+  "tong": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 0.3], "rest": 0.0, "nodes": ["move_tong__Paint_Dark", "move_tong__Paint_Yellow", "move_tong__Rope_Wire", "move_tong__Rubber", "move_tong__Steel_Bare", "move_tong__Steel_Galv"]},
+  "catwalk": {"kind": "slide", "axis": [1.0, 0.0, 0.0], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_catwalk__Floor_Plate", "move_catwalk__Paint_Dark"]}
+ },
+ "groups": {},
+ "anchors": {},
+ "view": {
+  "az": 0.6,
+  "el": 0.3,
+  "dist": 12.0,
+  "target": [4.82, 2.47, -0.59]
+ },
+ "operate": {
+  "floor": 2.6,
+  "headTop": 0.7,
+  "rack": [[3.0, 0.84, 1.0], [11.0, 0.84, 2.5]],
+  "stub": 0.6
+ }
+}

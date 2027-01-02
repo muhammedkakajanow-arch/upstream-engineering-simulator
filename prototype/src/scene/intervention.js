@@ -24,10 +24,15 @@ const SIGNS = [
 const WIRE_R = 0.004; // drawn a little thicker than a slickline wire so that it stays visible from a distance
 const CT_R = 0.019;
 const PERIOD = 16; // s: running in, then pulling out, for the eye
+// 1k: radii of what the line runs over (tools/blender/build_intervention.py: SL_R, SHEAVE_R, REEL_R) and wire size
+const SL_DRUM_R = 0.56, SHEAVE_R = 0.2, CT_WRAP = 1.42, SL_WIRE = 0.0027;
 const COLORS = { pumped: 0x2f8cff, returns: 0xe07a3a };
 
 /** Parts that move in the field besides the turning, running and sliding ones of the model: see setScenario. */
-const FIELD_MOVES = ['landing_feet', 'leg_inner', 'tractor'];
+const FIELD_MOVES = ['landing_feet', 'leg_inner', 'tractor', 'control_cab', 'console', 'ct_reel'];
+/** m the control cab of the CT unit is raised on its frame at a well, so that the operator sees over the reel to the injector (illustrative). */
+export const CT_CAB_LIFT = 1.5;
+const CAB_FRAME = { x: [8.85, 11.25], z: [-1.15, 1.15], y: 1.62 }; // corners under the cab, top of the trailer deck
 
 export function createIntervention({ files, parent, tier, prepare, compile, fx = () => {} }) {
   const q = productionQuality(tier);
@@ -42,6 +47,10 @@ export function createIntervention({ files, parent, tier, prepare, compile, fx =
   let signs = null, endLang = () => {};
   let time = 0, drive = 0;
   let scenario = null;
+  // 1k: the unit at the well run from its cab (src/app/operate.js): { kind: 'sl' | 'ct', v: view of its model }.
+  // While it is set, every moving part follows the state of the model instead of the demonstration motion.
+  let op = null;
+  const phase = { pumped: 0, returns: 0 };
   const mats = {
     wire: new THREE.MeshStandardMaterial({ color: 0xc9ccd0, metalness: 1, roughness: 0.35, name: 'Wire' }),
     wireLine: new THREE.LineBasicMaterial({ color: 0xaeb4ba, transparent: true, opacity: 0.75, name: 'Wire_Line' }),
@@ -132,6 +141,22 @@ export function createIntervention({ files, parent, tier, prepare, compile, fx =
   /** A unit parked on the service pad: rear at the bay, facing east. */
   const parkAt = (bay) => [bay[0], 0, bay[1]];
 
+  let frame = null;
+  /** The posts and braces the raised cab stands on. */
+  function cabFrame() {
+    if (frame) return frame;
+    frame = new THREE.Group();
+    frame.name = 'ct_cab_frame';
+    const mat = new THREE.MeshStandardMaterial({ color: 0x5d6368, roughness: 0.55, metalness: 0.6 });
+    const h = CT_CAB_LIFT, F = CAB_FRAME;
+    const post = new THREE.BoxGeometry(0.14, h, 0.14), brace = new THREE.BoxGeometry(0.06, Math.hypot(h, F.x[1] - F.x[0]), 0.06);
+    for (const x of F.x) for (const z of F.z) { const m = new THREE.Mesh(post, mat); m.position.set(x, F.y + h / 2, z); frame.add(m); }
+    for (const z of F.z) { const m = new THREE.Mesh(brace, mat); m.position.set((F.x[0] + F.x[1]) / 2, F.y + h / 2, z); m.rotation.z = Math.atan2(F.x[1] - F.x[0], h); frame.add(m); }
+    for (const m of frame.children) { m.castShadow = true; m.receiveShadow = true; }
+    fx(mat);
+    M.ct_unit.scene.add(frame);
+    return frame;
+  }
   function setScenario(key) {
     const sc = SCENARIOS[key];
     if (!sc || !M.sl_unit) return false;
@@ -153,6 +178,8 @@ export function createIntervention({ files, parent, tier, prepare, compile, fx =
     put(M.ct_unit.scene, trailerAt, ct ? sc.trailer.yaw : 0);
     put(tractor, parkAt(BAYS.ct_unit), 0); // hooked up on the pad, or waiting there alone
     moveNodes('ct_unit', 'landing_feet', (o, r) => { o.position.y = r.y - (ct ? 0.64 : 0); }); // landing legs down under the spotted trailer
+    for (const part of ['control_cab', 'console', 'ct_reel']) moveNodes('ct_unit', part, (o, r) => { o.position.y = r.y + (ct ? CT_CAB_LIFT : 0); }); // the cab goes up for the job
+    cabFrame().visible = ct;
     put(M.ct_pump.scene, ct ? sc.pump.at : parkAt(BAYS.ct_pump), ct ? sc.pump.yaw : 0);
     put(M.ct_fluids.scene, ct ? sc.fluids.at : [FLUIDS_AT[0], 0, FLUIDS_AT[1]], ct ? sc.fluids.yaw : 0);
     let injBase;
@@ -262,34 +289,46 @@ export function createIntervention({ files, parent, tier, prepare, compile, fx =
     const pumped = beads([suction, iron], COLORS.pumped, 'flow_pumped'), returns = beads([ret], COLORS.returns, 'flow_returns');
     g.add(pumped.mesh, returns.mesh);
     g.add(zone(sc.well, { from: a, to: b }));
-    dyn = { group: g, beads: [pumped, returns], kind: 'ct', lines: { suction: suction.getLength(), iron: iron.getLength(), returns: ret.getLength(), span: span.getLength() } };
+    // paint marks round the tubing, moved by the operator's run (1k); at rest until then
+    const n = Math.max(6, Math.round(span.getLength() / 0.9));
+    const marks = new THREE.InstancedMesh(new THREE.CylinderGeometry(CT_R * 1.12, CT_R * 1.12, 0.06, 10), new THREE.MeshStandardMaterial({ color: 0xe8e4da, roughness: 0.6, name: 'Paint_White' }), n);
+    marks.name = 'ct_marks';
+    marks.frustumCulled = false;
+    g.add(marks);
+    dyn = { group: g, beads: [pumped, returns], kind: 'ct', marks: { mesh: marks, curve: span, L: span.getLength(), n }, lines: { suction: suction.getLength(), iron: iron.getLength(), returns: ret.getLength(), span: span.getLength() } };
+    moveMarks(0);
     group.add(g);
   }
 
   // ------------------------------------------------------------ moving parts of the unit at work
-  const tmpA = new THREE.Vector3(), tmpP = new THREE.Vector3(), tmpM = new THREE.Matrix4();
-  function animate(name, dt) {
+  const tmpA = new THREE.Vector3(), tmpP = new THREE.Vector3(), tmpM = new THREE.Matrix4(), tmpQ = new THREE.Quaternion();
+  const Y_UP = new THREE.Vector3(0, 1, 0), ONE = new THREE.Vector3(1, 1, 1);
+  /** dv: the drive of the turning and conveyed parts; lw: the level wind as a share of its stroke (-1..1), else by time. */
+  function animate(name, dt, dv = drive, lw = null) {
     const m = M[name], I = m.info;
     for (const [move, spec] of Object.entries(I.turn || {})) {
-      let a = drive * spec.rate;
+      let a = dv * spec.rate;
       if (spec.wrap) a = ((a % spec.wrap) + spec.wrap) % spec.wrap;
       moveNodes(name, move, (o) => o.quaternion.setFromAxisAngle(tmpA.set(...spec.axis), a));
     }
     for (const [move, spec] of Object.entries(I.conveyor || {})) {
-      const d = (((drive * spec.speed) % spec.pitch) + spec.pitch) % spec.pitch;
+      const d = (((dv * spec.speed) % spec.pitch) + spec.pitch) % spec.pitch;
       moveNodes(name, move, (o, r) => o.position.set(r.x + spec.axis[0] * d, r.y + spec.axis[1] * d, r.z + spec.axis[2] * d));
     }
     for (const [move, spec] of Object.entries(I.shuttle || {})) {
       if (move === 'toolstring') continue; // in the field the toolstring is down the well
-      const d = Math.sin((time / spec.period) * Math.PI * 2) * spec.amp;
+      const d = (lw === null ? Math.sin((time / spec.period) * Math.PI * 2) : lw) * spec.amp;
       moveNodes(name, move, (o, r) => o.position.set(r.x + spec.axis[0] * d, r.y + spec.axis[1] * d, r.z + spec.axis[2] * d));
     }
     void dt;
   }
-  function moveBeads(dt) {
+  function moveBeads(dt, at = null) {
     for (const b of dyn.beads) {
+      const run = at ? at[b.mesh.name] : time * 1.2;
+      b.mesh.visible = run !== null;
+      if (run === null) continue;
       for (let i = 0; i < b.n; i++) {
-        let s = (((i / b.n) * b.L + time * 1.2) % b.L), k = 0;
+        let s = (((i / b.n) * b.L + run) % b.L), k = 0;
         while (k < b.curves.length - 1 && s > b.curves[k].getLength()) { s -= b.curves[k].getLength(); k++; }
         b.curves[k].getPointAt(Math.min(1, s / b.curves[k].getLength()), tmpP);
         tmpP.y += 0.1;
@@ -304,9 +343,47 @@ export function createIntervention({ files, parent, tier, prepare, compile, fx =
     time += dt;
     const sc = SCENARIOS[scenario];
     if (!sc.unit) return;
+    if (op && op.kind === sc.unit) { driveByHand(dt); return; }
     drive += dt * (Math.floor(time / PERIOD) % 2 ? -1 : 1); // running in, then pulling out
     if (sc.unit === 'sl') { animate('sl_unit', dt); animate('sl_pce', dt); }
     else { animate('ct_unit', dt); animate('ct_injector', dt); moveBeads(dt); }
+  }
+  /** A triangle wave -1..1 of u: the level wind goes across the drum and back, one wrap of line after the other. */
+  const zigzag = (u) => 1 - 4 * Math.abs((((u + 0.25) % 1) + 1) % 1 - 0.5);
+  /**
+   * The unit as the operator runs it. travel: metres of wire or tubing that went into the well (less what came out).
+   * The drum or reel turns by travel / radius of its outer wrap, the measuring wheel and the sheaves by travel / their
+   * radius, the injector chains move by travel, the level wind lays one wrap beside the other; the fluid moves at the
+   * pump rate and comes back at the rate of the returns.
+   */
+  function driveByHand(dt) {
+    const v = op.v;
+    if (op.kind === 'sl') {
+      const turns = v.travel / (2 * Math.PI * SL_DRUM_R);
+      animate('sl_unit', dt, v.travel / (SL_DRUM_R * 1.2), zigzag((turns * SL_WIRE) / (2 * 0.45)));
+      animate('sl_pce', dt, v.travel / (SHEAVE_R * 2.0));
+      return;
+    }
+    const turns = v.travel / (2 * Math.PI * CT_WRAP);
+    animate('ct_unit', dt, v.travel / (CT_WRAP * 0.18), zigzag((turns * 2 * CT_R) / (2 * 0.85)));
+    animate('ct_injector', dt, v.travel / 0.12);
+    phase.pumped += (dt * 1.2 * v.rate) / 150;
+    phase.returns += (dt * 1.2 * v.returns) / 150;
+    moveBeads(dt, { flow_pumped: v.rate > 1 ? phase.pumped : null, flow_returns: v.returns > 1 ? phase.returns : null });
+    if (dyn && dyn.marks) moveMarks(v.travel);
+  }
+  /** Paint marks on the tubing between the reel and the injector: one sees the tubing go in or come out. */
+  function moveMarks(travel) {
+    const k = dyn.marks, gap = k.L / k.n;
+    for (let i = 0; i < k.n; i++) {
+      const s = ((((i * gap + travel) % k.L) + k.L) % k.L); // from the reel towards the injector
+      const u = 1 - s / k.L;
+      k.curve.getPointAt(u, tmpP);
+      k.curve.getTangentAt(u, tmpA);
+      tmpQ.setFromUnitVectors(Y_UP, tmpA);
+      k.mesh.setMatrixAt(i, tmpM.compose(tmpP, tmpQ, ONE));
+    }
+    k.mesh.instanceMatrix.needsUpdate = true;
   }
 
   // ------------------------------------------------------------ where the markers stand, for the catalogue
@@ -380,7 +457,11 @@ export function createIntervention({ files, parent, tier, prepare, compile, fx =
     setScenario,
     get scenario() { return scenario; },
     /** for the checks: the lengths of what the job draws, the unit at work */
-    get job() { return dyn ? { kind: dyn.kind, lines: dyn.lines || null, drive } : null; },
+    get job() { return dyn ? { kind: dyn.kind, lines: dyn.lines || null, drive, operated: Boolean(op && op.kind === dyn.kind) } : null; },
+    /** 1k: the unit at the well follows its operator (kind 'sl' or 'ct', v: view of src/ops/units/*.js), or null. */
+    operate(kind, v) { op = v ? { kind, v } : null; },
+    /** The models, for the operator's seat (src/scene/fieldOps.js: station). */
+    get models() { return M; },
     dispose() { endLang(); clearJob(); },
   };
 }

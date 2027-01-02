@@ -1,0 +1,46 @@
+{
+ "schema": "use.equipment/1",
+ "class": "C (illustrative)",
+ "model": "Field pickup: four doors, double cab and load bed",
+ "file": "fo_pickup.glb",
+ "units": "m",
+ "bounds": [[-3.01, -0.001, -1.21], [2.925, 3.4, 1.21]],
+ "places": [
+  {"offset": null, "replaces": [], "at": [-0.04, 1.7, 0.0]}
+ ],
+ "moves": {
+  "chassis": {"kind": "slide", "axis": [0.0, -1.0, 0.0], "range": [0.0, 0.3], "rest": 0.0, "nodes": ["move_chassis__Paint_Dark", "move_chassis__Paint_Grey", "move_chassis__Steel_Bare"]},
+  "body": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 0.6], "rest": 0.0, "nodes": ["move_body__Chrome", "move_body__Floor_Plate", "move_body__Glass", "move_body__Interior", "move_body__Lamp_Head", "move_body__Lamp_Reverse", "move_body__Lamp_Tail", "move_body__Paint_Dark", "move_body__Paint_Grey", "move_body__Paint_Orange", "move_body__Paint_Red", "move_body__Paint_White"]},
+  "interior": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 0.4], "rest": 0.0, "nodes": ["move_interior__Dash_Plastic", "move_interior__Interior", "move_interior__Paint_Dark", "move_interior__Rubber", "move_interior__Seat_Fabric"]},
+  "fo_speed": {"kind": "needle", "axis": [-1.0, 0.0, 0.0], "range": [0.0, -4.7124], "rest": 0.0, "nodes": ["move_fo_speed__Paint_Red"]},
+  "fo_rpm": {"kind": "needle", "axis": [-1.0, 0.0, 0.0], "range": [0.0, -4.7124], "rest": 0.0, "nodes": ["move_fo_rpm__Paint_Red"]},
+  "steering_wheel": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 0.3], "rest": 0.0, "nodes": ["move_steering_wheel__Dash_Plastic"]},
+  "column": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 0.3], "rest": 0.0, "nodes": ["move_column__Dash_Plastic"]},
+  "gear_lever": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 0.2], "rest": 0.0, "nodes": ["move_gear_lever__Chrome", "move_gear_lever__Dash_Plastic"]},
+  "wheel_fl": {"kind": "slide", "axis": [0.0, 0.0, -1.0], "range": [0.0, 0.4], "rest": 0.0, "nodes": ["move_wheel_fl__Paint_Grey", "move_wheel_fl__Rubber", "move_wheel_fl__Steel_Bare"]},
+  "wheel_fr": {"kind": "slide", "axis": [0.0, 0.0, 1.0], "range": [0.0, 0.4], "rest": 0.0, "nodes": ["move_wheel_fr__Paint_Grey", "move_wheel_fr__Rubber", "move_wheel_fr__Steel_Bare"]},
+  "wheel_rl": {"kind": "slide", "axis": [0.0, 0.0, -1.0], "range": [0.0, 0.4], "rest": 0.0, "nodes": ["move_wheel_rl__Paint_Grey", "move_wheel_rl__Rubber", "move_wheel_rl__Steel_Bare"]},
+  "wheel_rr": {"kind": "slide", "axis": [0.0, 0.0, 1.0], "range": [0.0, 0.4], "rest": 0.0, "nodes": ["move_wheel_rr__Paint_Grey", "move_wheel_rr__Rubber", "move_wheel_rr__Steel_Bare"]}
+ },
+ "groups": {},
+ "anchors": {
+  "fo_speed": [0.445, 1.332, -0.5],
+  "fo_rpm": [0.445, 1.332, -0.34],
+  "eye": [-0.2, 1.5, -0.42],
+  "door": [0.35, 0.0, -1.55]
+ },
+ "view": {
+  "az": 0.7,
+  "el": 0.25,
+  "dist": 8.0,
+  "target": [-0.04, 1.7, 0.0]
+ },
+ "steeringAxis": [0.8924127761526156, 0.4512199429985135, 0.0],
+ "operate": {
+  "eye": [-0.2, 1.5, -0.42],
+  "door": [0.35, 0.0, -1.55],
+  "wheelbase": 3.3,
+  "wheelR": 0.39,
+  "half": [2.9, 0.9800000000000001, -2.97]
+ }
+}
