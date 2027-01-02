@@ -1,0 +1,20 @@
+{
+ "schema": "use.site-nav/1",
+ "class": "C (illustrative)",
+ "sources": [
+  "offshore/jackup_main.glb",
+  "offshore/offshore_kit.glb",
+  "offshore/jackup_details.json",
+  "models/detail_kit.glb",
+  "offshore/jackup_fittings.json",
+  "offshore/wellhead_main.glb",
+  "offshore/wellhead_bridge.glb",
+  "offshore/wellhead_details.json",
+  "offshore/wellhead_fittings.json",
+  "offshore/platform_main.glb",
+  "offshore/platform_kit.glb",
+  "offshore/platform_details.json",
+  "offshore/platform_fittings.json"
+ ],
+ "digest": "73aa584fbfc262ab47bf00ffdb86c1da54ef9b7399803626b9eb316f2aeaebff"
+}

@@ -1,0 +1,33 @@
+{
+ "schema": "use.rig-details/1",
+ "units": "m",
+ "class": "C (illustrative)",
+ "source": "prototype/tools/blender/build_wellhead.py",
+ "placement": "[x, y, z, qx, qy, qz, qw, uniformScale] in three.js coordinates",
+ "lowest": -80,
+ "kitFile": "platform_kit.glb",
+ "kits": {
+  "valve_esd": {
+   "description": "ball valve with a spring actuator for a pipe along X; origin = pipe axis, for a pipe radius of about 0.13 m",
+   "nominalPipeRadius": null,
+   "shadow": true,
+   "trianglesPerInstance": 772,
+   "instances": [
+    [-12.6, -9.4, 8.9, 0.0, 0.0, 0.0, 1.0, 1.05]
+   ]
+  },
+  "xmas_tree": {
+   "description": "wellhead with christmas tree; origin = deck level on the well axis, wing outlet towards +Z",
+   "nominalPipeRadius": null,
+   "shadow": true,
+   "trianglesPerInstance": 2896,
+   "instances": [
+    [0.0, -10.6, 3.0, 0.0, 0.0, 0.0, 1.0, 1.0],
+    [-3.0, -10.6, -3.0, 0.0, 0.0, 0.0, 1.0, 1.0],
+    [-3.0, -10.6, 3.0, 0.0, 0.0, 0.0, 1.0, 1.0],
+    [-6.0, -10.6, -3.0, 0.0, 0.0, 0.0, 1.0, 1.0],
+    [-6.0, -10.6, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0]
+   ]
+  }
+ }
+}

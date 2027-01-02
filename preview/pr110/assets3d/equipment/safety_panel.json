@@ -1,0 +1,55 @@
+{
+ "schema": "use.equipment/1",
+ "class": "C (illustrative)",
+ "model": "Panel for alarm, shutdown and fire water in the control room",
+ "file": "safety_panel.glb",
+ "units": "m",
+ "bounds": [[6.945, 8.02, -11.115], [7.105, 10.38, -9.785]],
+ "places": [
+  {"offset": [0.0, 0.0, 0.0], "replaces": [], "at": [7.03, 9.2, -10.45]}
+ ],
+ "moves": {
+  "lamp_gas1": {"kind": "lamp", "axis": [1.0, 0.0, 0.0], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp_gas1__Paint_Yellow"]},
+  "lamp_flame1": {"kind": "lamp", "axis": [1.0, 0.0, 0.0], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp_flame1__Paint_Red"]},
+  "lamp_gas2": {"kind": "lamp", "axis": [1.0, 0.0, 0.0], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp_gas2__Paint_Yellow"]},
+  "lamp_flame2": {"kind": "lamp", "axis": [1.0, 0.0, 0.0], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp_flame2__Paint_Red"]},
+  "lamp_gas3": {"kind": "lamp", "axis": [1.0, 0.0, 0.0], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp_gas3__Paint_Yellow"]},
+  "lamp_flame3": {"kind": "lamp", "axis": [1.0, 0.0, 0.0], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp_flame3__Paint_Red"]},
+  "pressure": {"kind": "needle", "axis": [-1.0, 0.0, 0.0], "range": [0.0, 4.7124], "rest": 0.0, "nodes": ["move_pressure__Rubber"]},
+  "ring": {"kind": "needle", "axis": [-1.0, 0.0, 0.0], "range": [0.0, 4.7124], "rest": 0.0, "nodes": ["move_ring__Rubber"]},
+  "heat": {"kind": "needle", "axis": [-1.0, 0.0, 0.0], "range": [0.0, 4.7124], "rest": 0.0, "nodes": ["move_heat__Rubber"]},
+  "lamp_pump": {"kind": "lamp", "axis": [1.0, 0.0, 0.0], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp_pump__Button_Green"]},
+  "lamp_buzzer": {"kind": "lamp", "axis": [1.0, 0.0, 0.0], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp_buzzer__Paint_Yellow"]},
+  "lamp_siren": {"kind": "lamp", "axis": [1.0, 0.0, 0.0], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp_siren__Paint_Red"]},
+  "lamp_stop": {"kind": "lamp", "axis": [1.0, 0.0, 0.0], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp_stop__Paint_Red"]},
+  "lamp_vent": {"kind": "lamp", "axis": [1.0, 0.0, 0.0], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp_vent__Paint_Yellow"]},
+  "lamp_water": {"kind": "lamp", "axis": [1.0, 0.0, 0.0], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp_water__Paint_Blue"]},
+  "lamp_reset": {"kind": "lamp", "axis": [1.0, 0.0, 0.0], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp_reset__Paint_Red"]},
+  "quiet": {"kind": "slide", "axis": [-1.0, 0.0, 0.0], "range": [0.0, 0.009], "rest": 0.0, "nodes": ["move_quiet__Paint_Grey"]},
+  "siren": {"kind": "slide", "axis": [-1.0, 0.0, 0.0], "range": [0.0, 0.009], "rest": 0.0, "nodes": ["move_siren__Paint_Yellow"]},
+  "stop": {"kind": "slide", "axis": [-1.0, 0.0, 0.0], "range": [0.0, 0.009], "rest": 0.0, "nodes": ["move_stop__Paint_Red"]},
+  "reset": {"kind": "slide", "axis": [-1.0, 0.0, 0.0], "range": [0.0, 0.009], "rest": 0.0, "nodes": ["move_reset__Paint_Blue"]},
+  "vent": {"kind": "lever", "axis": [-1.0, 0.0, 0.0], "range": [-0.7854, 0.7854], "rest": 0.0, "nodes": ["move_vent__Paint_White", "move_vent__Rubber"]},
+  "water": {"kind": "lever", "axis": [-1.0, 0.0, 0.0], "range": [-0.7854, 0.7854], "rest": 0.0, "nodes": ["move_water__Paint_White", "move_water__Rubber"]}
+ },
+ "groups": {},
+ "anchors": {
+  "lamps": [7.085, 8.705, -10.18],
+  "flames": [7.085, 8.585, -10.18],
+  "pressure": [7.085, 8.635, -10.51],
+  "ring": [7.085, 8.635, -10.72],
+  "heat": [7.085, 8.635, -10.93],
+  "quiet": [7.085, 8.245, -9.905],
+  "siren": [7.085, 8.245, -10.075],
+  "stop": [7.085, 8.245, -10.285],
+  "vent": [7.085, 8.245, -10.505],
+  "water": [7.085, 8.245, -10.715],
+  "reset": [7.085, 8.245, -10.955]
+ },
+ "view": {
+  "az": 1.5707963267948966,
+  "el": 0.15,
+  "dist": 2.2,
+  "target": [7.03, 9.2, -10.45]
+ }
+}

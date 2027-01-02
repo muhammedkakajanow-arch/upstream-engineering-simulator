@@ -1,0 +1,59 @@
+{
+ "schema": "use.equipment/1",
+ "class": "C (illustrative)",
+ "model": "Mobile telescopic crane on outriggers",
+ "file": "fo_crane.glb",
+ "units": "m",
+ "bounds": [[-5.641, -0.001, -4.0], [6.57, 5.015, 4.0]],
+ "places": [
+  {"offset": null, "replaces": [], "at": [0.46, 2.51, 0.0]}
+ ],
+ "moves": {
+  "carrier": {"kind": "slide", "axis": [0.0, -1.0, 0.0], "range": [0.0, 0.4], "rest": 0.0, "nodes": ["move_carrier__Floor_Plate", "move_carrier__Glass", "move_carrier__Lamp", "move_carrier__Lamp_Tail", "move_carrier__Paint_Dark", "move_carrier__Paint_Grey", "move_carrier__Paint_Orange", "move_carrier__Paint_Yellow", "move_carrier__Rubber", "move_carrier__Steel_Bare", "move_carrier__Steel_Galv", "move_carrier__Wood"]},
+  "beam_fl": {"kind": "slide", "axis": [0.0, 0.0, -1.0], "range": [0.0, 2.0], "rest": 0.0, "nodes": ["move_beam_fl__Paint_Grey", "move_beam_fl__Paint_Red", "move_beam_fl__Paint_White", "move_beam_fl__Paint_Yellow"]},
+  "pad_fl": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 0.0], "rest": 0.0, "nodes": ["move_pad_fl__Chrome", "move_pad_fl__Paint_Dark"]},
+  "beam_fr": {"kind": "slide", "axis": [0.0, 0.0, 1.0], "range": [0.0, 2.0], "rest": 0.0, "nodes": ["move_beam_fr__Paint_Grey", "move_beam_fr__Paint_Red", "move_beam_fr__Paint_White", "move_beam_fr__Paint_Yellow"]},
+  "pad_fr": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 0.0], "rest": 0.0, "nodes": ["move_pad_fr__Chrome", "move_pad_fr__Paint_Dark"]},
+  "beam_rl": {"kind": "slide", "axis": [0.0, 0.0, -1.0], "range": [0.0, 2.0], "rest": 0.0, "nodes": ["move_beam_rl__Paint_Grey", "move_beam_rl__Paint_Red", "move_beam_rl__Paint_White", "move_beam_rl__Paint_Yellow"]},
+  "pad_rl": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 0.0], "rest": 0.0, "nodes": ["move_pad_rl__Chrome", "move_pad_rl__Paint_Dark"]},
+  "beam_rr": {"kind": "slide", "axis": [0.0, 0.0, 1.0], "range": [0.0, 2.0], "rest": 0.0, "nodes": ["move_beam_rr__Paint_Grey", "move_beam_rr__Paint_Red", "move_beam_rr__Paint_White", "move_beam_rr__Paint_Yellow"]},
+  "pad_rr": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 0.0], "rest": 0.0, "nodes": ["move_pad_rr__Chrome", "move_pad_rr__Paint_Dark"]},
+  "turret": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 0.6], "rest": 0.0, "nodes": ["move_turret__Dash_Plastic", "move_turret__Floor_Plate", "move_turret__Glass", "move_turret__Interior", "move_turret__Paint_Dark", "move_turret__Paint_Grey", "move_turret__Paint_Red", "move_turret__Paint_Yellow", "move_turret__Rubber", "move_turret__Seat_Fabric", "move_turret__Steel_Bare"]},
+  "crane_lmi": {"kind": "needle", "axis": [-1.0, 0.0, 0.0], "range": [0.0, -4.7124], "rest": 0.0, "nodes": ["move_crane_lmi__Paint_Red"]},
+  "boom_base": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 0.5], "rest": 0.0, "nodes": ["move_boom_base__Paint_Dark", "move_boom_base__Paint_Yellow", "move_boom_base__Rubber", "move_boom_base__Steel_Bare"]},
+  "boom_mid": {"kind": "slide", "axis": [1.0, 0.0, 0.0], "range": [0.0, 0.0], "rest": 0.0, "nodes": ["move_boom_mid__Paint_Dark", "move_boom_mid__Paint_Yellow", "move_boom_mid__Rubber"]},
+  "boom_fly": {"kind": "slide", "axis": [1.0, 0.0, 0.0], "range": [0.0, 0.0], "rest": 0.0, "nodes": ["move_boom_fly__Paint_Dark", "move_boom_fly__Paint_Red", "move_boom_fly__Paint_Yellow", "move_boom_fly__Rubber", "move_boom_fly__Steel_Bare"]},
+  "lift_barrel": {"kind": "slide", "axis": [1.0, 0.0, 0.0], "range": [0.0, 0.0], "rest": 0.0, "nodes": ["move_lift_barrel__Paint_Dark", "move_lift_barrel__Rubber", "move_lift_barrel__Steel_Bare"]},
+  "lift_rod": {"kind": "slide", "axis": [1.0, 0.0, 0.0], "range": [0.0, 0.0], "rest": 0.0, "nodes": ["move_lift_rod__Chrome", "move_lift_rod__Paint_Dark"]},
+  "hook_block": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 0.0], "rest": 0.0, "nodes": ["move_hook_block__Paint_Dark", "move_hook_block__Paint_Red", "move_hook_block__Paint_Yellow", "move_hook_block__Steel_Bare"]}
+ },
+ "groups": {},
+ "anchors": {
+  "crane_lmi": [-0.74, 3.09, -1.09],
+  "eye": [-1.45, 3.37, -1.05],
+  "door": [-0.6, 0.0, -2.3]
+ },
+ "view": {
+  "az": 0.9,
+  "el": 0.25,
+  "dist": 18.0,
+  "target": [0.46, 2.51, 0.0]
+ },
+ "operate": {
+  "axis": -1.6,
+  "deck": 1.95,
+  "foot": [-1.1, 2.6],
+  "boom": 9.0,
+  "tele": 12.0,
+  "head": 0.45,
+  "jackLift": 0.12,
+  "padDrop": 0.3,
+  "cab": [0.15, 1.42, -1.05],
+  "door": [-0.6, 0.0, -2.3],
+  "liftLow": [-0.2, 0.3],
+  "liftHigh": [3.4, -0.55],
+  "beams": [[3.1, 1.25, 3.4], [-4.7, 1.25, 3.4]],
+  "hookTop": [6.0, 2.2, 0.0],
+  "liftPins": [[-1.8, 2.25], [0.6999999999999997, 4.0]]
+ }
+}

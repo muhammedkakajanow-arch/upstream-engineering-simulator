@@ -1,0 +1,34 @@
+{
+ "schema": "use.equipment/1",
+ "class": "C (illustrative)",
+ "model": "Panel of the oil meters",
+ "file": "meter_panel.glb",
+ "units": "m",
+ "bounds": [[-10.035, 0.0, -10.721], [-9.165, 1.227, -10.234]],
+ "places": [
+  {"offset": [0.0, 0.0, 0.0], "replaces": ["far_meter_panel"], "at": [-9.6, 0.61, -10.48]}
+ ],
+ "moves": {
+  "meter1": {"kind": "needle", "axis": [0.0, -0.722, -0.6919], "range": [0.0, 4.7124], "rest": 0.0, "nodes": ["move_meter1__Rubber"]},
+  "meter2": {"kind": "needle", "axis": [0.0, -0.722, -0.6919], "range": [0.0, 4.7124], "rest": 0.0, "nodes": ["move_meter2__Rubber"]},
+  "line": {"kind": "needle", "axis": [0.0, -0.722, -0.6919], "range": [0.0, 4.7124], "rest": 0.0, "nodes": ["move_line__Rubber"]},
+  "lamp_first": {"kind": "lamp", "axis": [0.0, 0.722, 0.6919], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp_first__Button_Green"]},
+  "lamp_second": {"kind": "lamp", "axis": [0.0, 0.722, 0.6919], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp_second__Button_Green"]},
+  "lamp_differ": {"kind": "lamp", "axis": [0.0, 0.722, 0.6919], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp_differ__Paint_Yellow"]},
+  "selector": {"kind": "lever", "axis": [0.0, -0.722, -0.6919], "range": [-1.0472, 1.0472], "rest": 0.0, "nodes": ["move_selector__Paint_White", "move_selector__Rubber"]}
+ },
+ "groups": {},
+ "anchors": {
+  "meter1": [-9.91, 1.107, -10.358],
+  "meter2": [-9.74, 1.107, -10.358],
+  "line": [-9.55, 1.107, -10.358],
+  "selector": [-9.32, 1.076, -10.325],
+  "lamps": [-9.825, 1.01, -10.257]
+ },
+ "view": {
+  "az": 0.0,
+  "el": 0.5,
+  "dist": 2.0,
+  "target": [-9.6, 0.61, -10.48]
+ }
+}

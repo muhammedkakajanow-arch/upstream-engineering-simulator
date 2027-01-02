@@ -1,0 +1,36 @@
+{
+ "schema": "use.equipment/1",
+ "class": "C (illustrative)",
+ "model": "Local control station of a mud pump",
+ "file": "pump_control.glb",
+ "units": "m",
+ "bounds": [[-10.75, 0.0, 23.245], [-10.498, 1.998, 23.655]],
+ "places": [
+  {"offset": [0.0, 0.0, 0.0], "replaces": [], "at": [-10.62, 1.0, 23.45]},
+  {"offset": [10.0, 0.0, 0.0], "replaces": [], "at": [-0.62, 1.0, 23.45]}
+ ],
+ "moves": {
+  "rate": {"kind": "needle", "axis": [-1.0, 0.0, 0.0], "range": [0.0, 4.7124], "rest": 0.0, "nodes": ["move_rate__Rubber"]},
+  "lamp": {"kind": "lamp", "axis": [1.0, 0.0, 0.0], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp__Button_Green"]},
+  "stop": {"kind": "slide", "axis": [-1.0, 0.0, 0.0], "range": [0.0, 0.009], "rest": 0.0, "nodes": ["move_stop__Paint_Red"]},
+  "start": {"kind": "slide", "axis": [-1.0, 0.0, 0.0], "range": [0.0, 0.009], "rest": 0.0, "nodes": ["move_start__Button_Green"]},
+  "slower": {"kind": "slide", "axis": [-1.0, 0.0, 0.0], "range": [0.0, 0.009], "rest": 0.0, "nodes": ["move_slower__Rubber"]},
+  "faster": {"kind": "slide", "axis": [-1.0, 0.0, 0.0], "range": [0.0, 0.009], "rest": 0.0, "nodes": ["move_faster__Rubber"]},
+  "cover": {"kind": "tilt", "axis": [0.0, 0.0, -1.0], "range": [0.0, 2.75], "rest": 0.0, "nodes": ["move_cover__Paint_Yellow", "move_cover__Steel_Bare"]}
+ },
+ "groups": {},
+ "anchors": {
+  "cover": [-10.51, 1.665, 23.45],
+  "start": [-10.544, 1.595, 23.555],
+  "slower": [-10.544, 1.595, 23.45],
+  "faster": [-10.544, 1.595, 23.345],
+  "stop": [-10.534, 1.8, 23.36],
+  "rate": [-10.554, 1.865, 23.525]
+ },
+ "view": {
+  "az": 1.5707963267948966,
+  "el": 0.2,
+  "dist": 1.4,
+  "target": [-10.62, 1.0, 23.45]
+ }
+}

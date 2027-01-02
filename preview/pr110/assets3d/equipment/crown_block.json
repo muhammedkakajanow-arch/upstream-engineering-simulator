@@ -1,0 +1,30 @@
+{
+ "schema": "use.equipment/1",
+ "class": "C (illustrative)",
+ "model": "Crown block",
+ "file": "crown_block.glb",
+ "units": "m",
+ "bounds": [[-1.8, 46.52, -1.8], [1.8, 50.49, 1.8]],
+ "places": [
+  {"offset": [0.0, 0.0, 0.0], "replaces": ["far_crown"], "at": [0.0, 48.51, 0.0]}
+ ],
+ "moves": {
+  "sheaves": {"kind": "spin", "axis": [0.0, 0.0, 1.0], "range": null, "rest": 0.0, "nodes": ["move_sheaves__Steel_Bare"]},
+  "fast_sheave": {"kind": "spin", "axis": [0.0, 0.0, 1.0], "range": null, "rest": 0.0, "nodes": ["move_fast_sheave__Steel_Bare"]}
+ },
+ "groups": {},
+ "anchors": {
+  "platform": [1.3, 47.35, 1.3],
+  "sheaves": [0.0, 48.57, -0.1]
+ },
+ "view": {
+  "az": 0.75,
+  "el": 0.35,
+  "dist": 8.5,
+  "target": [0.0, 48.51, 0.0]
+ },
+ "reeving": {
+  "about": "rope runs, each [point on the block relative to the saver sub, point on the crown in world coordinates]; illustrative",
+  "runs": [[[0.56, 6.55, 0.4], [0.56, 47.75, 0.62]], [[-0.56, 6.55, 0.4], [-0.56, 47.75, 0.3]], [[0.56, 6.55, 0.2], [0.56, 47.75, 0.3]], [[-0.56, 6.55, 0.2], [-0.56, 47.75, 0.1]], [[0.56, 6.55, 0.0], [0.56, 47.75, 0.1]], [[-0.56, 6.55, 0.0], [-0.56, 47.75, -0.1]], [[0.56, 6.55, -0.2], [0.56, 47.75, -0.1]], [[-0.56, 6.55, -0.2], [-0.56, 47.75, -0.3]], [[0.56, 6.55, -0.4], [0.56, 47.75, -0.3]], [[-0.56, 6.55, -0.4], [-0.56, 47.75, -0.5]]]
+ }
+}

@@ -1,0 +1,34 @@
+{
+ "schema": "use.equipment/1",
+ "class": "C (illustrative)",
+ "model": "Valves between the flow lines and the two headers of the production manifold",
+ "file": "well_manifold.glb",
+ "units": "m",
+ "bounds": [[-4.442, 0.0, -4.025], [-1.798, 2.321, 4.03]],
+ "places": [
+  {"offset": [0.0, 0.0, 0.0], "replaces": ["kit_manifold"], "at": [-3.12, 1.16, 0.0]}
+ ],
+ "moves": {
+  "main": {"kind": "lever", "axis": [0.0, 1.0, 0.0], "range": [0.0, 1.5708], "rest": 0.0, "nodes": ["move_main__Paint_Yellow", "move_main__Steel_Bare"]},
+  "test": {"kind": "lever", "axis": [0.0, 1.0, 0.0], "range": [0.0, 1.5708], "rest": 0.0, "nodes": ["move_test__Paint_Yellow", "move_test__Steel_Bare"]}
+ },
+ "groups": {},
+ "anchors": {
+  "main": [-4.2, 1.865, 0.9],
+  "test": [-2.75, 2.489, 0.9],
+  "line": [-4.7, 1.55, 0.9],
+  "main_header": [-3.4, 1.6, 4.2],
+  "test_header": [-1.9, 1.6, 4.2]
+ },
+ "view": {
+  "az": -0.9,
+  "el": 0.42,
+  "dist": 6.4,
+  "target": [-3.6, 1.4, 0.9]
+ },
+ "flow": {
+  "well": [[-15.0, 0.05, 1.7], [-15.0, 1.5, 1.7], [-15.0, 1.5, 3.35], [-15.0, 0.42, 3.35], [-6.3, 0.42, 3.35], [-6.3, 1.3, 3.35], [-6.3, 1.3, 0.9], [-5.0, 1.3, 0.9]],
+  "main": [[-5.0, 1.3, 0.9], [-3.4, 1.3, 0.9], [-3.4, 1.3, 5.2], [-3.4, 6.6, 5.2]],
+  "test": [[-5.0, 1.3, 0.9], [-5.0, 1.95, 0.9], [-1.9, 1.95, 0.9], [-1.9, 1.3, 0.9], [-1.9, 1.3, 5.9], [-1.9, 4.6, 5.9]]
+ }
+}

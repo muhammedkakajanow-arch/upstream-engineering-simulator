@@ -1,0 +1,50 @@
+{
+ "schema": "use.equipment/1",
+ "class": "C (illustrative)",
+ "model": "Production pad: well sites, flowlines, gathering manifold, power and furniture",
+ "file": "field.glb",
+ "units": "m",
+ "bounds": [[-147.03, -0.949, -22.03], [-93.97, 10.0, 42.353]],
+ "places": [
+  {"offset": null, "replaces": [], "at": [-120.5, 4.53, 10.16]}
+ ],
+ "moves": {
+  "line_gauge_srp": {"kind": "needle", "axis": [0.0, 0.0, 1.0], "range": [0.0, -4.7124], "rest": 0.0, "nodes": ["move_line_gauge_srp__Paint_Red"]},
+  "line_gauge_esp": {"kind": "needle", "axis": [0.0, 0.0, 1.0], "range": [0.0, -4.7124], "rest": 0.0, "nodes": ["move_line_gauge_esp__Paint_Red"]},
+  "line_gauge_jet": {"kind": "needle", "axis": [0.0, 0.0, 1.0], "range": [0.0, -4.7124], "rest": 0.0, "nodes": ["move_line_gauge_jet__Paint_Red"]},
+  "header_gauge": {"kind": "needle", "axis": [1.0, 0.0, 0.0], "range": [0.0, -4.7124], "rest": 0.0, "nodes": ["move_header_gauge__Paint_Red"]}
+ },
+ "groups": {},
+ "anchors": {
+  "gate": [-114.0, 2.5, 42.0],
+  "line_gauge_srp": [-128.4, 0.79, -10.0],
+  "flowline_srp": [-126.0, 1.15, -10.0],
+  "line_gauge_esp": [-128.4, 0.79, 8.0],
+  "flowline_esp": [-126.0, 1.15, 8.0],
+  "line_gauge_jet": [-128.4, 0.79, 27.3],
+  "flowline_jet": [-126.0, 1.15, 27.3],
+  "header_gauge": [-100.0, 1.232, 8.0],
+  "manifold": [-100.0, 1.8, 8.0],
+  "export": [-100.0, 1.4, -6.0],
+  "sump": [-102.6, 0.8, 0.5],
+  "substation": [-122.5, 2.8, 35.0],
+  "cables": [-119.2, 1.4, 14.0],
+  "srp_panel": [-125.6, 2.1, -14.0]
+ },
+ "view": {
+  "az": -0.6,
+  "el": 0.55,
+  "dist": 70.0,
+  "target": [-120.0, 0.0, 6.0]
+ },
+ "pad": [-147.0, -94.0, -22.0, 42.0],
+ "lane": [-114.0, 6.0],
+ "export": [[-100.0, 0.55, 0.6], [-100.0, 0.55, -22.0]],
+ "substation": [-122.5, 35.0],
+ "wells": {
+  "srp": [-132.0, 0.0, -10.0],
+  "esp": [-132.0, 0.0, 8.0],
+  "jet": [-132.0, 0.0, 26.0]
+ },
+ "lamps": [[-120.1, 7.78, -18.0], [-121.9, 7.78, 17.0], [-106.9, 7.78, -4.0], [-105.1, 7.78, 28.0]]
+}

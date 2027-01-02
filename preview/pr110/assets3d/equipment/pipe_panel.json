@@ -1,0 +1,37 @@
+{
+ "schema": "use.equipment/1",
+ "class": "C (illustrative)",
+ "model": "Panel for the elevator and the iron roughneck",
+ "file": "pipe_panel.glb",
+ "units": "m",
+ "bounds": [[-4.195, 7.77, 3.495], [-3.845, 7.893, 3.905]],
+ "places": [
+  {"offset": [0.0, 0.0, 0.0], "replaces": [], "at": [-4.02, 7.83, 3.7]}
+ ],
+ "moves": {
+  "links": {"kind": "lever", "axis": [0.1731, -0.9849, 0.0], "range": [-0.75, 0.75], "rest": 0.0, "nodes": ["move_links__Paint_Dark", "move_links__Paint_White", "move_links__Paint_Yellow"]},
+  "elevator": {"kind": "lever", "axis": [0.1731, -0.9849, 0.0], "range": [-0.75, 0.75], "rest": 0.0, "nodes": ["move_elevator__Paint_Dark", "move_elevator__Paint_White", "move_elevator__Paint_Yellow"]},
+  "roughneck": {"kind": "lever", "axis": [0.1731, -0.9849, 0.0], "range": [-0.75, 0.75], "rest": 0.0, "nodes": ["move_roughneck__Paint_Dark", "move_roughneck__Paint_White", "move_roughneck__Paint_Yellow"]},
+  "spin": {"kind": "slide", "axis": [0.1731, -0.9849, 0.0], "range": [0.0, 0.009], "rest": 0.0, "nodes": ["move_spin__Button_Green"]},
+  "tighten": {"kind": "slide", "axis": [0.1731, -0.9849, 0.0], "range": [0.0, 0.009], "rest": 0.0, "nodes": ["move_tighten__Paint_Yellow"]},
+  "torque": {"kind": "needle", "axis": [0.1731, -0.9849, 0.0], "range": [0.0, 4.7124], "rest": 0.0, "nodes": ["move_torque__Rubber"]},
+  "lamp_tight": {"kind": "lamp", "axis": [-0.1731, 0.9849, 0.0], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp_tight__Button_Green"]},
+  "lamp_stand": {"kind": "lamp", "axis": [-0.1731, 0.9849, 0.0], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp_stand__Button_Green"]},
+  "lamp_there": {"kind": "lamp", "axis": [-0.1731, 0.9849, 0.0], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp_there__Paint_Yellow"]}
+ },
+ "groups": {},
+ "anchors": {
+  "links": [-4.094, 7.869, 3.64],
+  "elevator": [-4.094, 7.869, 3.722],
+  "roughneck": [-4.094, 7.869, 3.825],
+  "spin": [-3.967, 7.881, 3.793],
+  "tighten": [-3.967, 7.881, 3.863],
+  "torque": [-3.959, 7.893, 3.572]
+ },
+ "view": {
+  "az": -1.5707963267948966,
+  "el": 0.75,
+  "dist": 1.05,
+  "target": [-4.02, 7.83, 3.7]
+ }
+}

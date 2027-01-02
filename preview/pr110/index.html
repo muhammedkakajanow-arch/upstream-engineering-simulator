@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#10161e" />
+    <title>Upstream Engineering Simulator</title>
+      <style>
+      .boot { position: fixed; inset: 0; z-index: 50; overflow: auto; display: grid; place-items: center; background: #0d141c; color: #e7edf3; font: 16px/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; transition: opacity .35s; }
+      .boot.gone { opacity: 0; pointer-events: none; }
+      .boot-in { width: min(430px, 100%); padding: 24px max(20px, env(safe-area-inset-right, 0px)) 24px max(20px, env(safe-area-inset-left, 0px)); }
+      .boot h1 { margin: 0 0 18px; font-size: 25px; line-height: 1.15; }
+      .boot h2 { margin: 16px 0 4px; font-size: 18px; color: #ffb9ae; }
+      .yaz { font-weight: 400; letter-spacing: .02em; white-space: nowrap; } .yaz b { font-weight: 800; letter-spacing: .06em; }
+      .boot p.boot-yaz { margin: 0 0 22px; font-size: 21px; line-height: 1; }
+      .boot-k { margin: 0; color: #3fd0ff; font-weight: 700; }
+      .boot-bar { height: 8px; border-radius: 4px; background: #24313f; overflow: hidden; }
+      .boot-bar i { display: block; height: 100%; width: 0; border-radius: 4px; background: #3fd0ff; }
+      .boot p { margin: 8px 0; } .boot p.boot-k { margin: 0; }
+      body[data-environment="offshore"] [data-only="onshore"], body:not([data-environment="offshore"]) [data-only="offshore"] { display: none !important; }
+    </style>
+    <script type="module" crossorigin src="./assets/index-B6rbSv_H.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-otr_sBJG.css">
+  </head>
+  <body data-step="home">
+    <!-- loading screen (src/ui/loadScreen.js); the small script below works before the application -->
+    <section id="boot" class="boot" role="dialog" aria-modal="true" aria-labelledby="bootTitle">
+      <div class="boot-in">
+        <p class="boot-yaz"><span class="yaz"><b>YAZ</b> Energy</span></p>
+        <div class="boot-top"><p class="boot-k" data-only="onshore" data-t="boot.subtitle">Land drilling rig</p><p class="boot-k" data-only="offshore" data-t="boot.subtitleOffshore"></p><div id="bootLang"></div></div>
+        <h1 id="bootTitle" data-t="boot.title">Upstream Engineering Simulator</h1>
+        <div id="bootBar" class="boot-bar" role="progressbar" aria-labelledby="bootTitle" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+        <p id="bootCount" class="boot-count"></p>
+        <ul id="bootStages" class="boot-stages"></ul>
+        <h2 id="bootProblem" hidden></h2>
+        <p id="bootNote" class="boot-note" role="status"></p>
+        <div id="bootActions" class="boot-actions"></div>
+      </div>
+    </section>
+    <script>
+      (function () {
+        var T = {"en":{"title":"Upstream Engineering Simulator","subtitle":"Land drilling rig","subtitleOffshore":"Offshore rig, platform and vessel","starting":"Starting the application","slow":"This is taking longer than usual. Loading continues.","reload":"Reload","appFailedTitle":"The application did not start","appFailedText":"A program file did not arrive. Check the connection and reload the page."},"ru":{"title":"Upstream Engineering Simulator","subtitle":"Наземная буровая установка","subtitleOffshore":"Буровая, платформа и судно","starting":"Приложение запускается","slow":"Загрузка идёт дольше обычного, но продолжается.","reload":"Перезагрузить","appFailedTitle":"Приложение не запустилось","appFailedText":"Не пришёл файл программы. Проверьте связь и перезагрузите страницу."}}, lang = 'en';
+        try { var s = localStorage.getItem('use.lang'); if (T[s]) lang = s; } catch (e) { /* storage blocked */ }
+        var x = T[lang] || {}, $ = function (id) { return document.getElementById(id); };
+        document.documentElement.lang = lang;
+        try { if (localStorage.getItem('use.environment') === 'offshore') document.body.dataset.environment = 'offshore'; } catch (e) { /* storage blocked */ }
+        document.querySelector('[data-t="boot.subtitle"]').textContent = x.subtitle || '';
+        document.querySelector('[data-t="boot.subtitleOffshore"]').textContent = x.subtitleOffshore || '';
+        $('bootNote').textContent = x.starting || '';
+        function offer(title, text) {
+          if (window.__USE_BOOTED) return;
+          $('bootProblem').hidden = !title;
+          $('bootProblem').textContent = title;
+          $('bootNote').textContent = text;
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = x.reload;
+          b.onclick = function () { location.reload(); };
+          $('bootActions').replaceChildren(b);
+        }
+        addEventListener('error', function (e) { if (e.target && e.target.tagName === 'SCRIPT') offer(x.appFailedTitle, x.appFailedText); }, true);
+        setTimeout(function () { offer('', x.slow); }, 15000);
+      })();
+    </script>
+    <p id="loadChip" class="load-chip" role="status" hidden><span></span><button type="button" hidden></button></p>
+    <canvas id="scene" aria-hidden="true"></canvas>
+    <!-- equipment markers are added by src/ui/hotspotLayer.js -->
+    <div id="hotspotLayer" class="hotspot-layer" role="group" data-t-label="ui.aria.markers" hidden></div>
+    <div id="wellLabels" class="hotspot-layer" aria-hidden="true" hidden></div>
+    <div id="seaLabels" class="hotspot-layer" aria-hidden="true" hidden></div>
+    <div id="goalLabel" class="hotspot-layer" aria-hidden="true" hidden><span class="well-label goal"></span></div>
+    <div id="pumpLabels" class="hotspot-layer" role="group" data-t-label="ui.aria.pumpParts" hidden></div>
+    <div id="geoLabels" class="hotspot-layer" role="group" data-t-label="ui.aria.geoLabels" hidden></div>
+    <div id="opsLabels" class="hotspot-layer ops-labels" role="group" hidden></div>
+
+    <!-- explorable site (src/app/explore.js): bars, sheet, walking controls -->
+    <div id="topBar" class="topbar">
+      <button id="xHome" class="round" type="button" data-t-label="ui.menu"></button>
+      <button id="xEnv" class="env-chip" type="button"><span></span></button>
+      <span class="spacer"></span>
+      <span class="yaz top-yaz"><b>YAZ</b> Energy</span>
+      <button id="hotspotToggle" class="round" type="button" data-t-label="ui.aria.markers" aria-pressed="true" hidden></button>
+      <button id="xSearch" class="round" type="button" data-t-label="ui.search"></button>
+      <button id="xTime" class="round" type="button" data-t-label="ui.time.day"></button>
+      <button id="xSound" class="round" type="button" data-t-label="ui.sound.label" aria-pressed="false"></button>
+      <button id="xSettings" class="round" type="button" data-t-label="ui.settings"></button>
+      <button id="xTalk" class="round" type="button" data-t-label="ui.talk.open" aria-pressed="false"></button>
+    </div>
+    <!-- offshore (1g.4): drilling rig or production platform; the buttons are made by src/app/explore.js -->
+    <div id="stationBar" class="station-bar" role="group" data-t-label="ui.station.label" hidden></div>
+    <!-- the ground below (1h.2): the way in from the running simulator, and which view of it is open -->
+    <button id="xGeo" class="geo-in" type="button" hidden><span data-t="ui.geology"></span></button>
+    <div id="underBar" class="station-bar under-bar" role="group" hidden></div>
+    <div id="taskHud" class="task-hud" hidden></div>
+    <button id="xInspect" class="inspect" type="button" data-key="E" hidden><span></span></button>
+    <button id="xHands" class="inspect hands-in" type="button" data-key="H" hidden><span data-t="ui.hands.start"></span></button>
+    <button id="xPass" class="inspect hands-in" type="button" data-key="G" hidden><span></span></button>
+    <div id="handBar" class="hand-bar" role="group" data-t-label="ui.hands.bar" hidden></div>
+    <div id="dock" class="dock">
+      <button id="xMinus" class="act" type="button" data-t-label="ui.zoomOut"></button>
+      <button id="xPlus" class="act" type="button" data-t-label="ui.zoomIn"></button>
+      <button id="xAll" class="act" type="button" data-t-label="ui.wholeSite"><span class="wide" data-t="ui.wholeSite"></span></button>
+      <button id="xDive" class="act" type="button" hidden><span></span></button>
+      <button id="xThird" class="act" type="button" hidden><span></span></button>
+      <button id="xWalk" class="act" type="button"><span></span></button>
+      <button id="xNext" class="act main" type="button"><span></span></button>
+    </div>
+    <div id="stick" class="stick" aria-hidden="true"><i id="stickKnob"></i></div>
+    <canvas id="miniMap" class="minimap" width="200" height="160" role="img" data-t-label="ui.aria.map"></canvas>
+    <i class="crosshair" aria-hidden="true"></i>
+    <section id="sheet" class="sheet" role="dialog" aria-labelledby="sheetKicker" hidden>
+      <header><p id="sheetKicker" class="kicker"></p><span class="yaz"><b>YAZ</b> Energy</span><span id="sheetRead"></span><button id="sheetClose" class="round" type="button" data-t-label="ui.close"></button></header>
+      <div id="sheetBody" class="sheet-body"></div>
+      <footer id="sheetActions" class="sheet-actions"></footer>
+    </section>
+    <section id="talk" class="talk" role="dialog" data-t-label="ui.talk.title" hidden></section>
+    <p id="toast" class="toast" role="status" hidden></p>
+    <div id="fade" class="fade" aria-hidden="true"></div>
+
+    <div class="banner" id="banner" role="note">
+      <span class="long" data-t="ui.banner.long"></span>
+      <span class="short" data-t="ui.banner.short"></span>
+    </div>
+
+    <aside class="panel" id="panel" data-t-label="ui.aria.panel">
+      <header>
+        <h1 data-t="ui.panel.title"></h1>
+        <span class="yaz"><b>YAZ</b> Energy</span>
+        <button id="homeBtn" class="small-btn home-btn" type="button" data-t="ui.panel.modes" hidden></button>
+        <span id="status" class="status off"></span>
+        <button id="restartBtn" class="small-btn" type="button" data-act="restart" data-t="lab.button.restart" hidden></button>
+      </header>
+
+      <section class="guide" aria-live="polite">
+        <ol class="steps" id="steps" data-t-label="ui.aria.progress"></ol>
+        <h2 id="stepTitle">—</h2>
+        <p id="stepInstruction" class="instruction"></p>
+        <details class="why" id="why">
+          <summary data-t="ui.panel.why"></summary>
+          <p id="stepExplanation"></p>
+        </details>
+        <p id="feedback" class="feedback" role="status"></p>
+        <button id="guideAction" class="primary" type="button"></button>
+      </section>
+
+      <div class="controls">
+        <button id="startPumpBtn" data-act="start" class="go" type="button" data-t="lab.button.start"></button>
+        <button id="stopPumpBtn" data-act="stop" class="halt" type="button" data-t="lab.button.stop"></button>
+        <div class="spm-row">
+          <button data-act="spmDown" type="button" data-t-label="ui.aria.slower">−</button>
+          <div class="target"><span data-t="ui.panel.target"></span> <b id="target">60</b> <span data-t="ui.panel.spm"></span></div>
+          <button data-act="spmUp" type="button" data-t-label="ui.aria.faster">+</button>
+        </div>
+        <button id="freeResetBtn" data-act="reset" type="button" data-t="lab.button.reset" hidden></button>
+      </div>
+
+      <div class="gauges">
+        <div class="g"><span data-t="ui.panel.rate"></span><b><i id="spm">0</i> <span class="u" data-t="ui.panel.spm"></span></b><div class="bar"><div id="spmBar"></div></div></div>
+        <div class="g"><span data-t="ui.panel.flowIn"></span><b><i id="flowIn">0</i> <span class="u" data-t="ui.panel.gpm"></span></b><div class="bar"><div id="flowInBar"></div></div></div>
+        <div class="g"><span data-t="ui.panel.flowOut"></span><b><i id="flowOut">0</i> <span class="u" data-t="ui.panel.gpm"></span></b><div class="bar"><div id="flowOutBar" class="out"></div></div></div>
+        <div class="g"><span data-t="ui.panel.spp"></span><b><i id="spp">0</i> <span class="u" data-t="ui.panel.psi"></span></b><div class="bar"><div id="sppBar"></div></div></div>
+        <div class="g small"><span data-t="ui.panel.pit"></span><b><i id="pit">400.0</i> <span class="u" data-t="ui.panel.bbl"></span></b></div>
+        <div class="g small"><span data-t="ui.panel.strokes"></span><b><i id="strokes">0</i></b></div>
+      </div>
+      <ul id="log" class="log" data-t-label="ui.aria.log"></ul>
+      <footer><span data-t="ui.panel.time"></span> <span id="time">0.0</span> <span data-t="ui.panel.timeNote"></span></footer>
+    </aside>
+
+    <div class="overlay" id="overlay" role="dialog" aria-modal="true" data-t-label="ui.aria.overlay">
+      <div class="card">
+        <div id="home">
+          <div class="home-top"><p class="home-yaz"><span class="yaz"><b>YAZ</b> Energy</span><small data-t="boot.title"></small></p><div id="homeLang"></div></div>
+          <div id="homeEnv"></div>
+          <h2 id="homeTitle" data-only="onshore" data-t="ui.home.title"></h2>
+          <h2 id="homeTitleOffshore" data-only="offshore" data-t="ui.home.offshoreTitle"></h2>
+          <button id="exploreModeBtn" class="primary hero" type="button" data-start="explore"><b data-only="onshore" data-t="ui.home.enter"></b> <span data-only="onshore" data-t="ui.home.enterText"></span><b data-only="offshore" data-t="ui.home.offshoreEnter"></b> <span data-only="offshore" data-t="ui.home.offshoreEnterText"></span></button>
+          <h3 class="home-h" data-only="offshore" data-t="ui.home.learn"></h3>
+          <div class="mode-choices" data-only="offshore">
+            <button class="mode-alt" type="button" data-start="sea-tour"><b data-t="offshoreLearning.tours.sea-tour.title"></b> <span data-t="ui.home.seaTourText"></span></button>
+            <button class="mode-alt" type="button" data-start="sea-mud"><b data-t="offshoreLearning.tours.sea-mud.title"></b> <span data-t="ui.home.seaMudText"></span></button>
+            <button class="mode-alt" type="button" data-start="oil-path"><b data-t="offshoreLearning.tours.oil-path.title"></b> <span data-t="ui.home.oilPathText"></span></button>
+            <button class="mode-alt" type="button" data-start="geology"><b data-t="geology.sea.title"></b> <span data-t="ui.home.seaGeologyText"></span></button>
+            <button class="mode-alt" type="button" data-start="bit"><b data-t="ui.home.bit"></b> <span data-t="ui.home.bitText"></span></button>
+          </div>
+          <h3 class="home-h" data-only="offshore" data-t="ui.home.practice"></h3>
+          <div class="mode-choices" data-only="offshore">
+            <button class="mode-alt" type="button" data-start="place"><b data-t="ops.jackup.title"></b> <span data-t="ui.home.placeText"></span></button>
+            <button class="mode-alt" type="button" data-start="lift"><b data-t="ui.home.lift"></b> <span data-t="ui.home.liftText"></span></button>
+            <button class="mode-alt" type="button" data-start="wells"><b data-t="ops.wells.title"></b> <span data-t="ui.home.wellsText"></span></button>
+            <button class="mode-alt" type="button" data-start="separator"><b data-t="ops.separator.title"></b> <span data-t="ui.home.separatorText"></span></button>
+            <button class="mode-alt" type="button" data-start="export"><b data-t="ops.export.title"></b> <span data-t="ui.home.exportText"></span></button>
+            <button class="mode-alt" type="button" data-start="compressor"><b data-t="ops.compressor.title"></b> <span data-t="ui.home.compressorText"></span></button>
+            <button class="mode-alt" type="button" data-start="safety"><b data-t="ops.safety.title"></b> <span data-t="ui.home.safetyText"></span></button>
+            <button class="mode-alt" type="button" data-start="muster"><b data-t="ops.muster.title"></b> <span data-t="ui.home.musterText"></span></button>
+            <button class="mode-alt" type="button" data-start="helideck"><b data-t="ops.helideck.title"></b> <span data-t="ui.home.helideckText"></span></button>
+            <button class="mode-alt" type="button" data-start="game"><b data-t="ui.home.game"></b> <span data-t="ui.home.gameText"></span></button>
+          </div>
+          <h3 class="home-h" data-only="offshore" data-t="ui.home.assess"></h3>
+          <div class="mode-choices" data-only="offshore">
+            <button class="mode-alt" type="button" data-start="quiz"><b data-t="ui.home.quiz"></b> <span data-t="ui.home.quizText"></span></button>
+            <button class="mode-alt" type="button" data-start="report"><b data-t="ui.report.title"></b> <span data-t="ui.report.homeText"></span></button>
+          </div>
+          <p class="home-soon" data-only="offshore" data-t="ui.home.offshoreSoon"></p>
+          <h3 class="home-h" data-only="onshore" data-t="ui.home.learn"></h3>
+          <div class="mode-choices" data-only="onshore">
+            <button class="mode-alt" type="button" data-start="mud-path"><b data-t="tours.mud-path.title"></b> <span data-t="ui.home.mudPathText"></span></button>
+            <button class="mode-alt" type="button" data-start="site-tour"><b data-t="tours.site-tour.title"></b> <span data-t="ui.home.siteTourText"></span></button>
+            <button class="mode-alt" type="button" data-start="geology"><b data-t="ui.home.geology"></b> <span data-t="ui.home.geologyText"></span></button>
+            <button class="mode-alt" type="button" data-start="bit"><b data-t="ui.home.bit"></b> <span data-t="ui.home.bitText"></span></button>
+          </div>
+          <h3 class="home-h" data-only="onshore" data-t="ui.home.practice"></h3>
+          <div class="mode-choices" data-only="onshore">
+            <button class="mode-alt" type="button" data-start="ops"><b data-t="ui.home.ops"></b> <span data-t="ui.home.opsText"></span></button>
+            <button class="mode-alt" type="button" data-start="console"><b data-t="ui.home.console"></b> <span data-t="ui.home.consoleText"></span></button>
+            <button class="mode-alt" type="button" data-start="game"><b data-t="ui.home.game"></b> <span data-t="ui.home.gameText"></span></button>
+            <button id="guidedModeBtn" class="mode-alt" type="button" data-mode="guided"><b data-t="ui.home.guided"></b> <span data-t="ui.home.guidedText"></span></button>
+            <button id="freeModeBtn" class="mode-alt" type="button" data-mode="freePlay"><b data-t="ui.home.free"></b> <span data-t="ui.home.freeText"></span></button>
+          </div>
+          <h3 class="home-h" data-only="onshore" data-t="ui.home.assess"></h3>
+          <div class="mode-choices" data-only="onshore">
+            <button class="mode-alt" type="button" data-start="quiz"><b data-t="ui.home.quiz"></b> <span data-t="ui.home.quizText"></span></button>
+            <button class="mode-alt" type="button" data-start="report"><b data-t="ui.report.title"></b> <span data-t="ui.report.homeText"></span></button>
+          </div>
+          <div id="homeAddons" class="mode-choices home-addons" hidden></div>
+          <p class="disclaimer"><b data-t="ui.home.note"></b> <span data-t="ui.home.noteText"></span></p>
+        </div>
+        <div id="briefing" hidden>
+          <p class="kicker with-yaz"><span data-t="ui.brief.kicker"></span><span class="yaz"><b>YAZ</b> Energy</span></p>
+          <h2 id="briefingTitle" data-t="ui.brief.title"></h2>
+          <p class="disclaimer"><b data-t="ui.brief.caution"></b> <span data-t="ui.brief.cautionText"></span></p>
+          <p><b data-t="ui.brief.goal"></b> <span data-t="ui.brief.goalText"></span></p>
+          <ol class="plan"><li data-t="ui.brief.plan1"></li><li data-t="ui.brief.plan2"></li><li data-t="ui.brief.plan3"></li><li data-t="ui.brief.plan4"></li></ol>
+          <button id="beginBtn" class="primary" type="button" data-act="begin" data-t="lab.button.begin"></button>
+        </div>
+        <div id="complete" hidden>
+          <p class="kicker with-yaz"><span data-t="ui.brief.doneKicker"></span><span class="yaz"><b>YAZ</b> Energy</span></p>
+          <h2 data-t="ui.brief.doneTitle"></h2>
+          <p class="disclaimer" data-t="ui.brief.doneNote"></p>
+          <table class="summary"><tbody id="summaryBody"></tbody></table>
+          <p class="takeaway" data-t="ui.brief.takeaway"></p>
+          <button class="primary" type="button" data-act="restart" data-t="lab.button.restart"></button>
+        </div>
+        <button id="overlayHomeBtn" class="primary overlay-home" type="button" data-t="ui.brief.back" hidden></button>
+      </div>
+    </div>
+  </body>
+</html>

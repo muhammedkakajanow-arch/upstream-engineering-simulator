@@ -1,0 +1,42 @@
+{
+ "schema": "use.equipment/1",
+ "class": "C (illustrative)",
+ "model": "Board with the tags of the muster area, radio and buttons",
+ "file": "muster_board.glb",
+ "units": "m",
+ "bounds": [[19.775, 0.0, 14.232], [20.925, 1.915, 14.48]],
+ "places": [
+  {"offset": [0.0, 0.0, 0.0], "replaces": [], "at": [20.35, 0.96, 14.36]}
+ ],
+ "moves": {
+  "tag0": {"kind": "lever", "axis": [-1.0, 0.0, 0.0], "range": [0.0, 3.1416], "rest": 0.0, "nodes": ["move_tag0__Button_Green", "move_tag0__Paint_White", "move_tag0__Rubber"]},
+  "tag1": {"kind": "lever", "axis": [-1.0, 0.0, 0.0], "range": [0.0, 3.1416], "rest": 0.0, "nodes": ["move_tag1__Button_Green", "move_tag1__Paint_White", "move_tag1__Rubber"]},
+  "tag2": {"kind": "lever", "axis": [-1.0, 0.0, 0.0], "range": [0.0, 3.1416], "rest": 0.0, "nodes": ["move_tag2__Button_Green", "move_tag2__Paint_White", "move_tag2__Rubber"]},
+  "tag3": {"kind": "lever", "axis": [-1.0, 0.0, 0.0], "range": [0.0, 3.1416], "rest": 0.0, "nodes": ["move_tag3__Button_Green", "move_tag3__Paint_White", "move_tag3__Rubber"]},
+  "tag4": {"kind": "lever", "axis": [-1.0, 0.0, 0.0], "range": [0.0, 3.1416], "rest": 0.0, "nodes": ["move_tag4__Button_Green", "move_tag4__Paint_White", "move_tag4__Rubber"]},
+  "tag5": {"kind": "lever", "axis": [-1.0, 0.0, 0.0], "range": [0.0, 3.1416], "rest": 0.0, "nodes": ["move_tag5__Button_Green", "move_tag5__Paint_White", "move_tag5__Rubber"]},
+  "tag6": {"kind": "lever", "axis": [-1.0, 0.0, 0.0], "range": [0.0, 3.1416], "rest": 0.0, "nodes": ["move_tag6__Button_Green", "move_tag6__Paint_White", "move_tag6__Rubber"]},
+  "tag7": {"kind": "lever", "axis": [-1.0, 0.0, 0.0], "range": [0.0, 3.1416], "rest": 0.0, "nodes": ["move_tag7__Button_Green", "move_tag7__Paint_White", "move_tag7__Rubber"]},
+  "tag8": {"kind": "lever", "axis": [-1.0, 0.0, 0.0], "range": [0.0, 3.1416], "rest": 0.0, "nodes": ["move_tag8__Button_Green", "move_tag8__Paint_White", "move_tag8__Rubber"]},
+  "report": {"kind": "lever", "axis": [0.0, -0.0995, 0.995], "range": [-1.0472, 1.0472], "rest": 0.0, "nodes": ["move_report__Paint_White", "move_report__Rubber"]},
+  "sound": {"kind": "slide", "axis": [0.0, -0.0995, 0.995], "range": [0.0, 0.009], "rest": 0.0, "nodes": ["move_sound__Paint_Yellow"]},
+  "count": {"kind": "slide", "axis": [0.0, -0.0995, 0.995], "range": [0.0, 0.009], "rest": 0.0, "nodes": ["move_count__Paint_Grey"]},
+  "call": {"kind": "slide", "axis": [0.0, -0.0995, 0.995], "range": [0.0, 0.009], "rest": 0.0, "nodes": ["move_call__Paint_Grey"]},
+  "lamp_siren": {"kind": "lamp", "axis": [0.0, 1.0, 0.0], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp_siren__Paint_Red"]}
+ },
+ "groups": {},
+ "anchors": {
+  "board": [20.615, 1.641, 14.252],
+  "sound": [20.24, 1.193, 14.207],
+  "count": [20.09, 1.193, 14.207],
+  "call": [19.94, 1.193, 14.207],
+  "report": [20.1, 1.561, 14.244],
+  "radio": [19.888, 1.676, 14.255]
+ },
+ "view": {
+  "az": 3.141592653589793,
+  "el": 0.2,
+  "dist": 2.0,
+  "target": [20.35, 0.96, 14.36]
+ }
+}

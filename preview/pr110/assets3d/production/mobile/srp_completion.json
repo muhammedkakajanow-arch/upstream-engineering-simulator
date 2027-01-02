@@ -1,0 +1,49 @@
+{
+ "schema": "use.equipment/1",
+ "class": "C (illustrative)",
+ "model": "Sucker rod pump completion of well P-1 (insert rod pump)",
+ "file": "srp_completion.glb",
+ "units": "m",
+ "bounds": [[-0.416, -6.6, -0.42], [0.534, 2.52, 0.42]],
+ "places": [
+  {"offset": null, "replaces": [], "at": [0.06, -2.04, 0.0]}
+ ],
+ "moves": {
+  "wellhead": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 0.5], "rest": 0.0, "nodes": ["move_wellhead__Chrome", "move_wellhead__Paint_Grey", "move_wellhead__Paint_Red", "move_wellhead__Paint_Yellow", "move_wellhead__Steel_Bare", "move_wellhead__Steel_Mill", "move_wellhead__Steel_Oiled"]},
+  "polished_rod": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 0.9], "rest": 0.0, "nodes": ["move_polished_rod__Chrome", "move_polished_rod__Paint_Grey", "move_polished_rod__Steel_Bare"]},
+  "stuffing_box": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 0.7], "rest": 0.0, "nodes": ["move_stuffing_box__Epoxy"]},
+  "casing": {"kind": "slide", "axis": [1.0, 0.0, 0.0], "range": [0.0, 0.45], "rest": 0.0, "nodes": ["move_casing__Paint_Dark", "move_casing__Steel_Mill"]},
+  "tubing": {"kind": "slide", "axis": [-1.0, 0.0, 0.0], "range": [0.0, 0.3], "rest": 0.0, "nodes": ["move_tubing__Steel_Mill"]},
+  "rod_string": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 0.35], "rest": 0.0, "nodes": ["move_rod_string__Steel_Mill"]},
+  "rod_couplings": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 0.35], "rest": 0.0, "nodes": ["move_rod_couplings__Steel_Bare"]},
+  "rod_guides": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 0.35], "rest": 0.0, "nodes": ["move_rod_guides__Epoxy"]},
+  "tubing_anchor": {"kind": "slide", "axis": [-1.0, 0.0, 0.0], "range": [0.0, 0.2], "rest": 0.0, "nodes": ["move_tubing_anchor__Paint_Grey", "move_tubing_anchor__Steel_Bare"]},
+  "seating_nipple": {"kind": "slide", "axis": [-1.0, 0.0, 0.0], "range": [0.0, 0.2], "rest": 0.0, "nodes": ["move_seating_nipple__Paint_Grey"]},
+  "hold_down": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 0.2], "rest": 0.0, "nodes": ["move_hold_down__Rubber", "move_hold_down__Steel_Bare"]},
+  "pump_barrel": {"kind": "slide", "axis": [0.0, 0.0, 1.0], "range": [0.0, 0.22], "rest": 0.0, "nodes": ["move_pump_barrel__Chrome", "move_pump_barrel__Steel_Bare"]},
+  "valve_rod": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 0.08], "rest": 0.0, "nodes": ["move_valve_rod__Steel_Bare"]},
+  "plunger": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 0.12], "rest": 0.0, "nodes": ["move_plunger__Chrome", "move_plunger__Steel_Bare"]},
+  "travelling_valve": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 0.12], "rest": 0.0, "nodes": ["move_travelling_valve__Steel_Bare", "move_travelling_valve__Steel_Stainless"]},
+  "standing_valve": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 0.05], "rest": 0.0, "nodes": ["move_standing_valve__Steel_Bare", "move_standing_valve__Steel_Stainless"]},
+  "gas_anchor": {"kind": "slide", "axis": [0.0, 0.0, -1.0], "range": [0.0, 0.2], "rest": 0.0, "nodes": ["move_gas_anchor__Paint_Dark", "move_gas_anchor__Steel_Mill"]}
+ },
+ "groups": {},
+ "anchors": {},
+ "view": {
+  "az": 0.2,
+  "el": 0.15,
+  "dist": 4.0,
+  "target": [0.0, -3.0, 0.0]
+ },
+ "assembly": "srp",
+ "note": "lengths compressed, not to scale; illustrative (Class C)",
+ "stroke": [-0.35, 0.35],
+ "strokeMoves": ["polished_rod", "rod_string", "rod_couplings", "rod_guides", "valve_rod", "plunger", "travelling_valve"],
+ "valves": {
+  "travelling_valve": [-4.5920000000000005, 0.012],
+  "standing_valve": [-5.140000000000001, 0.012]
+ },
+ "flow": {
+  "produced": [[0.0, -6.0, 0.06], [0.0, -5.3, 0.0], [0.0, -5.1, 0.0], [0.0, -4.7, 0.0], [0.0, -3.9, 0.0], [0.0, -3.4, 0.016], [0.0, 0.6, 0.016], [0.0, 0.62, 0.0], [0.4, 0.62, 0.0]]
+ }
+}

@@ -1,0 +1,30 @@
+{
+ "schema": "use.equipment/1",
+ "class": "C (illustrative)",
+ "model": "Bit with three roller cones",
+ "file": "bit_cone.glb",
+ "units": "m",
+ "bounds": [[-1.367, 0.027, -1.504], [1.599, 5.8, 1.504]],
+ "places": [
+  {"offset": null, "replaces": [], "at": [0.12, 2.91, 0.0]}
+ ],
+ "moves": {
+  "cone0": {"kind": "spin", "axis": [0.8387, 0.5446, 0.0], "range": null, "rest": 0.0, "nodes": ["move_cone0__Bit_Steel", "move_cone0__Carbide"]},
+  "cone1": {"kind": "spin", "axis": [-0.4193, 0.5446, -0.7263], "range": null, "rest": 0.0, "nodes": ["move_cone1__Bit_Steel", "move_cone1__Carbide"]},
+  "cone2": {"kind": "spin", "axis": [-0.4193, 0.5446, 0.7263], "range": null, "rest": 0.0, "nodes": ["move_cone2__Bit_Steel", "move_cone2__Carbide"]}
+ },
+ "groups": {},
+ "anchors": {
+  "nozzle0": [0.547, 1.415, -0.948],
+  "nozzle1": [-1.095, 1.415, 0.0],
+  "nozzle2": [0.547, 1.415, 0.948],
+  "cones": [0.9, 0.5, 0.75],
+  "inserts": [1.2, 0.1, 0.4]
+ },
+ "view": {
+  "az": 0.4,
+  "el": -0.3,
+  "dist": 8,
+  "target": [0.0, 1.2, 0.0]
+ }
+}

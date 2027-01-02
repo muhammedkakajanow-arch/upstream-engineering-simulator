@@ -1,0 +1,46 @@
+{
+ "schema": "use.equipment/1",
+ "class": "C (illustrative)",
+ "model": "Beam pumping unit (sucker rod pump) over well P-1",
+ "file": "srp_unit.glb",
+ "units": "m",
+ "bounds": [[-140.925, -0.35, -12.025], [-130.2, 6.42, -7.975]],
+ "places": [
+  {"offset": null, "replaces": [], "at": [-135.56, 3.04, -10.0]}
+ ],
+ "moves": {
+  "crank": {"kind": "spin", "axis": [0.0, 0.0, 1.0], "range": null, "rest": 0.0, "nodes": ["move_crank__Paint_Dark", "move_crank__Paint_Red", "move_crank__Steel_Bare"]},
+  "beam": {"kind": "spin", "axis": [0.0, 0.0, 1.0], "range": null, "rest": 0.0, "nodes": ["move_beam__Paint_Red", "move_beam__Paint_Steel", "move_beam__Steel_Bare", "move_beam__Steel_Galv"]},
+  "pitman": {"kind": "spin", "axis": [0.0, 0.0, 1.0], "range": null, "rest": 0.0, "nodes": ["move_pitman__Paint_Steel"]},
+  "rod": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [-1.1, 1.1], "rest": 0.0, "nodes": ["move_rod__Chrome", "move_rod__Paint_Grey", "move_rod__Steel_Bare"]},
+  "bridle": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": null, "rest": 0.0, "nodes": ["move_bridle__Steel_Bare"]}
+ },
+ "groups": {},
+ "anchors": {
+  "wellhead": [-131.65, 1.2, -10.0],
+  "stuffing_box": [-131.8, 1.52, -10.0],
+  "horsehead": [-131.8, 6.1, -10.0],
+  "gearbox": [-138.35, 2.75, -9.4],
+  "counterweight": [-139.35, 2.15, -9.0],
+  "motor": [-140.0, 1.6, -10.2],
+  "samson": [-135.0, 3.6, -9.4]
+ },
+ "view": {
+  "az": -2.2,
+  "el": 0.28,
+  "dist": 16.0,
+  "target": [-136.0, 2.6, -10.0]
+ },
+ "linkage": {
+  "saddle": [-3.0, 5.2],
+  "front": 3.0,
+  "eq": [-2.8, -0.08],
+  "crank_at": [-6.35, 2.15],
+  "crank": 0.95,
+  "rod_mid": 3.1,
+  "pitman": 2.9968,
+  "back": 2.8
+ },
+ "well": [-132.0, 0.0, -10.0],
+ "outlet": [-131.75, 0.86, -10.0]
+}

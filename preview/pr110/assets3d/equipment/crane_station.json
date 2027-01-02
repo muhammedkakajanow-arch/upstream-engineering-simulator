@@ -1,0 +1,27 @@
+{
+ "schema": "use.equipment/1",
+ "class": "C (illustrative)",
+ "model": "Cabinet for the control unit of a crane and a radio",
+ "file": "crane_station.glb",
+ "units": "m",
+ "bounds": [[-5.56, 14.0, 14.4], [-4.84, 15.861, 14.77]],
+ "places": [
+  {"offset": [0.0, 0.0, 0.0], "replaces": [], "at": [-5.2, 14.93, 14.58]}
+ ],
+ "moves": {
+  "lamp": {"kind": "lamp", "axis": [0.0, 0.0, -1.0], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp__Button_Green"]},
+  "radio": {"kind": "static", "axis": [0.0, 1.0, 0.0], "range": null, "rest": 0.0, "nodes": ["move_radio__Paint_Dark", "move_radio__Paint_Grey", "move_radio__Paint_Yellow", "move_radio__Rubber"]}
+ },
+ "groups": {},
+ "anchors": {
+  "unit": [-5.06, 15.24, 14.52],
+  "radio": [-5.37, 15.29, 14.615],
+  "cabinet": [-5.2, 15.86, 14.47]
+ },
+ "view": {
+  "az": 3.141592653589793,
+  "el": 0.15,
+  "dist": 2.4,
+  "target": [-5.2, 14.93, 14.58]
+ }
+}

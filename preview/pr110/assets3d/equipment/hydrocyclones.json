@@ -1,0 +1,44 @@
+{
+ "schema": "use.equipment/1",
+ "class": "C (illustrative)",
+ "model": "Desander and desilter",
+ "file": "hydrocyclones.glb",
+ "units": "m",
+ "bounds": [[3.054, 0.0, 14.61], [5.65, 5.625, 17.354]],
+ "places": [
+  {"offset": [0.0, 0.0, 0.0], "replaces": ["far_cones"], "at": [4.35, 2.81, 15.98]}
+ ],
+ "moves": {
+  "apex1": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [-0.02, 0.012], "rest": 0.0, "nodes": ["move_apex1__Paint_Red", "move_apex1__Steel_Bare"]},
+  "lever1": {"kind": "lever", "axis": [1.0, 0.0, 0.0], "range": [-0.38, 0.38], "rest": 0.0, "nodes": ["move_lever1__Paint_Red", "move_lever1__Steel_Bare"]},
+  "apex2": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [-0.02, 0.012], "rest": 0.0, "nodes": ["move_apex2__Paint_Red", "move_apex2__Steel_Bare"]},
+  "lever2": {"kind": "lever", "axis": [1.0, 0.0, 0.0], "range": [-0.38, 0.38], "rest": 0.0, "nodes": ["move_lever2__Paint_Red", "move_lever2__Steel_Bare"]},
+  "gauge1": {"kind": "needle", "axis": [0.0, 0.0, -1.0], "range": [0.0, -4.7124], "rest": 0.0, "nodes": ["move_gauge1__Paint_Red"]},
+  "gauge2": {"kind": "needle", "axis": [0.0, 0.0, -1.0], "range": [0.0, -4.7124], "rest": 0.0, "nodes": ["move_gauge2__Paint_Red"]}
+ },
+ "groups": {},
+ "anchors": {
+  "gauge1": [4.09, 5.318, 15.25],
+  "gauge2": [4.33, 4.779, 15.25],
+  "desander": [3.8, 5.28, 14.88],
+  "desander_tips": [3.8, 4.28, 14.86],
+  "desilter": [4.76, 5.05, 14.9],
+  "desilter_tips": [4.76, 4.28, 14.88],
+  "pump1": [3.95, 3.37, 14.95],
+  "pump2": [5.05, 3.37, 14.95],
+  "return": [3.2, 4.27, 15.25]
+ },
+ "view": {
+  "az": 3.491592653589793,
+  "el": 0.22,
+  "dist": 3.6,
+  "target": [4.35, 4.32, 14.98]
+ },
+ "flow": {
+  "tips": [[[3.6, 4.33, 14.98], [3.98, 4.33, 14.98]], [[4.32, 4.33, 14.98], [4.465, 4.33, 14.98], [4.61, 4.33, 14.98], [4.755, 4.33, 14.98], [4.9, 4.33, 14.98], [5.045, 4.33, 14.98], [5.19, 4.33, 14.98]]],
+  "radius": [0.03, 0.0135],
+  "trough": [[3.42, 4.039999999999999, 14.98], [5.12, 3.9699999999999998, 14.98]],
+  "chute": [[5.12, 3.9699999999999998, 15.14], [5.32, 1.78, 17.22]],
+  "fall": [5.33, 1.32, 17.32]
+ }
+}

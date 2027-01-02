@@ -1,0 +1,43 @@
+{
+ "schema": "use.equipment/1",
+ "class": "C (illustrative)",
+ "model": "Water over the export pumps, valve, detectors and siren",
+ "file": "deluge.glb",
+ "units": "m",
+ "bounds": [[-2.45, 0.0, -11.95], [3.93, 6.05, 2.578]],
+ "places": [
+  {"offset": [0.0, 0.0, 0.0], "replaces": ["far_deluge"], "at": [0.74, 3.02, -4.69]}
+ ],
+ "moves": {
+  "valve": {"kind": "lever", "axis": [0.0, 0.0, -1.0], "range": [0.0, 1.5708], "rest": 0.0, "nodes": ["move_valve__Paint_Yellow", "move_valve__Rubber"]},
+  "press": {"kind": "needle", "axis": [0.0, 0.0, -1.0], "range": [0.0, -4.7124], "rest": 0.0, "nodes": ["move_press__Paint_Red"]},
+  "lamp_gas1": {"kind": "lamp", "axis": [0.0, 1.0, 0.0], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp_gas1__Paint_Yellow"]},
+  "lamp_gas2": {"kind": "lamp", "axis": [0.0, 1.0, 0.0], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp_gas2__Paint_Yellow"]},
+  "lamp_gas3": {"kind": "lamp", "axis": [0.0, 1.0, 0.0], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp_gas3__Paint_Yellow"]},
+  "lamp_flame1": {"kind": "lamp", "axis": [0.0, 1.0, 0.0], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp_flame1__Paint_Red"]},
+  "lamp_flame2": {"kind": "lamp", "axis": [0.0, 1.0, 0.0], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp_flame2__Paint_Red"]},
+  "lamp_flame3": {"kind": "lamp", "axis": [0.0, 1.0, 0.0], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp_flame3__Paint_Red"]},
+  "lamp_beacon": {"kind": "lamp", "axis": [0.0, 1.0, 0.0], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_lamp_beacon__Paint_Red"]}
+ },
+ "groups": {},
+ "anchors": {
+  "press": [3.1, 1.875, 2.33],
+  "gas": [1.7, 1.72, -5.78],
+  "flame": [3.67, 3.62, -4.8],
+  "siren": [3.73, 3.28, -3.1],
+  "nozzles": [-0.7, 5.08, -6.2],
+  "valve": [2.55, 1.44, 2.24]
+ },
+ "view": {
+  "az": 3.141592653589793,
+  "el": 0.25,
+  "dist": 3.4,
+  "target": [2.55, 1.1, 2.4]
+ },
+ "flow": {
+  "ring": [[8.5, 5.6, 2.4], [3.1, 5.6, 2.4]],
+  "down": [[3.1, 5.6, 2.4], [3.1, 1.0, 2.4], [2.55, 1.0, 2.4], [2.0, 1.0, 2.4], [2.0, 5.35, 2.4], [2.0, 5.35, -11.6]],
+  "rows": [[[2.0, 5.2, -6.2], [-2.3, 5.2, -6.2]], [[2.0, 5.2, -8.9], [-2.3, 5.2, -8.9]], [[2.0, 5.2, -11.6], [-2.3, 5.2, -11.6]]],
+  "nozzles": [[1.0, 5.03, -6.2], [-0.7, 5.03, -6.2], [-2.3, 5.03, -6.2], [1.0, 5.03, -8.9], [-0.7, 5.03, -8.9], [-2.3, 5.03, -8.9], [1.0, 5.03, -11.6], [-0.7, 5.03, -11.6], [-2.3, 5.03, -11.6]]
+ }
+}

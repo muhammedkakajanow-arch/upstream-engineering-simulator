@@ -1,0 +1,46 @@
+{
+ "schema": "use.equipment/1",
+ "class": "C (illustrative)",
+ "model": "Two oil meters with the way from one to the other",
+ "file": "meter_skid.glb",
+ "units": "m",
+ "bounds": [[-14.55, 0.0, -13.08], [-5.05, 1.701, -10.67]],
+ "places": [
+  {"offset": [0.0, 0.0, 0.0], "replaces": ["far_meter_skid"], "at": [-9.8, 0.85, -11.87]}
+ ],
+ "moves": {
+  "first_in": {"kind": "lever", "axis": [0.0, 1.0, 0.0], "range": [0.0, 1.5708], "rest": 0.0, "nodes": ["move_first_in__Paint_Yellow", "move_first_in__Steel_Bare"]},
+  "first_out": {"kind": "lever", "axis": [0.0, 1.0, 0.0], "range": [0.0, 1.5708], "rest": 0.0, "nodes": ["move_first_out__Paint_Yellow", "move_first_out__Steel_Bare"]},
+  "second_in": {"kind": "lever", "axis": [0.0, 1.0, 0.0], "range": [0.0, 1.5708], "rest": 0.0, "nodes": ["move_second_in__Paint_Yellow", "move_second_in__Steel_Bare"]},
+  "second_out": {"kind": "lever", "axis": [0.0, 1.0, 0.0], "range": [0.0, 1.5708], "rest": 0.0, "nodes": ["move_second_out__Paint_Yellow", "move_second_out__Steel_Bare"]},
+  "cross": {"kind": "lever", "axis": [0.0, 1.0, 0.0], "range": [0.0, 1.5708], "rest": 0.0, "nodes": ["move_cross__Paint_Yellow", "move_cross__Steel_Bare"]},
+  "read1": {"kind": "needle", "axis": [0.0, 0.0, 1.0], "range": [0.0, -4.7124], "rest": 0.0, "nodes": ["move_read1__Paint_Red"]},
+  "read2": {"kind": "needle", "axis": [0.0, 0.0, 1.0], "range": [0.0, -4.7124], "rest": 0.0, "nodes": ["move_read2__Paint_Red"]}
+ },
+ "groups": {},
+ "anchors": {
+  "first_in": [-6.35, 1.45, -11.2],
+  "first_out": [-13.25, 1.45, -11.2],
+  "second_in": [-6.35, 1.45, -12.6],
+  "second_out": [-13.25, 1.45, -12.6],
+  "cross": [-10.0, 1.45, -11.9],
+  "read1": [-9.0, 1.72, -11.2],
+  "read1_head": [-9.0, 1.75, -11.2],
+  "read2": [-9.0, 1.72, -12.6],
+  "read2_head": [-9.0, 1.75, -12.6],
+  "meters": [-9.0, 1.75, -11.9]
+ },
+ "view": {
+  "az": 0.0,
+  "el": 0.5,
+  "dist": 8.0,
+  "target": [-9.8, 0.9, -11.9]
+ },
+ "flow": {
+  "first": [[-5.4, 1.0, -11.2], [-12.1, 1.0, -11.2]],
+  "first_end": [[-12.1, 1.0, -11.2], [-14.2, 1.0, -11.2]],
+  "second_begin": [[-5.4, 1.0, -12.6], [-7.35, 1.0, -12.6]],
+  "second": [[-7.35, 1.0, -12.6], [-14.2, 1.0, -12.6]],
+  "cross": [[-12.1, 1.0, -11.2], [-12.1, 1.0, -11.9], [-7.35, 1.0, -11.9], [-7.35, 1.0, -12.6]]
+ }
+}

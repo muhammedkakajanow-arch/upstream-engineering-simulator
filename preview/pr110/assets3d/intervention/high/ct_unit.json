@@ -1,0 +1,73 @@
+{
+ "schema": "use.equipment/1",
+ "class": "C (illustrative)",
+ "model": "Coiled tubing unit: reel trailer with control cab and power pack, tractor",
+ "file": "ct_unit.glb",
+ "units": "m",
+ "bounds": [[-0.001, -0.001, -2.02], [17.84, 4.76, 1.702]],
+ "places": [
+  {"offset": null, "replaces": [], "at": [8.92, 2.38, -0.16]}
+ ],
+ "moves": {
+  "trailer": {"kind": "slide", "axis": [0.0, -1.0, 0.0], "range": [0.0, 0.5], "rest": 0.0, "nodes": ["move_trailer__Floor_Plate", "move_trailer__Paint_Dark", "move_trailer__Paint_Grey", "move_trailer__Paint_Red", "move_trailer__Paint_Yellow", "move_trailer__Rubber", "move_trailer__Steel_Bare"]},
+  "landing_feet": {"kind": "slide", "axis": [0.0, -1.0, 0.0], "range": [0.0, 0.5], "rest": 0.0, "nodes": ["move_landing_feet__Paint_Grey"]},
+  "tractor": {"kind": "slide", "axis": [1.0, 0.0, 0.0], "range": [0.0, 1.2], "rest": 0.0, "nodes": ["move_tractor__Chrome", "move_tractor__Floor_Plate", "move_tractor__Glass", "move_tractor__Lamp", "move_tractor__Paint_CT", "move_tractor__Paint_Dark", "move_tractor__Paint_Grey", "move_tractor__Paint_Orange", "move_tractor__Rubber", "move_tractor__Steel_Bare"]},
+  "reel_stands": {"kind": "slide", "axis": [0.0, -1.0, 0.0], "range": [0.0, 0.6], "rest": 0.0, "nodes": ["move_reel_stands__Paint_CT", "move_reel_stands__Steel_Bare"]},
+  "reel": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 1.6], "rest": 0.0, "nodes": ["move_reel__Paint_CT", "move_reel__Paint_Grey", "move_reel__Steel_Bare"]},
+  "coiled_tubing": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 1.6], "rest": 0.0, "nodes": ["move_coiled_tubing__Steel_Oiled"]},
+  "ct_span": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 1.6], "rest": 0.0, "nodes": ["move_ct_span__Steel_Oiled"]},
+  "reel_drive": {"kind": "slide", "axis": [0.0, 0.0, 1.0], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_reel_drive__Paint_CT", "move_reel_drive__Paint_Grey", "move_reel_drive__Rubber", "move_reel_drive__Steel_Bare"]},
+  "drive_sprocket": {"kind": "slide", "axis": [0.0, 0.0, 1.0], "range": [0.0, 1.0], "rest": 0.0, "nodes": ["move_drive_sprocket__Steel_Bare"]},
+  "reel_brake": {"kind": "slide", "axis": [0.0, 0.0, 1.0], "range": [0.0, 0.6], "rest": 0.0, "nodes": ["move_reel_brake__Paint_Grey", "move_reel_brake__Paint_Red"]},
+  "reel_swivel": {"kind": "slide", "axis": [0.0, 0.0, -1.0], "range": [0.0, 0.9], "rest": 0.0, "nodes": ["move_reel_swivel__Interior", "move_reel_swivel__Paint_Grey", "move_reel_swivel__Paint_Red", "move_reel_swivel__Rubber", "move_reel_swivel__Steel_Bare"]},
+  "ct_reel_pressure": {"kind": "needle", "axis": [1.0, 0.0, 0.0], "range": [0.0, -4.7124], "rest": 0.0, "nodes": ["move_ct_reel_pressure__Paint_Red"]},
+  "level_wind": {"kind": "slide", "axis": [-1.0, 0.0, 0.0], "range": [0.0, 0.8], "rest": 0.0, "nodes": ["move_level_wind__Chrome", "move_level_wind__Paint_CT", "move_level_wind__Steel_Bare"]},
+  "lw_carriage": {"kind": "slide", "axis": [-1.0, 0.0, 0.0], "range": [0.0, -0.8], "rest": 0.0, "nodes": ["move_lw_carriage__Chrome", "move_lw_carriage__Paint_CT", "move_lw_carriage__Paint_Grey"]},
+  "depth_counter": {"kind": "slide", "axis": [-1.0, 0.0, 0.0], "range": [0.0, 1.2], "rest": 0.0, "nodes": ["move_depth_counter__Paint_Dark", "move_depth_counter__Steel_Stainless"]},
+  "power_pack": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 1.4], "rest": 0.0, "nodes": ["move_power_pack__Paint_CT", "move_power_pack__Paint_Dark", "move_power_pack__Paint_Grey"]},
+  "engine_pumps": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 0.7], "rest": 0.0, "nodes": ["move_engine_pumps__Paint_Dark", "move_engine_pumps__Paint_Grey"]},
+  "hydraulic_tank": {"kind": "slide", "axis": [0.0, 0.0, -1.0], "range": [0.0, 0.6], "rest": 0.0, "nodes": ["move_hydraulic_tank__Chrome", "move_hydraulic_tank__Glass", "move_hydraulic_tank__Paint_CT"]},
+  "control_cab": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 1.5], "rest": 0.0, "nodes": ["move_control_cab__Glass", "move_control_cab__Paint_Dark", "move_control_cab__Paint_Grey", "move_control_cab__Paint_White", "move_control_cab__Paint_Yellow"]},
+  "console": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 0.8], "rest": 0.0, "nodes": ["move_console__Chrome", "move_console__Interior", "move_console__Paint_Dark", "move_console__Paint_Grey", "move_console__Paint_Red", "move_console__Rubber", "move_console__Steel_Bare"]},
+  "ct_weight": {"kind": "needle", "axis": [1.0, 0.0, 0.0], "range": [0.0, -4.7124], "rest": 0.0, "nodes": ["move_ct_weight__Paint_Red"]},
+  "ct_circulating": {"kind": "needle", "axis": [1.0, 0.0, 0.0], "range": [0.0, -4.7124], "rest": 0.0, "nodes": ["move_ct_circulating__Paint_Red"]},
+  "ct_wellhead": {"kind": "needle", "axis": [1.0, 0.0, 0.0], "range": [0.0, -4.7124], "rest": 0.0, "nodes": ["move_ct_wellhead__Paint_Red"]},
+  "ct_reel": {"kind": "needle", "axis": [1.0, 0.0, 0.0], "range": [0.0, -4.7124], "rest": 0.0, "nodes": ["move_ct_reel__Paint_Red"]},
+  "accumulators": {"kind": "slide", "axis": [0.0, 0.0, -1.0], "range": [0.0, 0.8], "rest": 0.0, "nodes": ["move_accumulators__Interior", "move_accumulators__Paint_Grey", "move_accumulators__Paint_Red", "move_accumulators__Rubber", "move_accumulators__Steel_Bare"]},
+  "ct_accumulator": {"kind": "needle", "axis": [0.0, 0.0, 1.0], "range": [0.0, -4.7124], "rest": 0.0, "nodes": ["move_ct_accumulator__Paint_Red"]},
+  "hose_reels": {"kind": "slide", "axis": [0.0, 0.0, 1.0], "range": [0.0, 0.8], "rest": 0.0, "nodes": ["move_hose_reels__Paint_Grey", "move_hose_reels__Paint_Yellow", "move_hose_reels__Rubber"]}
+ },
+ "groups": {},
+ "anchors": {
+  "ct_reel_pressure": [3.28, 2.56, -1.72],
+  "ct_weight": [9.19, 2.844, 0.72],
+  "ct_circulating": [9.19, 2.844, 0.36],
+  "ct_wellhead": [9.19, 2.844, 0.0],
+  "ct_reel": [9.19, 2.844, -0.36],
+  "ct_accumulator": [12.5, 3.08, -0.45],
+  "ct_out": [1.15, 4.15, 0.0],
+  "fluid_in": [3.2, 1.67, -2.02],
+  "reel": [3.2, 4.62, 0.0],
+  "cab": [10.0, 4.3, 0.0]
+ },
+ "view": {
+  "az": -2.3,
+  "el": 0.25,
+  "dist": 20.0,
+  "target": [7.0, 2.0, 0.0]
+ },
+ "assembly": "ct_unit",
+ "note": "illustrative (Class C): generic construction, no manufacturer data; sizes are not specifications",
+ "ctOut": [1.15, 4.15, 0.0],
+ "fluidIn": [3.2, 1.67, -2.02],
+ "turn": {
+  "reel": {"axis": [0, 0, 1], "rate": 0.18},
+  "coiled_tubing": {"axis": [0, 0, 1], "rate": 0.18},
+  "drive_sprocket": {"axis": [0, 0, 1], "rate": 0.18}
+ },
+ "shuttle": {
+  "lw_carriage": {"axis": [0, 0, 1], "amp": 0.85, "period": 14.0},
+  "depth_counter": {"axis": [0, 0, 1], "amp": 0.85, "period": 14.0}
+ },
+ "follow": {"landing_feet": "trailer", "ct_span": "coiled_tubing", "drive_sprocket": "reel_drive", "lw_carriage": "level_wind", "ct_reel_pressure": "reel_swivel", "ct_weight": "console", "ct_circulating": "console", "ct_wellhead": "console", "ct_reel": "console", "ct_accumulator": "accumulators"}
+}
