@@ -14,6 +14,9 @@ export const PRODUCTION_SITE = ['field', 'srp_unit', 'esp_surface', 'jet_surface
 /** The well intervention equipment on its service pad (1j), both qualities, like the production area. */
 const intervention = (names) => ['high', 'mobile'].flatMap((q) => names.flatMap((n) => [`intervention/${q}/${n}.glb`, `intervention/${q}/${n}.json`]));
 export const INTERVENTION_SITE = ['int_staging', 'sl_unit', 'sl_pce', 'ct_unit', 'ct_injector', 'ct_pce', 'ct_pump', 'ct_fluids'];
+/** The machines one drives or operates (1k), both qualities. */
+const fieldops = (names) => ['high', 'mobile'].flatMap((q) => names.flatMap((n) => [`fieldops/${q}/${n}.glb`, `fieldops/${q}/${n}.json`]));
+export const FIELD_OPS_SITE = ['fo_pickup', 'fo_crane', 'fo_yard', 'fo_workover', 'fo_wo_floor'];
 /** The assemblies of the inspection view (1i, 1j) that the world does not draw: fetched when it opens, never at the start. */
 export const INSPECT_FILES = [...production(['srp_completion', 'esp_completion', 'jet_completion']), ...intervention(['sl_tools', 'ct_bha'])];
 
@@ -25,7 +28,7 @@ const PLANS = {
     stages: [
       { id: 'app', required: true }, { id: 'rig', required: true }, { id: 'graphics', required: true },
       { id: 'site', required: false }, { id: 'textures', required: false }, { id: 'extras', required: false },
-      { id: 'production', required: false }, { id: 'intervention', required: false }, { id: 'equipment', required: false },
+      { id: 'production', required: false }, { id: 'intervention', required: false }, { id: 'fieldops', required: false }, { id: 'equipment', required: false },
     ],
     files: {
       rig: ['models/rig_main.glb', 'models/top_drive.glb', 'models/rig_layout.json', 'models/site_layout.json', 'models/site_nav.bin'],
@@ -35,9 +38,10 @@ const PLANS = {
       // close-up models (1e.4), shown instead of the simple 'far_...' machines of rig_main.glb and site_main.glb
       production: production(PRODUCTION_SITE),
       intervention: intervention(INTERVENTION_SITE),
+      fieldops: fieldops(FIELD_OPS_SITE),
       equipment: equipment(['drill_floor', 'mud_pump', 'pump_control', 'shale_shaker', 'shaker_panel', 'bop_stack', 'bop_cut', 'accumulator', 'drawworks', 'top_drive', 'crown_block', 'driller_desk', 'pipe_panel', 'standpipe_manifold', 'tank_fittings', 'mixing_hopper', 'hopper_panel', 'pit_panel', 'hydrocyclones', 'cone_panel', 'centrifuge', 'bowl_panel', 'choke_manifold', 'choke_panel', 'genset', 'switchboard']),
     },
-    steps: [...steps('app', ['world']), ...steps('graphics', ['build-rig', 'compile-rig', 'first-picture']), ...steps('site', ['build-site']), ...steps('production', ['build-production']), ...steps('intervention', ['build-intervention'])],
+    steps: [...steps('app', ['world']), ...steps('graphics', ['build-rig', 'compile-rig', 'first-picture']), ...steps('site', ['build-site']), ...steps('production', ['build-production']), ...steps('intervention', ['build-intervention']), ...steps('fieldops', ['build-fieldops'])],
   },
   offshore: {
     stages: [

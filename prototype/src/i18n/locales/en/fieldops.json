@@ -1,0 +1,144 @@
+{
+ "names": {
+  "pickup": "Field pickup",
+  "crane": "Mobile crane",
+  "slickline": "Slickline unit",
+  "ctu": "Coiled tubing unit",
+  "workover": "Workover rig"
+ },
+ "enter": {
+  "pickup": "Get into the pickup",
+  "crane": "Climb into the crane cab",
+  "slickline": "Enter the winch cab",
+  "ctu": "Enter the control cab",
+  "workover": "Go to the rig controls"
+ },
+ "state": {
+  "idle": "Away",
+  "entering": "Climbing in",
+  "ready": "Ready",
+  "operating": "Working",
+  "paused": "Paused",
+  "estop": "Emergency stop",
+  "exiting": "Climbing out"
+ },
+ "hud": {
+  "exit": "Get out",
+  "step": "Step {n} of {total}",
+  "done": "Training run complete. Shut down, get out, or carry on.",
+  "restart": "Start the steps again",
+  "note": "Illustrative training model (Class C): simplified controls and values, not an operating procedure or the data of any real machine.",
+  "look": "Drag the view to look around the cab.",
+  "keys": "Keys are shown on the buttons. Esc gets out.",
+  "hold": "Hold",
+  "rigUp": "The unit is on the service pad, not rigged up at a well.",
+  "rigUpSl": "Rig up at well P-2 (ESP)",
+  "rigUpSl3": "Rig up at well P-3 (jet pump)",
+  "rigUpCt": "Rig up at well P-3 (jet pump)",
+  "parked": "The workover rig waits on the yard while the slickline unit works on P-2. Choose another job on the service pad card to bring it back.",
+  "well": "Well",
+  "tool": "Toolstring",
+  "bha": "Nozzle",
+  "collapse": "Fewer controls",
+  "expand": "All controls",
+  "refused": "Not now: {why}"
+ },
+ "controls": {
+  "pickup": { "engine": "Engine", "lights": "Lights", "gearD": "Drive", "gearN": "Neutral", "gearR": "Reverse", "gearP": "Park", "left": "Left", "right": "Right", "brake": "Brake", "gas": "Accelerate", "estop": "Stop", "reset": "Reset" },
+  "crane": { "engine": "Engine", "beamsOut": "Beams out", "beamsIn": "Beams in", "jacksDown": "Jacks down", "jacksUp": "Jacks up", "slewLeft": "Slew left", "slewRight": "Slew right", "boomUp": "Boom up", "boomDown": "Boom down", "teleOut": "Extend", "teleIn": "Retract", "hoistUp": "Hook up", "hoistDown": "Hook down", "speed": "Hoist speed", "hook": "Hook on", "estop": "Stop", "reset": "Reset" },
+  "slickline": { "power": "Power pack", "brake": "Drum brake", "run": "Run in", "stop": "Stop", "pull": "Pull out", "slower": "Slower", "faster": "Faster", "estop": "Stop", "reset": "Reset" },
+  "ctu": { "hpu": "Power pack", "grip": "Injector grip", "stripper": "Stripper", "brake": "Reel brake", "run": "Run in", "stop": "Stop", "pull": "Pull out", "slower": "Slower", "faster": "Faster", "pump": "Pump", "less": "Less rate", "more": "More rate", "estop": "Stop", "reset": "Reset" },
+  "workover": { "engine": "Engine", "jacksDown": "Jacks down", "jacksUp": "Jacks up", "mastUp": "Mast up", "mastDown": "Mast down", "mastLock": "Mast lock", "extend": "Extend", "retract": "Retract", "extLock": "Top lock", "brake": "Brake", "hoist": "Hoist", "lower": "Lower", "speed": "Speed", "elevator": "Elevator", "slips": "Slips", "breakOut": "Break out", "layDown": "Lay down", "estop": "Stop", "reset": "Reset" }
+ },
+ "groups": {
+  "power": "Power", "gear": "Gear", "steer": "Steering", "pedals": "Pedals", "safety": "Safety", "outriggers": "Outriggers", "slew": "Slewing", "boom": "Boom",
+  "tele": "Telescope", "hoist": "Hoist", "hook": "Hook", "prepare": "Prepare", "move": "Tubing", "speed": "Speed", "fluid": "Pumping", "jacks": "Jacks",
+  "mast": "Mast", "ext": "Top section", "draw": "Drawworks", "pipe": "Tubing handling"
+ },
+ "gauges": {
+  "pickup": { "speed": "Speed", "gear": "Gear", "rpm": "Engine" },
+  "crane": { "radius": "Radius", "boomAngle": "Boom angle", "boomLength": "Boom length", "hookHeight": "Hook height", "weight": "On the hook", "capacity": "Capacity", "utilisation": "Load moment", "speed": "Hoist speed" },
+  "slickline": { "depth": "Depth", "speed": "Line speed", "set": "Speed set", "tension": "Tension", "power": "Hydraulics" },
+  "ctu": { "depth": "Depth", "speed": "Speed", "set": "Speed set", "weight": "Weight", "load": "Injector load", "power": "Hydraulics", "rate": "Pump rate", "circulating": "Pump pressure", "returns": "Returns", "wellhead": "Wellhead" },
+  "workover": { "mastDeg": "Mast angle", "ext": "Top section", "blockHeight": "Block height", "hookLoad": "Hook load", "speed": "Hoist speed", "laid": "Joints laid" }
+ },
+ "units": { "m": "m", "mmin": "m/min", "kN": "kN", "bar": "bar", "lmin": "L/min", "kmh": "km/h", "rpm": "rpm", "deg": "°", "pct": "%", "t": "t", "ms": "m/s" },
+ "warnings": {
+  "estop": "Emergency stop: everything stopped. Reset when safe.",
+  "reversing": "Reversing: look behind.",
+  "outriggers": "Not set up: beams out and jacks down before any lift.",
+  "overload": "Load moment limit: the motion was stopped. Shorten the radius.",
+  "near_limit": "Near the limit of the capacity curve.",
+  "blocked": "The load would strike something: motion stopped.",
+  "hook_low": "The hook would touch the ground.",
+  "slack": "Slings slack: hoist up first.",
+  "side_pull": "No side pull: bring the hook right over the load.",
+  "can_hook": "The hook is at a load: hook it on.",
+  "snubbing": "The well pushes the tubing out: the injector holds it.",
+  "bottom": "At the bottom of the well.",
+  "surface": "Back at the surface.",
+  "jacks": "Jacks not down: the rig must stand on its jacks.",
+  "mast_unlocked": "Mast raised but not locked.",
+  "on_hook": "The string hangs on the elevator."
+ },
+ "reject": {
+  "not_seated": "climb in first", "estop": "reset the emergency stop", "unknown": "not possible", "no_power": "no hydraulic power yet", "no_grip": "the injector does not grip",
+  "no_seal": "the stripper is not closed", "brake_on": "the brake is on", "moving": "stop first", "tubing_in_well": "the tubing is in the well", "well_open": "the tubing is in the well or fluid is pumped",
+  "still_working": "stop everything first", "at_bottom": "already at the bottom", "at_surface": "already at the surface", "limit": "at the end of its travel", "engine_off": "the engine is off",
+  "not_stopped": "nothing to reset", "outriggers": "set up on the outriggers first", "beams_in": "beams are not out", "jacks_down": "raise the jacks first", "boom_up": "lay the boom on its rest first",
+  "load_on_hook": "a load is on the hook", "boom_low": "raise the boom first", "load_hanging": "set the load down first", "no_load": "the hook is not at a load", "overload": "beyond the capacity",
+  "slack": "slings slack", "side_pull": "the hook is not over the load", "blocked": "something is in the way", "hook_low": "the hook would touch the ground", "mast_up": "lower the mast first",
+  "locked": "unlock it first", "extended": "retract the top section first", "not_raised": "the mast is not fully up", "mast_not_ready": "the mast is not up and locked", "block_high": "lower the block first",
+  "not_extended": "the top section is not fully out", "brake_off": "set the brake first", "crown": "the block is at the crown", "floor": "the block is at the floor", "string_down": "the string is down",
+  "on_slips": "the string sits in the slips", "not_at_coupling": "bring the elevator to the coupling", "no_coupling": "no coupling there", "string_on_elevator": "the string hangs on the elevator",
+  "joint_on_elevator": "a joint hangs on the elevator", "no_elevator": "latch the elevator first", "not_held": "the string must be in the slips and on the elevator", "no_joint": "no joint to handle", "jacks_up": "put the jacks down first"
+ },
+ "steps": {
+  "pickup": {
+   "engine": "Start the engine.",
+   "drive": "Select drive, release the brake and accelerate gently.",
+   "travel": "Follow the road out of the gate to the production wells.",
+   "park": "Stop near the well and select park.",
+   "off": "Switch the engine off, then get out."
+  },
+  "crane": {
+   "engine": "Start the engine.",
+   "beams": "Run the outrigger beams fully out.",
+   "jacks": "Lower the jacks until the wheels are off the ground.",
+   "boom": "Raise the boom off its rest.",
+   "hook": "Bring the hook over a load and hook it on.",
+   "lift": "Hoist the load clear of the ground, watching the load moment.",
+   "land": "Move it and set it down on the dunnage.",
+   "free": "Unhook the load."
+  },
+  "slickline": {
+   "power": "Start the power pack and wait for pressure.",
+   "brake": "Release the drum brake.",
+   "run": "Run the toolstring into the well: watch depth and tension.",
+   "stop": "Stop the winch.",
+   "pull": "Pull the toolstring back out to the surface.",
+   "shutdown": "Set the brake and stop the power pack."
+  },
+  "ctu": {
+   "power": "Start the hydraulic power pack and wait for pressure.",
+   "prepare": "Close the injector grip and the stripper, release the reel brake.",
+   "run": "Run the tubing into the well.",
+   "watch": "Watch the reel and the injector chains turn as the tubing goes in.",
+   "monitor": "Start the pump and watch pressure, rate and returns.",
+   "stop": "Stop the tubing.",
+   "pull": "Pull the tubing back out to the surface.",
+   "shutdown": "Stop the pump, set the brake, open the grip and the stripper, stop the power pack."
+  },
+  "workover": {
+   "engine": "Start the engine.",
+   "jacks": "Put the rear jacks down.",
+   "mast": "Raise the mast and lock it.",
+   "extend": "Extend the top section and lock it.",
+   "latch": "Release the brake, lower the block to the coupling and latch the elevator.",
+   "pull": "Pull the slips and hoist one joint out of the well.",
+   "break": "Set the slips and break out the joint.",
+   "lay": "Lay the joint down on the rack.",
+   "idle": "Lower the block to the floor and set the brake."
+  }
+ }
+}

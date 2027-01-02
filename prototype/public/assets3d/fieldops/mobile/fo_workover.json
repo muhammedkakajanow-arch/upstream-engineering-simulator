@@ -1,0 +1,65 @@
+{
+ "schema": "use.equipment/1",
+ "class": "C (illustrative)",
+ "model": "Mobile workover rig: carrier, drawworks, telescopic mast, traveling block",
+ "file": "fo_workover.glb",
+ "units": "m",
+ "bounds": [[-0.27, -0.06, -2.47], [12.99, 4.041, 1.75]],
+ "places": [
+  {"offset": null, "replaces": [], "at": [6.36, 1.99, -0.36]}
+ ],
+ "moves": {
+  "carrier": {"kind": "slide", "axis": [0.0, -1.0, 0.0], "range": [0.0, 0.4], "rest": 0.0, "nodes": ["move_carrier__Chrome", "move_carrier__Floor_Plate", "move_carrier__Glass", "move_carrier__Grating", "move_carrier__Interior", "move_carrier__Lamp", "move_carrier__Paint_Dark", "move_carrier__Paint_Grey", "move_carrier__Paint_Orange", "move_carrier__Paint_Red", "move_carrier__Paint_Yellow", "move_carrier__Rubber", "move_carrier__Steel_Bare"]},
+  "wo_weight": {"kind": "needle", "axis": [1.0, 0.0, 0.0], "range": [0.0, -4.7124], "rest": 0.0, "nodes": ["move_wo_weight__Paint_Red"]},
+  "wo_pressure": {"kind": "needle", "axis": [1.0, 0.0, 0.0], "range": [0.0, -4.7124], "rest": 0.0, "nodes": ["move_wo_pressure__Paint_Red"]},
+  "jack_rl": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 0.0], "rest": 0.0, "nodes": ["move_jack_rl__Chrome", "move_jack_rl__Paint_Dark"]},
+  "jack_rr": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 0.0], "rest": 0.0, "nodes": ["move_jack_rr__Chrome", "move_jack_rr__Paint_Dark"]},
+  "drum": {"kind": "slide", "axis": [0.0, 0.0, 1.0], "range": [0.0, 0.0], "rest": 0.0, "nodes": ["move_drum__Paint_Red", "move_drum__Rope_Wire", "move_drum__Steel_Bare"]},
+  "mast": {"kind": "slide", "axis": [0.0, 1.0, 0.0], "range": [0.0, 0.0], "rest": 0.0, "nodes": ["move_mast__Grating", "move_mast__Paint_Dark", "move_mast__Paint_Red", "move_mast__Steel_Bare", "move_mast__Steel_Galv"]},
+  "mast_upper": {"kind": "slide", "axis": [1.0, 0.0, 0.0], "range": [0.0, 8.0], "rest": 0.0, "nodes": ["move_mast_upper__Lamp", "move_mast_upper__Paint_Dark", "move_mast_upper__Paint_Grey", "move_mast_upper__Paint_Red", "move_mast_upper__Steel_Bare"]},
+  "ram_barrel_l": {"kind": "slide", "axis": [1.0, 0.0, 0.0], "range": [0.0, 0.0], "rest": 0.0, "nodes": ["move_ram_barrel_l__Paint_Dark", "move_ram_barrel_l__Rubber", "move_ram_barrel_l__Steel_Bare"]},
+  "ram_mid_l": {"kind": "slide", "axis": [1.0, 0.0, 0.0], "range": [0.0, 0.0], "rest": 0.0, "nodes": ["move_ram_mid_l__Chrome"]},
+  "ram_rod_l": {"kind": "slide", "axis": [1.0, 0.0, 0.0], "range": [0.0, 0.0], "rest": 0.0, "nodes": ["move_ram_rod_l__Chrome"]},
+  "ram_barrel_r": {"kind": "slide", "axis": [1.0, 0.0, 0.0], "range": [0.0, 0.0], "rest": 0.0, "nodes": ["move_ram_barrel_r__Paint_Dark", "move_ram_barrel_r__Rubber", "move_ram_barrel_r__Steel_Bare"]},
+  "ram_mid_r": {"kind": "slide", "axis": [1.0, 0.0, 0.0], "range": [0.0, 0.0], "rest": 0.0, "nodes": ["move_ram_mid_r__Chrome"]},
+  "ram_rod_r": {"kind": "slide", "axis": [1.0, 0.0, 0.0], "range": [0.0, 0.0], "rest": 0.0, "nodes": ["move_ram_rod_r__Chrome"]},
+  "block": {"kind": "slide", "axis": [1.0, 0.0, 0.0], "range": [0.0, 0.0], "rest": 0.0, "nodes": ["move_block__Paint_Dark", "move_block__Paint_Yellow", "move_block__Steel_Bare"]}
+ },
+ "groups": {},
+ "anchors": {
+  "wo_weight": [0.17, 4.062, -1.95],
+  "wo_pressure": [0.17, 3.952, -1.67],
+  "eye": [0.55, 4.28, -1.95],
+  "door": [4.35, 0.0, -2.0]
+ },
+ "view": {
+  "az": 0.8,
+  "el": 0.25,
+  "dist": 20.0,
+  "target": [6.36, 1.99, -0.36]
+ },
+ "operate": {
+  "pivot": [0.55, 2.9],
+  "raised": 1.632,
+  "lower": 10.5,
+  "crown": 10.85,
+  "upper": 8.0,
+  "hang": 0.32,
+  "floor": 2.6,
+  "latch": 0.75,
+  "blockLen": 3.2,
+  "jackLift": 0.1,
+  "padDrop": 0.34,
+  "joint": 9.5,
+  "station": [0.55, 4.28, -1.95],
+  "door": [4.35, 0.0, -2.0],
+  "well": -0.9,
+  "stowed": 1.0,
+  "ramLow": [7.0, 1.55, 1.0],
+  "ramHigh": [3.0, -0.55],
+  "blockTop": 3.15,
+  "drum": [6.4, 1.58, 0.3],
+  "crownAt": 10.85,
+  "deadline": [8.6, 1.35, -0.6]
+ }
+}

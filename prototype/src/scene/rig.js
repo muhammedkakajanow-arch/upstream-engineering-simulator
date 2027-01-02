@@ -62,6 +62,7 @@ import { OPS_VIEWS } from './opsBinding.js';
 import { createHandBinding } from './handBinding.js';
 import { createProduction, productionQuality, completionFiles } from './production.js';
 import { createIntervention } from './intervention.js';
+import { createFieldOps } from './fieldOps.js';
 import { ASSEMBLIES, assetOf } from '../learn/completions.js';
 
 const { filesOf } = planOf('onshore');
@@ -75,6 +76,7 @@ export function createOnshoreWorld(shell, { files, tracker }) {
   const prodQ = productionQuality(shell.tierName);
   tracker.leaveOut(filesOf('production').filter((f) => !f.startsWith(`production/${prodQ}/`)));
   tracker.leaveOut(filesOf('intervention').filter((f) => !f.startsWith(`intervention/${prodQ}/`)));
+  tracker.leaveOut(filesOf('fieldops').filter((f) => !f.startsWith(`fieldops/${prodQ}/`)));
 
   // ------------------------------------------------------------ rig assets
   const rig = new THREE.Group();
@@ -117,6 +119,8 @@ export function createOnshoreWorld(shell, { files, tracker }) {
       layout = text(lay);
       site.layout = text(siteLay);
       site.nav = decodeNavGrid(nav);
+      // 1k: beyond the rig pad one walks on the open ground of the field (the pads, the roads, the yard are level)
+      site.nav.outside = (x, z, y, up, down) => { const hgt = terrainHeight(x, z); return hgt - y <= up + 1e-3 && y - hgt <= down + 1e-3 ? hgt : null; };
       director.setGrid(site.nav);
       director.clearAt = (x, y, z) => floorAt(site.nav, x, z, y - 1.4, 1.6, 9) !== null;
       await yieldNow();
@@ -217,6 +221,7 @@ export function createOnshoreWorld(shell, { files, tracker }) {
     await soft(loadSite());
     await soft(loadProduction());
     await soft(loadIntervention());
+    await soft(loadFieldOps());
     await Promise.all([
       one('env/sky_1k.hdr', () => shell.loadSky(files)),
       tier.daylight && one('models/site_light.bin', () => shell.loadDaylight(files, 'models/site_light.bin').then((d) => { if (mine === run) setDaylight(d); })),
@@ -265,6 +270,17 @@ export function createOnshoreWorld(shell, { files, tracker }) {
       try { await p.load(); } catch (e) { diag.interventionError = String((e && e.stack) || e).slice(0, 600); throw e; }
       site.intervention = p;
       diag.intervention = { quality: p.quality, scenario: p.scenario, job: p.job };
+      shell.redrawShadows();
+    });
+  }
+  // the machines one drives or operates (1k): field pickup, mobile crane and its yard, workover rig at P-2
+  async function loadFieldOps() {
+    if (site.fieldOps) return;
+    await tracker.run('build-fieldops', async () => {
+      const p = createFieldOps({ files, parent: rig, tier: shell.tierName, prepare: prepareEquipment, compile, fx: applyWorldFx, renderer: shell.renderer, heightAt: terrainHeight, production: site.production });
+      try { await p.load(); } catch (e) { diag.fieldOpsError = String((e && e.stack) || e).slice(0, 600); throw e; }
+      site.fieldOps = p;
+      diag.fieldOps = { quality: p.quality, workover: p.info.workover };
       shell.redrawShadows();
     });
   }
@@ -463,6 +479,7 @@ export function createOnshoreWorld(shell, { files, tracker }) {
     const flowFrac = Math.min(view.flowInGpm / 480, 1), flowing = flowFrac > 0.01, underground = shell.underground;
     if (site.production && !underground) site.production.update(frameDt);
     if (site.intervention && !underground) site.intervention.update(frameDt);
+    if (site.fieldOps && !underground) site.fieldOps.update(frameDt);
     if (site.ready && !underground) {
       const walker = director.mode === 'walk' ? director.walker : null;
       loads.before(frameDt, walker);
@@ -535,5 +552,7 @@ export function createOnshoreWorld(shell, { files, tracker }) {
     loadInspect,
     /** The well intervention equipment (1j): its service pad and the job chosen (setScenario). */
     intervention: { get site() { return site.intervention; }, redraw: () => shell.redrawShadows() },
+    /** The machines one operates (1k): pickup, crane, workover rig (the slickline and coiled tubing units: intervention). */
+    fieldOps: { get site() { return site.fieldOps; }, redraw: () => shell.redrawShadows() },
   };
 }
