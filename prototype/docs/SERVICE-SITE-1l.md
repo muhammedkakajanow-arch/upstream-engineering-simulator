@@ -78,7 +78,7 @@ In `docs/service-site-1l/`: the whole base, the entrance, the fluid area, suppor
 
 ## 4. Limits
 
-- The collision map is built when the field loads. On this container that takes about a second; on a phone it is not measured.
+- The collision map is built when the field loads: 0.11 to 0.16 s in this container (about 117 000 triangles into 45 000 cells). On a phone it is not measured.
 - Stairs and platforms on the fluid area and the tanks are scenery: one cannot climb them.
 - The parked pickups cannot be driven. Only the 1k pickup drives.
 - At 4 frames a second my test driver oversteered once and drove the pickup into the workshop front. The pickup stopped there, as it should. The road itself was checked clear cell by cell.

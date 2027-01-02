@@ -115,7 +115,7 @@ RACKS_Z = (88.5, 92.75, 97.0)  # tubing racks, joints along x
 RACK_X = (-176.0, -165.0)
 LIFT_ZONE = (-137.8, -119.4, 91.2, 110.6)  # painted line round the crane's working area
 RIG_MATS = [(-147.0, -135.6, 5.2, 10.8), (-119.6, -100.2, 23.4, 27.2)]  # under the workover rig (P-2), the CT trailer (P-3)
-LIGHTS = [(-121.0, 76.2, NZ), (-140.0, 76.2, Z), (-160.0, 76.0, Z), (-158.0, 101.6, X), (-163.2, 60.0, NX), (-141.6, 101.6, NX), (-176.6, 80.0, X)]
+LIGHTS = [(-121.0, 76.2, NZ), (-140.0, 76.2, Z), (-160.0, 76.0, Z), (-162.4, 101.6, X), (-163.2, 60.0, NX), (-141.6, 101.6, NX), (-176.6, 80.0, X)]
 # sign boards: key, x, z of the post, facing (the side one reads), width, height, height of the centre, style
 SIGNS = [
     ('base', -116.5, 74.6, X, 2.4, 1.2, 2.0, 'info'),

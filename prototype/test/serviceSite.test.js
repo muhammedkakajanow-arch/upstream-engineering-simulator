@@ -14,6 +14,7 @@ import { createFieldGround, FIELD_AREA } from '../src/nav/fieldGround.js';
 import { createWalker, stepWalker } from '../src/nav/walker.js';
 import { LOCALES } from '../src/i18n/locales/index.js';
 import { readGlb } from './glb.js';
+import { PICKUP, PICKUP_EDGE } from '../src/ops/units/pickup.js';
 
 const json = (q, m) => JSON.parse(readFileSync(new URL(`../public/assets3d/servicesite/${q}/${m}.json`, import.meta.url), 'utf8'));
 const asRect = (a) => ({ minX: a[0], maxX: a[1], minZ: a[2], maxZ: a[3] });
@@ -208,5 +209,44 @@ describe('field ground (walking and driving off the rig pad)', () => {
       expect(r.minZ).toBeGreaterThanOrEqual(FIELD_AREA.minZ);
       expect(r.maxZ).toBeLessThanOrEqual(FIELD_AREA.maxZ);
     }
+  });
+});
+
+describe('the pickup on the base roads', () => {
+  // A vehicle of the 1k pickup's size, wheelbase and turning circle (src/ops/units/pickup.js), moved the way that unit moves
+  // it, with the steering rate of that unit, follows the roads from outside the main gate to the car park. It must never touch
+  // scenery of the real models: the base is not too tight for the pickup. (Illustrative, Class C, as the pickup itself.)
+  const glbs = [...SERVICE_SITE_MODELS.map((m) => `servicesite/mobile/${m}.glb`), 'fieldops/mobile/fo_yard.glb', 'intervention/mobile/int_staging.glb'];
+  it('gets from the gate to the car park without touching anything', () => {
+    const ground = createFieldGround({ heightAt: () => 0 });
+    ground.layer('still', () => glbs.map(sceneOf));
+    ground.build();
+    const path = [];
+    const line = (a, b) => { const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.25); for (let i = 0; i <= n; i++) path.push([a[0] + ((b[0] - a[0]) * i) / n, a[1] + ((b[1] - a[1]) * i) / n]); };
+    const arc = (c, r, a0, a1) => { const n = 40; for (let i = 0; i <= n; i++) { const a = a0 + ((a1 - a0) * i) / n; path.push([c[0] + r * Math.cos(a), c[1] + r * Math.sin(a)]); } };
+    // in at the main gate, west on the inner road, south on the west road, east into the car park (x east, z south)
+    line([-106, 81], [-152, 81]);
+    arc([-152, 88], 7, -Math.PI / 2, -Math.PI);
+    line([-159, 88], [-159, 98]);
+    arc([-152, 98], 7, Math.PI, Math.PI / 2);
+    line([-152, 105], [-146, 105]);
+    const s = { x: -106, z: 81, yaw: Math.PI, steer: 0 }, dt = 1 / 60, v = 2.5;
+    let k = 0, touched = null;
+    const touches = () => { const c = Math.cos(s.yaw), n = Math.sin(s.yaw); for (const [lx, lz] of PICKUP_EDGE) { const x = s.x + lx * c + lz * n, z = s.z - lx * n + lz * c; if (ground.blocked(x, z)) return [x, z]; } return null; };
+    for (let t = 0; t < 120 && k < path.length - 1; t += dt) {
+      while (k < path.length - 1 && Math.hypot(path[k][0] - s.x, path[k][1] - s.z) < 4) k++;
+      const [tx, tz] = path[k];
+      const e = Math.atan2(Math.sin(Math.atan2(-(tz - s.z), tx - s.x) - s.yaw), Math.cos(Math.atan2(-(tz - s.z), tx - s.x) - s.yaw));
+      const want = Math.max(-PICKUP.steerMax, Math.min(PICKUP.steerMax, Math.atan((2 * PICKUP.wheelbase * Math.sin(e)) / 4)));
+      s.steer += Math.max(-PICKUP.steerRate * dt, Math.min(PICKUP.steerRate * dt, want - s.steer));
+      const ds = v * dt;
+      s.yaw += (ds * Math.tan(s.steer)) / PICKUP.wheelbase;
+      s.x += Math.cos(s.yaw) * ds;
+      s.z -= Math.sin(s.yaw) * ds;
+      touched = touched || touches();
+    }
+    expect(touched).toBe(null);
+    expect(Math.hypot(s.x - -146, s.z - 105)).toBeLessThan(4.5);
+    expect(inRect(SLABS.parking, s.x, s.z)).toBe(true);
   });
 });

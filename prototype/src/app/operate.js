@@ -10,6 +10,7 @@ import { t } from '../i18n/i18n.js';
 import { createOperator, enter, leave, pause, press, release, readout, restartSteps, seated, stepOperator, emergency } from '../ops/operate.js';
 import { dispatch } from '../ops/machine.js';
 import { pickupUnit, craneUnit, slicklineUnit, ctuUnit, workoverUnit } from '../ops/units/index.js';
+import { PICKUP_EDGE } from '../ops/units/pickup.js';
 import { CRANE_LOADS } from '../ops/units/crane.js';
 import { CONTAINER_AT, CRANE_AT, LIGHT_TOWER_AT, LOADS_AT, PICKUP_START, SET_DOWN, SLICKLINE_BOTTOM, STATIONS, STATION_ORDER, toWorld, walkerYaw } from '../scene/fieldOpsLayout.js';
 import { openGround, nearestFloor } from '../nav/navGrid.js';
@@ -19,7 +20,6 @@ import { overlap } from '../nav/bodies.js';
 
 const T = (k, p) => t('fieldops.' + k, p);
 /** Points of the outline of the pickup, in its frame: front and rear corners, the sides. */
-const PICKUP_EDGE = [[3.0, 0.95], [3.0, -0.95], [3.05, 0], [-3.1, 0.95], [-3.1, -0.95], [-3.15, 0], [1.5, 0.98], [1.5, -0.98], [-1.5, 0.98], [-1.5, -0.98], [0, 0.98], [0, -0.98]];
 const KEY_LABEL = (code) => (code ? code.replace(/^Key|^Digit/, '').replace('Space', '␣') : '');
 
 /** Top of what stands on the yard at (x, z), for the crane (the loads themselves are in its model). */
