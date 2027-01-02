@@ -1,0 +1,20 @@
+{
+ "schema": "use.equipment/1",
+ "class": "C (illustrative)",
+ "model": "Service base: tubing racks, workshop, spare parts, waste area",
+ "file": "ss_yard.glb",
+ "units": "m",
+ "bounds": [[-177.1, -0.005, 86.37], [-142.6, 5.41, 115.1]],
+ "places": [
+  {"offset": null, "replaces": [], "at": [-159.85, 2.7, 100.73]}
+ ],
+ "moves": {},
+ "groups": {},
+ "anchors": {},
+ "view": {
+  "az": 0.6,
+  "el": 0.5,
+  "dist": 40.0,
+  "target": [-159.85, 2.7, 100.73]
+ }
+}

@@ -16,6 +16,8 @@ export const PICKUP = {
   vMax: 11, vBack: 3, // m/s: forward on the site roads, in reverse
   wheelR: 0.39, // m, for the turning wheels
 };
+/** Points round the body (x forward, z to the right of the vehicle, m from its centre) that must stay on open ground. */
+export const PICKUP_EDGE = [[3.0, 0.95], [3.0, -0.95], [3.05, 0], [-3.1, 0.95], [-3.1, -0.95], [-3.15, 0], [1.5, 0.98], [1.5, -0.98], [-1.5, 0.98], [-1.5, -0.98], [0, 0.98], [0, -0.98]];
 const stillish = (s) => Math.abs(s.v) < 0.3;
 
 export const pickupMachine = {

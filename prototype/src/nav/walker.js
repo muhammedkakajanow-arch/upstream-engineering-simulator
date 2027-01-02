@@ -50,6 +50,9 @@ function advance(w, grid, h) {
   const nx = w.x + w.vx * h, nz = w.z + w.vz * h;
   let y = floorAt(grid, nx, nz, w.y);
   if (y !== null) { w.x = nx; w.z = nz; w.y = y; return; }
+  // standing in the scenery of the open field (a unit was set down on the spot): walk out of it (1l)
+  y = grid.escape ? grid.escape(w.x, w.z, nx, nz, w.y) : null;
+  if (y !== null) { w.x = nx; w.z = nz; w.y = y; return; }
   // slide along the obstacle: try one axis at a time
   y = floorAt(grid, nx, w.z, w.y);
   if (y !== null) { w.x = nx; w.y = y; w.vz = 0; return; }

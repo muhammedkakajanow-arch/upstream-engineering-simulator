@@ -140,5 +140,20 @@
    "lay": "Lay the joint down on the rack.",
    "idle": "Lower the block to the floor and set the brake."
   }
+ },
+ "signs": {
+  "base": "WELL SERVICE BASE\nIntervention · Workover\nILLUSTRATIVE",
+  "emergency": "EMERGENCY ACCESS\nKEEP CLEAR",
+  "speed": "SLOW\nPedestrians",
+  "ppe": "PPE REQUIRED",
+  "assembly": "ASSEMBLY\nPOINT",
+  "firstAid": "FIRST AID",
+  "fluids": "FLUID AREA\nBunded",
+  "noSmoking": "NO SMOKING\nNO NAKED\nFLAMES",
+  "lifting": "LIFTING ZONE\nKeep out while\nthe crane works",
+  "tubing": "TUBING STORAGE",
+  "waste": "WASTE POINT\nSegregate waste",
+  "workshop": "WORKSHOP",
+  "generator": "GENERATOR\nElectrical hazard"
  }
 }

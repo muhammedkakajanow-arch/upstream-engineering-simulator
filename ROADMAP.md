@@ -204,6 +204,14 @@ Results, screenshots and limitations: `prototype/docs/FIELD-OPS-1k.md`.
 
 - [x] 1k.1 One operator framework for five machines (enter by the door, first-person seat or platform, only that machine's controls and instruments, emergency stop, get out beside it): a field pickup driven on the real roads from the rig to the production pad; a mobile telescopic crane on a new equipment yard with outriggers, slewing, boom, telescope, hoist and hooking, lifting and setting down loads with a simplified load moment limit; the slickline winch and the coiled tubing unit (reel, injector, run in and pull out, power pack, pump, gauges) moving the 1j models; a workover rig spotted at the ESP well with mast raising, top section, drawworks, block, elevator, slips and laying down one joint. MASTER, HIGH and MOBILE models from one new generator.
 
+## Stage 1l — Well service base of the onshore field (presentation and isolated prototype models; Gate A not required)
+
+Owner authorization: 2 Jan 2027, «MASTER STAGE 1L — COMPLETE ONSHORE WELL INTERVENTION SITE MODERNIZATION» (Project Owner in Claude chat).
+Built on Stage 1k (PR #110, not merged): its Draft PR targets the branch of PR #110 and is not merged by automation. Everything stays illustrative (Class C): no site plan, design rule, safety distance, capacity or rating of any real site.
+Results, screenshots and limitations: `prototype/docs/SERVICE-SITE-1l.md`.
+
+- [x] 1l.1 One fenced service base round the 1j service pad and the 1k crane yard: gates (wide gate, main gate with gatehouse and barrier, people's gate), concrete roads, kerbs, drainage, cable trench, markings; a bunded fluid area (tanks, mixing, pumps, filters, manifold, transfer line), support and personnel strip (office, first aid and PPE, shelter, generator, distribution, compressor, eyewash and shower, fire points, windsock, assembly point), tubing racks, workshop, car park, waste area, lifting zone, rig mats at the wells; signs in both languages. Scenery blocks walking and the pickup on the production pad and the base. MASTER, HIGH and MOBILE models from one new generator.
+
 ## Stage 2 — Kernel foundation (needs Gate A: ADR-03, 06, 09, 13, 14, 15)
 
 - [ ] Kernel state store, command gateway, fixed-step scheduler, event log, units dictionary.

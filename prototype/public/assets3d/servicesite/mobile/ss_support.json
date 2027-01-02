@@ -1,0 +1,39 @@
+{
+ "schema": "use.equipment/1",
+ "class": "C (illustrative)",
+ "model": "Service base: office, first aid and PPE, shelter, generator, power distribution, compressor, safety",
+ "file": "ss_support.glb",
+ "units": "m",
+ "bounds": [[-171.07, -0.2, 47.325], [-116.35, 7.3, 103.55]],
+ "places": [
+  {"offset": null, "replaces": [], "at": [-143.71, 3.55, 75.44]}
+ ],
+ "moves": {
+  "pg_air": {"kind": "needle", "axis": [1.0, 0.0, 0.0], "range": [0.0, -4.7124], "rest": 0.0, "nodes": ["move_pg_air__Paint_Red"]}
+ },
+ "groups": {},
+ "anchors": {
+  "pg_air": [-148.28, 1.24, 73.0]
+ },
+ "view": {
+  "az": 1.2,
+  "el": 0.45,
+  "dist": 34.0,
+  "target": [-143.71, 3.55, 75.44]
+ },
+ "signs": [
+  {"key": "base", "pos": [-116.44, 2.0, 74.6], "n": [1.0, 0, 0.0], "w": 2.4, "h": 1.2, "style": "info"},
+  {"key": "emergency", "pos": [-116.44, 1.7, 51.0], "n": [1.0, 0, 0.0], "w": 1.2, "h": 0.8, "style": "safe"},
+  {"key": "speed", "pos": [-118.94, 1.7, 85.2], "n": [1.0, 0, 0.0], "w": 0.7, "h": 0.7, "style": "info"},
+  {"key": "ppe", "pos": [-116.44, 1.7, 87.6], "n": [1.0, 0, 0.0], "w": 0.9, "h": 0.9, "style": "notice"},
+  {"key": "assembly", "pos": [-149.94, 1.9, 49.6], "n": [1.0, 0, 0.0], "w": 1.0, "h": 1.0, "style": "safe"},
+  {"key": "firstAid", "pos": [-150.84, 1.9, 61.0], "n": [1.0, 0, 0.0], "w": 0.8, "h": 0.5, "style": "safe"},
+  {"key": "fluids", "pos": [-163.84, 1.6, 63.0], "n": [1.0, 0, 0.0], "w": 1.2, "h": 0.8, "style": "warn"},
+  {"key": "noSmoking", "pos": [-163.84, 1.6, 57.0], "n": [1.0, 0, 0.0], "w": 0.7, "h": 0.7, "style": "warn"},
+  {"key": "lifting", "pos": [-128.6, 1.6, 90.74], "n": [0.0, 0, -1.0], "w": 1.2, "h": 0.8, "style": "warn"},
+  {"key": "tubing", "pos": [-170.5, 1.6, 86.14], "n": [0.0, 0, -1.0], "w": 1.1, "h": 0.6, "style": "info"},
+  {"key": "waste", "pos": [-170.5, 1.6, 103.34], "n": [0.0, 0, -1.0], "w": 1.1, "h": 0.7, "style": "notice"},
+  {"key": "workshop", "pos": [-149.0, 2.2, 85.94], "n": [0.0, 0, -1.0], "w": 1.1, "h": 0.6, "style": "info"},
+  {"key": "generator", "pos": [-150.84, 1.6, 74.9], "n": [1.0, 0, 0.0], "w": 0.8, "h": 0.6, "style": "warn"}
+ ]
+}
