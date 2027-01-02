@@ -16,7 +16,8 @@
   "vessel": "Supply vessel",
   "production": "Production wells",
   "intervention": "Well service equipment",
-  "fieldops": "Field vehicles and machines"
+  "fieldops": "Field vehicles and machines",
+  "servicesite": "Well service base"
  },
  "stageState": {
   "waiting": "waiting",

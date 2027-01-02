@@ -63,6 +63,8 @@ import { createHandBinding } from './handBinding.js';
 import { createProduction, productionQuality, completionFiles } from './production.js';
 import { createIntervention } from './intervention.js';
 import { createFieldOps } from './fieldOps.js';
+import { createServiceSite } from './serviceSite.js';
+import { createFieldGround } from '../nav/fieldGround.js';
 import { ASSEMBLIES, assetOf } from '../learn/completions.js';
 
 const { filesOf } = planOf('onshore');
@@ -77,6 +79,7 @@ export function createOnshoreWorld(shell, { files, tracker }) {
   tracker.leaveOut(filesOf('production').filter((f) => !f.startsWith(`production/${prodQ}/`)));
   tracker.leaveOut(filesOf('intervention').filter((f) => !f.startsWith(`intervention/${prodQ}/`)));
   tracker.leaveOut(filesOf('fieldops').filter((f) => !f.startsWith(`fieldops/${prodQ}/`)));
+  tracker.leaveOut(filesOf('servicesite').filter((f) => !f.startsWith(`servicesite/${prodQ}/`)));
 
   // ------------------------------------------------------------ rig assets
   const rig = new THREE.Group();
@@ -120,7 +123,12 @@ export function createOnshoreWorld(shell, { files, tracker }) {
       site.layout = text(siteLay);
       site.nav = decodeNavGrid(nav);
       // 1k: beyond the rig pad one walks on the open ground of the field (the pads, the roads, the yard are level)
-      site.nav.outside = (x, z, y, up, down) => { const hgt = terrainHeight(x, z); return hgt - y <= up + 1e-3 && y - hgt <= down + 1e-3 ? hgt : null; };
+      // 1l: ... and the scenery standing there blocks the way (../nav/fieldGround.js), once it is loaded
+      const onGround = (x, z, y, up, down) => { const hgt = terrainHeight(x, z); return hgt - y <= up + 1e-3 && y - hgt <= down + 1e-3 ? hgt : null; };
+      site.nav.outside = (x, z, y, up, down) => (site.ground && site.ground.blocked(x, z) ? null : onGround(x, z, y, up, down));
+      // one who stands in scenery (put there by a job that moved a unit onto the spot) may walk out of it
+      site.nav.escape = (x0, z0, x1, z1, y) => (site.ground && site.ground.blocked(x0, z0) ? onGround(x1, z1, y, 0.42, 0.62) : null);
+      site.nav.solidAt = (x, z) => Boolean(site.ground && site.ground.blocked(x, z));
       director.setGrid(site.nav);
       director.clearAt = (x, y, z) => floorAt(site.nav, x, z, y - 1.4, 1.6, 9) !== null;
       await yieldNow();
@@ -222,6 +230,8 @@ export function createOnshoreWorld(shell, { files, tracker }) {
     await soft(loadProduction());
     await soft(loadIntervention());
     await soft(loadFieldOps());
+    await soft(loadServiceSite());
+    await soft(Promise.resolve().then(buildGround));
     await Promise.all([
       one('env/sky_1k.hdr', () => shell.loadSky(files)),
       tier.daylight && one('models/site_light.bin', () => shell.loadDaylight(files, 'models/site_light.bin').then((d) => { if (mine === run) setDaylight(d); })),
@@ -283,6 +293,47 @@ export function createOnshoreWorld(shell, { files, tracker }) {
       diag.fieldOps = { quality: p.quality, workover: p.info.workover };
       shell.redrawShadows();
     });
+  }
+  // the well service base round the service pad and the crane yard (1l): fence, gates, working areas, HSE points
+  async function loadServiceSite() {
+    if (site.serviceSite) return;
+    await tracker.run('build-servicesite', async () => {
+      const p = createServiceSite({ files, parent: rig, tier: shell.tierName, prepare: prepareEquipment, compile, fx: applyWorldFx });
+      try { await p.load(); } catch (e) { diag.serviceSiteError = String((e && e.stack) || e).slice(0, 600); throw e; }
+      if (site.fieldOps && site.fieldOps.models.fo_pickup) p.park(site.fieldOps.models.fo_pickup.scene);
+      site.serviceSite = p;
+      diag.serviceSite = { quality: p.quality, signs: p.signs.length, parked: p.parked.length };
+      shell.redrawShadows();
+    });
+  }
+  // what blocks walking and driving on the production pad and the service base (1l)
+  const UNIT_MODELS = ['sl_unit', 'sl_pce', 'ct_unit', 'ct_injector', 'ct_pce', 'ct_pump', 'ct_fluids'];
+  const LOOSE = /^move_(basket|bundle|tank)__/; // the crane's loads: bodies of their own (src/app/operate.js)
+  let unitsSig = '', groundAt = 0;
+  function unitRoots() {
+    const iv = site.intervention && site.intervention.models, fo = site.fieldOps && site.fieldOps.models;
+    return [...(iv ? UNIT_MODELS.map((n) => iv[n] && iv[n].scene) : []), fo && fo.fo_wo_floor && fo.fo_wo_floor.scene];
+  }
+  const signature = () => unitRoots().map((r) => (r ? (r.visible ? 1 : 0) + r.matrixWorld.elements.map((v) => v.toFixed(2)).join(',') : '-')).join('|');
+  function buildGround() {
+    if (site.ground) return;
+    const t0 = performance.now();
+    const g = createFieldGround({ heightAt: terrainHeight });
+    const iv = site.intervention && site.intervention.models, fo = site.fieldOps && site.fieldOps.models;
+    g.layer('still', () => [site.production && site.production.group, iv && iv.int_staging && iv.int_staging.scene, fo && fo.fo_yard && fo.fo_yard.scene, site.serviceSite && site.serviceSite.group], (o) => LOOSE.test(o.name));
+    g.layer('units', unitRoots);
+    rig.updateMatrixWorld(true);
+    g.build();
+    unitsSig = signature();
+    site.ground = g;
+    diag.fieldGround = { ms: Math.round(performance.now() - t0), triangles: g.stats.triangles, cells: g.stats.cells };
+  }
+  /** The units of a job move when the job changes: redraw their footprint (checked twice a second). */
+  function groundUpdate(dt) {
+    if (!site.ground || (groundAt -= dt) > 0) return;
+    groundAt = 0.5;
+    const sig = signature();
+    if (sig !== unitsSig) { unitsSig = sig; site.ground.build('units'); diag.fieldGround.builds = site.ground.stats.builds; }
   }
   /** A completion for the inspection view (1i), in the quality of this tier: { scene, info }. */
   // any assembly of the inspection view (src/learn/completions.js): a completion or a piece of intervention equipment
@@ -480,6 +531,7 @@ export function createOnshoreWorld(shell, { files, tracker }) {
     if (site.production && !underground) site.production.update(frameDt);
     if (site.intervention && !underground) site.intervention.update(frameDt);
     if (site.fieldOps && !underground) site.fieldOps.update(frameDt);
+    groundUpdate(frameDt);
     if (site.ready && !underground) {
       const walker = director.mode === 'walk' ? director.walker : null;
       loads.before(frameDt, walker);
@@ -554,5 +606,6 @@ export function createOnshoreWorld(shell, { files, tracker }) {
     intervention: { get site() { return site.intervention; }, redraw: () => shell.redrawShadows() },
     /** The machines one operates (1k): pickup, crane, workover rig (the slickline and coiled tubing units: intervention). */
     fieldOps: { get site() { return site.fieldOps; }, redraw: () => shell.redrawShadows() },
+    serviceSite: { get site() { return site.serviceSite; }, get ground() { return site.ground || null; } },
   };
 }

@@ -48,6 +48,7 @@ export function createOperate({ scene, director, toast = () => {}, fade = (f) =>
     for (const [lx, lz] of PICKUP_EDGE) {
       const x = s.x + lx * c + lz * n, z = s.z - lx * n + lz * c;
       if (g && x >= g.minX && z >= g.minZ && x < g.minX + g.nx * g.cell && z < g.minZ + g.nz * g.cell) { if (!openGround(g, x, z)) return true; continue; }
+      if (g && g.solidAt && g.solidAt(x, z)) return true; // fences, walls and equipment of the field (1l)
       if (bodies) for (const b of bodies) if (b.id !== 'player' && !String(b.id).startsWith('fo_pickup') && b.y < 1.2 && overlap(b, x, z, 0.05)) return true;
     }
     return false;

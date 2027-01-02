@@ -1,0 +1,42 @@
+{
+ "schema": "use.equipment/1",
+ "class": "C (illustrative)",
+ "model": "Service base: bunded fluid area with tanks, mixing, pumps, filters, manifold and transfer line",
+ "file": "ss_fluids.glb",
+ "units": "m",
+ "bounds": [[-176.625, -0.1, 45.775], [-145.5, 6.22, 73.625]],
+ "places": [
+  {"offset": null, "replaces": [], "at": [-161.06, 3.06, 59.7]}
+ ],
+ "moves": {
+  "pg_515": {"kind": "needle", "axis": [0.0, 0.0, 1.0], "range": [0.0, -4.7124], "rest": 0.0, "nodes": ["move_pg_515__Paint_Red"]},
+  "pg_560": {"kind": "needle", "axis": [0.0, 0.0, 1.0], "range": [0.0, -4.7124], "rest": 0.0, "nodes": ["move_pg_560__Paint_Red"]},
+  "dp_6": {"kind": "needle", "axis": [1.0, 0.0, 0.0], "range": [0.0, -4.7124], "rest": 0.0, "nodes": ["move_dp_6__Paint_Red"]},
+  "dp_14": {"kind": "needle", "axis": [1.0, 0.0, 0.0], "range": [0.0, -4.7124], "rest": 0.0, "nodes": ["move_dp_14__Paint_Red"]},
+  "pg_header": {"kind": "needle", "axis": [1.0, 0.0, 0.0], "range": [0.0, -4.7124], "rest": 0.0, "nodes": ["move_pg_header__Paint_Red"]}
+ },
+ "groups": {},
+ "anchors": {
+  "pg_515": [-169.2, 1.81, 51.62],
+  "pg_560": [-169.2, 1.81, 56.12],
+  "dp_6": [-168.28, 1.359, 66.0],
+  "dp_14": [-168.28, 1.359, 66.8],
+  "pg_header": [-166.0, 1.332, 50.0]
+ },
+ "view": {
+  "az": 0.9,
+  "el": 0.45,
+  "dist": 34.0,
+  "target": [-161.06, 3.06, 59.7]
+ },
+ "fluids": {
+  "tanks": {"fluidA": [-173.2, 51.5], "fluidB": [-173.2, 56.0], "returns": [-173.2, 69.5]},
+  "tankR": 1.6,
+  "tankH": 5.0,
+  "mix": [-172.0, 62.75],
+  "header": [-166.0, 0.75],
+  "fill": [-147.6, 46.6],
+  "bundWall": 0.6,
+  "stile": 60.0
+ }
+}

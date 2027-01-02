@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { PROD_PAD, PROD_ROAD, GATHERING, lineDistance } from './productionLayout.js';
 import { SERVICE_PAD } from './interventionLayout.js';
 import { FIELD_YARD } from './fieldOpsLayout.js';
+import { BASE, ROADS as BASE_ROADS, SLABS } from './serviceSiteLayout.js';
 import { openGround } from '../nav/navGrid.js';
 
 export const PAD = { minX: -60, maxX: 60, minZ: -44, maxZ: 52 };
@@ -102,7 +103,8 @@ export function terrainHeight(x, z) {
   const px = Math.max(PROD_PAD.minX - x, 0, x - PROD_PAD.maxX), pz = Math.max(PROD_PAD.minZ - z, 0, z - PROD_PAD.maxZ);
   const sx = Math.max(SERVICE_PAD.minX - x, 0, x - SERVICE_PAD.maxX), sz = Math.max(SERVICE_PAD.minZ - z, 0, z - SERVICE_PAD.maxZ); // 1j
   const yx = Math.max(FIELD_YARD.minX - x, 0, x - FIELD_YARD.maxX), yz = Math.max(FIELD_YARD.minZ - z, 0, z - FIELD_YARD.maxZ); // 1k
-  const away = Math.min(Math.hypot(dx, dz), Math.hypot(px, pz), Math.hypot(sx, sz), Math.hypot(yx, yz));
+  const bx = Math.max(BASE.minX - x, 0, x - BASE.maxX), bz = Math.max(BASE.minZ - z, 0, z - BASE.maxZ); // 1l
+  const away = Math.min(Math.hypot(dx, dz), Math.hypot(px, pz), Math.hypot(sx, sz), Math.hypot(yx, yz), Math.hypot(bx, bz));
   if (away <= 2) return 0;
   const dunes = (noise2(x / 62 + 9.1, z / 48 + 3.7) - 0.42) * 4.6 + (noise2(x / 19, z / 15) - 0.5) * 0.9;
   const R = Math.hypot(x, z);
@@ -179,6 +181,22 @@ function apronGeometry() {
   g.computeVertexNormals();
   const nrm = g.attributes.normal;
   if (nrm.getY(0) < 0) { for (let i = 0; i < idx.length; i += 3) { const t = idx[i + 1]; idx[i + 1] = idx[i + 2]; idx[i + 2] = t; } g.setIndex(idx); g.computeVertexNormals(); }
+  return g;
+}
+
+/** Flat concrete rectangles just above the gravel, one a little above the other where they overlap; uv in metres / 3. */
+function slabGeometry(rects) {
+  const pos = [], uv = [], idx = [];
+  rects.forEach((r, i) => {
+    const y = 0.04 + 0.003 * i, n = pos.length / 3;
+    for (const [x, z] of [[r.minX, r.minZ], [r.minX, r.maxZ], [r.maxX, r.maxZ], [r.maxX, r.minZ]]) { pos.push(x, y, z); uv.push(x / 3, z / 3); }
+    idx.push(n, n + 1, n + 2, n, n + 2, n + 3);
+  });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx);
+  g.computeVertexNormals();
   return g;
 }
 
@@ -438,16 +456,21 @@ export function createTerrain({ applySet, scenery = 2, hole = null, mask = null 
   prod.name = 'prod_pad';
   prod.receiveShadow = true;
   group.add(prod);
-  // 1j: the service pad of the well intervention equipment, south of it across the pad road
-  const service = new THREE.Mesh(prodPadGeometry(SERVICE_PAD), roadMat);
-  service.name = 'service_pad';
-  service.receiveShadow = true;
-  group.add(service);
-  // 1k: the equipment yard of the mobile crane, beside the production road
-  const yard = new THREE.Mesh(prodPadGeometry(FIELD_YARD), roadMat);
-  yard.name = 'field_yard';
-  yard.receiveShadow = true;
-  group.add(yard);
+  // 1l: the gravel of the well service base, which takes in the service pad (1j) and the crane yard (1k)
+  const base = new THREE.Mesh(prodPadGeometry(BASE), roadMat);
+  base.name = 'service_base';
+  base.receiveShadow = true;
+  group.add(base);
+  // its concrete roads and slabs
+  const concMat = std({});
+  applySet(concMat, 'concrete', { tint: false, normalScale: 0.8 }, 1);
+  concMat.metalnessMap = null;
+  concMat.color.set(0xbdb8ae);
+  if (scenery > 0) { concMat.onBeforeCompile = worked; concMat.userData.fxKey = 'conc'; }
+  const conc = new THREE.Mesh(slabGeometry([...Object.values(BASE_ROADS), ...Object.values(SLABS)]), concMat);
+  conc.name = 'service_concrete';
+  conc.receiveShadow = true;
+  group.add(conc);
 
   if (scenery > 0) {
     const rand = seeded(41);
@@ -455,6 +478,7 @@ export function createTerrain({ applySet, scenery = 2, hole = null, mask = null 
       const out = x < PAD.minX - 5 || x > PAD.maxX + 5 || z < PAD.minZ - 5 || z > PAD.maxZ + 5;
       if (x < PROD_PAD.maxX + 6 && x > PROD_PAD.minX - 6 && z < PROD_PAD.maxZ + 6 && z > PROD_PAD.minZ - 6) return false;
       if (x < SERVICE_PAD.maxX + 6 && x > SERVICE_PAD.minX - 6 && z < SERVICE_PAD.maxZ + 6 && z > SERVICE_PAD.minZ - 6) return false;
+      if (x < BASE.maxX + 5 && x > BASE.minX - 5 && z < BASE.maxZ + 5 && z > BASE.minZ - 5) return false;
       if (x < FIELD_YARD.maxX + 6 && x > FIELD_YARD.minX - 6 && z < FIELD_YARD.maxZ + 6 && z > FIELD_YARD.minZ - 6) return false;
       if (lineDistance(GATHERING, x, z) < 5) return false;
       return out && roadDistance(x, z) > 8 && Math.hypot(x - 108, z + 24) > 17 && !(x > 60 && x < 108 && Math.abs(z - (10.6 - ((x - 60) * 32.6) / 44)) < 3);
