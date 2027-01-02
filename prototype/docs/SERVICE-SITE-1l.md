@@ -49,13 +49,14 @@ Not built, as asked: no plant, no offshore, no new engine, and no second set of 
 ## 2. What was checked
 
 Automated:
-- Full test suite: 2657 tests in 81 files, all passed. The web build succeeds.
+- Full test suite: 2658 tests in 81 files, all passed. The web build succeeds.
 - New tests in `test/serviceSite.test.js`:
   - the models carry the same plan as the world, and MASTER is kept out of the app;
   - the areas do not overlap;
   - every sign has its words in both languages and carries no number;
   - the collision map from the real fence model: the fence closes the base, the gates and the inner road are open, a walker is stopped by the fence and walks in at the gate, and one set down on the fence line walks out;
-  - a wall blocks while a slab and a roof don't, and a moved unit moves its block.
+  - a wall blocks while a slab and a roof don't, and a moved unit moves its block;
+  - a pickup of the 1k size, wheelbase and steering drives from outside the main gate along the inner road, round the corner onto the west road and into the car park without touching anything of the real models, the parked pickups included. This test found a road light standing on the west road; it now stands beside it.
 
 In the browser (Chromium with software graphics in this container, about 4 frames a second; not a phone):
 
@@ -67,18 +68,21 @@ In the browser (Chromium with software graphics in this container, about 4 frame
 | Walk into the fluid area wall | stopped at the wall |
 | Walk into the production pad fence from the north | stopped at the fence |
 | Drive the pickup into the fence | stopped at the fence |
-| Drive the pickup in at the main gate along the inner road | see section 4 |
+| Drive the pickup from outside the main gate to the car park (recorded) | drove in at the gate, along the inner road, round onto the west road and into the car park; got out there |
 | The five machines (pickup, crane, slickline, coiled tubing, workover rig) | their controls are unchanged; their tests pass |
 
 **Nothing was tried on a real phone.**
 
 ## 3. Screenshots
 
-In `docs/service-site-1l/`: the whole base, the entrance, the fluid area, support and safety, the workshop, the tubing racks and waste area, the lifting zone, the wellhead with slickline and with coiled tubing pressure control, the rig mats under the workover rig and the coiled tubing trailer, walking at the gate, and the pickup at the gate and in the base.
+In `docs/service-site-1l/` (19 pictures, numbered): the whole base, the entrance, the wellhead with slickline and with coiled tubing pressure control, slickline at the ESP well, the rig mats under the coiled tubing trailer and the workover rig, the lifting zone, the fluid area, support and safety, the car park and waste area, walking in at the people's gate, walking stopped by the fence and by the fluid area wall, the pickup at the main gate, in the car park, getting out, and stopped by the fence.
+
+`demo.webm` (2 min 22 s, sped up): the base from above, the entrance, walking in at the people's gate, then driving the pickup from the main gate to the car park and getting out.
 
 ## 4. Limits
 
 - The collision map is built when the field loads: 0.11 to 0.16 s in this container (about 117 000 triangles into 45 000 cells). On a phone it is not measured.
 - Stairs and platforms on the fluid area and the tanks are scenery: one cannot climb them.
 - The parked pickups cannot be driven. Only the 1k pickup drives.
-- At 4 frames a second my test driver oversteered once and drove the pickup into the workshop front. The pickup stopped there, as it should. The road itself was checked clear cell by cell.
+- At 4 frames a second my test driver steers late, so the recorded drive runs wide on the corners. It still kept to the roads and touched nothing. A careful driver is checked by the automated test above.
+- The preview link (a claude.ai page) and the browser checks use this container's software graphics. Speed on a phone is not known.

@@ -219,8 +219,14 @@ describe('the pickup on the base roads', () => {
   const glbs = [...SERVICE_SITE_MODELS.map((m) => `servicesite/mobile/${m}.glb`), 'fieldops/mobile/fo_yard.glb', 'intervention/mobile/int_staging.glb'];
   it('gets from the gate to the car park without touching anything', () => {
     const ground = createFieldGround({ heightAt: () => 0 });
-    ground.layer('still', () => glbs.map(sceneOf));
+    const parked = PARKED.map(([x, z, yaw]) => { const c = sceneOf('fieldops/mobile/fo_pickup.glb'); c.position.set(x, 0, z); c.rotation.set(0, yaw, 0); c.updateMatrixWorld(true); return c; });
+    ground.layer('still', () => [...glbs.map(sceneOf), ...parked]);
     ground.build();
+    for (const [x, z] of PARKED) { // the parked pickups count
+      let n = 0;
+      for (let dx = -1.5; dx <= 1.5; dx += 0.2) for (let dz = -3.5; dz <= 3.5; dz += 0.2) if (ground.blocked(x + dx, z + dz)) n++;
+      expect(n).toBeGreaterThan(100);
+    }
     const path = [];
     const line = (a, b) => { const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.25); for (let i = 0; i <= n; i++) path.push([a[0] + ((b[0] - a[0]) * i) / n, a[1] + ((b[1] - a[1]) * i) / n]); };
     const arc = (c, r, a0, a1) => { const n = 40; for (let i = 0; i <= n; i++) { const a = a0 + ((a1 - a0) * i) / n; path.push([c[0] + r * Math.cos(a), c[1] + r * Math.sin(a)]); } };
